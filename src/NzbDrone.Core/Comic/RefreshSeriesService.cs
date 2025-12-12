@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Comic
             series.FirstReleased = seriesInfo.FirstReleased;
             series.LastReleased = seriesInfo.LastReleased;
             series.Ratings = seriesInfo.Ratings;
-            series.Actors = seriesInfo.Actors;
+            series.Creators = seriesInfo.Creators;
             series.Genres = seriesInfo.Genres;
             series.Certification = seriesInfo.Certification;
             series.OriginalCountry = seriesInfo.OriginalCountry;

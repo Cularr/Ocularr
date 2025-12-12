@@ -220,15 +220,16 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 tvShow.Add(new XElement("studio", series.Network));
 
-                foreach (var actor in series.Actors)
+                // Note: Keeping MetadataServices for now, even if not usefull.
+                foreach (var creator in series.Creators)
                 {
                     var xmlActor = new XElement("actor",
-                        new XElement("name", actor.Name),
-                        new XElement("role", actor.Character));
+                        new XElement("name", creator.Name),
+                        new XElement("role", string.Join(", ", creator.Roles)));
 
-                    if (actor.Images.Any())
+                    if (creator.Images.Any())
                     {
-                        xmlActor.Add(new XElement("thumb", actor.Images.First().RemoteUrl));
+                        xmlActor.Add(new XElement("thumb", creator.Images.First().RemoteUrl));
                     }
 
                     tvShow.Add(xmlActor);
@@ -352,7 +353,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     var streamDetails = new XElement("streamdetails");
 
                     var video = new XElement("video");
-                    video.Add(new XElement("aspect", (float)episodeFile.MediaInfo.Width / (float)episodeFile.MediaInfo.Height));
+                    video.Add(new XElement("aspect", episodeFile.MediaInfo.Width / (float)episodeFile.MediaInfo.Height));
                     video.Add(new XElement("bitrate", episodeFile.MediaInfo.VideoBitrate));
                     video.Add(new XElement("codec", episodeFile.MediaInfo.VideoFormat));
                     video.Add(new XElement("framerate", episodeFile.MediaInfo.VideoFps.ToString("0.###")));

@@ -63,11 +63,11 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             }
 
             var metadata = new MetadataFile
-                           {
-                               SeriesId = series.Id,
-                               Consumer = GetType().Name,
-                               RelativePath = series.Path.GetRelativePath(path)
-                           };
+            {
+                SeriesId = series.Id,
+                Consumer = GetType().Name,
+                RelativePath = series.Path.GetRelativePath(path)
+            };
 
             // Series and volume images are both named folder.jpg, only volume ones sit in volume folders
             if (Path.GetFileName(filename).Equals("folder.jpg", StringComparison.InvariantCultureIgnoreCase))
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                     details.Add(new XElement("episode_number", episode.EpisodeNumber.ToString("00")));
                     details.Add(new XElement("firstreleased", episode.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
-                    details.Add(new XElement("actor", string.Join(" / ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character))));
+                    details.Add(new XElement("actor", string.Join(" / ", series.Creators.ConvertAll(c => c.Name)))); // Note: Keeping MetadataServices for now, even if not usefull.
                     details.Add(new XElement("overview", episode.Overview));
 
                     // Todo: get guest stars, writer and director

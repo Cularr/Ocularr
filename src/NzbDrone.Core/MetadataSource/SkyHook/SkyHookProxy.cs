@@ -251,7 +251,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 series.SeriesType = SeriesTypes.Daily;
             }
 
-            series.Actors = show.Actors.Select(MapActors).ToList();
+            series.Creators = show.Creators.Select(MapCreators).ToList();
             series.Volumes = show.Volumes.Select(MapVolume).ToList();
             series.Images = show.Images.Select(MapImage).ToList();
             series.Monitored = true;
@@ -259,23 +259,25 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return series;
         }
 
-        private static Actor MapActors(ActorResource arg)
+        private static Creator MapCreators(CreatorResource arg)
         {
-            var newActor = new Actor
+            var newCreator = new Creator
             {
                 Name = arg.Name,
-                Character = arg.Character
+
+                // TODO: Map character to appropriate CreatorRole when metadata source is updated for manga/comics
+                Roles = new List<CreatorRole>()
             };
 
             if (arg.Image != null)
             {
-                newActor.Images = new List<MediaCover.MediaCover>
+                newCreator.Images = new List<MediaCover.MediaCover>
                 {
                     new MediaCover.MediaCover(MediaCoverTypes.Headshot, arg.Image)
                 };
             }
 
-            return newActor;
+            return newCreator;
         }
 
         private static Episode MapEpisode(EpisodeResource oracleEpisode)

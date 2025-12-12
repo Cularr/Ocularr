@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Comic
         {
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
-            Actors = new List<Actor>();
+            Creators = new List<Creator>();
             Volumes = new List<Volume>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
@@ -102,28 +102,7 @@ namespace NzbDrone.Core.Comic
         public Ratings Ratings { get; set; }
         public List<string> Genres { get; set; }
 
-        // TODO: Remap to Creator
-        public List<Actor> Actors { get; set; }
-        /*
-            public enum CreatorRole
-            {
-                Story = 0,
-                Art = 1,
-                Translator = 2,
-                Editor = 3,
-                Lettering = 4,
-                Colorist = 5,
-                CoverArtist = 6,
-                OriginalCreator = 7,
-                Assistant = 8
-            }
-            public class Creator : IEmbeddedDocument
-            {
-                public string Name { get; set; }
-                public string OriginalName { get; set; }
-                public List<CreatorRole> Role { get; set; } = new List<CreatorRole>();
-            }
-        */
+        public List<Creator> Creators { get; set; }
 
         // TODO: Repurpose to ContentRating from API (safe, suggestive, erotic, pornographic)
         public string Certification { get; set; }

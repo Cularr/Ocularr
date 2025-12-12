@@ -66,11 +66,11 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             var parentdir = Directory.GetParent(path);
 
             var metadata = new MetadataFile
-                           {
-                               SeriesId = series.Id,
-                               Consumer = GetType().Name,
-                               RelativePath = series.Path.GetRelativePath(path)
-                           };
+            {
+                SeriesId = series.Id,
+                Consumer = GetType().Name,
+                RelativePath = series.Path.GetRelativePath(path)
+            };
 
             // Series and volume images are both named folder.jpg, only volume ones sit in volume folders
             if (Path.GetFileNameWithoutExtension(filename).Equals(parentdir.Name, StringComparison.InvariantCultureIgnoreCase))
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
                     details.Add(new XElement("year", episode.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
-                    var actors = string.Join(" , ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, series.Actors.Count)));
+                    var actors = string.Join(" , ", series.Creators.ConvertAll(c => c.Name).GetRange(0, Math.Min(3, series.Creators.Count))); // Note: Keeping MetadataServices for now, even if not usefull.
                     details.Add(new XElement("actors", actors));
                     details.Add(new XElement("description", episode.Overview));
                     details.Add(new XElement("length", series.Runtime));
