@@ -228,7 +228,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 series.Runtime = show.Runtime.Value;
             }
 
-            series.Network = show.Network;
+            series.Publisher = show.Publisher;
 
             if (show.TimeOfDay != null)
             {

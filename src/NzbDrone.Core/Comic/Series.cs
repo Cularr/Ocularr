@@ -91,8 +91,7 @@ namespace NzbDrone.Core.Comic
             }
         */
 
-        // TODO: Repurpose for Publisher e.g. from HBO to Viz Media
-        public string Network { get; set; }
+        public string Publisher { get; set; }
 
         // Important for crossmapping
         public bool UseSceneNumbering { get; set; } // TODO: Rename? to what? UseScanNumbering? Let it stay for now.

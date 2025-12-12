@@ -8,27 +8,27 @@ using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.AutoTagging.Specifications
 {
-    public class NetworkSpecificationValidator : AbstractValidator<NetworkSpecification>
+    public class PublisherSpecificationValidator : AbstractValidator<PublisherSpecification>
     {
-        public NetworkSpecificationValidator()
+        public PublisherSpecificationValidator()
         {
             RuleFor(c => c.Value).NotEmpty();
         }
     }
 
-    public class NetworkSpecification : AutoTaggingSpecificationBase
+    public class PublisherSpecification : AutoTaggingSpecificationBase
     {
-        private static readonly NetworkSpecificationValidator Validator = new();
+        private static readonly PublisherSpecificationValidator Validator = new();
 
         public override int Order => 1;
-        public override string ImplementationName => "Network";
+        public override string ImplementationName => "Publisher";
 
-        [FieldDefinition(1, Label = "AutoTaggingSpecificationNetwork", Type = FieldType.Tag)]
+        [FieldDefinition(1, Label = "AutoTaggingSpecificationPublisher", Type = FieldType.Tag)]
         public IEnumerable<string> Value { get; set; }
 
         protected override bool IsSatisfiedByWithoutNegate(Series series)
         {
-            return Value.Any(network => series.Network.EqualsIgnoreCase(network));
+            return Value.Any(series.Publisher.EqualsIgnoreCase);
         }
 
         public override NzbDroneValidationResult Validate()

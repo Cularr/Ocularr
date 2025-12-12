@@ -19,7 +19,7 @@ public class SeriesResource : RestResource
     public string? Overview { get; set; }
     public DateTime? NextReleasing { get; set; }
     public DateTime? PreviousReleasing { get; set; }
-    public string? Network { get; set; }
+    public string? Publisher { get; set; }
     public string? ReleaseTime { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? OriginalLanguage { get; set; }
@@ -72,7 +72,7 @@ public static class SeriesResourceMapper
             SortTitle = model.SortTitle,
             Status = model.Status,
             Overview = model.Overview,
-            Network = model.Network,
+            Publisher = model.Publisher,
             ReleaseTime = model.ReleaseTime,
             Images = model.Images.JsonClone(),
             Volumes = model.Volumes.ToResource(includeVolumeImages),
@@ -116,7 +116,7 @@ public static class SeriesResourceMapper
             SortTitle = resource.SortTitle,
             Status = resource.Status,
             Overview = resource.Overview,
-            Network = resource.Network,
+            Publisher = resource.Publisher,
             ReleaseTime = resource.ReleaseTime,
             Images = resource.Images,
             Volumes = resource.Volumes?.ToModel() ?? new List<Volume>(),

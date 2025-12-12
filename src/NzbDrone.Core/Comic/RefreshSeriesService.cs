@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Comic
             series.LastInfoSync = DateTime.UtcNow;
             series.Runtime = seriesInfo.Runtime;
             series.Images = seriesInfo.Images;
-            series.Network = seriesInfo.Network;
+            series.Publisher = seriesInfo.Publisher;
             series.FirstReleased = seriesInfo.FirstReleased;
             series.LastReleased = seriesInfo.LastReleased;
             series.Ratings = seriesInfo.Ratings;
