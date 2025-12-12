@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public string ImdbId { get; set; }
         public HashSet<int> MalIds { get; set; }
         public HashSet<int> AniListIds { get; set; }
-        public SeriesTypes Type { get; set; }
+        public Order Ordering { get; set; }
         public int Year { get; set; }
         public List<string> Genres { get; set; }
         public List<WebhookImage> Images { get; set; }
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             ImdbId = series.ImdbId;
             MalIds = series.MalIds;
             AniListIds = series.AniListIds;
-            Type = series.SeriesType;
+            Ordering = series.Ordering;
             Year = series.Year;
             Genres = series.Genres;
             Images = series.Images.Select(i => new WebhookImage(i)).ToList();

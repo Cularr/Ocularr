@@ -21,9 +21,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
         public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.Series.SeriesType != SeriesTypes.Anime)
+            if (localEpisode.Series.Ordering != Order.Sequential)
             {
-                _logger.Debug("Series type is not Anime, skipping check");
+                _logger.Debug("Series type is not sequential, skipping check");
                 return ImportSpecDecision.Accept();
             }
 

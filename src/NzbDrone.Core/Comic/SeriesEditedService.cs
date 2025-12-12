@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Comic
 
         public void Handle(SeriesEditedEvent message)
         {
-            if (message.Series.SeriesType != message.OldSeries.SeriesType)
+            if (message.Series.Ordering != message.OldSeries.Ordering)
             {
                 _commandQueueManager.Push(new RefreshSeriesCommand(new List<int> { message.Series.Id }, false));
             }

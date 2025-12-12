@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Organizer
 
             _standardSeries = new Series
             {
-                SeriesType = SeriesTypes.Standard,
+                Ordering = Order.Hierarchical,
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Organizer
 
             _dailySeries = new Series
             {
-                SeriesType = SeriesTypes.Daily,
+                Ordering = Order.Chronological,
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Organizer
 
             _animeSeries = new Series
             {
-                SeriesType = SeriesTypes.Anime,
+                Ordering = Order.Sequential,
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",

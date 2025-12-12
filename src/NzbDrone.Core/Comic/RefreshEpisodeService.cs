@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Comic
             var newList = new List<Episode>();
             var dupeFreeRemoteEpisodes = remoteEpisodes.DistinctBy(m => new { m.VolumeNumber, m.EpisodeNumber }).ToList();
 
-            if (series.SeriesType == SeriesTypes.Anime)
+            if (series.Ordering == Order.Sequential)
             {
                 dupeFreeRemoteEpisodes = MapAbsoluteEpisodeNumbers(dupeFreeRemoteEpisodes);
             }
@@ -60,8 +60,8 @@ namespace NzbDrone.Core.Comic
                         existingEpisodes.Remove(episodeToUpdate);
                         updateList.Add(episodeToUpdate);
 
-                        // Anime series with newly added absolute episode number
-                        if (series.SeriesType == SeriesTypes.Anime &&
+                        // Series with newly added absolute episode number
+                        if (series.Ordering == Order.Sequential &&
                             !episodeToUpdate.AbsoluteEpisodeNumber.HasValue &&
                             episode.AbsoluteEpisodeNumber.HasValue)
                         {
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Comic
 
         private IEnumerable<Episode> OrderEpisodes(Series series, List<Episode> episodes)
         {
-            if (series.SeriesType == SeriesTypes.Anime)
+            if (series.Ordering == Order.Sequential)
             {
                 var withAbs = episodes.Where(e => e.AbsoluteEpisodeNumber.HasValue)
                                       .OrderBy(e => e.AbsoluteEpisodeNumber);

@@ -108,8 +108,8 @@ namespace NzbDrone.Core.DecisionEngine
                 return volumePackCompare;
             }
 
-            if (x.RemoteEpisode.Series.SeriesType == SeriesTypes.Anime &
-                y.RemoteEpisode.Series.SeriesType == SeriesTypes.Anime)
+            if (x.RemoteEpisode.Series.Ordering == Order.Sequential &
+                y.RemoteEpisode.Series.Ordering == Order.Sequential)
             {
                 return CompareBy(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode => remoteEpisode.Episodes.Count);
             }

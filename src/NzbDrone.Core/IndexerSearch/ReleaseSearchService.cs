@@ -60,7 +60,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(episode.SeriesId);
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
                 if (string.IsNullOrWhiteSpace(episode.ReleaseDate))
                 {
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.IndexerSearch
                 return await SearchDaily(series, episode, false, userInvokedSearch, interactiveSearch);
             }
 
-            if (series.SeriesType == SeriesTypes.Anime)
+            if (series.Ordering == Order.Sequential)
             {
                 if (episode.VolumeNumber == 0 &&
                     episode.SceneAbsoluteEpisodeNumber == null &&
@@ -115,12 +115,12 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(seriesId);
 
-            if (series.SeriesType == SeriesTypes.Anime)
+            if (series.Ordering == Order.Sequential)
             {
                 return await SearchAnimeVolume(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
                 return await SearchDailyVolume(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }

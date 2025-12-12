@@ -5,27 +5,27 @@ using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.AutoTagging.Specifications
 {
-    public class SeriesTypeSpecificationValidator : AbstractValidator<SeriesTypeSpecification>
+    public class OrderingSpecificationValidator : AbstractValidator<OrderingSpecification>
     {
-        public SeriesTypeSpecificationValidator()
+        public OrderingSpecificationValidator()
         {
-            RuleFor(c => (SeriesTypes)c.Value).IsInEnum();
+            RuleFor(c => (Order)c.Value).IsInEnum();
         }
     }
 
-    public class SeriesTypeSpecification : AutoTaggingSpecificationBase
+    public class OrderingSpecification : AutoTaggingSpecificationBase
     {
-        private static readonly SeriesTypeSpecificationValidator Validator = new SeriesTypeSpecificationValidator();
+        private static readonly OrderingSpecificationValidator Validator = new OrderingSpecificationValidator();
 
         public override int Order => 2;
         public override string ImplementationName => "Series Type";
 
-        [FieldDefinition(1, Label = "AutoTaggingSpecificationSeriesType", Type = FieldType.Select, SelectOptions = typeof(SeriesTypes))]
+        [FieldDefinition(1, Label = "AutoTaggingSpecificationOrdering", Type = FieldType.Select, SelectOptions = typeof(Order))]
         public int Value { get; set; }
 
         protected override bool IsSatisfiedByWithoutNegate(Series series)
         {
-            return (int)series.SeriesType == Value;
+            return (int)series.Ordering == Value;
         }
 
         public override NzbDroneValidationResult Validate()

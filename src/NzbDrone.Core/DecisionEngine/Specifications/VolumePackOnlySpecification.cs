@@ -30,7 +30,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (subject.Release.VolumeSearchMaximumSingleEpisodeAge > 0)
             {
-                if (subject.Series.SeriesType == SeriesTypes.Standard && !subject.ParsedEpisodeInfo.FullVolume && subject.Episodes.Count >= 1)
+                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedEpisodeInfo.FullVolume && subject.Episodes.Count >= 1)
                 {
                     // test against episodes of the same volume in the current search, and make sure they have an air date
                     var subset = searchCriteria.Episodes.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Episodes.First().VolumeNumber).ToList();

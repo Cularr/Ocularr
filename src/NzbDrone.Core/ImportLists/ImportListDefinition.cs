@@ -14,7 +14,7 @@ namespace NzbDrone.Core.ImportLists
         public MonitorTypes ShouldMonitor { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
-        public SeriesTypes SeriesType { get; set; }
+        public Order Ordering { get; set; }
         public bool VolumeFolder { get; set; }
         public string RootFolderPath { get; set; }
         public bool TagExisting { get; set; }

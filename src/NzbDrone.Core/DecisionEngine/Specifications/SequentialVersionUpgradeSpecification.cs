@@ -8,13 +8,13 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
-    public class AnimeVersionUpgradeSpecification : IDownloadDecisionEngineSpecification
+    public class SequentialVersionUpgradeSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly UpgradableSpecification _upgradableSpecification;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public AnimeVersionUpgradeSpecification(UpgradableSpecification upgradableSpecification, IConfigService configService, Logger logger)
+        public SequentialVersionUpgradeSpecification(UpgradableSpecification upgradableSpecification, IConfigService configService, Logger logger)
         {
             _upgradableSpecification = upgradableSpecification;
             _configService = configService;
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var releaseGroup = subject.ParsedEpisodeInfo.ReleaseGroup;
 
-            if (subject.Series.SeriesType != SeriesTypes.Anime)
+            if (subject.Series.Ordering != Order.Sequential)
             {
                 return DownloadSpecDecision.Accept();
             }

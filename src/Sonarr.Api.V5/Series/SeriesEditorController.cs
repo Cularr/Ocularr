@@ -49,9 +49,9 @@ public class SeriesEditorController : Controller
                 series.QualityProfileId = resource.QualityProfileId.Value;
             }
 
-            if (resource.SeriesType.HasValue)
+            if (resource.Ordering.HasValue)
             {
-                series.SeriesType = resource.SeriesType.Value;
+                series.Ordering = resource.Ordering.Value;
             }
 
             if (resource.VolumeFolder.HasValue)

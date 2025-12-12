@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex AbsoluteEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
                                                                     RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex ReleaseDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        public static readonly Regex ReleaseDateRegex = new Regex(@"\{Release(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -145,35 +145,35 @@ namespace NzbDrone.Core.Organizer
                 return GetOriginalTitle(episodeFile, true) + extension;
             }
 
-            if (namingConfig.StandardEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Standard)
+            if (namingConfig.HierarchicalEpisodeFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Hierarchical)
             {
-                throw new NamingFormatException("Standard episode format cannot be empty");
+                throw new NamingFormatException("Hierarchical episode format cannot be empty");
             }
 
-            if (namingConfig.DailyEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Daily)
+            if (namingConfig.ChronologicalEpisodeFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Chronological)
             {
-                throw new NamingFormatException("Daily episode format cannot be empty");
+                throw new NamingFormatException("Chronological episode format cannot be empty");
             }
 
-            if (namingConfig.AnimeEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Anime)
+            if (namingConfig.SequentialEpisodeFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Sequential)
             {
-                throw new NamingFormatException("Anime episode format cannot be empty");
+                throw new NamingFormatException("Sequential episode format cannot be empty");
             }
 
-            var pattern = namingConfig.StandardEpisodeFormat;
+            var pattern = namingConfig.HierarchicalEpisodeFormat;
 
             episodes = episodes.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber).ToList();
 
-            if (series.SeriesType == SeriesTypes.Daily && episodes.First().VolumeNumber > 0)
+            if (series.Ordering == Order.Chronological && episodes.First().VolumeNumber > 0)
             {
-                pattern = namingConfig.DailyEpisodeFormat;
+                pattern = namingConfig.ChronologicalEpisodeFormat;
             }
 
-            if (series.SeriesType == SeriesTypes.Anime &&
+            if (series.Ordering == Order.Sequential &&
                 (episodes.All(e => e.AbsoluteEpisodeNumber.HasValue) ||
                 !RequiresAbsoluteEpisodeNumber()))
             {
-                pattern = namingConfig.AnimeEpisodeFormat;
+                pattern = namingConfig.SequentialEpisodeFormat;
             }
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
@@ -399,21 +399,21 @@ namespace NzbDrone.Core.Organizer
         public bool RequiresEpisodeTitle(Series series, List<Episode> episodes)
         {
             var namingConfig = _namingConfigService.GetConfig();
-            var pattern = namingConfig.StandardEpisodeFormat;
+            var pattern = namingConfig.HierarchicalEpisodeFormat;
 
             if (!namingConfig.RenameEpisodes)
             {
                 return false;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
-                pattern = namingConfig.DailyEpisodeFormat;
+                pattern = namingConfig.ChronologicalEpisodeFormat;
             }
 
-            if (series.SeriesType == SeriesTypes.Anime && episodes.All(e => e.AbsoluteEpisodeNumber.HasValue))
+            if (series.Ordering == Order.Sequential && episodes.All(e => e.AbsoluteEpisodeNumber.HasValue))
             {
-                pattern = namingConfig.AnimeEpisodeFormat;
+                pattern = namingConfig.SequentialEpisodeFormat;
             }
 
             return _requiresEpisodeTitleCache.Get(pattern, () =>
@@ -438,7 +438,7 @@ namespace NzbDrone.Core.Organizer
         public bool RequiresAbsoluteEpisodeNumber()
         {
             var namingConfig = _namingConfigService.GetConfig();
-            var pattern = namingConfig.AnimeEpisodeFormat;
+            var pattern = namingConfig.SequentialEpisodeFormat;
 
             return _requiresAbsoluteEpisodeNumberCache.Get(pattern, () =>
             {
@@ -536,7 +536,7 @@ namespace NzbDrone.Core.Organizer
             var index = 1;
             foreach (var absoluteEpisodeFormat in absoluteEpisodeFormats)
             {
-                if (series.SeriesType != SeriesTypes.Anime || episodes.Any(e => !e.AbsoluteEpisodeNumber.HasValue))
+                if (series.Ordering != Order.Sequential || episodes.Any(e => !e.AbsoluteEpisodeNumber.HasValue))
                 {
                     pattern = pattern.Replace(absoluteEpisodeFormat.AbsoluteEpisodePattern, "");
                     continue;
@@ -1092,7 +1092,7 @@ namespace NzbDrone.Core.Organizer
         {
             if (quality.Revision.Version > 1)
             {
-                if (series.SeriesType == SeriesTypes.Anime)
+                if (series.Ordering == Order.Sequential)
                 {
                     return "v" + quality.Revision.Version;
                 }

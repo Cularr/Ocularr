@@ -9,9 +9,9 @@ public class NamingSettingsResource : RestResource
     public int ColonReplacementFormat { get; set; }
     public string? CustomColonReplacementFormat { get; set; }
     public int MultiEpisodeStyle { get; set; }
-    public string? StandardEpisodeFormat { get; set; }
-    public string? DailyEpisodeFormat { get; set; }
-    public string? AnimeEpisodeFormat { get; set; }
+    public string? HierarchicalEpisodeFormat { get; set; }
+    public string? ChronologicalEpisodeFormat { get; set; }
+    public string? SequentialEpisodeFormat { get; set; }
     public string? SeriesFolderFormat { get; set; }
     public string? VolumeFolderFormat { get; set; }
     public string? SpecialsFolderFormat { get; set; }

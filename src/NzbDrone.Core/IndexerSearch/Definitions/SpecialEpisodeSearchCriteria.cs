@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {
@@ -12,10 +12,10 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 
             if (episodeTitles.Count > 0)
             {
-                return $"[{Series.Title} ({Series.SeriesType})] Specials";
+                return $"[{Series.Title} ({Series.Ordering})] Specials";
             }
 
-            return $"[{Series.Title} ({Series.SeriesType}): {string.Join(",", EpisodeQueryTitles)}]";
+            return $"[{Series.Title} ({Series.Ordering}): {string.Join(",", EpisodeQueryTitles)}]";
         }
     }
 }

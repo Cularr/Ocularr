@@ -248,7 +248,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             if (_dailySeriesService.IsDailySeries(series.TvdbId))
             {
-                series.SeriesType = SeriesTypes.Daily;
+                series.Ordering = Order.Chronological;
             }
 
             series.Creators = show.Creators.Select(MapCreators).ToList();

@@ -27,9 +27,9 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         _filenameValidationService = filenameValidationService;
 
         SharedValidator.RuleFor(c => c.MultiEpisodeStyle).InclusiveBetween(0, 5);
-        SharedValidator.RuleFor(c => c.StandardEpisodeFormat).ValidEpisodeFormat();
-        SharedValidator.RuleFor(c => c.DailyEpisodeFormat).ValidDailyEpisodeFormat();
-        SharedValidator.RuleFor(c => c.AnimeEpisodeFormat).ValidAnimeEpisodeFormat();
+        SharedValidator.RuleFor(c => c.HierarchicalEpisodeFormat).ValidEpisodeFormat();
+        SharedValidator.RuleFor(c => c.ChronologicalEpisodeFormat).ValidDailyEpisodeFormat();
+        SharedValidator.RuleFor(c => c.SequentialEpisodeFormat).ValidAnimeEpisodeFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
         SharedValidator.RuleFor(c => c.VolumeFolderFormat).ValidVolumeFolderFormat();
         SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();

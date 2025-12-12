@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Parser
 
         public static bool ValidateForSeriesType(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool warnIfInvalid = true)
         {
-            if (parsedEpisodeInfo.IsDaily && series.SeriesType == SeriesTypes.Standard)
+            if (parsedEpisodeInfo.IsDaily && series.Ordering == Order.Hierarchical)
             {
-                var message = $"Found daily-style episode for non-daily series: {series}";
+                var message = $"Found chronological-style episode for non-chronological series: {series}";
 
                 if (warnIfInvalid)
                 {

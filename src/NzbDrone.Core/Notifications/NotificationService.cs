@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - [{qualityString}]";
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
                 var episode = episodes.First();
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Notifications
 
             if (quality.Revision.Version > 1)
             {
-                if (series.SeriesType == SeriesTypes.Anime)
+                if (series.Ordering == Order.Sequential)
                 {
                     qualityString += " v" + quality.Revision.Version;
                 }

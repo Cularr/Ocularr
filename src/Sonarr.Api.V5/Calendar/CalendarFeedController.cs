@@ -84,9 +84,9 @@ public class CalendarFeedController : Controller
                 occurrence.End = new CalDateTime(episode.ReleaseDateUtc.Value.AddMinutes(series.Runtime), true);
             }
 
-            switch (series.SeriesType)
+            switch (series.Ordering)
             {
-                case SeriesTypes.Daily:
+                case Order.Chronological:
                     occurrence.Summary = $"{series.Title} - {episode.Title}";
                     break;
                 default:

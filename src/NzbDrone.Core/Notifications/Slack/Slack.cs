@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 return series.Title;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
                 var episode = episodes.First();
 

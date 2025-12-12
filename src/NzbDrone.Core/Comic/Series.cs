@@ -76,16 +76,7 @@ namespace NzbDrone.Core.Comic
         public int Runtime { get; set; } // Current Episode length in minutes.
 
         public List<MediaCover.MediaCover> Images { get; set; }
-        public SeriesTypes SeriesType { get; set; } // Is bad named not SeriesType but Order of Episodes
-        /*
-            public enum Order
-            {
-                Hierarchical,  // Volume → Chapter, Season → Episode, etc.
-                Sequential,    // Continuous numbering (Ch 1, 2, 3...)
-                Chronological  // Ordered by date (e.g., comic strips)
-            }
-
-        */
+        public Order Ordering { get; set; }
 
         public string Publisher { get; set; }
 
@@ -134,7 +125,7 @@ namespace NzbDrone.Core.Comic
             Monitored = otherSeries.Monitored;
             MonitorNewItems = otherSeries.MonitorNewItems;
 
-            SeriesType = otherSeries.SeriesType;
+            Ordering = otherSeries.Ordering;
             RootFolderPath = otherSeries.RootFolderPath;
             Tags = otherSeries.Tags;
             AddOptions = otherSeries.AddOptions;

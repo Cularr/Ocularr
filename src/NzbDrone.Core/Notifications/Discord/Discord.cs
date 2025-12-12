@@ -720,7 +720,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 return series.Title.Replace("`", "\\`");
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (series.Ordering == Order.Chronological)
             {
                 var episode = episodes.First();
 

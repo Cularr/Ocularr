@@ -659,9 +659,9 @@ namespace NzbDrone.Core.Indexers.Newznab
 
         private IList<int> GetSearchCategories(SearchCriteriaBase searchCriteria)
         {
-            return searchCriteria.Series?.SeriesType is SeriesTypes.Anime
+            return searchCriteria.Series?.Ordering is Order.Sequential
                 ? Settings.AnimeCategories.ToList()
-                : Settings.Categories.ToList();
+                : Settings.Categories.ToList(); // TODO: Search Categories ae not correctly applied
         }
     }
 }
