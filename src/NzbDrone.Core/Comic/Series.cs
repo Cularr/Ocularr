@@ -76,19 +76,15 @@ namespace NzbDrone.Core.Comic
         public int Runtime { get; set; } // Current Episode length in minutes.
 
         public List<MediaCover.MediaCover> Images { get; set; }
-        public SeriesTypes SeriesType { get; set; }
+        public SeriesTypes SeriesType { get; set; } // Is bad named not SeriesType but Order of Episodes
         /*
-            public enum SeriesType
+            public enum Order
             {
-                Unknown = 0,
-                Manga = 1,
-                Comic = 2,
-                Manhwa = 3,
-                Manhua = 4,
-                Webcomic = 5,
-                GraphicNovel = 6,
-                Other = 99
+                Hierarchical,  // Volume → Chapter, Season → Episode, etc.
+                Sequential,    // Continuous numbering (Ch 1, 2, 3...)
+                Chronological  // Ordered by date (e.g., comic strips)
             }
+
         */
 
         public string Publisher { get; set; }
