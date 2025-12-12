@@ -104,8 +104,8 @@ namespace NzbDrone.Core.Comic
 
         public List<Creator> Creators { get; set; }
 
-        // TODO: Repurpose to ContentRating from API (safe, suggestive, erotic, pornographic)
-        public string Certification { get; set; }
+        // (safe, suggestive, erotic, pornographic)
+        public string ContentRating { get; set; }
         public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
 

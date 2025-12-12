@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 }
 
                 tvShow.Add(new XElement("plot", series.Overview));
-                tvShow.Add(new XElement("mpaa", series.Certification));
+                tvShow.Add(new XElement("mpaa", series.ContentRating));
                 tvShow.Add(new XElement("id", series.TvdbId));
 
                 var uniqueId = new XElement("uniqueid", series.TvdbId);

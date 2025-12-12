@@ -47,7 +47,7 @@ public class SeriesResource : RestResource
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
-    public string? Certification { get; set; }
+    public string? ContentRating { get; set; }
     public List<string>? Genres { get; set; }
     public string? OriginalCountry { get; set; }
     public HashSet<int>? Tags { get; set; }
@@ -98,7 +98,7 @@ public static class SeriesResourceMapper
             CleanTitle = model.CleanTitle,
             ImdbId = model.ImdbId,
             TitleSlug = model.TitleSlug,
-            Certification = model.Certification,
+            ContentRating = model.ContentRating,
             Genres = model.Genres,
             Tags = model.Tags,
             Added = model.Added,
@@ -141,7 +141,7 @@ public static class SeriesResourceMapper
             ImdbId = resource.ImdbId,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
-            Certification = resource.Certification,
+            ContentRating = resource.ContentRating,
             Genres = resource.Genres,
             Tags = resource.Tags,
             Added = resource.Added,

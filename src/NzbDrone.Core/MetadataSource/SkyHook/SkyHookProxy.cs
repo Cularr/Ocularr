@@ -243,7 +243,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             if (show.ContentRating.IsNotNullOrWhiteSpace())
             {
-                series.Certification = show.ContentRating.ToUpper();
+                series.ContentRating = show.ContentRating.ToUpper();
             }
 
             if (_dailySeriesService.IsDailySeries(series.TvdbId))

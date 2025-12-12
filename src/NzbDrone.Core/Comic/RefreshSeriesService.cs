@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Comic
             series.Ratings = seriesInfo.Ratings;
             series.Creators = seriesInfo.Creators;
             series.Genres = seriesInfo.Genres;
-            series.Certification = seriesInfo.Certification;
+            series.ContentRating = seriesInfo.ContentRating;
             series.OriginalCountry = seriesInfo.OriginalCountry;
 
             try

@@ -25,7 +25,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
         {
-            _logger.Debug("Checking if release meets air date restrictions: {0}", subject);
+            _logger.Debug("Checking if release meets release date restrictions: {0}", subject);
 
             var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
 
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var releaseDate = subject.Release.PublishDate;
+            var publishDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.ReleaseDateGracePeriod;
 
             foreach (var episode in subject.Episodes)
@@ -55,19 +55,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
                 if (!releaseDate.HasValue)
                 {
-                    _logger.Debug("No air date available, rejecting");
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "No air date available");
+                    _logger.Debug("No release date available, rejecting");
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "No release date available");
                 }
 
                 var adjustedReleaseDate = releaseDate.Value.AddDays(gracePeriod);
 
-                if (releaseDate < adjustedReleaseDate)
+                if (publishDate < adjustedReleaseDate)
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Release date {0} is before adjusted air date of {1} (Air Date: {2}. Grace period {3} days)", releaseDate, adjustedReleaseDate, releaseDate, gracePeriod);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Release date {0} is before adjusted release date of {1} (Chapter Release Date: {2}. Grace period {3} days)", publishDate, adjustedReleaseDate, releaseDate, gracePeriod);
                 }
             }
 
-            _logger.Debug("All episodes within air date limitations, allowing");
+            _logger.Debug("All episodes within release date limitations, allowing");
             return DownloadSpecDecision.Accept();
         }
 

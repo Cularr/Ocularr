@@ -1,4 +1,4 @@
-﻿using FluentMigrator;
+using FluentMigrator;
 using NzbDrone.Core.Datastore.Migration.Framework;
 
 namespace NzbDrone.Core.Datastore.Migration
@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Datastore.Migration
                  .AddColumn("Actors").AsString().Nullable()
                  .AddColumn("Ratings").AsString().Nullable()
                  .AddColumn("Genres").AsString().Nullable()
-                 .AddColumn("Certification").AsString().Nullable();
+                 .AddColumn("ContentRating").AsString().Nullable();
 
             Alter.Table("Episodes")
                  .AddColumn("Ratings").AsString().Nullable()
