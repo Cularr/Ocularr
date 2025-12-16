@@ -700,9 +700,10 @@ namespace NzbDrone.Core.Notifications.Discord
                 $"[Trakt](https://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show)"
             };
 
-            if (series.ImdbId.IsNotNullOrWhiteSpace())
+            var imdbId = series.GetExternalLink("IMDb")?.Id;
+            if (imdbId.IsNotNullOrWhiteSpace())
             {
-                links.Add($"[IMDB](https://imdb.com/title/{series.ImdbId}/)");
+                links.Add($"[IMDB](https://imdb.com/title/{imdbId}/)");
             }
 
             return string.Join(" / ", links);

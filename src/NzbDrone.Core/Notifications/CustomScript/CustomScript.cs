@@ -403,9 +403,12 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Series_TitleSlug", series.TitleSlug);
             environmentVariables.Add("Sonarr_Series_Path", series.Path);
             environmentVariables.Add("Sonarr_Series_TvdbId", series.TvdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_TvMazeId", series.TvMazeId.ToString());
-            environmentVariables.Add("Sonarr_Series_TmdbId", series.TmdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_ImdbId", series.ImdbId ?? string.Empty);
+
+            foreach (var link in series.ExternalLinks)
+            {
+                environmentVariables.Add($"Sonarr_Series_{link.Name}Id", link.Id);
+            }
+
             environmentVariables.Add("Sonarr_Series_Ordering", series.Ordering.ToString());
             environmentVariables.Add("Sonarr_Series_Year", series.Year.ToString());
             environmentVariables.Add("Sonarr_Series_OriginalCountry", series.OriginalCountry);

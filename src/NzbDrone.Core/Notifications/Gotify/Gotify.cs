@@ -166,33 +166,22 @@ namespace NzbDrone.Core.Notifications.Gotify
                         var linkText = "";
                         var linkUrl = "";
 
-                        if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+                        foreach (var externalLink in series.ExternalLinks)
                         {
-                            linkText = "IMDb";
-                            linkUrl = $"https://www.imdb.com/title/{series.ImdbId}";
+                            if (externalLink.Name.EqualsIgnoreCase(linkType.ToString()) && externalLink.Url != null)
+                            {
+                                linkText = externalLink.Name;
+                                linkUrl = externalLink.Url.ToString();
+                                break;
+                            }
                         }
 
-                        if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
+                        if (linkUrl.IsNotNullOrWhiteSpace())
                         {
-                            linkText = "TVDb";
-                            linkUrl = $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}";
+                            sb.AppendLine($"[{linkText}]({linkUrl})");
                         }
 
-                        if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)
-                        {
-                            linkText = "Trakt";
-                            linkUrl = $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show";
-                        }
-
-                        if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
-                        {
-                            linkText = "TVMaze";
-                            linkUrl = $"http://www.tvmaze.com/shows/{series.TvMazeId}/_";
-                        }
-
-                        sb.AppendLine($"[{linkText}]({linkUrl})");
-
-                        if (link == Settings.PreferredMetadataLink)
+                        if (link == Settings.PreferredMetadataLink && linkUrl.IsNotNullOrWhiteSpace())
                         {
                             payload.SetClickUrl(linkUrl);
                         }

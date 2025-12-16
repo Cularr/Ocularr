@@ -121,9 +121,10 @@ namespace NzbDrone.Core.Indexers.FileList
 
         private void AddImdbRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string searchType, IEnumerable<int> categories, string parameters)
         {
-            if (searchCriteria.Series.ImdbId.IsNotNullOrWhiteSpace())
+            var imdbId = searchCriteria.Series.GetExternalLink("IMDb").Id;
+            if (imdbId.IsNotNullOrWhiteSpace())
             {
-                chain.Add(GetRequest(searchType, categories, string.Format("&type=imdb&query={0}{1}", searchCriteria.Series.ImdbId, parameters)));
+                chain.Add(GetRequest(searchType, categories, string.Format("&type=imdb&query={0}{1}", imdbId, parameters)));
             }
         }
 

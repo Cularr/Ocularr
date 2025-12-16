@@ -514,10 +514,14 @@ namespace NzbDrone.Core.Indexers.Newznab
         private void AddTvIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
         {
             var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Series.TvdbId > 0;
-            var includeImdbSearch = SupportsImdbSearch && searchCriteria.Series.ImdbId.IsNotNullOrWhiteSpace();
-            var includeTvRageSearch = SupportsTvRageSearch && searchCriteria.Series.TvRageId > 0;
-            var includeTvMazeSearch = SupportsTvMazeSearch && searchCriteria.Series.TvMazeId > 0;
-            var includeTmdbSearch = SupportsTmdbSearch && searchCriteria.Series.TmdbId > 0;
+            var imdbId = searchCriteria.Series.GetExternalLink("IMDb")?.Id;
+            var tvRageId = searchCriteria.Series.GetExternalLink("TVRage")?.Id;
+            var tvMazeId = searchCriteria.Series.GetExternalLink("TVMaze")?.Id;
+            var tmdbId = searchCriteria.Series.GetExternalLink("TMDB")?.Id;
+            var includeImdbSearch = SupportsImdbSearch && imdbId.IsNotNullOrWhiteSpace();
+            var includeTvRageSearch = SupportsTvRageSearch && tvRageId.IsNotNullOrWhiteSpace();
+            var includeTvMazeSearch = SupportsTvMazeSearch && tvMazeId.IsNotNullOrWhiteSpace();
+            var includeTmdbSearch = SupportsTmdbSearch && tmdbId.IsNotNullOrWhiteSpace();
 
             if (SupportsAggregatedIdSearch && (includeTvdbSearch || includeTvRageSearch || includeTvMazeSearch || includeTmdbSearch))
             {
@@ -530,22 +534,22 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                 if (includeImdbSearch)
                 {
-                    ids += "&imdbid=" + searchCriteria.Series.ImdbId;
+                    ids += "&imdbid=" + imdbId;
                 }
 
                 if (includeTvRageSearch)
                 {
-                    ids += "&rid=" + searchCriteria.Series.TvRageId;
+                    ids += "&rid=" + tvRageId;
                 }
 
                 if (includeTvMazeSearch)
                 {
-                    ids += "&tvmazeid=" + searchCriteria.Series.TvMazeId;
+                    ids += "&tvmazeid=" + tvMazeId;
                 }
 
                 if (includeTmdbSearch)
                 {
-                    ids += "&tmdbid=" + searchCriteria.Series.TmdbId;
+                    ids += "&tmdbid=" + tmdbId;
                 }
 
                 chain.Add(GetPagedRequests(MaxPages, categories, "tvsearch", ids + parameters));
@@ -564,28 +568,28 @@ namespace NzbDrone.Core.Indexers.Newznab
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&imdbid={searchCriteria.Series.ImdbId}{parameters}"));
+                        $"&imdbid={imdbId}{parameters}"));
                 }
                 else if (includeTvRageSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&rid={searchCriteria.Series.TvRageId}{parameters}"));
+                        $"&rid={tvRageId}{parameters}"));
                 }
                 else if (includeTvMazeSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&tvmazeid={searchCriteria.Series.TvMazeId}{parameters}"));
+                        $"&tvmazeid={tvMazeId}{parameters}"));
                 }
                 else if (includeTmdbSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&tmdbid={searchCriteria.Series.TmdbId}{parameters}"));
+                        $"&tmdbid={tmdbId}{parameters}"));
                 }
             }
         }

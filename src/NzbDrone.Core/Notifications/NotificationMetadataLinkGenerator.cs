@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Notifications;
@@ -19,9 +18,10 @@ public static class NotificationMetadataLinkGenerator
         {
             var linkType = (MetadataLinkType)link;
 
-            if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+            var imdbLink = series.GetExternalLink("IMDb");
+            if (linkType == MetadataLinkType.Imdb && imdbLink?.Url != null)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{series.ImdbId}"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", imdbLink.Url.ToString()));
             }
 
             if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
@@ -34,9 +34,10 @@ public static class NotificationMetadataLinkGenerator
                 links.Add(new NotificationMetadataLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show"));
             }
 
-            if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
+            var tvMazeLink = series.GetExternalLink("TVMaze");
+            if (linkType == MetadataLinkType.Tvmaze && tvMazeLink?.Url != null)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{series.TvMazeId}/_"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", tvMazeLink.Url.ToString()));
             }
         }
 

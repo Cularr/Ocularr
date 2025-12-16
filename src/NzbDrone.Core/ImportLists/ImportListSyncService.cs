@@ -372,11 +372,34 @@ namespace NzbDrone.Core.ImportLists
             foreach (var series in seriesInLibrary)
             {
                 var seriesExists = allListItems.Where(l =>
-                    l.TvdbId == series.TvdbId ||
-                    (l.ImdbId.IsNotNullOrWhiteSpace() && series.ImdbId.IsNotNullOrWhiteSpace() && l.ImdbId == series.ImdbId) ||
-                    l.TmdbId == series.TmdbId ||
-                    series.MalIds.Contains(l.MalId) ||
-                    series.AniListIds.Contains(l.AniListId)).ToList();
+                {
+                    if (l.TvdbId == series.TvdbId)
+                    {
+                        return true;
+                    }
+
+                    if (l.ImdbId.IsNotNullOrWhiteSpace() && series.GetExternalLink("IMDb")?.Id == l.ImdbId)
+                    {
+                        return true;
+                    }
+
+                    if (l.TmdbId > 0 && series.GetExternalLink("TMDB")?.Id == l.TmdbId.ToString())
+                    {
+                        return true;
+                    }
+
+                    if (l.MalId > 0 && series.GetExternalLink("MyAnimeList")?.Id == l.MalId.ToString())
+                    {
+                        return true;
+                    }
+
+                    if (l.AniListId > 0 && series.GetExternalLink("AniList")?.Id == l.AniListId.ToString())
+                    {
+                        return true;
+                    }
+
+                    return false;
+                }).ToList();
 
                 if (!seriesExists.Any())
                 {

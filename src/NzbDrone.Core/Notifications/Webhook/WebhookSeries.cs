@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 
@@ -36,11 +37,29 @@ namespace NzbDrone.Core.Notifications.Webhook
             TitleSlug = series.TitleSlug;
             Path = series.Path;
             TvdbId = series.TvdbId;
-            TvMazeId = series.TvMazeId;
-            TmdbId = series.TmdbId;
-            ImdbId = series.ImdbId;
-            MalIds = series.MalIds;
-            AniListIds = series.AniListIds;
+            TvMazeId = int.TryParse(series.GetExternalLink("TVMaze")?.Id, out var tvMazeId) ? tvMazeId : 0;
+            TmdbId = int.TryParse(series.GetExternalLink("TMDB")?.Id, out var tmdbId) ? tmdbId : 0;
+            ImdbId = series.GetExternalLink("IMDb")?.Id;
+
+            MalIds = new HashSet<int>();
+            foreach (var link in series.ExternalLinks)
+            {
+                if (link.Name.EqualsIgnoreCase("MyAnimeList") && int.TryParse(link.Id, out var malId))
+                {
+                    MalIds.Add(malId);
+                }
+            }
+
+            AniListIds = new HashSet<int>();
+
+            foreach (var link in series.ExternalLinks)
+            {
+                if (link.Name.EqualsIgnoreCase("AniList") && int.TryParse(link.Id, out var aniListId))
+                {
+                    AniListIds.Add(aniListId);
+                }
+            }
+
             Ordering = series.Ordering;
             Year = series.Year;
             Genres = series.Genres;

@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             content.AppendLine($"Title: {series.Title}");
             content.AppendLine($"Year: {series.Year}");
             content.AppendLine($"TvdbId: {series.TvdbId}");
-            content.AppendLine($"ImdbId: {series.ImdbId}");
+            content.AppendLine($"ImdbId: {series.GetExternalLink("IMDb")?.Id}");
 
             if (Settings.EpisodeMappings)
             {

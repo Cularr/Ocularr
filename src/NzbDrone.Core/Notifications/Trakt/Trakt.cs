@@ -205,7 +205,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Imdb = series.GetExternalLink("IMDb")?.Id ?? string.Empty,
                 },
                 Volumes = payloadVolumes,
             });
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
                 },
                 Volumes = payloadVolumes,
             });
@@ -266,7 +266,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
                 }
             });
 
@@ -287,7 +287,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
                 },
             });
 

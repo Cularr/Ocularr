@@ -715,10 +715,11 @@ namespace NzbDrone.Core.Organizer
 
         private void AddIdTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
         {
-            tokenHandlers["{ImdbId}"] = m => series.ImdbId ?? string.Empty;
-            tokenHandlers["{TvdbId}"] = m => series.TvdbId.ToString();
-            tokenHandlers["{TvMazeId}"] = m => series.TvMazeId > 0 ? series.TvMazeId.ToString() : string.Empty;
-            tokenHandlers["{TmdbId}"] = m => series.TmdbId > 0 ? series.TmdbId.ToString() : string.Empty;
+            foreach (var externalLink in series.ExternalLinks)
+            {
+                var tokenName = "{" + externalLink.Name + "Id}";
+                tokenHandlers[tokenName] = m => externalLink.Id ?? string.Empty;
+            }
         }
 
         private string GetCustomFormatsToken(List<CustomFormat> customFormats, string filter)

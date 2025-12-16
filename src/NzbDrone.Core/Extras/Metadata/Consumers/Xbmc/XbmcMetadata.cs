@@ -169,23 +169,26 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 uniqueId.SetAttributeValue("default", true);
                 tvShow.Add(uniqueId);
 
-                if (series.ImdbId.IsNotNullOrWhiteSpace())
+                var imdbIdValue = series.GetExternalLink("IMDb").Id;
+                if (imdbIdValue.IsNotNullOrWhiteSpace())
                 {
-                    var imdbId = new XElement("uniqueid", series.ImdbId);
+                    var imdbId = new XElement("uniqueid", imdbIdValue);
                     imdbId.SetAttributeValue("type", "imdb");
                     tvShow.Add(imdbId);
                 }
 
-                if (series.TmdbId > 0)
+                var tmdbIdValue = series.GetExternalLink("TMDB").Id;
+                if (tmdbIdValue.IsNotNullOrWhiteSpace())
                 {
-                    var tmdbId = new XElement("uniqueid", series.TmdbId);
+                    var tmdbId = new XElement("uniqueid", tmdbIdValue);
                     tmdbId.SetAttributeValue("type", "tmdb");
                     tvShow.Add(tmdbId);
                 }
 
-                if (series.TvMazeId > 0)
+                var tvMazeIdValue = series.GetExternalLink("TVMaze").Id;
+                if (tvMazeIdValue.IsNotNullOrWhiteSpace())
                 {
-                    var tvMazeId = new XElement("uniqueid", series.TvMazeId);
+                    var tvMazeId = new XElement("uniqueid", tvMazeIdValue);
                     tvMazeId.SetAttributeValue("type", "tvmaze");
                     tvShow.Add(tvMazeId);
                 }

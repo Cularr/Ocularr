@@ -2,7 +2,7 @@ using NzbDrone.Core.Annotations;
 
 namespace NzbDrone.Core.Notifications
 {
-    public enum MetadataLinkType
+    public enum MetadataLinkType // TODO: Delete later and use ExternalLink
     {
         [FieldOption(Label = "IMDb")]
         Imdb = 0,

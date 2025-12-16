@@ -184,24 +184,54 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             var series = new Series();
             series.TvdbId = show.TvdbId;
 
+            // Map external IDs to ExternalLinks
+            var links = new List<ExternalLink>();
+
             if (show.TvRageId.HasValue)
             {
-                series.TvRageId = show.TvRageId.Value;
+                links.Add(new ExternalLink { Name = "TVRage", Id = show.TvRageId.Value.ToString(), Url = new Uri($"https://www.tvrage.com/shows/id-{show.TvRageId.Value}") });
             }
 
             if (show.TvMazeId.HasValue)
             {
-                series.TvMazeId = show.TvMazeId.Value;
+                links.Add(new ExternalLink { Name = "TVMaze", Id = show.TvMazeId.Value.ToString(), Url = new Uri($"https://www.tvmaze.com/shows/{show.TvMazeId.Value}") });
             }
 
             if (show.TmdbId.HasValue)
             {
-                series.TmdbId = show.TmdbId.Value;
+                links.Add(new ExternalLink { Name = "TMDB", Id = show.TmdbId.Value.ToString(), Url = new Uri($"https://www.themoviedb.org/tv/{show.TmdbId.Value}") });
             }
 
-            series.ImdbId = show.ImdbId;
-            series.MalIds = show.MalIds;
-            series.AniListIds = show.AniListIds;
+            if (!string.IsNullOrEmpty(show.ImdbId))
+            {
+                links.Add(new ExternalLink { Name = "IMDb", Id = show.ImdbId, Url = new Uri($"https://www.imdb.com/title/{show.ImdbId}") });
+            }
+
+            if (show.MalIds != null)
+            {
+                foreach (var id in show.MalIds)
+                {
+                    links.Add(new ExternalLink { Name = "MyAnimeList", Id = id.ToString(), Url = new Uri($"https://myanimelist.net/anime/{id}") });
+                }
+            }
+
+            if (show.AniListIds != null)
+            {
+                foreach (var id in show.AniListIds)
+                {
+                    links.Add(new ExternalLink { Name = "AniList", Id = id.ToString(), Url = new Uri($"https://anilist.co/anime/{id}") });
+                }
+            }
+
+            foreach (var link in links)
+            {
+                var existing = series.ExternalLinks.FirstOrDefault(l => l.Name == link.Name && l.Id == link.Id);
+                if (existing == null)
+                {
+                    series.ExternalLinks.Add(link);
+                }
+            }
+
             series.Title = show.Title;
             series.CleanTitle = Parser.Parser.CleanSeriesTitle(show.Title);
             series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
@@ -17,33 +18,13 @@ namespace NzbDrone.Core.Comic
             Volumes = new List<Volume>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
-            MalIds = new HashSet<int>();
-            AniListIds = new HashSet<int>();
+            ExternalLinks = new List<ExternalLink>();
         }
 
         // TODO: Rename to MangaBakaId
         public int TvdbId { get; set; } // To MbId (MangaBakaID)
 
-        // TODO: Remove
-        public int TvRageId { get; set; } // Del
-        public int TvMazeId { get; set; } // Del
-        public string ImdbId { get; set; } // Del
-        public int TmdbId { get; set; } // Del
-
-        // TODO: Remove
-        public HashSet<int> MalIds { get; set; } // Del
-        public HashSet<int> AniListIds { get; set; } // Del
-
-        // TODO: Uncomment and implement. Here will external Ids be mapped.
-        // public List<ExternalLink> Links { get; set; }
-        /*
-            public class ExternalLink : IEmbeddedDocument
-            {
-                public string Name { get; set; } // Name of the Site
-                public Uri Url { get; set; } // Url to lead to
-                public string Id { get; set; } // The external id
-            }
-        */
+        public List<ExternalLink> ExternalLinks { get; set; }
 
         public string Title { get; set; }
         public string CleanTitle { get; set; }
@@ -130,5 +111,7 @@ namespace NzbDrone.Core.Comic
             Tags = otherSeries.Tags;
             AddOptions = otherSeries.AddOptions;
         }
+
+        public ExternalLink GetExternalLink(string name) => ExternalLinks.FirstOrDefault(l => l.Name.EqualsIgnoreCase(name));
     }
 }

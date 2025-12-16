@@ -16,8 +16,7 @@ namespace NzbDrone.Core.Comic
         Series AddSeries(Series newSeries);
         List<Series> AddSeries(List<Series> newSeries);
         Series FindByTvdbId(int tvdbId);
-        Series FindByTvRageId(int tvRageId);
-        Series FindByImdbId(string imdbId);
+        Series FindByExternalId(string name, string id);
         Series FindByTitle(string title);
         Series FindByTitle(string title, int year);
         Series FindByTitleInexact(string title);
@@ -87,19 +86,14 @@ namespace NzbDrone.Core.Comic
             return newSeries;
         }
 
-        public Series FindByTvdbId(int tvRageId)
+        public Series FindByTvdbId(int tvdbId)
         {
-            return _seriesRepository.FindByTvdbId(tvRageId);
+            return _seriesRepository.FindByTvdbId(tvdbId);
         }
 
-        public Series FindByTvRageId(int tvRageId)
+        public Series FindByExternalId(string name, string id)
         {
-            return _seriesRepository.FindByTvRageId(tvRageId);
-        }
-
-        public Series FindByImdbId(string imdbId)
-        {
-            return _seriesRepository.FindByImdbId(imdbId);
+            return _seriesRepository.FindByExternalId(name, id);
         }
 
         public Series FindByTitle(string title)

@@ -89,12 +89,7 @@ namespace NzbDrone.Core.Comic
             series.Title = seriesInfo.Title;
             series.Year = seriesInfo.Year;
             series.TitleSlug = seriesInfo.TitleSlug;
-            series.TvRageId = seriesInfo.TvRageId;
-            series.TvMazeId = seriesInfo.TvMazeId;
-            series.TmdbId = seriesInfo.TmdbId;
-            series.ImdbId = seriesInfo.ImdbId;
-            series.MalIds = seriesInfo.MalIds;
-            series.AniListIds = seriesInfo.AniListIds;
+            series.ExternalLinks = seriesInfo.ExternalLinks;
             series.ReleaseTime = seriesInfo.ReleaseTime;
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;

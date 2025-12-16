@@ -13,8 +13,7 @@ namespace NzbDrone.Core.Comic
         Series FindByTitle(string cleanTitle, int year);
         List<Series> FindByTitleInexact(string cleanTitle);
         Series FindByTvdbId(int tvdbId);
-        Series FindByTvRageId(int tvRageId);
-        Series FindByImdbId(string imdbId);
+        Series FindByExternalId(string name, string id);
         Series FindByPath(string path);
         Dictionary<int, int> AllSeriesTvdbIds();
         Dictionary<int, string> AllSeriesPaths();
@@ -70,14 +69,40 @@ namespace NzbDrone.Core.Comic
             return Query(s => s.TvdbId == tvdbId).SingleOrDefault();
         }
 
-        public Series FindByTvRageId(int tvRageId)
+        public Series FindByExternalId(string name, string id)
         {
-            return Query(s => s.TvRageId == tvRageId).SingleOrDefault();
-        }
+            // TODO: Use a extra Link table for better performance and simpler queries
+            using (var conn = _database.OpenConnection())
+            {
+                string sql;
 
-        public Series FindByImdbId(string imdbId)
-        {
-            return Query(s => s.ImdbId == imdbId).SingleOrDefault();
+                if (_database.DatabaseType == DatabaseType.PostgreSQL)
+                {
+                    // PostgreSQL: Use jsonb operators for efficient JSON querying
+                    sql = @"
+                SELECT * FROM ""Series""
+                WHERE EXISTS (
+                    SELECT 1 FROM jsonb_array_elements(""ExternalLinks"") AS link
+                    WHERE LOWER(link->>'Name') = LOWER(@Name)
+                    AND LOWER(link->>'Id') = LOWER(@Id)
+                )
+                LIMIT 1";
+                }
+                else
+                {
+                    // SQLite: Use json_each for JSON array iteration
+                    sql = @"
+                SELECT * FROM ""Series""
+                WHERE EXISTS (
+                    SELECT 1 FROM json_each(""ExternalLinks"") AS link
+                    WHERE LOWER(json_extract(link.value, '$.Name')) = LOWER(@Name)
+                    AND LOWER(json_extract(link.value, '$.Id')) = LOWER(@Id)
+                )
+                LIMIT 1";
+                }
+
+                return conn.Query<Series>(sql, new { Name = name, Id = id }).FirstOrDefault();
+            }
         }
 
         public Series FindByPath(string path)

@@ -34,11 +34,7 @@ public class SeriesResource : RestResource
     public bool UseSceneNumbering { get; set; }
     public int Runtime { get; set; }
     public int TvdbId { get; set; }
-    public int TvRageId { get; set; }
-    public int TvMazeId { get; set; }
-    public int TmdbId { get; set; }
-    public HashSet<int>? MalIds { get; set; }
-    public HashSet<int>? AniListIds { get; set; }
+    public List<ExternalLink> ExternalLinks { get; set; } = new();
     public DateTime? FirstReleased { get; set; }
     public DateTime? LastReleased { get; set; }
     public Order SeriesType { get; set; }
@@ -87,16 +83,11 @@ public static class SeriesResourceMapper
             UseSceneNumbering = model.UseSceneNumbering,
             Runtime = model.Runtime,
             TvdbId = model.TvdbId,
-            TvRageId = model.TvRageId,
-            TvMazeId = model.TvMazeId,
-            TmdbId = model.TmdbId,
-            MalIds = model.MalIds,
-            AniListIds = model.AniListIds,
+            ExternalLinks = model.ExternalLinks,
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
             SeriesType = model.Ordering,
             CleanTitle = model.CleanTitle,
-            ImdbId = model.ImdbId,
             TitleSlug = model.TitleSlug,
             ContentRating = model.ContentRating,
             Genres = model.Genres,
@@ -130,15 +121,10 @@ public static class SeriesResourceMapper
             UseSceneNumbering = resource.UseSceneNumbering,
             Runtime = resource.Runtime,
             TvdbId = resource.TvdbId,
-            TvRageId = resource.TvRageId,
-            TvMazeId = resource.TvMazeId,
-            TmdbId = resource.TmdbId,
-            MalIds = resource.MalIds,
-            AniListIds = resource.AniListIds,
+            ExternalLinks = resource.ExternalLinks,
             FirstReleased = resource.FirstReleased,
             Ordering = resource.SeriesType,
             CleanTitle = resource.CleanTitle,
-            ImdbId = resource.ImdbId,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
             ContentRating = resource.ContentRating,

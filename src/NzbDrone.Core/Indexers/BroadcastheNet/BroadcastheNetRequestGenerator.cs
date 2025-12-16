@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.IndexerSearch.Definitions;
 
@@ -236,9 +237,10 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                 return true;
             }
 
-            if (searchCriteria.Series.TvRageId != 0)
+            var tvRageId = searchCriteria.Series.GetExternalLink("TVRage").Id;
+            if (tvRageId.IsNotNullOrWhiteSpace())
             {
-                parameters.Tvrage = $"{searchCriteria.Series.TvRageId}";
+                parameters.Tvrage = $"{tvRageId}";
                 return true;
             }
 
