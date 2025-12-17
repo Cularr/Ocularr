@@ -248,7 +248,8 @@ namespace NzbDrone.Core.IndexerSearch
                 // - Mapped on Release Volume Number with sceneMapping.SceneVolumeNumber specified and optionally sceneMapping.VolumeNumber. This translates via episode.SceneVolumeNumber/VolumeNumber to specific episodes.
                 // - Mapped on Episode Volume Number with optionally sceneMapping.VolumeNumber. This translates from episode.SceneVolumeNumber/VolumeNumber to specific releases. (Filter by episode.VolumeNumber or globally)
 
-                var ignoreSceneNumbering = sceneMapping.SceneOrigin == "tvdb" || sceneMapping.SceneOrigin == "unknown:tvdb";
+                // If the title type is not Scene, use the provider's numbering instead of scene numbering
+                var ignoreSceneNumbering = sceneMapping.TitleType != TitleType.Scene;
                 var mappingSceneVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative();
                 var mappingVolumeNumber = sceneMapping.VolumeNumber.NonNegative();
 

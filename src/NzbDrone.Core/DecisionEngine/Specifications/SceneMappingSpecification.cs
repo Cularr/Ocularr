@@ -24,44 +24,24 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            if (remoteEpisode.SceneMapping.SceneOrigin.IsNullOrWhiteSpace())
-            {
-                _logger.Debug("No explicit scene origin in scene mapping.");
-                return DownloadSpecDecision.Accept();
-            }
-
-            var split = remoteEpisode.SceneMapping.SceneOrigin.Split(':');
-
-            var isInteractive = information.SearchCriteria is { InteractiveSearch: true };
-
+            // Check if the comment indicates special handling requirements
             if (remoteEpisode.SceneMapping.Comment.IsNotNullOrWhiteSpace())
             {
-                _logger.Debug("SceneMapping has origin {0} with comment '{1}'.", remoteEpisode.SceneMapping.SceneOrigin, remoteEpisode.SceneMapping.Comment);
-            }
-            else
-            {
-                _logger.Debug("SceneMapping has origin {0}.", remoteEpisode.SceneMapping.SceneOrigin);
-            }
+                var comment = remoteEpisode.SceneMapping.Comment.ToLowerInvariant();
 
-            if (split[0] == "mixed")
-            {
-                _logger.Debug("SceneMapping origin is explicitly mixed, this means these were released with multiple unidentifiable numbering schemes.");
+                _logger.Debug("SceneMapping has comment: '{0}'", remoteEpisode.SceneMapping.Comment);
 
-                if (remoteEpisode.SceneMapping.Comment.IsNotNullOrWhiteSpace())
+                // Check for ambiguous numbering indicators in comments
+                if (comment.Contains("mixed") || comment.Contains("ambiguous"))
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AmbiguousNumbering, "{0} has ambiguous numbering");
+                    _logger.Debug("SceneMapping indicates mixed/ambiguous numbering schemes.");
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AmbiguousNumbering, remoteEpisode.SceneMapping.Comment);
                 }
-                else
+
+                if (comment.Contains("unknown"))
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AmbiguousNumbering, "Ambiguous numbering");
+                    _logger.Debug("SceneMapping has unknown numbering scheme. {0}", remoteEpisode.SceneMapping.Comment);
                 }
-            }
-
-            if (split[0] == "unknown")
-            {
-                var type = split.Length >= 2 ? split[1] : "scene";
-
-                _logger.Debug("SceneMapping origin is explicitly unknown, unsure what numbering scheme it uses but '{0}' will be assumed. Provide full release title to Sonarr/TheXEM team.", type);
             }
 
             return DownloadSpecDecision.Accept();

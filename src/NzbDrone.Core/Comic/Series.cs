@@ -30,17 +30,6 @@ namespace NzbDrone.Core.Comic
         public string CleanTitle { get; set; }
         public string SortTitle { get; set; }
 
-        // TODO: Uncomment and implement
-        // public List<AlternativeTitle> AlternativeTitles { get; set; }
-        /*
-            public class AlternativeTitle : IEmbeddedDocument
-            {
-                public Language Language { get; set; }
-                public string Title { get; set; }
-                public TitleType Type { get; set; } // Enum Romanized, Native or Alternative
-            }
-        */
-
         public SeriesStatusType Status { get; set; }
         public string Overview { get; set; }
 
@@ -61,8 +50,8 @@ namespace NzbDrone.Core.Comic
 
         public string Publisher { get; set; }
 
-        // Important for crossmapping
-        public bool UseSceneNumbering { get; set; } // TODO: Rename? to what? UseScanNumbering? Let it stay for now.
+        // Important for crossmapping and alternate titles
+        public bool UseSceneNumbering { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
         public int Year { get; set; }

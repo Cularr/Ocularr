@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Parser
                 MappedVolumeNumber = parsedEpisodeInfo.VolumeNumber
             };
 
-            // For now we just detect tvdb vs scene, but we can do multiple 'origins' in the future.
+            // Determine if the source uses scene numbering or provider numbering
             var sceneSource = true;
             if (sceneMapping != null)
             {
@@ -204,11 +204,12 @@ namespace NzbDrone.Core.Parser
                     }
                 }
 
-                if (sceneMapping.SceneOrigin == "tvdb")
+                // If the title type is not Scene, use the provider's numbering
+                if (sceneMapping.TitleType != TitleType.Scene)
                 {
                     sceneSource = false;
                 }
-                else if (sceneMapping.Type == "XemService" &&
+                else if (sceneMapping.ProviderName == "XemService" &&
                          sceneMapping.SceneVolumeNumber.NonNegative().HasValue &&
                          parsedEpisodeInfo.VolumeNumber == 1 &&
                          sceneMapping.SceneVolumeNumber != parsedEpisodeInfo.VolumeNumber)

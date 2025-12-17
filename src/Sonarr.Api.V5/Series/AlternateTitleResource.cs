@@ -8,7 +8,8 @@ public class AlternateTitleResource
     public string? Title { get; set; }
     public int? VolumeNumber { get; set; }
     public int? SceneVolumeNumber { get; set; }
-    public string? SceneOrigin { get; set; }
+
+    public TitleType TitleType { get; set; }
     public string? Comment { get; set; }
 }
 
@@ -28,7 +29,7 @@ public static class AlternateTitleResourceMapper
             Title = sceneMapping.Title,
             VolumeNumber = sceneMapping.VolumeNumber,
             SceneVolumeNumber = sceneMapping.SceneVolumeNumber,
-            SceneOrigin = sceneMapping.SceneOrigin,
+            TitleType = sceneMapping.TitleType,
             Comment = comment
         };
     }

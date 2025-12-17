@@ -61,7 +61,8 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
             var names = mappings.Where(n => volumeNumbers.Contains(n.VolumeNumber ?? -1) ||
                                             sceneVolumeNumbers.Contains(n.SceneVolumeNumber ?? -1) ||
-                                            ((n.VolumeNumber ?? -1) == -1 && (n.SceneVolumeNumber ?? -1) == -1 && n.SceneOrigin != "tvdb"))
+                                            ((n.VolumeNumber ?? -1) == -1 && (n.SceneVolumeNumber ?? -1) == -1 && n.TitleType == TitleType.Scene))
+                                .Where(n => IsEnglish(n.SearchTerm))
                                 .Select(n => n.SearchTerm)
                                 .Distinct(StringComparer.InvariantCultureIgnoreCase)
                                 .ToList();
@@ -160,7 +161,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                         foreach (var sceneMapping in mappings)
                         {
                             sceneMapping.ParseTerm = sceneMapping.Title.CleanSeriesTitle();
-                            sceneMapping.Type = providerType;
+                            sceneMapping.ProviderName = providerType;
                         }
 
                         var existing = _repository.GetAllByType(providerType);
