@@ -19,7 +19,7 @@ namespace Sonarr.Api.V5.Episodes
         public string? ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
         public DateTime? LastSearchTime { get; set; }
-        public int Runtime { get; set; }
+        public int PageCount { get; set; }
         public string? FinaleType { get; set; }
         public string? Overview { get; set; }
         public EpisodeFileResource? EpisodeFile { get; set; }
@@ -57,7 +57,7 @@ namespace Sonarr.Api.V5.Episodes
                 Title = model.Title,
                 ReleaseDate = model.ReleaseDate,
                 ReleaseDateUtc = model.ReleaseDateUtc,
-                Runtime = model.Runtime,
+                PageCount = model.PageCount,
                 FinaleType = model.FinaleType,
                 Overview = model.Overview,
                 LastSearchTime = model.LastSearchTime,

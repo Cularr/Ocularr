@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Comic
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public DateTime? LastSearchTime { get; set; }
-        public int Runtime { get; set; }
+        public int PageCount { get; set; }
         public string FinaleType { get; set; }
 
         public string SeriesTitle { get; private set; }

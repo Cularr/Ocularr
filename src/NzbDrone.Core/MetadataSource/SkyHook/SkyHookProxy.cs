@@ -255,7 +255,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             if (show.Runtime != null)
             {
-                series.Runtime = show.Runtime.Value;
+                series.PagesPerChapter = show.Runtime.Value;
             }
 
             series.Publisher = show.Publisher;
@@ -325,7 +325,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             episode.ReleaseDate = oracleEpisode.ReleaseDate;
             episode.ReleaseDateUtc = oracleEpisode.ReleaseDateUtc;
-            episode.Runtime = oracleEpisode.Runtime;
+            episode.PageCount = oracleEpisode.Runtime;
             episode.FinaleType = oracleEpisode.FinaleType;
 
             episode.Ratings = MapRatings(oracleEpisode.Rating);

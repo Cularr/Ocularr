@@ -32,7 +32,7 @@ public class SeriesResource : RestResource
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public bool UseSceneNumbering { get; set; }
-    public int Runtime { get; set; }
+    public int PagesPerChapter { get; set; }
     public int TvdbId { get; set; }
     public List<ExternalLink> ExternalLinks { get; set; } = new();
     public DateTime? FirstReleased { get; set; }
@@ -81,7 +81,7 @@ public static class SeriesResourceMapper
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             UseSceneNumbering = model.UseSceneNumbering,
-            Runtime = model.Runtime,
+            PagesPerChapter = model.PagesPerChapter,
             TvdbId = model.TvdbId,
             ExternalLinks = model.ExternalLinks,
             FirstReleased = model.FirstReleased,
@@ -119,7 +119,7 @@ public static class SeriesResourceMapper
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             UseSceneNumbering = resource.UseSceneNumbering,
-            Runtime = resource.Runtime,
+            PagesPerChapter = resource.PagesPerChapter,
             TvdbId = resource.TvdbId,
             ExternalLinks = resource.ExternalLinks,
             FirstReleased = resource.FirstReleased,

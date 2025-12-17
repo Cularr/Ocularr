@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     var creators = string.Join(" , ", series.Creators.ConvertAll(c => c.Name).GetRange(0, Math.Min(3, series.Creators.Count))); // Note: Keeping MetadataServices for now, even if not usefull.
                     details.Add(new XElement("actors", creators));
                     details.Add(new XElement("description", episode.Overview));
-                    details.Add(new XElement("length", series.Runtime));
+                    details.Add(new XElement("length", series.PagesPerChapter));
 
                     if (series.ContentRating.IsNotNullOrWhiteSpace() &&
                         ValidContentRating.Contains(series.ContentRating.ToUpperInvariant()))

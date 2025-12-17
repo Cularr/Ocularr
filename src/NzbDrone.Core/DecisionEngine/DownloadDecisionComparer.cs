@@ -188,12 +188,12 @@ namespace NzbDrone.Core.DecisionEngine
                 var qualityOrGroup = qualityProfile.Items[qualityIndex.Index];
                 var item = qualityOrGroup.Quality == null ? qualityOrGroup.Items[qualityIndex.GroupIndex] : qualityOrGroup;
                 var preferredSize = item.PreferredSize;
-                var runtime = GetRuntime(remoteEpisode);
+                var pageCount = GetPageCount(remoteEpisode);
 
                 // If no value for preferred it means unlimited so fallback to sort largest is best
-                if (preferredSize.HasValue && runtime > 0)
+                if (preferredSize.HasValue && pageCount > 0)
                 {
-                    var preferredReleaseSize = runtime * preferredSize.Value.Megabytes();
+                    var preferredReleaseSize = pageCount * preferredSize.Value.Megabytes();
 
                     // Calculate closest to the preferred size
                     return Math.Abs((remoteEpisode.Release.Size - preferredReleaseSize).Round(200.Megabytes())) * (-1);
@@ -207,14 +207,14 @@ namespace NzbDrone.Core.DecisionEngine
             return sizeCompare;
         }
 
-        private static int GetRuntime(RemoteEpisode remoteEpisode)
+        private static int GetPageCount(RemoteEpisode remoteEpisode)
         {
             if (remoteEpisode.Episodes.Count == 0)
             {
-                return remoteEpisode.Series.Runtime;
+                return remoteEpisode.Series.PagesPerChapter;
             }
 
-            return remoteEpisode.Episodes.Sum(episode => episode.Runtime > 0 ? episode.Runtime : remoteEpisode.Series.Runtime);
+            return remoteEpisode.Episodes.Sum(episode => episode.PageCount > 0 ? episode.PageCount : remoteEpisode.Series.PagesPerChapter);
         }
     }
 }

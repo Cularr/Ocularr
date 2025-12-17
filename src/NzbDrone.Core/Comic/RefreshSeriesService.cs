@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Comic
             series.CleanTitle = seriesInfo.CleanTitle;
             series.SortTitle = seriesInfo.SortTitle;
             series.LastInfoSync = DateTime.UtcNow;
-            series.Runtime = seriesInfo.Runtime;
+            series.PagesPerChapter = seriesInfo.PagesPerChapter;
             series.Images = seriesInfo.Images;
             series.Publisher = seriesInfo.Publisher;
             series.FirstReleased = seriesInfo.FirstReleased;

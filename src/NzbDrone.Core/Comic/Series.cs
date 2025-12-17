@@ -42,8 +42,8 @@ namespace NzbDrone.Core.Comic
         public bool VolumeFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
 
-        // TODO: Repurpose to average PageCount per Chapter.
-        public int Runtime { get; set; } // Current Episode length in minutes.
+        // Average number of pages per chapter
+        public int PagesPerChapter { get; set; }
 
         public List<MediaCover.MediaCover> Images { get; set; }
         public Order Ordering { get; set; }

@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
@@ -38,40 +37,26 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var seriesRuntime = subject.Series.Runtime;
-            var runtime = 0;
+            var seriesPageCount = subject.Series.PagesPerChapter;
+            var totalPages = 0;
 
-            if (seriesRuntime == 0)
+            if (seriesPageCount == 0)
             {
-                var firstVolumeNumber = subject.Series.Volumes.Where(s => s.VolumeNumber > 0).Min(s => s.VolumeNumber);
-                var pilotEpisode = _episodeService.GetEpisodesByVolume(subject.Series.Id, firstVolumeNumber).First();
-
-                if (subject.Episodes.First().VolumeNumber == pilotEpisode.VolumeNumber)
-                {
-                    // If the first episode has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
-                    var gracePeriodEnd = (pilotEpisode.ReleaseDateUtc ?? subject.Release.PublishDate).AddHours(24);
-
-                    // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode releasing.
-                    if (subject.Episodes.All(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.Before(gracePeriodEnd)))
-                    {
-                        _logger.Debug("Series runtime is 0, but all episodes in release released within 24 hours of first episode in volume, defaulting runtime to 45 minutes");
-                        seriesRuntime = 45;
-                    }
-                }
+                _logger.Debug("Series average pages per chapter is not set, defaulting to 30 pages per chapter");
+                seriesPageCount = 30;
             }
 
-            // For each episode use the runtime of the episode or fallback to the series runtime
-            // (which in turn might have fallen back to a default runtime of 45)
+            // For each episode use the page count of the episode or fallback to the series average page count
             foreach (var episode in subject.Episodes)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : seriesRuntime;
+                totalPages += episode.PageCount > 0 ? episode.PageCount : seriesPageCount;
             }
 
-            // Reject if the run time is 0
-            if (runtime == 0)
+            // Reject if the page count is 0
+            if (totalPages == 0)
             {
-                _logger.Debug("Runtime of all episodes is 0, unable to validate size until it is available, rejecting");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.UnknownRuntime, "Runtime of all episodes is 0, unable to validate size until it is available");
+                _logger.Debug("Page count of all episodes is 0, unable to validate size until it is available, rejecting");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.UnknownRuntime, "Page count of all episodes is 0, unable to validate size until it is available");
             }
 
             var qualityProfile = subject.Series.QualityProfile.Value;
@@ -83,16 +68,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 var minSize = item.MinSize.Value.Megabytes();
 
-                // Multiply maxSize by runtime of all episodes
-                minSize *= runtime;
+                // Multiply minSize by total pages of all episodes
+                minSize *= totalPages;
 
                 // If the parsed size is smaller than minSize we don't want it
                 if (subject.Release.Size < minSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var pagesMessage = subject.Episodes.Count == 1 ? $"{totalPages} pages" : $"{subject.Episodes.Count} episodes totalling {totalPages} pages";
 
-                    _logger.Debug("Item: {0}, Size: {1} is smaller than minimum allowed size ({2} bytes for {3}), rejecting.", subject, subject.Release.Size, minSize, runtimeMessage);
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BelowMinimumSize, "{0} is smaller than minimum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), minSize.SizeSuffix(), runtimeMessage);
+                    _logger.Debug("Item: {0}, Size: {1} is smaller than minimum allowed size ({2} bytes for {3}), rejecting.", subject, subject.Release.Size, minSize, pagesMessage);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BelowMinimumSize, "{0} is smaller than minimum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), minSize.SizeSuffix(), pagesMessage);
                 }
             }
 
@@ -104,16 +89,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 var maxSize = item.MaxSize.Value.Megabytes();
 
-                // Multiply maxSize by runtime of all episodes
-                maxSize *= runtime;
+                // Multiply maxSize by total pages of all episodes
+                maxSize *= totalPages;
 
                 // If the parsed size is greater than maxSize we don't want it
                 if (subject.Release.Size > maxSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var pagesMessage = subject.Episodes.Count == 1 ? $"{totalPages} pages" : $"{subject.Episodes.Count} episodes totalling {totalPages} pages";
 
-                    _logger.Debug("Item: {0}, Size: {1} is greater than maximum allowed size ({2} for {3}), rejecting", subject, subject.Release.Size, maxSize, runtimeMessage);
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AboveMaximumSize, "{0} is larger than maximum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), maxSize.SizeSuffix(), runtimeMessage);
+                    _logger.Debug("Item: {0}, Size: {1} is greater than maximum allowed size ({2} for {3}), rejecting", subject, subject.Release.Size, maxSize, pagesMessage);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AboveMaximumSize, "{0} is larger than maximum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), maxSize.SizeSuffix(), pagesMessage);
                 }
             }
 

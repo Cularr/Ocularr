@@ -81,7 +81,7 @@ public class CalendarFeedController : Controller
             else
             {
                 occurrence.Start = new CalDateTime(episode.ReleaseDateUtc!.Value, true);
-                occurrence.End = new CalDateTime(episode.ReleaseDateUtc.Value.AddMinutes(series.Runtime), true);
+                occurrence.End = new CalDateTime(episode.ReleaseDateUtc.Value, true);
             }
 
             switch (series.Ordering)

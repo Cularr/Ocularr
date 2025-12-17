@@ -41,7 +41,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 return DetectSampleResult.Indeterminate;
             }
 
-            return IsSample(path, fileRuntime.Value, series.Runtime);
+            return IsSample(path, fileRuntime.Value, series.PagesPerChapter);
         }
 
         public DetectSampleResult IsSample(LocalEpisode localEpisode)
@@ -53,11 +53,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 return extensionResult;
             }
 
-            var runtime = 0;
+            var totalPages = 0;
 
             foreach (var episode in localEpisode.Episodes)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : localEpisode.Series.Runtime;
+                totalPages += episode.PageCount > 0 ? episode.PageCount : localEpisode.Series.PagesPerChapter;
             }
 
             if (localEpisode.MediaInfo == null)
@@ -66,13 +66,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 return DetectSampleResult.Indeterminate;
             }
 
-            if (runtime == 0)
+            if (totalPages == 0)
             {
-                _logger.Debug("Series runtime is 0, defaulting runtime to 45 minutes");
-                runtime = 45;
+                _logger.Debug("Series page count is 0, defaulting to 20 pages");
+                totalPages = 30;
             }
 
-            return IsSample(localEpisode.Path, localEpisode.MediaInfo.RunTime, runtime);
+            return IsSample(localEpisode.Path, localEpisode.MediaInfo.RunTime, totalPages);
         }
 
         private DetectSampleResult IsSample(string path, bool isSpecial)

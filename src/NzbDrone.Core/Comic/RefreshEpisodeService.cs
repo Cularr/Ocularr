@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Comic
                     episodeToUpdate.Overview = episode.Overview;
                     episodeToUpdate.ReleaseDate = episode.ReleaseDate;
                     episodeToUpdate.ReleaseDateUtc = episode.ReleaseDateUtc;
-                    episodeToUpdate.Runtime = episode.Runtime;
+                    episodeToUpdate.PageCount = episode.PageCount;
                     episodeToUpdate.FinaleType = episode.FinaleType;
                     episodeToUpdate.Ratings = episode.Ratings;
                     episodeToUpdate.Images = episode.Images;
@@ -207,7 +207,6 @@ namespace NzbDrone.Core.Comic
 
                 foreach (var episode in group.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber))
                 {
-                    episode.ReleaseDateUtc = episode.ReleaseDateUtc.Value.AddMinutes(series.Runtime * episodeCount);
                     episodeCount++;
                 }
             }
