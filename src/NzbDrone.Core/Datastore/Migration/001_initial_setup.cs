@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("CleanTitle").AsString()
                 .WithColumn("Status").AsInt32()
                 .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("ReleaseTime").AsString().Nullable()
+                .WithColumn("ReleaseSchedule").AsInt32().WithDefaultValue(0)
                 .WithColumn("Images").AsString()
                 .WithColumn("Path").AsString()
                 .WithColumn("Monitored").AsBoolean()

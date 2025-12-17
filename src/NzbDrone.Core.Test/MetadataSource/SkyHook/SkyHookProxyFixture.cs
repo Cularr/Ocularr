@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.CleanTitle.Should().Be(Parser.Parser.CleanSeriesTitle(series.Title));
             series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.TvdbId));
             series.Overview.Should().NotBeNullOrWhiteSpace();
-            series.ReleaseTime.Should().NotBeNullOrWhiteSpace();
+            series.ReleaseSchedule.Should().BeDefined();
             series.FirstReleased.Should().HaveValue();
             series.FirstReleased.Value.Kind.Should().Be(DateTimeKind.Utc);
             series.Images.Should().NotBeEmpty();

@@ -260,10 +260,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             series.Publisher = show.Publisher;
 
-            if (show.TimeOfDay != null)
-            {
-                series.ReleaseTime = string.Format("{0:00}:{1:00}", show.TimeOfDay.Hours, show.TimeOfDay.Minutes);
-            }
+            series.ReleaseSchedule = ReleaseSchedule.Unknown;
 
             series.TitleSlug = show.Slug;
             series.Status = MapSeriesStatus(show.Status);

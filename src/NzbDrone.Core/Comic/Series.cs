@@ -33,8 +33,7 @@ namespace NzbDrone.Core.Comic
         public SeriesStatusType Status { get; set; }
         public string Overview { get; set; }
 
-        // TODO: Replace with ReleaseSchedule frequency enum: "Daily", "Weekly", "Monthly", "Yearly", "Irregular"
-        public string ReleaseTime { get; set; } // Does not apply to manga/comic as they are more weekly scheduled or similar, not time based.
+        public ReleaseSchedule ReleaseSchedule { get; set; }
 
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }

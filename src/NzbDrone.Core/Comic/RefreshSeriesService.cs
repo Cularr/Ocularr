@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Comic
             series.Year = seriesInfo.Year;
             series.TitleSlug = seriesInfo.TitleSlug;
             series.ExternalLinks = seriesInfo.ExternalLinks;
-            series.ReleaseTime = seriesInfo.ReleaseTime;
+            series.ReleaseSchedule = seriesInfo.ReleaseSchedule;
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
             series.Status = seriesInfo.Status;
