@@ -19,13 +19,15 @@ namespace NzbDrone.Core.Notifications.Trakt
     {
         private readonly ITraktProxy _proxy;
         private readonly INotificationRepository _notificationRepository;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly ILocalizationService _localizationService;
         private readonly Logger _logger;
 
-        public Trakt(ITraktProxy proxy, INotificationRepository notificationRepository, ILocalizationService localizationService, Logger logger)
+        public Trakt(ITraktProxy proxy, INotificationRepository notificationRepository, IExternalLinkService externalLinkService, ILocalizationService localizationService, Logger logger)
         {
             _proxy = proxy;
             _notificationRepository = notificationRepository;
+            _externalLinkService = externalLinkService;
             _localizationService = localizationService;
             _logger = logger;
         }
@@ -205,7 +207,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.GetExternalLink("IMDb")?.Id ?? string.Empty,
+                    Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
                 Volumes = payloadVolumes,
             });
@@ -244,7 +246,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
+                    Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
                 Volumes = payloadVolumes,
             });
@@ -266,7 +268,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
+                    Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 }
             });
 
@@ -287,7 +289,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Ids = new TraktShowIdsResource
                 {
                     Tvdb = series.TvdbId,
-                    Imdb = series.GetExternalLink("IMDb")?.Id ?? "",
+                    Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
             });
 

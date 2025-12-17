@@ -20,7 +20,9 @@ namespace NzbDrone.Core.Comic
     public class RefreshSeriesService : IExecute<RefreshSeriesCommand>
     {
         private readonly IProvideSeriesInfo _seriesInfo;
+        private readonly IProvideExternalLinks _externalLinksProvider;
         private readonly ISeriesService _seriesService;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly IRefreshEpisodeService _refreshEpisodeService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
@@ -30,7 +32,9 @@ namespace NzbDrone.Core.Comic
         private readonly Logger _logger;
 
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
+                                    IProvideExternalLinks externalLinksProvider,
                                     ISeriesService seriesService,
+                                    IExternalLinkService externalLinkService,
                                     IRefreshEpisodeService refreshEpisodeService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
@@ -40,7 +44,9 @@ namespace NzbDrone.Core.Comic
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
+            _externalLinksProvider = externalLinksProvider;
             _seriesService = seriesService;
+            _externalLinkService = externalLinkService;
             _refreshEpisodeService = refreshEpisodeService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
@@ -89,7 +95,6 @@ namespace NzbDrone.Core.Comic
             series.Title = seriesInfo.Title;
             series.Year = seriesInfo.Year;
             series.TitleSlug = seriesInfo.TitleSlug;
-            series.ExternalLinks = seriesInfo.ExternalLinks;
             series.ReleaseSchedule = seriesInfo.ReleaseSchedule;
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
@@ -121,6 +126,10 @@ namespace NzbDrone.Core.Comic
             series.Volumes = UpdateVolumes(series, seriesInfo);
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
+
+            var externalLinks = _externalLinksProvider.GetExternalLinks(series.TvdbId);
+            _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
+
             _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);

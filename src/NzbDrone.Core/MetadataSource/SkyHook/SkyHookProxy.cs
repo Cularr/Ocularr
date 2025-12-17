@@ -18,7 +18,7 @@ using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MetadataSource.SkyHook
 {
-    public class SkyHookProxy : IProvideSeriesInfo, ISearchForNewSeries
+    public class SkyHookProxy : IProvideSeriesInfo, IProvideExternalLinks, ISearchForNewSeries
     {
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
@@ -179,39 +179,62 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return series;
         }
 
-        private Series MapSeries(ShowResource show)
+        public List<ExternalLink> GetExternalLinks(int tvdbSeriesId)
         {
-            var series = new Series();
-            series.TvdbId = show.TvdbId;
+            var httpRequest = _requestBuilder.Create()
+                                             .SetSegment("route", "shows")
+                                             .Resource(tvdbSeriesId.ToString())
+                                             .Build();
 
-            // Map external IDs to ExternalLinks
+            httpRequest.AllowAutoRedirect = true;
+            httpRequest.SuppressHttpError = true;
+
+            var httpResponse = _httpClient.Get<ShowResource>(httpRequest);
+
+            if (httpResponse.HasHttpError)
+            {
+                if (httpResponse.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return new List<ExternalLink>();
+                }
+                else
+                {
+                    throw new HttpException(httpRequest, httpResponse);
+                }
+            }
+
+            return MapExternalLinks(httpResponse.Resource);
+        }
+
+        private List<ExternalLink> MapExternalLinks(ShowResource show)
+        {
             var links = new List<ExternalLink>();
 
             if (show.TvRageId.HasValue)
             {
-                links.Add(new ExternalLink { Name = "TVRage", Id = show.TvRageId.Value.ToString(), Url = new Uri($"https://www.tvrage.com/shows/id-{show.TvRageId.Value}") });
+                links.Add(new ExternalLink { Name = "TVRage", ExternalId = show.TvRageId.Value.ToString(), Url = new Uri($"https://www.tvrage.com/shows/id-{show.TvRageId.Value}") });
             }
 
             if (show.TvMazeId.HasValue)
             {
-                links.Add(new ExternalLink { Name = "TVMaze", Id = show.TvMazeId.Value.ToString(), Url = new Uri($"https://www.tvmaze.com/shows/{show.TvMazeId.Value}") });
+                links.Add(new ExternalLink { Name = "TVMaze", ExternalId = show.TvMazeId.Value.ToString(), Url = new Uri($"https://www.tvmaze.com/shows/{show.TvMazeId.Value}") });
             }
 
             if (show.TmdbId.HasValue)
             {
-                links.Add(new ExternalLink { Name = "TMDB", Id = show.TmdbId.Value.ToString(), Url = new Uri($"https://www.themoviedb.org/tv/{show.TmdbId.Value}") });
+                links.Add(new ExternalLink { Name = "TMDB", ExternalId = show.TmdbId.Value.ToString(), Url = new Uri($"https://www.themoviedb.org/tv/{show.TmdbId.Value}") });
             }
 
             if (!string.IsNullOrEmpty(show.ImdbId))
             {
-                links.Add(new ExternalLink { Name = "IMDb", Id = show.ImdbId, Url = new Uri($"https://www.imdb.com/title/{show.ImdbId}") });
+                links.Add(new ExternalLink { Name = "IMDb", ExternalId = show.ImdbId, Url = new Uri($"https://www.imdb.com/title/{show.ImdbId}") });
             }
 
             if (show.MalIds != null)
             {
                 foreach (var id in show.MalIds)
                 {
-                    links.Add(new ExternalLink { Name = "MyAnimeList", Id = id.ToString(), Url = new Uri($"https://myanimelist.net/anime/{id}") });
+                    links.Add(new ExternalLink { Name = "MyAnimeList", ExternalId = id.ToString(), Url = new Uri($"https://myanimelist.net/anime/{id}") });
                 }
             }
 
@@ -219,18 +242,17 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             {
                 foreach (var id in show.AniListIds)
                 {
-                    links.Add(new ExternalLink { Name = "AniList", Id = id.ToString(), Url = new Uri($"https://anilist.co/anime/{id}") });
+                    links.Add(new ExternalLink { Name = "AniList", ExternalId = id.ToString(), Url = new Uri($"https://anilist.co/anime/{id}") });
                 }
             }
 
-            foreach (var link in links)
-            {
-                var existing = series.ExternalLinks.FirstOrDefault(l => l.Name == link.Name && l.Id == link.Id);
-                if (existing == null)
-                {
-                    series.ExternalLinks.Add(link);
-                }
-            }
+            return links;
+        }
+
+        private Series MapSeries(ShowResource show)
+        {
+            var series = new Series();
+            series.TvdbId = show.TvdbId;
 
             series.Title = show.Title;
             series.CleanTitle = Parser.Parser.CleanSeriesTitle(show.Title);

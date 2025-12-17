@@ -25,16 +25,19 @@ namespace NzbDrone.Core.Parser
     {
         private readonly IEpisodeService _episodeService;
         private readonly ISeriesService _seriesService;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
         public ParsingService(IEpisodeService episodeService,
                               ISeriesService seriesService,
+                              IExternalLinkService externalLinkService,
                               ISceneMappingService sceneMappingService,
                               Logger logger)
         {
             _episodeService = episodeService;
             _seriesService = seriesService;
+            _externalLinkService = externalLinkService;
             _sceneMappingService = sceneMappingService;
             _logger = logger;
         }
@@ -336,14 +339,14 @@ namespace NzbDrone.Core.Parser
                     return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
                 }
 
-                var tvRageLink = searchCriteria.Series.GetExternalLink("TVRage");
-                if (tvRageId != 0 && tvRageLink != null && tvRageLink.Id == tvRageId.ToString())
+                var tvRageLink = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage");
+                if (tvRageId != 0 && tvRageLink != null && tvRageLink.ExternalId == tvRageId.ToString())
                 {
                     return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
                 }
 
-                var imdbLink = searchCriteria.Series.GetExternalLink("IMDb");
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbLink != null && imdbLink.Id == imdbId)
+                var imdbLink = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "IMDb");
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbLink != null && imdbLink.ExternalId == imdbId)
                 {
                     return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
                 }
@@ -363,12 +366,14 @@ namespace NzbDrone.Core.Parser
 
             if (series == null && tvRageId > 0)
             {
-                series = _seriesService.FindByExternalId("TVRage", tvRageId.ToString());
+                var externalLink = _externalLinkService.FindByExternalId("TVRage", tvRageId.ToString());
+                series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
             }
 
             if (series == null && imdbId.IsNotNullOrWhiteSpace())
             {
-                series = _seriesService.FindByExternalId("IMDb", imdbId);
+                var externalLink = _externalLinkService.FindByExternalId("IMDb", imdbId);
+                series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
             }
 
             if (series == null)
@@ -462,8 +467,8 @@ namespace NzbDrone.Core.Parser
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
                 }
 
-                var tvRageLinkCheck = searchCriteria.Series.GetExternalLink("TVRage");
-                if (tvRageId > 0 && tvRageLinkCheck != null && tvRageLinkCheck.Id == tvRageId.ToString() && tvdbId <= 0)
+                var tvRageLinkCheck = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage");
+                if (tvRageId > 0 && tvRageLinkCheck != null && tvRageLinkCheck.ExternalId == tvRageId.ToString() && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedEpisodeInfo.SeriesTitle)
@@ -475,8 +480,8 @@ namespace NzbDrone.Core.Parser
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
                 }
 
-                var imdbLinkCheck = searchCriteria.Series.GetExternalLink("IMDb");
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbLinkCheck != null && imdbLinkCheck.Id == imdbId && tvdbId <= 0)
+                var imdbLinkCheck = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "IMDb");
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbLinkCheck != null && imdbLinkCheck.ExternalId == imdbId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching series by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedEpisodeInfo.SeriesTitle)
@@ -534,7 +539,8 @@ namespace NzbDrone.Core.Parser
 
             if (series == null && tvRageId > 0 && tvdbId <= 0)
             {
-                series = _seriesService.FindByExternalId("TVRage", tvRageId.ToString());
+                var externalLink = _externalLinkService.FindByExternalId("TVRage", tvRageId.ToString());
+                series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
 
                 if (series != null)
                 {
@@ -551,7 +557,8 @@ namespace NzbDrone.Core.Parser
 
             if (series == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
             {
-                series = _seriesService.FindByExternalId("IMDb", imdbId);
+                var externalLink = _externalLinkService.FindByExternalId("IMDb", imdbId);
+                series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
 
                 if (series != null)
                 {

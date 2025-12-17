@@ -18,14 +18,16 @@ namespace NzbDrone.Core.Notifications.Webhook
         private readonly IConfigService _configService;
         protected readonly ILocalizationService _localizationService;
         private readonly ITagRepository _tagRepository;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly IMapCoversToLocal _mediaCoverService;
 
-        protected WebhookBase(IConfigFileProvider configFileProvider, IConfigService configService, ILocalizationService localizationService, ITagRepository tagRepository, IMapCoversToLocal mediaCoverService)
+        protected WebhookBase(IConfigFileProvider configFileProvider, IConfigService configService, ILocalizationService localizationService, ITagRepository tagRepository, IExternalLinkService externalLinkService, IMapCoversToLocal mediaCoverService)
         {
             _configFileProvider = configFileProvider;
             _configService = configService;
             _localizationService = localizationService;
             _tagRepository = tagRepository;
+            _externalLinkService = externalLinkService;
             _mediaCoverService = mediaCoverService;
         }
 
@@ -254,7 +256,8 @@ namespace NzbDrone.Core.Notifications.Webhook
 
             _mediaCoverService.ConvertToLocalUrls(series.Id, series.Images, series.Added);
 
-            return new WebhookSeries(series, GetTagLabels(series));
+            var externalLinks = _externalLinkService.GetBySeriesId(series.Id);
+            return new WebhookSeries(series, externalLinks, GetTagLabels(series));
         }
 
         private List<string> GetTagLabels(Series series)

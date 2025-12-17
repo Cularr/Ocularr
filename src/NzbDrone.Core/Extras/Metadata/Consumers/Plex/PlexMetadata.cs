@@ -13,11 +13,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
     {
         private readonly IEpisodeService _episodeService;
         private readonly IMediaFileService _mediaFileService;
+        private readonly IExternalLinkService _externalLinkService;
 
-        public PlexMetadata(IEpisodeService episodeService, IMediaFileService mediaFileService)
+        public PlexMetadata(IEpisodeService episodeService, IMediaFileService mediaFileService, IExternalLinkService externalLinkService)
         {
             _episodeService = episodeService;
             _mediaFileService = mediaFileService;
+            _externalLinkService = externalLinkService;
         }
 
         public override string Name => "Plex";
@@ -59,7 +61,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             content.AppendLine($"Title: {series.Title}");
             content.AppendLine($"Year: {series.Year}");
             content.AppendLine($"TvdbId: {series.TvdbId}");
-            content.AppendLine($"ImdbId: {series.GetExternalLink("IMDb")?.Id}");
+            content.AppendLine($"ImdbId: {_externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId}");
 
             if (Settings.EpisodeMappings)
             {

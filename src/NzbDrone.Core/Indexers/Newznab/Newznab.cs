@@ -6,6 +6,7 @@ using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
@@ -17,21 +18,30 @@ namespace NzbDrone.Core.Indexers.Newznab
     public class Newznab : HttpIndexerBase<NewznabSettings>
     {
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
+        private readonly IExternalLinkService _externalLinkService;
 
         public override string Name => "Newznab";
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
         public override int PageSize => GetProviderPageSize();
 
-        public Newznab(INewznabCapabilitiesProvider capabilitiesProvider, IHttpClient httpClient, IIndexerStatusService indexerStatusService, IConfigService configService, IParsingService parsingService, Logger logger, ILocalizationService localizationService)
+        public Newznab(INewznabCapabilitiesProvider capabilitiesProvider,
+            IHttpClient httpClient,
+            IIndexerStatusService indexerStatusService,
+            IConfigService configService,
+            IParsingService parsingService,
+            IExternalLinkService externalLinkService,
+            Logger logger,
+            ILocalizationService localizationService)
             : base(httpClient, indexerStatusService, configService, parsingService, logger, localizationService)
         {
             _capabilitiesProvider = capabilitiesProvider;
+            _externalLinkService = externalLinkService;
         }
 
         public override IIndexerRequestGenerator GetRequestGenerator()
         {
-            return new NewznabRequestGenerator(_capabilitiesProvider)
+            return new NewznabRequestGenerator(_capabilitiesProvider, _externalLinkService)
             {
                 Definition = Definition,
                 PageSize = PageSize,

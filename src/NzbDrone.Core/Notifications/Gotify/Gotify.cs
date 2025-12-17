@@ -17,12 +17,14 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         private readonly IGotifyProxy _proxy;
         private readonly ILocalizationService _localizationService;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly Logger _logger;
 
-        public Gotify(IGotifyProxy proxy, ILocalizationService localizationService, Logger logger)
+        public Gotify(IGotifyProxy proxy, ILocalizationService localizationService, IExternalLinkService externalLinkService, Logger logger)
         {
             _proxy = proxy;
             _localizationService = localizationService;
+            _externalLinkService = externalLinkService;
             _logger = logger;
         }
 
@@ -166,7 +168,7 @@ namespace NzbDrone.Core.Notifications.Gotify
                         var linkText = "";
                         var linkUrl = "";
 
-                        foreach (var externalLink in series.ExternalLinks)
+                        foreach (var externalLink in _externalLinkService.GetBySeriesId(series.Id))
                         {
                             if (externalLink.Name.EqualsIgnoreCase(linkType.ToString()) && externalLink.Url != null)
                             {

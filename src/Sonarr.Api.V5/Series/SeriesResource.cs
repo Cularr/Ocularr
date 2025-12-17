@@ -83,7 +83,7 @@ public static class SeriesResourceMapper
             UseSceneNumbering = model.UseSceneNumbering,
             PagesPerChapter = model.PagesPerChapter,
             TvdbId = model.TvdbId,
-            ExternalLinks = model.ExternalLinks,
+            ExternalLinks = new List<ExternalLink>(),
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
             SeriesType = model.Ordering,
@@ -121,7 +121,6 @@ public static class SeriesResourceMapper
             UseSceneNumbering = resource.UseSceneNumbering,
             PagesPerChapter = resource.PagesPerChapter,
             TvdbId = resource.TvdbId,
-            ExternalLinks = resource.ExternalLinks,
             FirstReleased = resource.FirstReleased,
             Ordering = resource.SeriesType,
             CleanTitle = resource.CleanTitle,
@@ -154,5 +153,17 @@ public static class SeriesResourceMapper
     public static List<NzbDrone.Core.Comic.Series> ToModel(this IEnumerable<SeriesResource> resources)
     {
         return resources.Select(ToModel).ToList();
+    }
+
+    public static void PopulateExternalLinks(this SeriesResource resource, IExternalLinkService externalLinkService)
+    {
+        var externalLinks = externalLinkService.GetBySeriesId(resource.Id);
+
+        if (externalLinks == null)
+        {
+            return;
+        }
+
+        resource.ExternalLinks = externalLinks;
     }
 }

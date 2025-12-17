@@ -8,6 +8,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 
@@ -15,7 +16,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 {
     public interface ITelegramProxy
     {
-        void SendNotification(string title, string message, List<NotificationMetadataLink> links, TelegramSettings settings);
+        void SendNotification(string title, string message, List<ExternalLink> links, TelegramSettings settings);
         ValidationFailure Test(TelegramSettings settings);
     }
 
@@ -36,7 +37,7 @@ namespace NzbDrone.Core.Notifications.Telegram
             _logger = logger;
         }
 
-        public void SendNotification(string title, string message, List<NotificationMetadataLink> links, TelegramSettings settings)
+        public void SendNotification(string title, string message, List<ExternalLink> links, TelegramSettings settings)
         {
             var text = new StringBuilder($"<b>{HttpUtility.HtmlEncode(title)}</b>\n");
 
@@ -44,7 +45,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 
             foreach (var link in links)
             {
-                text.AppendLine($"<a href=\"{link.Link}\">{HttpUtility.HtmlEncode(link.Label)}</a>");
+                text.AppendLine($"<a href=\"{link.Url}\">{HttpUtility.HtmlEncode(link.Name)}</a>");
             }
 
             var requestBuilder = new HttpRequestBuilder(URL).Resource("bot{token}/sendmessage").Post();
@@ -77,9 +78,13 @@ namespace NzbDrone.Core.Notifications.Telegram
                 const string title = "Test Notification";
                 const string body = "This is a test message from Sonarr";
 
-                var links = new List<NotificationMetadataLink>
+                var links = new List<ExternalLink>
                     {
-                        new NotificationMetadataLink(null, "Sonarr.tv", "https://sonarr.tv")
+                        new ExternalLink()
+                        {
+                            Name = "Sonarr",
+                            Url = new("https://sonarr.ink"),
+                        }
                     };
 
                 var testMessageTitle = settings.IncludeAppNameInTitle ? brandedTitle : title;

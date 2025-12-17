@@ -16,12 +16,14 @@ public class SeriesEditorController : Controller
     private readonly ISeriesService _seriesService;
     private readonly IManageCommandQueue _commandQueueManager;
     private readonly SeriesEditorValidator _seriesEditorValidator;
+    private readonly IExternalLinkService _externalLinkService;
 
-    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator)
+    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, IExternalLinkService externalLinkService)
     {
         _seriesService = seriesService;
         _commandQueueManager = commandQueueManager;
         _seriesEditorValidator = seriesEditorValidator;
+        _externalLinkService = externalLinkService;
     }
 
     [HttpPut]
@@ -105,7 +107,11 @@ public class SeriesEditorController : Controller
             });
         }
 
-        return TypedResults.Ok(_seriesService.UpdateSeries(seriesToUpdate, !resource.MoveFiles).ToResource());
+        var updatedSeries = _seriesService.UpdateSeries(seriesToUpdate, !resource.MoveFiles).ToResource();
+
+        updatedSeries.ForEach(s => s.PopulateExternalLinks(_externalLinkService));
+
+        return TypedResults.Ok(updatedSeries);
     }
 
     [HttpDelete]

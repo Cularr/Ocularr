@@ -28,6 +28,7 @@ namespace NzbDrone.Core.ImportLists
         private readonly IAddSeriesService _addSeriesService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly Logger _logger;
 
         public ImportListSyncService(IImportListFactory importListFactory,
@@ -40,6 +41,7 @@ namespace NzbDrone.Core.ImportLists
             IAddSeriesService addSeriesService,
             IConfigService configService,
             ITaskManager taskManager,
+            IExternalLinkService externalLinkService,
             Logger logger)
         {
             _importListFactory = importListFactory;
@@ -52,6 +54,7 @@ namespace NzbDrone.Core.ImportLists
             _addSeriesService = addSeriesService;
             _configService = configService;
             _taskManager = taskManager;
+            _externalLinkService = externalLinkService;
             _logger = logger;
         }
 
@@ -378,22 +381,22 @@ namespace NzbDrone.Core.ImportLists
                         return true;
                     }
 
-                    if (l.ImdbId.IsNotNullOrWhiteSpace() && series.GetExternalLink("IMDb")?.Id == l.ImdbId)
+                    if (l.ImdbId.IsNotNullOrWhiteSpace() && _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId == l.ImdbId)
                     {
                         return true;
                     }
 
-                    if (l.TmdbId > 0 && series.GetExternalLink("TMDB")?.Id == l.TmdbId.ToString())
+                    if (l.TmdbId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId == l.TmdbId.ToString())
                     {
                         return true;
                     }
 
-                    if (l.MalId > 0 && series.GetExternalLink("MyAnimeList")?.Id == l.MalId.ToString())
+                    if (l.MalId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "MyAnimeList")?.ExternalId == l.MalId.ToString())
                     {
                         return true;
                     }
 
-                    if (l.AniListId > 0 && series.GetExternalLink("AniList")?.Id == l.AniListId.ToString())
+                    if (l.AniListId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "AniList")?.ExternalId == l.AniListId.ToString())
                     {
                         return true;
                     }

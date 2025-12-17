@@ -12,11 +12,13 @@ namespace NzbDrone.Core.Notifications.Emby
     {
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
+        private readonly IExternalLinkService _externalLinkService;
 
-        public MediaBrowserProxy(IHttpClient httpClient, Logger logger)
+        public MediaBrowserProxy(IHttpClient httpClient, Logger logger, IExternalLinkService externalLinkService)
         {
             _httpClient = httpClient;
             _logger = logger;
+            _externalLinkService = externalLinkService;
         }
 
         public void TestConnection(MediaBrowserSettings settings)
@@ -36,11 +38,11 @@ namespace NzbDrone.Core.Notifications.Emby
             request.LogHttpError = false;
 
             request.SetContent(new
-                           {
-                               Name = title,
-                               Description = message,
-                               ImageUrl = "https://raw.github.com/Sonarr/Sonarr/develop/Logo/64.png"
-                           }.ToJson());
+            {
+                Name = title,
+                Description = message,
+                ImageUrl = "https://raw.github.com/Sonarr/Sonarr/develop/Logo/64.png"
+            }.ToJson());
 
             ProcessRequest(request);
         }
@@ -65,25 +67,25 @@ namespace NzbDrone.Core.Notifications.Emby
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesImdbId = series.GetExternalLink("IMDb")?.Id;
+                    var seriesImdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
                     if (item is { ProviderIds.Imdb: string imdbid } && imdbid == seriesImdbId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesTvMazeId = series.GetExternalLink("TVMaze")?.Id;
+                    var seriesTvMazeId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TVMaze")?.ExternalId;
                     if (item is { ProviderIds.TvMaze: int tvmazeid } && tvmazeid != 0 && int.TryParse(seriesTvMazeId, out var tvMazeIdParsed) && tvmazeid == tvMazeIdParsed)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesTmdbId = series.GetExternalLink("TMDB")?.Id;
+                    var seriesTmdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId;
                     if (item is { ProviderIds.Tmdb: int tmdbid } && tmdbid != 0 && int.TryParse(seriesTmdbId, out var tmdbIdParsed) && tmdbid == tmdbIdParsed)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesTvRageId = series.GetExternalLink("TVRage")?.Id;
+                    var seriesTvRageId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TVRage")?.ExternalId;
                     if (item is { ProviderIds.TvRage: int tvrageid } && tvrageid != 0 && int.TryParse(seriesTvRageId, out var tvRageIdParsed) && tvrageid == tvRageIdParsed)
                     {
                         return MediaBrowserMatchQuality.Id;

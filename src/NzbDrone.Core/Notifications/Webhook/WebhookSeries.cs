@@ -30,21 +30,22 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookSeries(Series series, List<string> tags)
+        public WebhookSeries(Series series, List<ExternalLink> externalLinks, List<string> tags)
         {
             Id = series.Id;
             Title = series.Title;
             TitleSlug = series.TitleSlug;
             Path = series.Path;
             TvdbId = series.TvdbId;
-            TvMazeId = int.TryParse(series.GetExternalLink("TVMaze")?.Id, out var tvMazeId) ? tvMazeId : 0;
-            TmdbId = int.TryParse(series.GetExternalLink("TMDB")?.Id, out var tmdbId) ? tmdbId : 0;
-            ImdbId = series.GetExternalLink("IMDb")?.Id;
+            TvMazeId = int.TryParse(externalLinks.FirstOrDefault(l => l.Name == "TVMaze")?.ExternalId, out var tvMazeId) ? tvMazeId : 0;
+            TmdbId = int.TryParse(externalLinks.FirstOrDefault(l => l.Name == "TMDB")?.ExternalId, out var tmdbId) ? tmdbId : 0;
+            ImdbId = externalLinks.FirstOrDefault(l => l.Name == "IMDb")?.ExternalId;
 
             MalIds = new HashSet<int>();
-            foreach (var link in series.ExternalLinks)
+
+            foreach (var link in externalLinks)
             {
-                if (link.Name.EqualsIgnoreCase("MyAnimeList") && int.TryParse(link.Id, out var malId))
+                if (link.Name.EqualsIgnoreCase("MyAnimeList") && int.TryParse(link.ExternalId, out var malId))
                 {
                     MalIds.Add(malId);
                 }
@@ -52,9 +53,9 @@ namespace NzbDrone.Core.Notifications.Webhook
 
             AniListIds = new HashSet<int>();
 
-            foreach (var link in series.ExternalLinks)
+            foreach (var link in externalLinks)
             {
-                if (link.Name.EqualsIgnoreCase("AniList") && int.TryParse(link.Id, out var aniListId))
+                if (link.Name.EqualsIgnoreCase("AniList") && int.TryParse(link.ExternalId, out var aniListId))
                 {
                     AniListIds.Add(aniListId);
                 }

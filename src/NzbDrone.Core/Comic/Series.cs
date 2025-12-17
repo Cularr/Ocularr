@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
@@ -18,13 +17,10 @@ namespace NzbDrone.Core.Comic
             Volumes = new List<Volume>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
-            ExternalLinks = new List<ExternalLink>();
         }
 
         // TODO: Rename to MangaBakaId
         public int TvdbId { get; set; } // To MbId (MangaBakaID)
-
-        public List<ExternalLink> ExternalLinks { get; set; }
 
         public string Title { get; set; }
         public string CleanTitle { get; set; }
@@ -99,7 +95,5 @@ namespace NzbDrone.Core.Comic
             Tags = otherSeries.Tags;
             AddOptions = otherSeries.AddOptions;
         }
-
-        public ExternalLink GetExternalLink(string name) => ExternalLinks.FirstOrDefault(l => l.Name.EqualsIgnoreCase(name));
     }
 }

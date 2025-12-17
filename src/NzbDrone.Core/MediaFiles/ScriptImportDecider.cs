@@ -7,6 +7,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
@@ -26,6 +27,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IVideoFileInfoReader _videoFileInfoReader;
         private readonly IProcessProvider _processProvider;
         private readonly IConfigService _configService;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly ITagRepository _tagRepository;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
@@ -34,6 +36,7 @@ namespace NzbDrone.Core.MediaFiles
                                    IVideoFileInfoReader videoFileInfoReader,
                                    IConfigService configService,
                                    IConfigFileProvider configFileProvider,
+                                   IExternalLinkService externalLinkService,
                                    ITagRepository tagRepository,
                                    IDiskProvider diskProvider,
                                    Logger logger)
@@ -42,6 +45,7 @@ namespace NzbDrone.Core.MediaFiles
             _videoFileInfoReader = videoFileInfoReader;
             _configService = configService;
             _configFileProvider = configFileProvider;
+            _externalLinkService = externalLinkService;
             _tagRepository = tagRepository;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -194,9 +198,10 @@ namespace NzbDrone.Core.MediaFiles
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
-            foreach (var link in series.ExternalLinks)
+            var externalLinks = _externalLinkService.GetBySeriesId(series.Id);
+            foreach (var link in externalLinks)
             {
-                environmentVariables.Add($"Sonarr_Series_{link.Name}", link.Id);
+                environmentVariables.Add($"Sonarr_Series_{link.Name}", link.ExternalId);
             }
 
             _logger.Debug("Executing external script: {0}", _configService.ScriptImportPath);

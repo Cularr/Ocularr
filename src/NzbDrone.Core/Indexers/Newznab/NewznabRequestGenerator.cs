@@ -16,16 +16,18 @@ namespace NzbDrone.Core.Indexers.Newznab
     {
         private readonly Logger _logger;
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
+        private readonly IExternalLinkService _externalLinkService;
 
         public ProviderDefinition Definition { get; set; }
         public int MaxPages { get; set; }
         public int PageSize { get; set; }
         public NewznabSettings Settings { get; set; }
 
-        public NewznabRequestGenerator(INewznabCapabilitiesProvider capabilitiesProvider)
+        public NewznabRequestGenerator(INewznabCapabilitiesProvider capabilitiesProvider, IExternalLinkService externalLinkService)
         {
             _logger = NzbDroneLogger.GetLogger(GetType());
             _capabilitiesProvider = capabilitiesProvider;
+            _externalLinkService = externalLinkService;
 
             MaxPages = 30;
             PageSize = 100;
@@ -514,10 +516,10 @@ namespace NzbDrone.Core.Indexers.Newznab
         private void AddTvIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
         {
             var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Series.TvdbId > 0;
-            var imdbId = searchCriteria.Series.GetExternalLink("IMDb")?.Id;
-            var tvRageId = searchCriteria.Series.GetExternalLink("TVRage")?.Id;
-            var tvMazeId = searchCriteria.Series.GetExternalLink("TVMaze")?.Id;
-            var tmdbId = searchCriteria.Series.GetExternalLink("TMDB")?.Id;
+            var imdbId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "IMDb")?.ExternalId;
+            var tvRageId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage")?.ExternalId;
+            var tvMazeId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVMaze")?.ExternalId;
+            var tmdbId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TMDB")?.ExternalId;
             var includeImdbSearch = SupportsImdbSearch && imdbId.IsNotNullOrWhiteSpace();
             var includeTvRageSearch = SupportsTvRageSearch && tvRageId.IsNotNullOrWhiteSpace();
             var includeTvMazeSearch = SupportsTvMazeSearch && tvMazeId.IsNotNullOrWhiteSpace();

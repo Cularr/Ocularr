@@ -46,13 +46,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Hierarchical,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345,
-                ExternalLinks = new List<ExternalLink>
-                {
-                    new ExternalLink { Name = "IMDb", Id = "tt12345" },
-                    new ExternalLink { Name = "TVMaze", Id = "54321" },
-                    new ExternalLink { Name = "TMDB", Id = "11223" }
-                }
+                TvdbId = 12345
             };
 
             _dailySeries = new Series
@@ -60,13 +54,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Chronological,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345,
-                ExternalLinks = new List<ExternalLink>
-                {
-                    new ExternalLink { Name = "IMDb", Id = "tt12345" },
-                    new ExternalLink { Name = "TVMaze", Id = "54321" },
-                    new ExternalLink { Name = "TMDB", Id = "11223" }
-                }
+                TvdbId = 12345
             };
 
             _animeSeries = new Series
@@ -74,13 +62,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Sequential,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345,
-                ExternalLinks = new List<ExternalLink>
-                {
-                    new ExternalLink { Name = "IMDb", Id = "tt12345" },
-                    new ExternalLink { Name = "TVMaze", Id = "54321" },
-                    new ExternalLink { Name = "TMDB", Id = "11223" }
-                }
+                TvdbId = 12345
             };
 
             _episode1 = new Episode

@@ -24,13 +24,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
         {
         }
 
-        public KodiEpisodeGuide(Series series)
+        public KodiEpisodeGuide(Series series, IExternalLinkService externalLinkService)
         {
             Tvdb = series.TvdbId.ToString();
-            TvMaze = series.GetExternalLink("TVMaze").Id;
-            TvRage = series.GetExternalLink("TVRage").Id;
-            Tmdb = series.GetExternalLink("TMDB").Id;
-            Imdb = series.GetExternalLink("IMDb").Id;
+            TvMaze = externalLinkService.FindBySeriesIdAndName(series.Id, "TVMaze")?.ExternalId;
+            TvRage = externalLinkService.FindBySeriesIdAndName(series.Id, "TVRage")?.ExternalId;
+            Tmdb = externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId;
+            Imdb = externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
         }
     }
 }

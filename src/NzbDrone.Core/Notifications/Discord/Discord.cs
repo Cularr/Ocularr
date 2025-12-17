@@ -19,12 +19,14 @@ namespace NzbDrone.Core.Notifications.Discord
     {
         private readonly IDiscordProxy _proxy;
         private readonly IConfigFileProvider _configFileProvider;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly ILocalizationService _localizationService;
 
-        public Discord(IDiscordProxy proxy, IConfigFileProvider configFileProvider, ILocalizationService localizationService)
+        public Discord(IDiscordProxy proxy, IConfigFileProvider configFileProvider, IExternalLinkService externalLinkService, ILocalizationService localizationService)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
+            _externalLinkService = externalLinkService;
             _localizationService = localizationService;
         }
 
@@ -700,7 +702,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 $"[Trakt](https://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show)"
             };
 
-            var imdbId = series.GetExternalLink("IMDb")?.Id;
+            var imdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
             if (imdbId.IsNotNullOrWhiteSpace())
             {
                 links.Add($"[IMDB](https://imdb.com/title/{imdbId}/)");

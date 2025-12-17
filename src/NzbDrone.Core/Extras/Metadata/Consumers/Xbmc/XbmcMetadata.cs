@@ -28,11 +28,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
         private readonly ITagRepository _tagRepo;
         private readonly IDetectXbmcNfo _detectNfo;
         private readonly IDiskProvider _diskProvider;
+        private readonly IExternalLinkService _externalLinkService;
 
         public XbmcMetadata(IDetectXbmcNfo detectNfo,
                             IDiskProvider diskProvider,
                             IMapCoversToLocal mediaCoverService,
                             ITagRepository tagRepo,
+                            IExternalLinkService externalLinkService,
                             Logger logger)
         {
             _logger = logger;
@@ -40,6 +42,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             _tagRepo = tagRepo;
             _diskProvider = diskProvider;
             _detectNfo = detectNfo;
+            _externalLinkService = externalLinkService;
         }
 
         private static readonly Regex SeriesImagesRegex = new Regex(@"^(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -169,7 +172,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 uniqueId.SetAttributeValue("default", true);
                 tvShow.Add(uniqueId);
 
-                var imdbIdValue = series.GetExternalLink("IMDb").Id;
+                var imdbIdValue = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
                 if (imdbIdValue.IsNotNullOrWhiteSpace())
                 {
                     var imdbId = new XElement("uniqueid", imdbIdValue);
@@ -177,7 +180,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     tvShow.Add(imdbId);
                 }
 
-                var tmdbIdValue = series.GetExternalLink("TMDB").Id;
+                var tmdbIdValue = _externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId;
                 if (tmdbIdValue.IsNotNullOrWhiteSpace())
                 {
                     var tmdbId = new XElement("uniqueid", tmdbIdValue);
@@ -185,7 +188,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     tvShow.Add(tmdbId);
                 }
 
-                var tvMazeIdValue = series.GetExternalLink("TVMaze").Id;
+                var tvMazeIdValue = _externalLinkService.FindBySeriesIdAndName(series.Id, "TVMaze")?.ExternalId;
                 if (tvMazeIdValue.IsNotNullOrWhiteSpace())
                 {
                     var tvMazeId = new XElement("uniqueid", tvMazeIdValue);
@@ -240,7 +243,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 if (Settings.SeriesMetadataEpisodeGuide)
                 {
-                    var episodeGuide = new KodiEpisodeGuide(series);
+                    var episodeGuide = new KodiEpisodeGuide(series, _externalLinkService);
                     var serializerSettings = STJson.GetSerializerSettings();
                     serializerSettings.WriteIndented = false;
 

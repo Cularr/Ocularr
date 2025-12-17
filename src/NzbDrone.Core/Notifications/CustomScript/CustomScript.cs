@@ -29,6 +29,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
         private readonly IProcessProvider _processProvider;
         private readonly ITagRepository _tagRepository;
         private readonly ILocalizationService _localizationService;
+        private readonly IExternalLinkService _externalLinkService;
         private readonly Logger _logger;
 
         public CustomScript(IConfigFileProvider configFileProvider,
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             IProcessProvider processProvider,
             ITagRepository tagRepository,
             ILocalizationService localizationService,
+            IExternalLinkService externalLinkService,
             Logger logger)
         {
             _configFileProvider = configFileProvider;
@@ -45,6 +47,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             _processProvider = processProvider;
             _tagRepository = tagRepository;
             _localizationService = localizationService;
+            _externalLinkService = externalLinkService;
             _logger = logger;
         }
 
@@ -404,9 +407,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Series_Path", series.Path);
             environmentVariables.Add("Sonarr_Series_TvdbId", series.TvdbId.ToString());
 
-            foreach (var link in series.ExternalLinks)
+            foreach (var link in _externalLinkService.GetBySeriesId(series.Id))
             {
-                environmentVariables.Add($"Sonarr_Series_{link.Name}Id", link.Id);
+                environmentVariables.Add($"Sonarr_Series_{link.Name}Id", link.ExternalId);
             }
 
             environmentVariables.Add("Sonarr_Series_Ordering", series.Ordering.ToString());
