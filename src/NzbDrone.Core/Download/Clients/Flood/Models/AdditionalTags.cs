@@ -23,6 +23,6 @@ namespace NzbDrone.Core.Download.Clients.Flood.Models
         Indexer = 5,
 
         [FieldOption(Hint = "Yen Press")]
-        Publisher = 6
+        Publishers = 6
     }
 }

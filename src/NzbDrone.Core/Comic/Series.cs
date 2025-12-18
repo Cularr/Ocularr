@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Comic
             Creators = new List<Creator>();
             Volumes = new List<Volume>();
             Tags = new HashSet<int>();
+            Publishers = new List<string>();
             OriginalLanguage = Language.English;
         }
 
@@ -43,7 +44,7 @@ namespace NzbDrone.Core.Comic
         public List<MediaCover.MediaCover> Images { get; set; }
         public Order Ordering { get; set; }
 
-        public string Publisher { get; set; }
+        public List<string> Publishers { get; set; }
 
         // Important for crossmapping and alternate titles
         public bool UseSceneNumbering { get; set; }

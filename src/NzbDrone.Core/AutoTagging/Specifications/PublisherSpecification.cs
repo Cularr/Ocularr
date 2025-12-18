@@ -28,7 +28,7 @@ namespace NzbDrone.Core.AutoTagging.Specifications
 
         protected override bool IsSatisfiedByWithoutNegate(Series series)
         {
-            return Value.Any(series.Publisher.EqualsIgnoreCase);
+            return Value.Any(value => series.Publishers.Any(publisher => publisher.EqualsIgnoreCase(value)));
         }
 
         public override NzbDroneValidationResult Validate()

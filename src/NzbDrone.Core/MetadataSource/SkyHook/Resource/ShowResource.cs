@@ -30,7 +30,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
         public int? Runtime { get; set; }
         public TimeOfDayResource TimeOfDay { get; set; }
 
-        public string Publisher { get; set; }
+        public List<string> Publishers { get; set; }
         public string ImdbId { get; set; }
         public string OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }

@@ -280,7 +280,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 series.PagesPerChapter = show.Runtime.Value;
             }
 
-            series.Publisher = show.Publisher;
+            series.Publishers = show.Publishers;
 
             series.ReleaseSchedule = ReleaseSchedule.Unknown;
 

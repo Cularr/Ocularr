@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     tvShow.Add(new XElement("enddate", series.LastReleased.Value.ToString("yyyy-MM-dd")));
                 }
 
-                tvShow.Add(new XElement("publisher", series.Publisher));
+                tvShow.Add(new XElement("publisher", series.Publishers.FirstOrDefault()));
 
                 // Note: Keeping MetadataServices for now, even if not usefull.
                 foreach (var creator in series.Creators)
