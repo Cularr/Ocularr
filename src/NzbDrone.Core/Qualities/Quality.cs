@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Qualities
@@ -10,18 +11,18 @@ namespace NzbDrone.Core.Qualities
         public int Id { get; set; }
         public string Name { get; set; }
         public QualitySource Source { get; set; }
-        public int Resolution { get; set; }
+        public ResolutionTier Tier { get; set; }
 
         public Quality()
         {
         }
 
-        private Quality(int id, string name, QualitySource source, int resolution)
+        private Quality(int id, string name, QualitySource source, ResolutionTier tier)
         {
             Id = id;
             Name = name;
             Source = source;
-            Resolution = resolution;
+            Tier = tier;
         }
 
         public override string ToString()
@@ -74,110 +75,159 @@ namespace NzbDrone.Core.Qualities
             return !Equals(left, right);
         }
 
-        public static Quality Unknown => new Quality(0,  "Unknown", QualitySource.Unknown, 0);
-        public static Quality SDTV => new Quality(1,  "SDTV", QualitySource.Television, 480);
-        public static Quality DVD => new Quality(2,  "DVD", QualitySource.DVD, 480);
-        public static Quality WEBDL1080p => new Quality(3,  "WEBDL-1080p", QualitySource.Web, 1080);
-        public static Quality HDTV720p => new Quality(4,  "HDTV-720p", QualitySource.Television, 720);
-        public static Quality WEBDL720p => new Quality(5,  "WEBDL-720p", QualitySource.Web, 720);
-        public static Quality Bluray720p => new Quality(6,  "Bluray-720p", QualitySource.Bluray, 720);
-        public static Quality Bluray1080p => new Quality(7,  "Bluray-1080p", QualitySource.Bluray, 1080);
-        public static Quality WEBDL480p => new Quality(8,  "WEBDL-480p", QualitySource.Web, 480);
-        public static Quality HDTV1080p => new Quality(9,  "HDTV-1080p", QualitySource.Television, 1080);
-        public static Quality RAWHD => new Quality(10, "Raw-HD", QualitySource.TelevisionRaw, 1080);
-
-        // public static Quality HDTV480p    { get { return new Quality(11, "HDTV-480p", QualitySource.Television, 480); } }
-        public static Quality WEBRip480p
-        {
-            get { return new Quality(12, "WEBRip-480p", QualitySource.WebRip, 480); }
-        }
-
-        public static Quality Bluray480p
-        {
-            get { return new Quality(13, "Bluray-480p", QualitySource.Bluray, 480); }
-        }
-
-        public static Quality Bluray576p
-        {
-            get { return new Quality(22, "Bluray-576p", QualitySource.Bluray, 576); }
-        }
-
-        public static Quality WEBRip720p
-        {
-            get { return new Quality(14, "WEBRip-720p", QualitySource.WebRip, 720); }
-        }
-
-        public static Quality WEBRip1080p
-        {
-            get { return new Quality(15, "WEBRip-1080p", QualitySource.WebRip, 1080); }
-        }
-
-        public static Quality HDTV2160p => new Quality(16, "HDTV-2160p", QualitySource.Television, 2160);
-        public static Quality WEBRip2160p
-        {
-            get { return new Quality(17, "WEBRip-2160p", QualitySource.WebRip, 2160); }
-        }
-
-        public static Quality WEBDL2160p => new Quality(18, "WEBDL-2160p", QualitySource.Web, 2160);
-        public static Quality Bluray2160p => new Quality(19, "Bluray-2160p", QualitySource.Bluray, 2160);
-        public static Quality Bluray1080pRemux => new Quality(20,  "Bluray-1080p Remux", QualitySource.BlurayRaw, 1080);
-        public static Quality Bluray2160pRemux => new Quality(21, "Bluray-2160p Remux", QualitySource.BlurayRaw, 2160);
+        public static Quality Unknown => new Quality(0, "Unknown", QualitySource.Unknown, ResolutionTier.Unknown);
+        public static Quality WebRipCAM => new Quality(1, "WebRip CAM", QualitySource.WebRip, ResolutionTier.CAM);
+        public static Quality WebRipSD => new Quality(2, "WebRip SD", QualitySource.WebRip, ResolutionTier.SD);
+        public static Quality WebRipHD => new Quality(3, "WebRip HD", QualitySource.WebRip, ResolutionTier.HD);
+        public static Quality WebRipFHD => new Quality(4, "WebRip FHD", QualitySource.WebRip, ResolutionTier.FHD);
+        public static Quality ScanCAM => new Quality(10, "Scan CAM", QualitySource.Scan, ResolutionTier.CAM);
+        public static Quality ScanSD => new Quality(11, "Scan SD", QualitySource.Scan, ResolutionTier.SD);
+        public static Quality ScanHD => new Quality(12, "Scan HD", QualitySource.Scan, ResolutionTier.HD);
+        public static Quality ScanFHD => new Quality(13, "Scan FHD", QualitySource.Scan, ResolutionTier.FHD);
+        public static Quality ScanUHD => new Quality(14, "Scan UHD", QualitySource.Scan, ResolutionTier.UHD);
+        public static Quality RetailSD => new Quality(30, "Retail SD", QualitySource.Retail, ResolutionTier.SD);
+        public static Quality RetailHD => new Quality(31, "Retail HD", QualitySource.Retail, ResolutionTier.HD);
+        public static Quality RetailFHD => new Quality(32, "Retail FHD", QualitySource.Retail, ResolutionTier.FHD);
+        public static Quality RetailUHD => new Quality(33, "Retail UHD", QualitySource.Retail, ResolutionTier.UHD);
+        public static Quality HybridSD => new Quality(35, "Hybrid SD", QualitySource.Hybrid, ResolutionTier.SD);
+        public static Quality HybridHD => new Quality(36, "Hybrid HD", QualitySource.Hybrid, ResolutionTier.HD);
+        public static Quality HybridFHD => new Quality(37, "Hybrid FHD", QualitySource.Hybrid, ResolutionTier.FHD);
+        public static Quality HybridUHD => new Quality(38, "Hybrid UHD", QualitySource.Hybrid, ResolutionTier.UHD);
+        public static Quality DigitalSD => new Quality(40, "Digital SD", QualitySource.Digital, ResolutionTier.SD);
+        public static Quality DigitalHD => new Quality(41, "Digital HD", QualitySource.Digital, ResolutionTier.HD);
+        public static Quality DigitalFHD => new Quality(42, "Digital FHD", QualitySource.Digital, ResolutionTier.FHD);
+        public static Quality DigitalUHD => new Quality(43, "Digital UHD", QualitySource.Digital, ResolutionTier.UHD);
+        public static Quality DigitalVector => new Quality(44, "Digital Vector", QualitySource.Digital, ResolutionTier.Vector);
+        public static Quality Master => new Quality(90, "Master", QualitySource.Master, ResolutionTier.UHD);
+        public static Quality MasterVector => new Quality(91, "Master Vector", QualitySource.Master, ResolutionTier.Vector);
 
         static Quality()
         {
             All = new List<Quality>
             {
                 Unknown,
-                SDTV,
-                DVD,
-                WEBRip480p,
-                WEBDL480p,
-                Bluray480p,
-                Bluray576p,
-                HDTV720p,
-                WEBRip720p,
-                WEBDL720p,
-                Bluray720p,
-                Bluray1080p,
-                HDTV1080p,
-                WEBRip1080p,
-                WEBDL1080p,
-                RAWHD,
-                HDTV2160p,
-                WEBRip2160p,
-                WEBDL2160p,
-                Bluray2160p,
-                Bluray1080pRemux,
-                Bluray2160pRemux
+                WebRipCAM,
+                WebRipSD,
+                WebRipHD,
+                WebRipFHD,
+                ScanCAM,
+                ScanSD,
+                ScanHD,
+                ScanFHD,
+                ScanUHD,
+                RetailSD,
+                RetailHD,
+                RetailFHD,
+                RetailUHD,
+                HybridSD,
+                HybridHD,
+                HybridFHD,
+                HybridUHD,
+                DigitalSD,
+                DigitalHD,
+                DigitalFHD,
+                DigitalUHD,
+                DigitalVector,
+                Master,
+                MasterVector
             };
 
             AllLookup = All.ToDictionary(q => q.Id, q => q);
 
             DefaultQualityDefinitions = new HashSet<QualityDefinition>
             {
-                new QualityDefinition(Quality.Unknown)     { Weight = 1,  MinSize = 1, MaxSize = 199.9, PreferredSize = 95 },
-                new QualityDefinition(Quality.SDTV)        { Weight = 2,  MinSize = 2, MaxSize = 100, PreferredSize = 95 },
-                new QualityDefinition(Quality.WEBRip480p)  { Weight = 3,  MinSize = 2, MaxSize = 100, PreferredSize = 95, GroupName = "WEB 480p" },
-                new QualityDefinition(Quality.WEBDL480p)   { Weight = 3,  MinSize = 2, MaxSize = 100, PreferredSize = 95, GroupName = "WEB 480p" },
-                new QualityDefinition(Quality.DVD)         { Weight = 4,  MinSize = 2, MaxSize = 100, PreferredSize = 95 },
-                new QualityDefinition(Quality.Bluray480p)  { Weight = 5,  MinSize = 2, MaxSize = 100, PreferredSize = 95 },
-                new QualityDefinition(Quality.Bluray576p)  { Weight = 6,  MinSize = 2, MaxSize = 100, PreferredSize = 95 },
-                new QualityDefinition(Quality.HDTV720p)    { Weight = 7,  MinSize = 3, MaxSize = 125, PreferredSize = 95 },
-                new QualityDefinition(Quality.HDTV1080p)   { Weight = 8,  MinSize = 4, MaxSize = 125, PreferredSize = 95 },
-                new QualityDefinition(Quality.RAWHD)       { Weight = 9,  MinSize = 4, MaxSize = null, PreferredSize = 95  },
-                new QualityDefinition(Quality.WEBRip720p)  { Weight = 10,  MinSize = 3, MaxSize = 130, PreferredSize = 95, GroupName = "WEB 720p" },
-                new QualityDefinition(Quality.WEBDL720p)   { Weight = 10,  MinSize = 3, MaxSize = 130, PreferredSize = 95, GroupName = "WEB 720p" },
-                new QualityDefinition(Quality.Bluray720p)  { Weight = 11, MinSize = 4, MaxSize = 130, PreferredSize = 95 },
-                new QualityDefinition(Quality.WEBRip1080p) { Weight = 12, MinSize = 4, MaxSize = 130, PreferredSize = 95, GroupName = "WEB 1080p" },
-                new QualityDefinition(Quality.WEBDL1080p)  { Weight = 12, MinSize = 4, MaxSize = 130, PreferredSize = 95, GroupName = "WEB 1080p" },
-                new QualityDefinition(Quality.Bluray1080p) { Weight = 13, MinSize = 4, MaxSize = 155, PreferredSize = 95 },
-                new QualityDefinition(Quality.Bluray1080pRemux) { Weight = 14, MinSize = 35, MaxSize = null, PreferredSize = 95 },
-                new QualityDefinition(Quality.HDTV2160p)   { Weight = 15, MinSize = 35, MaxSize = 199.9, PreferredSize = 95 },
-                new QualityDefinition(Quality.WEBRip2160p) { Weight = 16, MinSize = 35, MaxSize = null, PreferredSize = 95, GroupName = "WEB 2160p" },
-                new QualityDefinition(Quality.WEBDL2160p)  { Weight = 16, MinSize = 35, MaxSize = null, PreferredSize = 95, GroupName = "WEB 2160p" },
-                new QualityDefinition(Quality.Bluray2160p) { Weight = 17, MinSize = 35, MaxSize = null, PreferredSize = 95 },
-                new QualityDefinition(Quality.Bluray2160pRemux) { Weight = 18, MinSize = 35, MaxSize = null, PreferredSize = 95 }
+                new QualityDefinition(Quality.Unknown) { Weight = 1, MinSize = 1, MaxSize = 500, PreferredSize = 50 },
+                new QualityDefinition(Quality.WebRipCAM) { Weight = 2,  MinSize = 2,   MaxSize = 15,   PreferredSize = 8,   GroupName = "WebRip" },
+                new QualityDefinition(Quality.WebRipSD)  { Weight = 3,  MinSize = 5,   MaxSize = 30,   PreferredSize = 15,  GroupName = "WebRip" },
+                new QualityDefinition(Quality.WebRipHD)  { Weight = 4,  MinSize = 10,  MaxSize = 60,   PreferredSize = 30,  GroupName = "WebRip" },
+                new QualityDefinition(Quality.WebRipFHD) { Weight = 5,  MinSize = 20,  MaxSize = 100,  PreferredSize = 50,  GroupName = "WebRip" },
+                new QualityDefinition(Quality.ScanCAM) { Weight = 10, MinSize = 3,   MaxSize = 20,   PreferredSize = 10,  GroupName = "Scan" },
+                new QualityDefinition(Quality.ScanSD)  { Weight = 11, MinSize = 10,  MaxSize = 50,   PreferredSize = 25,  GroupName = "Scan" },
+                new QualityDefinition(Quality.ScanHD)  { Weight = 12, MinSize = 25,  MaxSize = 100,  PreferredSize = 60,  GroupName = "Scan" },
+                new QualityDefinition(Quality.ScanFHD) { Weight = 13, MinSize = 50,  MaxSize = 200,  PreferredSize = 120, GroupName = "Scan" },
+                new QualityDefinition(Quality.ScanUHD) { Weight = 14, MinSize = 100, MaxSize = 400,  PreferredSize = 250, GroupName = "Scan" },
+                new QualityDefinition(Quality.RetailSD)  { Weight = 30, MinSize = 15,  MaxSize = 80,   PreferredSize = 40,  GroupName = "Retail" },
+                new QualityDefinition(Quality.RetailHD)  { Weight = 31, MinSize = 30,  MaxSize = 150,  PreferredSize = 80,  GroupName = "Retail" },
+                new QualityDefinition(Quality.RetailFHD) { Weight = 32, MinSize = 60,  MaxSize = 300,  PreferredSize = 150, GroupName = "Retail" },
+                new QualityDefinition(Quality.RetailUHD) { Weight = 33, MinSize = 120, MaxSize = 600,  PreferredSize = 300, GroupName = "Retail" },
+                new QualityDefinition(Quality.HybridSD)  { Weight = 35, MinSize = 20,  MaxSize = 100,  PreferredSize = 50,  GroupName = "Hybrid" },
+                new QualityDefinition(Quality.HybridHD)  { Weight = 36, MinSize = 40,  MaxSize = 200,  PreferredSize = 100, GroupName = "Hybrid" },
+                new QualityDefinition(Quality.HybridFHD) { Weight = 37, MinSize = 80,  MaxSize = 400,  PreferredSize = 200, GroupName = "Hybrid" },
+                new QualityDefinition(Quality.HybridUHD) { Weight = 38, MinSize = 150, MaxSize = 800,  PreferredSize = 400, GroupName = "Hybrid" },
+                new QualityDefinition(Quality.DigitalSD)     { Weight = 40, MinSize = 10,  MaxSize = 60,   PreferredSize = 30,  GroupName = "Digital" },
+                new QualityDefinition(Quality.DigitalHD)     { Weight = 41, MinSize = 25,  MaxSize = 120,  PreferredSize = 60,  GroupName = "Digital" },
+                new QualityDefinition(Quality.DigitalFHD)    { Weight = 42, MinSize = 50,  MaxSize = 250,  PreferredSize = 120, GroupName = "Digital" },
+                new QualityDefinition(Quality.DigitalUHD)    { Weight = 43, MinSize = 100, MaxSize = 500,  PreferredSize = 250, GroupName = "Digital" },
+                new QualityDefinition(Quality.DigitalVector) { Weight = 44, MinSize = 5,   MaxSize = 100,  PreferredSize = 30,  GroupName = "Digital" },
+                new QualityDefinition(Quality.Master)       { Weight = 90, MinSize = 200, MaxSize = null, PreferredSize = 600 },
+                new QualityDefinition(Quality.MasterVector) { Weight = 91, MinSize = 20,  MaxSize = null, PreferredSize = 100 }
             };
+        }
+
+        public static class HeightThresholds
+        {
+            public const int CAM_Max = 799;    // < 800px
+            public const int SD_Max = 1399;    // 800 - 1399px
+            public const int HD_Max = 2199;    // 1400 - 2199px
+            public const int FHD_Max = 3199;   // 2200 - 3199px
+            public const int UHD_Max = 7499;   // 3200 - 7499px
+        }
+
+        public static class WidthThresholds
+        {
+            public const int CAM_Max = 599;    // < 600px
+            public const int SD_Max = 1099;    // 600 - 1099px
+            public const int HD_Max = 1699;    // 1100 - 1699px
+            public const int FHD_Max = 2499;   // 1700 - 2499px
+            public const int UHD_Max = 5999;   // 2500-5999px
+        }
+
+        public static ResolutionTier GetTierFromHeight(int pixelHeight) => pixelHeight switch
+        {
+            <= HeightThresholds.CAM_Max => ResolutionTier.CAM,
+            <= HeightThresholds.SD_Max => ResolutionTier.SD,
+            <= HeightThresholds.HD_Max => ResolutionTier.HD,
+            <= HeightThresholds.FHD_Max => ResolutionTier.FHD,
+            <= HeightThresholds.UHD_Max => ResolutionTier.UHD,
+            _ => ResolutionTier.Unknown
+        };
+
+        public static ResolutionTier GetTierFromWidth(int pixelWidth) => pixelWidth switch
+        {
+            <= WidthThresholds.CAM_Max => ResolutionTier.CAM,
+            <= WidthThresholds.SD_Max => ResolutionTier.SD,
+            <= WidthThresholds.HD_Max => ResolutionTier.HD,
+            <= WidthThresholds.FHD_Max => ResolutionTier.FHD,
+            <= WidthThresholds.UHD_Max => ResolutionTier.UHD,
+            _ => ResolutionTier.Unknown
+        };
+
+        public static (int Min, int Max) GetHeightRangeForTier(ResolutionTier tier) => tier switch
+        {
+            ResolutionTier.CAM => (0, HeightThresholds.CAM_Max),
+            ResolutionTier.SD => (HeightThresholds.CAM_Max + 1, HeightThresholds.SD_Max),
+            ResolutionTier.HD => (HeightThresholds.SD_Max + 1, HeightThresholds.HD_Max),
+            ResolutionTier.FHD => (HeightThresholds.HD_Max + 1, HeightThresholds.FHD_Max),
+            ResolutionTier.UHD => (HeightThresholds.FHD_Max + 1, 9999),
+            ResolutionTier.Vector => (0, 0),
+            _ => (0, 9999)
+        };
+
+        public static (int Min, int Max) GetWidthRangeForTier(ResolutionTier tier) => tier switch
+        {
+            ResolutionTier.CAM => (0, WidthThresholds.CAM_Max),
+            ResolutionTier.SD => (WidthThresholds.CAM_Max + 1, WidthThresholds.SD_Max),
+            ResolutionTier.HD => (WidthThresholds.SD_Max + 1, WidthThresholds.HD_Max),
+            ResolutionTier.FHD => (WidthThresholds.HD_Max + 1, WidthThresholds.FHD_Max),
+            ResolutionTier.UHD => (WidthThresholds.FHD_Max + 1, 9999),
+            ResolutionTier.Vector => (0, 0),
+            _ => (0, 9999)
+        };
+
+        public static bool ShouldMeasureAgainstHeight(Series series, int height, int width)
+        {
+            // TODO: This will be imlemeneted later.
+            return true;
         }
 
         public static readonly List<Quality> All;

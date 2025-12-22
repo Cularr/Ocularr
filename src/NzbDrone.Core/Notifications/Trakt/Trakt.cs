@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Shows = new List<TraktCollectShow>()
             };
 
-            var traktResolution = MapResolution(episodeFile.Quality.Quality.Resolution, episodeFile.MediaInfo?.ScanType);
+            var traktResolution = MapResolution(episodeFile.Quality.Quality.Tier, episodeFile.MediaInfo?.ScanType);
             var hdr = MapHdr(episodeFile);
             var mediaType = MapMediaType(episodeFile.Quality.Quality.Source);
             var audio = MapAudio(episodeFile);
@@ -300,30 +300,29 @@ namespace NzbDrone.Core.Notifications.Trakt
         {
             var traktSource = source switch
             {
-                QualitySource.Web => "digital",
                 QualitySource.WebRip => "digital",
-                QualitySource.BlurayRaw => "bluray",
-                QualitySource.Bluray => "bluray",
-                QualitySource.Television => "vhs",
-                QualitySource.TelevisionRaw => "vhs",
-                QualitySource.DVD => "dvd",
+                QualitySource.Digital => "digital",
+                QualitySource.Retail => "bluray",
+                QualitySource.Hybrid => "bluray",
+                QualitySource.Scan => "dvd",
+                QualitySource.Master => "bluray",
                 _ => string.Empty
             };
 
             return traktSource;
         }
 
-        private string MapResolution(int resolution, string scanType)
+        private string MapResolution(ResolutionTier tier, string scanType)
         {
             var scanIdentifier = scanType.IsNotNullOrWhiteSpace() && TraktInterlacedTypes.InterlacedTypes.Contains(scanType) ? "i" : "p";
 
-            var traktResolution = resolution switch
+            var traktResolution = tier switch
             {
-                2160 => "uhd_4k",
-                1080 => $"hd_1080{scanIdentifier}",
-                720 => "hd_720p",
-                576 => $"sd_576{scanIdentifier}",
-                480 => $"sd_480{scanIdentifier}",
+                ResolutionTier.UHD => "uhd_4k",
+                ResolutionTier.FHD => $"hd_1080{scanIdentifier}",
+                ResolutionTier.HD => "hd_720p",
+                ResolutionTier.SD => $"sd_576{scanIdentifier}",
+                ResolutionTier.CAM => $"sd_480{scanIdentifier}",
                 _ => string.Empty
             };
 

@@ -45,13 +45,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 throw new FileNotFoundException("Media file does not exist: " + filename);
             }
 
-            if (MediaFileExtensions.DiskExtensions
-                .Concat(MediaFileExtensions.StreamingExtensions)
-                .Contains(Path.GetExtension(filename)))
-            {
-                return null;
-            }
-
             // TODO: Cache media info by path, mtime and length so we don't need to read files multiple times
 
             try

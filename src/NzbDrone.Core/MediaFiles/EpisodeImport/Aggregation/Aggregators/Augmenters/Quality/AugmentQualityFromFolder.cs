@@ -32,7 +32,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
 
             return new AugmentQualityResult(quality.Quality.Source,
                                             sourceConfidence,
-                                            quality.Quality.Resolution,
+                                            quality.Quality.Tier,
                                             resolutionConfidence,
                                             quality.Revision,
                                             revisionConfidence);

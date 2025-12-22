@@ -155,45 +155,45 @@ namespace NzbDrone.Core.Organizer
 
             _singleEpisodeFile = new EpisodeFile
             {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
+                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                RelativePath = "The.Series.Title's!.C01.FHD.Digital.cbz",
+                SceneName = "The.Series.Title's!.C01.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
 
             _multiEpisodeFile = new EpisodeFile
             {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
+                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                RelativePath = "The.Series.Title's!.C01-C03.FHD.Digital.cbz",
+                SceneName = "The.Series.Title's!.C01-C03.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
             };
 
             _dailyEpisodeFile = new EpisodeFile
             {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
+                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                RelativePath = "The.Series.Title's!.2013.10.30.FHD.Digital.cbz",
+                SceneName = "The.Series.Title's!.2013.10.30.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
 
             _animeEpisodeFile = new EpisodeFile
             {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 [1080P].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 [1080P]",
+                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                RelativePath = "[RlsGroup] The Series Title's! - 001 [FHD].cbz",
+                SceneName = "[RlsGroup] The Series Title's! - 001 [FHD]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };
 
             _animeMultiEpisodeFile = new EpisodeFile
             {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [1080p].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [1080p]",
+                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [FHD].cbz",
+                SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [FHD]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };

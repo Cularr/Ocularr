@@ -10,60 +10,9 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser
 {
-    public class QualityParser
+    public partial class QualityParser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(QualityParser));
-
-        private static readonly Regex SourceRegex = new(@"\b(?:
-                                                                (?<bluray>BluRay|Blu-Ray|HD-?DVD|BDMux|BD(?!$))|
-                                                                (?<webdl>WEB[-_. ]DL(?:mux)?|WEBDL|AmazonHD|AmazonSD|iTunesHD|MaxdomeHD|NetflixU?HD|WebHD|HBOMaxHD|DisneyHD|[. ]WEB[. ](?:[xh][ .]?26[456]|AVC|HEVC|EAC3|DDP?[ .]?5[. ]1)|[. ](?-i:WEB)$|(?:720|1080|2160)p[-. ]WEB[-. ]|[-. ]WEB[-. ](?:720|1080|2160)p|\b\s\/\sWEB\s\/\s\b|(?:AMZN|ATVP|DP|NF)[. -]WEB[. -](?!Rip))|
-                                                                (?<webrip>WebRip|Web-Rip|WEBMux)|
-                                                                (?<hdtv>HDTV)|
-                                                                (?<bdrip>BDRip|BDLight)|
-                                                                (?<brrip>BRRip)|
-                                                                (?<dvd>DVD|DVDRip|NTSC|PAL|xvidvd)|
-                                                                (?<dsr>WS[-_. ]DSR|DSR)|
-                                                                (?<pdtv>PDTV)|
-                                                                (?<sdtv>SDTV)|
-                                                                (?<tvrip>TVRip)
-                                                                )(?:\b|$|[ .])",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace);
-
-        private static readonly Regex RawHDRegex = new(@"\b(?<rawhd>RawHD|Raw[-_. ]HD)\b",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex MPEG2Regex = new(@"\b(?<mpeg2>MPEG[-_. ]?2)\b");
-
-        private static readonly Regex ProperRegex = new(@"\b(?<proper>proper)\b",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex RepackRegex = new(@"\b(?<repack>repack\d?|rerip\d?)\b",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex VersionRegex = new(@"\d[-._ ]?v(?<version>\d)[-._ ]|\[v(?<version>\d)\]|repack(?<version>\d)|rerip(?<version>\d)|(?:480|576|720|1080|2160)p[._ ]v(?<version>\d)",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex RealRegex = new(@"\b(?<real>REAL)\b",
-                                                                RegexOptions.Compiled);
-
-        private static readonly Regex ResolutionRegex = new(@"\b(?:(?<R360p>360p)|(?<R480p>480p|480i|640x480|848x480)|(?<R540p>540p)|(?<R576p>576p)|(?<R720p>720p|1280x720|960p)|(?<R1080p>1080p|1920x1080|1440p|FHD|1080i|4kto1080p)|(?<R2160p>2160p|3840x2160|4k[-_. ](?:UHD|HEVC|BD|H26[56])|(?:UHD|HEVC|BD|H26[56])[-_. ]4k))\b",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        // Handle cases where no resolution is in the release name (assume if UHD then 4k) or resolution is non-standard
-        private static readonly Regex AlternativeResolutionRegex = new(@"\b(?<R2160p>UHD)\b|(?<R2160p>\[4K\])",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex CodecRegex = new(@"\b(?:(?<x264>x264)|(?<h264>h264)|(?<xvidhd>XvidHD)|(?<xvid>Xvid)|(?<divx>divx))\b",
-                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex OtherSourceRegex = new(@"(?<hdtv>HD[-_. ]TV)|(?<sdtv>SD[-_. ]TV)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex AnimeBlurayRegex = new(@"bd(?:720|1080|2160)|(?<=[-_. (\[])bd(?=[-_. )\]])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex AnimeWebDlRegex = new(@"\[WEB\]|[\[\(]WEB[ .]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex HighDefPdtvRegex = new(@"hr[-_. ]ws", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex RemuxRegex = new(@"(?:[_. ]|\d{4}p-|\bHybrid-)(?<remux>(?:(BD|UHD)[-_. ]?)?Remux)\b|(?<remux>(?:(BD|UHD)[-_. ]?)?Remux[_. ]\d{4}p)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static QualityModel ParseQuality(string name)
         {
@@ -78,14 +27,17 @@ namespace NzbDrone.Core.Parser
 
             var result = ParseQualityName(name);
 
-            // Based on extension
+            // Based on extension if quality is still unknown
             if (result.Quality == Quality.Unknown && !name.ContainsInvalidPathChars())
             {
                 try
                 {
                     result.Quality = MediaFileExtensions.GetQualityForExtension(Path.GetExtension(name));
-                    result.SourceDetectionSource = QualityDetectionSource.Extension;
-                    result.ResolutionDetectionSource = QualityDetectionSource.Extension;
+
+                    if (result.Quality != Quality.Unknown)
+                    {
+                        result.SourceDetectionSource = QualityDetectionSource.Extension;
+                    }
                 }
                 catch (ArgumentException)
                 {
@@ -102,581 +54,262 @@ namespace NzbDrone.Core.Parser
             var normalizedName = name.Replace('_', ' ').Trim();
             var result = ParseQualityModifiers(name, normalizedName);
 
-            if (RawHDRegex.IsMatch(normalizedName))
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                result.Quality = Quality.RAWHD;
-
-                return result;
-            }
-
-            var sourceMatches = SourceRegex.Matches(normalizedName);
+            var sourceMatches = SourceRegex().Matches(normalizedName);
             var sourceMatch = sourceMatches.OfType<Match>().LastOrDefault();
-            var resolution = ParseResolution(normalizedName);
-            var codecRegex = CodecRegex.Match(normalizedName);
-            var remuxMatch = RemuxRegex.IsMatch(normalizedName);
+            var tier = ParseResolutionTier(normalizedName);
 
-            if (resolution != Resolution.Unknown)
+            if (tier != ResolutionTier.Unknown)
             {
                 result.ResolutionDetectionSource = QualityDetectionSource.Name;
             }
 
+            // Source-based quality detection
             if (sourceMatch != null && sourceMatch.Success)
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
 
-                if (sourceMatch.Groups["bluray"].Success)
+                // Master source (publisher files)
+                if (sourceMatch.Groups["master"].Success)
                 {
-                    if (codecRegex.Groups["xvid"].Success || codecRegex.Groups["divx"].Success)
+                    result.Quality = tier switch
                     {
-                        result.Quality = Quality.Bluray480p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R2160p)
-                    {
-                        result.Quality = remuxMatch ? Quality.Bluray2160pRemux : Quality.Bluray2160p;
-
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R1080p)
-                    {
-                        result.Quality = remuxMatch ? Quality.Bluray1080pRemux : Quality.Bluray1080p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R576p)
-                    {
-                        result.Quality = Quality.Bluray576p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R360p || resolution == Resolution.R480p ||
-                        resolution == Resolution.R540p)
-                    {
-                        result.Quality = Quality.Bluray480p;
-                        return result;
-                    }
-
-                    // Treat a remux without a source as 1080p, not 720p.
-                    // 720p remux should fallback as 720p BluRay
-                    if (remuxMatch && resolution != Resolution.R720p)
-                    {
-                        result.Quality = Quality.Bluray1080pRemux;
-                        return result;
-                    }
-
-                    result.Quality = Quality.Bluray720p;
+                        ResolutionTier.Vector => Quality.MasterVector,
+                        ResolutionTier.Unknown => Quality.Master,
+                        _ => Quality.Master
+                    };
                     return result;
                 }
 
-                if (sourceMatch.Groups["webdl"].Success)
+                // Digital source (official releases from publishers/platforms)
+                if (sourceMatch.Groups["digital"].Success)
                 {
-                    if (resolution == Resolution.R2160p)
+                    result.Quality = tier switch
                     {
-                        result.Quality = Quality.WEBDL2160p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R1080p)
-                    {
-                        result.Quality = Quality.WEBDL1080p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R720p)
-                    {
-                        result.Quality = Quality.WEBDL720p;
-                        return result;
-                    }
-
-                    if (name.Contains("[WEBDL]"))
-                    {
-                        result.Quality = Quality.WEBDL720p;
-                        return result;
-                    }
-
-                    result.Quality = Quality.WEBDL480p;
+                        ResolutionTier.Vector => Quality.DigitalVector,
+                        ResolutionTier.CAM => Quality.ScanCAM,
+                        ResolutionTier.SD => Quality.DigitalSD,
+                        ResolutionTier.HD => Quality.DigitalHD,
+                        ResolutionTier.FHD => Quality.DigitalFHD,
+                        ResolutionTier.UHD => Quality.DigitalUHD,
+                        _ => Quality.DigitalSD
+                    };
                     return result;
                 }
 
+                if (tier == ResolutionTier.Vector)
+                {
+                    tier = ResolutionTier.Unknown;
+                }
+
+                // Hybrid source (mixed sources with enhancement)
+                if (sourceMatch.Groups["hybrid"].Success)
+                {
+                    result.Quality = tier switch
+                    {
+                        ResolutionTier.CAM => Quality.ScanCAM,
+                        ResolutionTier.SD => Quality.HybridSD,
+                        ResolutionTier.HD => Quality.HybridHD,
+                        ResolutionTier.FHD => Quality.HybridFHD,
+                        ResolutionTier.UHD => Quality.HybridUHD,
+                        _ => Quality.HybridSD
+                    };
+                    return result;
+                }
+
+                // Retail source (high quality volume scans from trusted groups)
+                if (sourceMatch.Groups["retail"].Success)
+                {
+                    result.Quality = tier switch
+                    {
+                        ResolutionTier.CAM => Quality.ScanCAM,
+                        ResolutionTier.SD => Quality.RetailSD,
+                        ResolutionTier.HD => Quality.RetailHD,
+                        ResolutionTier.FHD => Quality.RetailFHD,
+                        ResolutionTier.UHD => Quality.RetailUHD,
+                        _ => Quality.RetailSD
+                    };
+                    return result;
+                }
+
+                // Scan source (generic scans)
+                if (sourceMatch.Groups["scan"].Success)
+                {
+                    result.Quality = tier switch
+                    {
+                        ResolutionTier.CAM => Quality.ScanCAM,
+                        ResolutionTier.SD => Quality.ScanSD,
+                        ResolutionTier.HD => Quality.ScanHD,
+                        ResolutionTier.FHD => Quality.ScanFHD,
+                        ResolutionTier.UHD => Quality.ScanUHD,
+                        _ => Quality.ScanSD
+                    };
+                    return result;
+                }
+
+                // WebRip source (aggregators like MangaDex)
                 if (sourceMatch.Groups["webrip"].Success)
                 {
-                    if (resolution == Resolution.R2160p)
+                    result.Quality = tier switch
                     {
-                        result.Quality = Quality.WEBRip2160p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R1080p)
-                    {
-                        result.Quality = Quality.WEBRip1080p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R720p)
-                    {
-                        result.Quality = Quality.WEBRip720p;
-                        return result;
-                    }
-
-                    result.Quality = Quality.WEBRip480p;
-                    return result;
-                }
-
-                if (sourceMatch.Groups["hdtv"].Success)
-                {
-                    if (MPEG2Regex.IsMatch(normalizedName))
-                    {
-                        result.Quality = Quality.RAWHD;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R2160p)
-                    {
-                        result.Quality = Quality.HDTV2160p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R1080p)
-                    {
-                        result.Quality = Quality.HDTV1080p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R720p)
-                    {
-                        result.Quality = Quality.HDTV720p;
-                        return result;
-                    }
-
-                    if (name.Contains("[HDTV]"))
-                    {
-                        result.Quality = Quality.HDTV720p;
-                        return result;
-                    }
-
-                    result.Quality = Quality.SDTV;
-                    return result;
-                }
-
-                if (sourceMatch.Groups["bdrip"].Success ||
-                    sourceMatch.Groups["brrip"].Success)
-                {
-                    switch (resolution)
-                    {
-                        case Resolution.R720p:
-                            result.Quality = Quality.Bluray720p;
-                            return result;
-                        case Resolution.R1080p:
-                            result.Quality = Quality.Bluray1080p;
-                            return result;
-                        case Resolution.R2160p:
-                            result.Quality = Quality.Bluray2160p;
-                            return result;
-                        default:
-                            result.Quality = Quality.Bluray480p;
-                            return result;
-                    }
-                }
-
-                if (sourceMatch.Groups["dvd"].Success)
-                {
-                    result.Quality = Quality.DVD;
-                    return result;
-                }
-
-                if (sourceMatch.Groups["pdtv"].Success ||
-                    sourceMatch.Groups["sdtv"].Success ||
-                    sourceMatch.Groups["dsr"].Success ||
-                    sourceMatch.Groups["tvrip"].Success)
-                {
-                    if (resolution == Resolution.R1080p || normalizedName.ContainsIgnoreCase("1080p"))
-                    {
-                        result.Quality = Quality.HDTV1080p;
-                        return result;
-                    }
-
-                    if (resolution == Resolution.R720p || normalizedName.ContainsIgnoreCase("720p"))
-                    {
-                        result.Quality = Quality.HDTV720p;
-                        return result;
-                    }
-
-                    if (HighDefPdtvRegex.IsMatch(normalizedName))
-                    {
-                        result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                        result.Quality = Quality.HDTV720p;
-                        return result;
-                    }
-
-                    result.Quality = Quality.SDTV;
+                        ResolutionTier.CAM => Quality.WebRipCAM,
+                        ResolutionTier.SD => Quality.WebRipSD,
+                        ResolutionTier.HD => Quality.WebRipHD,
+                        ResolutionTier.FHD => Quality.WebRipFHD,
+                        _ => Quality.WebRipSD
+                    };
                     return result;
                 }
             }
 
-            if (sourceMatch == null && remuxMatch && resolution != Resolution.Unknown)
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Unknown;
-
-                if (resolution == Resolution.R480p)
-                {
-                    result.Quality = Quality.Bluray480p;
-                    return result;
-                }
-
-                if (resolution == Resolution.R720p)
-                {
-                    result.Quality = Quality.Bluray720p;
-                    return result;
-                }
-
-                if (resolution == Resolution.R2160p)
-                {
-                    result.Quality = Quality.Bluray2160pRemux;
-                    return result;
-                }
-
-                if (resolution == Resolution.R1080p)
-                {
-                    result.Quality = Quality.Bluray1080pRemux;
-                    return result;
-                }
-            }
-
-            // Anime Bluray matching
-            if (AnimeBlurayRegex.Match(normalizedName).Success)
+            // Publisher name detection (indicates Digital source)
+            if (PublisherRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
-
-                if (resolution == Resolution.R360p || resolution == Resolution.R480p ||
-                    resolution == Resolution.R540p || resolution == Resolution.R576p ||
-                    normalizedName.ContainsIgnoreCase("480p"))
+                result.Quality = tier switch
                 {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.DVD;
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R1080p || normalizedName.ContainsIgnoreCase("1080p"))
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = remuxMatch ? Quality.Bluray1080pRemux : Quality.Bluray1080p;
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R2160p || normalizedName.ContainsIgnoreCase("2160p"))
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = remuxMatch ? Quality.Bluray2160pRemux : Quality.Bluray2160p;
-
-                    return result;
-                }
-
-                // Treat a remux without a source as 1080p, not 720p.
-                // 720p remux should fallback as 720p BluRay
-                if (remuxMatch && resolution != Resolution.R720p)
-                {
-                    result.Quality = Quality.Bluray1080pRemux;
-                    return result;
-                }
-
-                result.Quality = Quality.Bluray720p;
+                    ResolutionTier.Vector => Quality.DigitalVector,
+                    ResolutionTier.CAM => Quality.ScanCAM,
+                    ResolutionTier.SD => Quality.ScanSD,
+                    ResolutionTier.HD => Quality.DigitalHD,
+                    ResolutionTier.FHD => Quality.DigitalFHD,
+                    ResolutionTier.UHD => Quality.DigitalUHD,
+                    _ => Quality.DigitalHD
+                };
                 return result;
             }
 
-            if (AnimeWebDlRegex.Match(normalizedName).Success)
+            // Scene group detection (when source tag is missing)
+
+            // Hybrid groups: 21A1, LiBRiCiDE, TONER
+            if (HybridGroupRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
-
-                if (resolution == Resolution.R360p || resolution == Resolution.R480p ||
-                    resolution == Resolution.R540p || resolution == Resolution.R576p ||
-                    normalizedName.ContainsIgnoreCase("480p"))
+                result.Quality = tier switch
                 {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.WEBDL480p;
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R1080p || normalizedName.ContainsIgnoreCase("1080p"))
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.WEBDL1080p;
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R2160p || normalizedName.ContainsIgnoreCase("2160p"))
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.WEBDL2160p;
-
-                    return result;
-                }
-
-                result.Quality = Quality.WEBDL720p;
+                    ResolutionTier.CAM => Quality.ScanCAM,
+                    ResolutionTier.SD => Quality.HybridSD,
+                    ResolutionTier.HD => Quality.HybridHD,
+                    ResolutionTier.FHD => Quality.HybridFHD,
+                    ResolutionTier.UHD => Quality.HybridUHD,
+                    _ => Quality.HybridHD
+                };
                 return result;
             }
 
-            if (resolution != Resolution.Unknown)
-            {
-                var source = QualitySource.Unknown;
-
-                if (remuxMatch)
-                {
-                    result.SourceDetectionSource = QualityDetectionSource.Name;
-                    source = QualitySource.BlurayRaw;
-                }
-                else
-                {
-                    try
-                    {
-                        var quality = MediaFileExtensions.GetQualityForExtension(name.GetPathExtension());
-
-                        if (quality != Quality.Unknown)
-                        {
-                            result.SourceDetectionSource = QualityDetectionSource.Extension;
-                            source = quality.Source;
-                        }
-                    }
-                    catch (ArgumentException ex)
-                    {
-                        Logger.Debug(ex, "Unable to parse quality from extension");
-                    }
-                }
-
-                if (resolution == Resolution.R2160p)
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                    result.Quality = source == QualitySource.Unknown
-                        ? Quality.HDTV2160p
-                        : QualityFinder.FindBySourceAndResolution(source, 2160);
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R1080p)
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                    result.Quality = source == QualitySource.Unknown
-                        ? Quality.HDTV1080p
-                        : QualityFinder.FindBySourceAndResolution(source, 1080);
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R720p)
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                    result.Quality = source == QualitySource.Unknown
-                        ? Quality.HDTV720p
-                        : QualityFinder.FindBySourceAndResolution(source, 720);
-
-                    return result;
-                }
-
-                if (resolution == Resolution.R360p || resolution == Resolution.R480p ||
-                    resolution == Resolution.R540p || resolution == Resolution.R576p)
-                {
-                    result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                    result.Quality = source == QualitySource.Unknown
-                        ? Quality.SDTV
-                        : QualityFinder.FindBySourceAndResolution(source, 480);
-
-                    return result;
-                }
-            }
-
-            if (codecRegex.Groups["x264"].Success)
-            {
-                result.Quality = Quality.SDTV;
-
-                return result;
-            }
-
-            if (normalizedName.Contains("848x480"))
-            {
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                if (normalizedName.Contains("dvd"))
-                {
-                    result.SourceDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.DVD;
-                }
-                else if (normalizedName.ContainsIgnoreCase("bluray"))
-                {
-                    result.SourceDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.Bluray480p;
-                }
-                else
-                {
-                    result.Quality = Quality.SDTV;
-                }
-
-                return result;
-            }
-
-            if (normalizedName.ContainsIgnoreCase("1280x720"))
-            {
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                if (normalizedName.ContainsIgnoreCase("bluray"))
-                {
-                    result.SourceDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.Bluray720p;
-                }
-                else
-                {
-                    result.Quality = Quality.HDTV720p;
-                }
-
-                return result;
-            }
-
-            if (normalizedName.ContainsIgnoreCase("1920x1080"))
-            {
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-
-                if (normalizedName.ContainsIgnoreCase("bluray"))
-                {
-                    result.SourceDetectionSource = QualityDetectionSource.Name;
-                    result.Quality = Quality.Bluray1080p;
-                }
-                else
-                {
-                    result.Quality = Quality.HDTV1080p;
-                }
-
-                return result;
-            }
-
-            if (normalizedName.ContainsIgnoreCase("bluray720p"))
+            // Retail groups: BitBook, LuCaZ, danke-empire
+            if (RetailGroupRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                result.Quality = Quality.Bluray720p;
-
+                result.Quality = tier switch
+                {
+                    ResolutionTier.CAM => Quality.ScanCAM,
+                    ResolutionTier.SD => Quality.RetailSD,
+                    ResolutionTier.HD => Quality.RetailHD,
+                    ResolutionTier.FHD => Quality.RetailFHD,
+                    ResolutionTier.UHD => Quality.RetailUHD,
+                    _ => Quality.RetailHD
+                };
                 return result;
             }
 
-            if (normalizedName.ContainsIgnoreCase("bluray1080p"))
+            // Digital groups: Kileko-Empire, Shan-Empire, etc.
+            if (DigitalGroupRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                result.Quality = Quality.Bluray1080p;
-
+                result.Quality = tier switch
+                {
+                    ResolutionTier.Vector => Quality.DigitalVector,
+                    ResolutionTier.CAM => Quality.ScanCAM,
+                    ResolutionTier.SD => Quality.DigitalSD,
+                    ResolutionTier.HD => Quality.DigitalHD,
+                    ResolutionTier.FHD => Quality.DigitalFHD,
+                    ResolutionTier.UHD => Quality.DigitalUHD,
+                    _ => Quality.DigitalHD
+                };
                 return result;
             }
 
-            if (normalizedName.ContainsIgnoreCase("bluray2160p"))
+            // Scan groups: iNTENSiTY
+            if (ScanGroupRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.ResolutionDetectionSource = QualityDetectionSource.Name;
-                result.Quality = Quality.Bluray2160p;
-
+                result.Quality = tier switch
+                {
+                    ResolutionTier.CAM => Quality.ScanCAM,
+                    ResolutionTier.SD => Quality.ScanSD,
+                    ResolutionTier.HD => Quality.ScanHD,
+                    ResolutionTier.FHD => Quality.ScanFHD,
+                    ResolutionTier.UHD => Quality.ScanUHD,
+                    _ => Quality.ScanHD
+                };
                 return result;
             }
 
-            var otherSourceMatch = OtherSourceMatch(normalizedName);
-
-            if (otherSourceMatch != Quality.Unknown)
+            if (tier != ResolutionTier.Unknown)
             {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.Quality = otherSourceMatch;
+                result.ResolutionDetectionSource = QualityDetectionSource.Name;
+                result.Quality = tier switch
+                {
+                    ResolutionTier.CAM => Quality.WebRipCAM,
+                    ResolutionTier.SD => Quality.WebRipSD,
+                    ResolutionTier.HD => Quality.WebRipSD,
+                    ResolutionTier.FHD => Quality.WebRipFHD,
+                    ResolutionTier.UHD => Quality.ScanUHD,
+                    _ => Quality.Unknown
+                };
+                return result;
             }
 
             return result;
         }
 
-        private static Resolution ParseResolution(string name)
+        private static ResolutionTier ParseResolutionTier(string name)
         {
-            var match = ResolutionRegex.Match(name);
-            var alternativeMatch = AlternativeResolutionRegex.Match(name);
-
-            if (!match.Success & !alternativeMatch.Success)
-            {
-                return Resolution.Unknown;
-            }
-
-            if (match.Groups["R360p"].Success)
-            {
-                return Resolution.R360p;
-            }
-
-            if (match.Groups["R480p"].Success)
-            {
-                return Resolution.R480p;
-            }
-
-            if (match.Groups["R540p"].Success)
-            {
-                return Resolution.R540p;
-            }
-
-            if (match.Groups["R576p"].Success)
-            {
-                return Resolution.R576p;
-            }
-
-            if (match.Groups["R720p"].Success)
-            {
-                return Resolution.R720p;
-            }
-
-            if (match.Groups["R1080p"].Success)
-            {
-                return Resolution.R1080p;
-            }
-
-            if (match.Groups["R2160p"].Success)
-            {
-                return Resolution.R2160p;
-            }
-
-            if (alternativeMatch.Groups["R2160p"].Success)
-            {
-                return Resolution.R2160p;
-            }
-
-            return Resolution.Unknown;
-        }
-
-        private static Quality OtherSourceMatch(string name)
-        {
-            var match = OtherSourceRegex.Match(name);
+            var match = ResolutionRegex().Match(name);
 
             if (!match.Success)
             {
-                return Quality.Unknown;
+                return ResolutionTier.Unknown;
             }
 
-            if (match.Groups["sdtv"].Success)
+            if (match.Groups["CAM"].Success)
             {
-                return Quality.SDTV;
+                return ResolutionTier.CAM;
             }
 
-            if (match.Groups["hdtv"].Success)
+            if (match.Groups["SD"].Success)
             {
-                return Quality.HDTV720p;
+                return ResolutionTier.SD;
             }
 
-            return Quality.Unknown;
+            if (match.Groups["HD"].Success)
+            {
+                return ResolutionTier.HD;
+            }
+
+            if (match.Groups["FHD"].Success)
+            {
+                return ResolutionTier.FHD;
+            }
+
+            if (match.Groups["UHD"].Success)
+            {
+                return ResolutionTier.UHD;
+            }
+
+            if (match.Groups["Vector"].Success)
+            {
+                return ResolutionTier.Vector;
+            }
+
+            return ResolutionTier.Unknown;
         }
 
         private static QualityModel ParseQualityModifiers(string name, string normalizedName)
         {
             var result = new QualityModel { Quality = Quality.Unknown };
 
-            var versionRegexResult = VersionRegex.Match(normalizedName);
+            var versionRegexResult = VersionRegex().Match(normalizedName);
 
             if (versionRegexResult.Success)
             {
@@ -684,22 +317,20 @@ namespace NzbDrone.Core.Parser
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
 
-            if (ProperRegex.IsMatch(normalizedName))
+            if (ProperRegex().IsMatch(normalizedName))
             {
                 result.Revision.Version = versionRegexResult.Success ? Convert.ToInt32(versionRegexResult.Groups["version"].Value) + 1 : 2;
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
 
-            if (RepackRegex.IsMatch(normalizedName))
+            if (RepackRegex().IsMatch(normalizedName))
             {
                 result.Revision.Version = versionRegexResult.Success ? Convert.ToInt32(versionRegexResult.Groups["version"].Value) + 1 : 2;
                 result.Revision.IsRepack = true;
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
 
-            // TODO: re-enable this when we have a reliable way to determine real
-            // TODO: Only treat it as a real if it comes AFTER the volume/episode number
-            var realRegexResult = RealRegex.Matches(name);
+            var realRegexResult = RealRegex().Matches(name);
 
             if (realRegexResult.Count > 0)
             {
@@ -709,17 +340,60 @@ namespace NzbDrone.Core.Parser
 
             return result;
         }
-    }
 
-    public enum Resolution
-    {
-        R360p = 360,
-        R480p = 480,
-        R540p = 540,
-        R576p = 576,
-        R720p = 720,
-        R1080p = 1080,
-        R2160p = 2160,
-        Unknown = 0
+        // Comic source patterns, detecting where the release came from
+        // Matches: "HYBRID COMIC eBook-21A1", "Retail Comic eBook-BitBook", etc.
+        [GeneratedRegex(@"\b(?:
+                                                                (?<hybrid>HYBRID|)[\s._-]*(?:COMIC)|
+                                                                (?<retail>Retail)[\s._-]*(?:COMiC|Comic)|
+                                                                (?<scan>SCAN(?:lation)?)[\s._-]*(?:COMIC)|
+                                                                (?<digital>Digital(?:[\s._-](?:HD|FHD|UHD))?|\(Digital(?:[\s._-](?:HD|FHD|UHD))?\))|
+                                                                (?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream)|
+                                                                (?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source)
+                                                                )(?:\b|$|[\s._-])", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
+        private static partial Regex SourceRegex();
+
+        // Resolution/quality indicators for comics
+        // Matches: "720p", "HD", "FHD", "UHD", "4K", "SVG", "Vector", etc.
+        [GeneratedRegex(@"\b(?:
+                                                                (?<Vector>SVG|Vector|EPS)|
+                                                                (?<CAM>CAM|Camera|Phone[\s._-]?(?:Scan|Photo))|
+                                                                (?<SD>SD|LQ|Low[\s._-]Quality|480p|540p|576p|600p)|
+                                                                (?<HD>HD|HQ|High[\s._-]Quality|720p|900p|1080p|1200p|1400p)|
+                                                                (?<FHD>FHD|Full[\s._-]HD|2K|1440p|2048p|2200p)|
+                                                                (?<UHD>UHD|Ultra[\s._-]HD|4K|2160p|3200p|4096p)
+                                                                )\b", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
+        private static partial Regex ResolutionRegex();
+
+        // Publisher indicators (help identify Digital releases)
+        [GeneratedRegex(@"\b(?<publisher>Viz|Kodansha|Crunchyroll|ComiXology|Kindle|BookWalker|Seven[\s._-]Seas|Yen[\s._-]Press|Square[\s._-]Enix|Dark[\s._-]Horse|Image[\s._-]Comics|Marvel|DC[\s._-]Comics|Fantagraphics|TOKYOPOP|Denpa)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex PublisherRegex();
+
+        // Scene group quality indicators
+        // Known groups and their typical quality levels
+        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>BitBook|LuCaZ|danke[\s._-]?empire|danke|Shueisha[\s._-]HQ|1r0n)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex RetailGroupRegex();
+
+        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>21A1|LiBRiCiDE|TONER)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex HybridGroupRegex();
+
+        [GeneratedRegex(@"\((?<group>(?:Kileko|Shan|Marika|Son[\s._-]of[\s._-]Ultron|Dipole|Pyrate)[\s._-]?(?:Empire|DCP))\)", RegexOptions.IgnoreCase)]
+        private static partial Regex DigitalGroupRegex();
+
+        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>iNTENSiTY)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex ScanGroupRegex();
+
+        // Proper/Repack/Version detection
+        [GeneratedRegex(@"\b(?<proper>proper|fix)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex ProperRegex();
+
+        [GeneratedRegex(@"\b(?<repack>repack\d?|rerip\d?|v\d+)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex RepackRegex();
+
+        [GeneratedRegex(@"\bv(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
+        private static partial Regex VersionRegex();
+
+        [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]
+        private static partial Regex RealRegex();
     }
 }

@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
         {
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
-            var resolution = 0;
+            var resolution = ResolutionTier.Unknown;
             var resolutionConfidence = Confidence.Default;
             var revision = new Revision(1);
             var revisionConfidence = Confidence.Default;
@@ -48,8 +48,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
                     sourceConfidence = augmentedQuality.SourceConfidence;
                 }
 
-                if (resolution == 0 ||
-                    (augmentedQuality.ResolutionConfidence > resolutionConfidence && augmentedQuality.Resolution > 0))
+                if (resolution == ResolutionTier.Unknown ||
+                    (augmentedQuality.ResolutionConfidence > resolutionConfidence && augmentedQuality.Resolution != ResolutionTier.Unknown))
                 {
                     resolution = augmentedQuality.Resolution;
                     resolutionConfidence = augmentedQuality.ResolutionConfidence;
