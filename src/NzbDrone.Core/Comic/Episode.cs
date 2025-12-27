@@ -6,6 +6,7 @@ using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Comic
 {
+    // Rename to Chapter
     public class Episode : ModelBase, IComparable
     {
         public Episode()
@@ -16,19 +17,29 @@ namespace NzbDrone.Core.Comic
         public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
 
         public int SeriesId { get; set; }
-        public int TvdbId { get; set; }
+        public int TvdbId { get; set; } // Rename to MBId or ForeignId
+
+        // Remap to chapter file id
         public int EpisodeFileId { get; set; }
         public int VolumeNumber { get; set; }
+
+        // Rename to chapter number with decimal
         public int EpisodeNumber { get; set; }
         public string Title { get; set; }
         public string ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
         public string Overview { get; set; }
         public bool Monitored { get; set; }
+
+        // Rename to AbsoluteChapterNumber
         public int? AbsoluteEpisodeNumber { get; set; }
         public int? SceneAbsoluteEpisodeNumber { get; set; }
         public int? SceneVolumeNumber { get; set; }
+
+        // Rename to SceneChapterNumber
         public int? SceneEpisodeNumber { get; set; }
+
+        // Remove not provided by source
         public int? ReleasedAfterVolumeNumber { get; set; }
         public int? ReleasedBeforeVolumeNumber { get; set; }
         public int? ReleasedBeforeEpisodeNumber { get; set; }
@@ -41,11 +52,14 @@ namespace NzbDrone.Core.Comic
 
         public string SeriesTitle { get; private set; }
 
+        // Remap to chapter file
         public LazyLoaded<EpisodeFile> EpisodeFile { get; set; }
 
         public Series Series { get; set; }
 
         public bool HasFile => EpisodeFileId > 0;
+
+        // Remap to AbsoluteChapterNumberAdded
         public bool AbsoluteEpisodeNumberAdded { get; set; }
 
         public override string ToString()
@@ -53,6 +67,7 @@ namespace NzbDrone.Core.Comic
             return string.Format("[{0}]{1}", Id, Title.NullSafe());
         }
 
+        // Update to support decimal comparison for chapter numbers
         public int CompareTo(object obj)
         {
             var other = (Episode)obj;
