@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
 
 namespace NzbDrone.Core.MetadataSource
 {
     public interface ISearchForNewSeries
     {
-        List<Series> SearchForNewSeries(string title);
-        List<Series> SearchForNewSeriesByExternalId(string source, string id);
-        List<Series> SearchForNewSeriesByExternalLink(Uri uri);
+        List<Series> SearchForNewSeries(string title, Language language);
+        List<Series> SearchForNewSeriesByExternalId(string source, string id, Language language);
+        List<Series> SearchForNewSeriesByExternalLink(Uri uri, Language language);
     }
 }

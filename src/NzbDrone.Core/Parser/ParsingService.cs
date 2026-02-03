@@ -519,6 +519,12 @@ namespace NzbDrone.Core.Parser
 
             if (searchCriteria != null)
             {
+                if (searchCriteria.Series.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
+                    searchCriteria.Series.CleanOriginalTitle == parsedWorkInfo.SeriesTitle.CleanSeriesTitle())
+                {
+                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
+                }
+
                 if (searchCriteria.Series.CleanTitle == parsedWorkInfo.SeriesTitle.CleanSeriesTitle())
                 {
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);

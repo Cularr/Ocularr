@@ -23,10 +23,12 @@ public class SeriesResource : RestResource
     public ReleaseSchedule ReleaseSchedule { get; set; }
     public SeriesType SeriesType { get; set; }
     public List<MediaCover>? Images { get; set; }
+    public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<VolumeResource> Volumes { get; set; } = new();
     public List<CollectionResource> Collections { get; set; } = new();
+    public List<SeriesTranslationResource> Translations { get; set; } = [];
     public int? SelectedCollectionId { get; set; }
     public int Year { get; set; }
     public string? Path { get; set; }
@@ -40,10 +42,13 @@ public class SeriesResource : RestResource
     public DateTime? FirstReleased { get; set; }
     public DateTime? LastReleased { get; set; }
     public Order Ordering { get; set; }
+    public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
+    public string? CleanOriginalTitle { get; set; }
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
+    public List<SeriesFolderResource> Folders { get; set; } = [];
     public string? ContentRating { get; set; }
     public List<string>? Genres { get; set; }
     public string? OriginalCountry { get; set; }
@@ -72,6 +77,8 @@ public static class SeriesResourceMapper
             Publishers = model.Publishers,
             ReleaseSchedule = model.ReleaseSchedule,
             Images = model.Images.JsonClone(),
+            Language = model.Language ?? Language.English,
+            Translations = model.Translations.ToResource(),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
@@ -88,7 +95,9 @@ public static class SeriesResourceMapper
             SeriesType = model.SeriesType,
             Ordering = model.Ordering,
             SelectedCollectionId = model.SelectedCollectionId,
+            OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
+            CleanOriginalTitle = model.CleanOriginalTitle,
             TitleSlug = model.TitleSlug,
             ContentRating = model.ContentRating,
             Genres = model.Genres,
@@ -111,6 +120,8 @@ public static class SeriesResourceMapper
             Publishers = resource.Publishers,
             ReleaseSchedule = resource.ReleaseSchedule,
             Images = resource.Images,
+            Language = resource.Language,
+            Translations = resource.Translations?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,

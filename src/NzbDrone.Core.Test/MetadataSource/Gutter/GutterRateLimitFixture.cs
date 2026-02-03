@@ -4,6 +4,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Test.Framework;
@@ -38,7 +39,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, ++calls == 1 ? HttpStatusCode.TooManyRequests : HttpStatusCode.NotFound));
 
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(1));
+            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(1, Language.English));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Exactly(2));
@@ -51,7 +52,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, HttpStatusCode.TooManyRequests));
 
-            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1));
+            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1, Language.English));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Exactly(4));

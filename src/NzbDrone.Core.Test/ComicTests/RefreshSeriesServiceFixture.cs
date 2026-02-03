@@ -28,6 +28,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Ongoing)
+                                     .With(s => s.Language = Language.English)
                                      .Build();
 
             Mocker.GetMock<ISeriesService>()
@@ -35,8 +36,8 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns(_series);
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(It.IsAny<int>()))
-                  .Callback<int>(p => { throw new SeriesNotFoundException(p); });
+                  .Setup(s => s.GetSeriesInfo(It.IsAny<int>(), It.IsAny<Language>()))
+                  .Callback<int, Language>((p, _) => { throw new SeriesNotFoundException(p); });
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_series))
@@ -46,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenNewSeriesInfo(Series series)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId, Language.English))
                   .Returns(new SeriesInfo { Series = series });
         }
 
@@ -61,7 +62,7 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId, Language.English))
                   .Returns(new SeriesInfo { Series = newSeriesInfo, ExternalLinks = externalLinks });
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
@@ -150,7 +151,7 @@ namespace NzbDrone.Core.Test.TvTests
             var titles = new List<AlternativeTitle> { new AlternativeTitle("Shingeki no Kyojin", AlternativeTitleType.Romanized, Language.Japanese) };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId, Language.English))
                   .Returns(new SeriesInfo { Series = _series.JsonClone(), AlternativeTitles = titles });
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
@@ -160,10 +161,58 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_keep_translations_and_original_title_when_metadata_has_no_translations()
+        {
+            _series.OriginalTitle = "Shingeki no Kyojin";
+            _series.CleanOriginalTitle = "shingekinokyojin";
+
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.OriginalTitle = null;
+            newSeriesInfo.CleanOriginalTitle = null;
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId, Language.English))
+                  .Returns(new SeriesInfo { Series = newSeriesInfo, Translations = null });
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<ISeriesTranslationService>()
+                .Verify(v => v.UpdateTranslations(It.IsAny<int>(), It.IsAny<List<SeriesTranslation>>()), Times.Never());
+
+            Mocker.GetMock<ISeriesService>()
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+        }
+
+        [Test]
+        public void should_update_translations_and_original_title_when_metadata_has_translations()
+        {
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.OriginalTitle = "Shingeki no Kyojin";
+            newSeriesInfo.CleanOriginalTitle = "shingekinokyojin";
+
+            var translations = new List<SeriesTranslation>
+            {
+                new SeriesTranslation { Language = Language.Japanese, Title = "Shingeki no Kyojin", CleanTitle = "shingekinokyojin" }
+            };
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId, Language.English))
+                  .Returns(new SeriesInfo { Series = newSeriesInfo, Translations = translations });
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<ISeriesTranslationService>()
+                .Verify(v => v.UpdateTranslations(_series.Id, translations), Times.Once());
+
+            Mocker.GetMock<ISeriesService>()
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+        }
+
+        [Test]
         public void should_rescan_series_if_updating_fails()
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.Id))
+                  .Setup(s => s.GetSeriesInfo(_series.Id, Language.English))
                   .Throws(new IOException());
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
@@ -178,7 +227,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_rescan_series_if_updating_fails_with_series_not_found()
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.Id))
+                  .Setup(s => s.GetSeriesInfo(_series.Id, Language.English))
                   .Throws(new SeriesNotFoundException(_series.Id));
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));

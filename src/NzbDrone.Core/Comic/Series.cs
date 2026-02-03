@@ -17,6 +17,7 @@ namespace NzbDrone.Core.Comic
             Tags = new HashSet<int>();
             Publishers = new List<string>();
             OriginalLanguage = Language.English;
+            Translations = new List<SeriesTranslation>();
         }
 
         // TODO: Rename to MangaBakaId
@@ -70,7 +71,11 @@ namespace NzbDrone.Core.Comic
         public DateTime? LastReleased { get; set; }
 
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
+        public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
+        public string OriginalTitle { get; set; }
+        public string CleanOriginalTitle { get; set; }
+        public List<SeriesTranslation> Translations { get; set; }
         public string OriginalCountry { get; set; }
         public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }
@@ -97,6 +102,8 @@ namespace NzbDrone.Core.Comic
             RootFolderPath = otherSeries.RootFolderPath;
             Tags = otherSeries.Tags;
             AddOptions = otherSeries.AddOptions;
+
+            Language = otherSeries.Language;
         }
     }
 }

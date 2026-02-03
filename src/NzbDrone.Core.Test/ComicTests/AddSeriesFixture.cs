@@ -8,6 +8,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
@@ -32,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenValidSeries(int bakaId)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(bakaId))
+                  .Setup(s => s.GetSeriesInfo(bakaId, Language.English))
                   .Returns(new SeriesInfo { Series = _fakeSeries });
         }
 
@@ -53,7 +54,8 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                RootFolderPath = @"C:\Test\Series"
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English
             };
 
             GivenValidSeries(newSeries.BakaId);
@@ -70,7 +72,8 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                RootFolderPath = @"C:\Test\Series"
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English
             };
 
             GivenValidSeries(newSeries.BakaId);
@@ -87,7 +90,8 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                Path = @"C:\Test\Series\Title1"
+                Path = @"C:\Test\Series\Title1",
+                Language = Language.English
             };
 
             GivenValidSeries(newSeries.BakaId);
@@ -108,11 +112,12 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                Path = @"C:\Test\Series\Title1"
+                Path = @"C:\Test\Series\Title1",
+                Language = Language.English
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newSeries.BakaId))
+                  .Setup(s => s.GetSeriesInfo(newSeries.BakaId, Language.English))
                   .Throws(new SeriesNotFoundException(newSeries.BakaId));
 
             Mocker.GetMock<IAddSeriesValidator>()
@@ -125,6 +130,47 @@ namespace NzbDrone.Core.Test.TvTests
             Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
 
             ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_default_missing_language_to_english()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series"
+            };
+
+            GivenValidSeries(newSeries.BakaId);
+            GivenValidPath();
+
+            var series = Subject.AddSeries(newSeries);
+
+            series.Language.Should().Be(Language.English);
+        }
+
+        [Test]
+        public void should_fetch_series_info_using_the_language_on_the_series()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.Spanish
+            };
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(newSeries.BakaId, Language.Spanish))
+                  .Returns(new SeriesInfo { Series = _fakeSeries });
+
+            GivenValidPath();
+
+            var series = Subject.AddSeries(newSeries);
+
+            series.Language.Should().Be(Language.Spanish);
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Verify(s => s.GetSeriesInfo(newSeries.BakaId, Language.Spanish), Times.Once());
         }
     }
 }

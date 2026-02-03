@@ -82,5 +82,50 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
             found.Should().HaveCount(2);
             found.Select(x => x.CleanTitle).Should().BeEquivalentTo(new[] { "crown", "crownextralong" });
         }
+
+        private void GivenSeriesWithOriginalTitles()
+        {
+            var series = Builder<Series>.CreateListOfSize(3)
+                .All()
+                .With(a => a.Id = 0)
+                .TheFirst(1)
+                .With(x => x.CleanTitle = "attackontitan")
+                .With(x => x.CleanOriginalTitle = "shingekinokyojin")
+                .TheNext(1)
+                .With(x => x.CleanTitle = "shingekinokyojin")
+                .With(x => x.CleanOriginalTitle = null)
+                .TheNext(1)
+                .With(x => x.CleanTitle = "fullmetalalchemist")
+                .With(x => x.CleanOriginalTitle = "haganenorenkinjutsushi")
+                .BuildList();
+
+            Subject.InsertMany(series);
+        }
+
+        [Test]
+        public void should_find_series_by_original_title()
+        {
+            GivenSeriesWithOriginalTitles();
+
+            Subject.FindByTitle("haganenorenkinjutsushi").CleanTitle.Should().Be("fullmetalalchemist");
+        }
+
+        [Test]
+        public void should_prefer_clean_title_over_original_title_match()
+        {
+            GivenSeriesWithOriginalTitles();
+
+            Subject.FindByTitle("shingekinokyojin").CleanTitle.Should().Be("shingekinokyojin");
+        }
+
+        [Test]
+        public void should_find_inexact_match_by_original_title()
+        {
+            GivenSeriesWithOriginalTitles();
+
+            var found = Subject.FindByTitleInexact("haganenorenkinjutsushiv01");
+
+            found.Should().ContainSingle().Which.CleanTitle.Should().Be("fullmetalalchemist");
+        }
     }
 }

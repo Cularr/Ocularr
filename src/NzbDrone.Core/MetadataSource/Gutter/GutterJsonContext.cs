@@ -15,6 +15,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     [JsonSerializable(typeof(WorkResource))]
     [JsonSerializable(typeof(WorkBindingResource))]
     [JsonSerializable(typeof(WorkCollectionResource))]
+    [JsonSerializable(typeof(TranslationResource))]
     [JsonSourceGenerationOptions(
         PropertyNameCaseInsensitive = true,
         PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

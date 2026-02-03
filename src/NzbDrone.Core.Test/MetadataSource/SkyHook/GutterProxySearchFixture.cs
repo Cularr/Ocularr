@@ -4,6 +4,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -43,7 +44,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("bakaid: 725 ", "ONE-PUNCH MAN")]
         public void successful_search(string title, string expected)
         {
-            var result = Subject.SearchForNewSeries(title);
+            var result = Subject.SearchForNewSeries(title, Language.English);
 
             result.Should().NotBeEmpty();
 
@@ -56,7 +57,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("anilist", "53390", "ATTACK ON TITAN")]
         public void should_search_by_source(string source, string id, string expected)
         {
-            var result = Subject.SearchForNewSeriesByExternalId(source, id);
+            var result = Subject.SearchForNewSeriesByExternalId(source, id, Language.English);
 
             result.Should().NotBeEmpty();
 
@@ -70,7 +71,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("https://kitsu.app/manga/68", "HUNTER×HUNTER")]
         public void should_search_by_url(string url, string expected)
         {
-            var result = Subject.SearchForNewSeriesByExternalLink(new Uri(url));
+            var result = Subject.SearchForNewSeriesByExternalLink(new Uri(url), Language.English);
 
             result.Should().NotBeEmpty();
 
@@ -87,7 +88,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             Mocker.SetConstant<IHttpClient>(httpClient.Object);
             var uri = url == null ? null : new Uri(url, UriKind.Relative);
 
-            var result = Subject.SearchForNewSeriesByExternalLink(uri);
+            var result = Subject.SearchForNewSeriesByExternalLink(uri, Language.English);
 
             result.Should().BeEmpty();
             httpClient.VerifyNoOtherCalls();
@@ -101,7 +102,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("adjalkwdjkalwdjklawjdlKAJD")]
         public void no_search_result(string term)
         {
-            var result = Subject.SearchForNewSeries(term);
+            var result = Subject.SearchForNewSeries(term, Language.English);
             result.Should().BeEmpty();
 
             ExceptionVerification.IgnoreWarns();
@@ -119,7 +120,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
 
             Mocker.GetMock<ISeriesService>().Setup(c => c.FindByBakaId(bakaId)).Returns(existingSeries);
 
-            var result = Subject.SearchForNewSeries("bakaid: " + bakaId);
+            var result = Subject.SearchForNewSeries("bakaid: " + bakaId, Language.English);
 
             result.Should().Contain(existingSeries);
             result.Should().ContainSingle(c => c.BakaId == bakaId);

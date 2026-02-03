@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Comic
     {
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly ISeriesService _seriesService;
+        private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IExternalLinkService _externalLinkService;
         private readonly IRefreshWorkService _refreshWorkService;
         private readonly IEventAggregator _eventAggregator;
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.Comic
 
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
                                     ISeriesService seriesService,
+                                    ISeriesTranslationService seriesTranslationService,
                                     IExternalLinkService externalLinkService,
                                     IRefreshWorkService refreshWorkService,
                                     IEventAggregator eventAggregator,
@@ -51,6 +53,7 @@ namespace NzbDrone.Core.Comic
         {
             _seriesInfo = seriesInfo;
             _seriesService = seriesService;
+            _seriesTranslationService = seriesTranslationService;
             _externalLinkService = externalLinkService;
             _refreshWorkService = refreshWorkService;
             _eventAggregator = eventAggregator;
@@ -76,7 +79,7 @@ namespace NzbDrone.Core.Comic
 
             try
             {
-                info = _seriesInfo.GetSeriesInfo(series.BakaId);
+                info = _seriesInfo.GetSeriesInfo(series.BakaId, series.Language);
             }
             catch (SeriesNotFoundException)
             {
@@ -136,6 +139,13 @@ namespace NzbDrone.Core.Comic
 
             var changedWorks = _refreshWorkService.RefreshWorks(series, info);
             _alternativeTitleService.UpdateTitles(info.AlternativeTitles, series);
+
+            if (info.Translations != null)
+            {
+                series.OriginalTitle = seriesInfo.OriginalTitle;
+                series.CleanOriginalTitle = seriesInfo.CleanOriginalTitle;
+                _seriesTranslationService.UpdateTranslations(series.Id, info.Translations);
+            }
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 

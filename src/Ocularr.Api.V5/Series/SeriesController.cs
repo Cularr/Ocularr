@@ -42,6 +42,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly IAddSeriesService _addSeriesService;
     private readonly ISeriesStatisticsService _seriesStatisticsService;
     private readonly IAlternativeTitleService _alternativeTitleService;
+    private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly IExternalLinkService _externalLinkService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IManageCommandQueue _commandQueueManager;
@@ -55,6 +56,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         IAddSeriesService addSeriesService,
                         ISeriesStatisticsService seriesStatisticsService,
                         IAlternativeTitleService alternativeTitleService,
+                        ISeriesTranslationService seriesTranslationService,
                         IExternalLinkService externalLinkService,
                         IMapCoversToLocal coverMapper,
                         IManageCommandQueue commandQueueManager,
@@ -75,6 +77,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _addSeriesService = addSeriesService;
         _seriesStatisticsService = seriesStatisticsService;
         _alternativeTitleService = alternativeTitleService;
+        _seriesTranslationService = seriesTranslationService;
         _externalLinkService = externalLinkService;
 
         _coverMapper = coverMapper;
@@ -135,6 +138,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         MapCoversToLocal(seriesResources.ToArray());
         LinkSeriesStatistics(seriesResources, seriesStats.ToDictionary(x => x.SeriesId));
         PopulateAlternateTitles(seriesResources);
+        PopulateTranslations(seriesResources);
         seriesResources.ForEach(r => r.PopulateExternalLinks(_externalLinkService));
         seriesResources.ForEach(LinkRootFolderPath);
 
@@ -273,6 +277,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         MapCoversToLocal(resource);
         FetchAndLinkSeriesStatistics(resource);
         PopulateAlternateTitles(resource);
+        PopulateTranslations(resource);
         resource.PopulateExternalLinks(_externalLinkService);
         LinkRootFolderPath(resource);
 
@@ -336,6 +341,16 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             resource.Volumes = volumes[resource.Id].OrderBy(w => w.Number).ToResource(includeImages);
             resource.Collections = collections[resource.Id].Select(c => c.ToResource(members[resource.Id])).ToList();
         }
+    }
+
+    private void PopulateTranslations(List<SeriesResource> resources)
+    {
+        resources.PopulateTranslations(_seriesTranslationService.GetTranslations());
+    }
+
+    private void PopulateTranslations(SeriesResource resource)
+    {
+        resource.Translations = _seriesTranslationService.GetTranslations(resource.Id).ToResource();
     }
 
     private void PopulateAlternateTitles(List<SeriesResource> resources)
