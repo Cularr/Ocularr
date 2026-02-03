@@ -33,10 +33,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         private readonly ISeriesService _seriesService = seriesService;
         private readonly IHttpRequestBuilderFactory _requestBuilder = requestBuilder.GutterApi;
 
-        public SeriesInfo GetSeriesInfo(int bakaSeriesId)
+        public SeriesInfo GetSeriesInfo(int bakaSeriesId, Language language)
         {
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", $"series/{bakaSeriesId}")
+                                             .AddQueryParam("language", GetLanguageCode(language))
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -56,22 +57,22 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 }
             }
 
-            return MapSeriesInfo(httpResponse.Resource);
+            return MapSeriesInfo(httpResponse.Resource, language);
         }
 
-        public List<Series> SearchForNewSeriesByExternalId(string source, string id) => SearchByPrefix($"{source}/{id}");
+        public List<Series> SearchForNewSeriesByExternalId(string source, string id, Language language) => SearchByPrefix($"{source}/{id}", language);
 
-        public List<Series> SearchForNewSeriesByExternalLink(Uri uri)
+        public List<Series> SearchForNewSeriesByExternalLink(Uri uri, Language language)
         {
             if (uri == null || !uri.IsAbsoluteUri)
             {
                 return [];
             }
 
-            return SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}");
+            return SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language);
         }
 
-        public List<Series> SearchForNewSeries(string title)
+        public List<Series> SearchForNewSeries(string title, Language language)
         {
             if (title.IsPathValid(PathValidationType.AnyOs))
             {
@@ -94,12 +95,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                     try
                     {
                         var existingSeries = _seriesService.FindByBakaId(bakaId);
+
                         if (existingSeries != null)
                         {
                             return [existingSeries];
                         }
 
-                        return [GetSeriesInfo(bakaId).Series];
+                        return [GetSeriesInfo(bakaId, language).Series];
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -109,12 +111,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", "search")
+                                                 .AddQueryParam("language", GetLanguageCode(language))
                                                  .AddQueryParam("q", title.ToLower().Trim())
                                                  .Build();
 
                 var httpResponse = Get(httpRequest, GutterJsonContext.Default.SearchResponse);
 
-                return httpResponse.Resource.Results?.Records?.SelectList(MapSearchResult) ?? new List<Series>();
+                return httpResponse.Resource.Results?.Records?.SelectList(r => MapSearchResult(r, language)) ?? new List<Series>();
             }
             catch (HttpException ex)
             {
@@ -133,12 +136,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
         }
 
-        private List<Series> SearchByPrefix(string routeSuffix)
+        private List<Series> SearchByPrefix(string routeSuffix, Language language)
         {
             try
             {
                 var httpRequest = _requestBuilder.Create()
                                                  .SetSegment("route", $"series/{routeSuffix}")
+                                                 .AddQueryParam("language", GetLanguageCode(language))
                                                  .Build();
 
                 httpRequest.AllowAutoRedirect = true;
@@ -151,13 +155,25 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                     return new List<Series>();
                 }
 
-                return [MapSearchResult(httpResponse.Resource)];
+                return [MapSearchResult(httpResponse.Resource, language)];
             }
             catch (Exception ex)
             {
                 _logger.Warn(ex);
                 return [];
             }
+        }
+
+        internal static string GetLanguageCode(Language language)
+        {
+            var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
+
+            if (isoLanguage.CountryCode.IsNullOrWhiteSpace() || IsoLanguages.Find(isoLanguage.TwoLetterCode)?.Language == isoLanguage.Language)
+            {
+                return isoLanguage.TwoLetterCode;
+            }
+
+            return $"{isoLanguage.TwoLetterCode}-{isoLanguage.CountryCode}";
         }
 
         private HttpResponseAot<T> Get<T>(HttpRequest httpRequest, JsonTypeInfo<T> jsonTypeInfo)
@@ -191,13 +207,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             Thread.Sleep(wait);
         }
 
-        private Series MapSearchResult(SeriesResource show)
+        private Series MapSearchResult(SeriesResource show, Language language)
         {
             var series = _seriesService.FindByBakaId(show.SeriesId);
 
             if (series == null)
             {
-                series = MapSeries(show);
+                series = MapSeries(show, language);
             }
 
             return series;
@@ -301,13 +317,26 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return links;
         }
 
-        private Series MapSeries(SeriesResource gutterSeries)
+        private Series MapSeries(SeriesResource gutterSeries, Language language)
         {
             var series = new Series();
+            series.Language = language;
             series.BakaId = gutterSeries.SeriesId;
 
+            var translations = MapTranslations(gutterSeries.Translations ?? new List<TranslationResource>());
+            var originalLanguage = gutterSeries.OriginalLanguage.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(gutterSeries.OriginalLanguage.ToLower())?.Language : null;
+            var originalTitle = originalLanguage == null ? null : translations.FirstOrDefault(t => t.Language == originalLanguage)?.Title;
+            var cleanOriginalTitle = originalTitle.IsNotNullOrWhiteSpace() ? originalTitle.CleanSeriesTitle() : null;
+
+            if (cleanOriginalTitle.IsNullOrWhiteSpace())
+            {
+                cleanOriginalTitle = null;
+            }
+
             series.Title = gutterSeries.Title;
-            series.CleanTitle = Parser.Parser.CleanSeriesTitle(gutterSeries.Title);
+            series.CleanTitle = gutterSeries.Title.CleanSeriesTitle();
+            series.OriginalTitle = originalTitle;
+            series.CleanOriginalTitle = cleanOriginalTitle;
             series.SortTitle = SeriesTitleNormalizer.Normalize(gutterSeries.Title, gutterSeries.SeriesId);
 
             series.OriginalLanguage = gutterSeries.OriginalLanguage.IsNotNullOrWhiteSpace()
@@ -363,7 +392,32 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.Monitored = true;
 
+            series.Translations = translations;
+
             return series;
+        }
+
+        private static List<SeriesTranslation> MapTranslations(List<TranslationResource> translations)
+        {
+            var result = new List<SeriesTranslation>();
+
+            translations.ForEach(t =>
+            {
+                var language = t.Language.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(t.Language) : null;
+
+                if (language != null && t.Title.IsNotNullOrWhiteSpace() && result.All(r => r.Language != language.Language))
+                {
+                    result.Add(new SeriesTranslation
+                    {
+                        Language = language.Language,
+                        Title = t.Title,
+                        CleanTitle = t.Title.CleanSeriesTitle(),
+                        Overview = t.Overview
+                    });
+                }
+            });
+
+            return result;
         }
 
         private static Creator MapCreator(Resource.CreatorResource resource)
@@ -388,14 +442,15 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return creator;
         }
 
-        private SeriesInfo MapSeriesInfo(SeriesResource resource)
+        private SeriesInfo MapSeriesInfo(SeriesResource resource, Language language)
         {
-            var series = MapSeries(resource);
+            var series = MapSeries(resource, language);
             var info = new SeriesInfo
             {
                 Series = series,
                 ExternalLinks = MapExternalLinks(resource),
-                AlternativeTitles = MapAlternativeTitles(resource, series.OriginalLanguage)
+                AlternativeTitles = MapAlternativeTitles(resource, series.OriginalLanguage),
+                Translations = resource.Translations == null ? null : series.Translations
             };
 
             var collections = resource.Collections ?? new List<WorkCollectionResource>();

@@ -23,6 +23,7 @@ namespace NzbDrone.Core.MetadataSource
         public List<ForeignWorkCollection> Collections { get; set; }
         public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
+        public List<SeriesTranslation> Translations { get; set; }
     }
 
     public record ForeignWorkBinding(Guid ParentWorkId, Guid ChildWorkId);

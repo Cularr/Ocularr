@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.ImportListItems;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 
@@ -84,7 +85,7 @@ namespace NzbDrone.Core.ImportLists
 
                              if (!fetchResult.AnyFailure)
                              {
-                                 ResolveExternalLinks(importListReports, importListLocal.Definition.Id);
+                                 ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition);
                              }
 
                              lock (result)
@@ -148,7 +149,7 @@ namespace NzbDrone.Core.ImportLists
 
                     if (!fetchResult.AnyFailure)
                     {
-                        ResolveExternalLinks(importListReports, importListLocal.Definition.Id);
+                        ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition);
                     }
 
                     lock (result)
@@ -181,7 +182,7 @@ namespace NzbDrone.Core.ImportLists
             return result;
         }
 
-        private void ResolveExternalLinks(List<ImportListItemInfo> items, int listId)
+        private void ResolveExternalLinks(List<ImportListItemInfo> items, ImportListDefinition definition)
         {
             var unresolved = items.Where(i => i.BakaId <= 0 && i.ExternalLinks is { Count: > 0 }).ToList();
 
@@ -190,13 +191,13 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var storedItems = _importListItemService.GetAllForLists(new List<int> { listId });
+            var storedItems = _importListItemService.GetAllForLists(new List<int> { definition.Id });
 
             foreach (var item in unresolved)
             {
                 try
                 {
-                    ResolveExternalLinks(item, storedItems);
+                    ResolveExternalLinks(item, storedItems, definition.Language);
                 }
                 catch (Exception ex)
                 {
@@ -205,7 +206,7 @@ namespace NzbDrone.Core.ImportLists
             }
         }
 
-        private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems)
+        private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems, Language language)
         {
             var storedItem = storedItems.FirstOrDefault(s => s.BakaId > 0 &&
                 s.ExternalLinks != null &&
@@ -229,7 +230,7 @@ namespace NzbDrone.Core.ImportLists
                     break;
                 }
 
-                var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.ToLower(), link.ExternalId)
+                var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.ToLower(), link.ExternalId, language)
                     .FirstOrDefault();
 
                 if (mappedSeries != null)

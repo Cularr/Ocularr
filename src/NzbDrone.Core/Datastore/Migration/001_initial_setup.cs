@@ -137,7 +137,10 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("LastReleased").AsDateTimeOffset().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("SeriesType").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SelectedCollectionId").AsInt32().Nullable();
+                .WithColumn("SelectedCollectionId").AsInt32().Nullable()
+                .WithColumn("Language").AsInt32().Nullable().WithDefaultValue(1)
+                .WithColumn("OriginalTitle").AsString().Nullable()
+                .WithColumn("CleanOriginalTitle").AsString().Nullable();
 
             // Works
             Create.TableForModel("Works")
@@ -273,6 +276,13 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("TitleType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Language").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Comment").AsString().Nullable();
+
+            Create.TableForModel("SeriesTranslations")
+                .WithColumn("SeriesId").AsInt32().Indexed()
+                .WithColumn("Title").AsString().Nullable()
+                .WithColumn("CleanTitle").AsString().Nullable()
+                .WithColumn("Overview").AsString().Nullable()
+                .WithColumn("Language").AsInt32();
 
             // NamingConfig
             Create.TableForModel("NamingConfig")
@@ -421,7 +431,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("VolumeFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingChapters").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("TagExisting").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("Language").AsInt32().Nullable().WithDefaultValue(1);
 
             // ImportListStatus
             Create.TableForModel("ImportListStatus")
@@ -542,6 +553,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_ImportListExclusions_BakaId").OnTable("ImportListExclusions").OnColumn("BakaId").Unique();
 
             Create.Index("IX_Series_CleanTitle").OnTable("Series").OnColumn("CleanTitle");
+            Create.Index("IX_Series_CleanOriginalTitle").OnTable("Series").OnColumn("CleanOriginalTitle");
             Create.Index("IX_Series_Path").OnTable("Series").OnColumn("Path");
 
             Create.Index("IX_ExternalLinks_SeriesId").OnTable("ExternalLinks").OnColumn("SeriesId");

@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Organizer
         string BuildFilePath(List<Work> chapters, Series series, WorkFile workFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildVolumePath(Series series, int volumeNumber);
         string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
+        string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null);
         string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null);
         bool RequiresChapterTitle(Series series, List<Work> chapters);
         bool RequiresAbsoluteChapterNumber();
@@ -211,7 +212,7 @@ namespace NzbDrone.Core.Organizer
 
                 UpdateMediaInfoIfNeeded(splitPattern, workFile, series);
 
-                AddSeriesTokens(tokenHandlers, series);
+                AddSeriesTokens(tokenHandlers, series, series.Title);
                 AddIdTokens(tokenHandlers, series);
                 AddCreatorTokens(tokenHandlers, series);
                 AddChapterTokens(tokenHandlers, chapters);
@@ -314,6 +315,11 @@ namespace NzbDrone.Core.Organizer
 
         public string GetSeriesFolder(Series series, NamingConfig namingConfig = null)
         {
+            return GetSeriesFolder(series, series.Title, namingConfig);
+        }
+
+        public string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null)
+        {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
@@ -321,7 +327,7 @@ namespace NzbDrone.Core.Organizer
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series);
+            AddSeriesTokens(tokenHandlers, series, title);
             AddIdTokens(tokenHandlers, series);
             AddCreatorTokens(tokenHandlers, series);
 
@@ -343,7 +349,7 @@ namespace NzbDrone.Core.Organizer
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series);
+            AddSeriesTokens(tokenHandlers, series, series.Title);
             AddIdTokens(tokenHandlers, series);
             AddCreatorTokens(tokenHandlers, series);
             AddVolumeTokens(tokenHandlers, volumeNumber);
@@ -507,21 +513,21 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
+        private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, string title)
         {
-            tokenHandlers["{Series Title}"] = m => Truncate(series.Title, m.CustomFormat);
-            tokenHandlers["{Series CleanTitle}"] = m => Truncate(CleanTitle(series.Title), m.CustomFormat);
-            tokenHandlers["{Series TitleYear}"] = m => Truncate(TitleYear(series.Title, series.Year), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleYear}"] = m => Truncate(CleanTitle(TitleYear(series.Title, series.Year)), m.CustomFormat);
-            tokenHandlers["{Series TitleWithoutYear}"] = m => Truncate(TitleWithoutYear(series.Title), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleWithoutYear}"] = m => Truncate(CleanTitle(TitleWithoutYear(series.Title)), m.CustomFormat);
-            tokenHandlers["{Series TitleThe}"] = m => Truncate(TitleThe(series.Title), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleThe}"] = m => Truncate(CleanTitleThe(series.Title), m.CustomFormat);
-            tokenHandlers["{Series TitleTheYear}"] = m => Truncate(TitleYear(TitleThe(series.Title), series.Year), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleTheYear}"] = m => Truncate(CleanTitleTheYear(series.Title, series.Year), m.CustomFormat);
-            tokenHandlers["{Series TitleTheWithoutYear}"] = m => Truncate(TitleWithoutYear(TitleThe(series.Title)), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleTheWithoutYear}"] = m => Truncate(CleanTitleThe(TitleWithoutYear(series.Title)), m.CustomFormat);
-            tokenHandlers["{Series TitleFirstCharacter}"] = m => Truncate(TitleFirstCharacter(TitleThe(series.Title)), m.CustomFormat);
+            tokenHandlers["{Series Title}"] = m => Truncate(title, m.CustomFormat);
+            tokenHandlers["{Series CleanTitle}"] = m => Truncate(CleanTitle(title), m.CustomFormat);
+            tokenHandlers["{Series TitleYear}"] = m => Truncate(TitleYear(title, series.Year), m.CustomFormat);
+            tokenHandlers["{Series CleanTitleYear}"] = m => Truncate(CleanTitle(TitleYear(title, series.Year)), m.CustomFormat);
+            tokenHandlers["{Series TitleWithoutYear}"] = m => Truncate(TitleWithoutYear(title), m.CustomFormat);
+            tokenHandlers["{Series CleanTitleWithoutYear}"] = m => Truncate(CleanTitle(TitleWithoutYear(title)), m.CustomFormat);
+            tokenHandlers["{Series TitleThe}"] = m => Truncate(TitleThe(title), m.CustomFormat);
+            tokenHandlers["{Series CleanTitleThe}"] = m => Truncate(CleanTitleThe(title), m.CustomFormat);
+            tokenHandlers["{Series TitleTheYear}"] = m => Truncate(TitleYear(TitleThe(title), series.Year), m.CustomFormat);
+            tokenHandlers["{Series CleanTitleTheYear}"] = m => Truncate(CleanTitleTheYear(title, series.Year), m.CustomFormat);
+            tokenHandlers["{Series TitleTheWithoutYear}"] = m => Truncate(TitleWithoutYear(TitleThe(title)), m.CustomFormat);
+            tokenHandlers["{Series CleanTitleTheWithoutYear}"] = m => Truncate(CleanTitleThe(TitleWithoutYear(title)), m.CustomFormat);
+            tokenHandlers["{Series TitleFirstCharacter}"] = m => Truncate(TitleFirstCharacter(TitleThe(title)), m.CustomFormat);
             tokenHandlers["{Series Year}"] = m => series.Year.ToString();
 
             tokenHandlers["{Series Status}"] = m => series.Status.ToString();

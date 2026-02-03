@@ -5,6 +5,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
@@ -46,7 +47,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase(5072, "The Promised Neverland")]
         public void should_be_able_to_get_series_detail(int bakaId, string title)
         {
-            var details = Subject.GetSeriesInfo(bakaId);
+            var details = Subject.GetSeriesInfo(bakaId, Language.English);
 
             ValidateSeries(details.Series);
             ValidateWorks(details.Works);
@@ -57,13 +58,13 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [Test]
         public void getting_details_of_invalid_series()
         {
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue));
+            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue, Language.English));
         }
 
         [Test]
         public void should_not_have_period_at_start_of_title_slug()
         {
-            var details = Subject.GetSeriesInfo(27419);
+            var details = Subject.GetSeriesInfo(27419, Language.English);
 
             details.Series.TitleSlug.Should().Be("hack-Link");
         }

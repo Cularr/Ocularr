@@ -18,6 +18,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Type,
         string Note);
 
+    public record TranslationResource(
+        string Language,
+        string Title,
+        string Overview);
+
     public record ExternalLinkResource(
         string Name,
         string ExternalId,
@@ -45,7 +50,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<ExternalLinkResource> ExternalLinks,
         List<WorkResource> Works,
         List<WorkBindingResource> Bindings,
-        List<WorkCollectionResource> Collections);
+        List<WorkCollectionResource> Collections,
+        List<TranslationResource> Translations = null);
 
     public record SearchResults(
         List<SeriesResource> Records);

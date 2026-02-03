@@ -8,6 +8,7 @@ using NLog;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
@@ -115,9 +116,11 @@ namespace NzbDrone.Core.Comic
         {
             SeriesInfo info;
 
+            newSeries.Language ??= Language.English;
+
             try
             {
-                info = _seriesInfo.GetSeriesInfo(newSeries.BakaId);
+                info = _seriesInfo.GetSeriesInfo(newSeries.BakaId, newSeries.Language);
             }
             catch (SeriesNotFoundException)
             {

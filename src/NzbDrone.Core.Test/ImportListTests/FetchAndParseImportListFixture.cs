@@ -8,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.ImportListItems;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -243,7 +244,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithList(listId, true, true, fetchResult);
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByExternalId("anilist", "12345"))
+                .Setup(s => s.SearchForNewSeriesByExternalId("anilist", "12345", It.IsAny<Language>()))
                 .Returns(
                 [
                     new Series { BakaId = 99999, Title = "Resolved Series" }
@@ -256,7 +257,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             result.Series.First().Title.Should().Be("Resolved Series");
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Verify(v => v.SearchForNewSeriesByExternalId("anilist", "12345"), Times.Once());
+                .Verify(v => v.SearchForNewSeriesByExternalId("anilist", "12345", It.IsAny<Language>()), Times.Once());
         }
 
         [Test]
@@ -298,7 +299,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Verify(v => v.FindSeriesByExternalId("AniList", "12345"), Times.Once());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
@@ -335,7 +336,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
@@ -364,7 +365,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
@@ -407,7 +408,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
     }
 }

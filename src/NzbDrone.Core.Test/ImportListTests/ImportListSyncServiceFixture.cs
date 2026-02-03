@@ -9,6 +9,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.ImportLists.ImportListItems;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -81,15 +82,15 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Returns(_existingSeries);
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(v => v.SearchForNewSeries(It.IsAny<string>()))
+                  .Setup(v => v.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>()))
                   .Returns(new List<Series>());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()))
+                  .Setup(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()))
                   .Returns(new List<Series>());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(v => v.SearchForNewSeriesByExternalLink(It.IsAny<Uri>()))
+                .Setup(v => v.SearchForNewSeriesByExternalLink(It.IsAny<Uri>(), It.IsAny<Language>()))
                 .Returns(new List<Series>());
 
             Mocker.GetMock<IImportListFactory>()
@@ -444,7 +445,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeries(It.IsAny<string>()), Times.Never());
+                  .Verify(v => v.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]

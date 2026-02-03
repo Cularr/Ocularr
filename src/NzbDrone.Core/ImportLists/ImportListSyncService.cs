@@ -191,6 +191,7 @@ namespace NzbDrone.Core.ImportLists
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
                         Ordering = importList.Ordering,
+                        Language = importList.Language,
                         VolumeFolder = importList.VolumeFolder,
                         Tags = importList.Tags,
                         AddOptions = new AddSeriesOptions
