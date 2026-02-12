@@ -6,7 +6,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
     {
         public ShowResource()
         {
-            Actors = new List<ActorResource>();
+            Creators = new List<CreatorResource>();
             Genres = new List<string>();
             Images = new List<ImageResource>();
             Volumes = new List<VolumeResource>();
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
         public string OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }
 
-        public List<ActorResource> Actors { get; set; }
+        public List<CreatorResource> Creators { get; set; }
         public List<string> Genres { get; set; }
 
         public string ContentRating { get; set; }

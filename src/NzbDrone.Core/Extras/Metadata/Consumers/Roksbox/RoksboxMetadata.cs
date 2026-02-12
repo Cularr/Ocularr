@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
         }
 
         private static readonly Regex VolumeImagesRegex = new Regex(@"^(volume (?<volume>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static List<string> ValidCertification = new List<string> { "G", "NC-17", "PG", "PG-13", "R", "UR", "UNRATED", "NR", "TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "TV-PG", "TV-14", "TV-MA" };
+        private static readonly List<string> ValidCertification = new List<string> { "G", "NC-17", "PG", "PG-13", "R", "UR", "UNRATED", "NR", "TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "TV-PG", "TV-14", "TV-MA" };
 
         public override string Name => "Roksbox";
 
@@ -155,8 +155,8 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
                     details.Add(new XElement("year", episode.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
-                    var actors = string.Join(" , ", series.Creators.ConvertAll(c => c.Name).GetRange(0, Math.Min(3, series.Creators.Count))); // Note: Keeping MetadataServices for now, even if not usefull.
-                    details.Add(new XElement("actors", actors));
+                    var creators = string.Join(" , ", series.Creators.ConvertAll(c => c.Name).GetRange(0, Math.Min(3, series.Creators.Count))); // Note: Keeping MetadataServices for now, even if not usefull.
+                    details.Add(new XElement("actors", creators));
                     details.Add(new XElement("description", episode.Overview));
                     details.Add(new XElement("length", series.Runtime));
 
