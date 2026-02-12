@@ -1,5 +1,5 @@
-﻿using System;
-using NzbDrone.Core.Tv;
+using System;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {

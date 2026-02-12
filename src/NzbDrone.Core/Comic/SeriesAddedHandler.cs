@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Core.Comic.Commands;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Tv.Commands;
-using NzbDrone.Core.Tv.Events;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class SeriesAddedHandler : IHandle<SeriesAddedEvent>,
                                       IHandle<SeriesImportedEvent>

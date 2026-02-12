@@ -2,7 +2,7 @@
 using FluentValidation.Results;
 using NzbDrone.Core.Validation.Paths;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public interface IAddSeriesValidator
     {

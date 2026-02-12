@@ -1,10 +1,10 @@
 using System.Collections.Generic;
+using NzbDrone.Core.Comic.Commands;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Tv.Commands;
-using NzbDrone.Core.Tv.Events;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class SeriesEditedService : IHandle<SeriesEditedEvent>
     {

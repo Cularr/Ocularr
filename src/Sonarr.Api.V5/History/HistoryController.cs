@@ -7,7 +7,7 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using Sonarr.Api.V5.Episodes;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http;

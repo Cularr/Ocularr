@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using NzbDrone.Common.Messaging;
 
-namespace NzbDrone.Core.Tv.Events
+namespace NzbDrone.Core.Comic.Events
 {
     public class SeriesImportedEvent : IEvent
     {

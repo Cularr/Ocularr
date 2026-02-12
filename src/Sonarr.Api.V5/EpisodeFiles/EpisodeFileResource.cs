@@ -32,7 +32,7 @@ namespace Sonarr.Api.V5.EpisodeFiles
 
     public static class EpisodeFileResourceMapper
     {
-        public static EpisodeFileResource ToResource(this EpisodeFile model, NzbDrone.Core.Tv.Series series, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static EpisodeFileResource ToResource(this EpisodeFile model, NzbDrone.Core.Comic.Series series, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
         {
             model.Series = series;
             var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Series) ?? [];

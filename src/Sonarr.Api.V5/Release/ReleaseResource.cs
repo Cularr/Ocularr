@@ -1,7 +1,7 @@
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;

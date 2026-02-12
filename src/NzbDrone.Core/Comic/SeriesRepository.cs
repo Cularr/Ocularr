@@ -4,7 +4,7 @@ using Dapper;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public interface ISeriesRepository : IBasicRepository<Series>
     {

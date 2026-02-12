@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using FluentMigrator;
 using NzbDrone.Core.Datastore.Migration.Framework;
 
@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Update.Table("ScheduledTasks")
                 .Set(new { LastExecution = "2014-01-01 00:00:00" })
-                .Where(new { TypeName = "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand" });
+                .Where(new { TypeName = "NzbDrone.Core.Comic.Commands.RefreshSeriesCommand" });
 
             Update.Table("Series")
                 .Set(new { LastInfoSync = "2014-01-01 00:00:00" })

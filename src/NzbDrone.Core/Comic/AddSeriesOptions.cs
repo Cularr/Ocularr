@@ -1,4 +1,4 @@
-﻿namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class AddSeriesOptions : MonitoringOptions
     {

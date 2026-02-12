@@ -1,4 +1,4 @@
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace Sonarr.Api.V5.Series;
 

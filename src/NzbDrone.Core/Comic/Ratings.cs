@@ -1,6 +1,6 @@
 ﻿using NzbDrone.Core.Datastore;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class Ratings : IEmbeddedDocument
     {

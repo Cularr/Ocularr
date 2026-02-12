@@ -5,7 +5,7 @@ using NzbDrone.Core.Validation.Paths;
 
 namespace Sonarr.Api.V5.Series;
 
-public class SeriesEditorValidator : AbstractValidator<NzbDrone.Core.Tv.Series>
+public class SeriesEditorValidator : AbstractValidator<NzbDrone.Core.Comic.Series>
 {
     public SeriesEditorValidator(RootFolderExistsValidator rootFolderExistsValidator, QualityProfileExistsValidator qualityProfileExistsValidator)
     {

@@ -1,7 +1,7 @@
 using System;
 using NzbDrone.Core.Datastore;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class MonitoringOptions : IEmbeddedDocument
     {

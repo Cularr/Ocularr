@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Notifications
 {

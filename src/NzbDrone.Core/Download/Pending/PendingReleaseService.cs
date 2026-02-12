@@ -19,8 +19,8 @@ using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Events;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Download.Pending
 {

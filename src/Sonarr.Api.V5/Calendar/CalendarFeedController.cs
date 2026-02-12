@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Tags;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Calendar;

@@ -33,7 +33,7 @@ public class SeriesLookupController : Controller
         return TypedResults.Ok(MapToResource(tvDbResults));
     }
 
-    private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Tv.Series> series)
+    private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Comic.Series> series)
     {
         foreach (var currentSeries in series)
         {

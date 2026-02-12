@@ -1,8 +1,8 @@
-﻿using System.Linq;
+using System.Linq;
 using FluentValidation.Validators;
 using NzbDrone.Common.Extensions;
 
-namespace NzbDrone.Core.Tv
+namespace NzbDrone.Core.Comic
 {
     public class SeriesTitleSlugValidator : PropertyValidator
     {

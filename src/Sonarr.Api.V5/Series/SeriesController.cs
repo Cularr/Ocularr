@@ -14,9 +14,9 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Commands;
-using NzbDrone.Core.Tv.Events;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Commands;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.SignalR;
@@ -27,7 +27,7 @@ using Sonarr.Http.REST.Attributes;
 namespace Sonarr.Api.V5.Series;
 
 [V5ApiController]
-public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Tv.Series>,
+public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Comic.Series>,
                             IHandle<EpisodeImportedEvent>,
                             IHandle<EpisodeFileDeletedEvent>,
                             IHandle<SeriesUpdatedEvent>,
@@ -253,7 +253,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         return TypedResults.NoContent();
     }
 
-    private SeriesResource? GetSeriesResource(NzbDrone.Core.Tv.Series? series, bool includeSeasonImages)
+    private SeriesResource? GetSeriesResource(NzbDrone.Core.Comic.Series? series, bool includeSeasonImages)
     {
         if (series == null)
         {

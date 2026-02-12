@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Series
