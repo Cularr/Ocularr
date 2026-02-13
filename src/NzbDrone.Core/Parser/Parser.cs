@@ -267,6 +267,58 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"(?:.*(?:\""|^))(?<title>.*?)(?:[-_\W](?<![()\[]))+(?:\W?Volume\W?)(?<volume>(?<!\d+)\d{1,2}(?!\d+))(?:\W|_)+(?:Chapter\W)(?:[-_. ]?(?<chapter>(?<!\d+)\d{1,2}(?!\d+)))+",
                           RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
+                // Comic - Vol.N Ch.N (e.g. "Naruto Vol.01 Ch.005.cbz", "Series Vol. 3 Ch. 12")
+                new Regex(@"(?:.*(?:\""|^))(?<title>.+?)[-_. ]+(?:Vol(?:ume)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))[-_. ]+(?:Ch(?:apter)?\.?\s*)(?<absolutechapter>(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))",
+                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Comic - Issue/# number (e.g. "Spider-Man #005.cbz", "Batman Issue 12.cbr")
+                new Regex(@"(?:.*(?:\""|^))(?<title>.+?)[-_. ]+(?:#|Issue[-_. ]?)(?<absolutechapter>(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))",
+                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Comic - Vol only release (e.g. "Naruto Vol 01.cbz" → FullVolume)
+                new Regex(@"(?:.*(?:\""|^))(?<title>.+?)[-_. ]+(?:Vol(?:ume)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?![-_. ]*(?:Ch(?:apter)?|#|\d))",
+                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Japanese Manga - [第XX話]Title (e.g. "[第213話]ダンダダン")
+                new Regex(@"^\[第(?<absolutechapter>\d{1,4})話\](?<title>.+?)(?:$|\.)",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - 【第XX話】Title (e.g. "【第42話】神隠しの楽園")
+                new Regex(@"^【第(?<absolutechapter>\d{1,4})話】(?<title>.+?)(?:$|\.)",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - [XX話]Title without 第 (e.g. "[58話]半人前の恋人")
+                new Regex(@"^\[(?<absolutechapter>\d{1,4})話\](?<title>.+?)(?:$|\.)",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - Title 第XX-YY巻 volume range (e.g. "合コンに行ったら女がいなかった話 第01-09巻")
+                new Regex(@"^(?<title>.+?)[-_. ]+(?:raw[-_. ]+)?第(?<volume>\d{1,3})[-~](?<volume>\d{1,3})巻",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - Title 第XX巻 single volume (e.g. "経験済みなキミと...raw 第07巻")
+                new Regex(@"^(?<title>.+?)[-_. ]+(?:raw[-_. ]+)?第(?<volume>\d{1,3})巻",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - Title vol XX-YY (e.g. "Title vol 01-09" or "Title v01-09")
+                new Regex(@"^(?<title>.+?)[-_. ]+v(?:ol)?[-_. ]?(?<volume>\d{1,3})[-~](?<volume>\d{1,3})(?:[-_. ]|$)",
+                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Japanese Manga - [SubGroup][Title][第XX-YY話] chapter range (e.g. "[千夏字幕組][小市民系列][第01-25話]")
+                new Regex(@"^\[(?<subgroup>[^\]]+)\]\[(?<title>[^\]]+)\]\[第(?<absolutechapter>\d{1,4})[-~](?<absolutechapter>\d{1,4})話\]",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - [SubGroup][Title][第XX話] single chapter (e.g. "[千夏字幕組][小市民系列][第01話]")
+                new Regex(@"^\[(?<subgroup>[^\]]+)\]\[(?<title>[^\]]+)\]\[第(?<absolutechapter>\d{1,4})話\]",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - Title 第XX話 chapter suffix (e.g. "Title 第01話")
+                new Regex(@"^(?<title>.+?)[-_. ]+第(?<absolutechapter>\d{1,4})話",
+                          RegexOptions.Compiled),
+
+                // Japanese Manga - Title + Chapter XX-YY (e.g. "Title + 第51-55話")
+                new Regex(@"^(?<title>.+?)[-_. ]+\+[-_. ]+第(?<absolutechapter>\d{1,4})[-~](?<absolutechapter>\d{1,4})話",
+                          RegexOptions.Compiled),
+
                 // Multi-chapter with chapters in square brackets (Series Title [S01E11E12] or Series Title [S01E11-12])
                 new Regex(@"(?:.*(?:^))(?<title>.*?)[-._ ]+\[S(?<volume>(?<!\d+)\d{2}(?!\d+))(?:[E-]{1,2}(?<chapter>(?<!\d+)\d{2}(?!\d+)))+\]",
                           RegexOptions.IgnoreCase | RegexOptions.Compiled),
