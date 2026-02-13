@@ -78,6 +78,7 @@ namespace NzbDrone.Core.Configuration
         string OidcClientSecret { get; }
         string OidcUserIdentifier { get; }
         string OidcScopes { get; }
+        string GutterBaseUrl { get; }
     }
 
     public class ConfigFileProvider : IConfigFileProvider
@@ -340,6 +341,7 @@ namespace NzbDrone.Core.Configuration
 
         public bool ProfilerEnabled => _appOptions.ProfilerEnabled ?? GetValueBoolean("ProfilerEnabled", false, persist: false);
         public string ProfilerPosition => _appOptions.ProfilerPosition ?? GetValue("ProfilerPosition", "bottom-right", persist: false);
+        public string GutterBaseUrl => GetValue("GutterBaseUrl", "https://gutter.ocularr.ink/");
 
         public int GetValueInt(string key, int defaultValue, bool persist = true)
         {

@@ -1,4 +1,4 @@
-namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
+namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 {
     public class ImageResource
     {

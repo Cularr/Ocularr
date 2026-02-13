@@ -92,8 +92,8 @@ namespace NzbDrone.Core.Comic
                     chapterToUpdate.Ratings = chapter.Ratings;
                     chapterToUpdate.Images = chapter.Images;
 
-                    // TheBAKA has a severe lack of volume/series finales, this helps smooth out that limitation so they can be displayed in the UI
-                    if (series.Status == SeriesStatusType.Ended &&
+                    // Baka has a severe lack of volume/series finales, this helps smooth out that limitation so they can be displayed in the UI
+                    if (series.Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled &&
                         chapterToUpdate.FinaleType == null &&
                         chapterToUpdate.VolumeNumber > 0 &&
                         chapterToUpdate.VolumeNumber == latestVolume.VolumeNumber &&

@@ -1,9 +1,9 @@
 using System;
 using NLog;
-using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -13,11 +13,11 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly IHttpRequestBuilderFactory _cloudRequestBuilder;
         private readonly Logger _logger;
 
-        public SystemTimeCheck(IHttpClient client, ISonarrCloudRequestBuilder cloudRequestBuilder, Logger logger, ILocalizationService localizationService)
+        public SystemTimeCheck(IHttpClient client, IOcularrCloudRequestBuilder cloudRequestBuilder, Logger logger, ILocalizationService localizationService)
             : base(localizationService)
         {
             _client = client;
-            _cloudRequestBuilder = cloudRequestBuilder.Services;
+            _cloudRequestBuilder = cloudRequestBuilder.SystemApi;
             _logger = logger;
         }
 

@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 }
 
                 // Add support for Jellyfin's "enddate" tag
-                if (series.Status == SeriesStatusType.Ended && series.LastReleased.HasValue)
+                if (series.Status == SeriesStatusType.Completed && series.LastReleased.HasValue)
                 {
                     tvShow.Add(new XElement("enddate", series.LastReleased.Value.ToString("yyyy-MM-dd")));
                 }

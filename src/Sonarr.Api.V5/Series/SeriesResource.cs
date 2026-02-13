@@ -14,7 +14,7 @@ public class SeriesResource : RestResource
     public List<AlternateTitleResource>? AlternateTitles { get; set; }
     public string? SortTitle { get; set; }
     public SeriesStatusType Status { get; set; }
-    public bool Ended => Status == SeriesStatusType.Ended;
+    public bool Ended => Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled;
     public string? ProfileName { get; set; }
     public string? Overview { get; set; }
     public DateTime? NextReleasing { get; set; }

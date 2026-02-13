@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Comic
                 if (volumeNumber > 0 &&
                     volumeNumber == lastVolume &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
-                     (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is SeriesStatusType.Continuing or SeriesStatusType.Upcoming)))
+                     (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is SeriesStatusType.Ongoing or SeriesStatusType.Hiatus or SeriesStatusType.Upcoming)))
                 {
                     volume.Monitored = true;
                 }

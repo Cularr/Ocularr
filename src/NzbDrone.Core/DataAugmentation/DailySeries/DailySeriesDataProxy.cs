@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.DataAugmentation.DailySeries
 {
@@ -12,16 +12,17 @@ namespace NzbDrone.Core.DataAugmentation.DailySeries
         IEnumerable<int> GetDailySeriesIds();
     }
 
+    // TODO: Probably removed in the future but stays for now to avoid breaking changes.
     public class DailySeriesDataProxy : IDailySeriesDataProxy
     {
         private readonly IHttpClient _httpClient;
         private readonly IHttpRequestBuilderFactory _requestBuilder;
         private readonly Logger _logger;
 
-        public DailySeriesDataProxy(IHttpClient httpClient, ISonarrCloudRequestBuilder requestBuilder, Logger logger)
+        public DailySeriesDataProxy(IHttpClient httpClient, IOcularrCloudRequestBuilder requestBuilder, Logger logger)
         {
             _httpClient = httpClient;
-            _requestBuilder = requestBuilder.Services;
+            _requestBuilder = requestBuilder.SystemApi;
             _logger = logger;
         }
 

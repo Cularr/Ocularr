@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Comic
                     return false;
                 }
 
-                if (series.Status != SeriesStatusType.Ended)
+                if (series.Status is not (SeriesStatusType.Cancelled or SeriesStatusType.Completed or SeriesStatusType.Hiatus))
                 {
                     _logger.Trace("Series {0} is not ended, should refresh.", series.Title);
                     return true;

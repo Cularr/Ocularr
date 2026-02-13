@@ -3,23 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using NLog;
-using NzbDrone.Common.Cloud;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.HealthCheck
 {
     public class ServerSideNotificationService : HealthCheckBase
     {
         private readonly IHttpClient _client;
-        private readonly ISonarrCloudRequestBuilder _cloudRequestBuilder;
+        private readonly IOcularrCloudRequestBuilder _cloudRequestBuilder;
         private readonly IConfigFileProvider _configFileProvider;
         private readonly Logger _logger;
 
-        public ServerSideNotificationService(IHttpClient client, ISonarrCloudRequestBuilder cloudRequestBuilder, IConfigFileProvider configFileProvider, ILocalizationService localizationService, Logger logger)
+        public ServerSideNotificationService(IHttpClient client, IOcularrCloudRequestBuilder cloudRequestBuilder, IConfigFileProvider configFileProvider, ILocalizationService localizationService, Logger logger)
             : base(localizationService)
         {
             _client = client;
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.HealthCheck
 
         public override HealthCheck Check()
         {
-            var request = _cloudRequestBuilder.Services.Create()
+            var request = _cloudRequestBuilder.SystemApi.Create()
                 .Resource("/notification")
                 .AddQueryParam("version", BuildInfo.Version)
                 .AddQueryParam("os", OsInfo.Os.ToString().ToLowerInvariant())
