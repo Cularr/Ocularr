@@ -121,9 +121,6 @@ namespace NzbDrone.Core.Comic
             allChapters.AddRange(newList);
             allChapters.AddRange(updateList);
 
-            AdjustMultiChapterReleaseTime(series, allChapters);
-            AdjustDirectToDvdReleaseDate(series, allChapters);
-
             _chapterService.DeleteMany(existingChapters);
             _chapterService.UpdateMany(updateList);
             _chapterService.InsertMany(newList);
@@ -184,42 +181,6 @@ namespace NzbDrone.Core.Comic
                     }
 
                     _logger.Warn("Show {0} ({1}) had {2} old chapters appear, unmonitored released chapters to prevent unexpected downloads.", series.BakaId, series.Title, oldChapters.Count);
-                }
-            }
-        }
-
-        private void AdjustMultiChapterReleaseTime(Series series, IEnumerable<Chapter> allChapters)
-        {
-            var groups = allChapters.Where(c => c.ReleaseDateUtc.HasValue)
-                                    .GroupBy(e => new { e.VolumeNumber, e.ReleaseDate })
-                                    .Where(g => g.Count() > 1)
-                                    .ToList();
-
-            foreach (var group in groups)
-            {
-                if (group.Key.VolumeNumber != 0 && group.Count() > 3)
-                {
-                    _logger.Debug("Not adjusting multi-chapter air times for series {0} volume {1} since more than 3 chapters 'released' on the same day", series.Title, group.Key.VolumeNumber);
-                    continue;
-                }
-
-                var chapterCount = 0;
-
-                foreach (var chapter in group.OrderBy(e => e.VolumeNumber).ThenBy(e => e.ChapterNumber))
-                {
-                    chapterCount++;
-                }
-            }
-        }
-
-        private void AdjustDirectToDvdReleaseDate(Series series, IList<Chapter> allChapters)
-        {
-            if (series.Status == SeriesStatusType.Ended && allChapters.All(v => !v.ReleaseDateUtc.HasValue) && series.FirstReleased.HasValue)
-            {
-                foreach (var chapter in allChapters)
-                {
-                    chapter.ReleaseDateUtc = series.FirstReleased;
-                    chapter.ReleaseDate = series.FirstReleased.Value.ToString("yyyy-MM-dd");
                 }
             }
         }
