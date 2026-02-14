@@ -19,13 +19,24 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 return null;
             }
 
-            var audioLanguages = localChapter.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ToList() ?? [];
+            // LanguageISO is a single IETF BCP 47 language tag (e.g., "en", "ja", "zh-TW")
+            var languageISO = localChapter.MediaInfo.LanguageISO;
+
+            if (languageISO.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
 
             var languages = new List<Languages.Language>();
 
-            foreach (var audioLanguage in audioLanguages)
+            // Handle comma-separated language codes
+            var languageCodes = languageISO.Split(',', ';')
+                .Select(l => l.Split('-')[0].Trim())
+                .Where(l => l.IsNotNullOrWhiteSpace());
+
+            foreach (var languageCode in languageCodes)
             {
-                var language = IsoLanguages.Find(audioLanguage)?.Language;
+                var language = IsoLanguages.Find(languageCode)?.Language;
                 languages.AddIfNotNull(language);
             }
 

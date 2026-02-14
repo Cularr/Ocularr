@@ -9,10 +9,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     {
         public static string GetSceneName(LocalChapter localChapter)
         {
-            var otherVideoFiles = localChapter.OtherVideoFiles;
+            var otherMediaFiles = localChapter.OtherMediaFiles;
             var downloadClientInfo = localChapter.DownloadClientChapterInfo;
 
-            if (!otherVideoFiles && downloadClientInfo != null && !downloadClientInfo.FullVolume)
+            if (!otherMediaFiles && downloadClientInfo != null && !downloadClientInfo.FullVolume)
             {
                 return FileExtensions.RemoveFileExtension(downloadClientInfo.ReleaseTitle);
             }
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var folderTitle = localChapter.FolderChapterInfo?.ReleaseTitle;
 
-            if (!otherVideoFiles &&
+            if (!otherMediaFiles &&
                 localChapter.FolderChapterInfo?.FullVolume == false &&
                 folderTitle.IsNotNullOrWhiteSpace() &&
                 SceneChecker.IsSceneTitle(folderTitle))

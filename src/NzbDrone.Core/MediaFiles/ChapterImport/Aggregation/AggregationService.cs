@@ -7,7 +7,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
@@ -21,19 +20,19 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
     {
         private readonly IEnumerable<IAggregateLocalChapter> _augmenters;
         private readonly IDiskProvider _diskProvider;
-        private readonly IVideoFileInfoReader _videoFileInfoReader;
+        private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public AggregationService(IEnumerable<IAggregateLocalChapter> augmenters,
                                  IDiskProvider diskProvider,
-                                 IVideoFileInfoReader videoFileInfoReader,
+                                 IComicFileInfoReader comicFileInfoReader,
                                  IConfigService configService,
                                  Logger logger)
         {
             _augmenters = augmenters.OrderBy(a => a.Order).ToList();
             _diskProvider = diskProvider;
-            _videoFileInfoReader = videoFileInfoReader;
+            _comicFileInfoReader = comicFileInfoReader;
             _configService = configService;
             _logger = logger;
         }
@@ -57,7 +56,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
 
             if (isMediaFile && (!localChapter.ExistingFile || _configService.EnableMediaInfo))
             {
-                localChapter.MediaInfo = _videoFileInfoReader.GetMediaInfo(localChapter.Path);
+                localChapter.MediaInfo = _comicFileInfoReader.GetComicInfo(localChapter.Path);
             }
 
             foreach (var augmenter in _augmenters)

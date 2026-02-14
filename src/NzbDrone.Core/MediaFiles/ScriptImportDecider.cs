@@ -9,7 +9,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tags;
@@ -24,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles
     public class ImportScriptService : IImportScript
     {
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IVideoFileInfoReader _videoFileInfoReader;
+        private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IProcessProvider _processProvider;
         private readonly IConfigService _configService;
         private readonly IExternalLinkService _externalLinkService;
@@ -33,7 +32,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly Logger _logger;
 
         public ImportScriptService(IProcessProvider processProvider,
-                                   IVideoFileInfoReader videoFileInfoReader,
+                                   IComicFileInfoReader comicFileInfoReader,
                                    IConfigService configService,
                                    IConfigFileProvider configFileProvider,
                                    IExternalLinkService externalLinkService,
@@ -42,7 +41,7 @@ namespace NzbDrone.Core.MediaFiles
                                    Logger logger)
         {
             _processProvider = processProvider;
-            _videoFileInfoReader = videoFileInfoReader;
+            _comicFileInfoReader = comicFileInfoReader;
             _configService = configService;
             _configFileProvider = configFileProvider;
             _externalLinkService = externalLinkService;
@@ -164,27 +163,46 @@ namespace NzbDrone.Core.MediaFiles
 
             if (localChapter.MediaInfo == null)
             {
-                _logger.Trace("MediaInfo is null for chapter file import. This may cause issues with the import script.");
+                _logger.Trace("ComicInfo is null for chapter file import. This may cause issues with the import script.");
             }
             else
             {
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_AudioChannels",
-                    MediaInfoFormatter.FormatAudioChannels(localChapter.MediaInfo.PrimaryAudioStream).ToString());
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_AudioCodec",
-                    MediaInfoFormatter.FormatAudioCodec(localChapter.MediaInfo.PrimaryAudioStream, null));
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_AudioLanguages",
-                    localChapter.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_Languages",
-                    localChapter.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_Height",
-                    localChapter.MediaInfo.Height.ToString());
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_Width", localChapter.MediaInfo.Width.ToString());
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_Subtitles",
-                    localChapter.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_VideoCodec",
-                    MediaInfoFormatter.FormatVideoCodec(localChapter.MediaInfo, null));
-                environmentVariables.Add("Sonarr_ChapterFile_MediaInfo_VideoDynamicRangeType",
-                    MediaInfoFormatter.FormatVideoDynamicRangeType(localChapter.MediaInfo));
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_PageCount",
+                    localChapter.MediaInfo.PageCount.ToString());
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ContainerFormat",
+                    ComicInfoFormatter.FormatContainerFormat(localChapter.MediaInfo));
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageFormat",
+                    ComicInfoFormatter.FormatImageFormat(localChapter.MediaInfo));
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ColorProfile",
+                    ComicInfoFormatter.FormatColorSpace(localChapter.MediaInfo));
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageHeight",
+                    localChapter.MediaInfo.ImageHeight.ToString());
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageWidth",
+                    localChapter.MediaInfo.ImageWidth.ToString());
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Language",
+                    localChapter.MediaInfo.LanguageISO ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_QualitySource",
+                    localChapter.MediaInfo.QualitySource.ToString());
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Writers",
+                    localChapter.MediaInfo.Writers ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Colorists",
+                    localChapter.MediaInfo.Colorists ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Pencillers",
+                    localChapter.MediaInfo.Pencillers ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Inkers",
+                    localChapter.MediaInfo.Inkers ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Letterers",
+                    localChapter.MediaInfo.Letterers ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_CoverArtists",
+                    localChapter.MediaInfo.CoverArtists ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Translators",
+                    localChapter.MediaInfo.Translators ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ContentRating",
+                    localChapter.MediaInfo.ContentRating ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_StoryArc",
+                    localChapter.MediaInfo.StoryArc ?? string.Empty);
+                environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_IsRightToLeft",
+                    localChapter.MediaInfo.IsRightToLeft.ToString());
             }
 
             environmentVariables.Add("Sonarr_ChapterFile_CustomFormat", string.Join("|", localChapter.CustomFormats));
@@ -234,7 +252,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)
             {
-                chapterFile.MediaInfo = _videoFileInfoReader.GetMediaInfo(mediaFile);
+                chapterFile.MediaInfo = _comicFileInfoReader.GetComicInfo(mediaFile);
                 chapterFile.Path = null;
             }
 

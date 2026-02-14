@@ -10,29 +10,30 @@ using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
-    public interface IUpdateMediaInfo
+    public interface IUpdateComicInfo
     {
         bool Update(ChapterFile chapterFile, Series series);
-        bool UpdateMediaInfo(ChapterFile chapterFile, Series series);
+        bool UpdateComicInfo(ChapterFile chapterFile, Series series);
     }
 
-    public class UpdateMediaInfoService : IUpdateMediaInfo, IHandle<SeriesScannedEvent>
+    public class UpdateComicInfoService : IUpdateComicInfo, IHandle<SeriesScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IVideoFileInfoReader _videoFileInfoReader;
+        private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public UpdateMediaInfoService(IDiskProvider diskProvider,
-                                IMediaFileService mediaFileService,
-                                IVideoFileInfoReader videoFileInfoReader,
-                                IConfigService configService,
-                                Logger logger)
+        public UpdateComicInfoService(
+            IDiskProvider diskProvider,
+            IMediaFileService mediaFileService,
+            IComicFileInfoReader comicFileInfoReader,
+            IConfigService configService,
+            Logger logger)
         {
             _diskProvider = diskProvider;
             _mediaFileService = mediaFileService;
-            _videoFileInfoReader = videoFileInfoReader;
+            _comicFileInfoReader = comicFileInfoReader;
             _configService = configService;
             _logger = logger;
         }
@@ -41,18 +42,18 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         {
             if (!_configService.EnableMediaInfo)
             {
-                _logger.Debug("MediaInfo is disabled");
+                _logger.Debug("ComicInfo is disabled");
                 return;
             }
 
             var allMediaFiles = _mediaFileService.GetFilesBySeries(message.Series.Id);
             var filteredMediaFiles = allMediaFiles.Where(c =>
                 c.MediaInfo == null ||
-                c.MediaInfo.SchemaRevision < VideoFileInfoReader.MINIMUM_MEDIA_INFO_SCHEMA_REVISION).ToList();
+                c.MediaInfo.SchemaRevision < ComicFileInfoReader.MINIMUM_COMIC_INFO_SCHEMA_REVISION).ToList();
 
             foreach (var mediaFile in filteredMediaFiles)
             {
-                UpdateMediaInfo(mediaFile, message.Series);
+                UpdateComicInfo(mediaFile, message.Series);
             }
         }
 
@@ -60,24 +61,24 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         {
             if (!_configService.EnableMediaInfo)
             {
-                _logger.Debug("MediaInfo is disabled");
+                _logger.Debug("ComicInfo is disabled");
                 return false;
             }
 
-            return UpdateMediaInfo(chapterFile, series);
+            return UpdateComicInfo(chapterFile, series);
         }
 
-        public bool UpdateMediaInfo(ChapterFile chapterFile, Series series)
+        public bool UpdateComicInfo(ChapterFile chapterFile, Series series)
         {
             var path = chapterFile.Path.IsNotNullOrWhiteSpace() ? chapterFile.Path : Path.Combine(series.Path, chapterFile.RelativePath);
 
-            if (!_diskProvider.FileExists(path))
+            if (!_diskProvider.FileExists(path) && !_diskProvider.FolderExists(path))
             {
-                _logger.Debug("Can't update MediaInfo because '{0}' does not exist", path);
+                _logger.Debug("Can't update ComicInfo because '{0}' does not exist", path);
                 return false;
             }
 
-            var updatedMediaInfo = _videoFileInfoReader.GetMediaInfo(path);
+            var updatedMediaInfo = _comicFileInfoReader.GetComicInfo(path);
 
             if (updatedMediaInfo == null)
             {
@@ -91,7 +92,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 _mediaFileService.Update(chapterFile);
             }
 
-            _logger.Debug("Updated MediaInfo for '{0}'", path);
+            _logger.Debug("Updated ComicInfo for '{0}'", path);
 
             return true;
         }

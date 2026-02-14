@@ -1,3 +1,4 @@
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using Sonarr.Http.REST;
 
@@ -5,22 +6,37 @@ namespace Sonarr.Api.V5.ChapterFiles
 {
     public class MediaInfoResource : RestResource
     {
-        public int VideoBitDepth { get; set; }
-        public long VideoBitrate { get; set; }
-        public string? VideoCodec { get; set; }
-        public decimal VideoFps { get; set; }
-        public string? VideoDynamicRange { get; set; }
-        public string? VideoDynamicRangeType { get; set; }
+        public string? ContainerFormat { get; set; }
+        public int PageCount { get; set; }
+
+        public string? ImageFormat { get; set; }
+        public int ImageWidth { get; set; }
+        public int ImageHeight { get; set; }
         public string? Resolution { get; set; }
-        public string? RunTime { get; set; }
-        public string? ScanType { get; set; }
-        public List<MediaInfoAudioStreamResource>? AudioStreams { get; set; }
-        public List<MediaInfoSubtitleStreamResource>? SubtitleStreams { get; set; }
+        public string? ColorProfile { get; set; }
+
+        public string? QualitySource { get; set; }
+        public string? Title { get; set; }
+        public string? LanguageISO { get; set; }
+        public string? Publisher { get; set; }
+        public string? ContentRating { get; set; }
+        public string? StoryArc { get; set; }
+        public string? ScanInformation { get; set; }
+        public bool IsRightToLeft { get; set; }
+        public string? ReadingDirection { get; set; }
+
+        public string? Writers { get; set; }
+        public string? Pencillers { get; set; }
+        public string? Inkers { get; set; }
+        public string? Colorists { get; set; }
+        public string? Letterers { get; set; }
+        public string? CoverArtists { get; set; }
+        public string? Translators { get; set; }
     }
 
     public static class MediaInfoResourceMapper
     {
-        public static MediaInfoResource? ToResource(this MediaInfoModel? model, string sceneName)
+        public static MediaInfoResource? ToResource(this ComicMediaInfoModel? model, string sceneName)
         {
             if (model == null)
             {
@@ -29,36 +45,37 @@ namespace Sonarr.Api.V5.ChapterFiles
 
             return new MediaInfoResource
             {
-                VideoBitDepth = model.VideoBitDepth,
-                VideoBitrate = model.VideoBitrate,
-                VideoCodec = MediaInfoFormatter.FormatVideoCodec(model, sceneName),
-                VideoFps = Math.Round(model.VideoFps, 3),
-                VideoDynamicRange = MediaInfoFormatter.FormatVideoDynamicRange(model),
-                VideoDynamicRangeType = MediaInfoFormatter.FormatVideoDynamicRangeType(model),
-                Resolution = $"{model.Width}x{model.Height}",
-                RunTime = FormatRuntime(model.RunTime),
-                ScanType = model.ScanType,
-                AudioStreams = model.AudioStreams?.Select(stream => stream.ToResource(sceneName)).ToList(),
-                SubtitleStreams = model.SubtitleStreams?.Select(stream => stream.ToResource()).ToList()
+                // Container and basic info
+                ContainerFormat = ComicInfoFormatter.FormatContainerFormat(model),
+                PageCount = model.PageCount,
+
+                // Image properties
+                ImageFormat = ComicInfoFormatter.FormatImageFormat(model),
+                ImageWidth = model.ImageWidth,
+                ImageHeight = model.ImageHeight,
+                Resolution = ComicInfoFormatter.FormatResolution(model),
+                ColorProfile = ComicInfoFormatter.FormatColorProfile(model),
+
+                // Quality and metadata
+                QualitySource = model.QualitySource.ToString(),
+                Title = model.Title,
+                LanguageISO = model.LanguageISO,
+                Publisher = model.Publisher,
+                ContentRating = model.ContentRating,
+                StoryArc = model.StoryArc,
+                ScanInformation = model.ScanInformation,
+                IsRightToLeft = model.IsRightToLeft,
+                ReadingDirection = ComicInfoFormatter.FormatReadingDirection(model),
+
+                // Creators
+                Writers = model.Writers,
+                Pencillers = model.Pencillers,
+                Inkers = model.Inkers,
+                Colorists = model.Colorists,
+                Letterers = model.Letterers,
+                CoverArtists = model.CoverArtists,
+                Translators = model.Translators
             };
-        }
-
-        private static string FormatRuntime(TimeSpan runTime)
-        {
-            var formattedRuntime = "";
-
-            if (runTime.Hours > 0)
-            {
-                formattedRuntime += $"{runTime.Hours}:{runTime.Minutes:00}:";
-            }
-            else
-            {
-                formattedRuntime += $"{runTime.Minutes}:";
-            }
-
-            formattedRuntime += $"{runTime.Seconds:00}";
-
-            return formattedRuntime;
         }
     }
 }

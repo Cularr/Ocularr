@@ -23,8 +23,8 @@ namespace NzbDrone.Core.MediaFiles
     public interface IDiskScanService
     {
         void Scan(Series series);
-        string[] GetVideoFiles(string path, bool allDirectories = true);
-        string[] GetNonVideoFiles(string path, bool allDirectories = true);
+        string[] GetMediaFiles(string path, bool allDirectories = true);
+        string[] GetNonMediaFiles(string path, bool allDirectories = true);
         List<string> FilterPaths(string basePath, IEnumerable<string> files, bool filterExtras = true);
     }
 
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
-        private readonly IUpdateMediaInfo _updateMediaInfoService;
+        private readonly IUpdateComicInfo _updateComicInfoService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.MediaFiles
                                IMediaFileService mediaFileService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IRootFolderService rootFolderService,
-                               IUpdateMediaInfo updateMediaInfoService,
+                               IUpdateComicInfo updateComicInfoService,
                                IEventAggregator eventAggregator,
                                Logger logger)
         {
@@ -64,14 +64,14 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
-            _updateMediaInfoService = updateMediaInfoService;
+            _updateComicInfoService = updateComicInfoService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        private static readonly Regex ExcludedExtrasSubFolderRegex = new Regex(@"(?:\\|\/|^)(?:extras|extrafanart|behind the scenes|deleted scenes|featurettes|interviews|other|scenes|samples|shorts|trailers|theme[-_. ]music|backdrops)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex ExcludedExtrasSubFolderRegex = new Regex(@"(?:\\|\/|^)(?:extras|extrafanart|samples)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ExcludedSubFoldersRegex = new Regex(@"(?:\\|\/|^)(?:@eadir|\.@__thumb|plex versions|\.[^\\/]+)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-(trailer|other|behindthescenes|deleted|featurette|interview|scene|short)\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-other\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ExcludedFilesRegex = new Regex(@"^\.(_|unmanic|DS_Store$)|^Thumbs\.db$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public void Scan(Series series)
@@ -126,10 +126,10 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
-            var videoFilesStopwatch = Stopwatch.StartNew();
-            var mediaFileList = FilterPaths(series.Path, GetVideoFiles(series.Path)).ToList();
-            videoFilesStopwatch.Stop();
-            _logger.Trace("Finished getting chapter files for: {0} [{1}]", series, videoFilesStopwatch.Elapsed);
+            var mediaFilesStopwatch = Stopwatch.StartNew();
+            var mediaFileList = FilterPaths(series.Path, GetMediaFiles(series.Path)).ToList();
+            mediaFilesStopwatch.Stop();
+            _logger.Trace("Finished getting chapter files for: {0} [{1}]", series, mediaFilesStopwatch.Elapsed);
 
             CleanMediaFiles(series, mediaFileList);
 
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 file.Size = fileSize;
 
-                if (!_updateMediaInfoService.Update(file, series))
+                if (!_updateComicInfoService.Update(file, series))
                 {
                     filesToUpdate.Add(file);
                 }
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (_diskProvider.FolderExists(series.Path))
             {
-                var extraFiles = GetNonVideoFiles(series.Path);
+                var extraFiles = GetNonMediaFiles(series.Path);
                 possibleExtraFiles = FilterPaths(series.Path, extraFiles);
             }
 
@@ -199,9 +199,9 @@ namespace NzbDrone.Core.MediaFiles
             _eventAggregator.PublishEvent(new SeriesScannedEvent(series, possibleExtraFiles));
         }
 
-        public string[] GetVideoFiles(string path, bool allDirectories = true)
+        public string[] GetMediaFiles(string path, bool allDirectories = true)
         {
-            _logger.Debug("Scanning '{0}' for video files", path);
+            _logger.Debug("Scanning '{0}' for media files", path);
 
             var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
 
@@ -209,14 +209,14 @@ namespace NzbDrone.Core.MediaFiles
                                            .ToList();
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} video files were found in {1}", mediaFileList.Count, path);
+            _logger.Debug("{0} media files were found in {1}", mediaFileList.Count, path);
 
             return mediaFileList.ToArray();
         }
 
-        public string[] GetNonVideoFiles(string path, bool allDirectories = true)
+        public string[] GetNonMediaFiles(string path, bool allDirectories = true)
         {
-            _logger.Debug("Scanning '{0}' for non-video files", path);
+            _logger.Debug("Scanning '{0}' for non-media files", path);
 
             var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
 
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.MediaFiles
                                            .ToList();
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} non-video files were found in {1}", mediaFileList.Count, path);
+            _logger.Debug("{0} non-media files were found in {1}", mediaFileList.Count, path);
 
             return mediaFileList.ToArray();
         }

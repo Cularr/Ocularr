@@ -27,13 +27,13 @@ namespace NzbDrone.Core.Parser.Model
         public List<Language> Languages { get; set; } = [];
         public IndexerFlags IndexerFlags { get; set; }
         public ReleaseType ReleaseType { get; set; }
-        public MediaInfoModel MediaInfo { get; set; }
+        public ComicMediaInfoModel MediaInfo { get; set; }
         public bool ExistingFile { get; set; }
         public bool SceneSource { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
         public string SceneName { get; set; }
-        public bool OtherVideoFiles { get; set; }
+        public bool OtherMediaFiles { get; set; }
         public List<CustomFormat> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
         public List<CustomFormat> OriginalFileNameCustomFormats { get; set; } = [];

@@ -24,16 +24,13 @@ namespace NzbDrone.Core.MediaFiles
         public string ReleaseHash { get; set; }
         public QualityModel Quality { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
-        public MediaInfoModel MediaInfo { get; set; }
-        public LazyLoaded<List<Chapter>> Chapters { get; set; } // TODO: Rename to Chapters
+        public ComicMediaInfoModel MediaInfo { get; set; }
+        public LazyLoaded<List<Chapter>> Chapters { get; set; }
         public LazyLoaded<Series> Series { get; set; }
         public List<Language> Languages { get; set; }
         public ReleaseType ReleaseType { get; set; }
 
-        public override string ToString()
-        {
-            return string.Format("[{0}] {1}", Id, RelativePath);
-        }
+        public override string ToString() => $"[{Id}] {RelativePath}";
 
         public string GetSceneOrFileName()
         {

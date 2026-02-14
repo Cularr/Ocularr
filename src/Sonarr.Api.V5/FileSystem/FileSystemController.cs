@@ -53,7 +53,7 @@ public class FileSystemController : Controller
             return TypedResults.Ok(Enumerable.Empty<FileSystemMediaFileResource>());
         }
 
-        return TypedResults.Ok(_diskScanService.GetVideoFiles(path).Select(f => new FileSystemMediaFileResource
+        return TypedResults.Ok(_diskScanService.GetMediaFiles(path).Select(f => new FileSystemMediaFileResource
         {
             Path = f,
             RelativePath = path.GetRelativePath(f),

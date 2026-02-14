@@ -1,8 +1,5 @@
-using System;
-using System.IO;
 using NLog;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport
@@ -13,69 +10,20 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         DetectSampleResult IsSample(LocalChapter localChapter);
     }
 
+    // Sample detection for comic chapters, uses page count thresholds
+    // When page count is 0 or unavailable, import is NOT blocked (permissive for sparse metadata)
     public class DetectSample : IDetectSample
     {
-        private readonly IVideoFileInfoReader _videoFileInfoReader;
+        private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly Logger _logger;
 
-        public DetectSample(IVideoFileInfoReader videoFileInfoReader, Logger logger)
+        public DetectSample(IComicFileInfoReader comicFileInfoReader, Logger logger)
         {
-            _videoFileInfoReader = videoFileInfoReader;
+            _comicFileInfoReader = comicFileInfoReader;
             _logger = logger;
         }
 
         public DetectSampleResult IsSample(Series series, string path, bool isSpecial)
-        {
-            var extensionResult = IsSample(path, isSpecial);
-
-            if (extensionResult != DetectSampleResult.Indeterminate)
-            {
-                return extensionResult;
-            }
-
-            var fileRuntime = _videoFileInfoReader.GetRunTime(path);
-
-            if (!fileRuntime.HasValue)
-            {
-                _logger.Error("Failed to get runtime from the file, make sure ffprobe is available");
-                return DetectSampleResult.Indeterminate;
-            }
-
-            return IsSample(path, fileRuntime.Value, series.PagesPerChapter);
-        }
-
-        public DetectSampleResult IsSample(LocalChapter localChapter)
-        {
-            var extensionResult = IsSample(localChapter.Path, localChapter.IsSpecial);
-
-            if (extensionResult != DetectSampleResult.Indeterminate)
-            {
-                return extensionResult;
-            }
-
-            var totalPages = 0;
-
-            foreach (var chapter in localChapter.Chapters)
-            {
-                totalPages += chapter.PageCount > 0 ? chapter.PageCount : localChapter.Series.PagesPerChapter;
-            }
-
-            if (localChapter.MediaInfo == null)
-            {
-                _logger.Error("Failed to get runtime from the file, make sure ffprobe is available");
-                return DetectSampleResult.Indeterminate;
-            }
-
-            if (totalPages == 0)
-            {
-                _logger.Debug("Series page count is 0, defaulting to 20 pages");
-                totalPages = 30;
-            }
-
-            return IsSample(localChapter.Path, localChapter.MediaInfo.RunTime, totalPages);
-        }
-
-        private DetectSampleResult IsSample(string path, bool isSpecial)
         {
             if (isSpecial)
             {
@@ -83,65 +31,91 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 return DetectSampleResult.NotSample;
             }
 
-            var extension = Path.GetExtension(path);
+            var pageCount = _comicFileInfoReader.GetPageCount(path);
 
-            if (extension != null && extension.Equals(".flv", StringComparison.InvariantCultureIgnoreCase))
+            if (pageCount == 0)
             {
-                _logger.Debug("Skipping sample check for .flv file");
+                _logger.Debug("Could not determine page count for '{0}', skipping sample check", path);
                 return DetectSampleResult.NotSample;
             }
 
-            if (extension != null && extension.Equals(".strm", StringComparison.InvariantCultureIgnoreCase))
-            {
-                _logger.Debug("Skipping sample check for .strm file");
-                return DetectSampleResult.NotSample;
-            }
+            var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : 24;
 
-            return DetectSampleResult.Indeterminate;
+            return IsSample(path, pageCount, expectedPages);
         }
 
-        private DetectSampleResult IsSample(string path, TimeSpan fileRuntime, int expectedRuntime)
+        public DetectSampleResult IsSample(LocalChapter localChapter)
         {
-            var minimumRuntime = GetMinimumAllowedRuntime(expectedRuntime);
-
-            if (fileRuntime.TotalMinutes.Equals(0))
+            if (localChapter.IsSpecial)
             {
-                _logger.Error("[{0}] has a runtime of 0, is it a valid video file?", path);
+                _logger.Debug("Special, skipping sample check");
+                return DetectSampleResult.NotSample;
+            }
+
+            // If no media info available, don't block import
+            if (localChapter.MediaInfo == null)
+            {
+                _logger.Debug("No media info available for '{0}', skipping sample check", localChapter.Path);
+                return DetectSampleResult.NotSample;
+            }
+
+            var actualPages = localChapter.MediaInfo.PageCount;
+
+            // If page count is 0, don't block import
+            if (actualPages == 0)
+            {
+                _logger.Debug("Page count is 0 for '{0}', skipping sample check", localChapter.Path);
+                return DetectSampleResult.NotSample;
+            }
+
+            // Calculate expected pages from chapters
+            var expectedPages = 0;
+            foreach (var chapter in localChapter.Chapters)
+            {
+                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localChapter.Series.PagesPerChapter;
+            }
+
+            if (expectedPages == 0)
+            {
+                _logger.Debug("Expected page count is 0, defaulting to 24 pages");
+                expectedPages = 24;
+            }
+
+            return IsSample(localChapter.Path, actualPages, expectedPages);
+        }
+
+        private DetectSampleResult IsSample(string path, int actualPages, int expectedPages)
+        {
+            var minimumPages = GetMinimumAllowedPageCount(expectedPages);
+
+            if (actualPages < minimumPages)
+            {
+                _logger.Debug("[{0}] appears to be a sample. Pages: {1}. Expected at least: {2} pages", path, actualPages, minimumPages);
                 return DetectSampleResult.Sample;
             }
 
-            if (fileRuntime.TotalSeconds < minimumRuntime)
-            {
-                _logger.Debug("[{0}] appears to be a sample. Runtime: {1} seconds. Expected at least: {2} seconds", path, fileRuntime, minimumRuntime);
-                return DetectSampleResult.Sample;
-            }
-
-            _logger.Debug("[{0}] does not appear to be a sample. Runtime {1} seconds is more than minimum of {2} seconds", path, fileRuntime, minimumRuntime);
+            _logger.Debug("[{0}] does not appear to be a sample. {1} pages is more than minimum of {2} pages", path, actualPages, minimumPages);
             return DetectSampleResult.NotSample;
         }
 
-        private int GetMinimumAllowedRuntime(int runtime)
+        // When expected pages is 0, we default to 24 earlier, so this method always receives > 0
+        // Thresholds: ≤10 pages → min 3; ≤24 pages → min 8; >24 pages → min 30%
+        private int GetMinimumAllowedPageCount(int expectedPages)
         {
-            // Anime short - 15 seconds
-            if (runtime <= 3)
+            // Very short chapters (10 pages or less) - minimum 3 pages
+            if (expectedPages <= 10)
             {
-                return 15;
+                return 3;
             }
 
-            // Webisodes - 90 seconds
-            if (runtime <= 10)
+            // Standard chapters (24 pages or less) - minimum 8 pages
+            if (expectedPages <= 24)
             {
-                return 90;
+                return 8;
             }
 
-            // 30 minute chapters - 5 minutes
-            if (runtime <= 30)
-            {
-                return 300;
-            }
-
-            // 60 minute chapters - 10 minutes
-            return 600;
+            // Longer chapters - minimum 30% of expected (floor)
+            return (int)(expectedPages * 0.30);
         }
     }
 }

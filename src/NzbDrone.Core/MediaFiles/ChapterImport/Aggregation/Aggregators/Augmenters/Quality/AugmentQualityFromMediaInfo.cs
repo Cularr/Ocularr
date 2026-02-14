@@ -26,8 +26,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 return null;
             }
 
-            var width = localChapter.MediaInfo.Width;
-            var height = localChapter.MediaInfo.Height;
+            var width = localChapter.MediaInfo.ImageWidth;
+            var height = localChapter.MediaInfo.ImageHeight;
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
             var title = localChapter.MediaInfo.Title?.Trim();
@@ -47,6 +47,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 }
             }
 
+            // TODO: ShouldMeasureAgainstHeight is currently a stub that always returns true.
+            // Webtoons (height >> width, e.g., 800x12000) should measure against width.
+            // Manga/Western comics (portrait, height > width) should measure against height.
+            // This needs to be aspect-ratio aware and potentially series.Type aware.
             if (width > 0 && height > 0)
             {
                 var series = localChapter.Series;

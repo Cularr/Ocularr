@@ -1,0 +1,150 @@
+using System;
+using System.IO;
+using System.Xml.Linq;
+using NLog;
+using NzbDrone.Common.Extensions;
+
+namespace NzbDrone.Core.MediaFiles
+{
+    public interface IComicInfoXmlParser
+    {
+        ComicInfoModel Parse(Stream stream);
+        ComicInfoModel Parse(string xmlContent);
+    }
+
+    public class ComicInfoXmlParser : IComicInfoXmlParser
+    {
+        private readonly Logger _logger;
+
+        public ComicInfoXmlParser(Logger logger)
+        {
+            _logger = logger;
+        }
+
+        public ComicInfoModel Parse(Stream stream)
+        {
+            try
+            {
+                var doc = XDocument.Load(stream);
+                return ParseDocument(doc);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to parse ComicInfo.xml from stream");
+                return null;
+            }
+        }
+
+        public ComicInfoModel Parse(string xmlContent)
+        {
+            try
+            {
+                var doc = XDocument.Parse(xmlContent);
+                return ParseDocument(doc);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to parse ComicInfo.xml from string");
+                return null;
+            }
+        }
+
+        private ComicInfoModel ParseDocument(XDocument doc)
+        {
+            var root = doc.Root;
+            if (root == null || !root.Name.LocalName.Equals("ComicInfo", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.Debug("Root element is not ComicInfo");
+                return null;
+            }
+
+            return new ComicInfoModel
+            {
+                Series = GetStringValue(root, "Series"),
+                Number = GetStringValue(root, "Number"),
+                Volume = GetIntValue(root, "Volume"),
+                Title = GetStringValue(root, "Title"),
+                Summary = GetStringValue(root, "Summary"),
+                Year = GetIntValue(root, "Year"),
+                Month = GetIntValue(root, "Month"),
+                Day = GetIntValue(root, "Day"),
+                Writer = GetStringValue(root, "Writer"),
+                Penciller = GetStringValue(root, "Penciller"),
+                Inker = GetStringValue(root, "Inker"),
+                Colorist = GetStringValue(root, "Colorist"),
+                Letterer = GetStringValue(root, "Letterer"),
+                CoverArtist = GetStringValue(root, "CoverArtist"),
+                Editor = GetStringValue(root, "Editor"),
+                Translator = GetStringValue(root, "Translator"),
+                Publisher = GetStringValue(root, "Publisher"),
+                Genre = GetStringValue(root, "Genre"),
+                PageCount = GetIntValue(root, "PageCount") ?? 0,
+                LanguageISO = GetStringValue(root, "LanguageISO"),
+                Format = GetStringValue(root, "Format"),
+                BlackAndWhite = GetStringValue(root, "BlackAndWhite"),
+                Manga = GetStringValue(root, "Manga"),
+                ScanInformation = GetStringValue(root, "ScanInformation"),
+                AgeRating = GetStringValue(root, "AgeRating"),
+                StoryArc = GetStringValue(root, "StoryArc"),
+                StoryArcNumber = GetIntValue(root, "StoryArcNumber"),
+                GTIN = GetStringValue(root, "GTIN"),
+                Web = GetStringValue(root, "Web"),
+                Notes = GetStringValue(root, "Notes"),
+                Characters = GetStringValue(root, "Characters"),
+                Teams = GetStringValue(root, "Teams"),
+                Locations = GetStringValue(root, "Locations"),
+                AlternateSeries = GetStringValue(root, "AlternateSeries"),
+                AlternateNumber = GetIntValue(root, "AlternateNumber"),
+                AlternateCount = GetIntValue(root, "AlternateCount"),
+                Count = GetIntValue(root, "Count"),
+                Imprint = GetStringValue(root, "Imprint"),
+                SeriesGroup = GetStringValue(root, "SeriesGroup"),
+                Tags = GetStringValue(root, "Tags"),
+                MainCharacterOrTeam = GetStringValue(root, "MainCharacterOrTeam"),
+                CommunityRating = GetDecimalValue(root, "CommunityRating"),
+                Review = GetStringValue(root, "Review")
+            };
+        }
+
+        private static string GetStringValue(XElement root, string elementName)
+        {
+            var element = root.Element(elementName);
+            var value = element?.Value?.Trim();
+            return value.IsNullOrWhiteSpace() ? null : value;
+        }
+
+        private static int? GetIntValue(XElement root, string elementName)
+        {
+            var stringValue = GetStringValue(root, elementName);
+            if (stringValue == null)
+            {
+                return null;
+            }
+
+            // TODO: Add proper decimal Number support (e.g., "12.5" for half-issues)
+            // Currently truncates to integer for compatibility
+            if (decimal.TryParse(stringValue, out var decimalValue))
+            {
+                return (int)decimalValue;
+            }
+
+            return null;
+        }
+
+        private static decimal? GetDecimalValue(XElement root, string elementName)
+        {
+            var stringValue = GetStringValue(root, elementName);
+            if (stringValue == null)
+            {
+                return null;
+            }
+
+            if (decimal.TryParse(stringValue, out var decimalValue))
+            {
+                return decimalValue;
+            }
+
+            return null;
+        }
+    }
+}

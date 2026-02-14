@@ -1,0 +1,610 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MimeDetective;
+using NLog;
+using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Qualities;
+using SixLabors.ImageSharp;
+using UglyToad.PdfPig;
+using VersOne.Epub;
+
+namespace NzbDrone.Core.MediaFiles
+{
+    public interface IComicFileInfoReader
+    {
+        ComicMediaInfoModel GetComicInfo(string filename);
+        int GetPageCount(string filename);
+    }
+
+    public class ComicFileInfoReader : IComicFileInfoReader
+    {
+        private readonly IDiskProvider _diskProvider;
+        private readonly IComicArchiveService _comicArchiveService;
+        private readonly IComicInfoXmlParser _comicInfoXmlParser;
+        private readonly Logger _logger;
+        private static readonly IContentInspector _contentInspector;
+
+        public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
+        public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
+        private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
+
+        private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".cbz", ".cbr", ".cb7", ".cbt", ".cba", ".zip", ".rar", ".7z", ".tar"
+        };
+
+        private static readonly HashSet<string> EpubExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".epub"
+        };
+
+        private static readonly HashSet<string> PdfExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".pdf"
+        };
+
+        private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif"
+        };
+
+        static ComicFileInfoReader()
+        {
+            _contentInspector = new ContentInspectorBuilder
+            {
+                Definitions = MimeDetective.Definitions.DefaultDefinitions.All()
+            }.Build();
+        }
+
+        public ComicFileInfoReader(
+            IDiskProvider diskProvider,
+            IComicArchiveService comicArchiveService,
+            IComicInfoXmlParser comicInfoXmlParser,
+            Logger logger)
+        {
+            _diskProvider = diskProvider;
+            _comicArchiveService = comicArchiveService;
+            _comicInfoXmlParser = comicInfoXmlParser;
+            _logger = logger;
+        }
+
+        public ComicMediaInfoModel GetComicInfo(string filename)
+        {
+            if (!_diskProvider.FileExists(filename) && !_diskProvider.FolderExists(filename))
+            {
+                throw new FileNotFoundException("Media file does not exist: " + filename);
+            }
+
+            try
+            {
+                _logger.Debug("Getting comic info from {0}", filename);
+                var ext = Path.GetExtension(filename);
+
+                if (_diskProvider.FolderExists(filename))
+                {
+                    return GetComicInfoFromFolder(filename);
+                }
+
+                if (ArchiveExtensions.Contains(ext))
+                {
+                    return GetComicInfoFromArchive(filename);
+                }
+
+                if (PdfExtensions.Contains(ext))
+                {
+                    return GetComicInfoFromPdf(filename);
+                }
+
+                if (EpubExtensions.Contains(ext))
+                {
+                    return GetComicInfoFromEpub(filename);
+                }
+
+                _logger.Debug("Unsupported comic format: {0}", ext);
+                return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Unable to parse comic info from file: {0}", filename);
+                return null;
+            }
+        }
+
+        public int GetPageCount(string filename)
+        {
+            return GetComicInfo(filename)?.PageCount ?? 0;
+        }
+
+        private ComicMediaInfoModel GetComicInfoFromArchive(string filename)
+        {
+            var model = new ComicMediaInfoModel
+            {
+                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
+                ContainerFormat = GetContainerFormat(filename)
+            };
+
+            var comicInfo = _comicArchiveService.ExtractComicInfo(filename);
+            if (comicInfo != null)
+            {
+                PopulateFromComicInfo(model, comicInfo);
+            }
+
+            SampleArchiveImages(filename, model);
+
+            if (model.PageCount == 0)
+            {
+                model.PageCount = _comicArchiveService.GetImageCount(filename);
+            }
+
+            return model;
+        }
+
+        private ComicMediaInfoModel GetComicInfoFromFolder(string folderPath)
+        {
+            var model = new ComicMediaInfoModel
+            {
+                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
+                ContainerFormat = "folder"
+            };
+
+            var comicInfoPath = Path.Combine(folderPath, "ComicInfo.xml");
+            if (_diskProvider.FileExists(comicInfoPath))
+            {
+                try
+                {
+                    var comicInfo = _comicInfoXmlParser.Parse(_diskProvider.ReadAllText(comicInfoPath));
+                    if (comicInfo != null)
+                    {
+                        PopulateFromComicInfo(model, comicInfo);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "Failed to read ComicInfo.xml from folder: {0}", folderPath);
+                }
+            }
+
+            var imageFiles = _diskProvider.GetFiles(folderPath, false)
+                .Where(f => ImageExtensions.Contains(Path.GetExtension(f)))
+                .ToList();
+
+            model.PageCount = imageFiles.Count;
+
+            if (imageFiles.Count > 0)
+            {
+                SampleFolderImages(imageFiles, model);
+            }
+
+            return model;
+        }
+
+        private ComicMediaInfoModel GetComicInfoFromPdf(string filename)
+        {
+            var model = new ComicMediaInfoModel
+            {
+                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
+                ContainerFormat = "pdf",
+                QualitySource = QualitySource.Scan
+            };
+
+            try
+            {
+                using var document = PdfDocument.Open(filename);
+                model.PageCount = document.NumberOfPages;
+
+                var info = document.Information;
+                if (info.Title.IsNotNullOrWhiteSpace())
+                {
+                    model.Title = info.Title;
+                }
+
+                if (info.Author.IsNotNullOrWhiteSpace())
+                {
+                    model.Writers = info.Author;
+                }
+
+                if (document.NumberOfPages > 0)
+                {
+                    SamplePdfImages(document, model);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to read PDF info: {0}", filename);
+            }
+
+            return model;
+        }
+
+        private ComicMediaInfoModel GetComicInfoFromEpub(string filename)
+        {
+            var model = new ComicMediaInfoModel
+            {
+                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
+                ContainerFormat = "epub",
+                QualitySource = QualitySource.Digital
+            };
+
+            try
+            {
+                var epub = EpubReader.ReadBook(filename);
+                model.Title = epub.Title;
+
+                if (epub.AuthorList?.Count > 0)
+                {
+                    model.Writers = string.Join(", ", epub.AuthorList);
+                }
+
+                model.PageCount = epub.ReadingOrder?.Count ?? 0;
+
+                var localImages = epub.Content?.Images?.Local;
+                if (localImages?.Any() == true)
+                {
+                    try
+                    {
+                        using var ms = new MemoryStream(localImages.First().Content);
+                        var imgInfo = Image.Identify(ms);
+                        if (imgInfo != null)
+                        {
+                            model.ImageWidth = imgInfo.Width;
+                            model.ImageHeight = imgInfo.Height;
+                            model.ImageFormat = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown";
+                            model.ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Debug(ex, "Failed to identify image in EPUB");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to read EPUB info: {0}", filename);
+            }
+
+            return model;
+        }
+
+        private static List<int> GetSampleIndices(int count, bool zeroBased)
+        {
+            var offset = zeroBased ? 0 : 1;
+            var indices = new List<int> { offset };
+
+            for (var i = 100; i < count; i += 100)
+            {
+                indices.Add(i + offset);
+            }
+
+            if (count >= 3 && indices.Count < 3)
+            {
+                var mid = (count / 2) + offset;
+                var last = (count - 1) + offset;
+
+                if (!indices.Contains(mid))
+                {
+                    indices.Add(mid);
+                }
+
+                if (!indices.Contains(last))
+                {
+                    indices.Add(last);
+                }
+            }
+
+            indices.Sort();
+            return indices;
+        }
+
+        private static void ProcessSamples(List<SampleData> samples, ComicMediaInfoModel model)
+        {
+            if (samples.Count == 0)
+            {
+                return;
+            }
+
+            var dim = samples.Count > 1 ? samples[1] : samples[0];
+            model.ImageWidth = dim.Width;
+            model.ImageHeight = dim.Height;
+
+            var formatCounts = new Dictionary<string, int>();
+            var grayCount = 0;
+
+            foreach (var s in samples)
+            {
+                formatCounts.TryGetValue(s.Format, out var c);
+                formatCounts[s.Format] = c + 1;
+
+                if (s.ColorProfile == ComicColorProfile.Grayscale)
+                {
+                    grayCount++;
+                }
+            }
+
+            var maxFmt = string.Empty;
+            var maxCnt = 0;
+
+            foreach (var kv in formatCounts)
+            {
+                if (kv.Value > maxCnt)
+                {
+                    maxCnt = kv.Value;
+                    maxFmt = kv.Key;
+                }
+            }
+
+            model.ImageFormat = maxFmt;
+            model.ColorProfile = grayCount > samples.Count / 2 ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
+        }
+
+        private void SamplePdfImages(PdfDocument document, ComicMediaInfoModel model)
+        {
+            var pageCount = document.NumberOfPages;
+            var sampleIndices = GetSampleIndices(pageCount, false);
+            var samples = new List<SampleData>();
+
+            foreach (var pageNum in sampleIndices)
+            {
+                if (pageNum > pageCount)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var page = document.GetPage(pageNum);
+                    var images = page.GetImages().ToList();
+
+                    if (images.Count > 0)
+                    {
+                        var largest = images[0];
+                        var maxArea = largest.WidthInSamples * largest.HeightInSamples;
+
+                        for (var j = 1; j < images.Count; j++)
+                        {
+                            var area = images[j].WidthInSamples * images[j].HeightInSamples;
+                            if (area > maxArea)
+                            {
+                                maxArea = area;
+                                largest = images[j];
+                            }
+                        }
+
+                        var bpp = largest.BitsPerComponent * (largest.IsImageMask ? 1 : GetPdfColorComponents(largest));
+                        samples.Add(new SampleData
+                        {
+                            Width = (int)largest.WidthInSamples,
+                            Height = (int)largest.HeightInSamples,
+                            Format = "PDF",
+                            ColorProfile = GetColorProfile(bpp)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Failed to sample PDF page {0}", pageNum);
+                }
+            }
+
+            if (samples.Count > 0)
+            {
+                ProcessSamples(samples, model);
+            }
+            else
+            {
+                var firstPage = document.GetPage(1);
+                model.ImageWidth = (int)(firstPage.Width * PDF_POINTS_TO_PIXELS);
+                model.ImageHeight = (int)(firstPage.Height * PDF_POINTS_TO_PIXELS);
+                _logger.Debug("No embedded images in PDF, using estimated dimensions");
+            }
+        }
+
+        private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model)
+        {
+            var entries = _comicArchiveService.GetImageEntries(archivePath);
+            if (entries.Count == 0)
+            {
+                return;
+            }
+
+            var sampleIndices = GetSampleIndices(entries.Count, true);
+            var samples = new List<SampleData>();
+
+            foreach (var idx in sampleIndices)
+            {
+                if (idx >= entries.Count)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    using var stream = _comicArchiveService.GetEntryStream(archivePath, entries[idx]);
+                    if (stream == null)
+                    {
+                        continue;
+                    }
+
+                    var imgInfo = Image.Identify(stream);
+                    if (imgInfo != null)
+                    {
+                        samples.Add(new SampleData
+                        {
+                            Width = imgInfo.Width,
+                            Height = imgInfo.Height,
+                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
+                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Failed to sample archive image {0}", entries[idx]);
+                }
+            }
+
+            ProcessSamples(samples, model);
+        }
+
+        private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)
+        {
+            if (imageFiles.Count == 0)
+            {
+                return;
+            }
+
+            imageFiles.Sort(StringComparer.OrdinalIgnoreCase);
+            var sampleIndices = GetSampleIndices(imageFiles.Count, true);
+            var samples = new List<SampleData>();
+
+            foreach (var idx in sampleIndices)
+            {
+                if (idx >= imageFiles.Count)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var imgInfo = Image.Identify(imageFiles[idx]);
+                    if (imgInfo != null)
+                    {
+                        samples.Add(new SampleData
+                        {
+                            Width = imgInfo.Width,
+                            Height = imgInfo.Height,
+                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
+                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Failed to sample folder image {0}", imageFiles[idx]);
+                }
+            }
+
+            ProcessSamples(samples, model);
+        }
+
+        private static int GetPdfColorComponents(UglyToad.PdfPig.Content.IPdfImage img)
+        {
+            var colorSpace = img.ColorSpaceDetails?.Type.ToString();
+
+            return colorSpace switch
+            {
+                "DeviceGray" or "CalGray" => 1,
+                "DeviceCMYK" => 4,
+                "Indexed" => 1,
+                _ => 3
+            };
+        }
+
+        private static ComicColorProfile GetColorProfile(int bpp)
+        {
+            return bpp <= 16 ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
+        }
+
+        private void PopulateFromComicInfo(ComicMediaInfoModel model, ComicInfoModel info)
+        {
+            model.Title = info.Title;
+            model.PageCount = info.PageCount;
+            model.LanguageISO = info.LanguageISO;
+            model.Publisher = info.Publisher;
+            model.ContentRating = info.AgeRating;
+            model.StoryArc = info.StoryArc;
+            model.ScanInformation = info.ScanInformation;
+            model.Writers = info.Writer;
+            model.Pencillers = info.Penciller;
+            model.Inkers = info.Inker;
+            model.Colorists = info.Colorist;
+            model.Letterers = info.Letterer;
+            model.CoverArtists = info.CoverArtist;
+            model.Translators = info.Translator;
+            model.IsRightToLeft = info.Manga?.Equals("YesAndRightToLeft", StringComparison.OrdinalIgnoreCase) == true;
+
+            if (info.BlackAndWhite?.Equals("Yes", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                model.ColorProfile = ComicColorProfile.Grayscale;
+            }
+
+            model.QualitySource = DetermineQualitySource(info.Format, info.ScanInformation);
+        }
+
+        private static QualitySource DetermineQualitySource(string format, string scanInfo)
+        {
+            if (format.IsNotNullOrWhiteSpace())
+            {
+                var f = format.ToLowerInvariant();
+
+                if (f.Contains("digital"))
+                {
+                    return QualitySource.Digital;
+                }
+
+                if (f.Contains("webrip") || f.Contains("web"))
+                {
+                    return QualitySource.WebRip;
+                }
+
+                if (f.Contains("retail"))
+                {
+                    return QualitySource.Retail;
+                }
+
+                if (f.Contains("master"))
+                {
+                    return QualitySource.Master;
+                }
+
+                if (f.Contains("hybrid"))
+                {
+                    return QualitySource.Hybrid;
+                }
+            }
+
+            return !string.IsNullOrWhiteSpace(scanInfo) ? QualitySource.Scan : QualitySource.Unknown;
+        }
+
+        private string GetContainerFormat(string filename)
+        {
+            var ext = Path.GetExtension(filename)?.ToLowerInvariant()?.TrimStart('.') ?? "unknown";
+
+            try
+            {
+                var match = _contentInspector.Inspect(filename).ByMimeType().FirstOrDefault();
+                if (match != null)
+                {
+                    return match.MimeType switch
+                    {
+                        "application/zip" => "cbz",
+                        "application/x-rar-compressed" => "cbr",
+                        "application/x-7z-compressed" => "cb7",
+                        "application/x-tar" => "cbt",
+                        "application/pdf" => "pdf",
+                        "application/epub+zip" => "epub",
+                        _ => ext
+                    };
+                }
+            }
+            catch
+            {
+                // Fall back to extension
+            }
+
+            return ext;
+        }
+
+        private struct SampleData
+        {
+            public int Width;
+            public int Height;
+            public string Format;
+            public ComicColorProfile ColorProfile;
+        }
+    }
+}

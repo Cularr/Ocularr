@@ -93,50 +93,31 @@ namespace NzbDrone.Core.Organizer
             _singleChapter = new List<Chapter> { _chapter1 };
             _multiChapters = new List<Chapter> { _chapter1, _chapter2, _chapter3 };
 
-            var mediaInfo = new MediaInfoModel
+            var mediaInfo = new ComicMediaInfoModel
             {
-                VideoFormat = "AVC",
-                VideoBitDepth = 10,
-                VideoColourPrimaries = "bt2020",
-                VideoTransferCharacteristics = "HLG",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Language = "ger",
-                        Format = "dts",
-                        Channels = 6,
-                        ChannelPositions = "5.1",
-                    }
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "eng" },
-                    new MediaInfoSubtitleStreamModel { Language = "ger" }
-                ],
+                ContainerFormat = "cbz",
+                ImageFormat = "JPEG",
+                PageCount = 24,
+                ImageWidth = 1920,
+                ImageHeight = 2560,
+                ColorProfile = ComicColorProfile.StandardRGB,
+                LanguageISO = "en",
+                Publisher = "Publisher Name",
+                Writers = "Writer Name"
             };
 
-            var mediaInfoAnime = new MediaInfoModel
+            var mediaInfoAnime = new ComicMediaInfoModel
             {
-                VideoFormat = "AVC",
-                VideoBitDepth = 10,
-                VideoColourPrimaries = "BT.2020",
-                VideoTransferCharacteristics = "HLG",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Language = "jpn",
-                        Format = "dts",
-                        Channels = 6,
-                        ChannelPositions = "5.1",
-                    }
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "jpn" },
-                    new MediaInfoSubtitleStreamModel { Language = "eng" }
-                ],
+                ContainerFormat = "cbz",
+                ImageFormat = "PNG",
+                PageCount = 32,
+                ImageWidth = 1920,
+                ImageHeight = 2720,
+                ColorProfile = ComicColorProfile.Grayscale,
+                LanguageISO = "ja",
+                Publisher = "Japanese Publisher",
+                Writers = "Manga Author",
+                IsRightToLeft = true
             };
 
             _customFormats = new List<CustomFormat>
