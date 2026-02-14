@@ -42,8 +42,6 @@ namespace NzbDrone.Core.Datastore.Migration
             Alter.Table("Series").AlterColumn("FirstReleased").AsDateTimeOffset().Nullable();
             Alter.Table("Series").AlterColumn("NextReleasing").AsDateTimeOffset().Nullable();
             Alter.Table("Series").AlterColumn("Added").AsDateTimeOffset().Nullable();
-            Alter.Table("SubtitleFiles").AlterColumn("LastUpdated").AsDateTimeOffset().NotNullable();
-            Alter.Table("SubtitleFiles").AlterColumn("Added").AsDateTimeOffset().Nullable();
             Alter.Table("VersionInfo").AlterColumn("AppliedOn").AsDateTimeOffset().Nullable();
         }
 
