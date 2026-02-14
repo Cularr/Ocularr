@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
+// Simkl is for Anime, Video and not for comics or manga remove later.
 namespace NzbDrone.Core.ImportLists.Simkl
 {
     public class SimklSeriesIdsResource

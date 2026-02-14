@@ -68,8 +68,9 @@ namespace NzbDrone.Common.Instrumentation
 
         private static void RegisterSentry(bool updateClient, IAppFolderInfo appFolderInfo)
         {
-            string dsn;
+            var dsn = string.Empty;
 
+            /*
             if (updateClient)
             {
                 dsn = RuntimeInfo.IsProduction
@@ -82,6 +83,7 @@ namespace NzbDrone.Common.Instrumentation
                     ? "https://e2adcbe52caf46aeaebb6b1dcdfe10a1@sentry.sonarr.tv/8"
                     : "https://4ee3580e01d8407c96a7430fbc953512@sentry.sonarr.tv/10";
             }
+            */
 
             Target target;
             try

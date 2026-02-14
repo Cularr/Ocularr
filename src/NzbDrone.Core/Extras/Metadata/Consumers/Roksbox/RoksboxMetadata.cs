@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                 {
                     var doc = new XDocument();
 
-                    var details = new XElement("video");
+                    var details = new XElement("comic");
                     details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, chapter.VolumeNumber, chapter.ChapterNumber, chapter.Title)));
                     details.Add(new XElement("year", chapter.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
