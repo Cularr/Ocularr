@@ -21,16 +21,6 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Added").AsDateTime().NotNullable()
                   .WithColumn("LastUpdated").AsDateTime().NotNullable();
 
-            Create.TableForModel("SubtitleFiles")
-                  .WithColumn("SeriesId").AsInt32().NotNullable()
-                  .WithColumn("VolumeNumber").AsInt32().NotNullable()
-                  .WithColumn("ChapterFileId").AsInt32().NotNullable()
-                  .WithColumn("RelativePath").AsString().NotNullable()
-                  .WithColumn("Extension").AsString().NotNullable()
-                  .WithColumn("Added").AsDateTime().NotNullable()
-                  .WithColumn("LastUpdated").AsDateTime().NotNullable()
-                  .WithColumn("Language").AsInt32().NotNullable();
-
             Alter.Table("MetadataFiles")
                  .AddColumn("Added").AsDateTime().Nullable()
                  .AddColumn("Extension").AsString().Nullable();

@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Datastore.Migration
         private void FixExtraFileExtension(IDbConnection conn, IDbTransaction tran)
         {
             FixExtraFileExtensionForTable(conn, tran, "ExtraFiles");
-            FixExtraFileExtensionForTable(conn, tran, "SubtitleFiles");
         }
 
         private void FixExtraFileExtensionForTable(IDbConnection conn, IDbTransaction tran, string table)
