@@ -14,10 +14,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
     public interface IMakeImportDecision
     {
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, bool filterExistingFiles);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, bool filterExistingFiles);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles);
         ImportDecision GetDecision(LocalChapter localChapter, DownloadClientItem downloadClientItem);
     }
 
@@ -51,30 +51,30 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _logger = logger;
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series)
         {
-            return GetImportDecisions(videoFiles, series, false);
+            return GetImportDecisions(mediaFiles, series, false);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, bool filterExistingFiles)
         {
-            return GetImportDecisions(videoFiles, series, null, null, null, false, filterExistingFiles);
+            return GetImportDecisions(mediaFiles, series, null, null, null, false, filterExistingFiles);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource)
         {
-            return GetImportDecisions(videoFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
+            return GetImportDecisions(mediaFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles)
         {
-            var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(videoFiles.ToList(), series) : videoFiles.ToList();
+            var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(mediaFiles.ToList(), series) : mediaFiles.ToList();
 
-            _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, videoFiles.Count);
+            _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, mediaFiles.Count);
 
             // If not importing from a scene source (series folder for example), then assume all files are not samples
             // to avoid using media info on every file needlessly (especially if Analyse Media Files is disabled).
-            var nonSampleVideoFileCount = sceneSource ? GetNonSampleVideoFileCount(newFiles, series, downloadClientItemInfo, folderInfo) : videoFiles.Count;
+            var nonSampleMediaFileCount = sceneSource ? GetNonSampleMediaFileCount(newFiles, series, downloadClientItemInfo, folderInfo) : mediaFiles.Count;
 
             var decisions = new List<ImportDecision>();
 
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     Path = file,
                     SceneSource = sceneSource,
                     ExistingFile = series.Path.IsParentPath(file),
-                    OtherVideoFiles = nonSampleVideoFileCount > 1
+                    OtherMediaFiles = nonSampleMediaFileCount > 1
                 };
 
-                decisions.AddIfNotNull(GetDecision(localChapter, downloadClientItem, nonSampleVideoFileCount > 1));
+                decisions.AddIfNotNull(GetDecision(localChapter, downloadClientItem, nonSampleMediaFileCount > 1));
             }
 
             return decisions;
@@ -204,14 +204,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return null;
         }
 
-        private int GetNonSampleVideoFileCount(List<string> videoFiles, Series series, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo)
+        private int GetNonSampleMediaFileCount(List<string> mediaFiles, Series series, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo)
         {
             var isPossibleSpecialChapter = downloadClientItemInfo?.IsPossibleSpecialChapter ?? false;
 
             // If we might already have a special, don't try to get it from the folder info.
             isPossibleSpecialChapter = isPossibleSpecialChapter || (folderInfo?.IsPossibleSpecialChapter ?? false);
 
-            return videoFiles.Count(file =>
+            return mediaFiles.Count(file =>
             {
                 var sample = _detectSample.IsSample(series, file, isPossibleSpecialChapter);
 

@@ -32,7 +32,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             var downloadClientChapterInfo = localChapter.DownloadClientChapterInfo;
             var folderChapterInfo = localChapter.FolderChapterInfo;
 
-            if (!localChapter.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localChapter.Path)))
+            if (!localChapter.OtherMediaFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localChapter.Path)))
             {
                 if (downloadClientChapterInfo != null &&
                     !downloadClientChapterInfo.FullVolume &&

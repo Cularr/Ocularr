@@ -9,7 +9,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Notifications.Discord.Payloads;
 using NzbDrone.Core.Validation;
 
@@ -197,12 +196,11 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Value = message.ChapterFile.Quality.Quality.Name;
                         break;
                     case DiscordImportFieldType.Codecs:
-                        discordField.Name = "Codecs";
+                        discordField.Name = "Format";
                         discordField.Inline = true;
-                        discordField.Value = string.Format("{0} / {1} {2}",
-                            MediaInfoFormatter.FormatVideoCodec(message.ChapterFile.MediaInfo, null),
-                            MediaInfoFormatter.FormatAudioCodec(message.ChapterFile.MediaInfo.PrimaryAudioStream, null),
-                            MediaInfoFormatter.FormatAudioChannels(message.ChapterFile.MediaInfo.PrimaryAudioStream));
+                        discordField.Value = string.Format("{0} / {1}",
+                            ComicInfoFormatter.FormatContainerFormat(message.ChapterFile.MediaInfo),
+                            ComicInfoFormatter.FormatImageFormat(message.ChapterFile.MediaInfo));
                         break;
                     case DiscordImportFieldType.Group:
                         discordField.Name = "Group";
@@ -214,12 +212,12 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Inline = true;
                         break;
                     case DiscordImportFieldType.Languages:
-                        discordField.Name = "Languages";
-                        discordField.Value = message.ChapterFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString("/");
+                        discordField.Name = "Language";
+                        discordField.Value = message.ChapterFile.MediaInfo?.LanguageISO ?? "Unknown";
                         break;
                     case DiscordImportFieldType.Subtitles:
-                        discordField.Name = "Subtitles";
-                        discordField.Value = message.ChapterFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString("/");
+                        discordField.Name = "Pages";
+                        discordField.Value = message.ChapterFile.MediaInfo?.PageCount.ToString() ?? "Unknown";
                         break;
                     case DiscordImportFieldType.Release:
                         discordField.Name = "Release";

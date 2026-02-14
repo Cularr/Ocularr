@@ -16,7 +16,6 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Tags;
 
 namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
@@ -353,65 +352,75 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 if (chapterFile.MediaInfo != null)
                 {
-                    var sceneName = chapterFile.GetSceneOrFileName();
-
                     var fileInfo = new XElement("fileinfo");
                     var streamDetails = new XElement("streamdetails");
 
-                    var video = new XElement("video");
-                    video.Add(new XElement("aspect", chapterFile.MediaInfo.Width / (float)chapterFile.MediaInfo.Height));
-                    video.Add(new XElement("bitrate", chapterFile.MediaInfo.VideoBitrate));
-                    video.Add(new XElement("codec", chapterFile.MediaInfo.VideoFormat));
-                    video.Add(new XElement("framerate", chapterFile.MediaInfo.VideoFps.ToString("0.###")));
-                    video.Add(new XElement("height", chapterFile.MediaInfo.Height));
-                    video.Add(new XElement("scantype", chapterFile.MediaInfo.ScanType));
-                    video.Add(new XElement("width", chapterFile.MediaInfo.Width));
+                    // Comic-specific metadata
+                    var comicInfo = new XElement("comic");
+                    comicInfo.Add(new XElement("container", ComicInfoFormatter.FormatContainerFormat(chapterFile.MediaInfo)));
+                    comicInfo.Add(new XElement("imageformat", ComicInfoFormatter.FormatImageFormat(chapterFile.MediaInfo)));
+                    comicInfo.Add(new XElement("pagecount", chapterFile.MediaInfo.PageCount));
+                    comicInfo.Add(new XElement("width", chapterFile.MediaInfo.ImageWidth));
+                    comicInfo.Add(new XElement("height", chapterFile.MediaInfo.ImageHeight));
+                    comicInfo.Add(new XElement("colorprofile", ComicInfoFormatter.FormatColorProfile(chapterFile.MediaInfo)));
+                    comicInfo.Add(new XElement("readingdirection", ComicInfoFormatter.FormatReadingDirection(chapterFile.MediaInfo)));
 
-                    video.Add(new XElement("duration", chapterFile.MediaInfo.RunTime.TotalMinutes));
-                    video.Add(new XElement("durationinseconds", Math.Round(chapterFile.MediaInfo.RunTime.TotalSeconds)));
-
-                    if (chapterFile.MediaInfo.VideoHdrFormat is HdrFormat.DolbyVision or HdrFormat.DolbyVisionHdr10 or HdrFormat.DolbyVisionHdr10Plus or HdrFormat.DolbyVisionHlg or HdrFormat.DolbyVisionSdr)
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.LanguageISO))
                     {
-                        video.Add(new XElement("hdrtype", "dolbyvision"));
-                    }
-                    else if (chapterFile.MediaInfo.VideoHdrFormat is HdrFormat.Hdr10 or HdrFormat.Hdr10Plus or HdrFormat.Pq10)
-                    {
-                        video.Add(new XElement("hdrtype", "hdr10"));
-                    }
-                    else if (chapterFile.MediaInfo.VideoHdrFormat == HdrFormat.Hlg10)
-                    {
-                        video.Add(new XElement("hdrtype", "hlg"));
-                    }
-                    else if (chapterFile.MediaInfo.VideoHdrFormat == HdrFormat.None)
-                    {
-                        video.Add(new XElement("hdrtype", ""));
+                        comicInfo.Add(new XElement("language", chapterFile.MediaInfo.LanguageISO));
                     }
 
-                    streamDetails.Add(video);
-
-                    if (chapterFile.MediaInfo.AudioStreams is { Count: > 0 })
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Publisher))
                     {
-                        foreach (var audioStream in chapterFile.MediaInfo.AudioStreams)
-                        {
-                            var audio = new XElement("audio");
-                            audio.Add(new XElement("bitrate", audioStream.Bitrate));
-                            audio.Add(new XElement("channels", audioStream.Channels));
-                            audio.Add(new XElement("codec", XbmcMetadataFormatter.FormatAudioCodec(audioStream)));
-                            audio.Add(new XElement("language", audioStream.Language));
-                            streamDetails.Add(audio);
-                        }
+                        comicInfo.Add(new XElement("publisher", chapterFile.MediaInfo.Publisher));
                     }
 
-                    if (chapterFile.MediaInfo.SubtitleStreams is { Count: > 0 })
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Writers))
                     {
-                        foreach (var subtitleStream in chapterFile.MediaInfo.SubtitleStreams)
-                        {
-                            var subtitle = new XElement("subtitle");
-                            subtitle.Add(new XElement("language", subtitleStream.Language));
-                            streamDetails.Add(subtitle);
-                        }
+                        comicInfo.Add(new XElement("writer", chapterFile.MediaInfo.Writers));
                     }
 
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Colorists))
+                    {
+                        comicInfo.Add(new XElement("colorist", chapterFile.MediaInfo.Colorists));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Pencillers))
+                    {
+                        comicInfo.Add(new XElement("penciller", chapterFile.MediaInfo.Pencillers));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Inkers))
+                    {
+                        comicInfo.Add(new XElement("inker", chapterFile.MediaInfo.Inkers));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Letterers))
+                    {
+                        comicInfo.Add(new XElement("letterer", chapterFile.MediaInfo.Letterers));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.CoverArtists))
+                    {
+                        comicInfo.Add(new XElement("coverartist", chapterFile.MediaInfo.CoverArtists));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Translators))
+                    {
+                        comicInfo.Add(new XElement("translator", chapterFile.MediaInfo.Translators));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.ContentRating))
+                    {
+                        comicInfo.Add(new XElement("contentrating", chapterFile.MediaInfo.ContentRating));
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.StoryArc))
+                    {
+                        comicInfo.Add(new XElement("storyarc", chapterFile.MediaInfo.StoryArc));
+                    }
+
+                    streamDetails.Add(comicInfo);
                     fileInfo.Add(streamDetails);
                     details.Add(fileInfo);
                 }

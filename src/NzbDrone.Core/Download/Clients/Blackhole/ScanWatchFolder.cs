@@ -92,16 +92,16 @@ namespace NzbDrone.Core.Download.Clients.Blackhole
                 yield return newWatchItem;
             }
 
-            foreach (var videoFile in _diskScanService.FilterPaths(watchFolder, _diskScanService.GetVideoFiles(watchFolder, false)))
+            foreach (var mediaFile in _diskScanService.FilterPaths(watchFolder, _diskScanService.GetMediaFiles(watchFolder, false)))
             {
-                var title = FileNameBuilder.CleanFileName(Path.GetFileName(videoFile));
+                var title = FileNameBuilder.CleanFileName(Path.GetFileName(mediaFile));
 
                 var newWatchItem = new WatchFolderItem
                 {
-                    DownloadId = Path.GetFileName(videoFile) + "_" + _diskProvider.FileGetLastWrite(videoFile).Ticks,
+                    DownloadId = Path.GetFileName(mediaFile) + "_" + _diskProvider.FileGetLastWrite(mediaFile).Ticks,
                     Title = title,
 
-                    OutputPath = new OsPath(videoFile),
+                    OutputPath = new OsPath(mediaFile),
 
                     Status = DownloadItemStatus.Completed,
                     RemainingTime = TimeSpan.Zero
@@ -111,10 +111,10 @@ namespace NzbDrone.Core.Download.Clients.Blackhole
 
                 if (PreCheckWatchItemExpiry(newWatchItem, oldWatchItem))
                 {
-                    newWatchItem.TotalSize = _diskProvider.GetFileSize(videoFile);
-                    newWatchItem.Hash = GetHash(videoFile);
+                    newWatchItem.TotalSize = _diskProvider.GetFileSize(mediaFile);
+                    newWatchItem.Hash = GetHash(mediaFile);
 
-                    if (_diskProvider.IsFileLocked(videoFile))
+                    if (_diskProvider.IsFileLocked(mediaFile))
                     {
                         newWatchItem.Status = DownloadItemStatus.Downloading;
                     }

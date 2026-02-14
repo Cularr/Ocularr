@@ -8,13 +8,13 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Notifications.Trakt.Resource;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.Notifications.Trakt
 {
+    // This is acceptable. Trakt does not include comics—it uses video instead. This will be removed in a future update, so no action is required at this time.
     public class Trakt : NotificationBase<TraktSettings>
     {
         private readonly ITraktProxy _proxy;
@@ -171,11 +171,8 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Shows = new List<TraktCollectShow>()
             };
 
-            var traktResolution = MapResolution(chapterFile.Quality.Quality.Tier, chapterFile.MediaInfo?.ScanType);
-            var hdr = MapHdr(chapterFile);
+            var traktResolution = MapResolution(chapterFile.Quality.Quality.Tier);
             var mediaType = MapMediaType(chapterFile.Quality.Quality.Source);
-            var audio = MapAudio(chapterFile);
-            var audioChannels = MapAudioChannels(chapterFile, audio);
 
             var payloadChapters = new List<TraktChapterResource>();
 
@@ -186,10 +183,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                     Number = chapter.ChapterNumber,
                     CollectedAt = DateTime.Now,
                     Resolution = traktResolution,
-                    Hdr = hdr,
-                    MediaType = mediaType,
-                    AudioChannels = audioChannels,
-                    Audio = audio,
+                    MediaType = mediaType
                 });
             }
 
@@ -312,72 +306,20 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktSource;
         }
 
-        private string MapResolution(ResolutionTier tier, string scanType)
+        private string MapResolution(ResolutionTier tier)
         {
-            var scanIdentifier = scanType.IsNotNullOrWhiteSpace() && TraktInterlacedTypes.InterlacedTypes.Contains(scanType) ? "i" : "p";
-
+            // For comics, we don't have interlaced content, so always use "p" suffix
             var traktResolution = tier switch
             {
                 ResolutionTier.UHD => "uhd_4k",
-                ResolutionTier.FHD => $"hd_1080{scanIdentifier}",
+                ResolutionTier.FHD => "hd_1080p",
                 ResolutionTier.HD => "hd_720p",
-                ResolutionTier.SD => $"sd_576{scanIdentifier}",
-                ResolutionTier.CAM => $"sd_480{scanIdentifier}",
+                ResolutionTier.SD => "sd_576p",
+                ResolutionTier.CAM => "sd_480p",
                 _ => string.Empty
             };
 
             return traktResolution;
-        }
-
-        private string MapHdr(ChapterFile chapterFile)
-        {
-            var traktHdr = chapterFile.MediaInfo?.VideoHdrFormat switch
-            {
-                HdrFormat.DolbyVision or HdrFormat.DolbyVisionSdr => "dolby_vision",
-                HdrFormat.Hdr10 or HdrFormat.DolbyVisionHdr10 => "hdr10",
-                HdrFormat.Hdr10Plus or HdrFormat.DolbyVisionHdr10Plus => "hdr10_plus",
-                HdrFormat.Hlg10 or HdrFormat.DolbyVisionHlg => "hlg",
-                _ => null
-            };
-
-            return traktHdr;
-        }
-
-        private string MapAudio(ChapterFile chapterFile)
-        {
-            var audioCodec = chapterFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioCodec(chapterFile.MediaInfo.PrimaryAudioStream, chapterFile.SceneName) : string.Empty;
-
-            var traktAudioFormat = audioCodec switch
-            {
-                "AC3" => "dolby_digital",
-                "EAC3" => "dolby_digital_plus",
-                "TrueHD" => "dolby_truehd",
-                "EAC3 Atmos" => "dolby_digital_plus_atmos",
-                "TrueHD Atmos" => "dolby_atmos",
-                "DTS" => "dts",
-                "DTS-ES" => "dts",
-                "DTS-HD MA" => "dts_ma",
-                "DTS-HD HRA" => "dts_hr",
-                "DTS-X" => "dts_x",
-                "MP3" => "mp3",
-                "MP2" => "mp2",
-                "Vorbis" => "ogg",
-                "WMA" => "wma",
-                "AAC" => "aac",
-                "PCM" => "lpcm",
-                "FLAC" => "flac",
-                "Opus" => "ogg_opus",
-                _ => string.Empty
-            };
-
-            return traktAudioFormat;
-        }
-
-        private string MapAudioChannels(ChapterFile chapterFile, string audioFormat)
-        {
-            var audioChannels = chapterFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioChannels(chapterFile.MediaInfo.PrimaryAudioStream).ToString("0.0") : string.Empty;
-
-            return audioChannels;
         }
     }
 }

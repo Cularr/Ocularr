@@ -89,7 +89,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
             if (!volumeNumber.HasValue)
             {
-                var mediaFiles = _diskScanService.FilterPaths(series.Path, _diskScanService.GetVideoFiles(series.Path)).ToList();
+                var mediaFiles = _diskScanService.FilterPaths(series.Path, _diskScanService.GetMediaFiles(series.Path)).ToList();
                 var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, seriesFiles, series);
 
                 items.AddRange(unmappedFiles.Select(file =>
@@ -274,7 +274,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 // teaching FilterPaths to know whether it's processing a file or a folder and changing it's filtering based on that.
 
                 // If the series is unknown for the directory and there are more than 100 files in the folder don't process the items before returning.
-                var files = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetVideoFiles(baseFolder, false));
+                var files = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder, false));
 
                 if (files.Count > 100)
                 {
@@ -292,7 +292,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
             var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
-            var seriesFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetVideoFiles(baseFolder).ToList());
+            var seriesFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder).ToList());
             var decisions = _importDecisionMaker.GetImportDecisions(seriesFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(series, baseFolder), filterExistingFiles);
 
             return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name)).ToList();
@@ -376,11 +376,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             };
         }
 
-        private List<ManualImportItem> ProcessDownloadDirectory(string rootFolder, List<string> videoFiles)
+        private List<ManualImportItem> ProcessDownloadDirectory(string rootFolder, List<string> mediaFiles)
         {
             var items = new List<ManualImportItem>();
 
-            foreach (var file in videoFiles)
+            foreach (var file in mediaFiles)
             {
                 var localChapter = new LocalChapter();
                 localChapter.Path = file;

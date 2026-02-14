@@ -15,6 +15,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
+        // TODO: Could be favourable to allow multi-volume releases.
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             if (subject.ParsedChapterInfo.IsMultiVolume)

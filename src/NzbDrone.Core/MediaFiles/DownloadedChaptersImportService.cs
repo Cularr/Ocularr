@@ -68,9 +68,9 @@ namespace NzbDrone.Core.MediaFiles
                 results.AddRange(folderResults);
             }
 
-            foreach (var videoFile in _diskScanService.GetVideoFiles(directoryInfo.FullName, false))
+            foreach (var mediaFile in _diskScanService.GetMediaFiles(directoryInfo.FullName, false))
             {
-                var fileResults = ProcessFile(new FileInfo(videoFile), ImportMode.Auto, null);
+                var fileResults = ProcessFile(new FileInfo(mediaFile), ImportMode.Auto, null);
                 results.AddRange(fileResults);
             }
 
@@ -113,25 +113,25 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                var videoFiles = _diskScanService.GetVideoFiles(directoryInfo.FullName);
+                var mediaFiles = _diskScanService.GetMediaFiles(directoryInfo.FullName);
                 var rarFiles = _diskProvider.GetFiles(directoryInfo.FullName, true).Where(f =>
                     Path.GetExtension(f).Equals(".rar",
                         StringComparison.OrdinalIgnoreCase));
 
-                foreach (var videoFile in videoFiles)
+                foreach (var mediaFile in mediaFiles)
                 {
-                    var chapterParseResult = Parser.Parser.ParseTitle(Path.GetFileName(videoFile));
+                    var chapterParseResult = Parser.Parser.ParseTitle(Path.GetFileName(mediaFile));
 
                     if (chapterParseResult == null)
                     {
-                        _logger.Warn("Unable to parse file on import: [{0}]", videoFile);
+                        _logger.Warn("Unable to parse file on import: [{0}]", mediaFile);
                         return false;
                     }
 
-                    if (_detectSample.IsSample(series, videoFile, chapterParseResult.IsPossibleSpecialChapter) !=
+                    if (_detectSample.IsSample(series, mediaFile, chapterParseResult.IsPossibleSpecialChapter) !=
                         DetectSampleResult.Sample)
                     {
-                        _logger.Warn("Non-sample file detected: [{0}]", videoFile);
+                        _logger.Warn("Non-sample file detected: [{0}]", mediaFile);
                         return false;
                     }
                 }
@@ -186,18 +186,18 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
-            var videoFiles = _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetVideoFiles(directoryInfo.FullName));
+            var mediaFiles = _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName));
             var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
 
             if (downloadClientItem == null)
             {
-                foreach (var videoFile in videoFiles)
+                foreach (var mediaFile in mediaFiles)
                 {
-                    if (_diskProvider.IsFileLocked(videoFile))
+                    if (_diskProvider.IsFileLocked(mediaFile))
                     {
                         return new List<ImportResult>
                                {
-                                   FileIsLockedResult(videoFile)
+                                   FileIsLockedResult(mediaFile)
                                };
                     }
                 }
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.MediaFiles
                 };
             }
 
-            var decisions = _importDecisionMaker.GetImportDecisions(videoFiles.ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
+            var decisions = _importDecisionMaker.GetImportDecisions(mediaFiles.ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
             var importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
 
             if (importMode == ImportMode.Auto)
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid video file, filename starts with '._'")), "Invalid video file, filename starts with '._'")
+                           new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid media file, filename starts with '._'")), "Invalid media file, filename starts with '._'")
                        };
             }
 
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.MediaFiles
                        {
                            new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName },
                                new ImportRejection(ImportRejectionReason.UnsupportedExtension, $"Invalid video file, unsupported extension: '{extension}'")),
-                               $"Invalid video file, unsupported extension: '{extension}'")
+                               $"Invalid media file, unsupported extension: '{extension}'")
                        };
             }
 
@@ -345,15 +345,15 @@ namespace NzbDrone.Core.MediaFiles
             return folder;
         }
 
-        private ImportResult FileIsLockedResult(string videoFile)
+        private ImportResult FileIsLockedResult(string mediaFile)
         {
-            _logger.Debug("[{0}] is currently locked by another process, skipping", videoFile);
-            return new ImportResult(new ImportDecision(new LocalChapter { Path = videoFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
+            _logger.Debug("[{0}] is currently locked by another process, skipping", mediaFile);
+            return new ImportResult(new ImportDecision(new LocalChapter { Path = mediaFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
         }
 
-        private ImportResult UnknownSeriesResult(string message, string videoFile = null)
+        private ImportResult UnknownSeriesResult(string message, string mediaFile = null)
         {
-            var localChapter = videoFile == null ? null : new LocalChapter { Path = videoFile };
+            var localChapter = mediaFile == null ? null : new LocalChapter { Path = mediaFile };
 
             return new ImportResult(new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
         }
@@ -375,11 +375,6 @@ namespace NzbDrone.Core.MediaFiles
             if (files.Any(file => FileExtensions.ExecutableExtensions.Contains(Path.GetExtension(file))))
             {
                 return RejectionResult(ImportRejectionReason.ExecutableFile, "Caution: Found executable file");
-            }
-
-            if (files.Any(file => FileExtensions.ArchiveExtensions.Contains(Path.GetExtension(file))))
-            {
-                return RejectionResult(ImportRejectionReason.ArchiveFile, "Found archive file, might need to be extracted");
             }
 
             return null;
