@@ -40,7 +40,6 @@ namespace NzbDrone.Host
             "Sonarr.Host",
             "Sonarr.Core",
             "Sonarr.SignalR",
-            "Sonarr.Api.V3",
             "Sonarr.Api.V5",
             "Sonarr.Http"
         };

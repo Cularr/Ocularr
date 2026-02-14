@@ -17,6 +17,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Extras.Subtitles
 {
+    // TODO: This SubtitleService does not apply to comics. Remove or remap later
     public class SubtitleService : ExtraFileManager<SubtitleFile>
     {
         private readonly IDiskProvider _diskProvider;
