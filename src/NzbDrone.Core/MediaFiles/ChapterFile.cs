@@ -30,6 +30,10 @@ namespace NzbDrone.Core.MediaFiles
         public List<Language> Languages { get; set; }
         public ReleaseType ReleaseType { get; set; }
 
+        public bool IsSplitPart { get; set; }
+        public int? SplitPart { get; set; }
+        public int? SplitTotal { get; set; }
+
         public override string ToString() => $"[{Id}] {RelativePath}";
 
         public string GetSceneOrFileName()

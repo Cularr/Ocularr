@@ -26,7 +26,6 @@ namespace NzbDrone.Core.Parser.Model
 
         public int[] ChapterNumbers { get; set; }
         public int[] AbsoluteChapterNumbers { get; set; }
-        public decimal[] SpecialAbsoluteChapterNumbers { get; set; }
         public string ReleaseDate { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
@@ -43,11 +42,13 @@ namespace NzbDrone.Core.Parser.Model
         public string ReleaseTokens { get; set; }
         public int? DailyPart { get; set; }
 
+        public int? SplitPart { get; set; }
+        public int? SplitTotal { get; set; }
+
         public ParsedChapterInfo()
         {
             ChapterNumbers = Array.Empty<int>();
             AbsoluteChapterNumbers = Array.Empty<int>();
-            SpecialAbsoluteChapterNumbers = Array.Empty<decimal>();
             Languages = new List<Language>();
         }
 

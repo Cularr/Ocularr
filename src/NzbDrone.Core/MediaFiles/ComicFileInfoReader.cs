@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using MimeDetective;
@@ -34,29 +35,38 @@ namespace NzbDrone.Core.MediaFiles
 
         private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".cbz", ".cbr", ".cb7", ".cbt", ".cba", ".zip", ".rar", ".7z", ".tar"
+            "cbz", "cbr", "cb7", "cbt", "cba", "zip", "rar", "7z", "tar"
         };
 
         private static readonly HashSet<string> EpubExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".epub"
+            "epub"
         };
 
         private static readonly HashSet<string> PdfExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".pdf"
+            "pdf"
+        };
+
+        private static readonly HashSet<string> MobiExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "mobi", "azw", "azw3"
         };
 
         private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif"
+            "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "tiff", "tif"
         };
 
         static ComicFileInfoReader()
         {
+            var definitions = EbookDefinitions.All()
+                .Concat(MimeDetective.Definitions.DefaultDefinitions.All())
+                .ToImmutableArray();
+
             _contentInspector = new ContentInspectorBuilder
             {
-                Definitions = MimeDetective.Definitions.DefaultDefinitions.All()
+                Definitions = definitions
             }.Build();
         }
 
@@ -82,29 +92,34 @@ namespace NzbDrone.Core.MediaFiles
             try
             {
                 _logger.Debug("Getting comic info from {0}", filename);
-                var ext = Path.GetExtension(filename);
+                var format = GetContainerFormat(filename);
 
                 if (_diskProvider.FolderExists(filename))
                 {
                     return GetComicInfoFromFolder(filename);
                 }
 
-                if (ArchiveExtensions.Contains(ext))
+                if (ArchiveExtensions.Contains(format))
                 {
                     return GetComicInfoFromArchive(filename);
                 }
 
-                if (PdfExtensions.Contains(ext))
+                if (PdfExtensions.Contains(format))
                 {
                     return GetComicInfoFromPdf(filename);
                 }
 
-                if (EpubExtensions.Contains(ext))
+                if (EpubExtensions.Contains(format))
                 {
                     return GetComicInfoFromEpub(filename);
                 }
 
-                _logger.Debug("Unsupported comic format: {0}", ext);
+                if (MobiExtensions.Contains(format))
+                {
+                    return GetComicInfoFromMobi(filename);
+                }
+
+                _logger.Debug("Unsupported comic format: {0}", format);
                 return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
             }
             catch (Exception ex)
@@ -251,27 +266,65 @@ namespace NzbDrone.Core.MediaFiles
                 var localImages = epub.Content?.Images?.Local;
                 if (localImages?.Any() == true)
                 {
-                    try
-                    {
-                        using var ms = new MemoryStream(localImages.First().Content);
-                        var imgInfo = Image.Identify(ms);
-                        if (imgInfo != null)
-                        {
-                            model.ImageWidth = imgInfo.Width;
-                            model.ImageHeight = imgInfo.Height;
-                            model.ImageFormat = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown";
-                            model.ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Debug(ex, "Failed to identify image in EPUB");
-                    }
+                    SampleEpubImages(localImages, model);
                 }
             }
             catch (Exception ex)
             {
                 _logger.Warn(ex, "Failed to read EPUB info: {0}", filename);
+            }
+
+            return model;
+        }
+
+        private ComicMediaInfoModel GetComicInfoFromMobi(string filename)
+        {
+            var model = new ComicMediaInfoModel
+            {
+                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
+                ContainerFormat = "MOBI",
+                QualitySource = QualitySource.Digital
+            };
+
+            try
+            {
+                using var stream = File.OpenRead(filename);
+                var metadata = new MobiMetadata.MobiMetadata();
+                metadata.ReadMetadataAsync(stream).GetAwaiter().GetResult();
+
+                var mobiHeader = metadata.MobiHeader;
+                var exthHeader = mobiHeader?.ExthHeader;
+
+                // Basic metadata
+                model.Title = mobiHeader?.FullName;
+                model.LanguageISO = exthHeader?.Language;
+                model.Publisher = exthHeader?.Publisher;
+
+                // Authors
+                if ((exthHeader?.Author).IsNotNullOrWhiteSpace())
+                {
+                    model.Writers = exthHeader.Author;
+                }
+
+                // Page count (from KF8 navigation if available)
+                if (metadata.IsKf8 || metadata.IsDualMobi)
+                {
+                    metadata.ParseKf8Async().GetAwaiter().GetResult();
+                    model.PageCount = metadata.Navigation?.Entries?.Count ?? 0;
+                }
+
+                // Sample images for dimensions with majority voting
+                SampleMobiImages(filename, metadata, model);
+
+                // DRM status
+                if (mobiHeader?.HasDrm == true)
+                {
+                    model.QualitySource = QualitySource.Digital;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to read MOBI metadata from {0}", filename);
             }
 
             return model;
@@ -384,8 +437,8 @@ namespace NzbDrone.Core.MediaFiles
                         var bpp = largest.BitsPerComponent * (largest.IsImageMask ? 1 : GetPdfColorComponents(largest));
                         samples.Add(new SampleData
                         {
-                            Width = (int)largest.WidthInSamples,
-                            Height = (int)largest.HeightInSamples,
+                            Width = largest.WidthInSamples,
+                            Height = largest.HeightInSamples,
                             Format = "PDF",
                             ColorProfile = GetColorProfile(bpp)
                         });
@@ -592,13 +645,22 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     return match.MimeType switch
                     {
-                        "application/zip" => "cbz",
-                        "application/x-rar-compressed" => "cbr",
-                        "application/x-7z-compressed" => "cb7",
+                        // Custom ebook definitions (from EbookDefinitions.cs)
+                        "application/epub+zip" => "epub",
+                        "application/x-mobipocket-ebook" => "mobi",
+                        "application/vnd.amazon.ebook" => ext is "azw3" or "kf8" ? "azw3" : "mobi",
+                        "application/vnd.comicbook+zip" => "cbz",
+                        "application/vnd.comicbook-rar" => "cbr",
+                        "application/x-cb7" => "cb7",
+
+                        // Default definitions fallbacks
+                        "application/zip" or "application/x-compressed" when ext == "cbz" => "cbz",
+                        "application/zip" or "application/x-compressed" => "cbz",
+                        "application/x-rar-compressed" when ext == "cbr" => "cbr",
+                        "application/x-7z-compressed" when ext == "cb7" => "cb7",
                         "application/x-tar" => "cbt",
                         "application/pdf" => "pdf",
-                        "application/epub+zip" => "epub",
-                        _ => ext
+                        _ => ext.TrimStart('.')
                     };
                 }
             }
@@ -608,6 +670,132 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return ext;
+        }
+
+        private string FindHdCompanion(string filename)
+        {
+            // Check for .azw.res companion (common HD format)
+            var azwResPath = Path.ChangeExtension(filename, ".azw.res");
+            if (File.Exists(azwResPath))
+            {
+                return azwResPath;
+            }
+
+            // Check for .azw6 companion
+            var azw6Path = Path.ChangeExtension(filename, ".azw6");
+            if (File.Exists(azw6Path))
+            {
+                return azw6Path;
+            }
+
+            return null;
+        }
+
+        private void SampleMobiImages(string filename, MobiMetadata.MobiMetadata metadata, ComicMediaInfoModel model)
+        {
+            // Try HD companion file first for accurate quality measurement
+            var hdPath = FindHdCompanion(filename);
+
+            if (hdPath != null)
+            {
+                using var hdStream = File.OpenRead(hdPath);
+                metadata.LoadImagesAsync(hdStream).GetAwaiter().GetResult();
+            }
+            else
+            {
+                metadata.LoadImagesAsync().GetAwaiter().GetResult();
+            }
+
+            var images = metadata.Images;
+
+            if (images.Count == 0)
+            {
+                return;
+            }
+
+            model.PageCount = images.Count;
+
+            // Sample indices: first, every 100th, middle, last
+            var sampleIndices = GetSampleIndices(images.Count, true);
+            var samples = new List<SampleData>();
+
+            foreach (var idx in sampleIndices)
+            {
+                if (idx >= images.Count)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    using var imageStream = metadata.OpenImageStream(idx);
+                    if (imageStream == null)
+                    {
+                        continue;
+                    }
+
+                    var imgInfo = Image.Identify(imageStream);
+                    if (imgInfo != null)
+                    {
+                        samples.Add(new SampleData
+                        {
+                            Width = imgInfo.Width,
+                            Height = imgInfo.Height,
+                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
+                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Failed to sample MOBI image index {0}", idx);
+                }
+            }
+
+            ProcessSamples(samples, model);
+        }
+
+        private void SampleEpubImages(IEnumerable<EpubLocalByteContentFile> localImages, ComicMediaInfoModel model)
+        {
+            var imageList = localImages.ToList();
+            if (imageList.Count == 0)
+            {
+                return;
+            }
+
+            // Sample indices: first, every 100th, middle, last
+            var sampleIndices = GetSampleIndices(imageList.Count, true);
+            var samples = new List<SampleData>();
+
+            foreach (var idx in sampleIndices)
+            {
+                if (idx >= imageList.Count)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    using var ms = new MemoryStream(imageList[idx].Content);
+                    var imgInfo = Image.Identify(ms);
+                    if (imgInfo != null)
+                    {
+                        samples.Add(new SampleData
+                        {
+                            Width = imgInfo.Width,
+                            Height = imgInfo.Height,
+                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
+                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Failed to sample EPUB image index {0}", idx);
+                }
+            }
+
+            ProcessSamples(samples, model);
         }
 
         private struct SampleData

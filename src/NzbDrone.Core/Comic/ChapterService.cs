@@ -49,13 +49,19 @@ namespace NzbDrone.Core.Comic
                                   IHandleAsync<SeriesScannedEvent>
     {
         private readonly IChapterRepository _chapterRepository;
+        private readonly IChapterFileChapterRepository _chapterFileChapterRepository;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _cache;
         private readonly Logger _logger;
 
-        public ChapterService(IChapterRepository chapterRepository, IConfigService configService, ICacheManager cacheManager, Logger logger)
+        public ChapterService(IChapterRepository chapterRepository,
+                              IChapterFileChapterRepository chapterFileChapterRepository,
+                              IConfigService configService,
+                              ICacheManager cacheManager,
+                              Logger logger)
         {
             _chapterRepository = chapterRepository;
+            _chapterFileChapterRepository = chapterFileChapterRepository;
             _configService = configService;
             _cache = cacheManager.GetCache<HashSet<int>>(GetType());
             _logger = logger;
@@ -266,7 +272,11 @@ namespace NzbDrone.Core.Comic
 
         public void Handle(ChapterFileDeletedEvent message)
         {
-            foreach (var chapter in GetChaptersByFileId(message.ChapterFile.Id))
+            var chapterFile = message.ChapterFile;
+
+            _chapterFileChapterRepository.DeleteByChapterFileId(chapterFile.Id);
+
+            foreach (var chapter in GetChaptersByFileId(chapterFile.Id))
             {
                 _logger.Debug("Detaching chapter {0} from file.", chapter.Id);
 
@@ -293,21 +303,48 @@ namespace NzbDrone.Core.Comic
 
         public void Handle(ChapterFileAddedEvent message)
         {
-            foreach (var chapter in message.ChapterFile.Chapters.Value)
+            var chapterFile = message.ChapterFile;
+            var chapters = chapterFile.Chapters.Value;
+
+            if (chapterFile.IsSplitPart)
             {
-                _chapterRepository.SetFileId(chapter, message.ChapterFile.Id);
+                var chapterIds = chapters.Select(c => c.Id).ToList();
+                _chapterFileChapterRepository.SetChapterFileChapters(chapterFile.Id, chapterIds);
 
-                lock (_cache)
+                foreach (var chapter in chapters)
                 {
-                    var ids = _cache.Find(chapter.SeriesId.ToString());
-
-                    if (ids?.Contains(chapter.Id) == true)
+                    if (chapter.ChapterFileId == 0)
                     {
-                        ids.Remove(chapter.Id);
+                        _chapterRepository.SetFileId(chapter, chapterFile.Id);
                     }
-                }
 
-                _logger.Debug("Linking [{0}] > [{1}]", message.ChapterFile.RelativePath, chapter);
+                    lock (_cache)
+                    {
+                        var ids = _cache.Find(chapter.SeriesId.ToString());
+                        ids?.Remove(chapter.Id);
+                    }
+
+                    _logger.Debug("Linking split part [{0}] (Part {1}/{2}) > [{3}]",
+                        chapterFile.RelativePath,
+                        chapterFile.SplitPart,
+                        chapterFile.SplitTotal,
+                        chapter);
+                }
+            }
+            else
+            {
+                foreach (var chapter in chapters)
+                {
+                    _chapterRepository.SetFileId(chapter, chapterFile.Id);
+
+                    lock (_cache)
+                    {
+                        var ids = _cache.Find(chapter.SeriesId.ToString());
+                        ids?.Remove(chapter.Id);
+                    }
+
+                    _logger.Debug("Linking [{0}] > [{1}]", chapterFile.RelativePath, chapter);
+                }
             }
         }
 

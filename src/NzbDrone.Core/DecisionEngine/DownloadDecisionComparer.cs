@@ -32,6 +32,7 @@ namespace NzbDrone.Core.DecisionEngine
                 CompareQuality,
                 CompareCustomFormatScore,
                 CompareProtocol,
+                CompareSplitChapter,
                 CompareChapterCount,
                 CompareChapterNumber,
                 CompareIndexerPriority,
@@ -41,6 +42,14 @@ namespace NzbDrone.Core.DecisionEngine
             };
 
             return comparers.Select(comparer => comparer(x, y)).FirstOrDefault(result => result != 0);
+        }
+
+        private int CompareSplitChapter(DownloadDecision x, DownloadDecision y)
+        {
+            var xIsSplit = x.RemoteChapter.ParsedChapterInfo?.IsSplitChapter ?? false;
+            var yIsSplit = y.RemoteChapter.ParsedChapterInfo?.IsSplitChapter ?? false;
+
+            return xIsSplit == yIsSplit ? 0 : xIsSplit ? -1 : 1;
         }
 
         private int CompareBy<TSubject, TValue>(TSubject left, TSubject right, Func<TSubject, TValue> funcValue)

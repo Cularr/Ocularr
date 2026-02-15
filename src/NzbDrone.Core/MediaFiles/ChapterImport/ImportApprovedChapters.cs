@@ -87,6 +87,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     var chapterFile = localChapter.ToChapterFile();
                     chapterFile.Size = _diskProvider.GetFileSize(localChapter.Path);
 
+                    var splitChapterInfo = localChapter.DownloadClientChapterInfo ?? localChapter.FolderChapterInfo ?? localChapter.FileChapterInfo;
+                    chapterFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;
+                    chapterFile.SplitPart = splitChapterInfo?.SplitPart;
+                    chapterFile.SplitTotal = splitChapterInfo?.SplitTotal;
+
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
                     {
                         var grabHistory = _historyService.FindByDownloadId(downloadClientItem.DownloadId)

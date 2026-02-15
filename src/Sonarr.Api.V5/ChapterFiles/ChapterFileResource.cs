@@ -28,6 +28,9 @@ namespace Sonarr.Api.V5.ChapterFiles
         public MediaInfoResource? MediaInfo { get; set; }
 
         public bool QualityCutoffNotMet { get; set; }
+        public bool IsSplitPart { get; set; }
+        public int? SplitPart { get; set; }
+        public int? SplitTotal { get; set; }
     }
 
     public static class ChapterFileResourceMapper
@@ -58,6 +61,9 @@ namespace Sonarr.Api.V5.ChapterFiles
                 CustomFormatScore = customFormatScore,
                 IndexerFlags = (int)model.IndexerFlags,
                 ReleaseType = model.ReleaseType,
+                IsSplitPart = model.IsSplitPart,
+                SplitPart = model.SplitPart,
+                SplitTotal = model.SplitTotal,
             };
         }
     }
