@@ -239,6 +239,13 @@ namespace NzbDrone.Core.MediaFiles
                     model.Writers = string.Join(", ", epub.AuthorList);
                 }
 
+                var languages = epub.Schema?.Package?.Metadata?.Languages;
+
+                if (languages?.Count > 0)
+                {
+                    model.LanguageISO = languages[0].Language;
+                }
+
                 model.PageCount = epub.ReadingOrder?.Count ?? 0;
 
                 var localImages = epub.Content?.Images?.Local;
@@ -526,6 +533,10 @@ namespace NzbDrone.Core.MediaFiles
             model.CoverArtists = info.CoverArtist;
             model.Translators = info.Translator;
             model.IsRightToLeft = info.Manga?.Equals("YesAndRightToLeft", StringComparison.OrdinalIgnoreCase) == true;
+
+            model.Series = info.Series;
+            model.Volume = info.Volume;
+            model.Number = info.Number;
 
             if (info.BlackAndWhite?.Equals("Yes", StringComparison.OrdinalIgnoreCase) == true)
             {
