@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Linq;
-using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Languages;
@@ -13,13 +11,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
     public class AggregateComicInfo : IAggregateLocalChapter
     {
         public int Order => 2;
-
-        private readonly Logger _logger;
-
-        public AggregateComicInfo(Logger logger)
-        {
-            _logger = logger;
-        }
 
         public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
         {
@@ -38,9 +29,35 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
         private void AugmentFromMediaInfo(ParsedChapterInfo chapterInfo, ComicMediaInfoModel mediaInfo)
         {
-            if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Title.IsNullOrWhiteSpace())
+            if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Series.IsNullOrWhiteSpace())
+            {
+                chapterInfo.SeriesTitle = mediaInfo.Series;
+            }
+            else if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Title.IsNullOrWhiteSpace())
             {
                 chapterInfo.SeriesTitle = mediaInfo.Title;
+            }
+
+            if (chapterInfo.VolumeNumber == 0 && mediaInfo.Volume.HasValue && mediaInfo.Volume.Value > 0)
+            {
+                chapterInfo.VolumeNumber = mediaInfo.Volume.Value;
+            }
+
+            if ((chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
+                !mediaInfo.Number.IsNullOrWhiteSpace())
+            {
+                if (decimal.TryParse(mediaInfo.Number, out var number))
+                {
+                    if (number == decimal.Truncate(number))
+                    {
+                        chapterInfo.ChapterNumbers = [(int)number];
+                    }
+                    else
+                    {
+                        chapterInfo.SpecialAbsoluteChapterNumbers = [number];
+                        chapterInfo.Special = true;
+                    }
+                }
             }
         }
 
@@ -61,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             var isoLanguage = IsoLanguages.Find(mediaInfo.LanguageISO);
             if (isoLanguage != null)
             {
-                localChapter.Languages = new List<Language> { isoLanguage.Language };
+                localChapter.Languages = [isoLanguage.Language];
             }
         }
     }

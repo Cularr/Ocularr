@@ -8,29 +8,28 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
     {
         public int SchemaRevision { get; set; }
 
-        // Container
-        public string ContainerFormat { get; set; }       // "cbz", "cbr", "pdf", "epub"
-        public int PageCount { get; set; }                // from ComicInfo.xml / PDF / EPUB spine
+        public string ContainerFormat { get; set; }
+        public int PageCount { get; set; }
 
-        // Image properties from sampling (uses majority voting across samples, skips cover for dimensions)
-        public string ImageFormat { get; set; }           // "JPEG", "PNG", "WebP", "AVIF" - majority format across samples
-        public int ImageWidth { get; set; }               // px width of first page
-        public int ImageHeight { get; set; }              // px height of first page
-        public ComicColorProfile ColorProfile { get; set; } // Grayscale / StandardRGB / CMYK
+        public string ImageFormat { get; set; }
+        public int ImageWidth { get; set; }
+        public int ImageHeight { get; set; }
+        public ComicColorProfile ColorProfile { get; set; }
 
-        // Quality source hint (from ComicInfo.xml <Format> or <ScanInformation>)
-        public QualitySource QualitySource { get; set; }  // feeds AugmentQualityFromMediaInfo
+        public QualitySource QualitySource { get; set; }
 
-        // Metadata from ComicInfo.xml / EPUB OPF / PDF info
         public string Title { get; set; }
         public string LanguageISO { get; set; }
         public string Publisher { get; set; }
         public string ContentRating { get; set; }
         public string StoryArc { get; set; }
-        public string ScanInformation { get; set; }       // raw scan group info string
-        public bool IsRightToLeft { get; set; }           // from ComicInfo <Manga>YesAndRightToLeft
+        public string ScanInformation { get; set; }
+        public bool IsRightToLeft { get; set; }
 
-        // Creators (comma-separated per role — split into list at display time)
+        public string Series { get; set; }
+        public int? Volume { get; set; }
+        public string Number { get; set; }
+
         public string Writers { get; set; }
         public string Pencillers { get; set; }
         public string Inkers { get; set; }
@@ -40,6 +39,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public string Translators { get; set; }
 
         [JsonIgnore]
-        public string RawMetadata { get; set; }           // raw ComicInfo.xml content for debugging
+        public string RawMetadata { get; set; }
     }
 }

@@ -22,8 +22,7 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex LanguageRegex = new(@$"(?:{LanguagesOnlyRegex})(?!(?:[-_. ](?:{LanguagesOnlyRegex}))*[-_. ]subs?)",
                                                                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        private static readonly Regex CaseSensitiveLanguageRegex = new(@"(?:(?i)(?<!SUB[\W|_|^]))(?:(?<lithuanian>\bLT\b)|(?<czech>\bCZ\b)|(?<polish>\bPL\b)|(?<bulgarian>\bBG\b)|(?<slovak>\bSK\b)|(?<german>\bDE\b))(?:(?i)(?![\W|_|^]SUB))",
-                                                                RegexOptions.Compiled);
+        private static readonly Regex CaseSensitiveLanguageRegex = new(@"(?:(?i)(?<!SUB[\W|_|^]))(?:(?<lithuanian>\bLT\b)|(?<czech>\bCZ\b)|(?<polish>\bPL\b)|(?<bulgarian>\bBG\b)|(?<slovak>\bSK\b)|(?<german>\bDE\b))(?:(?i)(?![\W|_|^]SUB))", RegexOptions.Compiled);
 
         private static readonly Regex GermanDualLanguageRegex = new(@"(?<!WEB[-_. ]?)\bDL\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex GermanMultiLanguageRegex = new(@"\bML\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -196,7 +195,8 @@ namespace NzbDrone.Core.Parser
 
             if (!languages.Any())
             {
-                languages.Add(Language.Unknown);
+                var cjk = DetectCjkLanguage(title);
+                languages.Add(cjk ?? Language.Unknown);
             }
 
             if (languages.Count == 1 && languages.Single() == Language.German)
@@ -391,6 +391,31 @@ namespace NzbDrone.Core.Parser
             }
 
             return languages;
+        }
+
+        private static Language DetectCjkLanguage(string title)
+        {
+            var hanCount = 0;
+
+            foreach (var c in title)
+            {
+                if (c >= 0x3040 && c <= 0x30FF)
+                {
+                    return Language.Japanese;
+                }
+
+                if (c >= 0xAC00 && c <= 0xD7AF)
+                {
+                    return Language.Korean;
+                }
+
+                if (c >= 0x4E00 && c <= 0x9FFF)
+                {
+                    hanCount++;
+                }
+            }
+
+            return hanCount >= 2 ? Language.Chinese : null;
         }
     }
 }
