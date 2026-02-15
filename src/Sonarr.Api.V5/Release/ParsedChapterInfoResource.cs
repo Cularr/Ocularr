@@ -18,27 +18,30 @@ public class ParsedChapterInfoResource
     public bool IsAbsoluteNumbering { get; set; }
     public bool IsPossibleSpecialChapter { get; set; }
     public bool Special { get; set; }
+    public bool IsSplitChapter { get; set; }
+    public int? SplitPart { get; set; }
+    public int? SplitTotal { get; set; }
 }
 
 public static class ParsedChapterInfoResourceMapper
 {
-    public static ParsedChapterInfoResource ToResource(this ParsedChapterInfo parsedChapterInfo)
+    public static ParsedChapterInfoResource ToResource(this ParsedChapterInfo parsedChapterInfo) => new ParsedChapterInfoResource
     {
-        return new ParsedChapterInfoResource
-        {
-            Quality = parsedChapterInfo.Quality,
-            ReleaseGroup = parsedChapterInfo.ReleaseGroup,
-            ReleaseHash = parsedChapterInfo.ReleaseHash,
-            FullVolume = parsedChapterInfo.FullVolume,
-            VolumeNumber = parsedChapterInfo.VolumeNumber,
-            ReleaseDate = parsedChapterInfo.ReleaseDate,
-            SeriesTitle = parsedChapterInfo.SeriesTitle,
-            ChapterNumbers = parsedChapterInfo.ChapterNumbers,
-            AbsoluteChapterNumbers = parsedChapterInfo.AbsoluteChapterNumbers,
-            IsDaily = parsedChapterInfo.IsDaily,
-            IsAbsoluteNumbering = parsedChapterInfo.IsAbsoluteNumbering,
-            IsPossibleSpecialChapter = parsedChapterInfo.IsPossibleSpecialChapter,
-            Special = parsedChapterInfo.Special,
-        };
-    }
+        Quality = parsedChapterInfo.Quality,
+        ReleaseGroup = parsedChapterInfo.ReleaseGroup,
+        ReleaseHash = parsedChapterInfo.ReleaseHash,
+        FullVolume = parsedChapterInfo.FullVolume,
+        VolumeNumber = parsedChapterInfo.VolumeNumber,
+        ReleaseDate = parsedChapterInfo.ReleaseDate,
+        SeriesTitle = parsedChapterInfo.SeriesTitle,
+        ChapterNumbers = parsedChapterInfo.ChapterNumbers,
+        AbsoluteChapterNumbers = parsedChapterInfo.AbsoluteChapterNumbers,
+        IsDaily = parsedChapterInfo.IsDaily,
+        IsAbsoluteNumbering = parsedChapterInfo.IsAbsoluteNumbering,
+        IsPossibleSpecialChapter = parsedChapterInfo.IsPossibleSpecialChapter,
+        Special = parsedChapterInfo.Special,
+        IsSplitChapter = parsedChapterInfo.IsSplitChapter,
+        SplitPart = parsedChapterInfo.SplitPart,
+        SplitTotal = parsedChapterInfo.SplitTotal,
+    };
 }

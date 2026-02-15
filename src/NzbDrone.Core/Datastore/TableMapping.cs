@@ -120,9 +120,11 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<ChapterFile>("ChapterFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
                   .LazyLoad(x => x.Chapters,
-                            (db, parent) => db.Query<Chapter>(new SqlBuilder(db.DatabaseType).Where<Chapter>(c => c.ChapterFileId == parent.Id)).ToList(),
+                            (db, parent) => GetChaptersForFile(db, parent.Id),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
+
+            Mapper.Entity<ChapterFileChapter>("ChapterFileChapters").RegisterModel();
 
             Mapper.Entity<Chapter>("Chapters").RegisterModel()
                   .Ignore(e => e.SeriesTitle)
@@ -245,6 +247,30 @@ namespace NzbDrone.Core.Datastore
             var converter = (ITypeHandler)Activator.CreateInstance(embeddedConverterType);
 
             SqlMapper.AddTypeHandler(embeddedType, converter);
+        }
+
+        private static List<Chapter> GetChaptersForFile(IDatabase db, int chapterFileId)
+        {
+            var builder = new SqlBuilder(db.DatabaseType);
+
+            var directChapters = db.Query<Chapter>(builder.Where<Chapter>(c => c.ChapterFileId == chapterFileId)).ToList();
+
+            if (directChapters.Any())
+            {
+                return directChapters;
+            }
+
+            var joinTableChapterIds = db.Query<ChapterFileChapter>(
+                new SqlBuilder(db.DatabaseType).Where<ChapterFileChapter>(cfc => cfc.ChapterFileId == chapterFileId))
+                .Select(cfc => cfc.ChapterId)
+                .ToList();
+
+            if (joinTableChapterIds.Any())
+            {
+                return db.Query<Chapter>(new SqlBuilder(db.DatabaseType).Where<Chapter>(c => joinTableChapterIds.Contains(c.Id))).ToList();
+            }
+
+            return new List<Chapter>();
         }
     }
 }

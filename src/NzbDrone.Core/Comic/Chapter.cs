@@ -62,12 +62,8 @@ namespace NzbDrone.Core.Comic
         // Remap to AbsoluteChapterNumberAdded
         public bool AbsoluteChapterNumberAdded { get; set; }
 
-        public override string ToString()
-        {
-            return string.Format("[{0}]{1}", Id, Title.NullSafe());
-        }
+        public override string ToString() => $"[{Id}]{Title.NullSafe()}";
 
-        // Update to support decimal comparison for chapter numbers
         public int CompareTo(object obj)
         {
             var other = (Chapter)obj;

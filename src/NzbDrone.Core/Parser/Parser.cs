@@ -26,6 +26,9 @@ namespace NzbDrone.Core.Parser
             MultiPartChaptersNoTitleXRegex(),
             ChaptersNoTitleMultiRegex(),
             SplitChaptersRegex(),
+            SplitChapterPartOfTotalRegex(),
+            SplitChapterPartSlashTotalRegex(),
+            SplitChapterDecimalRegex(),
             ChaptersNoTitleSingleRegex(),
             AnimeSubGroupTitleAbsoluteVolumeChapterParenRegex(),
             AnimeSubGroupTitleAbsoluteVolumeChapterDashRegex(),
@@ -644,6 +647,12 @@ namespace NzbDrone.Core.Parser
                         if (matchGroup.Groups["splitchapter"].Success)
                         {
                             result.IsSplitChapter = true;
+                            var splitLetter = matchGroup.Groups["splitchapter"].Value.ToLowerInvariant();
+
+                            if (splitLetter.Length == 1 && splitLetter[0] >= 'a' && splitLetter[0] <= 'd')
+                            {
+                                result.SplitPart = splitLetter[0] - 'a' + 1;
+                            }
                         }
                     }
 
@@ -661,11 +670,22 @@ namespace NzbDrone.Core.Parser
                         {
                             if (absoluteChapterCaptures.Count != 1)
                             {
-                                return null; // Multiple matches not allowed for specials
+                                return null;
                             }
 
-                            result.SpecialAbsoluteChapterNumbers = new decimal[] { first };
-                            result.Special = true;
+                            result.AbsoluteChapterNumbers = new[] { (int)decimal.Truncate(first) };
+
+                            var fractionalPart = first - decimal.Truncate(first);
+
+                            if (IsDecimalChapterSpecial(first))
+                            {
+                                result.Special = true;
+                            }
+                            else
+                            {
+                                result.IsSplitChapter = true;
+                                result.SplitPart = (int)(fractionalPart * 10);
+                            }
 
                             lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, absoluteChapterCaptures.First().EndIndex());
                         }
@@ -716,6 +736,20 @@ namespace NzbDrone.Core.Parser
                         result.ChapterNumbers = Array.Empty<int>();
                         result.FullVolume = true;
                     }
+                }
+
+                if (matchCollection[0].Groups["splitpart"].Success)
+                {
+                    result.IsSplitChapter = true;
+                    if (int.TryParse(matchCollection[0].Groups["splitpart"].Value, out var splitPart))
+                    {
+                        result.SplitPart = splitPart;
+                    }
+                }
+
+                if (matchCollection[0].Groups["splittotal"].Success && int.TryParse(matchCollection[0].Groups["splittotal"].Value, out var splitTotal))
+                {
+                    result.SplitTotal = splitTotal;
                 }
 
                 var volumes = new List<int>();
@@ -851,6 +885,12 @@ namespace NzbDrone.Core.Parser
             Logger.Debug("Chapter Parsed. {0}", result);
 
             return result;
+        }
+
+        private static bool IsDecimalChapterSpecial(decimal chapterNumber)
+        {
+            var fractionalPart = chapterNumber - decimal.Truncate(chapterNumber);
+            return fractionalPart == 0.5m || fractionalPart == 0.0m;
         }
 
         private static bool ValidateBeforeParsing(string title)
@@ -989,6 +1029,18 @@ namespace NzbDrone.Core.Parser
         // Split chapters (S01E05a, S01E05b, etc)
         [GeneratedRegex(@"^(?<title>.+?)(?:S?(?<volume>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<chapter>\d{2,3}(?!\d+))(?<splitchapter>[a-d])(?:[ _.])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SplitChaptersRegex();
+
+        // Split chapters with "Part X of Y" format (Title - Chapter 12 Part 1 of 3, Title c012 Part 2 of 3)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:c(?:h(?:apter)?)?[-_. ]*)(?<absolutechapter>\d{1,4})[-_. ]+(?:Part[-_. ]?)(?<splitpart>\d{1,2})[-_. ]+(?:of[-_. ]?)(?<splittotal>\d{1,2})", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SplitChapterPartOfTotalRegex();
+
+        // Split chapters with X/Y format (Title - Chapter 12 (1/3), Title c012 [2/3], Title - c012 1/3)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:c(?:h(?:apter)?)?[-_. ]*)(?<absolutechapter>\d{1,4})[-_. ]*[(\[]?(?<splitpart>\d{1,2})[/\\](?<splittotal>\d{1,2})[)\]]?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SplitChapterPartSlashTotalRegex();
+
+        // Split chapters with decimal notation (Title - c012.1, Title Chapter 12.2, Title - 012.3)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:c(?:h(?:apter)?)?[-_. ]*)(?<absolutechapter>\d{1,4}\.(?<splitpart>[1-46-9]))(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SplitChapterDecimalRegex();
 
         // Chapters without a title, Single (S01E05, 1x05)
         [GeneratedRegex(@"^(?:S?(?<volume>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<chapter>\d{2,3}(?!\d+))))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

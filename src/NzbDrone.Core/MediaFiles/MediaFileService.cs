@@ -25,6 +25,7 @@ namespace NzbDrone.Core.MediaFiles
         ChapterFile Get(int id);
         List<ChapterFile> Get(IEnumerable<int> ids);
         List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        List<ChapterFile> GetSplitFilesForChapter(int chapterId);
     }
 
     public class MediaFileService : IMediaFileService, IHandleAsync<SeriesDeletedEvent>
@@ -112,6 +113,11 @@ namespace NzbDrone.Core.MediaFiles
         public List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath)
         {
             return _mediaFileRepository.GetFilesWithRelativePath(seriesId, relativePath);
+        }
+
+        public List<ChapterFile> GetSplitFilesForChapter(int chapterId)
+        {
+            return _mediaFileRepository.GetSplitFilesForChapter(chapterId);
         }
 
         public void HandleAsync(SeriesDeletedEvent message)

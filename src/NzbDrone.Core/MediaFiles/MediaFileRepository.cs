@@ -12,6 +12,7 @@ namespace NzbDrone.Core.MediaFiles
         List<ChapterFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<ChapterFile> GetFilesWithoutMediaInfo();
         List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        List<ChapterFile> GetSplitFilesForChapter(int chapterId);
         void DeleteForSeries(List<int> seriesIds);
     }
 
@@ -51,6 +52,15 @@ namespace NzbDrone.Core.MediaFiles
         public void DeleteForSeries(List<int> seriesIds)
         {
             Delete(x => seriesIds.Contains(x.SeriesId));
+        }
+
+        public List<ChapterFile> GetSplitFilesForChapter(int chapterId)
+        {
+            var builder = Builder()
+                .Join<ChapterFile, ChapterFileChapter>((cf, cfc) => cf.Id == cfc.ChapterFileId)
+                .Where<ChapterFileChapter>(cfc => cfc.ChapterId == chapterId);
+
+            return Query(builder).ToList();
         }
     }
 }
