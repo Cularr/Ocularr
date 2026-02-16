@@ -88,9 +88,9 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
+            // TODO: Possible to check more Ids here
             releaseInfo.BakaId = GetBakaId(item);
-            releaseInfo.TvRageId = GetTvRageId(item);
-            releaseInfo.ImdbId = GetImdbId(item);
+
             releaseInfo.IndexerFlags = GetFlags(item);
 
             return releaseInfo;
@@ -170,30 +170,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             return 0;
-        }
-
-        protected virtual int GetTvRageId(XElement item)
-        {
-            var tvRageIdString = TryGetNewznabAttribute(item, "rageid");
-
-            if (!tvRageIdString.IsNullOrWhiteSpace() && int.TryParse(tvRageIdString, out var tvRageId))
-            {
-                return tvRageId;
-            }
-
-            return 0;
-        }
-
-        protected virtual string GetImdbId(XElement item)
-        {
-            var imdbIdString = TryGetNewznabAttribute(item, "imdb");
-
-            if (!imdbIdString.IsNullOrWhiteSpace() && int.TryParse(imdbIdString, out var imdbId) && imdbId > 0)
-            {
-                return $"tt{imdbId:D7}";
-            }
-
-            return null;
         }
 
         protected IndexerFlags GetFlags(XElement item)

@@ -59,7 +59,6 @@ public static class ReleasePushResourceMapper
         model.Indexer = resource.Indexer;
         model.DownloadProtocol = resource.Protocol;
         model.BakaId = resource.BakaId;
-        model.ImdbId = resource.ImdbId;
         model.PublishDate = resource.PublishDate.ToUniversalTime();
         model.IndexerFlags = (IndexerFlags)resource.IndexerFlags;
 

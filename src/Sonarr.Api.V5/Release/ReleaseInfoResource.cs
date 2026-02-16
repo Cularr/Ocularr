@@ -45,7 +45,6 @@ public static class ReleaseInfoResourceMapper
             Indexer = releaseInfo.Indexer,
             Title = releaseInfo.Title,
             BakaId = releaseInfo.BakaId,
-            ImdbId = releaseInfo.ImdbId,
             PublishDate = releaseInfo.PublishDate,
             CommentUrl = releaseInfo.CommentUrl,
             DownloadUrl = releaseInfo.DownloadUrl,

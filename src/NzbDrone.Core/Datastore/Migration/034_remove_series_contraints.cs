@@ -1,4 +1,4 @@
-﻿using FluentMigrator;
+using FluentMigrator;
 using NzbDrone.Core.Datastore.Migration.Framework;
 
 namespace NzbDrone.Core.Datastore.Migration
@@ -9,8 +9,6 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             Alter.Table("Series")
-                .AlterColumn("TvRageId").AsInt32()
-                .AlterColumn("ImdbId").AsString().Nullable()
                 .AlterColumn("TitleSlug").AsString().Nullable();
         }
     }

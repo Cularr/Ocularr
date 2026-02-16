@@ -56,7 +56,7 @@ public class ParseController : Controller
             });
         }
 
-        var remoteChapter = _parsingService.Map(parsedChapterInfo, 0, 0, null);
+        var remoteChapter = _parsingService.Map(parsedChapterInfo, 0);
 
         if (remoteChapter != null)
         {

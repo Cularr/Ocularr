@@ -236,7 +236,6 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                 return true;
             }
 
-            // BTN is very neatly managed, so it's unlikely they map tvrage/baka wrongly.
             return false;
         }
 

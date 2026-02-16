@@ -85,12 +85,14 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     IndexerFlags = GetIndexerFlags(torrent)
                 };
 
-                if (torrent.BakaID is > 0)
+                if (torrent.BakaId is > 0)
                 {
-                    torrentInfo.BakaId = torrent.BakaID.Value;
+                    torrentInfo.BakaId = torrent.BakaId.Value;
                 }
 
-                if (torrent.TvrageID is > 0)
+                // TODO: Possible to check against more Baka provided services
+
+                /*if (torrent.TvrageID is > 0)
                 {
                     torrentInfo.TvRageId = torrent.TvrageID.Value;
                 }
@@ -98,7 +100,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                 if (torrent.ImdbID.IsNotNullOrWhiteSpace() && int.TryParse(torrent.ImdbID, out var imdbId) && imdbId > 0)
                 {
                     torrentInfo.ImdbId = $"tt{imdbId:D7}";
-                }
+                }*/
 
                 results.Add(torrentInfo);
             }
