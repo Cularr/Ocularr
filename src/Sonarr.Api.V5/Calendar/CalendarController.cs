@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tags;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.Chapters;
@@ -22,8 +23,9 @@ namespace Sonarr.Api.V5.Calendar
                             ISeriesService seriesService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
-                            ICustomFormatCalculationService formatCalculator)
-            : base(chapterService, seriesService, qualityUpgradableSpecification, formatCalculator, signalR)
+                            ICustomFormatCalculationService formatCalculator,
+                            IMediaFileService mediaFileService)
+            : base(chapterService, seriesService, qualityUpgradableSpecification, formatCalculator, mediaFileService, signalR)
         {
             _tagService = tagService;
         }

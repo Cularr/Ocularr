@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Download.Pending
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        private static List<PendingRelease> _pendingReleases = new();
+        private List<PendingRelease> _pendingReleases = new();
 
         public PendingReleaseService(IIndexerStatusService indexerStatusService,
                                     IPendingReleaseRepository repository,

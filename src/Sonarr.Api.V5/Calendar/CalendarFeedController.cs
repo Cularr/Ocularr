@@ -45,7 +45,7 @@ public class CalendarFeedController : Controller
             ProductId = "-//sonarr.tv//Sonarr//EN"
         };
 
-        var calendarName = "Sonarr TV Schedule";
+        var calendarName = "Sonarr Manga Schedule";
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 

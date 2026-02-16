@@ -5,6 +5,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.Chapters;
 using Sonarr.Http;
@@ -19,8 +20,9 @@ public class MissingController : ChapterControllerWithSignalR
                          ISeriesService seriesService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
+                         IMediaFileService mediaFileService,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, signalRBroadcaster)
     {
     }
 

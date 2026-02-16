@@ -159,6 +159,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 }
             }
 
+            if (group.ExpectedTotal.HasValue && group.Parts.Count < group.ExpectedTotal.Value)
+            {
+                logger.Warn("Split chapter group is incomplete: {0}/{1} parts present", group.Parts.Count, group.ExpectedTotal.Value);
+                return false;
+            }
+
             return true;
         }
 

@@ -254,6 +254,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Overview = gutterSeries.Overview;
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
+            series.ComicType = MapSeriesType(gutterSeries.Type);
             series.Ratings = MapRatings(gutterSeries.Rating);
 
             if (gutterSeries.PagesPerChapter.HasValue)
@@ -358,6 +359,25 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 "hiatus" => SeriesStatusType.Hiatus,
                 "upcoming" => SeriesStatusType.Upcoming,
                 _ => SeriesStatusType.Unknown,
+            };
+        }
+
+        private static SeriesType MapSeriesType(string type)
+        {
+            if (type.IsNullOrWhiteSpace())
+            {
+                return SeriesType.Unknown;
+            }
+
+            return type.Trim().ToLowerInvariant() switch
+            {
+                "manga" => SeriesType.Manga,
+                "manhwa" => SeriesType.Manhwa,
+                "manhua" => SeriesType.Manhua,
+                "comic" => SeriesType.Comic,
+                "doujinshi" => SeriesType.Doujinshi,
+                "one-shot" or "oneshot" => SeriesType.OneShot,
+                _ => SeriesType.Unknown,
             };
         }
 

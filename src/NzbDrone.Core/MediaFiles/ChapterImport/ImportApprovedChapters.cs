@@ -31,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IHistoryService _historyService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
+        private readonly ISplitChapterGroupingService _splitChapterGroupingService;
         private readonly Logger _logger;
 
         public ImportApprovedChapters(IUpgradeMediaFiles chapterFileUpgrader,
@@ -41,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       IHistoryService historyService,
                                       IEventAggregator eventAggregator,
                                       IManageCommandQueue commandQueueManager,
+                                      ISplitChapterGroupingService splitChapterGroupingService,
                                       Logger logger)
         {
             _chapterFileUpgrader = chapterFileUpgrader;
@@ -51,6 +53,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _historyService = historyService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
+            _splitChapterGroupingService = splitChapterGroupingService;
             _logger = logger;
         }
 
@@ -66,8 +69,35 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var importResults = new List<ImportResult>();
 
+            var splitLocalChapters = qualifiedImports.Select(d => d.LocalChapter).ToList();
+            var splitGroups = _splitChapterGroupingService.GroupSplitChapters(splitLocalChapters);
+            var rejectedByGrouping = new HashSet<string>();
+
+            foreach (var group in splitGroups)
+            {
+                if (!_splitChapterGroupingService.ValidateSplitGroup(group))
+                {
+                    foreach (var part in group.Parts)
+                    {
+                        rejectedByGrouping.Add(part.Path);
+                    }
+                }
+            }
+
+            if (rejectedByGrouping.Count > 0)
+            {
+                var rejected = qualifiedImports.Where(d => rejectedByGrouping.Contains(d.LocalChapter.Path)).ToList();
+                foreach (var d in rejected)
+                {
+                    importResults.Add(new ImportResult(d, "Incomplete split chapter group — not all parts are present"));
+                }
+
+                qualifiedImports = qualifiedImports.Where(d => !rejectedByGrouping.Contains(d.LocalChapter.Path)).ToList();
+            }
+
             foreach (var importDecision in qualifiedImports.OrderBy(e => e.LocalChapter.Chapters.Select(chapter => chapter.ChapterNumber).MinOrDefault())
-                                                           .ThenByDescending(e => e.LocalChapter.Size))
+                                                           .ThenByDescending(e => e.LocalChapter.Size)
+                                                           .ThenBy(e => e.LocalChapter.FileChapterInfo?.SplitPart ?? e.LocalChapter.FolderChapterInfo?.SplitPart ?? 0))
             {
                 var localChapter = importDecision.LocalChapter;
                 var oldFiles = new List<DeletedChapterFile>();

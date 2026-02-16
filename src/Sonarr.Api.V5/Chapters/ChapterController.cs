@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.SignalR;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -18,8 +19,9 @@ public class ChapterController : ChapterControllerWithSignalR
                          IChapterService chapterService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
+                         IMediaFileService mediaFileService,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, signalRBroadcaster)
     {
     }
 
