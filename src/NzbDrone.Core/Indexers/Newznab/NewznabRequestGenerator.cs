@@ -52,8 +52,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("q");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("q");
             }
         }
 
@@ -64,8 +64,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("title");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("title");
             }
         }
 
@@ -84,8 +84,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("bakaid");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("bakaId");
             }
         }
 
@@ -95,8 +95,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("imdbid");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("imdbid");
             }
         }
 
@@ -106,8 +106,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("rid");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("rid");
             }
         }
 
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tvmazeid");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("tvmazeid");
             }
         }
 
@@ -128,8 +128,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tmdbid");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("tmdbid");
             }
         }
 
@@ -148,8 +148,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("volume");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("volume");
             }
         }
 
@@ -159,9 +159,9 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("volume") &&
-                       capabilities.SupportedTvSearchParameters.Contains("ep");
+                return capabilities.SupportedComicSearchParameters != null &&
+                       capabilities.SupportedComicSearchParameters.Contains("volume") &&
+                       capabilities.SupportedComicSearchParameters.Contains("ep");
             }
         }
 
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.TvTextSearchEngine;
+                return capabilities.ComicTextSearchEngine;
             }
         }
 
@@ -201,7 +201,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-            if (capabilities.SupportedTvSearchParameters != null)
+            if (capabilities.SupportedComicSearchParameters != null)
             {
                 pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories.Concat(Settings.AnimeCategories), "tvsearch", ""));
             }
@@ -531,7 +531,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                 if (includeBakaSearch)
                 {
-                    ids += "&bakaid=" + searchCriteria.Series.BakaId;
+                    ids += "&bakaId=" + searchCriteria.Series.BakaId;
                 }
 
                 if (includeImdbSearch)
@@ -563,7 +563,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&bakaid={searchCriteria.Series.BakaId}{parameters}"));
+                        $"&bakaId={searchCriteria.Series.BakaId}{parameters}"));
                 }
                 else if (includeImdbSearch)
                 {

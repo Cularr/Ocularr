@@ -139,17 +139,17 @@ namespace NzbDrone.Core.Indexers.Newznab
                 var xmlTvSearch = xmlSearching.Element("tv-search");
                 if (xmlTvSearch == null || xmlTvSearch.Attribute("available").Value != "yes")
                 {
-                    capabilities.SupportedTvSearchParameters = null;
+                    capabilities.SupportedComicSearchParameters = null;
                 }
                 else
                 {
                     if (xmlTvSearch.Attribute("supportedParams") != null)
                     {
-                        capabilities.SupportedTvSearchParameters = xmlTvSearch.Attribute("supportedParams").Value.Split(',');
+                        capabilities.SupportedComicSearchParameters = xmlTvSearch.Attribute("supportedParams").Value.Split(',');
                         capabilities.SupportsAggregateIdSearch = true;
                     }
 
-                    capabilities.TvTextSearchEngine = xmlTvSearch.Attribute("searchEngine")?.Value ?? capabilities.TvTextSearchEngine;
+                    capabilities.ComicTextSearchEngine = xmlTvSearch.Attribute("searchEngine")?.Value ?? capabilities.ComicTextSearchEngine;
                 }
             }
 

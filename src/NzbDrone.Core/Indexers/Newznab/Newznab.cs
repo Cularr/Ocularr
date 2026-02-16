@@ -131,9 +131,9 @@ namespace NzbDrone.Core.Indexers.Newznab
                     return null;
                 }
 
-                if (capabilities.SupportedTvSearchParameters != null &&
-                    new[] { "q", "bakaid", "rid" }.Any(v => capabilities.SupportedTvSearchParameters.Contains(v)) &&
-                    new[] { "volume", "ep" }.All(v => capabilities.SupportedTvSearchParameters.Contains(v)))
+                if (capabilities.SupportedComicSearchParameters != null &&
+                    new[] { "q", "bakaId", "rid" }.Any(v => capabilities.SupportedComicSearchParameters.Contains(v)) &&
+                    new[] { "volume", "ep" }.All(v => capabilities.SupportedComicSearchParameters.Contains(v)))
                 {
                     return null;
                 }
