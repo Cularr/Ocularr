@@ -20,7 +20,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index().OnTable("Series").OnColumn("Path");
             Create.Index().OnTable("Series").OnColumn("CleanTitle");
-            Create.Index().OnTable("Series").OnColumn("TvRageId");
         }
     }
 }

@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 {
                     trackedDownload.RemoteChapter = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
                         ? _parsingService.Map(parsedChapterInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
-                        : _parsingService.Map(parsedChapterInfo, 0, 0, null);
+                        : _parsingService.Map(parsedChapterInfo, 0);
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -153,9 +153,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         trackedDownload.RemoteChapter.Chapters.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
-                        // TODO: Pass the BAKA ID in as well so we have a better chance for finding the item
+                        // TODO: Pass the BAKA ID  and others in as well so we have a better chance for finding the item
                         parsedChapterInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
-                                            _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, 0, 0, null);
+                                            _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, 0);
 
                         if (parsedChapterInfo != null)
                         {
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var parsedChapterInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteChapter = parsedChapterInfo == null ? null : _parsingService.Map(parsedChapterInfo, 0, 0, null);
+            trackedDownload.RemoteChapter = parsedChapterInfo == null ? null : _parsingService.Map(parsedChapterInfo, 0);
 
             _aggregationService.Augment(trackedDownload.RemoteChapter);
         }

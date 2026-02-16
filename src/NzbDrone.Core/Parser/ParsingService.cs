@@ -13,11 +13,11 @@ namespace NzbDrone.Core.Parser
     public interface IParsingService
     {
         Series GetSeries(string title);
-        RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null);
+        RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, SearchCriteriaBase searchCriteria = null);
         RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, Series series);
         RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int seriesId, IEnumerable<int> chapterIds);
         List<Chapter> GetChapters(ParsedChapterInfo parsedChapterInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
-        ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null);
+        ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null);
         ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, Series series);
     }
 
@@ -155,14 +155,14 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null)
+        public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, SearchCriteriaBase searchCriteria = null)
         {
-            return Map(parsedChapterInfo, bakaId, tvRageId, imdbId, null, searchCriteria);
+            return Map(parsedChapterInfo, bakaId, null, searchCriteria);
         }
 
         public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, Series series)
         {
-            return Map(parsedChapterInfo, 0, 0, null, series, null);
+            return Map(parsedChapterInfo, 0, series, null);
         }
 
         public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int seriesId, IEnumerable<int> chapterIds)
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Parser
                    };
         }
 
-        private RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, int tvRageId, string imdbId, Series series, SearchCriteriaBase searchCriteria)
+        private RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, Series series, SearchCriteriaBase searchCriteria)
         {
             var sceneMapping = _sceneMappingService.FindSceneMapping(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
 
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Parser
 
             if (series == null)
             {
-                var seriesMatch = FindSeries(parsedChapterInfo, bakaId, tvRageId, imdbId, sceneMapping, searchCriteria);
+                var seriesMatch = FindSeries(parsedChapterInfo, bakaId, sceneMapping, searchCriteria);
 
                 if (seriesMatch != null)
                 {
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Parser
         {
             if (sceneSource)
             {
-                var remoteChapter = Map(parsedChapterInfo, 0, 0, null, series, searchCriteria);
+                var remoteChapter = Map(parsedChapterInfo, 0, series, searchCriteria);
 
                 return remoteChapter.Chapters;
             }
@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Parser
             return GetStandardChapters(series, parsedChapterInfo, mappedVolumeNumber, sceneSource, searchCriteria);
         }
 
-        public ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null)
+        public ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null)
         {
             if (searchCriteria != null)
             {
@@ -339,7 +339,8 @@ namespace NzbDrone.Core.Parser
                     return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, searchCriteria.Series);
                 }
 
-                var tvRageLink = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage");
+                // TODO: Possible to check against more Baka provided services
+                /*var tvRageLink = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage");
                 if (tvRageId != 0 && tvRageLink != null && tvRageLink.ExternalId == tvRageId.ToString())
                 {
                     return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, searchCriteria.Series);
@@ -349,7 +350,7 @@ namespace NzbDrone.Core.Parser
                 if (imdbId.IsNotNullOrWhiteSpace() && imdbLink != null && imdbLink.ExternalId == imdbId)
                 {
                     return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, searchCriteria.Series);
-                }
+                }*/
             }
 
             var series = GetSeries(releaseTitle);
@@ -364,7 +365,8 @@ namespace NzbDrone.Core.Parser
                 series = _seriesService.FindByBakaId(bakaId);
             }
 
-            if (series == null && tvRageId > 0)
+            // TODO: Possible to check against more Baka provided services
+            /*if (series == null && tvRageId > 0)
             {
                 var externalLink = _externalLinkService.FindByExternalId("TVRage", tvRageId.ToString());
                 series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
@@ -374,7 +376,7 @@ namespace NzbDrone.Core.Parser
             {
                 var externalLink = _externalLinkService.FindByExternalId("IMDb", imdbId);
                 series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
-            }
+            }*/
 
             if (series == null)
             {
@@ -411,7 +413,7 @@ namespace NzbDrone.Core.Parser
                             Title = series.Title
                         },
                     VolumeNumber = chapter.VolumeNumber,
-                    ChapterNumbers = new int[1] { chapter.ChapterNumber },
+                    ChapterNumbers = [chapter.ChapterNumber],
                     FullVolume = false,
                     Quality = QualityParser.ParseQuality(releaseTitle),
                     ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
@@ -426,7 +428,7 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        private FindSeriesResult FindSeries(ParsedChapterInfo parsedChapterInfo, int bakaId, int tvRageId, string imdbId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria)
+        private FindSeriesResult FindSeries(ParsedChapterInfo parsedChapterInfo, int bakaId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria)
         {
             Series series = null;
 
@@ -467,20 +469,8 @@ namespace NzbDrone.Core.Parser
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
                 }
 
-                var tvRageLinkCheck = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "TVRage");
-                if (tvRageId > 0 && tvRageLinkCheck != null && tvRageLinkCheck.ExternalId == tvRageId.ToString() && bakaId <= 0)
-                {
-                    _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedChapterInfo.SeriesTitle)
-                           .Property("TvRageId", tvRageId)
-                           .Property("ParsedChapterInfo", parsedChapterInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedChapterInfo.SeriesTitle)
-                           .Log();
-
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
-                }
-
-                var imdbLinkCheck = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "IMDb");
+                // TODO: Possible to check against more Baka provided services
+                /*var imdbLinkCheck = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "IMDb");
                 if (imdbId.IsNotNullOrWhiteSpace() && imdbLinkCheck != null && imdbLinkCheck.ExternalId == imdbId && bakaId <= 0)
                 {
                     _logger.ForDebugEvent()
@@ -491,7 +481,7 @@ namespace NzbDrone.Core.Parser
                            .Log();
 
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
-                }
+                }*/
             }
 
             var matchType = SeriesMatchType.Unknown;
@@ -537,25 +527,8 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (series == null && tvRageId > 0 && bakaId <= 0)
-            {
-                var externalLink = _externalLinkService.FindByExternalId("TVRage", tvRageId.ToString());
-                series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
-
-                if (series != null)
-                {
-                    _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedChapterInfo.SeriesTitle)
-                           .Property("TvRageId", tvRageId)
-                           .Property("ParsedChapterInfo", parsedChapterInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedChapterInfo.SeriesTitle)
-                           .Log();
-
-                    matchType = SeriesMatchType.Id;
-                }
-            }
-
-            if (series == null && imdbId.IsNotNullOrWhiteSpace() && bakaId <= 0)
+            // TODO: Possible to check against more Baka provided services
+            /*if (series == null && imdbId.IsNotNullOrWhiteSpace() && bakaId <= 0)
             {
                 var externalLink = _externalLinkService.FindByExternalId("IMDb", imdbId);
                 series = externalLink != null ? _seriesService.GetSeries(externalLink.SeriesId) : null;
@@ -571,7 +544,7 @@ namespace NzbDrone.Core.Parser
 
                     matchType = SeriesMatchType.Id;
                 }
-            }
+            } */
 
             if (series == null)
             {

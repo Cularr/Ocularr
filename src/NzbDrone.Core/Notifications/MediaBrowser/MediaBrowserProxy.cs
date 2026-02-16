@@ -67,6 +67,7 @@ namespace NzbDrone.Core.Notifications.Emby
                         return MediaBrowserMatchQuality.Id;
                     }
 
+                    // TODO: Remap to Baka provided providers
                     var seriesImdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
                     if (item is { ProviderIds.Imdb: string imdbid } && imdbid == seriesImdbId)
                     {

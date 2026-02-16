@@ -17,8 +17,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("Series")
                 .WithColumn("BakaId").AsInt32().Unique()
-                .WithColumn("TvRageId").AsInt32().Unique()
-                .WithColumn("ImdbId").AsString().Unique()
                 .WithColumn("Title").AsString()
                 .WithColumn("TitleSlug").AsString().Unique()
                 .WithColumn("CleanTitle").AsString()

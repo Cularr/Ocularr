@@ -80,7 +80,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedChapterInfo == null || parsedChapterInfo.IsPossibleSpecialChapter)
                     {
-                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, report.Title, report.BakaId, report.TvRageId, report.ImdbId, searchCriteria);
+                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, report.Title, report.BakaId, searchCriteria);
 
                         if (specialChapterInfo != null)
                         {
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedChapterInfo != null && !parsedChapterInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, report.TvRageId, report.ImdbId, searchCriteria);
+                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, searchCriteria);
                         remoteChapter.Release = report;
                         remoteChapter.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
