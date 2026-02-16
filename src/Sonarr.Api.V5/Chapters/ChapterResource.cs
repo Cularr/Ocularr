@@ -35,6 +35,10 @@ namespace Sonarr.Api.V5.Chapters
         public SeriesResource? Series { get; set; }
         public List<MediaCover>? Images { get; set; }
 
+        public bool IsPartiallyImported { get; set; }
+        public int? ExpectedSplitTotal { get; set; }
+        public int ImportedSplitParts { get; set; }
+
         // Hiding this so people don't think its usable (only used to set the initial state)
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [SwaggerIgnore]

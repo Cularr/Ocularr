@@ -183,8 +183,8 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var imageFiles = _diskProvider.GetFiles(folderPath, false)
-                .Where(f => ImageExtensions.Contains(Path.GetExtension(f)))
+            var imageFiles = _diskProvider.GetFiles(folderPath, true)
+                .Where(f => ImageExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
                 .ToList();
 
             model.PageCount = imageFiles.Count;

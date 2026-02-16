@@ -41,6 +41,8 @@ namespace NzbDrone.Core.Comic
         // Average number of pages per chapter
         public int PagesPerChapter { get; set; }
 
+        public SeriesType ComicType { get; set; }
+
         public List<MediaCover.MediaCover> Images { get; set; }
         public Order Ordering { get; set; }
 

@@ -4,6 +4,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.SignalR;
@@ -22,11 +23,13 @@ public abstract class ChapterControllerWithSignalR : RestControllerWithSignalR<C
     protected readonly ISeriesService _seriesService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
+    protected readonly IMediaFileService _mediaFileService;
 
     protected ChapterControllerWithSignalR(IChapterService chapterService,
                                        ISeriesService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
+                                       IMediaFileService mediaFileService,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
@@ -34,12 +37,14 @@ public abstract class ChapterControllerWithSignalR : RestControllerWithSignalR<C
         _seriesService = seriesService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
+        _mediaFileService = mediaFileService;
     }
 
     protected ChapterControllerWithSignalR(IChapterService chapterService,
                                        ISeriesService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
+                                       IMediaFileService mediaFileService,
                                        IBroadcastSignalRMessage signalRBroadcaster,
                                        string resource)
         : base(signalRBroadcaster)
@@ -48,6 +53,7 @@ public abstract class ChapterControllerWithSignalR : RestControllerWithSignalR<C
         _seriesService = seriesService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
+        _mediaFileService = mediaFileService;
     }
 
     protected override ChapterResource GetResourceById(int id)
@@ -72,7 +78,16 @@ public abstract class ChapterControllerWithSignalR : RestControllerWithSignalR<C
 
             if (includeChapterFile && chapter.ChapterFileId != 0)
             {
-                resource.ChapterFile = chapter.ChapterFile.Value.ToResource(series, _upgradableSpecification, _formatCalculator);
+                var chapterFile = chapter.ChapterFile.Value;
+                resource.ChapterFile = chapterFile.ToResource(series, _upgradableSpecification, _formatCalculator);
+
+                if (chapterFile.IsSplitPart)
+                {
+                    var allSplitFiles = _mediaFileService.GetSplitFilesForChapter(chapter.Id);
+                    resource.ImportedSplitParts = allSplitFiles.Count;
+                    resource.ExpectedSplitTotal = chapterFile.SplitTotal;
+                    resource.IsPartiallyImported = chapterFile.SplitTotal.HasValue && allSplitFiles.Count < chapterFile.SplitTotal.Value;
+                }
             }
 
             if (includeImages)
@@ -106,7 +121,16 @@ public abstract class ChapterControllerWithSignalR : RestControllerWithSignalR<C
 
                 if (includeChapterFile && chapter.ChapterFileId != 0)
                 {
-                    resource.ChapterFile = chapter.ChapterFile.Value.ToResource(series, _upgradableSpecification, _formatCalculator);
+                    var chapterFile = chapter.ChapterFile.Value;
+                    resource.ChapterFile = chapterFile.ToResource(series, _upgradableSpecification, _formatCalculator);
+
+                    if (chapterFile.IsSplitPart)
+                    {
+                        var allSplitFiles = _mediaFileService.GetSplitFilesForChapter(chapter.Id);
+                        resource.ImportedSplitParts = allSplitFiles.Count;
+                        resource.ExpectedSplitTotal = chapterFile.SplitTotal;
+                        resource.IsPartiallyImported = chapterFile.SplitTotal.HasValue && allSplitFiles.Count < chapterFile.SplitTotal.Value;
+                    }
                 }
 
                 if (includeImages)

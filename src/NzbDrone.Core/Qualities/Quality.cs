@@ -226,7 +226,14 @@ namespace NzbDrone.Core.Qualities
 
         public static bool ShouldMeasureAgainstHeight(Series series, int height, int width)
         {
-            // TODO: This will be imlemeneted later.
+            // TODO: Replace with explicit ReadingDirection/Format field once MangaBaka exposes
+            // it in the API. Webtoon (vertical scroll) format will then be a Format marker.
+            // Webtoon/vertical-strip pages have extreme height:width ratios (typically > 3:1).
+            if (width > 0 && height > 0 && height > width * 3)
+            {
+                return false;
+            }
+
             return true;
         }
 
