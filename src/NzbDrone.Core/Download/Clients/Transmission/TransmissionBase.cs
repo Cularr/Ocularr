@@ -48,26 +48,26 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             {
                 var outputPath = new OsPath(torrent.DownloadDir);
 
-                if (Settings.TvCategory.IsNotNullOrWhiteSpace() && SupportsLabels && torrent.Labels is { Count: > 0 })
+                if (Settings.ComicCategory.IsNotNullOrWhiteSpace() && SupportsLabels && torrent.Labels is { Count: > 0 })
                 {
-                    if (!torrent.Labels.Contains(Settings.TvCategory, StringComparer.InvariantCultureIgnoreCase))
+                    if (!torrent.Labels.Contains(Settings.ComicCategory, StringComparer.InvariantCultureIgnoreCase))
                     {
                         continue;
                     }
                 }
                 else
                 {
-                    if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+                    if (Settings.ComicDirectory.IsNotNullOrWhiteSpace())
                     {
-                        if (!new OsPath(Settings.TvDirectory).Contains(outputPath))
+                        if (!new OsPath(Settings.ComicDirectory).Contains(outputPath))
                         {
                             continue;
                         }
                     }
-                    else if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+                    else if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
                     {
                         var directories = outputPath.FullPath.Split('\\', '/');
-                        if (!directories.Contains(Settings.TvCategory))
+                        if (!directories.Contains(Settings.ComicCategory))
                         {
                             continue;
                         }
@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                 var item = new DownloadClientItem
                 {
                     DownloadId = torrent.HashString.ToUpper(),
-                    Category = Settings.TvCategory,
+                    Category = Settings.ComicCategory,
                     Title = torrent.Name,
-                    DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.TvImportedCategory.IsNotNullOrWhiteSpace() && SupportsLabels),
+                    DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.ComicImportedCategory.IsNotNullOrWhiteSpace() && SupportsLabels),
                     OutputPath = GetOutputPath(outputPath, torrent),
                     TotalSize = torrent.TotalSize,
                     RemainingSize = torrent.LeftUntilDone,
@@ -191,18 +191,18 @@ namespace NzbDrone.Core.Download.Clients.Transmission
         {
             string destDir;
 
-            if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (Settings.ComicDirectory.IsNotNullOrWhiteSpace())
             {
-                destDir = Settings.TvDirectory;
+                destDir = Settings.ComicDirectory;
             }
             else
             {
                 var config = _proxy.GetConfig(Settings);
                 destDir = config.DownloadDir;
 
-                if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+                if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
                 {
-                    destDir = $"{destDir}/{Settings.TvCategory}";
+                    destDir = $"{destDir}/{Settings.ComicCategory}";
                 }
             }
 
@@ -220,8 +220,8 @@ namespace NzbDrone.Core.Download.Clients.Transmission
 
             var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentChapter && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentChapter && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
+                (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -236,8 +236,8 @@ namespace NzbDrone.Core.Download.Clients.Transmission
 
             var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentChapter && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentChapter && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
+                (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -263,12 +263,12 @@ namespace NzbDrone.Core.Download.Clients.Transmission
 
         protected string GetDownloadDirectory()
         {
-            if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (Settings.ComicDirectory.IsNotNullOrWhiteSpace())
             {
-                return Settings.TvDirectory;
+                return Settings.ComicDirectory;
             }
 
-            if (!Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (!Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 return null;
             }
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             var config = _proxy.GetConfig(Settings);
             var destDir = config.DownloadDir;
 
-            return $"{destDir.TrimEnd('/')}/{Settings.TvCategory}";
+            return $"{destDir.TrimEnd('/')}/{Settings.ComicCategory}";
         }
 
         protected ValidationFailure TestConnection()

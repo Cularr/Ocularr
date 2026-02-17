@@ -165,9 +165,9 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             var config = _proxy.GetConfig(Settings);
             var destDir = config.Settings.LibTorrent.DownloadDefaults.SaveAS;
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
-                destDir = string.Format("{0}/.{1}", destDir, Settings.TvCategory);
+                destDir = string.Format("{0}/.{1}", destDir, Settings.ComicCategory);
             }
 
             return new DownloadClientInfo
@@ -249,12 +249,12 @@ namespace NzbDrone.Core.Download.Clients.Tribler
 
         protected string GetDownloadDirectory()
         {
-            if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (Settings.ComicDirectory.IsNotNullOrWhiteSpace())
             {
-                return Settings.TvDirectory;
+                return Settings.ComicDirectory;
             }
 
-            if (!Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (!Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 return null;
             }
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             var config = _proxy.GetConfig(Settings);
             var destDir = config.Settings.LibTorrent.DownloadDefaults.SaveAS;
 
-            return $"{destDir.TrimEnd('/')}/{Settings.TvCategory}";
+            return $"{destDir.TrimEnd('/')}/{Settings.ComicCategory}";
         }
 
         protected ValidationFailure TestConnection()

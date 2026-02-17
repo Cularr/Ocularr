@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Indexers.Torznab
 
             if (animeCategories != null)
             {
-                settings.AnimeCategories = animeCategories;
+                settings.MangaCategories = animeCategories;
             }
 
             if (apiPath.IsNotNullOrWhiteSpace())

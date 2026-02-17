@@ -81,7 +81,7 @@ namespace NzbDrone.Core.IndexerSearch
                     return await SearchSpecial(series, new List<Chapter> { chapter }, false, userInvokedSearch, interactiveSearch);
                 }
 
-                return await SearchAnime(series, chapter, false, userInvokedSearch, interactiveSearch);
+                return await SearchSequential(series, chapter, false, userInvokedSearch, interactiveSearch);
             }
 
             if (chapter.VolumeNumber == 0)
@@ -363,7 +363,7 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchAnime(Series series, Chapter chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
+        private async Task<List<DownloadDecision>> SearchSequential(Series series, Chapter chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
         {
             var searchSpec = Get<AnimeChapterSearchCriteria>(series, new List<Chapter> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
 
@@ -455,7 +455,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             foreach (var chapter in chaptersToSearch.Where(ep => !allChaptersReleasedOrReleasingSoon))
             {
-                downloadDecisions.AddRange(await SearchAnime(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch, true));
+                downloadDecisions.AddRange(await SearchSequential(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch, true));
             }
 
             return DeDupeDecisions(downloadDecisions);
