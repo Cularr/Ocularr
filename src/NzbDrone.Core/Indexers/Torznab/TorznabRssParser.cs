@@ -81,12 +81,29 @@ namespace NzbDrone.Core.Indexers.Torznab
 
             if (torrentInfo != null)
             {
-                // TODO: Possible to check more Ids here
                 torrentInfo.BakaId = GetBakaId(item);
                 torrentInfo.IndexerFlags = GetFlags(item);
+
+                var externalIds = new Dictionary<string, string>();
+                TryAddExternalId(item, externalIds, "malid", "MyAnimeList");
+                TryAddExternalId(item, externalIds, "anilistid", "AniList");
+                TryAddExternalId(item, externalIds, "mangaupdatesid", "MangaUpdates");
+                if (externalIds.Any())
+                {
+                    torrentInfo.ExternalIds = externalIds;
+                }
             }
 
             return torrentInfo;
+        }
+
+        private void TryAddExternalId(XElement item, Dictionary<string, string> dict, string attrName, string linkName)
+        {
+            var val = TryGetTorznabAttribute(item, attrName);
+            if (val.IsNotNullOrWhiteSpace())
+            {
+                dict[linkName] = val;
+            }
         }
 
         protected override string GetInfoUrl(XElement item)

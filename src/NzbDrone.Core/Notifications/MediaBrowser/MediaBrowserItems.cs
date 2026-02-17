@@ -17,11 +17,10 @@ namespace NzbDrone.Core.Notifications.Emby
 
     public class MediaBrowserProviderIds
     {
-        public string Imdb { get; set; }
-        public int Baka { get; set; }
-        public int TvMaze { get; set; }
-        public int Tmdb { get; set; }
-        public int TvRage { get; set; }
+        public int BakaId { get; set; }
+        public string MyAnimeList { get; set; }
+        public string AniList { get; set; }
+        public string MangaUpdates { get; set; }
     }
 
     public enum MediaBrowserMatchQuality

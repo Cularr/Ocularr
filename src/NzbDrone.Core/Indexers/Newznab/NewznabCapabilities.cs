@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             DefaultPageSize = 100;
             MaxPageSize = 100;
             SupportedSearchParameters = new[] { "q" };
-            SupportedComicSearchParameters = new[] { "q", "rid", "volume", "ep" }; // This should remain 'rid' for older newznab installs.
+            SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
             SupportsAggregateIdSearch = false;
             TextSearchEngine = "sphinx";    // This should remain 'sphinx' for odler newznab installs
             ComicTextSearchEngine = "sphinx";  // This should remain 'sphinx' for odler newznab installs

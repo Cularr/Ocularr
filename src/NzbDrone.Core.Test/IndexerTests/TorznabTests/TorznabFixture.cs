@@ -199,5 +199,23 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             result.IsValid.Should().BeTrue();
             result.HasWarnings.Should().BeTrue();
         }
+
+        [TestCase("malid")]
+        [TestCase("anilistid")]
+        [TestCase("mangaupdatesid")]
+        public void should_validate_comic_search_by_external_id(string idParameter)
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_tpb.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                  .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), recentFeed));
+
+            _caps.SupportedSearchParameters = new[] { "id" };
+            _caps.SupportedComicSearchParameters = new[] { idParameter, "volume", "ch" };
+
+            var result = new NzbDroneValidationResult(Subject.Test());
+            result.IsValid.Should().BeTrue();
+        }
     }
 }

@@ -96,7 +96,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedChapterInfo != null && !parsedChapterInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, searchCriteria);
+                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, searchCriteria, report.ExternalIds);
                         remoteChapter.Release = report;
                         remoteChapter.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 

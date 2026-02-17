@@ -51,13 +51,6 @@ namespace NzbDrone.Core.Indexers.FileList
                     IndexerFlags = GetIndexerFlags(result)
                 };
 
-                // TODO: Possible to check against more Baka provided services
-                /*
-                if (result.ImdbId is { Length: > 2 } && int.TryParse(result.ImdbId.TrimStart('t'), out var imdbId) && imdbId > 0)
-                {
-                    torrentInfo.ImdbId = $"tt{imdbId:D7}";
-                }*/
-
                 torrentInfos.Add(torrentInfo);
             }
 
