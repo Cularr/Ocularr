@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Indexers.FileList
             return new IndexerPageableRequestChain();
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(SequentialChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(AnimeVolumeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(SequentialVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 

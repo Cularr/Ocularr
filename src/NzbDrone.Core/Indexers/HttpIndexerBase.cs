@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(AnimeChapterSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SequentialChapterSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(AnimeVolumeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SequentialVolumeSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {

@@ -31,8 +31,8 @@ namespace NzbDrone.Core.Indexers.Fanzub
         [FieldToken(TokenField.HelpText, "IndexerSettingsRssUrl", "indexer", "Fanzub")]
         public string BaseUrl { get; set; }
 
-        [FieldDefinition(1, Label = "IndexerSettingsAnimeStandardFormatSearch", Type = FieldType.Checkbox, HelpText = "IndexerSettingsAnimeStandardFormatSearchHelpText")]
-        public bool AnimeStandardFormatSearch { get; set; }
+        [FieldDefinition(1, Label = "IndexerSettingsSequentialFormatSearch", Type = FieldType.Checkbox, HelpText = "IndexerSettingsSequentialFormatSearchHelpText")]
+        public bool SequentialFormatSearch { get; set; }
 
         [FieldDefinition(2, Type = FieldType.Select, SelectOptions = typeof(RealLanguageFieldConverter), Label = "IndexerSettingsMultiLanguageRelease", HelpText = "IndexerSettingsMultiLanguageReleaseHelpText", Advanced = true)]
         public IEnumerable<int> MultiLanguages { get; set; }

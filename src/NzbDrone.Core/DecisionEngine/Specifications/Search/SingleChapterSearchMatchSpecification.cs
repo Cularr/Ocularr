@@ -34,9 +34,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return IsSatisfiedBy(remoteChapter, singleChapterSpec);
             }
 
-            if (searchCriteria is AnimeChapterSearchCriteria animeChapterSpec)
+            if (searchCriteria is SequentialChapterSearchCriteria sequentialChapterSpec)
             {
-                return IsSatisfiedBy(remoteChapter, animeChapterSpec);
+                return IsSatisfiedBy(remoteChapter, sequentialChapterSpec);
             }
 
             return DownloadSpecDecision.Accept();
@@ -65,9 +65,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, AnimeChapterSearchCriteria animeChapterSpec)
+        private DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, SequentialChapterSearchCriteria sequentialChapterSpec)
         {
-            if (remoteChapter.ParsedChapterInfo.FullVolume && !animeChapterSpec.IsVolumeSearch)
+            if (remoteChapter.ParsedChapterInfo.FullVolume && !sequentialChapterSpec.IsVolumeSearch)
             {
                 _logger.Debug("Full volume result during single chapter search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");

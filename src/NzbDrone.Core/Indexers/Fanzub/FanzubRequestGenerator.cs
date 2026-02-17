@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Indexers.Fanzub
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0)
+            if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0)
             {
                 var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetVolumeSearchStrings(v, searchCriteria.VolumeNumber)).ToList();
                 pageableRequests.Add(GetPagedRequests(string.Join("|", searchTitles)));
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return new IndexerPageableRequestChain();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SequentialChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
             var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.AbsoluteChapterNumber)).ToList();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
+            if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
             {
                 searchTitles.AddRange(searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.VolumeNumber, searchCriteria.ChapterNumber)).ToList());
             }
@@ -73,11 +73,11 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeVolumeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SequentialVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0)
+            if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0)
             {
                 var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetVolumeSearchStrings(v, searchCriteria.VolumeNumber)).ToList();
                 pageableRequests.Add(GetPagedRequests(string.Join("|", searchTitles)));

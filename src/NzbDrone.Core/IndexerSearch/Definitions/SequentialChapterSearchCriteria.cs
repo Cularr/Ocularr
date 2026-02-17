@@ -1,6 +1,6 @@
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {
-    public class AnimeChapterSearchCriteria : SearchCriteriaBase
+    public class SequentialChapterSearchCriteria : SearchCriteriaBase
     {
         public int AbsoluteChapterNumber { get; set; }
         public int ChapterNumber { get; set; }

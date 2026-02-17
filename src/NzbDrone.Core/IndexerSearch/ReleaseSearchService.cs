@@ -117,7 +117,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.Ordering == Order.Sequential)
             {
-                return await SearchAnimeVolume(series, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchSequentialVolume(series, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             if (series.Ordering == Order.Chronological)
@@ -365,7 +365,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSequential(Series series, Chapter chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
         {
-            var searchSpec = Get<AnimeChapterSearchCriteria>(series, new List<Chapter> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<SequentialChapterSearchCriteria>(series, new List<Chapter> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
 
             searchSpec.IsVolumeSearch = isVolumeSearch;
 
@@ -408,7 +408,7 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchAnimeVolume(Series series, List<Chapter> chapters, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchSequentialVolume(Series series, List<Chapter> chapters, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
@@ -434,7 +434,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             foreach (var volume in volumesToSearch)
             {
-                var searchSpec = Get<AnimeVolumeSearchCriteria>(series, volume, monitoredOnly, userInvokedSearch, interactiveSearch);
+                var searchSpec = Get<SequentialVolumeSearchCriteria>(series, volume, monitoredOnly, userInvokedSearch, interactiveSearch);
                 searchSpec.VolumeNumber = volume.VolumeNumber;
 
                 searchSpec.SceneTitles = volumeMappings
