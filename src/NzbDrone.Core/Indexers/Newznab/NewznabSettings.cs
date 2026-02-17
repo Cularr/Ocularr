@@ -75,11 +75,11 @@ namespace NzbDrone.Core.Indexers.Newznab
         [FieldDefinition(3, Label = "IndexerSettingsCategories", Type = FieldType.Select, SelectOptionsProviderAction = "newznabCategories", HelpText = "IndexerSettingsCategoriesHelpText")]
         public IEnumerable<int> Categories { get; set; }
 
-        [FieldDefinition(4, Label = "IndexerSettingsMangaCategories", Type = FieldType.Select, SelectOptionsProviderAction = "newznabCategories", HelpText = "IndexerSettingsAnimeCategoriesHelpText")]
+        [FieldDefinition(4, Label = "IndexerSettingsMangaCategories", Type = FieldType.Select, SelectOptionsProviderAction = "newznabCategories", HelpText = "IndexerSettingsMangaCategoriesHelpText")]
         public IEnumerable<int> MangaCategories { get; set; }
 
-        [FieldDefinition(5, Label = "IndexerSettingsAnimeStandardFormatSearch", Type = FieldType.Checkbox, HelpText = "IndexerSettingsAnimeStandardFormatSearchHelpText")]
-        public bool AnimeStandardFormatSearch { get; set; }
+        [FieldDefinition(5, Label = "IndexerSettingsSequentialFormatSearch", Type = FieldType.Checkbox, HelpText = "IndexerSettingsSequentialFormatSearchHelpText")]
+        public bool SequentialFormatSearch { get; set; }
 
         [FieldDefinition(6, Label = "IndexerSettingsAdditionalParameters", HelpText = "IndexerSettingsAdditionalNewznabParametersHelpText", Advanced = true)]
         public string AdditionalParameters { get; set; }

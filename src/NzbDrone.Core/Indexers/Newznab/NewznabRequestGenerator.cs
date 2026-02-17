@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             PageSize = 100;
         }
 
-        // Used for anime
+        // Used for sequential (absolute chapter number) searches
         private bool SupportsSearch
         {
             get
@@ -403,25 +403,27 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SequentialChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
             if (SupportsSearch)
             {
+                var categories = GetSearchCategories(searchCriteria);
+
                 AddTvIdPageableRequests(pageableRequests,
-                    Settings.MangaCategories,
+                    categories,
                     searchCriteria,
                     $"&q={searchCriteria.AbsoluteChapterNumber:00}");
 
-                var includeAnimeStandardFormatSearch = Settings.AnimeStandardFormatSearch &&
+                var includeSequentialFormatSearch = Settings.SequentialFormatSearch &&
                                                        searchCriteria.VolumeNumber > 0 &&
                                                        searchCriteria.ChapterNumber > 0;
 
-                if (includeAnimeStandardFormatSearch && SupportsChapterSearch)
+                if (includeSequentialFormatSearch && SupportsChapterSearch)
                 {
                     AddTvIdPageableRequests(pageableRequests,
-                        Settings.MangaCategories,
+                        categories,
                         searchCriteria,
                         $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
                 }
@@ -431,14 +433,14 @@ namespace NzbDrone.Core.Indexers.Newznab
                 foreach (var queryTitle in queryTitles)
                 {
                     pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.MangaCategories,
+                        categories,
                         "search",
                         $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.AbsoluteChapterNumber:00}"));
 
-                    if (includeAnimeStandardFormatSearch && SupportsChapterSearch)
+                    if (includeSequentialFormatSearch && SupportsChapterSearch)
                     {
                         pageableRequests.Add(GetPagedRequests(MaxPages,
-                            Settings.MangaCategories,
+                            categories,
                             "tvsearch",
                             $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}"));
                     }
@@ -448,7 +450,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeVolumeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SequentialVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -459,11 +461,13 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
             var volumeQueryTitles = TextSearchEngine == "raw" ? searchCriteria.AllVolumeSceneTitles : searchCriteria.CleanVolumeSceneTitles;
+            var categories = GetSearchCategories(searchCriteria);
 
-            if (Settings.AnimeStandardFormatSearch)
+            if (Settings.SequentialFormatSearch)
             {
+
                 AddTvIdPageableRequests(pageableRequests,
-                    Settings.MangaCategories,
+                    categories,
                     searchCriteria,
                     $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
             }
@@ -474,14 +478,14 @@ namespace NzbDrone.Core.Indexers.Newznab
                 {
                     // A volume title alias already identifies the volume, no need to add a volume number.
                     pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.AnimeCategories,
+                        categories,
                         "search",
                         $"&q={NewsnabifyTitle(queryTitle)}"));
                 }
-                else if (Settings.AnimeStandardFormatSearch)
+                else if (Settings.SequentialFormatSearch)
                 {
                     pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.MangaCategories,
+                        categories,
                         "tvsearch",
                         $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}"));
                 }
@@ -665,9 +669,13 @@ namespace NzbDrone.Core.Indexers.Newznab
 
         private IList<int> GetSearchCategories(SearchCriteriaBase searchCriteria)
         {
-            return searchCriteria.Series?.Ordering is Order.Sequential
+            // Select indexer categories based on the series content type, not its ordering.
+            // Manga, Manhwa, Manhua, Doujinshi → MangaCategories (manga-family indexer bucket).
+            // Comic, OneShot, Unknown → general Categories.
+            var comicType = searchCriteria.Series?.ComicType ?? SeriesType.Unknown;
+            return comicType is SeriesType.Manga or SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Doujinshi
                 ? Settings.MangaCategories.ToList()
-                : Settings.Categories.ToList(); // TODO: Search Categories ae not correctly applied
+                : Settings.Categories.ToList();
         }
     }
 }

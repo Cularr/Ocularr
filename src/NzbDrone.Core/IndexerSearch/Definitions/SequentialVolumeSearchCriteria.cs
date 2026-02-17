@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {
-    public class AnimeVolumeSearchCriteria : SearchCriteriaBase
+    public class SequentialVolumeSearchCriteria : SearchCriteriaBase
     {
         public int VolumeNumber { get; set; }
         public List<string> VolumeSceneTitles { get; set; } = [];

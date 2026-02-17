@@ -78,8 +78,8 @@ namespace NzbDrone.Core.Indexers
         public abstract Task<IList<ReleaseInfo>> Fetch(SingleChapterSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(DailyChapterSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(DailyVolumeSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(AnimeChapterSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(AnimeVolumeSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(SequentialChapterSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(SequentialVolumeSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(SpecialChapterSearchCriteria searchCriteria);
         public abstract HttpRequest GetDownloadRequest(string link);
 

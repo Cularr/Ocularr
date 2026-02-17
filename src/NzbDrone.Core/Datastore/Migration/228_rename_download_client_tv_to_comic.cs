@@ -50,6 +50,13 @@ namespace NzbDrone.Core.Datastore.Migration
                 "UPDATE \"Indexers\" " +
                 "SET \"Settings\" = REPLACE(\"Settings\", '\"AnimeCategories\":', '\"MangaCategories\":')" +
                 " WHERE \"Implementation\" IN ('Newznab', 'Torznab')");
+
+            // Rename AnimeStandardFormatSearch → SequentialFormatSearch in stored indexer settings.
+            // The C# property was renamed; existing stored JSON keys must be updated to match.
+            Execute.Sql(
+                "UPDATE \"Indexers\" " +
+                "SET \"Settings\" = REPLACE(\"Settings\", '\"AnimeStandardFormatSearch\":', '\"SequentialFormatSearch\":')" +
+                " WHERE \"Implementation\" IN ('Newznab', 'Torznab', 'Fanzub', 'Nyaa')");
         }
     }
 }
