@@ -35,8 +35,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                           IHandle<SeriesDeletedEvent>
     {
         private readonly IParsingService _parsingService;
-        private readonly IHistoryService _historyService;
         private readonly ISeriesService _seriesService;
+        private readonly IExternalLinkService _externalLinkService;
+        private readonly IHistoryService _historyService;
         private readonly IDownloadHistoryService _downloadHistoryService;
         private readonly IRemoteChapterAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
@@ -46,6 +47,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private readonly ICached<TrackedDownload> _cache;
 
         public TrackedDownloadService(IParsingService parsingService,
+                                      IExternalLinkService externalLinkService,
                                       IHistoryService historyService,
                                       ISeriesService seriesService,
                                       IDownloadHistoryService downloadHistoryService,
@@ -56,8 +58,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                       Logger logger)
         {
             _parsingService = parsingService;
-            _historyService = historyService;
             _seriesService = seriesService;
+            _externalLinkService = externalLinkService;
+            _historyService = historyService;
             _downloadHistoryService = downloadHistoryService;
             _aggregationService = aggregationService;
             _formatCalculator = formatCalculator;
@@ -152,10 +155,28 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         trackedDownload.RemoteChapter?.Series == null ||
                         trackedDownload.RemoteChapter.Chapters.Empty())
                     {
-                        // Try parsing the original source title and if that fails, try parsing it as a special
-                        // TODO: Pass the BAKA ID  and others in as well so we have a better chance for finding the item
+                        // Try parsing the original source title and if that fails, try parsing it as a special.
+                        // Resolve bakaId and externalIds from history series to improve match accuracy.
+                        var historyBakaId = 0;
+                        Dictionary<string, string> historyExternalIds = null;
+
+                        if (firstHistoryItem.SeriesId > 0)
+                        {
+                            var historySeries = _seriesService.GetSeries(firstHistoryItem.SeriesId);
+
+                            if (historySeries != null)
+                            {
+                                historyBakaId = historySeries.BakaId;
+                                var links = _externalLinkService.GetBySeriesId(historySeries.Id);
+                                if (links.Any())
+                                {
+                                    historyExternalIds = links.ToDictionary(l => l.Name, l => l.ExternalId);
+                                }
+                            }
+                        }
+
                         parsedChapterInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
-                                            _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, 0);
+                                            _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, historyBakaId, externalIds: historyExternalIds);
 
                         if (parsedChapterInfo != null)
                         {

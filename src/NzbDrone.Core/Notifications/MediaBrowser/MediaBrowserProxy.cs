@@ -62,32 +62,25 @@ namespace NzbDrone.Core.Notifications.Emby
             {
                 var paths = ProcessGetRequest<MediaBrowserItems>(request).Items.GroupBy(item =>
                 {
-                    if (item is { ProviderIds.Baka: int bakaid } && bakaid != 0 && bakaid == series.BakaId)
+                    if (item is { ProviderIds.BakaId: int bakaId } && bakaId != 0 && bakaId == series.BakaId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    // TODO: Remap to Baka provided providers
-                    var seriesImdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
-                    if (item is { ProviderIds.Imdb: string imdbid } && imdbid == seriesImdbId)
+                    var seriesMalId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MyAnimeList")?.ExternalId;
+                    if (item.ProviderIds?.MyAnimeList != null && item.ProviderIds.MyAnimeList == seriesMalId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesTvMazeId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TVMaze")?.ExternalId;
-                    if (item is { ProviderIds.TvMaze: int tvmazeid } && tvmazeid != 0 && int.TryParse(seriesTvMazeId, out var tvMazeIdParsed) && tvmazeid == tvMazeIdParsed)
+                    var seriesAniListId = _externalLinkService.FindBySeriesIdAndName(series.Id, "AniList")?.ExternalId;
+                    if (item.ProviderIds?.AniList != null && item.ProviderIds.AniList == seriesAniListId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesTmdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId;
-                    if (item is { ProviderIds.Tmdb: int tmdbid } && tmdbid != 0 && int.TryParse(seriesTmdbId, out var tmdbIdParsed) && tmdbid == tmdbIdParsed)
-                    {
-                        return MediaBrowserMatchQuality.Id;
-                    }
-
-                    var seriesTvRageId = _externalLinkService.FindBySeriesIdAndName(series.Id, "TVRage")?.ExternalId;
-                    if (item is { ProviderIds.TvRage: int tvrageid } && tvrageid != 0 && int.TryParse(seriesTvRageId, out var tvRageIdParsed) && tvrageid == tvRageIdParsed)
+                    var seriesMangaUpdatesId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaUpdates")?.ExternalId;
+                    if (item.ProviderIds?.MangaUpdates != null && item.ProviderIds.MangaUpdates == seriesMangaUpdatesId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }

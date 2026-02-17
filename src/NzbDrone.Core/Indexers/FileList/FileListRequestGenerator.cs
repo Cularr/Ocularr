@@ -73,11 +73,6 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            // FileList has absolute releases in E01 format but also release sin S01E01 format, likely by imdb numbering but we only have baka numbering... so we try those as fallback to abs.
-            pageableRequests.AddTier();
-
-            pageableRequests.AddTier();
-
             AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&chapter={searchCriteria.AbsoluteChapterNumber}");
             pageableRequests.AddTier();
             foreach (var eps in searchCriteria.Chapters)

@@ -88,8 +88,20 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            // TODO: Possible to check more Ids here
             releaseInfo.BakaId = GetBakaId(item);
+
+            var externalIds = new Dictionary<string, string>();
+            TryAddExternalId(item, externalIds, "malid",          "MyAnimeList");
+            TryAddExternalId(item, externalIds, "anilistid",      "AniList");
+            TryAddExternalId(item, externalIds, "mangaupdatesid", "MangaUpdates");
+            TryAddExternalId(item, externalIds, "imdbid",         "IMDb");
+            TryAddExternalId(item, externalIds, "rid",            "TVRage");
+            TryAddExternalId(item, externalIds, "tvmazeid",       "TVMaze");
+            TryAddExternalId(item, externalIds, "tmdbid",         "TMDB");
+            if (externalIds.Any())
+            {
+                releaseInfo.ExternalIds = externalIds;
+            }
 
             releaseInfo.IndexerFlags = GetFlags(item);
 
@@ -170,6 +182,15 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             return 0;
+        }
+
+        private void TryAddExternalId(XElement item, Dictionary<string, string> dict, string attrName, string linkName)
+        {
+            var val = TryGetNewznabAttribute(item, attrName);
+            if (val.IsNotNullOrWhiteSpace())
+            {
+                dict[linkName] = val;
+            }
         }
 
         protected IndexerFlags GetFlags(XElement item)

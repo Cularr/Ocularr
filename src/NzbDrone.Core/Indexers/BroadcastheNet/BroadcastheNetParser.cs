@@ -92,16 +92,6 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                 // TODO: Possible to check against more Baka provided services
 
-                /*if (torrent.TvrageID is > 0)
-                {
-                    torrentInfo.TvRageId = torrent.TvrageID.Value;
-                }
-
-                if (torrent.ImdbID.IsNotNullOrWhiteSpace() && int.TryParse(torrent.ImdbID, out var imdbId) && imdbId > 0)
-                {
-                    torrentInfo.ImdbId = $"tt{imdbId:D7}";
-                }*/
-
                 results.Add(torrentInfo);
             }
 

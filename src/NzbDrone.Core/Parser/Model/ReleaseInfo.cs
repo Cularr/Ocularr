@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Parser.Model
         public int VolumeSearchMaximumSingleChapterAge { get; set; }
         public DownloadProtocol DownloadProtocol { get; set; }
         public int BakaId { get; set; }
+        public Dictionary<string, string> ExternalIds { get; set; } = new();
         public DateTime PublishDate { get; set; }
 
         public string Origin { get; set; }
