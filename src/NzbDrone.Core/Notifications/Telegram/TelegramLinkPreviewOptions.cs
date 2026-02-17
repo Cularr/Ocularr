@@ -17,6 +17,6 @@ public class TelegramLinkPreviewOptions
     public TelegramLinkPreviewOptions(List<ExternalLink> links, TelegramSettings settings)
     {
         IsDisabled = (MetadataLinkPreviewType)settings.LinkPreview == MetadataLinkPreviewType.None;
-        Url = links.FirstOrDefault(l => l.Name.IsNotNullOrWhiteSpace()).Url.AbsoluteUri;
+        Url = links.FirstOrDefault(l => l.Name.IsNotNullOrWhiteSpace()).Url;
     }
 }

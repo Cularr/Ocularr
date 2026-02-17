@@ -21,6 +21,7 @@ public class SeriesResource : RestResource
     public DateTime? PreviousReleasing { get; set; }
     public List<string>? Publishers { get; set; }
     public ReleaseSchedule ReleaseSchedule { get; set; }
+    public SeriesType SeriesType { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
@@ -37,7 +38,7 @@ public class SeriesResource : RestResource
     public List<ExternalLink> ExternalLinks { get; set; } = new();
     public DateTime? FirstReleased { get; set; }
     public DateTime? LastReleased { get; set; }
-    public Order SeriesType { get; set; }
+    public Order Ordering { get; set; }
     public string? CleanTitle { get; set; }
     public string? ImdbId { get; set; }
     public string? TitleSlug { get; set; }
@@ -86,7 +87,7 @@ public static class SeriesResourceMapper
             ExternalLinks = new List<ExternalLink>(),
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
-            SeriesType = model.Ordering,
+            Ordering = model.Ordering,
             CleanTitle = model.CleanTitle,
             TitleSlug = model.TitleSlug,
             ContentRating = model.ContentRating,
@@ -122,7 +123,7 @@ public static class SeriesResourceMapper
             PagesPerChapter = resource.PagesPerChapter,
             BakaId = resource.BakaId,
             FirstReleased = resource.FirstReleased,
-            Ordering = resource.SeriesType,
+            Ordering = resource.Ordering,
             CleanTitle = resource.CleanTitle,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,

@@ -206,7 +206,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 {
                     Name = link.Name,
                     ExternalId = link.ExternalId,
-                    Url = new Uri(link.Url)
+                    Url = link.Url
                 });
             }
 
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Overview = gutterSeries.Overview;
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
-            series.ComicType = MapSeriesType(gutterSeries.Type);
+            series.SeriesType = MapSeriesType(gutterSeries.Type);
             series.Ratings = MapRatings(gutterSeries.Rating);
 
             if (gutterSeries.PagesPerChapter.HasValue)

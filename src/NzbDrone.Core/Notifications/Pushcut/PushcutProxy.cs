@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Notifications.Pushcut
                 payload.Actions.Add(new PushcutAction
                 {
                     Name = link.Name,
-                    Url = link.Url.ToString()
+                    Url = link.Url
                 });
             }
 
