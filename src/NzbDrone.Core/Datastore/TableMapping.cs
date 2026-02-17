@@ -175,6 +175,8 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<ImportListExclusion>("ImportListExclusions").RegisterModel();
 
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
+
+            Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
         }
 
         private static void RegisterMappers()

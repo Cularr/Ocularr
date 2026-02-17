@@ -647,8 +647,8 @@ namespace NzbDrone.Core.Indexers.Newznab
             // Select indexer categories based on the series content type, not its ordering.
             // Manga, Manhwa, Manhua, Doujinshi → MangaCategories (manga-family indexer bucket).
             // Comic, OneShot, Unknown → general Categories.
-            var comicType = searchCriteria.Series?.ComicType ?? SeriesType.Unknown;
-            return comicType is SeriesType.Manga or SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Doujinshi
+            var seriesType = searchCriteria.Series?.SeriesType ?? SeriesType.Unknown;
+            return seriesType is SeriesType.Manga or SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Doujinshi
                 ? Settings.MangaCategories.ToList()
                 : Settings.Categories.ToList();
         }

@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Notifications.Gotify
                             if (externalLink.Name.EqualsIgnoreCase(linkType.ToString()) && externalLink.Url != null)
                             {
                                 linkText = externalLink.Name;
-                                linkUrl = externalLink.Url.ToString();
+                                linkUrl = externalLink.Url;
                                 break;
                             }
                         }

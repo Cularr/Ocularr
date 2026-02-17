@@ -17,6 +17,8 @@ namespace NzbDrone.Core.Parser.Model
         public string Title { get; set; }
         public int Year { get; set; }
         public int BakaId { get; set; }
+
+        // TODO: user external links
         public int TmdbId { get; set; }
         public string ImdbId { get; set; }
         public int MalId { get; set; }
