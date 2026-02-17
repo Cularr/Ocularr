@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         public static List<FieldSelectOption<int>> GetFieldSelectOptions(List<NewznabCategory> categories)
         {
             // Categories not relevant for Sonarr
-            var ignoreCategories = new[] { 1000, 3000, 4000, 6000, 7000 };
+            var ignoreCategories = new[] { 1000, 3000, 4000, 6000 };
 
             // And maybe relevant for specific users
             var unimportantCategories = new[] { 0, 2000 };

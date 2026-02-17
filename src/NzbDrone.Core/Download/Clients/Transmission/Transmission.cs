@@ -41,8 +41,8 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             }
 
             // set post-import category
-            if (Settings.TvImportedCategory.IsNotNullOrWhiteSpace() &&
-                Settings.TvImportedCategory != Settings.TvCategory)
+            if (Settings.ComicImportedCategory.IsNotNullOrWhiteSpace() &&
+                Settings.ComicImportedCategory != Settings.ComicCategory)
             {
                 var hash = downloadClientItem.DownloadId.ToLowerInvariant();
                 var torrent = _proxy.GetTorrents(new[] { hash }, Settings).FirstOrDefault();
@@ -56,18 +56,18 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                 try
                 {
                     var labels = torrent.Labels.ToHashSet(StringComparer.InvariantCultureIgnoreCase);
-                    labels.Add(Settings.TvImportedCategory);
+                    labels.Add(Settings.ComicImportedCategory);
 
-                    if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+                    if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
                     {
-                        labels.Remove(Settings.TvCategory);
+                        labels.Remove(Settings.ComicCategory);
                     }
 
                     _proxy.SetTorrentLabels(hash, labels, Settings);
                 }
                 catch (DownloadClientException ex)
                 {
-                    _logger.Warn(ex, "Failed to set post-import torrent label \"{0}\" for {1} in Transmission.", Settings.TvImportedCategory, downloadClientItem.Title);
+                    _logger.Warn(ex, "Failed to set post-import torrent label \"{0}\" for {1} in Transmission.", Settings.ComicImportedCategory, downloadClientItem.Title);
                 }
             }
         }

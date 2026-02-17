@@ -49,18 +49,18 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
         public override void MarkItemAsImported(DownloadClientItem downloadClientItem)
         {
             // Set post-import label
-            if (Settings.TvImportedCategory.IsNotNullOrWhiteSpace() &&
-                Settings.TvImportedCategory != Settings.TvCategory)
+            if (Settings.ComicImportedCategory.IsNotNullOrWhiteSpace() &&
+                Settings.ComicImportedCategory != Settings.ComicCategory)
             {
                 try
                 {
-                    _proxy.SetTorrentLabel(downloadClientItem.DownloadId.ToLower(), Settings.TvImportedCategory, Settings);
+                    _proxy.SetTorrentLabel(downloadClientItem.DownloadId.ToLower(), Settings.ComicImportedCategory, Settings);
                 }
                 catch (Exception ex)
                 {
                     _logger.Warn(ex,
                         "Failed to set torrent post-import label \"{0}\" for {1} in rTorrent. Does the label exist?",
-                        Settings.TvImportedCategory,
+                        Settings.ComicImportedCategory,
                         downloadClientItem.Title);
                 }
             }
@@ -81,9 +81,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 
         protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
         {
-            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentTvPriority : Settings.OlderTvPriority);
+            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
-            _proxy.AddTorrentFromUrl(magnetLink, Settings.TvCategory, priority, Settings.TvDirectory, Settings);
+            _proxy.AddTorrentFromUrl(magnetLink, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 
             var tries = 10;
             var retryDelay = 500;
@@ -101,9 +101,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 
         protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
         {
-            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentTvPriority : Settings.OlderTvPriority);
+            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
-            _proxy.AddTorrentFromFile(filename, fileContent, Settings.TvCategory, priority, Settings.TvDirectory, Settings);
+            _proxy.AddTorrentFromFile(filename, fileContent, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 
             var tries = 10;
             var retryDelay = 500;
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             foreach (var torrent in torrents)
             {
                 // Don't concern ourselves with categories other than specified
-                if (Settings.TvCategory.IsNotNullOrWhiteSpace() && torrent.Category != Settings.TvCategory)
+                if (Settings.ComicCategory.IsNotNullOrWhiteSpace() && torrent.Category != Settings.ComicCategory)
                 {
                     continue;
                 }
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
                 }
 
                 var item = new DownloadClientItem();
-                item.DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.TvImportedCategory.IsNotNullOrWhiteSpace());
+                item.DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.ComicImportedCategory.IsNotNullOrWhiteSpace());
                 item.Title = torrent.Name;
                 item.DownloadId = torrent.Hash;
                 item.OutputPath = _remotePathMappingService.RemapRemoteToLocal(Settings.Host, new OsPath(torrent.Path));

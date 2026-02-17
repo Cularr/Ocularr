@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Download.Clients.NzbVortex
 
         protected override string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent)
         {
-            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentTvPriority : Settings.OlderTvPriority;
+            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
 
             var response = _proxy.DownloadNzb(fileContent, filename, priority, Settings);
 
@@ -213,13 +213,13 @@ namespace NzbDrone.Core.Download.Clients.NzbVortex
 
         private ValidationFailure TestCategory()
         {
-            var group = GetGroups().FirstOrDefault(c => c.GroupName == Settings.TvCategory);
+            var group = GetGroups().FirstOrDefault(c => c.GroupName == Settings.ComicCategory);
 
             if (group == null)
             {
-                if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+                if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
                 {
-                    return new NzbDroneValidationFailure("TvCategory", _localizationService.GetLocalizedString("DownloadClientValidationGroupMissing"))
+                    return new NzbDroneValidationFailure("ComicCategory", _localizationService.GetLocalizedString("DownloadClientValidationGroupMissing"))
                     {
                         DetailedDescription = _localizationService.GetLocalizedString("DownloadClientValidationGroupMissingDetail", new Dictionary<string, object> { { "clientName", Name } })
                     };

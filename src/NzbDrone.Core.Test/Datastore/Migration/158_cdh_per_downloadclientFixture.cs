@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Settings = new RTorrentSettings
                     {
                         Host = "127.0.0.1",
-                        TvCategory = "abc",
+                        ComicCategory = "abc",
                         UrlBase = "/my/"
                     }.ToJson(),
                     ConfigContract = "RTorrentSettings"

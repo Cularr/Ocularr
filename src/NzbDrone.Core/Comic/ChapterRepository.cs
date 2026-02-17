@@ -292,8 +292,7 @@ namespace NzbDrone.Core.Comic
             var builder = Builder()
                 .Join<Chapter, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Chapter>(f => f.ChapterFileId == 0)
-                .Where<Chapter>(f => f.VolumeNumber >= startingVolumeNumber)
-                .Where(BuildReleaseDateUtcCutoffWhereClause(currentTime));
+                .Where<Chapter>(f => f.VolumeNumber >= startingVolumeNumber);
 
             if (seriesTags is { Count: > 0 })
             {
@@ -301,18 +300,6 @@ namespace NzbDrone.Core.Comic
             }
 
             return builder;
-        }
-
-        private string BuildReleaseDateUtcCutoffWhereClause(DateTime currentTime)
-        {
-            if (_database.DatabaseType == DatabaseType.PostgreSQL)
-            {
-                return string.Format("\"Chapters\".\"ReleaseDateUtc\" + make_interval(mins => \"Series\".\"Runtime\") <= '{0}'",
-                                     currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
-            }
-
-            return string.Format("datetime(strftime('%s', \"Chapters\".\"ReleaseDateUtc\") + \"Series\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
-                                 currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
         private SqlBuilder ChaptersWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingVolumeNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)

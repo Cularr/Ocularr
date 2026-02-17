@@ -38,8 +38,8 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
 
         protected override string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent)
         {
-            var category = Settings.TvCategory;
-            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentTvPriority : Settings.OlderTvPriority;
+            var category = Settings.ComicCategory;
+            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
             var addpaused = Settings.AddPaused;
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, addpaused, Settings);
 
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
 
         public override IEnumerable<DownloadClientItem> GetItems()
         {
-            return GetQueue().Concat(GetHistory()).Where(downloadClientItem => downloadClientItem.Category == Settings.TvCategory);
+            return GetQueue().Concat(GetHistory()).Where(downloadClientItem => downloadClientItem.Category == Settings.ComicCategory);
         }
 
         public override void RemoveItem(DownloadClientItem item, bool deleteData)
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
         {
             var config = _proxy.GetConfig(Settings);
 
-            var category = GetCategories(config).FirstOrDefault(v => v.Name == Settings.TvCategory);
+            var category = GetCategories(config).FirstOrDefault(v => v.Name == Settings.ComicCategory);
 
             var status = new DownloadClientInfo
             {
@@ -305,9 +305,9 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
             var config = _proxy.GetConfig(Settings);
             var categories = GetCategories(config);
 
-            if (!Settings.TvCategory.IsNullOrWhiteSpace() && !categories.Any(v => v.Name == Settings.TvCategory))
+            if (!Settings.ComicCategory.IsNullOrWhiteSpace() && !categories.Any(v => v.Name == Settings.ComicCategory))
             {
-                return new NzbDroneValidationFailure("TvCategory", _localizationService.GetLocalizedString("DownloadClientValidationCategoryMissing"))
+                return new NzbDroneValidationFailure("ComicCategory", _localizationService.GetLocalizedString("DownloadClientValidationCategoryMissing"))
                 {
                     InfoLink = _proxy.GetBaseUrl(Settings),
                     DetailedDescription = _localizationService.GetLocalizedString("DownloadClientValidationCategoryMissingDetail", new Dictionary<string, object> { { "clientName", Name } })
