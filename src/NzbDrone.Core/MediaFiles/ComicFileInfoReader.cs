@@ -8,6 +8,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Qualities;
 using SixLabors.ImageSharp;
 using UglyToad.PdfPig;
@@ -26,6 +27,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
+        private readonly IMetronInfoXmlParser _metronInfoXmlParser;
+        private readonly IMetronInfoMapper _metronInfoMapper;
         private readonly Logger _logger;
         private static readonly IContentInspector _contentInspector;
 
@@ -74,11 +77,15 @@ namespace NzbDrone.Core.MediaFiles
             IDiskProvider diskProvider,
             IComicArchiveService comicArchiveService,
             IComicInfoXmlParser comicInfoXmlParser,
+            IMetronInfoXmlParser metronInfoXmlParser,
+            IMetronInfoMapper metronInfoMapper,
             Logger logger)
         {
             _diskProvider = diskProvider;
             _comicArchiveService = comicArchiveService;
             _comicInfoXmlParser = comicInfoXmlParser;
+            _metronInfoXmlParser = metronInfoXmlParser;
+            _metronInfoMapper = metronInfoMapper;
             _logger = logger;
         }
 
@@ -142,10 +149,17 @@ namespace NzbDrone.Core.MediaFiles
                 ContainerFormat = GetContainerFormat(filename)
             };
 
-            var comicInfo = _comicArchiveService.ExtractComicInfo(filename);
-            if (comicInfo != null)
+            var metadata = _comicArchiveService.ExtractMetadata(filename);
+
+            if (metadata.HasMetronInfo)
             {
-                PopulateFromComicInfo(model, comicInfo);
+                PopulateFromMetronInfo(model, metadata.MetronInfo);
+                _logger.Debug("Populated comic info from MetronInfo.xml: {0}", filename);
+            }
+            else if (metadata.HasComicInfo)
+            {
+                PopulateFromComicInfo(model, metadata.ComicInfo);
+                _logger.Debug("Populated comic info from ComicInfo.xml: {0}", filename);
             }
 
             SampleArchiveImages(filename, model);
@@ -166,25 +180,50 @@ namespace NzbDrone.Core.MediaFiles
                 ContainerFormat = "folder"
             };
 
-            var comicInfoPath = Path.Combine(folderPath, "ComicInfo.xml");
-            if (_diskProvider.FileExists(comicInfoPath))
+            var metadataLoaded = false;
+
+            var metronInfoPath = Path.Combine(folderPath, "MetronInfo.xml");
+            if (_diskProvider.FileExists(metronInfoPath))
             {
                 try
                 {
-                    var comicInfo = _comicInfoXmlParser.Parse(_diskProvider.ReadAllText(comicInfoPath));
-                    if (comicInfo != null)
+                    var metronInfo = _metronInfoXmlParser.Parse(_diskProvider.ReadAllText(metronInfoPath));
+                    if (metronInfo != null)
                     {
-                        PopulateFromComicInfo(model, comicInfo);
+                        PopulateFromMetronInfo(model, metronInfo);
+                        metadataLoaded = true;
+                        _logger.Debug("Populated comic info from MetronInfo.xml in folder: {0}", folderPath);
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warn(ex, "Failed to read ComicInfo.xml from folder: {0}", folderPath);
+                    _logger.Warn(ex, "Failed to read MetronInfo.xml from folder: {0}", folderPath);
+                }
+            }
+
+            if (!metadataLoaded)
+            {
+                var comicInfoPath = Path.Combine(folderPath, "ComicInfo.xml");
+                if (_diskProvider.FileExists(comicInfoPath))
+                {
+                    try
+                    {
+                        var comicInfo = _comicInfoXmlParser.Parse(_diskProvider.ReadAllText(comicInfoPath));
+                        if (comicInfo != null)
+                        {
+                            PopulateFromComicInfo(model, comicInfo);
+                            _logger.Debug("Populated comic info from ComicInfo.xml in folder: {0}", folderPath);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Failed to read ComicInfo.xml from folder: {0}", folderPath);
+                    }
                 }
             }
 
             var imageFiles = _diskProvider.GetFiles(folderPath, true)
-                .Where(f => ImageExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                .Where(f => ImageExtensions.Contains(Path.GetExtension(f).TrimStart('.').ToLowerInvariant()))
                 .ToList();
 
             model.PageCount = imageFiles.Count;
@@ -598,6 +637,169 @@ namespace NzbDrone.Core.MediaFiles
 
             model.QualitySource = DetermineQualitySource(info.Format, info.ScanInformation);
         }
+
+        private void PopulateFromMetronInfo(ComicMediaInfoModel model, MetronInfoModel info)
+        {
+            model.PageCount = info.PageCount;
+            model.LanguageISO = info.Series?.Language;
+            model.Publisher = info.Publisher?.Name;
+            if (info.Series != null)
+            {
+                model.Series = info.Series.Name;
+                model.Volume = info.Series.Volume;
+
+                if (info.Series.Format.IsNotNullOrWhiteSpace())
+                {
+                    model.QualitySource = DetermineQualitySourceFromMetronFormat(info.Series.Format);
+                }
+            }
+
+            model.Number = info.Number;
+
+            if (info.Stories?.Count > 0)
+            {
+                model.Title = info.Stories[0].Title;
+            }
+
+            if (info.Arcs?.Count > 0)
+            {
+                model.StoryArc = string.Join(", ", info.Arcs.Select(a => a.Name));
+            }
+
+            model.ContentRating = FormatMetronAgeRating(info.AgeRating);
+
+            if (info.Credits?.Count > 0)
+            {
+                var writers = new List<string>();
+                var pencillers = new List<string>();
+                var inkers = new List<string>();
+                var colorists = new List<string>();
+                var letterers = new List<string>();
+                var coverArtists = new List<string>();
+                var translators = new List<string>();
+
+                foreach (var credit in info.Credits)
+                {
+                    var creatorName = credit.Creator?.Value;
+
+                    if (creatorName.IsNullOrWhiteSpace())
+                    {
+                        continue;
+                    }
+
+                    foreach (var role in credit.Roles ?? Enumerable.Empty<MetronInfoRole>())
+                    {
+                        switch (role.Name)
+                        {
+                            case MetronRoleValues.Writer:
+                            case MetronRoleValues.Script:
+                            case MetronRoleValues.Story:
+                            case MetronRoleValues.Plot:
+                                if (!writers.Contains(creatorName))
+                                {
+                                    writers.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Penciller:
+                            case MetronRoleValues.Artist:
+                            case MetronRoleValues.Illustrator:
+                            case MetronRoleValues.Breakdowns:
+                            case MetronRoleValues.Layouts:
+                                if (!pencillers.Contains(creatorName))
+                                {
+                                    pencillers.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Inker:
+                            case MetronRoleValues.Embellisher:
+                            case MetronRoleValues.Finishes:
+                            case MetronRoleValues.InkAssists:
+                                if (!inkers.Contains(creatorName))
+                                {
+                                    inkers.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Colorist:
+                            case MetronRoleValues.ColorSeparations:
+                            case MetronRoleValues.ColorAssists:
+                            case MetronRoleValues.ColorFlats:
+                            case MetronRoleValues.DigitalArtTechnician:
+                            case MetronRoleValues.GrayTone:
+                                if (!colorists.Contains(creatorName))
+                                {
+                                    colorists.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Letterer:
+                                if (!letterers.Contains(creatorName))
+                                {
+                                    letterers.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Cover:
+                                if (!coverArtists.Contains(creatorName))
+                                {
+                                    coverArtists.Add(creatorName);
+                                }
+
+                                break;
+
+                            case MetronRoleValues.Translator:
+                                if (!translators.Contains(creatorName))
+                                {
+                                    translators.Add(creatorName);
+                                }
+
+                                break;
+                        }
+                    }
+                }
+
+                model.Writers = writers.Count > 0 ? string.Join(", ", writers) : null;
+                model.Pencillers = pencillers.Count > 0 ? string.Join(", ", pencillers) : null;
+                model.Inkers = inkers.Count > 0 ? string.Join(", ", inkers) : null;
+                model.Colorists = colorists.Count > 0 ? string.Join(", ", colorists) : null;
+                model.Letterers = letterers.Count > 0 ? string.Join(", ", letterers) : null;
+                model.CoverArtists = coverArtists.Count > 0 ? string.Join(", ", coverArtists) : null;
+                model.Translators = translators.Count > 0 ? string.Join(", ", translators) : null;
+            }
+
+            if (!string.IsNullOrWhiteSpace(info.MangaVolume))
+            {
+                model.IsRightToLeft = true;
+            }
+        }
+
+        private static QualitySource DetermineQualitySourceFromMetronFormat(string format) => format switch
+        {
+            MetronSeriesFormat.DigitalChapter => QualitySource.Digital,
+            MetronSeriesFormat.GraphicNovel => QualitySource.Retail,
+            MetronSeriesFormat.Hardcover => QualitySource.Retail,
+            MetronSeriesFormat.Omnibus => QualitySource.Retail,
+            MetronSeriesFormat.TradePaperback => QualitySource.Retail,
+            _ => QualitySource.Unknown
+        };
+
+        private static string FormatMetronAgeRating(MetronAgeRating rating) => rating switch
+        {
+            MetronAgeRating.Everyone => "Everyone",
+            MetronAgeRating.Teen => "Teen",
+            MetronAgeRating.TeenPlus => "Teen Plus",
+            MetronAgeRating.Mature => "Mature 17+",
+            MetronAgeRating.Explicit => "Explicit",
+            MetronAgeRating.Adult => "Adults Only 18+",
+            _ => null
+        };
 
         private static QualitySource DetermineQualitySource(string format, string scanInfo)
         {
