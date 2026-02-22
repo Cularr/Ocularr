@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Net;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.Parser.Model;
 
@@ -32,11 +33,29 @@ namespace NzbDrone.Core.ImportLists.Trakt
 
             foreach (var traktResponse in traktResponses)
             {
+                var ids = traktResponse.Show.Ids;
+                var externalLinks = new List<ExternalLink>();
+
+                if (ids.Imdb.IsNotNullOrWhiteSpace())
+                {
+                    externalLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = ids.Imdb });
+                }
+
+                if (ids.Tmdb.GetValueOrDefault() > 0)
+                {
+                    externalLinks.Add(new ExternalLink { Name = "TMDB", ExternalId = ids.Tmdb.Value.ToString() });
+                }
+
+                if (ids.Tvdb.GetValueOrDefault() > 0)
+                {
+                    externalLinks.Add(new ExternalLink { Name = "TVDB", ExternalId = ids.Tvdb.Value.ToString() });
+                }
+
                 series.AddIfNotNull(new ImportListItemInfo()
                 {
                     Title = traktResponse.Show.Title,
-                    BakaId = traktResponse.Show.Ids.Baka.GetValueOrDefault(),
-                    ImdbId = traktResponse.Show.Ids.Imdb
+                    BakaId = ids.Baka.GetValueOrDefault(),
+                    ExternalLinks = externalLinks
                 });
             }
 

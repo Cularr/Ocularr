@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.Parser.Model;
 
@@ -49,8 +50,11 @@ namespace NzbDrone.Core.ImportLists.AniList.List
 
                 var entry = new ImportListItemInfo
                 {
-                    AniListId = media.Id,
-                    Title = media.Title.UserPreferred ?? media.Title.UserRomaji
+                    Title = media.Title.UserPreferred ?? media.Title.UserRomaji,
+                    ExternalLinks = new List<ExternalLink>
+                    {
+                        new ExternalLink { Name = "AniList", ExternalId = media.Id.ToString() }
+                    }
                 };
 
                 result.Add(entry);

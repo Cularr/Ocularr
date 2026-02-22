@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
@@ -23,20 +24,24 @@ namespace NzbDrone.Common.Http
         HttpResponse Get(HttpRequest request);
         HttpResponse<T> Get<T>(HttpRequest request)
             where T : new();
+        HttpResponseAot<T> Get<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo);
         HttpResponse Head(HttpRequest request);
         HttpResponse Post(HttpRequest request);
         HttpResponse<T> Post<T>(HttpRequest request)
             where T : new();
+        HttpResponseAot<T> Post<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo);
 
         Task<HttpResponse> ExecuteAsync(HttpRequest request, CancellationToken cancellationToken = default);
         Task DownloadFileAsync(string url, string fileName, CancellationToken cancellationToken = default);
         Task<HttpResponse> GetAsync(HttpRequest request, CancellationToken cancellationToken = default);
         Task<HttpResponse<T>> GetAsync<T>(HttpRequest request, CancellationToken cancellationToken = default)
             where T : new();
+        Task<HttpResponseAot<T>> GetAsync<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo, CancellationToken cancellationToken = default);
         Task<HttpResponse> HeadAsync(HttpRequest request, CancellationToken cancellationToken = default);
         Task<HttpResponse> PostAsync(HttpRequest request, CancellationToken cancellationToken = default);
         Task<HttpResponse<T>> PostAsync<T>(HttpRequest request, CancellationToken cancellationToken = default)
             where T : new();
+        Task<HttpResponseAot<T>> PostAsync<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo, CancellationToken cancellationToken = default);
     }
 
     public class HttpClient : IHttpClient
@@ -341,6 +346,18 @@ namespace NzbDrone.Common.Http
             return Task.Run(() => GetAsync<T>(request)).GetAwaiter().GetResult();
         }
 
+        public async Task<HttpResponseAot<T>> GetAsync<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo, CancellationToken cancellationToken = default)
+        {
+            var response = await GetAsync(request, cancellationToken);
+            CheckResponseContentType(response);
+            return new HttpResponseAot<T>(response, jsonTypeInfo);
+        }
+
+        public HttpResponseAot<T> Get<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo)
+        {
+            return Task.Run(() => GetAsync(request, jsonTypeInfo)).GetAwaiter().GetResult();
+        }
+
         public Task<HttpResponse> HeadAsync(HttpRequest request, CancellationToken cancellationToken = default)
         {
             request.Method = HttpMethod.Head;
@@ -375,6 +392,18 @@ namespace NzbDrone.Common.Http
             where T : new()
         {
             return Task.Run(() => PostAsync<T>(request)).GetAwaiter().GetResult();
+        }
+
+        public async Task<HttpResponseAot<T>> PostAsync<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo, CancellationToken cancellationToken = default)
+        {
+            var response = await PostAsync(request, cancellationToken);
+            CheckResponseContentType(response);
+            return new HttpResponseAot<T>(response, jsonTypeInfo);
+        }
+
+        public HttpResponseAot<T> Post<T>(HttpRequest request, JsonTypeInfo<T> jsonTypeInfo)
+        {
+            return Task.Run(() => PostAsync(request, jsonTypeInfo)).GetAwaiter().GetResult();
         }
 
         private void CheckResponseContentType(HttpResponse response)

@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Parser.Model
         public ImportListItemInfo()
         {
             Volumes = new List<Volume>();
+            ExternalLinks = new List<ExternalLink>();
         }
 
         public int ImportListId { get; set; }
@@ -17,12 +18,7 @@ namespace NzbDrone.Core.Parser.Model
         public string Title { get; set; }
         public int Year { get; set; }
         public int BakaId { get; set; }
-
-        // TODO: user external links
-        public int TmdbId { get; set; }
-        public string ImdbId { get; set; }
-        public int MalId { get; set; }
-        public int AniListId { get; set; }
+        public List<ExternalLink> ExternalLinks { get; set; }
         public DateTime ReleaseDate { get; set; }
         public List<Volume> Volumes { get; set; }
 

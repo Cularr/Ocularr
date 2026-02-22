@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             httpRequest.AllowAutoRedirect = true;
             httpRequest.SuppressHttpError = true;
 
-            var httpResponse = _httpClient.Get<SeriesResource>(httpRequest);
+            var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
 
             if (httpResponse.HasHttpError)
             {
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                                                  .AddQueryParam("q", title.ToLower().Trim())
                                                  .Build();
 
-                var httpResponse = _httpClient.Get<SearchResponse>(httpRequest);
+                var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SearchResponse);
 
                 return httpResponse.Resource.Results?.Records?.SelectList(MapSearchResult) ?? new List<Series>();
             }
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             httpRequest.AllowAutoRedirect = true;
             httpRequest.SuppressHttpError = true;
 
-            var httpResponse = _httpClient.Get<SeriesResource>(httpRequest);
+            var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
 
             if (httpResponse.HasHttpError)
             {
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 httpRequest.AllowAutoRedirect = true;
                 httpRequest.SuppressHttpError = true;
 
-                var httpResponse = _httpClient.Get<SeriesResource>(httpRequest);
+                var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
 
                 if (httpResponse.HasHttpError)
                 {
