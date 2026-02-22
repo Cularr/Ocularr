@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using SharpCompress.Archives;
 
 namespace NzbDrone.Core.MediaFiles
@@ -11,6 +12,8 @@ namespace NzbDrone.Core.MediaFiles
     public interface IComicArchiveService
     {
         ComicInfoModel ExtractComicInfo(string archivePath);
+        MetronInfoModel ExtractMetronInfo(string archivePath);
+        ComicMetadata ExtractMetadata(string archivePath);
         Stream GetFirstImageEntry(string archivePath);
         List<string> GetImageEntries(string archivePath);
         Stream GetEntryStream(string archivePath, string entryName);
@@ -20,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicArchiveService : IComicArchiveService
     {
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
+        private readonly IMetronInfoXmlParser _metronInfoXmlParser;
         private readonly Logger _logger;
 
         private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -32,9 +36,10 @@ namespace NzbDrone.Core.MediaFiles
             "__macosx", ".ds_store", "thumbs.db", "desktop.ini"
         };
 
-        public ComicArchiveService(IComicInfoXmlParser comicInfoXmlParser, Logger logger)
+        public ComicArchiveService(IComicInfoXmlParser comicInfoXmlParser, IMetronInfoXmlParser metronInfoXmlParser, Logger logger)
         {
             _comicInfoXmlParser = comicInfoXmlParser;
+            _metronInfoXmlParser = metronInfoXmlParser;
             _logger = logger;
         }
 
@@ -72,6 +77,129 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn(ex, "Failed to extract ComicInfo.xml from archive: {0}", archivePath);
                 return null;
             }
+        }
+
+        public MetronInfoModel ExtractMetronInfo(string archivePath)
+        {
+            try
+            {
+                using var archive = OpenArchive(archivePath);
+
+                if (archive == null)
+                {
+                    return null;
+                }
+
+                var metronInfoEntry = archive.Entries
+                    .FirstOrDefault(e => !e.IsDirectory &&
+                                         e.Key != null &&
+                                         e.Key.EndsWith("MetronInfo.xml", StringComparison.OrdinalIgnoreCase));
+
+                if (metronInfoEntry == null)
+                {
+                    _logger.Debug("No MetronInfo.xml found in archive: {0}", archivePath);
+                    return null;
+                }
+
+                using var entryStream = metronInfoEntry.OpenEntryStream();
+                using var memoryStream = new MemoryStream();
+                entryStream.CopyTo(memoryStream);
+                memoryStream.Position = 0;
+
+                return _metronInfoXmlParser.Parse(memoryStream);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to extract MetronInfo.xml from archive: {0}", archivePath);
+                return null;
+            }
+        }
+
+        public ComicMetadata ExtractMetadata(string archivePath)
+        {
+            var metadata = new ComicMetadata();
+
+            try
+            {
+                using var archive = OpenArchive(archivePath);
+
+                if (archive == null)
+                {
+                    return metadata;
+                }
+
+                // Look for MetronInfo.xml (preferred) and ComicInfo.xml
+                IArchiveEntry metronInfoEntry = null;
+                IArchiveEntry comicInfoEntry = null;
+
+                foreach (var entry in archive.Entries)
+                {
+                    if (entry.IsDirectory || entry.Key == null)
+                    {
+                        continue;
+                    }
+
+                    if (entry.Key.EndsWith("MetronInfo.xml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        metronInfoEntry = entry;
+                    }
+                    else if (entry.Key.EndsWith("ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        comicInfoEntry = entry;
+                    }
+
+                    // Exit early if we found both
+                    if (metronInfoEntry != null && comicInfoEntry != null)
+                    {
+                        break;
+                    }
+                }
+
+                // Parse MetronInfo.xml if found
+                if (metronInfoEntry != null)
+                {
+                    try
+                    {
+                        using var entryStream = metronInfoEntry.OpenEntryStream();
+                        using var memoryStream = new MemoryStream();
+                        entryStream.CopyTo(memoryStream);
+                        memoryStream.Position = 0;
+                        metadata.MetronInfo = _metronInfoXmlParser.Parse(memoryStream);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Failed to parse MetronInfo.xml from archive: {0}", archivePath);
+                    }
+                }
+
+                // Parse ComicInfo.xml if found
+                if (comicInfoEntry != null)
+                {
+                    try
+                    {
+                        using var entryStream = comicInfoEntry.OpenEntryStream();
+                        using var memoryStream = new MemoryStream();
+                        entryStream.CopyTo(memoryStream);
+                        memoryStream.Position = 0;
+                        metadata.ComicInfo = _comicInfoXmlParser.Parse(memoryStream);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Failed to parse ComicInfo.xml from archive: {0}", archivePath);
+                    }
+                }
+
+                if (!metadata.HasMetadata)
+                {
+                    _logger.Debug("No metadata XML files found in archive: {0}", archivePath);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to extract metadata from archive: {0}", archivePath);
+            }
+
+            return metadata;
         }
 
         public Stream GetFirstImageEntry(string archivePath)
