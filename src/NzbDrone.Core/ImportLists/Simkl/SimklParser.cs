@@ -4,6 +4,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.Parser.Model;
 
@@ -37,20 +38,35 @@ namespace NzbDrone.Core.ImportLists.Simkl
             {
                 foreach (var show in jsonResponse.Anime)
                 {
-                    if (int.TryParse(show.Show.Ids.Baka, out var bakaId) && bakaId > 0 && show.AnimeType is SimklAnimeType.Tv or SimklAnimeType.Ona or SimklAnimeType.Ova or SimklAnimeType.Special)
-                    {
-                        series.AddIfNotNull(new ImportListItemInfo
-                        {
-                            Title = show.Show.Title,
-                            ImdbId = show.Show.Ids.Imdb,
-                            BakaId = bakaId,
-                            MalId = int.TryParse(show.Show.Ids.Mal, out var malId) ? malId : 0,
-                        });
-                    }
-                    else
+                    if (!(show.AnimeType is SimklAnimeType.Tv or SimklAnimeType.Ona or SimklAnimeType.Ova or SimklAnimeType.Special))
                     {
                         Logger.Warn("Skipping info grabbing for '{0}' because it is an unsupported content type.", show.Show.Title);
+                        continue;
                     }
+
+                    var animeLinks = new List<ExternalLink>();
+
+                    if (show.Show.Ids.Imdb.IsNotNullOrWhiteSpace())
+                    {
+                        animeLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = show.Show.Ids.Imdb });
+                    }
+
+                    if (int.TryParse(show.Show.Ids.Mal, out var malId) && malId > 0)
+                    {
+                        animeLinks.Add(new ExternalLink { Name = "MyAnimeList", ExternalId = malId.ToString() });
+                    }
+
+                    if (int.TryParse(show.Show.Ids.Tvdb, out var tvdbId) && tvdbId > 0)
+                    {
+                        animeLinks.Add(new ExternalLink { Name = "TVDB", ExternalId = tvdbId.ToString() });
+                    }
+
+                    series.AddIfNotNull(new ImportListItemInfo()
+                    {
+                        Title = show.Show.Title,
+                        BakaId = int.TryParse(show.Show.Ids.Baka, out var bakaId) ? bakaId : 0,
+                        ExternalLinks = animeLinks
+                    });
                 }
             }
 
@@ -58,11 +74,23 @@ namespace NzbDrone.Core.ImportLists.Simkl
             {
                 foreach (var show in jsonResponse.Shows)
                 {
-                    series.AddIfNotNull(new ImportListItemInfo
+                    var showLinks = new List<ExternalLink>();
+
+                    if (show.Show.Ids.Imdb.IsNotNullOrWhiteSpace())
+                    {
+                        showLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = show.Show.Ids.Imdb });
+                    }
+
+                    if (int.TryParse(show.Show.Ids.Tvdb, out var tvdbId) && tvdbId > 0)
+                    {
+                        showLinks.Add(new ExternalLink { Name = "TVDB", ExternalId = tvdbId.ToString() });
+                    }
+
+                    series.AddIfNotNull(new ImportListItemInfo()
                     {
                         Title = show.Show.Title,
                         BakaId = int.TryParse(show.Show.Ids.Baka, out var bakaId) ? bakaId : 0,
-                        ImdbId = show.Show.Ids.Imdb,
+                        ExternalLinks = showLinks
                     });
                 }
             }

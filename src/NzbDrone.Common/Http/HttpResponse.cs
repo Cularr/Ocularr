@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
@@ -110,5 +112,16 @@ namespace NzbDrone.Common.Http
         }
 
         public T Resource => _resource.Value;
+    }
+
+    public class HttpResponseAot<T> : HttpResponse
+    {
+        public HttpResponseAot(HttpResponse response, JsonTypeInfo<T> jsonTypeInfo)
+            : base(response.Request, response.Headers, response.ResponseData, response.StatusCode, response.Version)
+        {
+            Resource = JsonSerializer.Deserialize(response.Content, jsonTypeInfo);
+        }
+
+        public T Resource { get; private set; }
     }
 }

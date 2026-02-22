@@ -99,6 +99,7 @@ namespace NzbDrone.Core.Comic
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
             series.Status = seriesInfo.Status;
+            series.SeriesType = seriesInfo.SeriesType;
             series.CleanTitle = seriesInfo.CleanTitle;
             series.SortTitle = seriesInfo.SortTitle;
             series.LastInfoSync = DateTime.UtcNow;
@@ -127,8 +128,10 @@ namespace NzbDrone.Core.Comic
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 
-            var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
-            _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
+            // TODO: External links are already included in the GetSeriesInfo response.
+            // Merge into GetSeriesInfo return value to avoid duplicate API call.
+            // var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
+            // _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
 
             _refreshChapterService.RefreshChapterInfo(series, chapters);
 

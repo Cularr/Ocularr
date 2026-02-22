@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -11,20 +12,25 @@ namespace NzbDrone.Core.Comic
         List<ExternalLink> GetBySeriesId(int seriesId);
         ExternalLink FindBySeriesIdAndName(int seriesId, string name);
         ExternalLink FindByExternalId(string name, string externalId);
+
+        Series FindSeriesByExternalId(string name, string externalId);
         void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks);
     }
 
     public class ExternalLinkService : IExternalLinkService
     {
         private readonly IExternalLinkRepository _externalLinkRepository;
+        private readonly Lazy<ISeriesService> _seriesService;
         private readonly Logger _logger;
         private readonly ICachedDictionary<List<ExternalLink>> _seriesIdCache;
 
         public ExternalLinkService(IExternalLinkRepository externalLinkRepository,
+                                   Lazy<ISeriesService> seriesService,
                                    ICacheManager cacheManager,
                                    Logger logger)
         {
             _externalLinkRepository = externalLinkRepository;
+            _seriesService = seriesService;
             _logger = logger;
             _seriesIdCache = cacheManager.GetCacheDictionary<List<ExternalLink>>(GetType(), "series_id");
         }
@@ -59,6 +65,18 @@ namespace NzbDrone.Core.Comic
         public ExternalLink FindByExternalId(string name, string externalId)
         {
             return _externalLinkRepository.FindByExternalId(name, externalId);
+        }
+
+        public Series FindSeriesByExternalId(string name, string externalId)
+        {
+            var link = _externalLinkRepository.FindByExternalId(name, externalId);
+
+            if (link == null)
+            {
+                return null;
+            }
+
+            return _seriesService.Value.GetSeries(link.SeriesId);
         }
 
         public void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks)

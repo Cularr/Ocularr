@@ -3,6 +3,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.ImportLists.MyAnimeList
@@ -28,7 +29,10 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
                 series.AddIfNotNull(new ImportListItemInfo
                 {
                     Title = show.AnimeListInfo.Title,
-                    MalId = show.AnimeListInfo.Id
+                    ExternalLinks = new List<ExternalLink>
+                    {
+                        new ExternalLink { Name = "MyAnimeList", ExternalId = show.AnimeListInfo.Id.ToString() }
+                    }
                 });
             }
 

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.Notifications.Plex.PlexTv;
 using NzbDrone.Core.Notifications.Plex.Server;
@@ -37,15 +39,25 @@ namespace NzbDrone.Core.ImportLists.Plex
                 var imdbId = FindGuid(item.Guids, "imdb");
 
                 int.TryParse(bakaIdString, out var bakaId);
-                int.TryParse(tmdbIdString, out var tmdbId);
+
+                var externalLinks = new List<ExternalLink>();
+
+                if (tmdbIdString.IsNotNullOrWhiteSpace())
+                {
+                    externalLinks.Add(new ExternalLink { Name = "TMDB", ExternalId = tmdbIdString });
+                }
+
+                if (imdbId.IsNotNullOrWhiteSpace())
+                {
+                    externalLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = imdbId });
+                }
 
                 series.Add(new ImportListItemInfo
                 {
                     BakaId = bakaId,
-                    TmdbId = tmdbId,
-                    ImdbId = imdbId,
                     Title = item.Title,
-                    Year = item.Year
+                    Year = item.Year,
+                    ExternalLinks = externalLinks
                 });
             }
 

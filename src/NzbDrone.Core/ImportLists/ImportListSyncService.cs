@@ -10,7 +10,6 @@ using NzbDrone.Core.ImportLists.ImportListItems;
 using NzbDrone.Core.Jobs;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider.Events;
 
@@ -23,38 +22,32 @@ namespace NzbDrone.Core.ImportLists
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IImportListItemService _importListItemService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
-        private readonly ISearchForNewSeries _seriesSearchService;
         private readonly ISeriesService _seriesService;
         private readonly IAddSeriesService _addSeriesService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
-        private readonly IExternalLinkService _externalLinkService;
         private readonly Logger _logger;
 
         public ImportListSyncService(IImportListFactory importListFactory,
-            IImportListStatusService importListStatusService,
-            IImportListExclusionService importListExclusionService,
-            IImportListItemService importListItemService,
-            IFetchAndParseImportList listFetcherAndParser,
-            ISearchForNewSeries seriesSearchService,
-            ISeriesService seriesService,
-            IAddSeriesService addSeriesService,
-            IConfigService configService,
-            ITaskManager taskManager,
-            IExternalLinkService externalLinkService,
-            Logger logger)
+                              IImportListStatusService importListStatusService,
+                              IImportListExclusionService importListExclusionService,
+                              IImportListItemService importListItemService,
+                              IFetchAndParseImportList listFetcherAndParser,
+                              ISeriesService seriesService,
+                              IAddSeriesService addSeriesService,
+                              IConfigService configService,
+                              ITaskManager taskManager,
+                              Logger logger)
         {
             _importListFactory = importListFactory;
             _importListStatusService = importListStatusService;
             _importListExclusionService = importListExclusionService;
             _importListItemService = importListItemService;
             _listFetcherAndParser = listFetcherAndParser;
-            _seriesSearchService = seriesSearchService;
             _seriesService = seriesService;
             _addSeriesService = addSeriesService;
             _configService = configService;
             _taskManager = taskManager;
-            _externalLinkService = externalLinkService;
             _logger = logger;
         }
 
@@ -151,66 +144,6 @@ namespace NzbDrone.Core.ImportLists
                 if (!importList.EnableAutomaticAdd)
                 {
                     continue;
-                }
-
-                // Map by IMDb ID if we have it
-                if (item.BakaId <= 0 && item.ImdbId.IsNotNullOrWhiteSpace())
-                {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId("imdb", item.ImdbId)
-                        .FirstOrDefault();
-
-                    if (mappedSeries != null)
-                    {
-                        item.BakaId = mappedSeries.BakaId;
-                        item.Title = mappedSeries?.Title;
-                    }
-                }
-
-                // Map by TMDb ID if we have it
-                if (item.BakaId <= 0 && item.TmdbId > 0)
-                {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId("tmdb", item.TmdbId.ToString())
-                        .FirstOrDefault();
-
-                    if (mappedSeries != null)
-                    {
-                        item.BakaId = mappedSeries.BakaId;
-                        item.Title = mappedSeries?.Title;
-                    }
-                }
-
-                // Map by AniList ID if we have it
-                if (item.BakaId <= 0 && item.AniListId > 0)
-                {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId("anilist", item.AniListId.ToString())
-                        .FirstOrDefault();
-
-                    if (mappedSeries == null)
-                    {
-                        _logger.Debug("Rejected, unable to find matching BAKA ID for Anilist ID: {0} [{1}]", item.AniListId, item.Title);
-
-                        continue;
-                    }
-
-                    item.BakaId = mappedSeries.BakaId;
-                    item.Title = mappedSeries.Title;
-                }
-
-                // Map by MyAniList ID if we have it
-                if (item.BakaId <= 0 && item.MalId > 0)
-                {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId("mal", item.MalId.ToString())
-                        .FirstOrDefault();
-
-                    if (mappedSeries == null)
-                    {
-                        _logger.Debug("Rejected, unable to find matching BAKA ID for MAL ID: {0} [{1}]", item.MalId, item.Title);
-
-                        continue;
-                    }
-
-                    item.BakaId = mappedSeries.BakaId;
-                    item.Title = mappedSeries.Title;
                 }
 
                 if (item.BakaId == 0)
@@ -374,37 +307,9 @@ namespace NzbDrone.Core.ImportLists
 
             foreach (var series in seriesInLibrary)
             {
-                var seriesExists = allListItems.Where(l =>
-                {
-                    if (l.BakaId == series.BakaId)
-                    {
-                        return true;
-                    }
+                var seriesExists = allListItems.Any(l => l.BakaId > 0 && l.BakaId == series.BakaId);
 
-                    if (l.ImdbId.IsNotNullOrWhiteSpace() && _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId == l.ImdbId)
-                    {
-                        return true;
-                    }
-
-                    if (l.TmdbId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId == l.TmdbId.ToString())
-                    {
-                        return true;
-                    }
-
-                    if (l.MalId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "MyAnimeList")?.ExternalId == l.MalId.ToString())
-                    {
-                        return true;
-                    }
-
-                    if (l.AniListId > 0 && _externalLinkService.FindBySeriesIdAndName(series.Id, "AniList")?.ExternalId == l.AniListId.ToString())
-                    {
-                        return true;
-                    }
-
-                    return false;
-                }).ToList();
-
-                if (!seriesExists.Any())
+                if (!seriesExists)
                 {
                     switch (_configService.ListSyncLevel)
                     {

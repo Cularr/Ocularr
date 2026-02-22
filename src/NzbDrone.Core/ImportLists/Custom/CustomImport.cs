@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
@@ -41,12 +42,23 @@ namespace NzbDrone.Core.ImportLists.Custom
 
                 foreach (var item in remoteSeries)
                 {
+                    var externalLinks = new List<ExternalLink>();
+
+                    if (item.TmdbId > 0)
+                    {
+                        externalLinks.Add(new ExternalLink { Name = "TMDB", ExternalId = item.TmdbId.ToString() });
+                    }
+
+                    if (item.ImdbId.IsNotNullOrWhiteSpace())
+                    {
+                        externalLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = item.ImdbId });
+                    }
+
                     series.Add(new ImportListItemInfo
                     {
                         Title = item.Title.IsNullOrWhiteSpace() ? $"BakaId: {item.BakaId}" : item.Title,
                         BakaId = item.BakaId,
-                        TmdbId = item.TmdbId,
-                        ImdbId = item.ImdbId
+                        ExternalLinks = externalLinks
                     });
                 }
 

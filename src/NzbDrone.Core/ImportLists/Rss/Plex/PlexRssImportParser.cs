@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 
@@ -38,7 +39,12 @@ namespace NzbDrone.Core.ImportLists.Rss.Plex
             {
                 if (guid.StartsWith("imdb://"))
                 {
-                    info.ImdbId = ParseImdbId(guid.Replace("imdb://", ""));
+                    var imdbId = ParseImdbId(guid.Replace("imdb://", ""));
+
+                    if (imdbId.IsNotNullOrWhiteSpace())
+                    {
+                        info.ExternalLinks.Add(new ExternalLink { Name = "IMDb", ExternalId = imdbId });
+                    }
                 }
 
                 if (int.TryParse(guid.Replace("baka://", ""), out var bakaId))
@@ -46,13 +52,13 @@ namespace NzbDrone.Core.ImportLists.Rss.Plex
                     info.BakaId = bakaId;
                 }
 
-                if (int.TryParse(guid.Replace("tmdb://", ""), out var tmdbId))
+                if (int.TryParse(guid.Replace("tmdb://", ""), out var tmdbId) && tmdbId > 0)
                 {
-                    info.TmdbId = tmdbId;
+                    info.ExternalLinks.Add(new ExternalLink { Name = "TMDB", ExternalId = tmdbId.ToString() });
                 }
             }
 
-            if (info.ImdbId.IsNullOrWhiteSpace() && info.BakaId == 0 && info.TmdbId == 0)
+            if (info.ExternalLinks.Count == 0 && info.BakaId == 0)
             {
                 _logger.Warn("Each item in the RSS feed must have a guid element with a IMDB ID, BAKA ID or TMDB ID: '{0}'", info.Title);
 

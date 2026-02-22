@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider.Events;
@@ -47,10 +46,6 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
                 existingItem.Title = item.Title;
                 existingItem.Year = item.Year;
                 existingItem.BakaId = item.BakaId;
-                existingItem.ImdbId = item.ImdbId;
-                existingItem.TmdbId = item.TmdbId;
-                existingItem.MalId = item.MalId;
-                existingItem.AniListId = item.AniListId;
                 existingItem.ReleaseDate = item.ReleaseDate;
             });
 
@@ -82,26 +77,6 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
             return existingItems.FirstOrDefault(e =>
             {
                 if (e.BakaId > 0 && item.BakaId > 0 && e.BakaId == item.BakaId)
-                {
-                    return true;
-                }
-
-                if (e.ImdbId.IsNotNullOrWhiteSpace() && item.ImdbId.IsNotNullOrWhiteSpace() && e.ImdbId == item.ImdbId)
-                {
-                    return true;
-                }
-
-                if (e.TmdbId > 0 && item.TmdbId > 0 && e.TmdbId == item.TmdbId)
-                {
-                    return true;
-                }
-
-                if (e.MalId > 0 && item.MalId > 0 && e.MalId == item.MalId)
-                {
-                    return true;
-                }
-
-                if (e.AniListId > 0 && item.AniListId > 0 && e.AniListId == item.AniListId)
                 {
                     return true;
                 }
