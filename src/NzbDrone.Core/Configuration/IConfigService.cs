@@ -36,6 +36,9 @@ namespace NzbDrone.Core.Configuration
         int MinimumFreeSpaceWhenImporting { get; set; }
         bool CopyUsingHardlinks { get; set; }
         bool EnableMediaInfo { get; set; }
+        WriteComicTagsType WriteComicTags { get; set; }
+        WriteComicTagsFormat WriteComicTagsFormat { get; set; }
+        bool ScrubComicTags { get; set; }
         bool UseScriptImport { get; set; }
         string ScriptImportPath { get; set; }
         bool ImportExtraFiles { get; set; }

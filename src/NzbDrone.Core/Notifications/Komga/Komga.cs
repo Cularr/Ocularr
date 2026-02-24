@@ -34,6 +34,8 @@ namespace NzbDrone.Core.Notifications.Komga
 
         public override void OnSeriesAdd(SeriesAddMessage message) => UpdateIfEnabled(message.Series, "Scan");
 
+        public override void OnChapterRetag(ChapterRetagMessage message) => UpdateIfEnabled(message.Series, "Scan");
+
         public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)

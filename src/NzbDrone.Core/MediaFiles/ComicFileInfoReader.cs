@@ -35,6 +35,9 @@ namespace NzbDrone.Core.MediaFiles
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
         private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
+        private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
+        private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
+        private const long MaxMetadataXmlFileSize = 256 * 1024;
 
         private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -118,11 +121,21 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (EpubExtensions.Contains(format))
                 {
+                    if (!ValidateFileSize(filename, MaxEpubFileSize, "EPUB"))
+                    {
+                        return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
+                    }
+
                     return GetComicInfoFromEpub(filename);
                 }
 
                 if (MobiExtensions.Contains(format))
                 {
+                    if (!ValidateFileSize(filename, MaxMobiFileSize, "MOBI"))
+                    {
+                        return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
+                    }
+
                     return GetComicInfoFromMobi(filename);
                 }
 
@@ -183,7 +196,7 @@ namespace NzbDrone.Core.MediaFiles
             var metadataLoaded = false;
 
             var metronInfoPath = Path.Combine(folderPath, "MetronInfo.xml");
-            if (_diskProvider.FileExists(metronInfoPath))
+            if (_diskProvider.FileExists(metronInfoPath) && ValidateFileSize(metronInfoPath, MaxMetadataXmlFileSize, "MetronInfo.xml"))
             {
                 try
                 {
@@ -204,7 +217,7 @@ namespace NzbDrone.Core.MediaFiles
             if (!metadataLoaded)
             {
                 var comicInfoPath = Path.Combine(folderPath, "ComicInfo.xml");
-                if (_diskProvider.FileExists(comicInfoPath))
+                if (_diskProvider.FileExists(comicInfoPath) && ValidateFileSize(comicInfoPath, MaxMetadataXmlFileSize, "ComicInfo.xml"))
                 {
                     try
                     {
@@ -285,7 +298,7 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                var epub = EpubReader.ReadBook(filename);
+                using var epub = EpubReader.OpenBook(filename);
                 model.Title = epub.Title;
 
                 if (epub.AuthorList?.Count > 0)
@@ -300,12 +313,13 @@ namespace NzbDrone.Core.MediaFiles
                     model.LanguageISO = languages[0].Language;
                 }
 
-                model.PageCount = epub.ReadingOrder?.Count ?? 0;
+                var readingOrder = epub.GetReadingOrder();
+                model.PageCount = readingOrder?.Count ?? 0;
 
-                var localImages = epub.Content?.Images?.Local;
-                if (localImages?.Any() == true)
+                var imageRefs = epub.Content?.Images?.Local;
+                if (imageRefs?.Count > 0)
                 {
-                    SampleEpubImages(localImages, model);
+                    SampleEpubImages(imageRefs, model);
                 }
             }
             catch (Exception ex)
@@ -957,29 +971,27 @@ namespace NzbDrone.Core.MediaFiles
             ProcessSamples(samples, model);
         }
 
-        private void SampleEpubImages(IEnumerable<EpubLocalByteContentFile> localImages, ComicMediaInfoModel model)
+        private void SampleEpubImages(IReadOnlyList<EpubLocalByteContentFileRef> imageRefs, ComicMediaInfoModel model)
         {
-            var imageList = localImages.ToList();
-            if (imageList.Count == 0)
+            if (imageRefs.Count == 0)
             {
                 return;
             }
 
-            // Sample indices: first, every 100th, middle, last
-            var sampleIndices = GetSampleIndices(imageList.Count, true);
+            var sampleIndices = GetSampleIndices(imageRefs.Count, true);
             var samples = new List<SampleData>();
 
             foreach (var idx in sampleIndices)
             {
-                if (idx >= imageList.Count)
+                if (idx >= imageRefs.Count)
                 {
                     continue;
                 }
 
                 try
                 {
-                    using var ms = new MemoryStream(imageList[idx].Content);
-                    var imgInfo = Image.Identify(ms);
+                    using var stream = imageRefs[idx].GetContentStream();
+                    var imgInfo = Image.Identify(stream);
                     if (imgInfo != null)
                     {
                         samples.Add(new SampleData
@@ -998,6 +1010,27 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             ProcessSamples(samples, model);
+        }
+
+        private bool ValidateFileSize(string path, long maxBytes, string formatName)
+        {
+            try
+            {
+                var fileSize = _diskProvider.GetFileSize(path);
+
+                if (fileSize > maxBytes)
+                {
+                    _logger.Warn("{0} file exceeds maximum allowed size of {1} GB: {2} ({3} bytes)", formatName, maxBytes / (1024 * 1024 * 1024), path, fileSize);
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to check file size for {0}", path);
+                return false;
+            }
         }
 
         private struct SampleData

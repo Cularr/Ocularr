@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using SharpCompress.Archives;
@@ -14,17 +16,32 @@ namespace NzbDrone.Core.MediaFiles
         ComicInfoModel ExtractComicInfo(string archivePath);
         MetronInfoModel ExtractMetronInfo(string archivePath);
         ComicMetadata ExtractMetadata(string archivePath);
-        Stream GetFirstImageEntry(string archivePath);
         List<string> GetImageEntries(string archivePath);
         Stream GetEntryStream(string archivePath, string entryName);
         int GetImageCount(string archivePath);
+
+        void WriteComicInfo(string archivePath, ComicInfoModel model);
+        void WriteMetronInfo(string archivePath, MetronInfoModel model);
+        bool CanWrite(string archivePath);
     }
 
     public class ComicArchiveService : IComicArchiveService
     {
+        private const long MaxXmlEntryBytes = 256 * 1024;
+        private const long MaxImageEntryBytes = 150 * 1024 * 1024;
+        private const int MaxImageEntryCount = 10_000;
+
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
+        private readonly IComicInfoXmlWriter _comicInfoXmlWriter;
         private readonly IMetronInfoXmlParser _metronInfoXmlParser;
+        private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
+        private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
+
+        private static readonly HashSet<string> WritableExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".cbz", ".zip"
+        };
 
         private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -36,10 +53,24 @@ namespace NzbDrone.Core.MediaFiles
             "__macosx", ".ds_store", "thumbs.db", "desktop.ini"
         };
 
-        public ComicArchiveService(IComicInfoXmlParser comicInfoXmlParser, IMetronInfoXmlParser metronInfoXmlParser, Logger logger)
+        private static readonly HashSet<string> AllowedMetadataEntryNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "ComicInfo.xml", "MetronInfo.xml"
+        };
+
+        public ComicArchiveService(
+            IComicInfoXmlParser comicInfoXmlParser,
+            IComicInfoXmlWriter comicInfoXmlWriter,
+            IMetronInfoXmlParser metronInfoXmlParser,
+            IMetronInfoXmlWriter metronInfoXmlWriter,
+            IDiskProvider diskProvider,
+            Logger logger)
         {
             _comicInfoXmlParser = comicInfoXmlParser;
+            _comicInfoXmlWriter = comicInfoXmlWriter;
             _metronInfoXmlParser = metronInfoXmlParser;
+            _metronInfoXmlWriter = metronInfoXmlWriter;
+            _diskProvider = diskProvider;
             _logger = logger;
         }
 
@@ -54,23 +85,16 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
-                var comicInfoEntry = archive.Entries
-                    .FirstOrDefault(e => !e.IsDirectory &&
-                                         e.Key != null &&
-                                         e.Key.EndsWith("ComicInfo.xml", StringComparison.OrdinalIgnoreCase));
+                var entry = FindEntry(archive, "ComicInfo.xml");
 
-                if (comicInfoEntry == null)
+                if (entry == null)
                 {
                     _logger.Debug("No ComicInfo.xml found in archive: {0}", archivePath);
                     return null;
                 }
 
-                using var entryStream = comicInfoEntry.OpenEntryStream();
-                using var memoryStream = new MemoryStream();
-                entryStream.CopyTo(memoryStream);
-                memoryStream.Position = 0;
-
-                return _comicInfoXmlParser.Parse(memoryStream);
+                using var ms = ReadEntryLimited(entry, MaxXmlEntryBytes);
+                return _comicInfoXmlParser.Parse(ms);
             }
             catch (Exception ex)
             {
@@ -90,23 +114,16 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
-                var metronInfoEntry = archive.Entries
-                    .FirstOrDefault(e => !e.IsDirectory &&
-                                         e.Key != null &&
-                                         e.Key.EndsWith("MetronInfo.xml", StringComparison.OrdinalIgnoreCase));
+                var entry = FindEntry(archive, "MetronInfo.xml");
 
-                if (metronInfoEntry == null)
+                if (entry == null)
                 {
                     _logger.Debug("No MetronInfo.xml found in archive: {0}", archivePath);
                     return null;
                 }
 
-                using var entryStream = metronInfoEntry.OpenEntryStream();
-                using var memoryStream = new MemoryStream();
-                entryStream.CopyTo(memoryStream);
-                memoryStream.Position = 0;
-
-                return _metronInfoXmlParser.Parse(memoryStream);
+                using var ms = ReadEntryLimited(entry, MaxXmlEntryBytes);
+                return _metronInfoXmlParser.Parse(ms);
             }
             catch (Exception ex)
             {
@@ -128,7 +145,6 @@ namespace NzbDrone.Core.MediaFiles
                     return metadata;
                 }
 
-                // Look for MetronInfo.xml (preferred) and ComicInfo.xml
                 IArchiveEntry metronInfoEntry = null;
                 IArchiveEntry comicInfoEntry = null;
 
@@ -139,32 +155,29 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-                    if (entry.Key.EndsWith("MetronInfo.xml", StringComparison.OrdinalIgnoreCase))
+                    var fileName = GetEntryFileName(entry.Key);
+
+                    if (string.Equals(fileName, "MetronInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
                         metronInfoEntry = entry;
                     }
-                    else if (entry.Key.EndsWith("ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
+                    else if (string.Equals(fileName, "ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
                         comicInfoEntry = entry;
                     }
 
-                    // Exit early if we found both
                     if (metronInfoEntry != null && comicInfoEntry != null)
                     {
                         break;
                     }
                 }
 
-                // Parse MetronInfo.xml if found
                 if (metronInfoEntry != null)
                 {
                     try
                     {
-                        using var entryStream = metronInfoEntry.OpenEntryStream();
-                        using var memoryStream = new MemoryStream();
-                        entryStream.CopyTo(memoryStream);
-                        memoryStream.Position = 0;
-                        metadata.MetronInfo = _metronInfoXmlParser.Parse(memoryStream);
+                        using var ms = ReadEntryLimited(metronInfoEntry, MaxXmlEntryBytes);
+                        metadata.MetronInfo = _metronInfoXmlParser.Parse(ms);
                     }
                     catch (Exception ex)
                     {
@@ -172,16 +185,12 @@ namespace NzbDrone.Core.MediaFiles
                     }
                 }
 
-                // Parse ComicInfo.xml if found
                 if (comicInfoEntry != null)
                 {
                     try
                     {
-                        using var entryStream = comicInfoEntry.OpenEntryStream();
-                        using var memoryStream = new MemoryStream();
-                        entryStream.CopyTo(memoryStream);
-                        memoryStream.Position = 0;
-                        metadata.ComicInfo = _comicInfoXmlParser.Parse(memoryStream);
+                        using var ms = ReadEntryLimited(comicInfoEntry, MaxXmlEntryBytes);
+                        metadata.ComicInfo = _comicInfoXmlParser.Parse(ms);
                     }
                     catch (Exception ex)
                     {
@@ -202,39 +211,6 @@ namespace NzbDrone.Core.MediaFiles
             return metadata;
         }
 
-        public Stream GetFirstImageEntry(string archivePath)
-        {
-            try
-            {
-                using var archive = OpenArchive(archivePath);
-
-                if (archive == null)
-                {
-                    return null;
-                }
-
-                var imageEntry = GetSortedImageEntries(archive).FirstOrDefault();
-
-                if (imageEntry == null)
-                {
-                    _logger.Debug("No image entries found in archive: {0}", archivePath);
-                    return null;
-                }
-
-                using var entryStream = imageEntry.OpenEntryStream();
-                var memoryStream = new MemoryStream();
-                entryStream.CopyTo(memoryStream);
-                memoryStream.Position = 0;
-
-                return memoryStream;
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to get first image from archive: {0}", archivePath);
-                return null;
-            }
-        }
-
         public List<string> GetImageEntries(string archivePath)
         {
             try
@@ -243,10 +219,11 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (archive == null)
                 {
-                    return new List<string>();
+                    return [];
                 }
 
                 return GetSortedImageEntries(archive)
+                    .Take(MaxImageEntryCount)
                     .Where(e => e.Key != null)
                     .Select(e => e.Key)
                     .ToList();
@@ -254,7 +231,7 @@ namespace NzbDrone.Core.MediaFiles
             catch (Exception ex)
             {
                 _logger.Warn(ex, "Failed to list image entries in archive: {0}", archivePath);
-                return new List<string>();
+                return [];
             }
         }
 
@@ -277,12 +254,7 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
-                using var entryStream = entry.OpenEntryStream();
-                var memoryStream = new MemoryStream();
-                entryStream.CopyTo(memoryStream);
-                memoryStream.Position = 0;
-
-                return memoryStream;
+                return ReadEntryLimited(entry, MaxImageEntryBytes);
             }
             catch (Exception ex)
             {
@@ -302,12 +274,174 @@ namespace NzbDrone.Core.MediaFiles
                     return 0;
                 }
 
-                return GetSortedImageEntries(archive).Count();
+                return GetSortedImageEntries(archive).Take(MaxImageEntryCount).Count();
             }
             catch (Exception ex)
             {
                 _logger.Warn(ex, "Failed to count images in archive: {0}", archivePath);
                 return 0;
+            }
+        }
+
+        public bool CanWrite(string archivePath)
+        {
+            if (string.IsNullOrWhiteSpace(archivePath))
+            {
+                return false;
+            }
+
+            var extension = Path.GetExtension(archivePath);
+
+            if (!WritableExtensions.Contains(extension))
+            {
+                _logger.Debug("Archive format {0} does not support metadata writing. Convert to CBZ: {1}", extension, archivePath);
+                return false;
+            }
+
+            return true;
+        }
+
+        public void WriteComicInfo(string archivePath, ComicInfoModel model)
+        {
+            if (model == null)
+            {
+                throw new ArgumentNullException(nameof(model));
+            }
+
+            if (!CanWrite(archivePath))
+            {
+                throw new InvalidOperationException($"Cannot write to archive format: {Path.GetExtension(archivePath)}");
+            }
+
+            var xmlContent = _comicInfoXmlWriter.Write(model);
+            WriteXmlToArchive(archivePath, "ComicInfo.xml", xmlContent);
+        }
+
+        public void WriteMetronInfo(string archivePath, MetronInfoModel model)
+        {
+            if (model == null)
+            {
+                throw new ArgumentNullException(nameof(model));
+            }
+
+            if (!CanWrite(archivePath))
+            {
+                throw new InvalidOperationException($"Cannot write to archive format: {Path.GetExtension(archivePath)}");
+            }
+
+            var xmlContent = _metronInfoXmlWriter.Write(model);
+            WriteXmlToArchive(archivePath, "MetronInfo.xml", xmlContent);
+        }
+
+        private void WriteXmlToArchive(string archivePath, string entryName, string xmlContent)
+        {
+            ValidateEntryName(entryName);
+
+            if (!_diskProvider.FileExists(archivePath))
+            {
+                throw new FileNotFoundException($"Archive not found: {archivePath}");
+            }
+
+            _logger.Debug("Writing {0} to archive: {1}", entryName, archivePath);
+
+            try
+            {
+                using var zipArchive = ZipFile.Open(archivePath, ZipArchiveMode.Update);
+
+                var existingEntry = zipArchive.Entries
+                    .FirstOrDefault(e => string.Equals(e.FullName, entryName, StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase));
+
+                if (existingEntry != null)
+                {
+                    existingEntry.Delete();
+                }
+
+                var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
+
+                using var entryStream = newEntry.Open();
+                var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
+                entryStream.Write(xmlBytes, 0, xmlBytes.Length);
+
+                _logger.Debug("Successfully wrote {0} to archive: {1}", entryName, archivePath);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Failed to write {0} to archive: {1}", entryName, archivePath);
+                throw;
+            }
+        }
+
+        private static MemoryStream ReadEntryLimited(IArchiveEntry entry, long maxBytes)
+        {
+            using var entryStream = entry.OpenEntryStream();
+            var ms = new MemoryStream();
+            var buffer = new byte[8192];
+            long totalRead = 0;
+
+            while (true)
+            {
+                var bytesRead = entryStream.Read(buffer, 0, buffer.Length);
+
+                if (bytesRead == 0)
+                {
+                    break;
+                }
+
+                totalRead += bytesRead;
+
+                if (totalRead > maxBytes)
+                {
+                    ms.Dispose();
+                    throw new InvalidDataException(
+                        $"Archive entry '{entry.Key}' exceeds maximum allowed size of {maxBytes / 1024} KB (read {totalRead / 1024} KB). " +
+                        "This may indicate a corrupt or malicious archive.");
+                }
+
+                ms.Write(buffer, 0, bytesRead);
+            }
+
+            ms.Position = 0;
+            return ms;
+        }
+
+        private static IArchiveEntry FindEntry(IArchive archive, string fileName)
+        {
+            return archive.Entries.FirstOrDefault(e =>
+                !e.IsDirectory &&
+                e.Key != null &&
+                string.Equals(GetEntryFileName(e.Key), fileName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static string GetEntryFileName(string entryKey)
+        {
+            if (entryKey.IsNullOrWhiteSpace())
+            {
+                return string.Empty;
+            }
+
+            var idx = entryKey.LastIndexOfAny(['/', '\\']);
+            return idx >= 0 ? entryKey[(idx + 1)..] : entryKey;
+        }
+
+        private static void ValidateEntryName(string entryName)
+        {
+            if (entryName.IsNullOrWhiteSpace())
+            {
+                throw new ArgumentException("Entry name cannot be empty.", nameof(entryName));
+            }
+
+            if (entryName.Contains("..") ||
+                entryName.Contains('/') ||
+                entryName.Contains('\\') ||
+                Path.IsPathRooted(entryName))
+            {
+                throw new ArgumentException($"Entry name contains invalid path characters: '{entryName}'", nameof(entryName));
+            }
+
+            if (!AllowedMetadataEntryNames.Contains(entryName))
+            {
+                throw new ArgumentException($"Entry name '{entryName}' is not an allowed metadata file name.", nameof(entryName));
             }
         }
 
@@ -317,8 +451,9 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return ArchiveFactory.OpenArchive(archivePath);
             }
-            catch
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
+                NLog.LogManager.GetCurrentClassLogger().Warn(ex, "Failed to open archive: {0}", archivePath);
                 return null;
             }
         }
@@ -337,14 +472,20 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            // Skip system files and hidden directories
             var lowerKey = entryKey.ToLowerInvariant();
             if (IgnoredEntryPatterns.Any(p => lowerKey.Contains(p)))
             {
                 return false;
             }
 
-            var extension = Path.GetExtension(entryKey);
+            var fileName = GetEntryFileName(entryKey);
+
+            if (fileName.Length == 0 || fileName.StartsWith('.'))
+            {
+                return false;
+            }
+
+            var extension = Path.GetExtension(fileName);
             return ImageExtensions.Contains(extension);
         }
     }

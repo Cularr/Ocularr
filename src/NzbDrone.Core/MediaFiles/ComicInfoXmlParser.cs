@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Xml;
 using System.Xml.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -14,6 +15,16 @@ namespace NzbDrone.Core.MediaFiles
 
     public class ComicInfoXmlParser : IComicInfoXmlParser
     {
+        private static readonly XmlReaderSettings XMLSettings = new()
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersFromEntities = 0,
+            MaxCharactersInDocument = 512 * 1024,
+            IgnoreComments = true,
+            IgnoreProcessingInstructions = true
+        };
+
         private readonly Logger _logger;
 
         public ComicInfoXmlParser(Logger logger)
@@ -25,7 +36,8 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                var doc = XDocument.Load(stream);
+                using var reader = XmlReader.Create(stream, XMLSettings);
+                var doc = XDocument.Load(reader);
                 return ParseDocument(doc);
             }
             catch (Exception ex)
@@ -39,7 +51,8 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                var doc = XDocument.Parse(xmlContent);
+                using var reader = XmlReader.Create(new StringReader(xmlContent), XMLSettings);
+                var doc = XDocument.Load(reader);
                 return ParseDocument(doc);
             }
             catch (Exception ex)

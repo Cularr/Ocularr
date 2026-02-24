@@ -89,6 +89,10 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
+        public virtual void OnChapterRetag(ChapterRetagMessage message)
+        {
+        }
+
         public virtual void ProcessQueue()
         {
         }
@@ -106,6 +110,7 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
         public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");
         public bool SupportsOnManualInteractionRequired => HasConcreteImplementation("OnManualInteractionRequired");
+        public bool SupportsOnChapterRetag => HasConcreteImplementation("OnChapterRetag");
 
         protected TSettings Settings => (TSettings)Definition.Settings;
 
