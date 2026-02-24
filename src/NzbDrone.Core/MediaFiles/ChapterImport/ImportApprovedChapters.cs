@@ -32,6 +32,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IComicTagService _comicTagService;
         private readonly Logger _logger;
 
         public ImportApprovedChapters(IUpgradeMediaFiles chapterFileUpgrader,
@@ -43,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       IEventAggregator eventAggregator,
                                       IManageCommandQueue commandQueueManager,
                                       ISplitChapterGroupingService splitChapterGroupingService,
+                                      IComicTagService comicTagService,
                                       Logger logger)
         {
             _chapterFileUpgrader = chapterFileUpgrader;
@@ -54,6 +56,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
             _splitChapterGroupingService = splitChapterGroupingService;
+            _comicTagService = comicTagService;
             _logger = logger;
         }
 
@@ -203,6 +206,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     }
 
                     _eventAggregator.PublishEvent(new ChapterImportedEvent(localChapter, chapterFile, oldFiles, newDownload, downloadClientItem));
+
+                    try
+                    {
+                        _comicTagService.WriteTags(chapterFile, newDownload);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Failed to write metadata tags for {0}", chapterFile.Path);
+                    }
                 }
                 catch (RootFolderNotFoundException e)
                 {

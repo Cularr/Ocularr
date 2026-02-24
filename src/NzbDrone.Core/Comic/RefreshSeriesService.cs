@@ -29,6 +29,8 @@ namespace NzbDrone.Core.Comic
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
+        private readonly IComicTagService _comicTagService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
@@ -41,6 +43,8 @@ namespace NzbDrone.Core.Comic
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
                                     IConfigService configService,
                                     ICommandResultReporter commandResultReporter,
+                                    IComicTagService comicTagService,
+                                    IMediaFileService mediaFileService,
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
@@ -53,6 +57,8 @@ namespace NzbDrone.Core.Comic
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
+            _comicTagService = comicTagService;
+            _mediaFileService = mediaFileService;
             _logger = logger;
         }
 
@@ -215,6 +221,22 @@ namespace NzbDrone.Core.Comic
             }
         }
 
+        private void SyncFileTags(Series series)
+        {
+            if (_configService.WriteComicTags != WriteComicTagsType.Sync)
+            {
+                return;
+            }
+
+            _logger.Debug("Syncing file tags for series: {0}", series.Title);
+            var chapterFiles = _mediaFileService.GetFilesBySeries(series.Id);
+
+            if (chapterFiles.Any())
+            {
+                _comicTagService.SyncTags(chapterFiles);
+            }
+        }
+
         public void Execute(RefreshSeriesCommand message)
         {
             var trigger = message.Trigger;
@@ -232,6 +254,7 @@ namespace NzbDrone.Core.Comic
                         series = RefreshSeriesInfo(seriesId);
                         UpdateTags(series);
                         RescanSeries(series, isNew, trigger);
+                        SyncFileTags(series);
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -246,6 +269,7 @@ namespace NzbDrone.Core.Comic
                         _logger.Error(e, "Couldn't refresh info for {0}", series);
                         UpdateTags(series);
                         RescanSeries(series, isNew, trigger);
+                        SyncFileTags(series);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other series if needed.
@@ -278,6 +302,7 @@ namespace NzbDrone.Core.Comic
 
                         UpdateTags(series);
                         RescanSeries(seriesLocal, false, trigger);
+                        SyncFileTags(seriesLocal);
                     }
                     else
                     {

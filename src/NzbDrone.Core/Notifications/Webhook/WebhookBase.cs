@@ -219,6 +219,15 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
+        protected WebhookRetagPayload BuildOnChapterRetagPayload(ChapterRetagMessage message) => new WebhookRetagPayload
+        {
+            EventType = WebhookEventType.Retag,
+            InstanceName = _configFileProvider.InstanceName,
+            ApplicationUrl = _configService.ApplicationUrl,
+            Series = GetSeries(message.Series),
+            ChapterFile = new WebhookChapterFile(message.ChapterFile)
+        };
+
         protected WebhookPayload BuildTestPayload()
         {
             return new WebhookGrabPayload

@@ -55,8 +55,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
                 if (!releaseDate.HasValue)
                 {
-                    _logger.Debug("No release date available, rejecting");
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "No release date available");
+                    _logger.Debug("No release date available for chapter {0}, assuming already released", chapter);
+                    continue;
                 }
 
                 var adjustedReleaseDate = releaseDate.Value.AddDays(gracePeriod);

@@ -226,6 +226,27 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("EnableMediaInfo", value); }
         }
 
+        public WriteComicTagsType WriteComicTags
+        {
+            get { return GetValueEnum("WriteComicTags", WriteComicTagsType.No); }
+
+            set { SetValue("WriteComicTags", value); }
+        }
+
+        public WriteComicTagsFormat WriteComicTagsFormat
+        {
+            get { return GetValueEnum("WriteComicTagsFormat", WriteComicTagsFormat.ComicInfo); }
+
+            set { SetValue("WriteComicTagsFormat", value); }
+        }
+
+        public bool ScrubComicTags
+        {
+            get { return GetValueBoolean("ScrubComicTags", false); }
+
+            set { SetValue("ScrubComicTags", value); }
+        }
+
         public bool UseScriptImport
         {
             get { return GetValueBoolean("UseScriptImport", false); }

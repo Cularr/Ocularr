@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.HealthCheck;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
@@ -29,6 +30,7 @@ namespace NzbDrone.Core.Notifications
           IHandle<HealthCheckRestoredEvent>,
           IHandle<UpdateInstalledEvent>,
           IHandle<ManualInteractionRequiredEvent>,
+          IHandle<ChapterFileRetaggedEvent>,
           IHandleAsync<DeleteCompletedEvent>,
           IHandleAsync<DownloadsProcessedEvent>,
           IHandleAsync<RenameCompletedEvent>,
@@ -126,6 +128,15 @@ namespace NzbDrone.Core.Notifications
 
             return false;
         }
+
+        private string FormatMissing(object value)
+        {
+            var text = value?.ToString();
+            return text.IsNullOrWhiteSpace() ? "<missing>" : text;
+        }
+
+        private string GetChapterRetagMessage(Series series, ChapterFile chapterFile, Dictionary<string, Tuple<string, string>> diff) =>
+            $"{series.Title} - {chapterFile.Path}:\n{string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}"))}";
 
         public void Handle(ChapterGrabbedEvent message)
         {
@@ -377,6 +388,35 @@ namespace NzbDrone.Core.Notifications
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
                     _logger.Error(ex, "Unable to send OnManualInteractionRequired notification to {0}", notification.Definition.Name);
+                }
+            }
+        }
+
+        public void Handle(ChapterFileRetaggedEvent message)
+        {
+            var retagMessage = new ChapterRetagMessage
+            {
+                Message = GetChapterRetagMessage(message.Series, message.ChapterFile, message.Diff),
+                Series = message.Series,
+                ChapterFile = message.ChapterFile,
+                Diff = message.Diff,
+                Scrubbed = message.Scrubbed
+            };
+
+            foreach (var notification in _notificationFactory.OnChapterRetagEnabled())
+            {
+                try
+                {
+                    if (ShouldHandleSeries(notification.Definition, message.Series))
+                    {
+                        notification.OnChapterRetag(retagMessage);
+                        _notificationStatusService.RecordSuccess(notification.Definition.Id);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _notificationStatusService.RecordFailure(notification.Definition.Id);
+                    _logger.Warn(ex, "Unable to send OnChapterRetag notification to: {0}", notification.Definition.Name);
                 }
             }
         }
