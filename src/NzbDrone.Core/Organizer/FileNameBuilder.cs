@@ -199,6 +199,7 @@ namespace NzbDrone.Core.Organizer
 
                 AddSeriesTokens(tokenHandlers, series);
                 AddIdTokens(tokenHandlers, series);
+                AddCreatorTokens(tokenHandlers, series);
                 AddChapterTokens(tokenHandlers, chapters);
                 AddChapterTitlePlaceholderTokens(tokenHandlers);
                 AddChapterFileTokens(tokenHandlers, chapterFile, !patternHasChapterIdentifier || chapterFile.Id == 0);
@@ -272,6 +273,7 @@ namespace NzbDrone.Core.Organizer
 
             AddSeriesTokens(tokenHandlers, series);
             AddIdTokens(tokenHandlers, series);
+            AddCreatorTokens(tokenHandlers, series);
 
             var folderName = ReplaceTokens(namingConfig.SeriesFolderFormat, tokenHandlers, namingConfig);
 
@@ -293,6 +295,7 @@ namespace NzbDrone.Core.Organizer
 
             AddSeriesTokens(tokenHandlers, series);
             AddIdTokens(tokenHandlers, series);
+            AddCreatorTokens(tokenHandlers, series);
             AddVolumeTokens(tokenHandlers, volumeNumber);
 
             var format = volumeNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.VolumeFolderFormat;
@@ -470,7 +473,43 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series CleanTitleTheWithoutYear}"] = m => Truncate(CleanTitleThe(TitleWithoutYear(series.Title)), m.CustomFormat);
             tokenHandlers["{Series TitleFirstCharacter}"] = m => Truncate(TitleFirstCharacter(TitleThe(series.Title)), m.CustomFormat);
             tokenHandlers["{Series Year}"] = m => series.Year.ToString();
+
+            tokenHandlers["{Series Status}"] = m => series.Status.ToString();
+            tokenHandlers["{Series Type}"] = m => series.SeriesType.ToString();
+            tokenHandlers["{Series ContentRating}"] = m => series.ContentRating ?? string.Empty;
+            tokenHandlers["{Series Genres}"] = m => series.Genres != null ? string.Join(", ", series.Genres) : string.Empty;
+            tokenHandlers["{Series Publisher}"] = m => series.Publishers?.FirstOrDefault() ?? string.Empty;
+            tokenHandlers["{Series Publishers}"] = m => series.Publishers != null ? string.Join(", ", series.Publishers) : string.Empty;
+            tokenHandlers["{Series BakaId}"] = m => series.BakaId.ToString();
         }
+
+        private void AddCreatorTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
+        {
+            var creators = series.Creators ?? [];
+
+            tokenHandlers["{Creator Story}"] = m => GetCreatorsByRole(creators, CreatorRole.Story);
+            tokenHandlers["{Creator Art}"] = m => GetCreatorsByRole(creators, CreatorRole.Art);
+            tokenHandlers["{Creator StoryAndArt}"] = m => GetCreatorsByRole(creators, CreatorRole.StoryAndArt);
+            tokenHandlers["{Creator Translator}"] = m => GetCreatorsByRole(creators, CreatorRole.Translator);
+            tokenHandlers["{Creator Editor}"] = m => GetCreatorsByRole(creators, CreatorRole.Editor);
+            tokenHandlers["{Creator Lettering}"] = m => GetCreatorsByRole(creators, CreatorRole.Lettering);
+            tokenHandlers["{Creator Colorist}"] = m => GetCreatorsByRole(creators, CreatorRole.Colorist);
+            tokenHandlers["{Creator CoverArtist}"] = m => GetCreatorsByRole(creators, CreatorRole.CoverArtist);
+            tokenHandlers["{Creator OriginalCreator}"] = m => GetCreatorsByRole(creators, CreatorRole.OriginalCreator);
+            tokenHandlers["{Creator Assistant}"] = m => GetCreatorsByRole(creators, CreatorRole.Assistant);
+            tokenHandlers["{Creator All}"] = m => string.Join(", ", creators.Select(c => c.Name));
+
+            tokenHandlers["{Creator Original Story}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.Story);
+            tokenHandlers["{Creator Original Art}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.Art);
+            tokenHandlers["{Creator Original StoryAndArt}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.StoryAndArt);
+            tokenHandlers["{Creator Original All}"] = m => string.Join(", ", creators.Select(c => c.OriginalName ?? c.Name));
+        }
+
+        private static string GetCreatorsByRole(List<Creator> creators, CreatorRole role) =>
+            string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.Name));
+
+        private static string GetOriginalCreatorsByRole(List<Creator> creators, CreatorRole role) =>
+            string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.OriginalName ?? c.Name));
 
         private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Chapter> chapters, NamingConfig namingConfig)
         {
@@ -605,14 +644,18 @@ namespace NzbDrone.Core.Organizer
 
         private void AddChapterTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Chapter> chapters)
         {
-            if (!chapters.First().ReleaseDate.IsNullOrWhiteSpace())
-            {
-                tokenHandlers["{Air Date}"] = m => chapters.First().ReleaseDate.Replace('-', ' ');
-            }
-            else
-            {
-                tokenHandlers["{Air Date}"] = m => "Unknown";
-            }
+            var first = chapters.First();
+
+            tokenHandlers["{Release Date}"] = m => first.ReleaseDate.IsNullOrWhiteSpace()
+                ? "Unknown"
+                : first.ReleaseDate.Replace('-', ' ');
+
+            tokenHandlers["{Chapter PageCount}"] = m => first.PageCount > 0 ? first.PageCount.ToString() : string.Empty;
+
+            tokenHandlers["{Chapter Year}"] = m =>
+                DateTime.TryParse(first.ReleaseDate, out var date)
+                    ? date.Year.ToString()
+                    : string.Empty;
         }
 
         private void AddChapterTitlePlaceholderTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers)
@@ -633,6 +676,7 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(chapterFile, useCurrentFilenameAsFallback);
             tokenHandlers["{Release Group}"] = m => chapterFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(chapterFile.ReleaseGroup, m.CustomFormat);
             tokenHandlers["{Release Hash}"] = m => chapterFile.ReleaseHash ?? string.Empty;
+            tokenHandlers["{Release Type}"] = m => chapterFile.ReleaseType.ToString();
         }
 
         private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, ChapterFile chapterFile)

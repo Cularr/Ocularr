@@ -4,11 +4,11 @@ namespace Sonarr.Api.V5.Settings;
 
 public class NamingExampleResource
 {
-    public string? SingleChapterExample { get; set; }
+    public string? HierarchicalChapterExample { get; set; }
     public string? MultiChapterExample { get; set; }
-    public string? DailyChapterExample { get; set; }
-    public string? AnimeChapterExample { get; set; }
-    public string? AnimeMultiChapterExample { get; set; }
+    public string? ChronologicalChapterExample { get; set; }
+    public string? SequentialChapterExample { get; set; }
+    public string? SequentialMultiChapterExample { get; set; }
     public string? SeriesFolderExample { get; set; }
     public string? VolumeFolderExample { get; set; }
     public string? SpecialsFolderExample { get; set; }

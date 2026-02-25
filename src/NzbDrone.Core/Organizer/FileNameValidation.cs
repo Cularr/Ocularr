@@ -22,23 +22,23 @@ namespace NzbDrone.Core.Organizer
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new ValidStandardChapterFormatValidator());
+            return ruleBuilder.SetValidator(new ValidHierarchicalChapterFormatValidator());
         }
 
-        public static IRuleBuilderOptions<T, string> ValidDailyChapterFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> ValidChronologicalChapterFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new ValidDailyChapterFormatValidator());
+            return ruleBuilder.SetValidator(new ValidChronologicalChapterFormatValidator());
         }
 
-        public static IRuleBuilderOptions<T, string> ValidAnimeChapterFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> ValidSequentialChapterFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new ValidAnimeChapterFormatValidator());
+            return ruleBuilder.SetValidator(new ValidSequentialChapterFormatValidator());
         }
 
         public static IRuleBuilderOptions<T, string> ValidSeriesFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Organizer
         }
     }
 
-    public class ValidStandardChapterFormatValidator : PropertyValidator
+    public class ValidHierarchicalChapterFormatValidator : PropertyValidator
     {
         protected override string GetDefaultMessageTemplate() => "Must contain volume and chapter numbers OR Original Title";
 
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Organizer
         }
     }
 
-    public class ValidDailyChapterFormatValidator : PropertyValidator
+    public class ValidChronologicalChapterFormatValidator : PropertyValidator
     {
         protected override string GetDefaultMessageTemplate() => "Must contain Air Date OR Volume and Chapter OR Original Title";
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Organizer
         }
     }
 
-    public class ValidAnimeChapterFormatValidator : PropertyValidator
+    public class ValidSequentialChapterFormatValidator : PropertyValidator
     {
         protected override string GetDefaultMessageTemplate() =>
             "Must contain Absolute Chapter number OR Volume and Chapter OR Original Title";

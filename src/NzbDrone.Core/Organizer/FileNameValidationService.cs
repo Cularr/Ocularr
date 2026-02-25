@@ -9,18 +9,18 @@ namespace NzbDrone.Core.Organizer
 {
     public interface IFilenameValidationService
     {
-        ValidationFailure ValidateStandardFilename(SampleResult sampleResult);
-        ValidationFailure ValidateDailyFilename(SampleResult sampleResult);
-        ValidationFailure ValidateAnimeFilename(SampleResult sampleResult);
+        ValidationFailure ValidateHierarchicalFilename(SampleResult sampleResult);
+        ValidationFailure ValidateChronologicalFilename(SampleResult sampleResult);
+        ValidationFailure ValidateSequentialFilename(SampleResult sampleResult);
     }
 
     public class FileNameValidationService : IFilenameValidationService
     {
         private const string ERROR_MESSAGE = "Produces invalid file names";
 
-        public ValidationFailure ValidateStandardFilename(SampleResult sampleResult)
+        public ValidationFailure ValidateHierarchicalFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("StandardChapterFormat", ERROR_MESSAGE);
+            var validationFailure = new ValidationFailure("HierarchicalChapterFormat", ERROR_MESSAGE);
             var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
@@ -38,9 +38,9 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        public ValidationFailure ValidateDailyFilename(SampleResult sampleResult)
+        public ValidationFailure ValidateChronologicalFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("DailyChapterFormat", ERROR_MESSAGE);
+            var validationFailure = new ValidationFailure("ChronologicalChapterFormat", ERROR_MESSAGE);
             var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
@@ -68,9 +68,9 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        public ValidationFailure ValidateAnimeFilename(SampleResult sampleResult)
+        public ValidationFailure ValidateSequentialFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("AnimeChapterFormat", ERROR_MESSAGE);
+            var validationFailure = new ValidationFailure("SequentialChapterFormat", ERROR_MESSAGE);
             var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
