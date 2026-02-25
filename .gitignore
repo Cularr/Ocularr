@@ -103,6 +103,7 @@ App_Data/*.ldf
 # Tools
 _NCrunch_*
 _TeamCity*
+*serena
 
 # Sonarr
 config.xml
