@@ -28,8 +28,8 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
 
         SharedValidator.RuleFor(c => c.MultiChapterStyle).InclusiveBetween(0, 5);
         SharedValidator.RuleFor(c => c.HierarchicalChapterFormat).ValidChapterFormat();
-        SharedValidator.RuleFor(c => c.ChronologicalChapterFormat).ValidDailyChapterFormat();
-        SharedValidator.RuleFor(c => c.SequentialChapterFormat).ValidAnimeChapterFormat();
+        SharedValidator.RuleFor(c => c.ChronologicalChapterFormat).ValidChronologicalChapterFormat();
+        SharedValidator.RuleFor(c => c.SequentialChapterFormat).ValidSequentialChapterFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
         SharedValidator.RuleFor(c => c.VolumeFolderFormat).ValidVolumeFolderFormat();
         SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
@@ -72,31 +72,31 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         var nameSpec = settings.ToModel();
         var sampleResource = new NamingExampleResource();
 
-        var singleChapterSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var hierarchicalSampleResult = _filenameSampleService.GetHierarchicalSample(nameSpec);
         var multiChapterSampleResult = _filenameSampleService.GetMultiChapterSample(nameSpec);
-        var dailyChapterSampleResult = _filenameSampleService.GetDailySample(nameSpec);
-        var animeChapterSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
-        var animeMultiChapterSampleResult = _filenameSampleService.GetAnimeMultiChapterSample(nameSpec);
+        var chronologicalSampleResult = _filenameSampleService.GetChronologicalSample(nameSpec);
+        var sequentialSampleResult = _filenameSampleService.GetSequentialSample(nameSpec);
+        var sequentialMultiSampleResult = _filenameSampleService.GetSequentialMultiChapterSample(nameSpec);
 
-        sampleResource.SingleChapterExample = _filenameValidationService.ValidateStandardFilename(singleChapterSampleResult) != null
+        sampleResource.HierarchicalChapterExample = _filenameValidationService.ValidateHierarchicalFilename(hierarchicalSampleResult) != null
                 ? null
-                : singleChapterSampleResult.FileName;
+                : hierarchicalSampleResult.FileName;
 
-        sampleResource.MultiChapterExample = _filenameValidationService.ValidateStandardFilename(multiChapterSampleResult) != null
+        sampleResource.MultiChapterExample = _filenameValidationService.ValidateHierarchicalFilename(multiChapterSampleResult) != null
                 ? null
                 : multiChapterSampleResult.FileName;
 
-        sampleResource.DailyChapterExample = _filenameValidationService.ValidateDailyFilename(dailyChapterSampleResult) != null
+        sampleResource.ChronologicalChapterExample = _filenameValidationService.ValidateChronologicalFilename(chronologicalSampleResult) != null
                 ? null
-                : dailyChapterSampleResult.FileName;
+                : chronologicalSampleResult.FileName;
 
-        sampleResource.AnimeChapterExample = _filenameValidationService.ValidateAnimeFilename(animeChapterSampleResult) != null
+        sampleResource.SequentialChapterExample = _filenameValidationService.ValidateSequentialFilename(sequentialSampleResult) != null
                 ? null
-                : animeChapterSampleResult.FileName;
+                : sequentialSampleResult.FileName;
 
-        sampleResource.AnimeMultiChapterExample = _filenameValidationService.ValidateAnimeFilename(animeMultiChapterSampleResult) != null
+        sampleResource.SequentialMultiChapterExample = _filenameValidationService.ValidateSequentialFilename(sequentialMultiSampleResult) != null
                 ? null
-                : animeMultiChapterSampleResult.FileName;
+                : sequentialMultiSampleResult.FileName;
 
         sampleResource.SeriesFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
             ? null
@@ -115,25 +115,25 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
 
     private void ValidateFormatResult(NamingConfig nameSpec)
     {
-        var singleChapterSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var hierarchicalSampleResult = _filenameSampleService.GetHierarchicalSample(nameSpec);
         var multiChapterSampleResult = _filenameSampleService.GetMultiChapterSample(nameSpec);
-        var dailyChapterSampleResult = _filenameSampleService.GetDailySample(nameSpec);
-        var animeChapterSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
-        var animeMultiChapterSampleResult = _filenameSampleService.GetAnimeMultiChapterSample(nameSpec);
+        var chronologicalSampleResult = _filenameSampleService.GetChronologicalSample(nameSpec);
+        var sequentialSampleResult = _filenameSampleService.GetSequentialSample(nameSpec);
+        var sequentialMultiSampleResult = _filenameSampleService.GetSequentialMultiChapterSample(nameSpec);
 
-        var singleChapterValidationResult = _filenameValidationService.ValidateStandardFilename(singleChapterSampleResult);
-        var multiChapterValidationResult = _filenameValidationService.ValidateStandardFilename(multiChapterSampleResult);
-        var dailyChapterValidationResult = _filenameValidationService.ValidateDailyFilename(dailyChapterSampleResult);
-        var animeChapterValidationResult = _filenameValidationService.ValidateAnimeFilename(animeChapterSampleResult);
-        var animeMultiChapterValidationResult = _filenameValidationService.ValidateAnimeFilename(animeMultiChapterSampleResult);
+        var hierarchicalValidationResult = _filenameValidationService.ValidateHierarchicalFilename(hierarchicalSampleResult);
+        var multiChapterValidationResult = _filenameValidationService.ValidateHierarchicalFilename(multiChapterSampleResult);
+        var chronologicalValidationResult = _filenameValidationService.ValidateChronologicalFilename(chronologicalSampleResult);
+        var sequentialValidationResult = _filenameValidationService.ValidateSequentialFilename(sequentialSampleResult);
+        var sequentialMultiValidationResult = _filenameValidationService.ValidateSequentialFilename(sequentialMultiSampleResult);
 
         var validationFailures = new List<ValidationFailure>();
 
-        validationFailures.AddIfNotNull(singleChapterValidationResult);
+        validationFailures.AddIfNotNull(hierarchicalValidationResult);
         validationFailures.AddIfNotNull(multiChapterValidationResult);
-        validationFailures.AddIfNotNull(dailyChapterValidationResult);
-        validationFailures.AddIfNotNull(animeChapterValidationResult);
-        validationFailures.AddIfNotNull(animeMultiChapterValidationResult);
+        validationFailures.AddIfNotNull(chronologicalValidationResult);
+        validationFailures.AddIfNotNull(sequentialValidationResult);
+        validationFailures.AddIfNotNull(sequentialMultiValidationResult);
 
         if (validationFailures.Any())
         {
