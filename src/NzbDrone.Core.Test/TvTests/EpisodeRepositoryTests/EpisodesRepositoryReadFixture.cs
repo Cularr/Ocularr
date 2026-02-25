@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                        .With(s => s.Runtime = 30)
+                                        .With(s => s.PageCount = 30)
                                         .BuildNew();
 
             Db.Insert(_series);

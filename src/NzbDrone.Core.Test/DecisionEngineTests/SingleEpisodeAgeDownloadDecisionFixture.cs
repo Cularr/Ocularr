@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series = Builder<Series>.CreateNew()
                                     .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(1).Build().ToList())
-                                    .With(s => s.SeriesType = SeriesTypes.Standard)
+                                    .With(s => s.Ordering = Order.Hierarchical)
                                     .Build();
 
             _chapters = new List<Chapter>();
@@ -63,11 +63,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private Chapter CreateChapterStub(int number, int age)
         {
             return new Chapter()
-                   {
-                        VolumeNumber = 1,
-                        ChapterNumber = number,
-                        ReleaseDateUtc = DateTime.UtcNow.AddDays(-age)
-                   };
+            {
+                VolumeNumber = 1,
+                ChapterNumber = number,
+                ReleaseDateUtc = DateTime.UtcNow.AddDays(-age)
+            };
         }
 
         [TestCase(1, 200, false)]

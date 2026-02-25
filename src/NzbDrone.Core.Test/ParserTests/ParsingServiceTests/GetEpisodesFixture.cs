@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenDailySeries()
         {
-            _series.SeriesType = SeriesTypes.Daily;
+            _series.Ordering = Order.Chronological;
         }
 
         private void GivenDailyParseResult()

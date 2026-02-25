@@ -13,9 +13,9 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class AnimeVersionUpgradeSpecificationFixture : CoreTest<AnimeVersionUpgradeSpecification>
+    public class SequentialVersionUpgradeSpecificationFixture : CoreTest<SequentialVersionUpgradeSpecification>
     {
-        private AnimeVersionUpgradeSpecification _subject;
+        private SequentialVersionUpgradeSpecification _subject;
         private RemoteChapter _remoteChapter;
         private ChapterFile _chapterFile;
 
@@ -27,21 +27,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
             Mocker.Resolve<UpgradableSpecification>();
-            _subject = Mocker.Resolve<AnimeVersionUpgradeSpecification>();
+            _subject = Mocker.Resolve<SequentialVersionUpgradeSpecification>();
 
             _chapterFile = new ChapterFile
-                           {
-                               Quality = new QualityModel(Quality.HDTV720p, new Revision()),
-                               ReleaseGroup = "DRONE2"
-                           };
+            {
+                Quality = new QualityModel(Quality.HDTV720p, new Revision()),
+                ReleaseGroup = "DRONE2"
+            };
 
             _remoteChapter = new RemoteChapter();
-            _remoteChapter.Series = new Series { SeriesType = SeriesTypes.Anime };
+            _remoteChapter.Series = new Series { Ordering = Order.Sequential };
             _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo
-                                               {
-                                                   Quality = new QualityModel(Quality.HDTV720p, new Revision(2)),
-                                                   ReleaseGroup = "DRONE"
-                                               };
+            {
+                Quality = new QualityModel(Quality.HDTV720p, new Revision(2)),
+                ReleaseGroup = "DRONE"
+            };
 
             _remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                       .All()
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenStandardSeries()
         {
-            _remoteChapter.Series.SeriesType = SeriesTypes.Standard;
+            _remoteChapter.Series.Ordering = Order.Hierarchical;
         }
 
         private void GivenNoVersionUpgrade()
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_true_if_series_is_not_anime()
+        public void should_be_true_if_series_is_not_sequential()
         {
             GivenStandardSeries();
             _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();

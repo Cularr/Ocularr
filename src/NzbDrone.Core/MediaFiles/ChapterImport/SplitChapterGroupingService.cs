@@ -14,7 +14,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     public class SplitChapterGroup
     {
         public int ChapterNumber { get; set; }
-        public int VolumeNumber { get; set; }
+        public int? VolumeNumber { get; set; }
         public string ReleaseGroup { get; set; }
         public string NamingPattern { get; set; }
         public int? ExpectedTotal { get; set; }

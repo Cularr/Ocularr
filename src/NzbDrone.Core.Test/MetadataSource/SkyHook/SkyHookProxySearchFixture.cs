@@ -3,7 +3,6 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 using NzbDrone.Test.Common.Categories;

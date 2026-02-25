@@ -23,14 +23,14 @@ namespace NzbDrone.Core.Test.Blocklisting
         public void Setup()
         {
             _blocklist = new Blocklist
-                     {
-                         SeriesId = 12345,
-                         ChapterIds = new List<int> { 1 },
-                         Quality = new QualityModel(Quality.Bluray720p),
-                         Languages = new List<Language> { Language.English },
-                         SourceTitle = "series.title.s01e01",
-                         Date = DateTime.UtcNow
-                     };
+            {
+                SeriesId = 12345,
+                ChapterIds = new List<int> { 1 },
+                Quality = new QualityModel(Quality.Bluray720p),
+                Languages = new List<Language> { Language.English },
+                SourceTitle = "series.title.s01e01",
+                Date = DateTime.UtcNow
+            };
 
             _series1 = Builder<Series>.CreateNew()
                                       .With(s => s.Id = 7)

@@ -12,7 +12,7 @@ namespace NzbDrone.Core.CustomFormats
         {
             RuleFor(c => c.Value).Custom((value, context) =>
             {
-                if (!Enum.IsDefined(typeof(Resolution), value))
+                if (!Enum.IsDefined(typeof(ResolutionTier), value))
                 {
                     context.AddFailure($"Invalid resolution condition value: {value}");
                 }

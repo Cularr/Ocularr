@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
                                         .TheNext(1)
                                         .With(e => e.ChapterFileId = 1)
 
-                                         // Future
+                                        // Future
                                         .TheNext(1)
                                         .With(e => e.ChapterFileId = 0)
                                         .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(7))
@@ -94,10 +94,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
         public void should_be_able_to_monitor_missing_chapters_only()
         {
             var monitoringOptions = new MonitoringOptions
-                                    {
-                                        IgnoreChaptersWithFiles = true,
-                                        IgnoreChaptersWithoutFiles = false
-                                    };
+            {
+                IgnoreChaptersWithFiles = true,
+                IgnoreChaptersWithoutFiles = false
+            };
 
             Subject.SetChapterMonitoredStatus(_series, monitoringOptions);
 
@@ -227,10 +227,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
                   .Returns(chapters);
 
             Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions
-                                                       {
-                                                           IgnoreChaptersWithFiles = true,
-                                                           IgnoreChaptersWithoutFiles = false
-                                                       });
+            {
+                IgnoreChaptersWithFiles = true,
+                IgnoreChaptersWithoutFiles = false
+            });
 
             VerifyMonitored(e => e.VolumeNumber == 1);
             VerifyNotMonitored(e => e.VolumeNumber == 2);

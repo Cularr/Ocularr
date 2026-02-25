@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using FizzWare.NBuilder;
@@ -9,8 +9,8 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class DownloadedChaptersCommandServiceFixture : CoreTest<DownloadedChaptersCommandService>
     {
-        private string _downloadFolder = "c:\\drop_other\\Show.S01E01\\".AsOsAgnostic();
-        private string _downloadFile = "c:\\drop_other\\Show.S01E01.mkv".AsOsAgnostic();
+        private readonly string _downloadFolder = "c:\\drop_other\\Show.S01E01\\".AsOsAgnostic();
+        private readonly string _downloadFile = "c:\\drop_other\\Show.S01E01.mkv".AsOsAgnostic();
 
         private TrackedDownload _trackedDownload;
 
@@ -46,11 +46,11 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Build();
 
             _trackedDownload = new TrackedDownload
-                    {
-                        DownloadItem = downloadItem,
-                        RemoteChapter = remoteChapter,
-                        State = TrackedDownloadState.Downloading
-                    };
+            {
+                DownloadItem = downloadItem,
+                RemoteChapter = remoteChapter,
+                State = TrackedDownloadState.Downloading
+            };
         }
 
         private void GivenExistingFolder(string path)

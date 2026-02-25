@@ -23,16 +23,16 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class DownloadedChaptersImportServiceFixture : CoreTest<DownloadedChaptersImportService>
     {
-        private string _droneFactory = "c:\\drop\\".AsOsAgnostic();
-        private string[] _subFolders = new[] { "c:\\root\\foldername".AsOsAgnostic() };
-        private string[] _videoFiles = new[] { "c:\\root\\foldername\\30.rock.s01e01.ext".AsOsAgnostic() };
+        private readonly string _droneFactory = "c:\\drop\\".AsOsAgnostic();
+        private readonly string[] _subFolders = new[] { "c:\\root\\foldername".AsOsAgnostic() };
+        private readonly string[] _videoFiles = new[] { "c:\\root\\foldername\\30.rock.v01c01.ext".AsOsAgnostic() };
 
         private TrackedDownload _trackedDownload;
 
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetVideoFiles(It.IsAny<string>(), It.IsAny<bool>()))
+            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetMediaFiles(It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(_videoFiles);
 
             Mocker.GetMock<IDiskScanService>().Setup(c => c.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void WasImportedResponse()
         {
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetVideoFiles(It.IsAny<string>(), It.IsAny<bool>()))
+            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetMediaFiles(It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(Array.Empty<string>());
         }
 
@@ -140,13 +140,13 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(true);
 
             Mocker.GetMock<IDiskScanService>()
-                  .Setup(c => c.GetVideoFiles(It.IsAny<string>(), It.IsAny<bool>()))
+                  .Setup(c => c.GetMediaFiles(It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(Array.Empty<string>());
 
             Subject.ProcessRootFolder(new DirectoryInfo(_droneFactory));
 
             Mocker.GetMock<IDiskScanService>()
-                  .Verify(v => v.GetVideoFiles(It.IsAny<string>(), true), Times.Never());
+                  .Verify(v => v.GetMediaFiles(It.IsAny<string>(), true), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }

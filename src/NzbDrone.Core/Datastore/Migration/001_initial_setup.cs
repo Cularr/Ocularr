@@ -442,6 +442,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ProfileId").AsInt32().NotNullable()
                 .WithColumn("QualityId").AsInt32().NotNullable()
                 .WithColumn("Score").AsDouble().NotNullable();
+
             // Indexes
             Create.Index().OnTable("QualityProfileQualityRanks")
                 .OnColumn("ProfileId").Ascending()

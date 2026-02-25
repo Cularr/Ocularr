@@ -44,10 +44,10 @@ namespace NzbDrone.Core.Test.TvTests
             return series;
         }
 
-        private Series GetAnimeSeries()
+        private Series GetSequentialSeries()
         {
             var series = Builder<Series>.CreateNew().Build();
-            series.SeriesType = SeriesTypes.Anime;
+            series.Ordering = Order.Sequential;
 
             return series;
         }
@@ -197,14 +197,14 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_set_absolute_chapter_number_for_anime()
+        public void should_set_absolute_chapter_number_for_sequential()
         {
             var chapters = Builder<Chapter>.CreateListOfSize(3).Build().ToList();
 
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(new List<Chapter>());
 
-            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
+            Subject.RefreshChapterInfo(GetSequentialSeries(), chapters);
 
             _insertedChapters.All(e => e.AbsoluteChapterNumber.HasValue).Should().BeTrue();
             _updatedChapters.Should().BeEmpty();
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_set_absolute_chapter_number_even_if_not_previously_set_for_anime()
+        public void should_set_absolute_chapter_number_even_if_not_previously_set_for_sequential()
         {
             var chapters = Builder<Chapter>.CreateListOfSize(3).Build().ToList();
 
@@ -222,7 +222,7 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(existingChapters);
 
-            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
+            Subject.RefreshChapterInfo(GetSequentialSeries(), chapters);
 
             _insertedChapters.Should().BeEmpty();
             _updatedChapters.All(e => e.AbsoluteChapterNumber.HasValue).Should().BeTrue();
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(new List<Chapter>());
 
-            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
+            Subject.RefreshChapterInfo(GetSequentialSeries(), chapters);
 
             _insertedChapters.Should().HaveCount(chapters.Count);
         }
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_override_empty_releasedate_for_direct_to_dvd()
         {
             var series = GetSeries();
-            series.Status = SeriesStatusType.Ended;
+            series.Status = SeriesStatusType.Completed;
 
             var chapters = Builder<Chapter>.CreateListOfSize(10)
                                            .All()
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.RefreshChapterInfo(series, chapters);
 
             _insertedChapters.First().ReleaseDateUtc.Value.ToString("s").Should().Be(chapters.First().ReleaseDateUtc.Value.ToString("s"));
-            _insertedChapters.Last().ReleaseDateUtc.Value.ToString("s").Should().Be(chapters.First().ReleaseDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
+            _insertedChapters.Last().ReleaseDateUtc.Value.ToString("s").Should().Be(chapters.First().ReleaseDateUtc.Value.AddMinutes(series.PagesPerChapter).ToString("s"));
         }
 
         [Test]
@@ -338,7 +338,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_match_anime_chapters_by_volume_and_chapter_numbers()
+        public void should_match_sequential_chapters_by_volume_and_chapter_numbers()
         {
             var chapters = Builder<Chapter>.CreateListOfSize(2)
                 .Build()
@@ -358,7 +358,7 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(new List<Chapter> { existingChapter });
 
-            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
+            Subject.RefreshChapterInfo(GetSequentialSeries(), chapters);
 
             _updatedChapters.First().VolumeNumber.Should().Be(chapters[0].VolumeNumber);
             _updatedChapters.First().ChapterNumber.Should().Be(chapters[0].ChapterNumber);
@@ -387,7 +387,7 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(existingChapters);
 
-            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
+            Subject.RefreshChapterInfo(GetSequentialSeries(), chapters);
 
             _updatedChapters.First().VolumeNumber.Should().Be(chapters[1].VolumeNumber);
             _updatedChapters.First().ChapterNumber.Should().Be(chapters[1].ChapterNumber);

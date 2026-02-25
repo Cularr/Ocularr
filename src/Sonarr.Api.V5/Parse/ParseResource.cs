@@ -1,7 +1,7 @@
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 

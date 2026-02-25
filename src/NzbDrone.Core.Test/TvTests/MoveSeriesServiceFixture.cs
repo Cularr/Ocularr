@@ -28,15 +28,15 @@ namespace NzbDrone.Core.Test.TvTests
                 .Build();
 
             _command = new MoveSeriesCommand
-                       {
-                           SeriesId = 1,
-                           SourcePath = @"C:\Test\TV\Series".AsOsAgnostic(),
-                           DestinationPath = @"C:\Test\TV2\Series".AsOsAgnostic()
-                       };
+            {
+                SeriesId = 1,
+                SourcePath = @"C:\Test\TV\Series".AsOsAgnostic(),
+                DestinationPath = @"C:\Test\TV2\Series".AsOsAgnostic()
+            };
 
             _bulkCommand = new BulkMoveSeriesCommand
-                       {
-                           Series = new List<BulkMoveSeries>
+            {
+                Series = new List<BulkMoveSeries>
                                     {
                                         new BulkMoveSeries
                                         {
@@ -44,8 +44,8 @@ namespace NzbDrone.Core.Test.TvTests
                                             SourcePath = @"C:\Test\TV\Series".AsOsAgnostic()
                                         }
                                     },
-                           DestinationRootFolder = @"C:\Test\TV2".AsOsAgnostic()
-                       };
+                DestinationRootFolder = @"C:\Test\TV2".AsOsAgnostic()
+            };
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))

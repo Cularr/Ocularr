@@ -62,7 +62,7 @@ namespace NzbDrone.Core.ImportLists.Trakt.User
                 listItems.AddIfNotNull(new ImportListItemInfo()
                 {
                     Title = series.Title,
-                    BakaId = series.Ids.Baka.GetValueOrDefault(),
+                    BakaId = series.Ids.Tvdb.GetValueOrDefault(),
                 });
             }
 

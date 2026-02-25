@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var caps = Subject.GetCapabilities(_settings);
 
             caps.TextSearchEngine.Should().Be("sphinx");
-            caps.TvTextSearchEngine.Should().Be("sphinx");
+            caps.ComicTextSearchEngine.Should().Be("sphinx");
         }
 
         [Test]
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var caps = Subject.GetCapabilities(_settings);
 
             caps.TextSearchEngine.Should().Be("raw");
-            caps.TvTextSearchEngine.Should().Be("raw2");
+            caps.ComicTextSearchEngine.Should().Be("raw2");
         }
     }
 }

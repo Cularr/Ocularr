@@ -41,12 +41,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01");
             var localChapter = new LocalChapter
-                               {
-                                   FileChapterInfo = fileChapterInfo,
-                                   FolderChapterInfo = folderChapterInfo,
-                                   Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                                   Series = _series
-                               };
+            {
+                FileChapterInfo = fileChapterInfo,
+                FolderChapterInfo = folderChapterInfo,
+                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Series = _series
+            };
 
             Subject.Aggregate(localChapter, null);
 
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 FolderChapterInfo = folderChapterInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
                 Series = _series,
-                OtherVideoFiles = true
+                OtherMediaFiles = true
             };
 
             Subject.Aggregate(localChapter, null);
@@ -118,12 +118,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.01");
             var localChapter = new LocalChapter
-                               {
-                                   FileChapterInfo = fileChapterInfo,
-                                   FolderChapterInfo = folderChapterInfo,
-                                   Path = @"C:\Test\Unsorted TV\Series.Title.101\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                                   Series = _series
-                               };
+            {
+                FileChapterInfo = fileChapterInfo,
+                FolderChapterInfo = folderChapterInfo,
+                Path = @"C:\Test\Unsorted TV\Series.Title.101\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Series = _series
+            };
 
             Subject.Aggregate(localChapter, null);
 
@@ -138,11 +138,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var specialChapterInfo = fileChapterInfo.JsonClone();
 
             var localChapter = new LocalChapter
-                               {
-                                   FileChapterInfo = fileChapterInfo,
-                                   Path = @"C:\Test\TV\Series\Specials\S00E01.mkv".AsOsAgnostic(),
-                                   Series = _series
-                               };
+            {
+                FileChapterInfo = fileChapterInfo,
+                Path = @"C:\Test\TV\Series\Specials\S00E01.mkv".AsOsAgnostic(),
+                Series = _series
+            };
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetChapters(fileChapterInfo, _series, It.IsAny<bool>(), null))

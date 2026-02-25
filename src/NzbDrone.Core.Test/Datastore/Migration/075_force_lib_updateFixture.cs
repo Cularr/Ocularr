@@ -1,7 +1,7 @@
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore.Migration;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Datastore.Migration
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var jobs = db.Query<ScheduledTasks75>("SELECT \"TypeName\", \"LastExecution\" FROM \"ScheduledTasks\"");
+            var jobs = db.Query<ScheduledTasks>("SELECT \"TypeName\", \"LastExecution\" FROM \"ScheduledTasks\"");
 
             jobs.Single(c => c.TypeName == "NzbDrone.Core.Comic.Commands.RefreshSeriesCommand")
                 .LastExecution.Year.Should()
@@ -73,8 +73,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
@@ -91,15 +91,15 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test2",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"LastInfoSync\" FROM \"Series\"");
+            var series = db.Query<Series>("SELECT \"LastInfoSync\" FROM \"Series\"");
 
             series.Should().OnlyContain(c => c.LastInfoSync.Value.Year == 2014);
         }

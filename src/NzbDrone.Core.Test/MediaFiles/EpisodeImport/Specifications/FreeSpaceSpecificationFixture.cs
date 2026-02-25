@@ -25,25 +25,25 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
-             _rootFolder = @"C:\Test\TV".AsOsAgnostic();
+            _rootFolder = @"C:\Test\TV".AsOsAgnostic();
 
-             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
-                                     .With(s => s.Path = Path.Combine(_rootFolder, "30 Rock"))
-                                     .Build();
+            _series = Builder<Series>.CreateNew()
+                                    .With(s => s.Ordering = Order.Hierarchical)
+                                    .With(s => s.Path = Path.Combine(_rootFolder, "30 Rock"))
+                                    .Build();
 
-             var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.VolumeNumber = 1)
-                                           .Build()
-                                           .ToList();
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
+                                          .All()
+                                          .With(e => e.VolumeNumber = 1)
+                                          .Build()
+                                          .ToList();
 
-             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Chapters = chapters,
-                                    Series = _series
-                                };
+            _localChapter = new LocalChapter
+            {
+                Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
+                Chapters = chapters,
+                Series = _series
+            };
         }
 
         private void GivenFileSize(long size)

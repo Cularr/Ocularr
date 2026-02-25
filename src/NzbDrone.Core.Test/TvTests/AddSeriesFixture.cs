@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                RootFolderPath = @"C:\Test\TV"
+                RootFolderPath = @"C:\Test\Comic"
             };
 
             GivenValidSeries(newSeries.BakaId);
@@ -69,10 +69,10 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_have_proper_path()
         {
             var newSeries = new Series
-                            {
-                                BakaId = 1,
-                                RootFolderPath = @"C:\Test\TV"
-                            };
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series"
+            };
 
             GivenValidSeries(newSeries.BakaId);
             GivenValidPath();
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                Path = @"C:\Test\TV\Title1"
+                Path = @"C:\Test\Series\Title1"
             };
 
             GivenValidSeries(newSeries.BakaId);
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                Path = @"C:\Test\TV\Title1"
+                Path = @"C:\Test\Series\Title1"
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()

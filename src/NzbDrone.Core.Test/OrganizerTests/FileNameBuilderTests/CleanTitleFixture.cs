@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_get_expected_title_back(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.StandardChapterFormat = "{Series CleanTitle}";
+            _namingConfig.HierarchicalChapterFormat = "{Series CleanTitle}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be(expected);
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                                            .Build()
                                            .ToList();
 
-            _namingConfig.StandardChapterFormat = "{Chapter CleanTitle}";
+            _namingConfig.HierarchicalChapterFormat = "{Chapter CleanTitle}";
 
             Subject.BuildFileName(chapters, _series, _chapterFile)
                    .Should().Be(chapters.First().Title + " and " + chapters.Last().Title);

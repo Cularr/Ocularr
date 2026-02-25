@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(v => v.Status = SeriesStatusType.Continuing)
+                                     .With(v => v.Status = SeriesStatusType.Ongoing)
                                      .Build();
 
             Mocker.GetMock<IChapterService>()
@@ -29,9 +29,9 @@ namespace NzbDrone.Core.Test.TvTests
                                            .ToList());
         }
 
-        private void GivenSeriesIsEnded()
+        private void GivenSeriesIsCompleted()
         {
-            _series.Status = SeriesStatusType.Ended;
+            _series.Status = SeriesStatusType.Completed;
         }
 
         private void GivenSeriesIsDeleted()
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_return_false_if_ended_series_last_refreshed_yesterday()
         {
-            GivenSeriesIsEnded();
+            GivenSeriesIsCompleted();
             GivenSeriesLastRefreshedYesterday();
 
             Subject.ShouldRefresh(_series).Should().BeFalse();
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_return_true_if_series_last_refreshed_more_than_30_days_ago()
         {
-            GivenSeriesIsEnded();
+            GivenSeriesIsCompleted();
             GivenSeriesLastRefreshedMonthsAgo();
 
             Subject.ShouldRefresh(_series).Should().BeTrue();
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_return_true_if_chapter_released_in_last_30_days()
         {
-            GivenSeriesIsEnded();
+            GivenSeriesIsCompleted();
             GivenSeriesLastRefreshedYesterday();
 
             GivenRecentlyReleased();
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_return_false_when_recently_refreshed_ended_show_has_not_released_for_30_days()
         {
-            GivenSeriesIsEnded();
+            GivenSeriesIsCompleted();
             GivenSeriesLastRefreshedYesterday();
 
             Subject.ShouldRefresh(_series).Should().BeFalse();
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_return_false_when_recently_refreshed_ended_show_released_in_last_30_days()
         {
-            GivenSeriesIsEnded();
+            GivenSeriesIsCompleted();
             GivenSeriesLastRefreshedRecently();
 
             GivenRecentlyReleased();

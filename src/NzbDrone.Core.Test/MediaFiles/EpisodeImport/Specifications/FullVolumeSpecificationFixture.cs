@@ -23,9 +23,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build(),
                 FileChapterInfo = new ParsedChapterInfo
-                                    {
-                                        FullVolume = false
-                                    }
+                {
+                    FullVolume = false
+                }
             };
         }
 

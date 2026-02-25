@@ -429,11 +429,17 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
+        [GeneratedRegex(@"\b(special|ova|ovd|ncop|nced)\b", RegexOptions.IgnoreCase)]
+        private static partial Regex AnimeSpecialMarkerRegex();
+
+        [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|\{[^{}]+\}")]
+        private static partial Regex AnimeVolumeReleaseMetadataRegex();
+
         public static ParsedChapterInfo ParseVolumeTitle(string title)
         {
             var releaseTitle = FileExtensions.RemoveFileExtension(title);
 
-            if (AnimeSpecialMarkerRegex.IsMatch(releaseTitle))
+            if (AnimeSpecialMarkerRegex().IsMatch(releaseTitle))
             {
                 return null;
             }
@@ -441,8 +447,8 @@ namespace NzbDrone.Core.Parser
             // Anime volume packs are commonly named after the volume's own title with no volume or
             // chapter numbers. ParsingService will determine the correct series and volume number
             // from scene mappings.
-            var seriesTitle = AnimeVolumeReleaseMetadataRegex.Replace(releaseTitle, " ");
-            seriesTitle = DuplicateSpacesRegex.Replace(seriesTitle, " ");
+            var seriesTitle = AnimeVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
+            seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
             seriesTitle = seriesTitle.Trim();
 
             // If any brackets remain we were unable to extract the volume title correctly.

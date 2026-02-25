@@ -11,8 +11,8 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
     public class FanzubRequestGeneratorFixture : CoreTest<FanzubRequestGenerator>
     {
         private VolumeSearchCriteria _volumeSearchCriteria;
-        private AnimeChapterSearchCriteria _animeSearchCriteria;
-        private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
+        private SequentialChapterSearchCriteria _sequentialSearchCriteria;
+        private SequentialVolumeSearchCriteria _sequentialVolumeSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
                 VolumeNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeChapterSearchCriteria()
+            _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
                 AbsoluteChapterNumber = 9,
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
                 ChapterNumber = 9
             };
 
-            _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
+            _sequentialVolumeSearchCriteria = new SequentialVolumeSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
                 VolumeNumber = 3,
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
         [Test]
         public void should_search_volume()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
+            Subject.Settings.SequentialFormatSearch = true;
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
@@ -65,9 +65,9 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
         }
 
         [Test]
-        public void should_use_only_absolute_numbering_for_anime_search()
+        public void should_use_only_absolute_numbering_for_sequential_search()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -77,10 +77,10 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
         }
 
         [Test]
-        public void should_also_use_standard_numbering_for_anime_search()
+        public void should_also_use_standard_numbering_for_sequential_search()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -92,8 +92,8 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
         [Test]
         public void should_search_by_standard_volume_number()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 

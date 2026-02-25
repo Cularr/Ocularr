@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
         private const int FIRST_CHAPTER_ID = 1;
-        private const string TITLE = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
+        private const string TITLE = "Series.Title.V01C01.720p.ScanHD.x264-Sonarr";
 
         private Series _series;
         private QualityModel _hdtv720p;
@@ -78,13 +78,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenHistoryItem(string downloadId, string sourceTitle, QualityModel quality, ChapterHistoryEventType eventType)
         {
             _history.Add(new ChapterHistory
-                         {
-                             DownloadId = downloadId,
-                             SourceTitle = sourceTitle,
-                             Quality = quality,
-                             Date = DateTime.UtcNow,
-                             EventType = eventType
-                         });
+            {
+                DownloadId = downloadId,
+                SourceTitle = sourceTitle,
+                Quality = quality,
+                Date = DateTime.UtcNow,
+                EventType = eventType
+            });
         }
 
         [Test]

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -24,8 +24,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
-                                     .With(s => s.Runtime = 30)
+                                     .With(s => s.Ordering = Order.Hierarchical)
+                                     .With(s => s.PagesPerChapter = 30)
                                      .Build();
 
             var chapters = Builder<Chapter>.CreateListOfSize(1)
@@ -35,15 +35,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                            .ToList();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Chapters = chapters,
-                                    Series = _series,
-                                    Quality = new QualityModel(Quality.HDTV720p),
-                                };
+            {
+                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
+                Chapters = chapters,
+                Series = _series,
+                Quality = new QualityModel(Quality.HDTV720p),
+            };
         }
 
-        private void GivenRuntime(int seconds)
+        private void GivenPageCount(int seconds)
         {
             var runtime = new TimeSpan(0, 0, seconds);
 
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_runtime()
         {
-            GivenRuntime(120);
+            GivenPageCount(120);
 
             Subject.IsSample(_localChapter.Series,
                              _localChapter.Path,
@@ -101,9 +101,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_true_if_runtime_is_less_than_minimum()
+        public void should_return_true_if_page_count_is_less_than_minimum()
         {
-            GivenRuntime(60);
+            GivenPageCount(60);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -111,9 +111,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_if_runtime_greater_than_minimum()
+        public void should_return_false_if_page_count_greater_than_minimum()
         {
-            GivenRuntime(600);
+            GivenPageCount(600);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -121,10 +121,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_if_runtime_greater_than_webisode_minimum()
+        public void should_return_false_if_page_count_greater_than_webisode_minimum()
         {
-            _series.Runtime = 6;
-            GivenRuntime(299);
+            _series.PagesPerChapter = 6;
+            GivenPageCount(299);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -132,10 +132,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_if_runtime_greater_than_anime_short_minimum()
+        public void should_return_false_if_page_count_greater_than_sequential_short_minimum()
         {
-            _series.Runtime = 2;
-            GivenRuntime(60);
+            _series.PagesPerChapter = 2;
+            GivenPageCount(60);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -143,10 +143,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_true_if_runtime_less_than_anime_short_minimum()
+        public void should_return_true_if_page_count_less_than_sequential_short_minimum()
         {
-            _series.Runtime = 2;
-            GivenRuntime(10);
+            _series.PagesPerChapter = 2;
+            GivenPageCount(10);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -170,8 +170,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_treat_daily_chapter_a_special()
         {
-            GivenRuntime(600);
-            _series.SeriesType = SeriesTypes.Daily;
+            GivenPageCount(600);
+            _series.Ordering = Order.Chronological;
             _localChapter.Chapters[0].VolumeNumber = 0;
 
             Subject.IsSample(_localChapter.Series,
@@ -180,9 +180,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_for_anime_special()
+        public void should_return_false_for_sequential_special()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _localChapter.Chapters[0].VolumeNumber = 0;
 
             Subject.IsSample(_localChapter.Series,
@@ -191,12 +191,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_use_runtime_from_media_info()
+        public void should_use_page_count_from_media_info()
         {
-            GivenRuntime(120);
+            GivenPageCount(120);
 
-            _localChapter.Series.Runtime = 30;
-            _localChapter.Chapters.First().Runtime = 30;
+            _localChapter.Series.PagesPerChapter = 30;
+            _localChapter.Chapters.First().PageCount = 30;
 
             Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
 
@@ -204,23 +204,23 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_use_runtime_from_chapter_over_series()
+        public void should_use_page_count_from_chapter_over_series()
         {
-            GivenRuntime(120);
+            GivenPageCount(120);
 
-            _localChapter.Series.Runtime = 5;
-            _localChapter.Chapters.First().Runtime = 30;
+            _localChapter.Series.PagesPerChapter = 5;
+            _localChapter.Chapters.First().PageCount = 30;
 
             Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
-        public void should_default_to_45_minutes_if_runtime_is_zero()
+        public void should_default_to_45_minutes_if_page_count_is_zero()
         {
-            GivenRuntime(120);
+            GivenPageCount(120);
 
-            _localChapter.Series.Runtime = 0;
-            _localChapter.Chapters.First().Runtime = 0;
+            _localChapter.Series.PagesPerChapter = 0;
+            _localChapter.Chapters.First().PageCount = 0;
 
             Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
         }

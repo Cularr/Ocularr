@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.ParserTests
                                                            .Build();
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
+                                     .With(s => s.Ordering = Order.Hierarchical)
                                      .Build();
         }
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         private void GivenDailySeries()
         {
-            _series.SeriesType = SeriesTypes.Daily;
+            _series.Ordering = Order.Chronological;
         }
 
         [Test]

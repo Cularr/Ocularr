@@ -20,16 +20,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _remoteChapter = new RemoteChapter
-                           {
-                               Series = new Series
-                                        {
-                                            Tags = new HashSet<int>()
-                                        },
-                               Release = new ReleaseInfo
-                                         {
-                                             Title = "Dexter.S08E01.EDITED.WEBRip.x264-KYR"
-                                         }
-                           };
+            {
+                Series = new Series
+                {
+                    Tags = new HashSet<int>()
+                },
+                Release = new ReleaseInfo
+                {
+                    Title = "Dexter.S08E01.EDITED.WEBRip.x264-KYR"
+                }
+            };
 
             Mocker.SetConstant<ITermMatcherService>(Mocker.Resolve<TermMatcherService>());
         }

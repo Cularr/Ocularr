@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapterFile.Quality.Quality = Quality.Bluray1080p;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:12}";
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapterFile.Quality.Quality = Quality.Bluray1080p;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:-17}";
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);

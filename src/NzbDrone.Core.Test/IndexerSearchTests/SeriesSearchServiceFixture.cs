@@ -24,12 +24,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         public void Setup()
         {
             _series = new Series
-                      {
-                          Id = 1,
-                          Title = "Title",
-                          Volumes = new List<Volume>(),
-                          QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
-                      };
+            {
+                Id = 1,
+                Title = "Title",
+                Volumes = new List<Volume>(),
+                QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
+            };
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))

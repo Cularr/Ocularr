@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Status = SeriesStatusType.Continuing)
+                                     .With(s => s.Status = SeriesStatusType.Ongoing)
                                      .With(s => s.Volumes = new List<Volume>
                                                             {
                                                                 new Volume { VolumeNumber = 0, Monitored = true },
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
         [Test]
         public void should_monitor_last_volume_when_monitoring_future_and_series_continuing()
         {
-            _series.Status = SeriesStatusType.Continuing;
+            _series.Status = SeriesStatusType.Ongoing;
 
             Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 

@@ -8,21 +8,29 @@ public class StatisticsResource : RestResource
     public int SeriesCount { get; set; }
     public int MonitoredSeriesCount { get; set; }
     public int CompletedSeriesCount { get; set; }
-    public int ContinuingSeriesCount { get; set; }
-    public int EndedSeriesCount { get; set; }
+    public int OngoingSeriesCount { get; set; }
+    public int CompletedPublicationSeriesCount { get; set; }
+    public int CancelledSeriesCount { get; set; }
+    public int HiatusSeriesCount { get; set; }
     public int UpcomingSeriesCount { get; set; }
     public int DeletedSeriesCount { get; set; }
-    public int StandardSeriesCount { get; set; }
-    public int DailySeriesCount { get; set; }
-    public int AnimeSeriesCount { get; set; }
+    public int UnknownStatusSeriesCount { get; set; }
+    public int UnknownSeriesCount { get; set; }
+    public int MangaSeriesCount { get; set; }
+    public int ManhwaSeriesCount { get; set; }
+    public int ManhuaSeriesCount { get; set; }
+    public int ComicSeriesCount { get; set; }
+    public int DoujinshiSeriesCount { get; set; }
+    public int OneShotSeriesCount { get; set; }
+    public int NovelSeriesCount { get; set; }
     public int VolumeCount { get; set; }
     public int CompletedVolumeCount { get; set; }
-    public int TotalEpisodeCount { get; set; }
-    public int MonitoredEpisodeCount { get; set; }
-    public int DownloadedEpisodeCount { get; set; }
-    public int MissingEpisodeCount { get; set; }
-    public int UnreleasedEpisodeCount { get; set; }
-    public int EpisodeFileCount { get; set; }
+    public int TotalChapterCount { get; set; }
+    public int MonitoredChapterCount { get; set; }
+    public int DownloadedChapterCount { get; set; }
+    public int MissingChapterCount { get; set; }
+    public int UnreleasedChapterCount { get; set; }
+    public int ChapterFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
@@ -38,21 +46,29 @@ public static class StatisticsResourceMapper
             SeriesCount = model.SeriesCount,
             MonitoredSeriesCount = model.MonitoredSeriesCount,
             CompletedSeriesCount = model.CompletedSeriesCount,
-            ContinuingSeriesCount = model.ContinuingSeriesCount,
-            EndedSeriesCount = model.EndedSeriesCount,
+            OngoingSeriesCount = model.OngoingSeriesCount,
+            CompletedPublicationSeriesCount = model.CompletedPublicationSeriesCount,
+            CancelledSeriesCount = model.CancelledSeriesCount,
+            HiatusSeriesCount = model.HiatusSeriesCount,
             UpcomingSeriesCount = model.UpcomingSeriesCount,
             DeletedSeriesCount = model.DeletedSeriesCount,
-            StandardSeriesCount = model.StandardSeriesCount,
-            DailySeriesCount = model.DailySeriesCount,
-            AnimeSeriesCount = model.AnimeSeriesCount,
+            UnknownStatusSeriesCount = model.UnknownStatusSeriesCount,
+            UnknownSeriesCount = model.UnknownSeriesCount,
+            MangaSeriesCount = model.MangaSeriesCount,
+            ManhwaSeriesCount = model.ManhwaSeriesCount,
+            ManhuaSeriesCount = model.ManhuaSeriesCount,
+            ComicSeriesCount = model.ComicSeriesCount,
+            DoujinshiSeriesCount = model.DoujinshiSeriesCount,
+            OneShotSeriesCount = model.OneShotSeriesCount,
+            NovelSeriesCount = model.NovelSeriesCount,
             VolumeCount = model.VolumeCount,
             CompletedVolumeCount = model.CompletedVolumeCount,
-            TotalEpisodeCount = model.TotalEpisodeCount,
-            MonitoredEpisodeCount = model.MonitoredEpisodeCount,
-            DownloadedEpisodeCount = model.DownloadedEpisodeCount,
-            MissingEpisodeCount = model.MissingEpisodeCount,
-            UnreleasedEpisodeCount = model.UnreleasedEpisodeCount,
-            EpisodeFileCount = model.EpisodeFileCount,
+            TotalChapterCount = model.TotalChapterCount,
+            MonitoredChapterCount = model.MonitoredChapterCount,
+            DownloadedChapterCount = model.DownloadedChapterCount,
+            MissingChapterCount = model.MissingChapterCount,
+            UnreleasedChapterCount = model.UnreleasedChapterCount,
+            ChapterFileCount = model.ChapterFileCount,
             SizeOnDisk = model.SizeOnDisk,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),

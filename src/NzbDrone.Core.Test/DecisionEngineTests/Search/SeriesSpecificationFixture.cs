@@ -13,6 +13,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class SeriesSpecificationFixture : TestBase<SeriesSpecification>
     {
+        private readonly RemoteChapter _remoteChapter = new();
+        private readonly SearchCriteriaBase _searchCriteria = new SingleChapterSearchCriteria();
         private Series _series1;
         private Series _series2;
         private RemoteChapter _remoteChapter = new();

@@ -11,8 +11,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
     public class NyaaRequestGeneratorFixture : CoreTest<NyaaRequestGenerator>
     {
         private VolumeSearchCriteria _volumeSearchCriteria;
-        private AnimeChapterSearchCriteria _animeSearchCriteria;
-        private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
+        private SequentialChapterSearchCriteria _sequentialSearchCriteria;
+        private SequentialVolumeSearchCriteria _sequentialVolumeSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
                 VolumeNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeChapterSearchCriteria()
+            _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
                 AbsoluteChapterNumber = 9,
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
                 ChapterNumber = 9
             };
 
-            _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
+            _sequentialVolumeSearchCriteria = new SequentialVolumeSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
                 VolumeNumber = 3
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_volume()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
+            Subject.Settings.SequentialFormatSearch = true;
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
@@ -65,9 +65,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
-        public void should_use_only_absolute_numbering_for_anime_search()
+        public void should_use_only_absolute_numbering_for_sequential_search()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(2);
             var pages = results.GetTier(0).Take(2).Select(t => t.First()).ToList();
@@ -77,10 +77,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
-        public void should_also_use_standard_numbering_for_anime_search()
+        public void should_also_use_standard_numbering_for_sequential_search()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(3);
             var pages = results.GetTier(0).Take(3).Select(t => t.First()).ToList();
@@ -93,8 +93,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_by_standard_volume_number()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -106,10 +106,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_volume_title_alias_without_the_volume_number()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
+            Subject.Settings.SequentialFormatSearch = true;
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(1);
             results.GetTier(0).First().First().Url.FullUri.Should().Contain("term=Naruto+Shippuuden");
@@ -119,10 +119,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_volume_title_alias_when_standard_format_search_is_disabled()
         {
-            Subject.Settings.AnimeStandardFormatSearch = false;
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
+            Subject.Settings.SequentialFormatSearch = false;
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(1);
             results.GetTier(0).First().First().Url.FullUri.Should().Contain("term=Naruto+Shippuuden");
@@ -132,11 +132,11 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_only_search_the_volume_title_without_the_volume_number()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeVolumeSearchCriteria.SceneTitles = new List<string> { "Naruto", "Naruto Shippuuden" };
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
+            Subject.Settings.SequentialFormatSearch = true;
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Naruto", "Naruto Shippuuden" };
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             var pages = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
 

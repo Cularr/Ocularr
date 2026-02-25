@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapter1.Title = firstTitle;
             _chapter2.Title = secondTitle;
 
-            _namingConfig.StandardChapterFormat = "{Chapter Title} {Quality Full}";
+            _namingConfig.HierarchicalChapterFormat = "{Chapter Title} {Quality Full}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be("Chapter Title HDTV-720p");

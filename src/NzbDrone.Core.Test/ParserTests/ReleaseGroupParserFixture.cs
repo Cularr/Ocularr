@@ -181,19 +181,19 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[FFF] Series Title!! - S01E11 - Someday, With Sonarr", "FFF")]
         [TestCase("[HorribleSubs] Series Title!! - S01E12 - Sonarr Going Well!!", "HorribleSubs")]
-        [TestCase("[Anime-Koi] Series Title - S01E06 - Guys From Sonarr", "Anime-Koi")]
-        [TestCase("[Anime-Koi] Series Title - S01E07 - A High-Grade Sonarr", "Anime-Koi")]
-        [TestCase("[Anime-Koi] Series Title 2 - 01 [h264-720p][28D54E2C]", "Anime-Koi")]
+        [TestCase("[Sequential-Koi] Series Title - S01E06 - Guys From Sonarr", "Sequential-Koi")]
+        [TestCase("[Sequential-Koi] Series Title - S01E07 - A High-Grade Sonarr", "Sequential-Koi")]
+        [TestCase("[Sequential-Koi] Series Title 2 - 01 [h264-720p][28D54E2C]", "Sequential-Koi")]
 
-        // [TestCase("Tokyo.Ghoul.02x01.013.HDTV-720p-Anime-Koi", "Anime-Koi")]
+        // [TestCase("Tokyo.Ghoul.02x01.013.HDTV-720p-Sequential-Koi", "Sequential-Koi")]
         // [TestCase("", "")]
-        public void should_parse_anime_release_groups(string title, string expected)
+        public void should_parse_sequential_release_groups(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
-        [TestCase("Terrible.Anime.Title.001.DBOX.480p.x264-iKaos [v3] [6AFFEF6B]")]
-        public void should_not_parse_anime_hash_as_release_group(string title)
+        [TestCase("Terrible.Sequential.Title.001.DBOX.480p.x264-iKaos [v3] [6AFFEF6B]")]
+        public void should_not_parse_sequential_hash_as_release_group(string title)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }

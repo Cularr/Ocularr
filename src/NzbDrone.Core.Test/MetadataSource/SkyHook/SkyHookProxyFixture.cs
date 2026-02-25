@@ -6,7 +6,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common.Categories;
 
@@ -61,8 +60,8 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.FirstReleased.Value.Kind.Should().Be(DateTimeKind.Utc);
             series.Images.Should().NotBeEmpty();
             series.ImdbId.Should().NotBeNullOrWhiteSpace();
-            series.Network.Should().NotBeNullOrWhiteSpace();
-            series.Runtime.Should().BeGreaterThan(0);
+            series.Publishers.Should().HaveCountGreaterThan(0);
+            series.PagesPerChapter.Should().BeGreaterThan(0);
             series.TitleSlug.Should().NotBeNullOrWhiteSpace();
 
             // series.TvRageId.Should().BeGreaterThan(0);

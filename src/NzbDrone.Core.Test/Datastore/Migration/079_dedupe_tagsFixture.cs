@@ -1,7 +1,8 @@
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore.Migration;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Datastore.Migration
@@ -33,8 +34,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
@@ -46,7 +47,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var tags = db.Query<Tag69>("SELECT * FROM \"Tags\"");
+            var tags = db.Query<Tag>("SELECT * FROM \"Tags\"");
             tags.Should().HaveCount(1);
         }
 
@@ -74,8 +75,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[]",
@@ -88,7 +89,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var tags = db.Query<Tag69>("SELECT * FROM \"Tags\"");
+            var tags = db.Query<Tag>("SELECT * FROM \"Tags\"");
             tags.Should().HaveCount(1);
         }
 
@@ -108,7 +109,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var tags = db.Query<Tag69>("SELECT * FROM \"Tags\"");
+            var tags = db.Query<Tag>("SELECT * FROM \"Tags\"");
             tags.Should().HaveCount(1);
         }
 
@@ -150,8 +151,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[2]",
@@ -169,7 +170,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 1").Single();
+            var series = db.Query<Series>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 1").Single();
             series.Tags.First().Should().Be(1);
         }
 
@@ -197,8 +198,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[2]",
@@ -216,8 +217,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Path = "c:\\test",
                     Monitored = true,
                     VolumeFolder = true,
-                    Runtime = 0,
-                    SeriesType = 0,
+                    PageCount = 0,
+                    Ordering = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[]",
@@ -235,7 +236,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 2").Single();
+            var series = db.Query<Series>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 2").Single();
             series.Tags.Should().BeEmpty();
         }
     }

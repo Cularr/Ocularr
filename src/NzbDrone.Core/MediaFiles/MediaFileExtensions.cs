@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public static Quality GetQualityForExtension(string extension)
         {
-            return FileExtensions.TryGetValue(extension, out var quality) ? quality : Quality.Unknown;
+            return _fileExtensions.TryGetValue(extension, out var quality) ? quality : Quality.Unknown;
         }
     }
 }

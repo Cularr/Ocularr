@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
+                                     .With(s => s.Ordering = Order.Hierarchical)
                                      .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                      .Build();
 

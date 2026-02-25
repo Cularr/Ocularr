@@ -4,7 +4,6 @@ using FluentAssertions;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Datastore.Migration;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Datastore.Migration
@@ -315,7 +314,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var filter = new FilterSettings210
             {
                 key = "hasUnmonitoredVolume",
-                value = new List<object> {  },
+                value = new List<object> { },
                 type = "equal"
             };
 
@@ -341,7 +340,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
             filters[0].key.Should().Be("volumesMonitoredStatus");
-            filters[0].value.Should().BeEquivalentTo(new List<object> {  });
+            filters[0].value.Should().BeEquivalentTo(new List<object> { });
             filters[0].type.Should().Be("equal");
         }
     }

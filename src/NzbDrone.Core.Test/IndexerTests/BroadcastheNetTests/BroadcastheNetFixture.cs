@@ -22,10 +22,10 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         public void Setup()
         {
             Subject.Definition = new IndexerDefinition()
-                {
-                    Name = "BroadcastheNet",
-                    Settings = new BroadcastheNetSettings() { ApiKey = "abc", BaseUrl = "https://api.broadcasthe.net/" }
-                };
+            {
+                Name = "BroadcastheNet",
+                Settings = new BroadcastheNetSettings() { ApiKey = "abc", BaseUrl = "https://api.broadcasthe.net/" }
+            };
         }
 
         [Test]
@@ -55,7 +55,6 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             torrentInfo.Size.Should().Be(505099926);
             torrentInfo.InfoHash.Should().Be("123");
             torrentInfo.BakaId.Should().Be(71998);
-            torrentInfo.TvRageId.Should().Be(4055);
             torrentInfo.MagnetUrl.Should().BeNullOrEmpty();
             torrentInfo.Peers.Should().Be(40 + 9);
             torrentInfo.Seeders.Should().Be(40);

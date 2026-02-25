@@ -233,11 +233,11 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
         }
 
         [Test]
-        public void should_detect_rss_settings_for_AnimeTosho_without_size()
+        public void should_detect_rss_settings_for_SequentialTosho_without_size()
         {
             _indexerSettings.AllowZeroSize = true;
 
-            GivenRecentFeedResponse("TorrentRss/AnimeTosho_NoSize.xml");
+            GivenRecentFeedResponse("TorrentRss/SequentialTosho_NoSize.xml");
 
             var settings = Subject.Detect(_indexerSettings);
 
@@ -256,7 +256,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
         [TestCase("Nyaa/Nyaa.xml")]
         [TestCase("Torznab/torznab_hdaccess_net.xml")]
         [TestCase("Torznab/torznab_tpb.xml")]
-        [TestCase("Torznab/torznab_animetosho.xml")]
+        [TestCase("Torznab/torznab_sequentialtosho.xml")]
         public void should_detect_recent_feed(string rssXmlFile)
         {
             GivenRecentFeedResponse(rssXmlFile);
