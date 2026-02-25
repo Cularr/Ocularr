@@ -21,6 +21,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class PendingSpecificationFixture : CoreTest<PendingSpecification>
     {
+        private readonly ReleaseDecisionInformation _information = new(false, null);
+
         private Series _series;
         private Chapter _chapter;
         private RemoteChapter _remoteChapter;
@@ -29,7 +31,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         private Chapter _otherChapter;
 
         private ReleaseInfo _releaseInfo;
-        private ReleaseDecisionInformation _information = new(false, null);
 
         [SetUp]
         public void Setup()
@@ -38,12 +39,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _series = Builder<Series>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
-                                                                {
-                                                                    UpgradeAllowed = true,
-                                                                    Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                                                    FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
-                                                                    MinFormatScore = 0
-                                                                })
+                                     {
+                                         UpgradeAllowed = true,
+                                         Items = Qualities.QualityFixture.GetDefaultQualities(),
+                                         FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
+                                         MinFormatScore = 0
+                                     })
                                      .Build();
 
             _chapter = Builder<Chapter>.CreateNew()

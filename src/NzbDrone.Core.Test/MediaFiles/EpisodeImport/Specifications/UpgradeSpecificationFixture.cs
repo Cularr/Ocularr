@@ -30,20 +30,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
+                                     .With(s => s.Ordering = Order.Hierarchical)
                                      .With(e => e.QualityProfile = new QualityProfile
-                                        {
-                                            Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                        })
+                                     {
+                                         Items = Qualities.QualityFixture.GetDefaultQualities(),
+                                     })
                                      .Build();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                                    Languages = new List<Language> { Language.Spanish },
-                                    Series = _series
-                                };
+            {
+                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
+                Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
+                Languages = new List<Language> { Language.Spanish },
+                Series = _series
+            };
         }
 
         [Test]
@@ -500,10 +500,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
-                {
-                    Format = c,
-                    Score = 50
-                })
+            {
+                Format = c,
+                Score = 50
+            })
                 .ToList();
 
             Mocker.GetMock<IConfigService>()
@@ -539,10 +539,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
-                {
-                    Format = c,
-                    Score = 50
-                })
+            {
+                Format = c,
+                Score = 50
+            })
                 .ToList();
 
             Mocker.GetMock<IConfigService>()

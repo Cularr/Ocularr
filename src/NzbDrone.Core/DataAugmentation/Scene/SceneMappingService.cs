@@ -309,6 +309,11 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return normalCandidates;
         }
 
+        private bool IsEnglish(string title)
+        {
+            return title.All(c => c <= 255);
+        }
+
         public void Handle(SeriesRefreshStartingEvent message)
         {
             if (message.ManualTrigger && (_findByBakaIdCache.IsExpired(TimeSpan.FromMinutes(1)) || !_updatedAfterStartup))

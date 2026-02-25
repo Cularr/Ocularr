@@ -190,7 +190,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void enum_in_list()
         {
-            var allowed = new List<SeriesStatusType> { SeriesStatusType.Upcoming, SeriesStatusType.Continuing };
+            var allowed = new List<SeriesStatusType> { SeriesStatusType.Upcoming, SeriesStatusType.Ongoing };
             _subject = Where(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"Series\".\"Status\" = ANY (@Clause1_P1))");
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void enum_in_array()
         {
-            var allowed = new SeriesStatusType[] { SeriesStatusType.Upcoming, SeriesStatusType.Continuing };
+            var allowed = new SeriesStatusType[] { SeriesStatusType.Upcoming, SeriesStatusType.Ongoing };
             _subject = Where(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"Series\".\"Status\" = ANY (@Clause1_P1))");

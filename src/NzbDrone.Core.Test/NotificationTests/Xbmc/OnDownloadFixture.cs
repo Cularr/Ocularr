@@ -33,10 +33,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
 
             Subject.Definition = new NotificationDefinition();
             Subject.Definition.Settings = new XbmcSettings
-                                          {
-                                              Host = "localhost",
-                                              UpdateLibrary = true
-                                          };
+            {
+                Host = "localhost",
+                UpdateLibrary = true
+            };
         }
 
         private void GivenOldFiles()
@@ -49,11 +49,11 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
                 .ToList();
 
             Subject.Definition.Settings = new XbmcSettings
-                                          {
-                                              Host = "localhost",
-                                              UpdateLibrary = true,
-                                              CleanLibrary = true
-                                          };
+            {
+                Host = "localhost",
+                UpdateLibrary = true,
+                CleanLibrary = true
+            };
         }
 
         [Test]

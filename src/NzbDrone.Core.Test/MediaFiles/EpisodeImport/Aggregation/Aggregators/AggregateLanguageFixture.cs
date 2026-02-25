@@ -67,10 +67,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         private ParsedChapterInfo GetParsedChapterInfo(List<Language> languages, string releaseTitle)
         {
             return new ParsedChapterInfo
-                   {
-                       Languages = languages,
-                       ReleaseTitle = releaseTitle
-                   };
+            {
+                Languages = languages,
+                ReleaseTitle = releaseTitle
+            };
         }
 
         [Test]

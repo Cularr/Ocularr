@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Title = title;
             _series.Year = year;
-            _namingConfig.StandardChapterFormat = "{Series TitleTheYear}";
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleTheYear}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be(expected);
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Title = "The Alienist";
             _series.Year = 0;
-            _namingConfig.StandardChapterFormat = "{Series TitleTheYear}";
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleTheYear}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("Alienist, The");

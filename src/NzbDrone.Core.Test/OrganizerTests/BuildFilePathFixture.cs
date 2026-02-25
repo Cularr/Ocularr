@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.Title = "30 Rock")
                 .With(s => s.Path = @"C:\Test\30 Rock".AsOsAgnostic())
                 .With(s => s.VolumeFolder = useVolumeFolder)
-                .With(s => s.SeriesType = SeriesTypes.Standard)
+                .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
             var fakeChapterFile = Builder<ChapterFile>.CreateNew()
                 .With(s => s.SceneName = filename)
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.Title = "NCIS: Los Angeles")
                 .With(s => s.Path = @"C:\Test\NCIS - Los Angeles".AsOsAgnostic())
                 .With(s => s.VolumeFolder = true)
-                .With(s => s.SeriesType = SeriesTypes.Standard)
+                .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
             var fakeChapterFile = Builder<ChapterFile>.CreateNew()
                 .With(s => s.SceneName = filename)

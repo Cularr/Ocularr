@@ -55,12 +55,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private void AddPending(int id, int volumeNumber, int[] chapters)
         {
             _pending.Add(new PendingRelease
-             {
-                 Id = id,
-                 Title = "Series.Title.S01E05.abc-Sonarr",
-                 ParsedChapterInfo = new ParsedChapterInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters },
-                 Release = Builder<ReleaseInfo>.CreateNew().Build()
-             });
+            {
+                Id = id,
+                Title = "Series.Title.S01E05.abc-Sonarr",
+                ParsedChapterInfo = new ParsedChapterInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters },
+                Release = Builder<ReleaseInfo>.CreateNew().Build()
+            });
         }
 
         private void InitializeReleases()

@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Datastore
             loadedChapterFile.Should().NotBeNull();
             loadedChapterFile.Should().BeEquivalentTo(chapterFile,
                 options => options
-                    .IncludingAllRuntimeProperties()
+                    .IncludingAllPageCountProperties()
                     .Excluding(c => c.DateAdded)
                     .Excluding(c => c.Path)
                     .Excluding(c => c.Series)

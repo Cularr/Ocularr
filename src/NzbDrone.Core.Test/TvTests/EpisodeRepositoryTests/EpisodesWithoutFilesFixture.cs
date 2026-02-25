@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             _monitoredSeries = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.TvRageId = RandomNumber)
-                                        .With(s => s.Runtime = 30)
+                                        .With(s => s.PageCount = 30)
                                         .With(s => s.Monitored = true)
                                         .With(s => s.Tags = new HashSet<int> { 10, 20 })
                                         .With(s => s.TitleSlug = "Title3")
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             _unmonitoredSeries = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.BakaId = RandomNumber)
-                                        .With(s => s.Runtime = 30)
+                                        .With(s => s.PageCount = 30)
                                         .With(s => s.Monitored = false)
                                         .With(s => s.Tags = new HashSet<int> { 30 })
                                         .With(s => s.TitleSlug = "Title2")
@@ -42,12 +42,12 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
 
             _pagingSpec = new PagingSpec<Chapter>
-                              {
-                                  Page = 1,
-                                  PageSize = 10,
-                                  SortKey = "ReleaseDate",
-                                  SortDirection = SortDirection.Ascending
-                              };
+            {
+                Page = 1,
+                PageSize = 10,
+                SortKey = "ReleaseDate",
+                SortDirection = SortDirection.Ascending
+            };
 
             var monitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()

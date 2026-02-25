@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
             _series = Builder<Series>.CreateNew()
-                .With(e => e.Runtime = 60)
+                .With(e => e.PagesPerChapter = 60)
                 .With(e => e.QualityProfile = new QualityProfile
                 {
                     Items = Qualities.QualityFixture.GetDefaultQualities()
@@ -58,7 +58,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             return Builder<Chapter>.CreateNew()
                             .With(e => e.Id = id)
                             .With(e => e.ChapterNumber = id)
-                            .With(e => e.Runtime = 0)
                             .Build();
         }
 
@@ -184,7 +183,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_order_by_closest_to_preferred_size_if_both_under()
         {
-            // 200 MB/Min * 60 Min Runtime = 12000 MB
+            // 200 MB/Min * 60 Min PageCount = 12000 MB
             GivenPreferredSize(_series.QualityProfile.Value, 200);
 
             var remoteChapterSmall = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1);
@@ -201,7 +200,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_order_by_closest_to_preferred_size_if_preferred_is_in_between()
         {
-            // 46 MB/Min * 60 Min Runtime = 6900 MB
+            // 46 MB/Min * 60 Min PageCount = 6900 MB
             GivenPreferredSize(_series.QualityProfile.Value, 46);
 
             var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes(), age: 1);
@@ -217,29 +216,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
             qualifiedReports.First().RemoteChapter.Should().Be(remoteChapter3);
-        }
-
-        [Test]
-        public void should_order_by_closest_to_preferred_size_of_the_whole_release()
-        {
-            // 46 MB/Min * (10 chapters * 60 Min Runtime) = 27600 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 46);
-
-            var chapters = Builder<Chapter>.CreateListOfSize(10)
-                                           .All()
-                                           .With(e => e.Runtime = 60)
-                                           .Build()
-                                           .ToList();
-
-            var remoteChapterSmall = GivenRemoteChapter(chapters, new QualityModel(Quality.HDTV720p), Language.English, size: 12000.Megabytes(), age: 1);
-            var remoteChapterLarge = GivenRemoteChapter(chapters, new QualityModel(Quality.HDTV720p), Language.English, size: 26000.Megabytes(), age: 1);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapterSmall));
-            decisions.Add(new DownloadDecision(remoteChapterLarge));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapterLarge);
         }
 
         [Test]
@@ -320,13 +296,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_multichapter_over_single_chapter_for_anime()
+        public void should_prefer_multichapter_over_single_chapter_for_sequential()
         {
             var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.HDTV720p), Language.English);
             var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
-            remoteChapter1.Series.SeriesType = SeriesTypes.Anime;
-            remoteChapter2.Series.SeriesType = SeriesTypes.Anime;
+            remoteChapter1.Series.Ordering = Order.Sequential;
+            remoteChapter2.Series.Ordering = Order.Sequential;
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter1));
@@ -337,7 +313,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_single_chapter_over_multi_chapter_for_non_anime()
+        public void should_prefer_single_chapter_over_multi_chapter_for_non_sequential()
         {
             var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.HDTV720p), Language.English);
             var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HDTV720p), Language.English);

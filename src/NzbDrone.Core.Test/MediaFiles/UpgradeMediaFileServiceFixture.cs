@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _localChapter = new LocalChapter();
             _localChapter.Series = new Series
-                                   {
-                                       Path = @"C:\Test\TV\Series".AsOsAgnostic()
-                                   };
+            {
+                Path = @"C:\Test\TV\Series".AsOsAgnostic()
+            };
 
             _chapterFile = Builder<ChapterFile>
                 .CreateNew()
@@ -52,10 +52,10 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .All()
                                                      .With(e => e.ChapterFileId = 1)
                                                      .With(e => e.ChapterFile = new ChapterFile
-                                                                                {
-                                                                                    Id = 1,
-                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
-                                                                                })
+                                                     {
+                                                         Id = 1,
+                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                     })
                                                      .Build()
                                                      .ToList();
         }
@@ -66,10 +66,10 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .All()
                                                      .With(e => e.ChapterFileId = 1)
                                                      .With(e => e.ChapterFile = new ChapterFile
-                                                                                {
-                                                                                    Id = 1,
-                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
-                                                                                })
+                                                     {
+                                                         Id = 1,
+                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                     })
                                                      .Build()
                                                      .ToList();
         }
@@ -79,16 +79,16 @@ namespace NzbDrone.Core.Test.MediaFiles
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(2)
                                                      .TheFirst(1)
                                                      .With(e => e.ChapterFile = new ChapterFile
-                                                                                {
-                                                                                    Id = 1,
-                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
-                                                                                })
+                                                     {
+                                                         Id = 1,
+                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                     })
                                                      .TheNext(1)
                                                      .With(e => e.ChapterFile = new ChapterFile
-                                                                                {
-                                                                                    Id = 2,
-                                                                                    RelativePath = @"Volume 01\30.rock.s01e02.avi",
-                                                                                })
+                                                     {
+                                                         Id = 2,
+                                                         RelativePath = @"Volume 01\30.rock.s01e02.avi",
+                                                     })
                                                      .Build()
                                                      .ToList();
         }

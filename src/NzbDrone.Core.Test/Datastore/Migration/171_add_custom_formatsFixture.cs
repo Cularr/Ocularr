@@ -467,18 +467,18 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("NamingConfig").Row(new
                 {
                     MultiChapterStyle = 0,
-                    StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Preferred Words } {Quality Full}",
-                    DailyChapterFormat = "{Series Title} - {Air-Date} - {Chapter Title} {Preferred.Words } {Quality Full}",
-                    AnimeChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Preferred_Words} {Quality Full}",
+                    HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Preferred Words } {Quality Full}",
+                    ChronologicalChapterFormat = "{Series Title} - {Air-Date} - {Chapter Title} {Preferred.Words } {Quality Full}",
+                    SequentialChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Preferred_Words} {Quality Full}",
                 });
             });
 
-            var customFormats = db.Query<NamingConfig171>("SELECT \"StandardChapterFormat\", \"DailyChapterFormat\", \"AnimeChapterFormat\" FROM \"NamingConfig\"");
+            var customFormats = db.Query<NamingConfig171>("SELECT \"HierarchicalChapterFormat\", \"ChronologicalChapterFormat\", \"SequentialChapterFormat\" FROM \"NamingConfig\"");
 
             customFormats.Should().HaveCount(1);
-            customFormats.First().StandardChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Custom Formats } {Quality Full}");
-            customFormats.First().DailyChapterFormat.Should().Be("{Series Title} - {Air-Date} - {Chapter Title} {Custom.Formats } {Quality Full}");
-            customFormats.First().AnimeChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Custom_Formats} {Quality Full}");
+            customFormats.First().HierarchicalChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Custom Formats } {Quality Full}");
+            customFormats.First().ChronologicalChapterFormat.Should().Be("{Series Title} - {Air-Date} - {Chapter Title} {Custom.Formats } {Quality Full}");
+            customFormats.First().SequentialChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Custom_Formats} {Quality Full}");
         }
 
         [Test]
@@ -547,9 +547,9 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
         private class NamingConfig171
         {
-            public string StandardChapterFormat { get; set; }
-            public string DailyChapterFormat { get; set; }
-            public string AnimeChapterFormat { get; set; }
+            public string HierarchicalChapterFormat { get; set; }
+            public string ChronologicalChapterFormat { get; set; }
+            public string SequentialChapterFormat { get; set; }
         }
 
         private class ReleaseProfile171

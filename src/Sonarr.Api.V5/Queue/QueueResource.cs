@@ -3,8 +3,8 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
-using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 

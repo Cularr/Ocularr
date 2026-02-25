@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.TvTests
                                          .Build();
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Status = SeriesStatusType.Continuing)
+                                     .With(s => s.Status = SeriesStatusType.Ongoing)
                                      .With(s => s.Volumes = new List<Volume>
                                                             {
                                                                 volume1

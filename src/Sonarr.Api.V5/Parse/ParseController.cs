@@ -5,8 +5,8 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Parser;
-using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http;
 

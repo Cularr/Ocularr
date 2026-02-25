@@ -17,8 +17,8 @@ public interface IStatisticsRepository
 public class StatisticsRepository : IStatisticsRepository
 {
     private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Series\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodesTemplate = "SELECT /**select**/ FROM \"Episodes\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodeFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Chapters\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectChapterFilesTemplate = "SELECT /**select**/ FROM \"ChapterFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
@@ -37,41 +37,49 @@ public class StatisticsRepository : IStatisticsRepository
         var seriesCounts = QuerySingle<SeriesCounts>(SeriesBuilder(seriesFilter), _selectSeriesTemplate);
         var completedSeriesCounts = QueryGrouped<CompletedSeriesCounts>(
             CompletedSeriesBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
+            _selectChaptersTemplate,
+            @"COALESCE(SUM(CASE WHEN ""ChapterCount"" > 0 AND ""ChapterCount"" = ""ChapterFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
         var volumeCounts = QueryGrouped<VolumeCounts>(
             VolumesBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COUNT(*) AS VolumeCount, COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedVolumeCount");
-        var episodeCounts = QuerySingle<EpisodeCounts>(EpisodesBuilder(currentDate, seriesFilter), _selectEpisodesTemplate);
-        var episodeFileCounts = QuerySingle<EpisodeFileCounts>(EpisodeFilesBuilder(seriesFilter), _selectEpisodeFilesTemplate);
+            _selectChaptersTemplate,
+            @"COUNT(*) AS VolumeCount, COALESCE(SUM(CASE WHEN ""ChapterCount"" > 0 AND ""ChapterCount"" = ""ChapterFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedVolumeCount");
+        var chapterCounts = QuerySingle<ChapterCounts>(ChaptersBuilder(currentDate, seriesFilter), _selectChaptersTemplate);
+        var chapterFileCounts = QuerySingle<ChapterFileCounts>(ChapterFilesBuilder(seriesFilter), _selectChapterFilesTemplate);
         var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
-        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(EpisodeFilesPerProfileBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var qualityCounts = Query<QualityCounts>(EpisodeFilesPerQualityBuilder(seriesFilter), _selectEpisodeFilesTemplate);
+        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(ChapterFilesPerProfileBuilder(seriesFilter), _selectChapterFilesTemplate);
+        var qualityCounts = Query<QualityCounts>(ChapterFilesPerQualityBuilder(seriesFilter), _selectChapterFilesTemplate);
         var tagCounts = Query<TagCounts>(TagsBuilder(seriesFilter), _selectTagsTemplate);
-        var tagFileCounts = Query<TagFileCounts>(EpisodeFilesPerTagBuilder(seriesFilter), _selectEpisodeFilesTemplate);
+        var tagFileCounts = Query<TagFileCounts>(ChapterFilesPerTagBuilder(seriesFilter), _selectChapterFilesTemplate);
 
         return new LibraryStatistics
         {
             SeriesCount = seriesCounts.SeriesCount,
             MonitoredSeriesCount = seriesCounts.MonitoredSeriesCount,
             CompletedSeriesCount = completedSeriesCounts.CompletedSeriesCount,
-            ContinuingSeriesCount = seriesCounts.ContinuingSeriesCount,
-            EndedSeriesCount = seriesCounts.EndedSeriesCount,
+            OngoingSeriesCount = seriesCounts.OngoingSeriesCount,
+            CompletedPublicationSeriesCount = seriesCounts.CompletedPublicationSeriesCount,
+            CancelledSeriesCount = seriesCounts.CancelledSeriesCount,
+            HiatusSeriesCount = seriesCounts.HiatusSeriesCount,
             UpcomingSeriesCount = seriesCounts.UpcomingSeriesCount,
             DeletedSeriesCount = seriesCounts.DeletedSeriesCount,
-            StandardSeriesCount = seriesCounts.StandardSeriesCount,
-            DailySeriesCount = seriesCounts.DailySeriesCount,
-            AnimeSeriesCount = seriesCounts.AnimeSeriesCount,
+            UnknownStatusSeriesCount = seriesCounts.UnknownStatusSeriesCount,
+            UnknownSeriesCount = seriesCounts.UnknownSeriesCount,
+            MangaSeriesCount = seriesCounts.MangaSeriesCount,
+            ManhwaSeriesCount = seriesCounts.ManhwaSeriesCount,
+            ManhuaSeriesCount = seriesCounts.ManhuaSeriesCount,
+            ComicSeriesCount = seriesCounts.ComicSeriesCount,
+            DoujinshiSeriesCount = seriesCounts.DoujinshiSeriesCount,
+            OneShotSeriesCount = seriesCounts.OneShotSeriesCount,
+            NovelSeriesCount = seriesCounts.NovelSeriesCount,
             VolumeCount = volumeCounts.VolumeCount,
             CompletedVolumeCount = volumeCounts.CompletedVolumeCount,
-            TotalEpisodeCount = episodeCounts.TotalEpisodeCount,
-            MonitoredEpisodeCount = episodeCounts.MonitoredEpisodeCount,
-            DownloadedEpisodeCount = episodeCounts.DownloadedEpisodeCount,
-            MissingEpisodeCount = episodeCounts.MissingEpisodeCount,
-            UnreleasedEpisodeCount = episodeCounts.UnreleasedEpisodeCount,
-            EpisodeFileCount = episodeFileCounts.EpisodeFileCount,
-            SizeOnDisk = episodeFileCounts.SizeOnDisk,
+            TotalChapterCount = chapterCounts.TotalChapterCount,
+            MonitoredChapterCount = chapterCounts.MonitoredChapterCount,
+            DownloadedChapterCount = chapterCounts.DownloadedChapterCount,
+            MissingChapterCount = chapterCounts.MissingChapterCount,
+            UnreleasedChapterCount = chapterCounts.UnreleasedChapterCount,
+            ChapterFileCount = chapterFileCounts.ChapterFileCount,
+            SizeOnDisk = chapterFileCounts.SizeOnDisk,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
@@ -185,7 +193,7 @@ public class StatisticsRepository : IStatisticsRepository
                 QualityProfileId = p.QualityProfileId,
                 Name = p.Name,
                 SeriesCount = p.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                ChapterFileCount = files?.ChapterFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -204,7 +212,7 @@ public class StatisticsRepository : IStatisticsRepository
                 TagId = t.TagId,
                 Label = t.Label,
                 SeriesCount = t.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                ChapterFileCount = files?.ChapterFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -216,7 +224,7 @@ public class StatisticsRepository : IStatisticsRepository
                             .Select(q => new QualityStatistics
                             {
                                 Quality = Quality.FindById(q.QualityId),
-                                EpisodeFileCount = q.EpisodeFileCount,
+                                ChapterFileCount = q.ChapterFileCount,
                                 SizeOnDisk = q.SizeOnDisk
                             })
                             .ToList();
@@ -246,8 +254,8 @@ public class StatisticsRepository : IStatisticsRepository
         return conn.Query<T>(wrappedSql, sql.Parameters).Single();
     }
 
-    // Per-group sums matching the series statistics EpisodeCount semantics
-    private SqlBuilder EpisodeProgressBuilder(DateTime currentDate)
+    // Per-group sums matching the series statistics ChapterCount semantics
+    private SqlBuilder ChapterProgressBuilder(DateTime currentDate)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
@@ -255,19 +263,19 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Episodes"".""Monitored"" = {trueIndicator} AND ""Episodes"".""ReleaseDateUtc"" <= @currentDate) OR ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
-                         SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeFileCount""",
+            .Select($@"SUM(CASE WHEN (""Chapters"".""Monitored"" = {trueIndicator} AND ""Chapters"".""ReleaseDateUtc"" <= @currentDate) OR ""Chapters"".""ChapterFileId"" > 0 THEN 1 ELSE 0 END) AS ""ChapterCount"",
+                         SUM(CASE WHEN ""Chapters"".""ChapterFileId"" > 0 THEN 1 ELSE 0 END) AS ""ChapterFileCount""",
                 parameters);
     }
 
     private SqlBuilder CompletedSeriesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
-            .GroupBy(@"""Episodes"".""SeriesId""");
+        var builder = ChapterProgressBuilder(currentDate)
+            .GroupBy(@"""Chapters"".""SeriesId""");
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Chapter, Series>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -276,13 +284,13 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder VolumesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
-            .Where(@"""Episodes"".""VolumeNumber"" > 0")
-            .GroupBy(@"""Episodes"".""SeriesId"", ""Episodes"".""VolumeNumber""");
+        var builder = ChapterProgressBuilder(currentDate)
+            .Where(@"""Chapters"".""VolumeNumber"" > 0")
+            .GroupBy(@"""Chapters"".""SeriesId"", ""Chapters"".""VolumeNumber""");
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Chapter, Series>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -292,26 +300,42 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder SeriesBuilder(SeriesFilter seriesFilter)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("continuing", (int)SeriesStatusType.Continuing, null);
-        parameters.Add("ended", (int)SeriesStatusType.Ended, null);
+        parameters.Add("ongoing", (int)SeriesStatusType.Ongoing, null);
+        parameters.Add("completed", (int)SeriesStatusType.Completed, null);
+        parameters.Add("cancelled", (int)SeriesStatusType.Cancelled, null);
+        parameters.Add("hiatus", (int)SeriesStatusType.Hiatus, null);
         parameters.Add("upcoming", (int)SeriesStatusType.Upcoming, null);
         parameters.Add("deleted", (int)SeriesStatusType.Deleted, null);
-        parameters.Add("standard", (int)SeriesTypes.Standard, null);
-        parameters.Add("daily", (int)SeriesTypes.Daily, null);
-        parameters.Add("anime", (int)SeriesTypes.Anime, null);
+        parameters.Add("unknownStatus", (int)SeriesStatusType.Unknown, null);
+        parameters.Add("unknownType", (int)SeriesType.Unknown, null);
+        parameters.Add("manga", (int)SeriesType.Manga, null);
+        parameters.Add("manhwa", (int)SeriesType.Manhwa, null);
+        parameters.Add("manhua", (int)SeriesType.Manhua, null);
+        parameters.Add("comic", (int)SeriesType.Comic, null);
+        parameters.Add("doujinshi", (int)SeriesType.Doujinshi, null);
+        parameters.Add("oneShot", (int)SeriesType.OneShot, null);
+        parameters.Add("novel", (int)SeriesType.Novel, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"COUNT(*) AS SeriesCount,
                          COALESCE(SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @ongoing THEN 1 ELSE 0 END), 0) AS OngoingSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @completed THEN 1 ELSE 0 END), 0) AS CompletedPublicationSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @cancelled THEN 1 ELSE 0 END), 0) AS CancelledSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @hiatus THEN 1 ELSE 0 END), 0) AS HiatusSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @standard THEN 1 ELSE 0 END), 0) AS StandardSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @daily THEN 1 ELSE 0 END), 0) AS DailySeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @anime THEN 1 ELSE 0 END), 0) AS AnimeSeriesCount",
+                         COALESCE(SUM(CASE WHEN ""Status"" = @unknownStatus THEN 1 ELSE 0 END), 0) AS UnknownStatusSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @unknownType THEN 1 ELSE 0 END), 0) AS UnknownSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @manga THEN 1 ELSE 0 END), 0) AS MangaSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @manhwa THEN 1 ELSE 0 END), 0) AS ManhwaSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @manhua THEN 1 ELSE 0 END), 0) AS ManhuaSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @comic THEN 1 ELSE 0 END), 0) AS ComicSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @doujinshi THEN 1 ELSE 0 END), 0) AS DoujinshiSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @oneShot THEN 1 ELSE 0 END), 0) AS OneShotSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @novel THEN 1 ELSE 0 END), 0) AS NovelSeriesCount",
                 parameters);
 
         if (seriesFilter != null)
@@ -322,7 +346,7 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder EpisodesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder ChaptersBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
@@ -330,13 +354,13 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS TotalEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""ReleaseDateUtc"" IS NULL OR ""Episodes"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedEpisodeCount",
+            .Select($@"COUNT(*) AS TotalChapterCount,
+                         COALESCE(SUM(CASE WHEN ""Chapters"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredChapterCount,
+                         COALESCE(SUM(CASE WHEN ""Chapters"".""ChapterFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedChapterCount,
+                         COALESCE(SUM(CASE WHEN COALESCE(""Chapters"".""ChapterFileId"", 0) = 0 AND ""Chapters"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Chapters"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingChapterCount,
+                         COALESCE(SUM(CASE WHEN COALESCE(""Chapters"".""ChapterFileId"", 0) = 0 AND (""Chapters"".""ReleaseDateUtc"" IS NULL OR ""Chapters"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedChapterCount",
                 parameters)
-            .Join<Episode, Series>((e, s) => e.SeriesId == s.Id);
+            .Join<Chapter, Series>((e, s) => e.SeriesId == s.Id);
 
         if (seriesFilter != null)
         {
@@ -346,15 +370,15 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ChapterFilesBuilder(SeriesFilter seriesFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select(@"COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk");
+            .Select(@"COUNT(*) AS ChapterFileCount,
+                        COALESCE(SUM(COALESCE(""ChapterFiles"".""Size"", 0)), 0) AS SizeOnDisk");
 
         if (seriesFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            builder.Join<ChapterFile, Series>((f, s) => f.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -380,13 +404,13 @@ public class StatisticsRepository : IStatisticsRepository
             .OrderBy(@"""QualityProfiles"".""Name""");
     }
 
-    private SqlBuilder EpisodeFilesPerProfileBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ChapterFilesPerProfileBuilder(SeriesFilter seriesFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select(@"""Series"".""QualityProfileId"" AS QualityProfileId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+                        COUNT(*) AS ChapterFileCount,
+                        COALESCE(SUM(COALESCE(""ChapterFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<ChapterFile, Series>((f, s) => f.SeriesId == s.Id)
             .GroupBy(@"""Series"".""QualityProfileId""");
 
         if (seriesFilter != null)
@@ -423,13 +447,13 @@ public class StatisticsRepository : IStatisticsRepository
             .OrderBy(@"""Tags"".""Label""");
     }
 
-    private SqlBuilder EpisodeFilesPerTagBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ChapterFilesPerTagBuilder(SeriesFilter seriesFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select(@"""Tags"".""Id"" AS TagId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+                        COUNT(*) AS ChapterFileCount,
+                        COALESCE(SUM(COALESCE(""ChapterFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<ChapterFile, Series>((f, s) => f.SeriesId == s.Id)
             .Join($@"""Tags"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}")
             .GroupBy(@"""Tags"".""Id""");
 
@@ -441,21 +465,21 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesPerQualityBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ChapterFilesPerQualityBuilder(SeriesFilter seriesFilter)
     {
         var qualityExpression = _database.DatabaseType == DatabaseType.PostgreSQL
-            ? @"(""EpisodeFiles"".""Quality""::json->>'quality')::int"
-            : @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
+            ? @"(""ChapterFiles"".""Quality""::json->>'quality')::int"
+            : @"CAST(JSON_EXTRACT(""ChapterFiles"".""Quality"", '$.quality') AS INTEGER)";
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"{qualityExpression} AS QualityId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+                        COUNT(*) AS ChapterFileCount,
+                        COALESCE(SUM(COALESCE(""ChapterFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .GroupBy(qualityExpression);
 
         if (seriesFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            builder.Join<ChapterFile, Series>((f, s) => f.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -472,13 +496,21 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int SeriesCount { get; set; }
         public int MonitoredSeriesCount { get; set; }
-        public int ContinuingSeriesCount { get; set; }
-        public int EndedSeriesCount { get; set; }
+        public int OngoingSeriesCount { get; set; }
+        public int CompletedPublicationSeriesCount { get; set; }
+        public int CancelledSeriesCount { get; set; }
+        public int HiatusSeriesCount { get; set; }
         public int UpcomingSeriesCount { get; set; }
         public int DeletedSeriesCount { get; set; }
-        public int StandardSeriesCount { get; set; }
-        public int DailySeriesCount { get; set; }
-        public int AnimeSeriesCount { get; set; }
+        public int UnknownStatusSeriesCount { get; set; }
+        public int UnknownSeriesCount { get; set; }
+        public int MangaSeriesCount { get; set; }
+        public int ManhwaSeriesCount { get; set; }
+        public int ManhuaSeriesCount { get; set; }
+        public int ComicSeriesCount { get; set; }
+        public int DoujinshiSeriesCount { get; set; }
+        public int OneShotSeriesCount { get; set; }
+        public int NovelSeriesCount { get; set; }
     }
 
     private class CompletedSeriesCounts
@@ -492,18 +524,18 @@ public class StatisticsRepository : IStatisticsRepository
         public int CompletedVolumeCount { get; set; }
     }
 
-    private class EpisodeCounts
+    private class ChapterCounts
     {
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
-        public int DownloadedEpisodeCount { get; set; }
-        public int MissingEpisodeCount { get; set; }
-        public int UnreleasedEpisodeCount { get; set; }
+        public int TotalChapterCount { get; set; }
+        public int MonitoredChapterCount { get; set; }
+        public int DownloadedChapterCount { get; set; }
+        public int MissingChapterCount { get; set; }
+        public int UnreleasedChapterCount { get; set; }
     }
 
-    private class EpisodeFileCounts
+    private class ChapterFileCounts
     {
-        public int EpisodeFileCount { get; set; }
+        public int ChapterFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -517,14 +549,14 @@ public class StatisticsRepository : IStatisticsRepository
     private class QualityProfileFileCounts
     {
         public int QualityProfileId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ChapterFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
     private class QualityCounts
     {
         public int QualityId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ChapterFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -538,7 +570,7 @@ public class StatisticsRepository : IStatisticsRepository
     private class TagFileCounts
     {
         public int TagId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ChapterFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 }

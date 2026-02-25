@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications.Search;
@@ -9,10 +9,10 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatchSpecificationTests
 {
     [TestFixture]
-    public class AnimeSearchFixture : TestBase<SingleChapterSearchMatchSpecification>
+    public class SequentialSearchFixture : TestBase<SingleChapterSearchMatchSpecification>
     {
-        private RemoteChapter _remoteChapter = new();
-        private AnimeChapterSearchCriteria _searchCriteria = new();
+        private readonly RemoteChapter _remoteChapter = new();
+        private readonly SequentialChapterSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]

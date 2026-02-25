@@ -454,7 +454,6 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (Settings.SequentialFormatSearch)
             {
-
                 AddComicIdPageableRequests(pageableRequests,
                     categories,
                     searchCriteria,

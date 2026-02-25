@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                                                      Path = @"C:\Test\Series",
                                                      Monitored = true,
                                                      VolumeFolder = true,
-                                                     Runtime = 0,
+                                                     PageCount = 0,
                                                      SeriesType = 0,
                                                      UseSceneNumbering = false,
                                                      Tags = "[1]"

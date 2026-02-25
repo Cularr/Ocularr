@@ -64,7 +64,6 @@ namespace NzbDrone.Core.ImportLists.Simkl
                     series.AddIfNotNull(new ImportListItemInfo()
                     {
                         Title = show.Show.Title,
-                        BakaId = int.TryParse(show.Show.Ids.Baka, out var bakaId) ? bakaId : 0,
                         ExternalLinks = animeLinks
                     });
                 }
@@ -89,7 +88,6 @@ namespace NzbDrone.Core.ImportLists.Simkl
                     series.AddIfNotNull(new ImportListItemInfo()
                     {
                         Title = show.Show.Title,
-                        BakaId = int.TryParse(show.Show.Ids.Baka, out var bakaId) ? bakaId : 0,
                         ExternalLinks = showLinks
                     });
                 }

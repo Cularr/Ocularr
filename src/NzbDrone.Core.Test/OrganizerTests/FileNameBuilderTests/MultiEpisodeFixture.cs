@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_Series_space_Title()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be("South Park");
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_extend_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = 0;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_duplicate_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_repeat_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Repeat;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_scene_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
@@ -124,10 +124,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_dash_as_separator_when_multi_chapter_style_is_extend_for_anime()
+        public void should_use_dash_as_separator_when_multi_chapter_style_is_extend_for_sequential()
         {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _series.Ordering = Order.Sequential;
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be("South Park - 100-101 - City Sushi");
@@ -136,9 +136,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_duplicate_absolute_pattern_when_multi_chapter_style_is_duplicate()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
                    .Should().Be("South Park - 100 - 101 - 102 - City Sushi");
@@ -147,8 +147,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_get_proper_filename_when_multi_chapter_is_duplicated_and_bracket_follows_pattern()
         {
-            _namingConfig.StandardChapterFormat =
-                "{Series Title} - S{volume:00}E{chapter:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
@@ -158,7 +157,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_range_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
@@ -166,22 +165,22 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_range_multi_chapter_anime_properly()
+        public void should_format_range_multi_chapter_sequential_properly()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
                    .Should().Be("South Park - 100-102 - City Sushi");
         }
 
         [Test]
-        public void should_format_repeat_multi_chapter_anime_properly()
+        public void should_format_repeat_multi_chapter_sequential_properly()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Repeat;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
                    .Should().Be("South Park - 100-101-102 - City Sushi");
@@ -190,7 +189,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_single_chapter_with_range_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
@@ -198,11 +197,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_single_anime_chapter_with_range_multi_chapter_properly()
+        public void should_format_single_sequential_chapter_with_range_multi_chapter_properly()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be("South Park - 100 - City Sushi");
@@ -211,9 +210,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_default_to_dash_when_serparator_is_not_set_for_absolute_number()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {volume}x{chapter:00} - [{absolute:000}] - {Chapter Title} - {Quality Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {volume}x{chapter:00} - [{absolute:000}] - {Chapter Title} - {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - HDTV-720p");
@@ -222,7 +221,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_prefixed_range_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
@@ -230,11 +229,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_prefixed_range_multi_chapter_anime_properly()
+        public void should_format_prefixed_range_multi_chapter_sequential_properly()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
                    .Should().Be("South Park - 100-102 - City Sushi");
@@ -243,7 +242,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_single_chapter_with_prefixed_range_multi_chapter_properly()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
@@ -251,11 +250,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_single_anime_chapter_with_prefixed_range_multi_chapter_properly()
+        public void should_format_single_sequential_chapter_with_prefixed_range_multi_chapter_properly()
         {
-            _series.SeriesType = SeriesTypes.Anime;
+            _series.Ordering = Order.Sequential;
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
-            _namingConfig.AnimeChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be("South Park - 100 - City Sushi");
@@ -264,7 +263,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_prefixed_range_multi_chapter_using_chapter_separator()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} - {volume:0}x{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - {volume:0}x{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
@@ -274,7 +273,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_range_multi_chapter_wrapped_in_brackets()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} (S{volume:00}E{chapter:00}) {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} (S{volume:00}E{chapter:00}) {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)

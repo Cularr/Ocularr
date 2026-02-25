@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.ThingiProviderTests
 
     public class MockProviderStatusService : ProviderStatusServiceBase<IMockProvider, MockProviderStatus>
     {
-        public MockProviderStatusService(IMockProviderStatusRepository providerStatusRepository, IEventAggregator eventAggregator, IRuntimeInfo runtimeInfo, Logger logger)
+        public MockProviderStatusService(IMockProviderStatusRepository providerStatusRepository, IEventAggregator eventAggregator, IPageCountInfo runtimeInfo, Logger logger)
             : base(providerStatusRepository, eventAggregator, runtimeInfo, logger)
         {
         }
@@ -42,14 +42,14 @@ namespace NzbDrone.Core.Test.ThingiProviderTests
         {
             _epoch = DateTime.UtcNow;
 
-            Mocker.GetMock<IRuntimeInfo>()
+            Mocker.GetMock<IPageCountInfo>()
                 .SetupGet(v => v.StartTime)
                 .Returns(_epoch - TimeSpan.FromHours(1));
         }
 
         private void GivenRecentStartup()
         {
-            Mocker.GetMock<IRuntimeInfo>()
+            Mocker.GetMock<IPageCountInfo>()
                 .SetupGet(v => v.StartTime)
                 .Returns(_epoch - TimeSpan.FromMinutes(12));
         }

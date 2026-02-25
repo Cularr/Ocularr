@@ -37,7 +37,7 @@ public class CutoffController : ChapterControllerWithSignalR
         [FromQuery] bool monitored = true,
         [FromQuery] List<int>? seriesIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
-        [FromQuery] List<SeriesTypes>? seriesType = null,
+        [FromQuery] List<SeriesType>? seriesType = null,
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)

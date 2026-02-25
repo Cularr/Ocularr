@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
     public class IndexerIntegrationTests : CoreTest
     {
         private SingleChapterSearchCriteria _singleSearchCriteria;
-        private AnimeChapterSearchCriteria _animeSearchCriteria;
+        private SequentialChapterSearchCriteria _sequentialSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
                     ChapterNumber = 1
                 };
 
-            _animeSearchCriteria = new AnimeChapterSearchCriteria()
+            _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
             {
                 SceneTitles = new List<string> { "Steins;Gate" },
                 AbsoluteChapterNumber = 1

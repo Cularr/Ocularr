@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_illegal_characters(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.StandardChapterFormat = "{Series Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be(expected);

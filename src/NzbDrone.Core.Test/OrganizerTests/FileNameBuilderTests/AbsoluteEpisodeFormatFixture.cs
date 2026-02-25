@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series = Builder<Series>
                     .CreateNew()
-                    .With(s => s.SeriesType = SeriesTypes.Anime)
-                    .With(s => s.Title = "Anime Series")
+                    .With(s => s.Ordering = Order.Sequential)
+                    .With(s => s.Title = "Sequential Series")
                     .Build();
 
             _chapter = Builder<Chapter>.CreateNew()
@@ -57,42 +57,42 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
             _chapter.AbsoluteChapterNumber = null;
-            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
-            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("Anime Series S15E06");
+                   .Should().Be("Sequential Series S15E06");
         }
 
         [Test]
         public void should_use_absolute_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_available()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
-            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("Anime Series 100 [SonarrTest]");
+                   .Should().Be("Sequential Series 100 [SonarrTest]");
         }
 
         [Test]
         public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_chapter_number_and_it_is_not_available()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
-            _namingConfig.AnimeChapterFormat = "{Series Title} S{volume:00}E{chapter:00} [{ReleaseGroup}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} S{volume:00}E{chapter:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("Anime Series S15E06 [SonarrTest]");
+                   .Should().Be("Sequential Series S15E06 [SonarrTest]");
         }
 
         [Test]
         public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
             _chapter.AbsoluteChapterNumber = null;
-            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00} - {absolute:00}";
-            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00} - {absolute:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                .Should().Be("Anime Series S15E06");
+                .Should().Be("Sequential Series S15E06");
         }
     }
 }

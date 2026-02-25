@@ -2,8 +2,8 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
-using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 

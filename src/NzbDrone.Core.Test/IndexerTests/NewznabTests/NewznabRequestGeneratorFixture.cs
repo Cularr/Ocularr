@@ -14,8 +14,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
     {
         private SingleChapterSearchCriteria _singleChapterSearchCriteria;
         private VolumeSearchCriteria _volumeSearchCriteria;
-        private AnimeChapterSearchCriteria _animeSearchCriteria;
-        private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
+        private SequentialChapterSearchCriteria _sequentialSearchCriteria;
+        private SequentialVolumeSearchCriteria _sequentialVolumeSearchCriteria;
         private NewznabCapabilities _capabilities;
 
         [SetUp]
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 VolumeNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeChapterSearchCriteria()
+            _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
             {
                 Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string>() { "Monkey+Island" },
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 ChapterNumber = 4
             };
 
-            _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
+            _sequentialVolumeSearchCriteria = new SequentialVolumeSearchCriteria()
             {
                 Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
@@ -99,9 +99,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_use_only_anime_categories_for_anime_search()
+        public void should_use_only_sequential_categories_for_sequential_search()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -112,9 +112,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_use_mode_search_for_anime()
+        public void should_use_mode_search_for_sequential()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_return_subsequent_pages()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_get_unlimited_pages()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -149,9 +149,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_use_only_absolute_numbering_for_anime_search()
+        public void should_use_only_absolute_numbering_for_sequential_search()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -162,10 +162,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_also_use_standard_numbering_for_anime_search()
+        public void should_also_use_standard_numbering_for_sequential_search()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(4);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
@@ -179,8 +179,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_standard_volume_number()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            Subject.Settings.SequentialFormatSearch = true;
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(2);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
@@ -192,10 +192,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_volume_title_alias_without_the_volume_parameter()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
+            Subject.Settings.SequentialFormatSearch = true;
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
@@ -206,10 +206,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_volume_title_alias_when_standard_format_search_is_disabled()
         {
-            Subject.Settings.AnimeStandardFormatSearch = false;
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
+            Subject.Settings.SequentialFormatSearch = false;
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
@@ -220,11 +220,11 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_only_search_the_volume_title_without_the_volume_parameter()
         {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
-            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island Revenge" };
+            Subject.Settings.SequentialFormatSearch = true;
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
+            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island Revenge" };
 
-            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_search_by_rid_if_not_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
 
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_search_by_bakaid_if_not_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_bakaid_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_tvmaze_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvmazeid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "tvmazeid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -301,7 +301,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_imdbid_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "imdbid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "imdbid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -314,7 +314,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_tmdb_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tmdbid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "tmdbid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_prefer_search_by_bakaid_if_rid_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -341,7 +341,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_aggregrated_id_search_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -371,7 +371,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_are_known()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
             _singleChapterSearchCriteria.Series.TvRageId = 0;
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_url_encode_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleChapterSearchCriteria.SceneTitles[0] = "Elith & Little";
@@ -422,7 +422,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_q()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -438,8 +438,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_encode_raw_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
-            _capabilities.TvTextSearchEngine = "raw";
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.ComicTextSearchEngine = "raw";
             _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -455,8 +455,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_clean_title_and_encode()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
-            _capabilities.TvTextSearchEngine = "sphinx";
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.ComicTextSearchEngine = "sphinx";
             _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -473,7 +473,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_allow_volume_search_even_if_chapter_search_is_not_allowed()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "volume" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "volume" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -486,7 +486,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_allow_volume_search_if_volume_param_is_not_allowed()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(0);

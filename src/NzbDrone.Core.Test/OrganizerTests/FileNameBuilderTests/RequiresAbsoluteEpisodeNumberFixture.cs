@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series = Builder<Series>
                     .CreateNew()
-                    .With(s => s.SeriesType = SeriesTypes.Anime)
+                    .With(s => s.Ordering = Order.Sequential)
                     .With(s => s.Title = "South Park")
                     .Build();
 
@@ -40,14 +40,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_false_when_absolute_chapter_number_is_not_part_of_the_pattern()
         {
-            _namingConfig.AnimeChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
             Subject.RequiresAbsoluteChapterNumber().Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_when_absolute_chapter_number_is_part_of_the_pattern()
         {
-            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00}";
             Subject.RequiresAbsoluteChapterNumber().Should().BeTrue();
         }
     }

@@ -55,14 +55,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             {
                 _approvedDecisions.Add(new ImportDecision(
                                            new LocalChapter
-                                               {
-                                                   Series = series,
-                                                   Chapters = new List<Chapter> { chapter },
-                                                   Path = Path.Combine(series.Path, "30 Rock - S01E01 - Pilot.avi"),
-                                                   Quality = new QualityModel(Quality.Bluray720p),
-                                                   ReleaseGroup = "DRONE",
-                                                   FileChapterInfo = new ParsedChapterInfo()
-                                               }));
+                                           {
+                                               Series = series,
+                                               Chapters = new List<Chapter> { chapter },
+                                               Path = Path.Combine(series.Path, "30 Rock - S01E01 - Pilot.avi"),
+                                               Quality = new QualityModel(Quality.Bluray720p),
+                                               ReleaseGroup = "DRONE",
+                                               FileChapterInfo = new ParsedChapterInfo()
+                                           }));
             }
 
             Mocker.GetMock<IUpgradeMediaFiles>()
@@ -176,13 +176,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var sampleDecision = new ImportDecision(
                 new LocalChapter
-                 {
-                     Series = fileDecision.LocalChapter.Series,
-                     Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
-                     Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot.avi".AsOsAgnostic(),
-                     Quality = new QualityModel(Quality.Bluray720p),
-                     Size = 80.Megabytes()
-                 });
+                {
+                    Series = fileDecision.LocalChapter.Series,
+                    Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
+                    Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot.avi".AsOsAgnostic(),
+                    Quality = new QualityModel(Quality.Bluray720p),
+                    Size = 80.Megabytes()
+                });
 
             var all = new List<ImportDecision>();
             all.Add(fileDecision);

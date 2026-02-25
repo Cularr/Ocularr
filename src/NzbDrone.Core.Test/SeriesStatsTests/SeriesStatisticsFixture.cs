@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                        .With(s => s.Runtime = 30)
+                                        .With(s => s.PageCount = 30)
                                         .BuildNew();
 
             _series.Id = Db.Insert(_series).Id;

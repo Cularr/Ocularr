@@ -34,7 +34,7 @@ public class MissingController : ChapterControllerWithSignalR
         [FromQuery] bool includeSpecials = true,
         [FromQuery] List<int>? seriesIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
-        [FromQuery] List<SeriesTypes>? seriesType = null,
+        [FromQuery] List<SeriesType>? seriesType = null,
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {

@@ -54,7 +54,6 @@ namespace NzbDrone.Core.ImportLists.Trakt
                 series.AddIfNotNull(new ImportListItemInfo()
                 {
                     Title = traktResponse.Show.Title,
-                    BakaId = ids.Baka.GetValueOrDefault(),
                     ExternalLinks = externalLinks
                 });
             }

@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_false_when_chapter_title_is_not_part_of_the_pattern()
         {
-            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
             Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeFalse();
         }
 

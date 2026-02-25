@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
+                                     .With(s => s.Ordering = Order.Hierarchical)
                                      .Build();
 
             var chapters = Builder<Chapter>.CreateListOfSize(1)
@@ -30,12 +30,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .ToList();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Chapters = chapters,
-                                    Series = _series,
-                                    Quality = new QualityModel(Quality.HDTV720p)
-                                };
+            {
+                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
+                Chapters = chapters,
+                Series = _series,
+                Quality = new QualityModel(Quality.HDTV720p)
+            };
         }
 
         [Test]
