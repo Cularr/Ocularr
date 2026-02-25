@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -889,6 +890,56 @@ namespace NzbDrone.Common.Test.Http
         }
 
         [Test]
+        public async Task should_execute_typed_get_aot()
+        {
+            var request = new HttpRequest($"https://{_httpBinHost}/get?test=1");
+
+            var response = await Subject.GetAsync(request, HttpBinJsonContext.Default.HttpBinResource);
+
+            response.Resource.Url.Should().EndWith("/get?test=1");
+            response.Resource.Args.Should().ContainKey("test");
+            response.Resource.Args["test"].ToString().Should().Be("1");
+        }
+
+        [Test]
+        public void should_execute_typed_get_aot_sync()
+        {
+            var request = new HttpRequest($"https://{_httpBinHost}/get?test=1");
+
+            var response = Subject.Get(request, HttpBinJsonContext.Default.HttpBinResource);
+
+            response.Resource.Url.Should().EndWith("/get?test=1");
+            response.Resource.Args.Should().ContainKey("test");
+            response.Resource.Args["test"].ToString().Should().Be("1");
+        }
+
+        [Test]
+        public async Task should_execute_typed_post_aot()
+        {
+            var message = "{ my: 1 }";
+
+            var request = new HttpRequest($"https://{_httpBinHost}/post");
+            request.SetContent(message);
+
+            var response = await Subject.PostAsync(request, HttpBinJsonContext.Default.HttpBinResource);
+
+            response.Resource.Data.Should().Be(message);
+        }
+
+        [Test]
+        public void should_execute_typed_post_aot_sync()
+        {
+            var message = "{ my: 1 }";
+
+            var request = new HttpRequest($"https://{_httpBinHost}/post");
+            request.SetContent(message);
+
+            var response = Subject.Post(request, HttpBinJsonContext.Default.HttpBinResource);
+
+            response.Resource.Data.Should().Be(message);
+        }
+
+        [Test]
         public async Task should_correctly_use_basic_auth()
         {
             var request = new HttpRequest($"https://{_httpBinHost}/basic-auth/username/password");
@@ -914,5 +965,16 @@ namespace NzbDrone.Common.Test.Http
     public class HttpCookieResource
     {
         public Dictionary<string, string> Cookies { get; set; }
+    }
+
+    [JsonSerializable(typeof(HttpBinResource))]
+    [JsonSerializable(typeof(HttpCookieResource))]
+    [JsonSourceGenerationOptions(
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        GenerationMode = JsonSourceGenerationMode.Default)]
+    internal partial class HttpBinJsonContext : JsonSerializerContext
+    {
     }
 }
