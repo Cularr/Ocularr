@@ -24,12 +24,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
         {
             _hdtvParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                .With(p => p.Quality =
-                                                                   new QualityModel(Core.Qualities.Quality.HDTV720p))
+                                                                   new QualityModel(Core.Qualities.Quality.ScanHD))
                                                                .Build();
 
             _webdlParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                 .With(p => p.Quality =
-                                                                    new QualityModel(Core.Qualities.Quality.WEBDL720p))
+                                                                    new QualityModel(Core.Qualities.Quality.RetailHD))
                                                                 .Build();
 
             _localChapter = Builder<LocalChapter>.CreateNew()
@@ -55,9 +55,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
-        [TestCase("Series.Title.S01E01.1080p.WEB.x264", QualitySource.Web, Confidence.Tag, 1080, Confidence.Tag)]
-        [TestCase("Series.Title.S01E01.WEB.x264", QualitySource.Web, Confidence.Tag, 480, Confidence.Fallback)]
-        [TestCase("Series.Title.S01E01.720p.x264", QualitySource.Television, Confidence.Fallback, 720, Confidence.Tag)]
+        /// <summary>
+        /// Chnage test cases 
+        /// </summary>
+        [TestCase("Series.Title.S01E01.1080p.WEB.x264", QualitySource.WebRip, Confidence.Tag, 1080, Confidence.Tag)]
+        [TestCase("Series.Title.S01E01.WEB.x264", QualitySource.WebRip, Confidence.Tag, 480, Confidence.Fallback)]
+        [TestCase("Series.Title.S01E01.720p.x264", QualitySource.Scan, Confidence.Fallback, 720, Confidence.Tag)]
         public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, int resolution, Confidence resolutionConfidence)
         {
             Mocker.GetMock<IDownloadHistoryService>()
@@ -71,7 +74,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             result.Should().NotBe(null);
             result.Source.Should().Be(source);
             result.SourceConfidence.Should().Be(sourceConfidence);
-            result.Resolution.Should().Be(resolution);
+            result.Resolution.Should().Be(Core.Qualities.Quality.GetTierFromHeight(resolution));
             result.ResolutionConfidence.Should().Be(resolutionConfidence);
         }
     }

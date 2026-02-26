@@ -15,7 +15,6 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-
     public class CustomFormatAllowedByProfileSpecificationFixture : CoreTest<CustomFormatAllowedbyProfileSpecification>
     {
         private RemoteChapter _remoteChapter;
@@ -35,7 +34,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
                 {
-                    Cutoff = Quality.Bluray1080p.Id,
+                    Cutoff = Quality.HybridFHD.Id,
                     MinFormatScore = 1
                 })
                 .Build();
@@ -43,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteChapter = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
             };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_format1, _format2);

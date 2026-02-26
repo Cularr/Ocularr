@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ChapterFile = new ChapterFile
                                                      {
                                                          Id = 1,
-                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                         RelativePath = @"Volume 01\30.rock.v01c01.pdf",
                                                      })
                                                      .Build()
                                                      .ToList();
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ChapterFile = new ChapterFile
                                                      {
                                                          Id = 1,
-                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                         RelativePath = @"Volume 01\30.rock.v01c01.pdf",
                                                      })
                                                      .Build()
                                                      .ToList();
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ChapterFile = new ChapterFile
                                                      {
                                                          Id = 1,
-                                                         RelativePath = @"Volume 01\30.rock.s01e01.avi",
+                                                         RelativePath = @"Volume 01\30.rock.v01c01.pdf",
                                                      })
                                                      .TheNext(1)
                                                      .With(e => e.ChapterFile = new ChapterFile

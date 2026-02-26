@@ -12,7 +12,6 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
@@ -41,8 +40,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
 
             var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
             var doubleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = _secondFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
@@ -51,7 +50,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     UpgradeAllowed = true,
-                    Cutoff = Quality.Bluray1080p.Id,
+                    Cutoff = Quality.HybridFHD.Id,
                     Items = Qualities.QualityFixture.GetDefaultQualities(),
                     FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("None"),
                     MinFormatScore = 0,
@@ -61,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -69,7 +68,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -117,12 +116,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void WithFirstFileUpgradable()
         {
-            _firstFile.Quality = new QualityModel(Quality.SDTV);
+            _firstFile.Quality = new QualityModel(Quality.ScanSD);
         }
 
         private void WithSecondFileUpgradable()
         {
-            _secondFile.Quality = new QualityModel(Quality.SDTV);
+            _secondFile.Quality = new QualityModel(Quality.ScanSD);
         }
 
         [Test]
@@ -178,8 +177,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_not_be_upgradable_if_qualities_are_the_same()
         {
-            _firstFile.Quality = new QualityModel(Quality.WEBDL1080p);
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _firstFile.Quality = new QualityModel(Quality.RetailFHD);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailFHD);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -192,8 +191,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _parseResultSingle.CustomFormatScore = 10;
 
-            _firstFile.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2));
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _firstFile.Quality = new QualityModel(Quality.RetailFHD, new Revision(2));
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailFHD);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -202,12 +201,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -216,12 +215,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.HybridFHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -230,13 +229,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanHD, new Revision(version: 1)));
+            GivenNewQuality(new QualityModel(Quality.ScanHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
@@ -245,13 +244,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanHD, new Revision(version: 2)));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -260,13 +259,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanHD, new Revision(version: 2)));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -275,13 +274,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanHD, new Revision(version: 2)));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -290,13 +289,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.SDTV, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanSD, new Revision(version: 2)));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
@@ -305,31 +304,31 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.SDTV, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.ScanSD, new Revision(version: 2)));
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_custom_formats_is_met_and_quality_and_format_higher()
         {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
+            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.FHD }) { Id = 1 };
 
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV720p.Id,
+                Cutoff = Quality.ScanHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 MinFormatScore = 0,
                 FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format"),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.HDTV720p));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p));
+            GivenFileQuality(new QualityModel(Quality.ScanHD));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD));
 
             GivenOldCustomFormats(new List<CustomFormat>());
             GivenNewCustomFormats(new List<CustomFormat> { customFormat });
@@ -342,13 +341,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.HDTV1080p.Id,
+                Cutoff = Quality.ScanFHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
 
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.RetailFHD, new Revision(version: 1)));
+            GivenNewQuality(new QualityModel(Quality.RetailFHD, new Revision(version: 2)));
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -358,13 +357,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.RAWHD.Id,
+                Cutoff = Quality.ScanFHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = false
             });
 
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p));
+            GivenFileQuality(new QualityModel(Quality.RetailFHD));
+            GivenNewQuality(new QualityModel(Quality.HybridFHD));
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
@@ -372,11 +371,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_format_cutoff_is_above_current_score()
         {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
+            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.FHD }) { Id = 1 };
 
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.SDTV.Id,
+                Cutoff = Quality.ScanSD.Id,
                 MinFormatScore = 0,
                 CutoffFormatScore = 10000,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
@@ -393,8 +392,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 }
             };
 
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p));
+            GivenFileQuality(new QualityModel(Quality.RetailFHD));
+            GivenNewQuality(new QualityModel(Quality.RetailFHD));
 
             GivenOldCustomFormats(new List<CustomFormat>());
             GivenNewCustomFormats(new List<CustomFormat> { customFormat });
@@ -405,7 +404,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_format_cutoff_is_above_current_score_and_is_revision_upgrade()
         {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
+            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.FHD }) { Id = 1 };
 
             Mocker.GetMock<IConfigService>()
                 .SetupGet(s => s.DownloadPropersAndRepacks)
@@ -413,7 +412,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.SDTV.Id,
+                Cutoff = Quality.ScanSD.Id,
                 MinFormatScore = 0,
                 CutoffFormatScore = 10000,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
@@ -430,8 +429,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 }
             };
 
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 2)));
+            GivenFileQuality(new QualityModel(Quality.RetailFHD, new Revision(version: 1)));
+            GivenNewQuality(new QualityModel(Quality.RetailFHD, new Revision(version: 2)));
 
             GivenOldCustomFormats(new List<CustomFormat>());
             GivenNewCustomFormats(new List<CustomFormat> { customFormat });
@@ -444,7 +443,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.Bluray1080p.Id,
+                Cutoff = Quality.HybridFHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
@@ -456,11 +455,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedChapterInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 2 }
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridFHD);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -472,7 +471,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.Bluray1080p.Id,
+                Cutoff = Quality.HybridFHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
@@ -488,19 +487,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedChapterInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 2 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 3 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 4 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 5 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 6 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 7 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 8 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 9 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 2 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 3 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 4 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 5 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 6 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 7 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD) }, ChapterFileId = 8 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD) }, ChapterFileId = 9 },
                                              new Chapter { ChapterFile = null, ChapterFileId = 0 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridFHD);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -513,7 +512,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenProfile(new QualityProfile
             {
-                Cutoff = Quality.Bluray1080p.Id,
+                Cutoff = Quality.HybridFHD.Id,
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true
             });
@@ -525,11 +524,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedChapterInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 2 }
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanSD) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridFHD);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 

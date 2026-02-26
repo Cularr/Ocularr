@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
             _chapter.AbsoluteChapterNumber = null;
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_absolute_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_available()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_chapter_number_and_it_is_not_available()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
-            _namingConfig.SequentialChapterFormat = "{Series Title} S{volume:00}E{chapter:00} [{ReleaseGroup}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
+            _namingConfig.SequentialChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("Sequential Series S15E06 [SonarrTest]");
@@ -88,11 +88,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
             _chapter.AbsoluteChapterNumber = null;
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} S{volume:00}E{chapter:00} - {absolute:00}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} - {absolute:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                .Should().Be("Sequential Series S15E06");
+                .Should().Be("Sequential Series V15C06");
         }
     }
 }

@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                 Cutoff = Quality.ScanHD.Id,
                 Items = new List<QualityProfileQualityItem>
                                    {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p }
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD }
                                    },
             };
 
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew().Build();
-            _parsedChapterInfo.Quality = new QualityModel(Quality.HDTV720p);
+            _parsedChapterInfo.Quality = new QualityModel(Quality.ScanHD);
 
             _remoteChapter = new RemoteChapter();
             _remoteChapter.Chapters = new List<Chapter> { _chapter };

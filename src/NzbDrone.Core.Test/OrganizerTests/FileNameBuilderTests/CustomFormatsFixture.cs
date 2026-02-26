@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
 
             _customFormats = new List<CustomFormat>()
             {

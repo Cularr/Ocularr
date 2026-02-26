@@ -30,17 +30,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         private DownloadClientItem _downloadClientItem;
 
+        /// <summary>
+        /// Remap Path and title names  
+        /// </summary>
+
         [SetUp]
         public void Setup()
         {
             _rejectedDecisions = new List<ImportDecision>();
             _approvedDecisions = new List<ImportDecision>();
 
-            var outputPath = @"C:\Test\Unsorted\TV\30.Rock.S01E01".AsOsAgnostic();
+            var outputPath = @"C:\Test\Unsorted\Manga\30.Rock.V01C01".AsOsAgnostic();
 
             var series = Builder<Series>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
-                                        .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
+                                        .With(s => s.Path = @"C:\Test\Comic\30 Rock".AsOsAgnostic())
                                         .Build();
 
             var chapters = Builder<Chapter>.CreateListOfSize(5)
@@ -58,8 +62,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                            {
                                                Series = series,
                                                Chapters = new List<Chapter> { chapter },
-                                               Path = Path.Combine(series.Path, "30 Rock - S01E01 - Pilot.avi"),
-                                               Quality = new QualityModel(Quality.Bluray720p),
+                                               Path = Path.Combine(series.Path, "30 Rock - V01S01 - Pilot.pdf"),
+                                               Quality = new QualityModel(Quality.HybridHD),
                                                ReleaseGroup = "DRONE",
                                                FileChapterInfo = new ParsedChapterInfo()
                                            }));
@@ -179,8 +183,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     Series = fileDecision.LocalChapter.Series,
                     Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
-                    Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot.avi".AsOsAgnostic(),
-                    Quality = new QualityModel(Quality.Bluray720p),
+                    Path = @"C:\Test\TV\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
+                    Quality = new QualityModel(Quality.HybridHD),
                     Size = 80.Megabytes()
                 });
 
@@ -199,7 +203,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_copy_when_cannot_move_files_downloads()
         {
             GivenNewDownload();
-            _downloadClientItem.Title = "30.Rock.S01E01";
+            _downloadClientItem.Title = "30.Rock.V01C01";
             _downloadClientItem.CanMoveFiles = false;
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
@@ -212,7 +216,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_use_override_importmode()
         {
             GivenNewDownload();
-            _downloadClientItem.Title = "30.Rock.S01E01";
+            _downloadClientItem.Title = "30.Rock.V01C01";
             _downloadClientItem.CanMoveFiles = false;
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem, ImportMode.Move);
@@ -224,8 +228,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_file_name_only_for_download_client_item_without_a_job_folder()
         {
-            var fileName = "Series.Title.S01E01.720p.HDTV.x264-Sonarr.mkv";
-            var path = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), fileName);
+            var fileName = "Series.Title.V01C01.720p.HDTV.x264-Sonarr.epub";
+            var path = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), fileName);
 
             _downloadClientItem.OutputPath = new OsPath(path);
             _approvedDecisions.First().LocalChapter.Path = path;
@@ -238,44 +242,44 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_and_file_name_only_for_download_client_item_with_a_job_folder()
         {
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
-            var outputPath = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), name);
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
-            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, name + ".mkv");
+            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
         public void should_include_intermediate_folders_for_download_client_item_with_a_job_folder()
         {
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
-            var outputPath = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), name);
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var outputPath = Path.Combine(@"C:\Test\Unsorted\Comic\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
-            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, "subfolder", name + ".mkv");
+            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path()
         {
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
-            var outputPath = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), name);
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localChapter = _approvedDecisions.First().LocalChapter;
 
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".cbr");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.cbr".AsOsAgnostic())));
         }
 
         [Test]
@@ -283,16 +287,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             WindowsOnly();
 
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = @"C:\";
             var localChapter = _approvedDecisions.First().LocalChapter;
 
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -300,16 +304,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             PosixOnly();
 
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = "/";
             var localChapter = _approvedDecisions.First().LocalChapter;
 
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -317,32 +321,32 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             WindowsOnly();
 
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = @"\\server\share";
             var localChapter = _approvedDecisions.First().LocalChapter;
 
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.mkv")));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub")));
         }
 
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path_when_file_is_not_in_download_client_item_output_directory()
         {
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
-            var outputPath = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), name);
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localChapter = _approvedDecisions.First().LocalChapter;
 
-            _downloadClientItem.OutputPath = new OsPath(Path.Combine(@"C:\Test\Unsorted\TV-Other\".AsOsAgnostic(), name));
+            _downloadClientItem.OutputPath = new OsPath(Path.Combine(@"C:\Test\Unsorted\Comic-Other\".AsOsAgnostic(), name));
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -361,24 +365,24 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path_when_download_client_item_has_an_empty_output_path()
         {
-            var name = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
-            var outputPath = Path.Combine(@"C:\Test\Unsorted\TV\".AsOsAgnostic(), name);
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localChapter = _approvedDecisions.First().LocalChapter;
 
             _downloadClientItem.OutputPath = default(OsPath);
             localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".mkv");
+            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.mkv".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
         public void should_include_scene_name_with_new_downloads()
         {
             var firstDecision = _approvedDecisions.First();
-            firstDecision.LocalChapter.SceneName = "Series.Title.S01E01.dvdrip-DRONE";
+            firstDecision.LocalChapter.SceneName = "Series.Title.V01C01.dvdrip-DRONE";
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 

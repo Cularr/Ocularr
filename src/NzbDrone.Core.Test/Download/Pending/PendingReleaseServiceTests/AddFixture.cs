@@ -40,23 +40,23 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                        .Build();
 
             _profile = new QualityProfile
-                       {
-                           Name = "Test",
-                           Cutoff = Quality.HDTV720p.Id,
-                           Items = new List<QualityProfileQualityItem>
+            {
+                Name = "Test",
+                Cutoff = Quality.ScanHD.Id,
+                Items = new List<QualityProfileQualityItem>
                                    {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p }
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD }
                                    },
-                       };
+            };
 
             _series.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
-                .With(p => p.Quality = new QualityModel(Quality.HDTV720p))
+                .With(p => p.Quality = new QualityModel(Quality.ScanHD))
                 .With(p => p.ReleaseDate = null)
                 .Build();
 

@@ -33,15 +33,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _firstFile = new ChapterFile
             {
                 Id = 1,
-                RelativePath = "My.Series.S01E01.mkv",
-                Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
+                RelativePath = "My.Series.V01C01.mkv",
+                Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
             _secondFile = new ChapterFile
             {
                 Id = 2,
-                RelativePath = "My.Series.S01E02.mkv",
-                Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
+                RelativePath = "My.Series.V01C02.mkv",
+                Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
 
@@ -53,21 +53,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             };
 
             var fakeSeries = Builder<Series>.CreateNew()
-                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
+                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridFHD.Id })
                          .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
                          .Build();
 
             _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
                 Chapters = doubleChapterList
             };
 
             _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
                 Chapters = singleChapterList
             };
 

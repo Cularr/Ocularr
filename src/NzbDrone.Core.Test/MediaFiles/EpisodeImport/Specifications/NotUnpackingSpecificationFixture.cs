@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localChapter = new LocalChapter
             {
-                Path = @"C:\Test\Unsorted TV\30.rock\30.rock.s01e01.avi".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\30.rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build()
             };
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         private void GivenInWorkingFolder()
         {
-            _localChapter.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock\someSubFolder\30.rock.s01e01.avi".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock\someSubFolder\30.rock.v01c01.pdf".AsOsAgnostic();
         }
 
         private void GivenLastWriteTimeUtc(DateTime time)

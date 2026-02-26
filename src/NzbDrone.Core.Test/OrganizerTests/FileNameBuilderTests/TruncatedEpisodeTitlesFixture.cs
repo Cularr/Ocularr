@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                                             .Build()
                         };
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapters[0].VolumeNumber = 2;
             _chapters[0].ChapterNumber = 18;
             _chapters[0].Title = "This title has to be 197 characters in length, combined with the series title, quality and chapter number it becomes 254ish and the extension puts it above the 255 limit and triggers the truncation";
-            _chapterFile.Quality.Quality = Quality.Bluray1080p;
+            _chapterFile.Quality.Quality = Quality.HybridFHD;
             _chapters = _chapters.Take(1).ToList();
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}";
 

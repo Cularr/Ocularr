@@ -16,12 +16,15 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
+///
+/// Rename test and title names and 
+
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 {
     [TestFixture]
     public class ImportDecisionMakerFixture : CoreTest<ImportDecisionMaker>
     {
-        private List<string> _videoFiles;
+        private List<string> _mediaFiles;
         private LocalChapter _localChapter;
         private Series _series;
         private QualityModel _quality;
@@ -58,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                      .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                      .Build();
 
-            _quality = new QualityModel(Quality.DVD);
+            _quality = new QualityModel(Quality.RetailSD);
 
             _localChapter = new LocalChapter
             {
@@ -66,10 +69,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Chapters = new List<Chapter> { new Chapter() },
-                Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
+                Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.mobi"
             };
 
-            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi".AsOsAgnostic() });
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.mobi".AsOsAgnostic() });
         }
 
         private void GivenSpecifications(params Mock<IImportDecisionEngineSpecification>[] mocks)
@@ -79,11 +82,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         private void GivenVideoFiles(IEnumerable<string> videoFiles)
         {
-            _videoFiles = videoFiles.ToList();
+            _mediaFiles = videoFiles.ToList();
 
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.FilterExistingFiles(_videoFiles, It.IsAny<Series>()))
-                  .Returns(_videoFiles);
+                  .Setup(c => c.FilterExistingFiles(_mediaFiles, It.IsAny<Series>()))
+                  .Returns(_mediaFiles);
         }
 
         private void GivenAugmentationSuccess()
@@ -103,7 +106,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3, _fail1, _fail2, _fail3);
 
-            Subject.GetImportDecisions(_videoFiles, _series, downloadClientItem, null, null, false, true);
+            Subject.GetImportDecisions(_mediaFiles, _series, downloadClientItem, null, null, false, true);
 
             _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
             _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
@@ -118,7 +121,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenSpecifications(_fail1);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _series);
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
 
             result.Single().Approved.Should().BeFalse();
         }
@@ -128,7 +131,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenSpecifications(_pass1, _fail1, _pass2, _pass3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _series);
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
 
             result.Single().Approved.Should().BeFalse();
         }
@@ -139,7 +142,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _series);
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
 
             result.Single().Approved.Should().BeTrue();
         }
@@ -150,7 +153,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3, _fail1, _fail2, _fail3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _series);
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
             result.Single().Rejections.Should().HaveCount(3);
         }
 
@@ -163,19 +166,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   .Setup(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
                   .Throws<TestException>();
 
-            _videoFiles = new List<string>
+            _mediaFiles = new List<string>
                 {
                     "The.Office.S03E115.DVDRip.XviD-OSiTV",
                     "The.Office.S03E115.DVDRip.XviD-OSiTV",
                     "The.Office.S03E115.DVDRip.XviD-OSiTV"
                 };
 
-            GivenVideoFiles(_videoFiles);
+            GivenVideoFiles(_mediaFiles);
 
-            Subject.GetImportDecisions(_videoFiles, _series);
+            Subject.GetImportDecisions(_mediaFiles, _series);
 
             Mocker.GetMock<IAggregationService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_videoFiles.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
 
             ExceptionVerification.ExpectedErrors(3);
         }
@@ -184,19 +187,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenSpecifications(_pass1);
 
-            _videoFiles = new List<string>
+            _mediaFiles = new List<string>
                 {
                     "The.Office.S03E115.DVDRip.XviD-OSiTV",
                     "The.Office.S03E115.DVDRip.XviD-OSiTV",
                     "The.Office.S03E115.DVDRip.XviD-OSiTV"
                 };
 
-            GivenVideoFiles(_videoFiles);
+            GivenVideoFiles(_mediaFiles);
 
-            var decisions = Subject.GetImportDecisions(_videoFiles, _series);
+            var decisions = Subject.GetImportDecisions(_mediaFiles, _series);
 
             Mocker.GetMock<IAggregationService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_videoFiles.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
 
             decisions.Should().HaveCount(3);
             decisions.First().Rejections.Should().NotBeEmpty();
@@ -209,14 +212,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   .Setup(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
                   .Throws<TestException>();
 
-            _videoFiles = new List<string>
+            _mediaFiles = new List<string>
                 {
                     "The.Office.S03E115.DVDRip.XviD-OSiTV"
                 };
 
-            GivenVideoFiles(_videoFiles);
+            GivenVideoFiles(_mediaFiles);
 
-            Subject.GetImportDecisions(_videoFiles, _series).Should().HaveCount(1);
+            Subject.GetImportDecisions(_mediaFiles, _series).Should().HaveCount(1);
 
             ExceptionVerification.ExpectedErrors(1);
         }
