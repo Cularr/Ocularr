@@ -109,25 +109,25 @@ namespace NzbDrone.Core.Profiles.Qualities
             _logger.Info("Setting up default quality profiles");
 
             AddDefaultProfile("Any",
-                Quality.DigitalHD,
                 Quality.WebRipSD,
-                Quality.WebRipHD,
-                Quality.WebRipFHD,
+                Quality.WebRipSD,
                 Quality.ScanSD,
-                Quality.ScanHD,
-                Quality.ScanFHD,
-                Quality.ScanUHD,
                 Quality.RetailSD,
-                Quality.RetailHD,
-                Quality.RetailFHD,
-                Quality.RetailUHD,
                 Quality.HybridSD,
-                Quality.HybridHD,
-                Quality.HybridFHD,
-                Quality.HybridUHD,
                 Quality.DigitalSD,
+                Quality.WebRipHD,
+                Quality.ScanHD,
+                Quality.RetailHD,
+                Quality.HybridHD,
                 Quality.DigitalHD,
+                Quality.WebRipFHD,
+                Quality.ScanFHD,
+                Quality.RetailFHD,
+                Quality.HybridFHD,
                 Quality.DigitalFHD,
+                Quality.ScanUHD,
+                Quality.RetailUHD,
+                Quality.HybridUHD,
                 Quality.DigitalUHD);
 
             AddDefaultProfile("SD",
@@ -139,7 +139,6 @@ namespace NzbDrone.Core.Profiles.Qualities
                 Quality.DigitalSD);
 
             AddDefaultProfile("HD",
-                Quality.DigitalHD,
                 Quality.WebRipHD,
                 Quality.ScanHD,
                 Quality.RetailHD,
@@ -147,7 +146,6 @@ namespace NzbDrone.Core.Profiles.Qualities
                 Quality.DigitalHD);
 
             AddDefaultProfile("FHD",
-                Quality.DigitalFHD,
                 Quality.WebRipFHD,
                 Quality.ScanFHD,
                 Quality.RetailFHD,
@@ -155,20 +153,18 @@ namespace NzbDrone.Core.Profiles.Qualities
                 Quality.DigitalFHD);
 
             AddDefaultProfile("UHD",
-                Quality.DigitalUHD,
                 Quality.ScanUHD,
                 Quality.RetailUHD,
                 Quality.HybridUHD,
                 Quality.DigitalUHD);
 
             AddDefaultProfile("HD & FHD",
-               Quality.DigitalHD,
+               Quality.WebRipHD,
                Quality.WebRipHD,
                Quality.ScanHD,
                Quality.RetailHD,
                Quality.HybridHD,
                Quality.DigitalHD,
-               Quality.DigitalFHD,
                Quality.WebRipFHD,
                Quality.ScanFHD,
                Quality.RetailFHD,
