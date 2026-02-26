@@ -27,16 +27,16 @@ namespace NzbDrone.Core.Test.HistoryTests
         public void Setup()
         {
             _profile = new QualityProfile
-                {
-                    Cutoff = Quality.WEBDL720p.Id,
-                    Items = QualityFixture.GetDefaultQualities(),
-                };
+            {
+                Cutoff = Quality.RetailHD.Id,
+                Items = QualityFixture.GetDefaultQualities(),
+            };
 
             _profileCustom = new QualityProfile
-                {
-                    Cutoff = Quality.WEBDL720p.Id,
-                    Items = QualityFixture.GetDefaultQualities(Quality.DVD),
-                };
+            {
+                Cutoff = Quality.RetailHD.Id,
+                Items = QualityFixture.GetDefaultQualities(Quality.RetailSD),
+            };
         }
 
         [Test]
@@ -49,22 +49,22 @@ namespace NzbDrone.Core.Test.HistoryTests
                                                   .Build();
 
             var localChapter = new LocalChapter
-                               {
-                                   Series = series,
-                                   Chapters = chapters,
-                                   Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
-                               };
+            {
+                Series = series,
+                Chapters = chapters,
+                Path = @"C:\Test\Unsorted\Series.v01c01.mkv"
+            };
 
             var downloadClientItem = new DownloadClientItem
-                                     {
-                                         DownloadClientInfo = new DownloadClientItemClientInfo
-                                         {
-                                             Protocol = DownloadProtocol.Usenet,
-                                             Id = 1,
-                                             Name = "sab"
-                                         },
-                                         DownloadId = "abcd"
-                                     };
+            {
+                DownloadClientInfo = new DownloadClientItemClientInfo
+                {
+                    Protocol = DownloadProtocol.Usenet,
+                    Id = 1,
+                    Name = "sab"
+                },
+                DownloadId = "abcd"
+            };
 
             Subject.Handle(new ChapterImportedEvent(localChapter, chapterFile, new List<DeletedChapterFile>(), true, downloadClientItem));
 

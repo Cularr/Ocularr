@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localChapter = new LocalChapter
             {
-                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
+                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build(),
                 FileChapterInfo = new ParsedChapterInfo

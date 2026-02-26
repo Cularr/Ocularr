@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Build();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Chapters = new List<Chapter> { _chapter },
-                                    Series = _series
-                                };
+            {
+                Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Chapters = new List<Chapter> { _chapter },
+                Series = _series
+            };
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew()
                 .Build();

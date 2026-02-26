@@ -13,11 +13,11 @@ namespace NzbDrone.Core.Test.Profiles
         public void should_be_able_to_read_and_write()
         {
             var profile = new QualityProfile
-                {
-                    Items = Qualities.QualityFixture.GetDefaultQualities(Quality.Bluray1080p, Quality.DVD, Quality.HDTV720p),
-                    Cutoff = Quality.Bluray1080p.Id,
-                    Name = "TestProfile"
-                };
+            {
+                Items = Qualities.QualityFixture.GetDefaultQualities(Quality.HybridFHD, Quality.RetailSD, Quality.ScanHD),
+                Cutoff = Quality.HybridFHD.Id,
+                Name = "TestProfile"
+            };
 
             Subject.Insert(profile);
 

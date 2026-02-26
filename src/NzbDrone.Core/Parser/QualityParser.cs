@@ -343,13 +343,13 @@ namespace NzbDrone.Core.Parser
 
         // Comic source patterns, detecting where the release came from
         // Matches: "HYBRID COMIC eBook-21A1", "Retail Comic eBook-BitBook", etc.
-        [GeneratedRegex(@"\b(?:
-                                                                (?<hybrid>HYBRID|)[\s._-]*(?:COMIC)|
-                                                                (?<retail>Retail)[\s._-]*(?:COMiC|Comic)|
-                                                                (?<scan>SCAN(?:lation)?)[\s._-]*(?:COMIC)|
-                                                                (?<digital>Digital(?:[\s._-](?:HD|FHD|UHD))?|\(Digital(?:[\s._-](?:HD|FHD|UHD))?\))|
-                                                                (?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream)|
-                                                                (?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source)
+        [GeneratedRegex(@"(?:
+                                                                \b(?<hybrid>HYBRID|ハイブリッド|混合版|하이브리드|ไฮบริด)[\s._-]*(?:COMIC|COMiC|Comic)?|
+                                                                \b(?<retail>Retail|Einzelhandel|公式版|리테일|正版|ขายปลีก)[\s._-]*(?:COMiC|Comic)?|
+                                                                \b(?<scan>SCAN(?:lation)?|スキャン|扫描|掃描|스캔|สแกน|Numérisation)[\s._-]*(?:COMIC)?|
+                                                                \b(?<digital>Digital(?:[\s._-](?:HD|FHD|UHD))?|\(Digital(?:[\s._-](?:HD|FHD|UHD))?\)|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
+                                                                \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
+                                                                \b(?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source|マスター|原版|마스터|มาสเตอร์)
                                                                 )(?:\b|$|[\s._-])", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex SourceRegex();
 

@@ -29,12 +29,12 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             var profile = new QualityProfile
             {
                 Id = 1,
-                Cutoff = Quality.WEBDL480p.Id,
+                Cutoff = Quality.RetailSD.Id,
                 Items = new List<QualityProfileQualityItem>
                 {
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.SDTV },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL480p },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RAWHD }
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanSD },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailSD },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanFHD }
                 }
             };
 
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 
             _unmonitoredSeries = Builder<Series>.CreateNew()
                                                 .With(s => s.BakaId = RandomNumber)
-                                                .With(s => s.PageCount = 30)
+                                                .With(s => s.PagesPerChapter = 30)
                                                 .With(s => s.Monitored = false)
                                                 .With(s => s.TitleSlug = "Title2")
                                                 .With(s => s.QualityProfileId = profile.Id)
@@ -69,18 +69,18 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 
             _qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
                                     {
-                                        new QualitiesBelowCutoff(profile.Id, new[] { Quality.SDTV.Id })
+                                        new QualitiesBelowCutoff(profile.Id, new[] { Quality.ScanSD.Id })
                                     };
 
-            var qualityMetLanguageUnmet = new ChapterFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
-            var qualityMetLanguageMet = new ChapterFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
-            var qualityMetLanguageExceed = new ChapterFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
-            var qualityUnmetLanguageUnmet = new ChapterFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.English } };
-            var qualityUnmetLanguageMet = new ChapterFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.Spanish } };
-            var qualityUnmetLanguageExceed = new ChapterFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.French } };
-            var qualityRawHDLanguageUnmet = new ChapterFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.English } };
-            var qualityRawHDLanguageMet = new ChapterFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityRawHDLanguageExceed = new ChapterFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.French } };
+            var qualityMetLanguageUnmet = new ChapterFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.English } };
+            var qualityMetLanguageMet = new ChapterFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.Spanish } };
+            var qualityMetLanguageExceed = new ChapterFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.French } };
+            var qualityUnmetLanguageUnmet = new ChapterFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.English } };
+            var qualityUnmetLanguageMet = new ChapterFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.Spanish } };
+            var qualityUnmetLanguageExceed = new ChapterFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.French } };
+            var qualityScanFHDLanguageUnmet = new ChapterFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.English } };
+            var qualityScanFHDLanguageMet = new ChapterFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.Spanish } };
+            var qualityScanFHDLanguageExceed = new ChapterFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.French } };
 
             var fileRepository = Mocker.Resolve<MediaFileRepository>();
 
@@ -90,9 +90,9 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             qualityUnmetLanguageUnmet = fileRepository.Insert(qualityUnmetLanguageUnmet);
             qualityUnmetLanguageMet = fileRepository.Insert(qualityUnmetLanguageMet);
             qualityUnmetLanguageExceed = fileRepository.Insert(qualityUnmetLanguageExceed);
-            qualityRawHDLanguageUnmet = fileRepository.Insert(qualityRawHDLanguageUnmet);
-            qualityRawHDLanguageMet = fileRepository.Insert(qualityRawHDLanguageMet);
-            qualityRawHDLanguageExceed = fileRepository.Insert(qualityRawHDLanguageExceed);
+            qualityScanFHDLanguageUnmet = fileRepository.Insert(qualityScanFHDLanguageUnmet);
+            qualityScanFHDLanguageMet = fileRepository.Insert(qualityScanFHDLanguageMet);
+            qualityScanFHDLanguageExceed = fileRepository.Insert(qualityScanFHDLanguageExceed);
 
             var monitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(4)
                                            .All()
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
                                            .With(e => e.Monitored = false)
                                            .With(e => e.ChapterFileId = qualityMetLanguageMet.Id)
                                            .TheNext(1)
-                                           .With(e => e.ChapterFileId = qualityRawHDLanguageExceed.Id)
+                                           .With(e => e.ChapterFileId = qualityScanFHDLanguageExceed.Id)
                                            .TheLast(1)
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.ChapterFileId = qualityRawHDLanguageUnmet.Id)
+                                           .With(e => e.ChapterFileId = qualityScanFHDLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .With(e => e.ChapterFileId = qualityMetLanguageMet.Id)
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
-            spec.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.SDTV);
+            spec.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanSD);
         }
 
         [Test]

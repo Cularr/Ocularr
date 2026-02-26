@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _chapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.HDTV720p, new Revision()),
+                Quality = new QualityModel(Quality.ScanHD, new Revision()),
                 ReleaseGroup = "DRONE2"
             };
 
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteChapter.Series = new Series { Ordering = Order.Sequential };
             _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo
             {
-                Quality = new QualityModel(Quality.HDTV720p, new Revision(2)),
+                Quality = new QualityModel(Quality.ScanHD, new Revision(2)),
                 ReleaseGroup = "DRONE"
             };
 

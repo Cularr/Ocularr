@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                        .With(s => s.PageCount = 30)
+                                        .With(s => s.PagesPerChapter = 30)
                                         .BuildNew();
 
             _series.Id = Db.Insert(_series).Id;
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
                                            .With(e => e.SeriesId = _series.Id)
-                                           .With(e => e.Quality = new QualityModel(Quality.HDTV720p))
+                                           .With(e => e.Quality = new QualityModel(Quality.ScanHD))
                                            .With(e => e.Languages = new List<Language> { Language.English })
                                            .BuildNew();
         }
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_not_have_next_releasing_for_chapter_with_file()
+        public void should_not_have_next_release_for_chapter_with_file()
         {
             GivenChapterWithFile();
             GivenChapter();
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_have_previous_releasing_for_old_chapter_without_file_monitored()
+        public void should_have_previous_release_for_old_chapter_without_file_monitored()
         {
             GivenMonitoredChapter();
             GivenOldChapter();
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_not_have_previous_releasing_for_old_chapter_without_file_unmonitored()
+        public void should_not_have_previous_release_for_old_chapter_without_file_unmonitored()
         {
             GivenOldChapter();
             GivenChapter();

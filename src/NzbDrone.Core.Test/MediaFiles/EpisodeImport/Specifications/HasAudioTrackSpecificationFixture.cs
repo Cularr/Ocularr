@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
              _localChapter = new LocalChapter
                                 {
-                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
+                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                                     Chapters = chapters,
                                     Series = _series
                                 };

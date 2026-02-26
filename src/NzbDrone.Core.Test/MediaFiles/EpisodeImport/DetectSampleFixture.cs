@@ -36,10 +36,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _localChapter = new LocalChapter
             {
-                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
+                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
                 Chapters = chapters,
                 Series = _series,
-                Quality = new QualityModel(Quality.HDTV720p),
+                Quality = new QualityModel(Quality.ScanHD),
             };
         }
 

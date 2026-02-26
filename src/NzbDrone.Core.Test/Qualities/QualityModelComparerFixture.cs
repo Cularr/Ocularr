@@ -19,24 +19,24 @@ namespace NzbDrone.Core.Test.Qualities
 
         private void GivenCustomProfile()
         {
-            Subject = new QualityModelComparer(new QualityProfile { Items = QualityFixture.GetDefaultQualities(Quality.Bluray720p, Quality.DVD) });
+            Subject = new QualityModelComparer(new QualityProfile { Items = QualityFixture.GetDefaultQualities(Quality.HybridHD, Quality.RetailSD) });
         }
 
         private void GivenGroupedProfile()
         {
             var profile = new QualityProfile
-                          {
-                              Items = new List<QualityProfileQualityItem>
+            {
+                Items = new List<QualityProfileQualityItem>
                                       {
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = false,
-                                              Quality = Quality.SDTV
+                                              Quality = Quality.ScanSD
                                           },
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = false,
-                                              Quality = Quality.DVD
+                                              Quality = Quality.RetailSD
                                           },
                                           new QualityProfileQualityItem
                                           {
@@ -46,22 +46,22 @@ namespace NzbDrone.Core.Test.Qualities
                                                           new QualityProfileQualityItem
                                                           {
                                                               Allowed = true,
-                                                              Quality = Quality.HDTV720p
+                                                              Quality = Quality.ScanHD
                                                           },
                                                           new QualityProfileQualityItem
                                                           {
                                                               Allowed = true,
-                                                              Quality = Quality.WEBDL720p
+                                                              Quality = Quality.RetailHD
                                                           }
                                                       }
                                           },
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = true,
-                                              Quality = Quality.Bluray720p
+                                              Quality = Quality.HybridHD
                                           }
                                       }
-                          };
+            };
 
             Subject = new QualityModelComparer(profile);
         }
@@ -71,8 +71,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.Bluray1080p);
-            var second = new QualityModel(Quality.DVD);
+            var first = new QualityModel(Quality.HybridFHD);
+            var second = new QualityModel(Quality.RetailSD);
 
             var compare = Subject.Compare(first, second);
 
@@ -84,8 +84,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.DVD);
-            var second = new QualityModel(Quality.Bluray1080p);
+            var first = new QualityModel(Quality.RetailSD);
+            var second = new QualityModel(Quality.HybridFHD);
 
             var compare = Subject.Compare(first, second);
 
@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.Bluray1080p, new Revision(version: 2));
-            var second = new QualityModel(Quality.Bluray1080p, new Revision(version: 1));
+            var first = new QualityModel(Quality.HybridFHD, new Revision(version: 2));
+            var second = new QualityModel(Quality.HybridFHD, new Revision(version: 1));
 
             var compare = Subject.Compare(first, second);
 
@@ -110,8 +110,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenCustomProfile();
 
-            var first = new QualityModel(Quality.DVD);
-            var second = new QualityModel(Quality.Bluray720p);
+            var first = new QualityModel(Quality.RetailSD);
+            var second = new QualityModel(Quality.HybridHD);
 
             var compare = Subject.Compare(first, second);
 
@@ -123,8 +123,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenGroupedProfile();
 
-            var first = new QualityModel(Quality.HDTV720p);
-            var second = new QualityModel(Quality.WEBDL720p);
+            var first = new QualityModel(Quality.ScanHD);
+            var second = new QualityModel(Quality.RetailHD);
 
             var compare = Subject.Compare(first, second);
 
@@ -136,8 +136,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenGroupedProfile();
 
-            var first = new QualityModel(Quality.HDTV720p);
-            var second = new QualityModel(Quality.WEBDL720p);
+            var first = new QualityModel(Quality.ScanHD);
+            var second = new QualityModel(Quality.RetailHD);
 
             var compare = Subject.Compare(first, second, true);
 

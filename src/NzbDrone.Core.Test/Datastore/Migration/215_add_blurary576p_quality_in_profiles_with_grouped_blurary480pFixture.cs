@@ -1,7 +1,6 @@
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore.Migration;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
@@ -29,7 +28,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "Bluray",
                     Cutoff = 7,
-                    Items = $"[{GenerateQualityJson((int)Quality.DVD, true)}, {GenerateQualityJson((int)Quality.Bluray480p, true)}, {GenerateQualityJson((int)Quality.Bluray720p, false)}]"
+                    Items = $"[{GenerateQualityJson((int)Quality.RetailSD, true)}, {GenerateQualityJson((int)Quality.HybridSD, true)}, {GenerateQualityJson((int)Quality.HybridHD, false)}]"
                 });
             });
 
@@ -37,7 +36,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var items = profiles.First().Items;
             items.Should().HaveCount(4);
-            items.Select(v => v.Quality).Should().Equal((int)Quality.DVD, (int)Quality.Bluray480p, (int)Quality.Bluray576p, (int)Quality.Bluray720p);
+            items.Select(v => v.Quality).Should().Equal((int)Quality.RetailSD, (int)Quality.HybridSD, (int)Quality.HybridSD, (int)Quality.HybridHD);
             items.Select(v => v.Allowed).Should().Equal(true, true, true, false);
             items.Select(v => v.Name).Should().Equal(null, null, null, null);
         }
@@ -51,7 +50,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "Bluray",
                     Cutoff = 7,
-                    Items = $"[{GenerateQualityJson((int)Quality.DVD, true)}, {GenerateQualityJson((int)Quality.Bluray480p, false)}, {GenerateQualityJson((int)Quality.Bluray720p, false)}]"
+                    Items = $"[{GenerateQualityJson((int)Quality.RetailSD, true)}, {GenerateQualityJson((int)Quality.HybridSD, false)}, {GenerateQualityJson((int)Quality.HybridHD, false)}]"
                 });
             });
 
@@ -59,7 +58,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var items = profiles.First().Items;
             items.Should().HaveCount(4);
-            items.Select(v => v.Quality).Should().Equal((int)Quality.DVD, (int)Quality.Bluray480p, (int)Quality.Bluray576p, (int)Quality.Bluray720p);
+            items.Select(v => v.Quality).Should().Equal((int)Quality.RetailSD, (int)Quality.HybridSD, (int)Quality.HybridSD, (int)Quality.HybridHD);
             items.Select(v => v.Allowed).Should().Equal(true, false, false, false);
             items.Select(v => v.Name).Should().Equal(null, null, null, null);
         }
@@ -73,7 +72,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "Bluray",
                     Cutoff = 7,
-                    Items = $"[{GenerateQualityGroupJson(1000, "DVD", new[] { (int)Quality.DVD, (int)Quality.Bluray480p }, true)}, {GenerateQualityJson((int)Quality.Bluray720p, false)}]"
+                    Items = $"[{GenerateQualityGroupJson(1000, "DVD", new[] { (int)Quality.RetailSD, (int)Quality.HybridSD }, true)}, {GenerateQualityJson((int)Quality.HybridHD, false)}]"
                 });
             });
 
@@ -81,7 +80,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var items = profiles.First().Items;
             items.Should().HaveCount(3);
-            items.Select(v => v.Quality).Should().Equal(null, (int)Quality.Bluray576p, (int)Quality.Bluray720p);
+            items.Select(v => v.Quality).Should().Equal(null, (int)Quality.HybridSD, (int)Quality.HybridHD);
             items.Select(v => v.Id).Should().Equal(1000, 0, 0);
             items.Select(v => v.Allowed).Should().Equal(true, true, false);
             items.Select(v => v.Name).Should().Equal("DVD", null, null);
@@ -96,7 +95,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "Bluray",
                     Cutoff = 7,
-                    Items = $"[{GenerateQualityJson((int)Quality.DVD, true)}, {GenerateQualityJson((int)Quality.Bluray480p, false)}, {GenerateQualityJson((int)Quality.Bluray576p, false)}, {GenerateQualityJson((int)Quality.Bluray720p, false)}]"
+                    Items = $"[{GenerateQualityJson((int)Quality.RetailSD, true)}, {GenerateQualityJson((int)Quality.HybridSD, false)}, {GenerateQualityJson((int)Quality.HybridSD, false)}, {GenerateQualityJson((int)Quality.HybridHD, false)}]"
                 });
             });
 
@@ -104,7 +103,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var items = profiles.First().Items;
             items.Should().HaveCount(4);
-            items.Select(v => v.Quality).Should().Equal((int)Quality.DVD, (int)Quality.Bluray480p, (int)Quality.Bluray576p, (int)Quality.Bluray720p);
+            items.Select(v => v.Quality).Should().Equal((int)Quality.RetailSD, (int)Quality.HybridSD, (int)Quality.HybridSD, (int)Quality.HybridHD);
             items.Select(v => v.Allowed).Should().Equal(true, false, false, false);
             items.Select(v => v.Name).Should().Equal(null, null, null, null);
         }
@@ -118,7 +117,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "Bluray",
                     Cutoff = 7,
-                    Items = $"[{GenerateQualityGroupJson(1000, "DVD", new[] { (int)Quality.DVD, (int)Quality.Bluray480p, (int)Quality.Bluray576p }, true)}, {GenerateQualityJson((int)Quality.Bluray720p, false)}]"
+                    Items = $"[{GenerateQualityGroupJson(1000, "DVD", new[] { (int)Quality.RetailSD, (int)Quality.HybridSD, (int)Quality.HybridSD }, true)}, {GenerateQualityJson((int)Quality.HybridHD, false)}]"
                 });
             });
 
@@ -126,11 +125,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var items = profiles.First().Items;
             items.Should().HaveCount(2);
-            items.Select(v => v.Quality).Should().Equal(null, (int)Quality.Bluray720p);
+            items.Select(v => v.Quality).Should().Equal(null, (int)Quality.HybridHD);
             items.Select(v => v.Id).Should().Equal(1000, 0);
             items.Select(v => v.Allowed).Should().Equal(true, false);
             items.Select(v => v.Name).Should().Equal("DVD", null);
-            items.First().Items.Select(v => v.Quality).Should().Equal((int)Quality.DVD, (int)Quality.Bluray480p, (int)Quality.Bluray576p);
+            items.First().Items.Select(v => v.Quality).Should().Equal((int)Quality.RetailSD, (int)Quality.HybridSD, (int)Quality.HybridSD);
         }
     }
 }

@@ -18,9 +18,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     [TestFixture]
     public class GetSceneNameFixture : CoreTest
     {
+        /// <summary>
+        /// Titles remapping to ocularr
+        /// </summary>
+        private readonly string _volumeName = "series.title.v02.dvdrip.x264-ingot";
+        private readonly string _chapterName = "series.title.v02c23.dvdrip.x264-ingot";
         private LocalChapter _localChapter;
-        private string _volumeName = "series.title.s02.dvdrip.x264-ingot";
-        private string _chapterName = "series.title.s02e23.dvdrip.x264-ingot";
 
         [SetUp]
         public void Setup()
@@ -34,13 +37,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                           .Build();
 
             _localChapter = new LocalChapter
-                            {
-                                Series = series,
-                                Chapters = new List<Chapter> { chapter },
-                                Path = Path.Combine(series.Path, "Series Title - S02E23 - Chapter Title.mkv"),
-                                Quality = new QualityModel(Quality.Bluray720p),
-                                ReleaseGroup = "DRONE"
-                            };
+            {
+                Series = series,
+                Chapters = new List<Chapter> { chapter },
+                Path = Path.Combine(series.Path, "Series Title - V02C23 - Chapter Title.epub"),
+                Quality = new QualityModel(Quality.HybridHD),
+                ReleaseGroup = "DRONE"
+            };
         }
 
         private void GivenExistingFileOnDisk()
@@ -54,9 +57,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_use_download_client_item_title_as_scene_name()
         {
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
-                                                      {
-                                                          ReleaseTitle = _chapterName
-                                                      };
+            {
+                ReleaseTitle = _chapterName
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .Be(_chapterName);
@@ -66,12 +69,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_not_use_download_client_item_title_as_scene_name_if_full_volume()
         {
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
-                                                      {
-                                                          ReleaseTitle = _volumeName,
-                                                          FullVolume = true
-                                                      };
+            {
+                ReleaseTitle = _volumeName,
+                FullVolume = true
+            };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _chapterName)
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -79,16 +82,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_not_use_download_client_item_title_as_scene_name_if_there_are_other_video_files()
+        public void should_not_use_download_client_item_title_as_scene_name_if_there_are_other_media_files()
         {
-            _localChapter.OtherVideoFiles = true;
+            _localChapter.OtherMediaFiles = true;
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
-                                                      {
-                                                          ReleaseTitle = _volumeName,
-                                                          FullVolume = false
-                                                      };
+            {
+                ReleaseTitle = _volumeName,
+                FullVolume = false
+            };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _chapterName)
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -98,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_file_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _chapterName + ".mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName + ".epub")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -108,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_file_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _chapterName, "aaaaa.mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", _chapterName, "aaaaa.epub")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -119,9 +122,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_use_folder_name_as_scenename_only_if_it_looks_like_scenename()
         {
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
-                                              {
-                                                  ReleaseTitle = _chapterName
-                                              };
+            {
+                ReleaseTitle = _chapterName
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .Be(_chapterName);
@@ -130,13 +133,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _chapterName, "aaaaa.mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
-                                              {
-                                                  ReleaseTitle = "aaaaa"
-                                              };
+            {
+                ReleaseTitle = "aaaaa"
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .BeNull();
@@ -145,14 +148,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_volume()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _chapterName, "aaaaa.mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", _chapterName, "aaaaa.epub")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
-                                              {
-                                                  ReleaseTitle = _volumeName,
-                                                  FullVolume = true
-                                              };
+            {
+                ReleaseTitle = _volumeName,
+                FullVolume = true
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .BeNull();
@@ -164,52 +167,53 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var batchName = "[HorribleSubs] Series Title (01-62) [1080p] (Batch)";
 
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
-                                                      {
-                                                          FullVolume = false,
-                                                          ReleaseTitle = batchName
-                                                      };
+            {
+                FullVolume = false,
+                ReleaseTitle = batchName
+            };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", batchName, "[HorribleSubs] Series Title - 14 [1080p].mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", batchName, "[HorribleSubs] Series Title - 14 [1080p].cbz")
                                      .AsOsAgnostic();
 
-            _localChapter.OtherVideoFiles = true;
+            _localChapter.OtherMediaFiles = true;
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
-                                              {
-                                                  ReleaseTitle = _volumeName,
-                                                  FullVolume = false
-                                              };
+            {
+                ReleaseTitle = _volumeName,
+                FullVolume = false
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .BeNull();
         }
 
         [Test]
-        public void should_not_use_folder_name_as_scenename_if_there_are_other_video_files()
+        public void should_not_use_folder_name_as_scenename_if_there_are_other_media_files()
         {
-            _localChapter.OtherVideoFiles = true;
+            _localChapter.OtherMediaFiles = true;
             _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _chapterName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
-                                              {
-                                                  ReleaseTitle = _volumeName,
-                                                  FullVolume = false
-                                              };
+            {
+                ReleaseTitle = _volumeName,
+                FullVolume = false
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .BeNull();
         }
 
-        [TestCase(".mkv")]
+        [TestCase(".epub")]
+        [TestCase(".cbr")]
         [TestCase(".par2")]
         [TestCase(".nzb")]
         public void should_remove_extension_from_nzb_title_for_scene_name(string extension)
         {
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
-                                                      {
-                                                          ReleaseTitle = _chapterName + extension
-                                                      };
+            {
+                ReleaseTitle = _chapterName + extension
+            };
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
                                .Be(_chapterName);

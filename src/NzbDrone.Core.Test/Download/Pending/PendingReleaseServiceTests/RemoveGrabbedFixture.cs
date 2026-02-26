@@ -39,23 +39,23 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                        .Build();
 
             _profile = new QualityProfile
-                       {
-                           Name = "Test",
-                           Cutoff = Quality.HDTV720p.Id,
-                           Items = new List<QualityProfileQualityItem>
+            {
+                Name = "Test",
+                Cutoff = Quality.ScanHD.Id,
+                Items = new List<QualityProfileQualityItem>
                                    {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p }
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailHD },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD }
                                    },
-                       };
+            };
 
             _series.QualityProfile = _profile;
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
-                                                           .With(h => h.Quality = new QualityModel(Quality.HDTV720p))
+                                                           .With(h => h.Quality = new QualityModel(Quality.ScanHD))
                                                            .With(h => h.ReleaseDate = null)
                                                            .Build();
 
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_delete_if_the_grabbed_quality_is_the_higher()
         {
-            GivenHeldRelease(new QualityModel(Quality.SDTV));
+            GivenHeldRelease(new QualityModel(Quality.ScanSD));
 
             InitializeReleases();
             Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_not_delete_if_the_grabbed_quality_is_the_lower()
         {
-            GivenHeldRelease(new QualityModel(Quality.Bluray720p));
+            GivenHeldRelease(new QualityModel(Quality.HybridHD));
 
             InitializeReleases();
             Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));

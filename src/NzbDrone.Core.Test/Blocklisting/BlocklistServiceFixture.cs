@@ -18,14 +18,14 @@ namespace NzbDrone.Core.Test.Blocklisting
         public void Setup()
         {
             _event = new DownloadFailedEvent
-                     {
-                         SeriesId = 12345,
-                         ChapterIds = new List<int> { 1 },
-                         Quality = new QualityModel(Quality.Bluray720p),
-                         SourceTitle = "series.title.s01e01",
-                         DownloadClient = "SabnzbdClient",
-                         DownloadId = "Sabnzbd_nzo_2dfh73k"
-                     };
+            {
+                SeriesId = 12345,
+                ChapterIds = new List<int> { 1 },
+                Quality = new QualityModel(Quality.HybridHD),
+                SourceTitle = "series.title.v01c01",
+                DownloadClient = "SabnzbdClient",
+                DownloadId = "Sabnzbd_nzo_2dfh73k"
+            };
 
             _event.Data.Add("publishedDate", DateTime.UtcNow.ToString("s") + "Z");
             _event.Data.Add("size", "1000");

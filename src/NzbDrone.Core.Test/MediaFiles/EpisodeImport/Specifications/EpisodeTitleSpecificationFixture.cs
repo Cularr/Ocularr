@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .ToList();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Chapters = chapters,
-                                    Series = _series
-                                };
+            {
+                Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Chapters = chapters,
+                Series = _series
+            };
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.RequiresChapterTitle(_series, chapters))
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Chapter>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.Title  = "TBA")
+                                           .With(e => e.Title = "TBA")
                                            .With(e => e.ReleaseDateUtc = null)
                                            .TheFirst(1)
                                            .With(e => e.ReleaseDateUtc = _localChapter.Chapters.First().ReleaseDateUtc)

@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_download_report_if_chapter_was_not_already_downloaded()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_only_download_chapter_once()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -91,11 +91,11 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         {
             var remoteChapter1 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var remoteChapter2 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(1), GetChapter(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter1));
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_return_downloaded_reports()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -124,11 +124,11 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         {
             var remoteChapter1 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var remoteChapter2 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter1));
@@ -144,15 +144,15 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         {
             var remoteChapter1 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var remoteChapter2 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var remoteChapter3 = GetRemoteChapter(
                                                     new List<Chapter> { GetChapter(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter1));
@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_downloaded_list_when_download_fails()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_grab_if_pending()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
@@ -209,7 +209,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_pending_if_chapter_was_grabbed()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_pending_even_if_already_added_to_pending()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_failed_if_already_failed_for_that_protocol()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -254,8 +254,8 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_failed_if_failed_for_a_different_protocol()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p), DownloadProtocol.Usenet);
-            var remoteChapter2 = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p), DownloadProtocol.Torrent);
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD), DownloadProtocol.Usenet);
+            var remoteChapter2 = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD), DownloadProtocol.Torrent);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));
@@ -273,7 +273,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.HDTV720p));
+            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanHD));
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter));

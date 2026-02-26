@@ -39,8 +39,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localChapter = new LocalChapter
             {
-                Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
+                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
+                Quality = new QualityModel(Quality.ScanHD, new Revision(version: 1)),
                 Languages = new List<Language> { Language.Spanish },
                 Series = _series
             };
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1)),
+                                                                                    Quality = new QualityModel(Quality.ScanSD, new Revision(version: 1)),
                                                                                     Languages = new List<Language> { Language.Spanish }
                                                                                 }))
                                                      .Build()
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
+                                                                                    Quality = new QualityModel(Quality.ScanHD, new Revision(version: 1)),
                                                                                     Languages = new List<Language> { Language.English }
                                                                                 }))
                                                      .Build()
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
+                                                                                    Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
                                                                                     Languages = new List<Language> { Language.English }
                                                                                 }))
                                                      .Build()
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1))
+                                                                                    Quality = new QualityModel(Quality.ScanSD, new Revision(version: 1))
                                                                                 }))
                                                      .Build()
                                                      .ToList();
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
+                                                                                    Quality = new QualityModel(Quality.ScanHD, new Revision(version: 1)),
                                                                                     Languages = new List<Language> { Language.English }
                                                                                 }))
                                                      .Build()
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
+                                                                                    Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
                                                                                     Languages = new List<Language> { Language.English }
                                                                                 }))
                                                      .Build()
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
+                                                                                    Quality = new QualityModel(Quality.HybridHD, new Revision(version: 1))
                                                                                 }))
                                                      .Build()
                                                      .ToList();
@@ -205,7 +205,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
+                                                                                    Quality = new QualityModel(Quality.HybridHD, new Revision(version: 1))
                                                                                 }))
                                                      .Build()
                                                      .ToList();
@@ -222,14 +222,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1))
+                                                                                    Quality = new QualityModel(Quality.ScanSD, new Revision(version: 1))
                                                                                 }))
                                                      .TheNext(1)
                                                      .With(e => e.ChapterFileId = 2)
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                                                 new ChapterFile
                                                                                 {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
+                                                                                    Quality = new QualityModel(Quality.HybridHD, new Revision(version: 1))
                                                                                 }))
                                                      .Build()
                                                      .ToList();
@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2)),
+                                                             Quality = new QualityModel(Quality.ScanHD, new Revision(version: 2)),
                                                              Languages = new List<Language> { Language.Spanish }
                                                          }))
                                                      .Build()
@@ -274,7 +274,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray2160p);
+            _localChapter.Quality = new QualityModel(Quality.HybridUHD);
 
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
@@ -282,7 +282,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.Bluray1080p),
+                                                             Quality = new QualityModel(Quality.HybridFHD),
                                                              Languages = new List<Language> { Language.French }
                                                          }))
                                                      .Build()
@@ -308,7 +308,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
 
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.Bluray1080p),
+                                                             Quality = new QualityModel(Quality.HybridFHD),
                                                              Languages = new List<Language> { Language.English }
                                                          }))
                                                      .Build()
@@ -340,7 +340,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2))
+                                                             Quality = new QualityModel(Quality.ScanHD, new Revision(version: 2))
                                                          }))
                                                      .Build()
                                                      .ToList();
@@ -355,7 +355,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
 
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
@@ -363,7 +363,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2))
+                                                             Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 2))
                                                          }))
                                                      .Build()
                                                      .ToList();
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
 
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
@@ -394,7 +394,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.Bluray1080p)
+                                                             Quality = new QualityModel(Quality.HybridFHD)
                                                          }))
                                                      .Build()
                                                      .ToList();
@@ -419,7 +419,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
 
             _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
@@ -427,7 +427,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
                                                          new ChapterFile
                                                          {
-                                                             Quality = new QualityModel(Quality.Bluray1080p)
+                                                             Quality = new QualityModel(Quality.HybridFHD)
                                                          }))
                                                      .Build()
                                                      .ToList();
@@ -457,7 +457,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             var chapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.Bluray1080p)
+                Quality = new QualityModel(Quality.HybridFHD)
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
@@ -475,7 +475,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.ParseCustomFormat(chapterFile))
                 .Returns(chapterFileCustomFormats);
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
             _localChapter.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localChapter.CustomFormatScore = 20;
 
@@ -496,7 +496,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             var chapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.Bluray720p)
+                Quality = new QualityModel(Quality.HybridHD)
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
@@ -514,7 +514,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.ParseCustomFormat(chapterFile))
                 .Returns(chapterFileCustomFormats);
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
             _localChapter.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localChapter.CustomFormatScore = 20;
 
@@ -535,7 +535,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             var chapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.Bluray1080p)
+                Quality = new QualityModel(Quality.HybridFHD)
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
@@ -553,7 +553,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.ParseCustomFormat(chapterFile))
                 .Returns(chapterFileCustomFormats);
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
             _localChapter.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localChapter.CustomFormatScore = 20;
 

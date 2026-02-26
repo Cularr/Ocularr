@@ -17,12 +17,12 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
         public void should_lazyload_quality_profile()
         {
             var profile = new QualityProfile
-                {
-                    Items = Qualities.QualityFixture.GetDefaultQualities(Quality.Bluray1080p, Quality.DVD, Quality.HDTV720p),
+            {
+                Items = Qualities.QualityFixture.GetDefaultQualities(Quality.HybridFHD, Quality.RetailSD, Quality.ScanHD),
 
-                    Cutoff = Quality.Bluray1080p.Id,
-                    Name = "TestProfile"
-                };
+                Cutoff = Quality.HybridFHD.Id,
+                Name = "TestProfile"
+            };
 
             Mocker.Resolve<QualityProfileRepository>().Insert(profile);
 

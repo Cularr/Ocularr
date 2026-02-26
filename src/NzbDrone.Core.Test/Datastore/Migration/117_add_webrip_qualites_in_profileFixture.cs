@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "SDTV",
                     Cutoff = 1,
-                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WEBRip480p, false)}, {GenerateQualityJson((int)Quality.WEBRip720p, false)}, {GenerateQualityJson((int)Quality.WEBRip1080p, false)}, {GenerateQualityJson((int)Quality.WEBRip2160p, false)}]"
+                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WebRipSD, false)}, {GenerateQualityJson((int)Quality.WebRipHD, false)}, {GenerateQualityJson((int)Quality.WebRipFHD, false)}, {GenerateQualityJson((int)Quality.WEBRip2160p, false)}]"
                 });
             });
 
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "SDTV",
                     Cutoff = 1,
-                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.DVD, false)}, {GenerateQualityJson((int)Quality.Bluray480p, false)}]"
+                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.RetailSD, false)}, {GenerateQualityJson((int)Quality.HybridSD, false)}]"
                 });
             });
 
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "SDTV",
                     Cutoff = 1,
-                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WEBRip480p, false)}, {GenerateQualityJson((int)Quality.WEBRip720p, false)}, {GenerateQualityJson((int)Quality.WEBRip1080p, false)}]"
+                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WebRipSD, false)}, {GenerateQualityJson((int)Quality.WebRipHD, false)}, {GenerateQualityJson((int)Quality.WebRipFHD, false)}]"
                 });
             });
 
@@ -89,27 +89,27 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     Name = "SDTV",
                     Cutoff = 1,
-                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WEBRip480p, false)}, {GenerateQualityJson((int)Quality.WEBRip720p, false)}, {GenerateQualityJson((int)Quality.WEBRip1080p, false)}, {GenerateQualityJson((int)Quality.WEBRip2160p, false)}]"
+                    Items = $"[{GenerateQualityJson(1, true)}, {GenerateQualityJson((int)Quality.WebRipSD, false)}, {GenerateQualityJson((int)Quality.WebRipHD, false)}, {GenerateQualityJson((int)Quality.WebRipFHD, false)}, {GenerateQualityJson((int)Quality.WEBRip2160p, false)}]"
                 });
             });
 
             var profiles = db.Query<Profile>("SELECT \"Items\" FROM \"Profiles\" LIMIT 1");
             var items = profiles.First().Items;
 
-            items[1].Items.First().Quality.Should().Be((int)Quality.WEBRip480p);
-            items[1].Items.Last().Quality.Should().Be((int)Quality.WEBDL480p);
+            items[1].Items.First().Quality.Should().Be((int)Quality.WebRipSD);
+            items[1].Items.Last().Quality.Should().Be((int)Quality.RetailSD);
 
-            items[2].Items.First().Quality.Should().Be((int)Quality.DVD);
-            items[2].Items.Last().Quality.Should().Be((int)Quality.Bluray480p);
+            items[2].Items.First().Quality.Should().Be((int)Quality.RetailSD);
+            items[2].Items.Last().Quality.Should().Be((int)Quality.HybridSD);
 
-            items[3].Items.First().Quality.Should().Be((int)Quality.WEBRip720p);
-            items[3].Items.Last().Quality.Should().Be((int)Quality.WEBDL720p);
+            items[3].Items.First().Quality.Should().Be((int)Quality.WebRipHD);
+            items[3].Items.Last().Quality.Should().Be((int)Quality.RetailHD);
 
-            items[4].Items.First().Quality.Should().Be((int)Quality.WEBRip1080p);
-            items[4].Items.Last().Quality.Should().Be((int)Quality.WEBDL1080p);
+            items[4].Items.First().Quality.Should().Be((int)Quality.WebRipFHD);
+            items[4].Items.Last().Quality.Should().Be((int)Quality.RetailFHD);
 
             items[5].Items.First().Quality.Should().Be((int)Quality.WEBRip2160p);
-            items[5].Items.Last().Quality.Should().Be((int)Quality.WEBDL2160p);
+            items[5].Items.Last().Quality.Should().Be((int)Quality.RetailUHD);
         }
     }
 }

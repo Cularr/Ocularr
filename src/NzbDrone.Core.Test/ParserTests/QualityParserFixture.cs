@@ -11,40 +11,38 @@ namespace NzbDrone.Core.Test.ParserTests
     {
         public static object[] SelfQualityParserCases =
         {
-            new object[] { Quality.SDTV },
-            new object[] { Quality.DVD },
-            new object[] { Quality.WEBDL480p },
-            new object[] { Quality.Bluray480p },
-            new object[] { Quality.Bluray576p },
-            new object[] { Quality.HDTV720p },
-            new object[] { Quality.HDTV1080p },
-            new object[] { Quality.HDTV2160p },
-            new object[] { Quality.WEBDL720p },
-            new object[] { Quality.WEBDL1080p },
-            new object[] { Quality.WEBDL2160p },
-            new object[] { Quality.Bluray720p },
-            new object[] { Quality.Bluray1080p },
-            new object[] { Quality.Bluray2160p },
-            new object[] { Quality.Bluray1080pRemux },
-            new object[] { Quality.Bluray2160pRemux },
+            new object[] { Quality.ScanSD },
+            new object[] { Quality.RetailSD },
+            new object[] { Quality.HybridSD },
+            new object[] { Quality.ScanHD },
+            new object[] { Quality.ScanFHD },
+            new object[] { Quality.ScanUHD },
+            new object[] { Quality.RetailHD },
+            new object[] { Quality.RetailFHD },
+            new object[] { Quality.RetailUHD },
+            new object[] { Quality.HybridHD },
+            new object[] { Quality.HybridFHD },
+            new object[] { Quality.HybridUHD },
+            new object[] { Quality.DigitalFHD },
+            new object[] { Quality.DigitalUHD },
         };
 
         public static object[] OtherSourceQualityParserCases =
         {
-            new object[] { "SD TV", Quality.SDTV },
-            new object[] { "SD DVD",  Quality.DVD },
-            new object[] { "480p WEB-DL", Quality.WEBDL480p },
-            new object[] { "HD TV", Quality.HDTV720p },
-            new object[] { "1080p HD TV", Quality.HDTV1080p },
-            new object[] { "2160p HD TV", Quality.HDTV2160p },
-            new object[] { "720p WEB-DL", Quality.WEBDL720p },
-            new object[] { "1080p WEB-DL", Quality.WEBDL1080p },
-            new object[] { "2160p WEB-DL", Quality.WEBDL2160p },
-            new object[] { "720p BluRay", Quality.Bluray720p },
-            new object[] { "1080p BluRay", Quality.Bluray1080p },
-            new object[] { "2160p BluRay", Quality.Bluray2160p },
-            new object[] { "1080p Remux", Quality.Bluray1080pRemux },
-            new object[] { "2160p Remux", Quality.Bluray2160pRemux },
+            new object[] { "SD TV", Quality.ScanSD },
+            new object[] { "SD DVD",  Quality.RetailSD },
+            new object[] { "480p WEB-DL", Quality.RetailSD },
+            new object[] { "HD TV", Quality.ScanHD },
+            new object[] { "1080p HD TV", Quality.ScanFHD },
+            new object[] { "2160p HD TV", Quality.ScanUHD },
+            new object[] { "720p WEB-DL", Quality.RetailHD },
+            new object[] { "1080p WEB-DL", Quality.RetailFHD },
+            new object[] { "2160p WEB-DL", Quality.RetailUHD },
+            new object[] { "720p BluRay", Quality.HybridHD },
+            new object[] { "1080p BluRay", Quality.HybridFHD },
+            new object[] { "2160p BluRay", Quality.HybridUHD },
+            new object[] { "1080p Remux", Quality.DigitalFHD },
+            new object[] { "2160p Remux", Quality.DigitalUHD },
         };
 
         [TestCase("S07E23 .avi ", false)]
@@ -72,7 +70,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Erai-raws] Series Title [540p][Multiple Subtitle].mkv", false)]
         public void should_parse_sdtv_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.SDTV, proper);
+            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
         }
 
         [TestCase("The.Series.S01E13.NTSC.x264-CtrlSD", false)]
@@ -84,7 +82,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[AniDL] Series - 26 -[360p][DVD][D - A][Exiled - Destiny]", false)]
         public void should_parse_dvd_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DVD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
         }
 
         [TestCase("The.Series.S01E10.The.Leviathan.480p.WEB-DL.x264-mSD", false)]
@@ -97,7 +95,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S13E11.Ausgebacken.German.AmazonSD.h264-4SF", false)]
         public void should_parse_webdl480p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBDL480p, proper);
+            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
         }
 
         [TestCase("SERIES.S03E01-06.DUAL.XviD.Bluray.AC3-REPACK.-HELLYWOOD.avi", true)]
@@ -113,7 +111,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.480i.DD.2.0.AVC.REMUX-FraMeSToR", false)]
         public void should_parse_bluray480p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray480p, proper);
+            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
         }
 
         [TestCase("The.Series.S02E10.480p.HULU.WEBRip.x264-Puffin", false)]
@@ -121,13 +119,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.1x04.ITA.WEBMux.x264-NovaRip", false)]
         public void should_parse_webrip480p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBRip480p, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
         }
 
         [TestCase("The.Series.S01E05.576p.BluRay.DD5.1.x264-HiSD", false)]
         public void should_parse_bluray576p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray576p, proper);
+            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
         }
 
         [TestCase("Series - S01E01 - Title [HDTV]", false)]
@@ -154,7 +152,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[TMS-Remux].Series.Title.X.21.720p.[76EA1C53].mkv", false)]
         public void should_parse_hdtv720p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HDTV720p, proper);
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
         }
 
         [TestCase("Under the Series S01E10 Let the Sonarr Begin 1080p", false)]
@@ -175,7 +173,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Super.Seires.Go.S01E02.Depths.of.Sonarr.1080i.HDTV.DD5.1.H.264-NOGRP", false)]
         public void should_parse_hdtv1080p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HDTV1080p, proper);
+            ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
         }
 
         [TestCase("My Title - S01E01 - EpTitle [HEVC 4k DTSHD-MA-6ch]", false)]
@@ -184,7 +182,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[GM-Team][国漫][诛仙][Series Title][2022][19][HEVC][GB][4K]", false)]
         public void should_parse_hdtv2160p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HDTV2160p, proper);
+            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
         }
 
         [TestCase("Series S01E04 Mexicos Death Train 720p WEB DL", false)]
@@ -217,7 +215,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S01E05.Tavora.greift.an.German.DL.720p.DisneyHD.h264-4SF", false)]
         public void should_parse_webdl720p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBDL720p, proper);
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
         }
 
         [TestCase("Series.Title.S04E01.720p.WEBRip.AAC2.0.x264-NFRiP", false)]
@@ -226,7 +224,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.1x04.ITA.720p.WEBMux.x264-NovaRip", false)]
         public void should_parse_webrip720p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBRip720p, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
         }
 
         [TestCase("Series S09E03 1080p WEB DL DD5 1 H264 NFHD", false)]
@@ -266,7 +264,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S04E01.1080p.WEB.H266-GROUP", false)]
         public void should_parse_webdl1080p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBDL1080p, proper);
+            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
         }
 
         [TestCase("Series.Title.S04E01.iNTERNAL.1080p.WEBRip.x264-QRUS", false)]
@@ -280,7 +278,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title S01 Complete German 1080p HDR UHD WEBRip h266-GROUP", false)]
         public void should_parse_webrip1080p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBRip1080p, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipFHD, proper);
         }
 
         [TestCase("Series.Title.2016.03.14.2160p.WEB.x264-spamTV", false)]
@@ -299,7 +297,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.S01.AD.MULTi.VFF.2160p.HDR.DV.WEB.EAC3.5.1.H265-FW", false)]
         public void should_parse_webdl2160p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBDL2160p, proper);
+            ParseAndVerifyQuality(title, Quality.RetailUHD, proper);
         }
 
         [TestCase("Series S01E01.2160P AMZN WEBRIP DD2.0 HI10P X264-TROLLUHD", false)]
@@ -310,7 +308,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Sonarr Saves the World S01 2160p Netflix WEBRip DD5.1 x264-TrollUHD", false)]
         public void should_parse_webrip2160p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WEBRip2160p, proper);
+            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
         }
 
         [TestCase("SERIES.S03E01-06.DUAL.Bluray.AC3.-HELLYWOOD.avi", false)]
@@ -332,7 +330,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.720p.DD.2.0.AVC.REMUX-FraMeSToR", false)]
         public void should_parse_bluray720p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray720p, proper);
+            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
         }
 
         [TestCase("Series - S01E03 - Come Fly With Me - 1080p BluRay.mkv", false)]
@@ -352,7 +350,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title S01E01 1080p BluRay DD 5 1 Atmos x266-GROUP", false)]
         public void should_parse_bluray1080p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray1080p, proper);
+            ParseAndVerifyQuality(title, Quality.HybridFHD, proper);
         }
 
         [TestCase("Series!!! on ICE - S01E12[JP BD Remux][ENG subs]", false)]
@@ -367,7 +365,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S01.2018.1080p.BluRay.Hybrid-REMUX.AVC.TRUEHD.5.1.Dual.Audio-ZR-", false)]
         public void should_parse_bluray1080p_remux_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray1080pRemux, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
         }
 
         [TestCase("Series.Title.US.s05e13.4K.UHD.Bluray", false)]
@@ -379,7 +377,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title S01E01 2160p UHD BluRay H266-GROUP", false)]
         public void should_parse_bluray2160p_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray2160p, proper);
+            ParseAndVerifyQuality(title, Quality.HybridUHD, proper);
         }
 
         [TestCase("Series!!! on ICE - S01E12[JP BD 2160p Remux][ENG subs]", false)]
@@ -391,7 +389,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S01.2018.2160p.BluRay.Hybrid-REMUX.AVC.TRUEHD.5.1.Dual.Audio-ZR-", false)]
         public void should_parse_bluray2160p_remux_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.Bluray2160pRemux, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalUHD, proper);
         }
 
         [TestCase("POI S02E11 1080i HDTV DD5.1 MPEG2-TrollHD", false)]
@@ -405,7 +403,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.2011-08-04.1080i.HDTV.MPEG-2-CtrlHD", false)]
         public void should_parse_raw_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RAWHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
         }
 
         [TestCase("The.Series.S02E15", false)]
