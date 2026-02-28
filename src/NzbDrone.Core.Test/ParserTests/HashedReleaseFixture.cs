@@ -13,141 +13,141 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             new object[]
             {
-                @"C:\Test\Some.Hashed.Release.V01C01.720p.WEB-DL.AAC2.0.H.264-Mercury\0e895c37245186812cb08aab1529cf8ee389dd05.cbz".AsOsAgnostic(),
-                "Some Hashed Release",
+                @"C:\Test\Sakamoto.Days.v01.Ch.031.Retail.HD-danke-Empire\0e895c37245186812cb08aab1529cf8ee389dd05.cbz".AsOsAgnostic(),
+                "Sakamoto Days",
                 Quality.RetailHD,
-                "Mercury"
+                "danke-Empire"
             },
             new object[]
             {
-                @"C:\Test\0e895c37245186812cb08aab1529cf8ee389dd05\Some.Hashed.Release.V01C01.720p.WEB-DL.AAC2.0.H.264-Mercury.cbz".AsOsAgnostic(),
-                "Some Hashed Release",
+                @"C:\Test\0e895c37245186812cb08aab1529cf8ee389dd05\Sakamoto.Days.v01.Ch.031.Retail.HD-danke-Empire.cbz".AsOsAgnostic(),
+                "Sakamoto Days",
                 Quality.RetailHD,
-                "Mercury"
+                "danke-Empire"
             },
             new object[]
             {
-                @"C:\Test\Fake.Dir.V01C01-Test\yrucreM-462.H.0.2CAA.LD-BEW.p027.10E10S.esaeleR.dehsaH.emoS.cbz".AsOsAgnostic(),
-                "Some Hashed Release",
+                @"C:\Test\Fake.Dir.V01C01-Test\eripme-Eknad-DH.liaiteR.130.hC.10v.syaD.otomakaS.cbz".AsOsAgnostic(),
+                "Sakamoto Days",
                 Quality.RetailHD,
-                "Mercury"
+                "danke-Empire"
             },
             new object[]
             {
-                @"C:\Test\Fake.Dir.V01C01-Test\yrucreM-LN 1.5DD LD-BEW P0801 10E10S esaeleR dehsaH emoS.cbz".AsOsAgnostic(),
-                "Some Hashed Release",
+                @"C:\Test\Fake.Dir.V01C01-Test\aliuqA-DHF.liaiteR 130.hC 10v syaD otomakaS.cbz".AsOsAgnostic(),
+                "Sakamoto Days",
                 Quality.RetailFHD,
-                "Mercury"
+                "Aquila"
             },
             new object[]
             {
-                @"C:\Test\Title.S01E10.DVDRip.XviD-SONARR\AHFMZXGHEWD660.cbz".AsOsAgnostic(),
-                "Title",
+                @"C:\Test\Blue.Lock.v01.Ch.001.Retail.SD-1r0n\AHFMZXGHEWD660.cbz".AsOsAgnostic(),
+                "Blue Lock",
                 Quality.RetailSD,
-                "SONARR"
+                "1r0n"
             },
             new object[]
             {
-                @"C:\Test\Show Title.S02E12.1080p.BluRay.x264-SONARR\Backup_72023S02-12.cbz".AsOsAgnostic(),
-                "Show Title",
+                @"C:\Test\Goblin Slayer v02 Ch.012 Hybrid FHD-Rillant\Backup_72023.cbz".AsOsAgnostic(),
+                "Goblin Slayer",
                 Quality.HybridFHD,
-                "SONARR"
+                "Rillant"
             },
             new object[]
             {
-                @"C:\Test\Title S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\123.cbz".AsOsAgnostic(),
-                "Title",
+                @"C:\Test\Jujutsu Kaisen v04 Ch.008 Retail HD-ECI\123.cbz".AsOsAgnostic(),
+                "Jujutsu Kaisen",
                 Quality.RetailHD,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\Title S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\abc.cbz".AsOsAgnostic(),
-                "Title",
+                @"C:\Test\Jujutsu Kaisen v04 Ch.008 Retail HD-ECI\abc.cbz".AsOsAgnostic(),
+                "Jujutsu Kaisen",
                 Quality.RetailHD,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\Title S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\b00bs.cbz".AsOsAgnostic(),
-                "Title",
+                @"C:\Test\Jujutsu Kaisen v04 Ch.008 Retail HD-ECI\b00bs.cbz".AsOsAgnostic(),
+                "Jujutsu Kaisen",
                 Quality.RetailHD,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\The.Show.Title.S02E23.720p.HDTV.x264-NZBgeek/cgajsofuejsa501.cbz".AsOsAgnostic(),
-                "The Show Title",
+                @"C:\Test\Edens.Zero.v02.Ch.023.Scan.HD-NZBgeek/cgajsofuejsa501.cbz".AsOsAgnostic(),
+                "Edens Zero",
                 Quality.ScanHD,
                 "NZBgeek"
             },
             new object[]
             {
-                @"C:\Test\Show.Title.S03E04.1080p.WEB-DL.DD5.1.H264-RARBG\170424_26.cbz".AsOsAgnostic(),
-                "Show Title",
+                @"C:\Test\Dandadan.v04.Ch.003.Retail.FHD-RARBG\170424_26.cbz".AsOsAgnostic(),
+                "Dandadan",
                 Quality.RetailFHD,
                 "RARBG"
             },
             new object[]
             {
-                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\MKV\010E70S.nuF.fo.snoS.cbz".AsOsAgnostic(),
-                "Sons of Fun",
+                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.010.hC.70v.X.niujohC.cbz".AsOsAgnostic(),
+                "Choujin X",
                 Quality.ScanHD,
                 null
             },
             new object[]
             {
-                @"50E50S.denorD.cbz".AsOsAgnostic(),
-                "Droned",
+                @"DH.nacS.500.hC.50v.atukaihaG.cbz".AsOsAgnostic(),
+                "Gachiakuta",
                 Quality.ScanHD,
                 null
             },
             new object[]
             {
-                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\50E50S.denorD.cbz".AsOsAgnostic(),
-                "Droned",
+                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.500.hC.50v.atukaihaG.cbz".AsOsAgnostic(),
+                "Gachiakuta",
                 Quality.ScanHD,
                 null
             },
             new object[]
             {
-                @"C:\Test\Series.Title.S02E24.720p.HDTV.H.264\abc.xyz.af6021c37f7852.cbz".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\Witch.Hat.Atelier.v02.Ch.024.Scan.HD\abc.xyz.af6021c37f7852.cbz".AsOsAgnostic(),
+                "Witch Hat Atelier",
                 Quality.ScanHD,
                 null
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.S04E03.Chapter.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\cwnOJYks5E2WP7zGuzPkdkRK3JkWw0.cbz".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\manga\Blue.Box.v04.Ch.003.Retail.FHD-NTb\cwnOJYks5E2WP7zGuzPkdkRK3JkWw0.cbz".AsOsAgnostic(),
+                "Blue Box",
                 Quality.RetailFHD,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.2017.S04E07.Chapter.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/s2e2fYzx5xJhuBjHn5ZXE07Ebi.cbz".AsOsAgnostic(),
-                "Series Title 2017",
+                @"C:\Test\manga\Blue.Box.2024.v04.Ch.007.Retail.FHD-NTb/s2e2fYzx5xJhuBjHn5ZXE07Ebi.cbz".AsOsAgnostic(),
+                "Blue Box 2024",
                 Quality.RetailFHD,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.S04E03.Chapter.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\zM0vnVU1SoV4uwTihfzTHkYmJPBemgN3MqXG1fY.cbz".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\manga\Blue.Box.v04.Ch.003.Retail.FHD-NTb\zM0vnVU1SoV4uwTihfzTHkYmJPBemgN3MqXG1fY.cbz".AsOsAgnostic(),
+                "Blue Box",
                 Quality.RetailFHD,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.2019.S02E02.The.Chapter.of.Names.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/46XuzmawYQeUBwNdH2Hw2996.cbz".AsOsAgnostic(),
-                "Series Title 2019",
+                @"C:\Test\manga\Frieren.2023.v02.Ch.002.Retail.FHD-NTb/46XuzmawYQeUBwNdH2Hw2996.cbz".AsOsAgnostic(),
+                "Frieren 2023",
                 Quality.RetailFHD,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\Fake.Dir.V01C01-Test\11E-20S seires.cbz".AsOsAgnostic(),
-                "series",
+                @"C:\Test\Fake.Dir.V01C01-Test\DH.nacS.20.hC.agnam.cbz".AsOsAgnostic(),
+                "manga",
                 Quality.ScanHD,
                 null
             },

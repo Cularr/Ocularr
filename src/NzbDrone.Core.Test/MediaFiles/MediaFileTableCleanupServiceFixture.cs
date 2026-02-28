@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .ToList();
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\Series".AsOsAgnostic())
                                      .Build();
 
             Mocker.GetMock<IDiskProvider>()

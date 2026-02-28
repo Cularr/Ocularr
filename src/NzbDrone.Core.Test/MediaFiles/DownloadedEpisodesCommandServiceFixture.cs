@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class DownloadedChaptersCommandServiceFixture : CoreTest<DownloadedChaptersCommandService>
     {
-        private readonly string _downloadFolder = "c:\\drop_other\\Show.S01E01\\".AsOsAgnostic();
-        private readonly string _downloadFile = "c:\\drop_other\\Show.S01E01.mkv".AsOsAgnostic();
+        private readonly string _downloadFolder = "c:\\drop_other\\Comic.Vol01Cha01\\".AsOsAgnostic();
+        private readonly string _downloadFile = "c:\\drop_other\\Comic.Vol01Cha01.pdf".AsOsAgnostic();
 
         private TrackedDownload _trackedDownload;
 

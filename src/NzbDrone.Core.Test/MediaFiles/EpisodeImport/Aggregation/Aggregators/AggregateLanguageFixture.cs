@@ -17,10 +17,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
     [TestFixture]
     public class AggregateLanguageFixture : CoreTest<AggregateLanguage>
     {
+        private readonly string _simpleReleaseTitle = "Series.Title.Vol.01Ch.01.xyz-RlsGroup";
+
         private LocalChapter _localChapter;
         private Series _series;
-        private string _simpleReleaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
-
         [SetUp]
         public void Setup()
         {
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         public void should_return_english_if_parsed_language_is_in_chapter_title_and_release_title_contains_chapter_title()
         {
             _localChapter.Chapters.First().Title = "The Swedish Job";
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Swedish }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Swedish }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { },
                             null,
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         public void should_return_parsed_if_parsed_language_is_not_chapter_title_and_release_title_contains_chapter_title()
         {
             _localChapter.Chapters.First().Title = "The Swedish Job";
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { Language.French },
                 null,

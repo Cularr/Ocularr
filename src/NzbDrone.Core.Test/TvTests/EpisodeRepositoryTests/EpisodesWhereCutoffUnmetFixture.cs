@@ -39,8 +39,8 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             };
 
             _monitoredSeries = Builder<Series>.CreateNew()
-                                              .With(s => s.TvRageId = RandomNumber)
-                                              .With(s => s.PageCount = 30)
+                                              .With(s => s.BakaId = RandomNumber)
+                                              .With(s => s.PagesPerChapter = 30)
                                               .With(s => s.Monitored = true)
                                               .With(s => s.TitleSlug = "Title3")
                                               .With(s => s.QualityProfileId = profile.Id)

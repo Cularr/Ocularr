@@ -55,32 +55,32 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_include_original_title_if_not_current_file_name()
         {
-            _chapterFile.SceneName = "my.series.s15e06";
-            _chapterFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {[Original Title]}";
+            _chapterFile.SceneName = "my.manga.v15c06";
+            _chapterFile.RelativePath = "My Series - V15C06 - City Sushi";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - S15E06 - City Sushi [my.series.s15e06]");
+                   .Should().Be("My Series - V15C06 - City Sushi [my.manga.v15c06]");
         }
 
         [Test]
         public void should_include_current_filename_if_not_renaming_files()
         {
-            _chapterFile.SceneName = "my.series.s15e06";
+            _chapterFile.SceneName = "my.manga.v15c06";
             _namingConfig.RenameChapters = false;
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("my.series.s15e06");
+                   .Should().Be("my.manga.v15c06");
         }
 
         [Test]
         public void should_include_current_filename_if_not_including_volume_and_chapter_tokens_for_standard_series()
         {
-            _chapterFile.RelativePath = "My Series - S15E06 - City Sushi";
+            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
             _namingConfig.HierarchicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - S15E06 - City Sushi HDTV-720p");
+                   .Should().Be("My Series - Vol.15 Ch.06 - City Sushi ScanHD");
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.ChronologicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 2022-04-28 - City Sushi HDTV-720p");
+                   .Should().Be("My Series - 2022-04-28 - City Sushi ScanHD");
         }
 
         [Test]
@@ -104,17 +104,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 123 - City Sushi HDTV-720p");
+                   .Should().Be("My Series - 123 - City Sushi ScanHD");
         }
 
         [Test]
         public void should_not_include_current_filename_if_including_volume_and_chapter_tokens_for_standard_series()
         {
-            _chapterFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} {[Original Title]}";
+            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol.{volume:00} Ch.{chapter:00} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - S15E06");
+                   .Should().Be("My Series - Vol.15 Ch.06");
         }
 
         [Test]
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
             _chapterFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
-            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Air-Date} {[Original Title]}";
+            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Release-Date} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("My Series - 2022-04-28");
@@ -145,11 +145,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_include_current_filename_for_new_file_if_including_volume_and_chapter_tokens_for_standard_series()
         {
             _chapterFile.Id = 0;
-            _chapterFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} {[Original Title]}";
+            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol.{volume:00} Ch.{chapter:00} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - S15E06 [My Series - S15E06 - City Sushi]");
+                   .Should().Be("My Series - Vol.15 Ch.06 [My Series - Vol.15 Ch.06 - City Sushi]");
         }
 
         [Test]
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapter.ReleaseDate = "2022-04-28";
             _chapterFile.Id = 0;
             _chapterFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
-            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Air-Date} {[Original Title]}";
+            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Release-Date} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("My Series - 2022-04-28 [My Series - 2022-04-28 - City Sushi]");

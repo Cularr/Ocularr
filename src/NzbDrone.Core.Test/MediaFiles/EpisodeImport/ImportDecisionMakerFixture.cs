@@ -16,9 +16,6 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-///
-/// Rename test and title names and 
-
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 {
     [TestFixture]
@@ -57,11 +54,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail3"));
 
             _series = Builder<Series>.CreateNew()
-                                     .With(e => e.Path = @"C:\Test\Series".AsOsAgnostic())
+                                     .With(e => e.Path = @"C:\Test\One Piece".AsOsAgnostic())
                                      .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                      .Build();
 
-            _quality = new QualityModel(Quality.RetailSD);
+            _quality = new QualityModel(Quality.ScanHD);
 
             _localChapter = new LocalChapter
             {
@@ -69,10 +66,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Chapters = new List<Chapter> { new Chapter() },
-                Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.mobi"
+                Path = @"C:\Test\Unsorted\One Piece V03C115 ScanHD Spanish - DCP .cbz"
             };
 
-            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.mobi".AsOsAgnostic() });
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\One Piece V03C115 ScanHD Spanish - DCP .cbz".AsOsAgnostic() });
         }
 
         private void GivenSpecifications(params Mock<IImportDecisionEngineSpecification>[] mocks)
@@ -168,9 +165,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _mediaFiles = new List<string>
                 {
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV",
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV",
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV"
+                    "One Piece V03C115 ScanHD - DCP .cbz",
+                    "One Piece V03C115 ScanHD - DCP .cbz",
+                    "One Piece V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);
@@ -183,15 +180,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             ExceptionVerification.ExpectedErrors(3);
         }
 
+        [Test]
         public void should_not_throw_if_chapters_are_not_found()
         {
             GivenSpecifications(_pass1);
 
             _mediaFiles = new List<string>
                 {
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV",
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV",
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV"
+                    "One Piece V03C115 ScanHD - DCP .cbz",
+                    "One Piece V03C115 ScanHD - DCP .cbz",
+                    "One Piece V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);
@@ -214,7 +212,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _mediaFiles = new List<string>
                 {
-                    "The.Office.S03E115.DVDRip.XviD-OSiTV"
+                    "One Piece V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);

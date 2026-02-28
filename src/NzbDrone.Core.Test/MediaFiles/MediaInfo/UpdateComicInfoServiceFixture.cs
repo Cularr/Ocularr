@@ -9,13 +9,14 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 {
     [TestFixture]
-    public class UpdateMediaInfoServiceFixture : CoreTest<UpdateMediaInfoService>
+    public class UpdateComicInfoServiceFixture : CoreTest<UpdateComicInfoService>
     {
         private Series _series;
 
@@ -42,16 +43,16 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
         private void GivenSuccessfulScan()
         {
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Setup(v => v.GetMediaInfo(It.IsAny<string>()))
-                  .Returns(new MediaInfoModel());
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Setup(v => v.GetComicInfo(It.IsAny<string>()))
+                  .Returns(new ComicMediaInfoModel());
         }
 
         private void GivenFailedScan(string path)
         {
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Setup(v => v.GetMediaInfo(path))
-                  .Returns((MediaInfoModel)null);
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Setup(v => v.GetComicInfo(path))
+                  .Returns((ComicMediaInfoModel)null);
         }
 
         [Test]
@@ -60,9 +61,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
-                .With(v => v.RelativePath = "media.mkv")
+                .With(v => v.RelativePath = "media.cbr")
                 .TheFirst(1)
-                .With(v => v.MediaInfo = new MediaInfoModel { SchemaRevision = VideoFileInfoReader.CURRENT_MEDIA_INFO_SCHEMA_REVISION })
+                .With(v => v.MediaInfo = new ComicMediaInfoModel() { SchemaRevision = ComicFileInfoReader.CURRENT_COMIC_INFO_SCHEMA_REVISION })
                 .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
@@ -74,8 +75,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(2));
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Verify(v => v.GetComicInfo(Path.Combine(_series.Path, "media.cbr")), Times.Exactly(2));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(2));
@@ -87,9 +88,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
-                .With(v => v.RelativePath = "media.mkv")
+                .With(v => v.RelativePath = "media.cbr")
                 .TheFirst(1)
-                .With(v => v.MediaInfo = new MediaInfoModel { SchemaRevision = VideoFileInfoReader.MINIMUM_MEDIA_INFO_SCHEMA_REVISION })
+                .With(v => v.MediaInfo = new ComicMediaInfoModel { SchemaRevision = ComicFileInfoReader.MINIMUM_COMIC_INFO_SCHEMA_REVISION })
                 .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
@@ -101,8 +102,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(2));
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Verify(v => v.GetComicInfo(Path.Combine(_series.Path, "media.cbr")), Times.Exactly(2));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(2));
@@ -114,9 +115,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
-                .With(v => v.RelativePath = "media.mkv")
+                .With(v => v.RelativePath = "media.cbr")
                 .TheFirst(1)
-                .With(v => v.MediaInfo = new MediaInfoModel())
+                .With(v => v.MediaInfo = new ComicMediaInfoModel())
                 .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
@@ -128,8 +129,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(3));
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Verify(v => v.GetComicInfo(Path.Combine(_series.Path, "media.cbr")), Times.Exactly(3));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(3));
@@ -140,7 +141,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         {
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                    .All()
-                   .With(v => v.RelativePath = "media.mkv")
+                   .With(v => v.RelativePath = "media.cbr")
                    .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
@@ -151,8 +152,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Verify(v => v.GetMediaInfo("media.mkv"), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Verify(v => v.GetComicInfo("media.cbr"), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
@@ -164,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                    .All()
                    .With(v => v.Path = null)
-                   .With(v => v.RelativePath = "media.mkv")
+                   .With(v => v.RelativePath = "media.cbr")
                    .TheFirst(1)
                    .With(v => v.RelativePath = "media2.mkv")
                    .BuildList();
@@ -179,8 +180,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(1));
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Verify(v => v.GetComicInfo(Path.Combine(_series.Path, "media.cbr")), Times.Exactly(1));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(1));
@@ -191,7 +192,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         {
             var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                 .All()
-                .With(v => v.RelativePath = "media.mkv")
+                .With(v => v.RelativePath = "media.cbr")
                 .TheFirst(1)
                 .With(v => v.RelativePath = "media2.mkv")
                 .BuildList();
@@ -209,8 +210,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Handle(new SeriesScannedEvent(_series, new List<string>()));
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                .Verify(v => v.GetMediaInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>()
+                .Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
@@ -220,7 +221,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         public void should_not_update_if_media_info_disabled()
         {
             var chapterFile = Builder<ChapterFile>.CreateNew()
-                .With(v => v.RelativePath = "media.mkv")
+                .With(v => v.RelativePath = "media.cbr")
                 .Build();
 
             Mocker.GetMock<IConfigService>()
@@ -232,8 +233,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Update(chapterFile, _series);
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                .Verify(v => v.GetMediaInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>()
+                .Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
@@ -244,8 +245,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         {
             var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.Path = null)
-                .With(v => v.RelativePath = "media.mkv")
-                .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
+                .With(v => v.RelativePath = "media.cbr")
+                .With(e => e.MediaInfo = new ComicMediaInfoModel { SchemaRevision = 3 })
                 .Build();
 
             GivenFileExists();
@@ -253,8 +254,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Update(chapterFile, _series);
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Once());
+            Mocker.GetMock<IComicFileInfoReader>()
+                .Verify(v => v.GetComicInfo(Path.Combine(_series.Path, "media.cbr")), Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(v => v.Update(chapterFile), Times.Once());
@@ -264,12 +265,12 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         public void should_not_update_media_info_if_new_info_is_null()
         {
             var chapterFile = Builder<ChapterFile>.CreateNew()
-                .With(v => v.RelativePath = "media.mkv")
-                .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
+                .With(v => v.RelativePath = "media.cbr")
+                .With(e => e.MediaInfo = new ComicMediaInfoModel { SchemaRevision = 3 })
                 .Build();
 
             GivenFileExists();
-            GivenFailedScan(Path.Combine(_series.Path, "media.mkv"));
+            GivenFailedScan(Path.Combine(_series.Path, "media.cbr"));
 
             Subject.Update(chapterFile, _series);
 
@@ -280,12 +281,12 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         public void should_not_save_chapter_file_if_new_info_is_null()
         {
             var chapterFile = Builder<ChapterFile>.CreateNew()
-                .With(v => v.RelativePath = "media.mkv")
-                .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
+                .With(v => v.RelativePath = "media.cbr")
+                .With(e => e.MediaInfo = new ComicMediaInfoModel { SchemaRevision = 3 })
                 .Build();
 
             GivenFileExists();
-            GivenFailedScan(Path.Combine(_series.Path, "media.mkv"));
+            GivenFailedScan(Path.Combine(_series.Path, "media.cbr"));
 
             Subject.Update(chapterFile, _series);
 
@@ -309,8 +310,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Subject.Update(chapterFile, _series);
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                .Verify(v => v.GetMediaInfo(path), Times.Once());
+            Mocker.GetMock<IComicFileInfoReader>()
+                .Verify(v => v.GetComicInfo(path), Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(v => v.Update(chapterFile), Times.Never());

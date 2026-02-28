@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                  new ChapterHistory()
                 {
                      DownloadId = "35238",
-                     SourceTitle = "TV Series S01",
+                     SourceTitle = "Comic Series Vol.01",
                      SeriesId = 5,
                      ChapterId = 4
                 }
@@ -48,14 +48,14 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Chapters = new List<Chapter> { new Chapter { Id = 4 } },
                 ParsedChapterInfo = new ParsedChapterInfo()
                 {
-                    SeriesTitle = "TV Series",
+                    SeriesTitle = "Comic Series",
                     VolumeNumber = 1
                 },
                 MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedChapterInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedChapterInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteChapter);
 
             var client = new DownloadClientDefinition()
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var chapterHistory = new ChapterHistory()
             {
                 DownloadId = "35238",
-                SourceTitle = "TV Series S01",
+                SourceTitle = "Comic Series Vol.01",
                 SeriesId = 5,
                 ChapterId = 4,
                 EventType = ChapterHistoryEventType.Grabbed,
@@ -125,14 +125,14 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Chapters = new List<Chapter> { new Chapter { Id = 4 } },
                 ParsedChapterInfo = new ParsedChapterInfo()
                 {
-                    SeriesTitle = "TV Series",
+                    SeriesTitle = "Comic Series",
                     VolumeNumber = 1
                 },
                 MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                 .Returns(remoteChapter);
 
             var client = new DownloadClientDefinition()
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV.Series.S01.MULTi.1080p.WEB.H265-RlsGroup",
+                Title = "Comic.Series.V01.MULTi.ScanHD-RlsGroup",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Chapters = new List<Chapter> { new Chapter { Id = 4 } },
                 ParsedChapterInfo = new ParsedChapterInfo()
                 {
-                    SeriesTitle = "TV Series",
+                    SeriesTitle = "Comic Series",
                     VolumeNumber = 0,
                     ChapterNumbers = new[] { 1 }
                 },
@@ -184,18 +184,18 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                  new ChapterHistory()
                 {
                      DownloadId = "35238",
-                     SourceTitle = "TV Series Special",
+                     SourceTitle = "Comic Series Special",
                      SeriesId = 5,
                      ChapterId = 4
                 }
                 });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedChapterInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedChapterInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteChapter);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedChapterInfo>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedChapterInfo>(), It.IsAny<string>(), It.IsAny<int>(), null, null))
                   .Returns(remoteChapter.ParsedChapterInfo);
 
             var client = new DownloadClientDefinition()
@@ -233,20 +233,20 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             GivenDownloadHistory();
 
             var remoteChapter = new RemoteChapter
-                                {
-                                    Series = new Series() { Id = 5 },
-                                    Chapters = new List<Chapter> { new Chapter { Id = 4 } },
-                                    ParsedChapterInfo = new ParsedChapterInfo()
-                                                        {
-                                                            SeriesTitle = "TV Series",
-                                                            VolumeNumber = 1,
-                                                            ChapterNumbers = new[] { 1 }
-                                                        },
-                                    MappedVolumeNumber = 0
-                                };
+            {
+                Series = new Series() { Id = 5 },
+                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                ParsedChapterInfo = new ParsedChapterInfo()
+                {
+                    SeriesTitle = "Comic Series",
+                    VolumeNumber = 1,
+                    ChapterNumbers = new[] { 1 }
+                },
+                MappedVolumeNumber = 0
+            };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(remoteChapter);
 
             Mocker.GetMock<IHistoryService>()
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "Comic Series - V01C01",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                                      {
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteChapter));
 
             Subject.Handle(new ChapterInfoRefreshedEvent(remoteChapter.Series, new List<Chapter>(), new List<Chapter>(), remoteChapter.Chapters));
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Chapters = new List<Chapter> { new Chapter { Id = 4 } },
                 ParsedChapterInfo = new ParsedChapterInfo()
                 {
-                    SeriesTitle = "TV Series",
+                    SeriesTitle = "Comic Series",
                     VolumeNumber = 1,
                     ChapterNumbers = new[] { 1 }
                 },
@@ -305,7 +305,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteChapter));
 
             Mocker.GetMock<IHistoryService>()
@@ -320,7 +320,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "Comic Series - V01C01",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -335,7 +335,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteChapter));
 
             Subject.Handle(new ChapterInfoRefreshedEvent(remoteChapter.Series, new List<Chapter>(), new List<Chapter>(), remoteChapter.Chapters));
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Chapters = new List<Chapter> { new Chapter { Id = 4 } },
                 ParsedChapterInfo = new ParsedChapterInfo()
                 {
-                    SeriesTitle = "TV Series",
+                    SeriesTitle = "Comic Series",
                     VolumeNumber = 1,
                     ChapterNumbers = new[] { 1 }
                 },
@@ -364,7 +364,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteChapter));
 
             Mocker.GetMock<IHistoryService>()
@@ -379,7 +379,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "Comic Series - V01C01",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -394,7 +394,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteChapter));
 
             Subject.Handle(new SeriesDeletedEvent(new List<Series> { remoteChapter.Series }, true, true));

@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
                 .Returns(false);
         }
 
-        [TestCase("D:\\TV Shows\\")]
+        [TestCase("D:\\Series Shows\\")]
         [TestCase("//server//folder")]
         public void should_be_able_to_add_root_dir(string path)
         {
@@ -91,9 +91,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void adding_duplicated_root_folder_should_throw()
         {
-            Mocker.GetMock<IRootFolderRepository>().Setup(c => c.All()).Returns(new List<RootFolder> { new RootFolder { Path = "C:\\TV".AsOsAgnostic() } });
+            Mocker.GetMock<IRootFolderRepository>().Setup(c => c.All()).Returns(new List<RootFolder> { new RootFolder { Path = "C:\\Series".AsOsAgnostic() } });
 
-            Assert.Throws<InvalidOperationException>(() => Subject.Add(new RootFolder { Path = @"C:\TV".AsOsAgnostic() }));
+            Assert.Throws<InvalidOperationException>(() => Subject.Add(new RootFolder { Path = @"C:\Series".AsOsAgnostic() }));
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
                   .Setup(m => m.FolderWritable(It.IsAny<string>()))
                   .Returns(false);
 
-            Assert.Throws<UnauthorizedAccessException>(() => Subject.Add(new RootFolder { Path = @"C:\TV".AsOsAgnostic() }));
+            Assert.Throws<UnauthorizedAccessException>(() => Subject.Add(new RootFolder { Path = @"C:\Series".AsOsAgnostic() }));
         }
 
         [TestCase("$recycle.bin")]
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [TestCase(".grab")]
         public void should_get_root_folder_with_subfolders_excluding_special_sub_folders(string subFolder)
         {
-            var rootFolderPath = @"C:\Test\TV".AsOsAgnostic();
+            var rootFolderPath = @"C:\Test\Series".AsOsAgnostic();
             var rootFolder = Builder<RootFolder>.CreateNew()
                                                 .With(r => r.Path = rootFolderPath)
                                                 .Build();
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         {
             _namingConfig.SeriesFolderFormat = "{Series TitleFirstCharacter}\\{Series Title}".AsOsAgnostic();
 
-            var rootFolderPath = @"C:\Test\TV".AsOsAgnostic();
+            var rootFolderPath = @"C:\Test\Series".AsOsAgnostic();
             var rootFolder = Builder<RootFolder>.CreateNew()
                 .With(r => r.Path = rootFolderPath)
                 .Build();

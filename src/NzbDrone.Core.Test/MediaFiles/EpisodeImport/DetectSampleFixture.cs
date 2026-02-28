@@ -1,10 +1,10 @@
-using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
@@ -43,15 +43,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
         }
 
-        private void GivenPageCount(int seconds)
+        private void GivenPageCount(int pages)
         {
-            var runtime = new TimeSpan(0, 0, seconds);
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Setup(s => s.GetPageCount(It.IsAny<string>()))
+                  .Returns(pages);
 
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Setup(s => s.GetRunTime(It.IsAny<string>()))
-                  .Returns(runtime);
-
-            _localChapter.MediaInfo = Builder<MediaInfoModel>.CreateNew().With(m => m.RunTime = runtime).Build();
+            _localChapter.MediaInfo = Builder<ComicMediaInfoModel>.CreateNew().With(m => m.PageCount = pages).Build();
         }
 
         [Test]
@@ -67,25 +65,25 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_false_for_flv()
         {
-            _localChapter.Path = @"C:\Test\some.show.s01e01.flv";
+            _localChapter.Path = @"C:\Test\some.show.v01c01.flv";
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
                 _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
-            Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
         public void should_return_false_for_strm()
         {
-            _localChapter.Path = @"C:\Test\some.show.s01e01.strm";
+            _localChapter.Path = @"C:\Test\some.show.v01c01.strm";
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
                 _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
-            Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -97,7 +95,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                              _localChapter.Path,
                              _localChapter.IsSpecial);
 
-            Mocker.GetMock<IVideoFileInfoReader>().Verify(v => v.GetRunTime(It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -156,9 +154,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_indeterminate_if_mediainfo_result_is_null()
         {
-            Mocker.GetMock<IVideoFileInfoReader>()
-                  .Setup(s => s.GetRunTime(It.IsAny<string>()))
-                  .Returns((TimeSpan?)null);
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Setup(s => s.GetPageCount(It.IsAny<string>()))
+                  .Returns(null);
 
             Subject.IsSample(_localChapter.Series,
                              _localChapter.Path,
@@ -200,7 +198,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
 
-            Mocker.GetMock<IVideoFileInfoReader>().Verify(v => v.GetRunTime(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -215,7 +213,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_default_to_45_minutes_if_page_count_is_zero()
+        public void should_default_to_30_pages_if_page_count_is_zero()
         {
             GivenPageCount(120);
 

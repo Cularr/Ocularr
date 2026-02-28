@@ -13,7 +13,6 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-
     public class TruncatedReleaseGroupFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
@@ -69,11 +68,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapterFile.Quality.Quality = Quality.HybridFHD;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:12}";
 
-            var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".mkv");
+            var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Chapter Title 1 Bluray-1080p-IWishIWas....mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Bluray-1080p-IWishIWas....cbz");
         }
 
         [Test]
@@ -84,11 +83,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapterFile.Quality.Quality = Quality.HybridFHD;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:-17}";
 
-            var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".mkv");
+            var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Chapter Title 1 Bluray-1080p-...ASixFourImpala.mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Bluray-1080p-...ASixFourImpala.cbz");
         }
     }
 }

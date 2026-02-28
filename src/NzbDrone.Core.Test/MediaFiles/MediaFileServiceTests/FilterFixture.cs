@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
         {
             var files = new List<string>()
             {
-                "C:\\file1.avi".AsOsAgnostic(),
-                "C:\\file2.avi".AsOsAgnostic(),
-                "C:\\file3.avi".AsOsAgnostic()
+                "C:\\file1.cbr".AsOsAgnostic(),
+                "C:\\file2.cbr".AsOsAgnostic(),
+                "C:\\file3.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
         {
             var files = new List<string>()
             {
-                "C:\\file1.avi".AsOsAgnostic(),
-                "C:\\file2.avi".AsOsAgnostic(),
-                "C:\\file3.avi".AsOsAgnostic()
+                "C:\\file1.cbr".AsOsAgnostic(),
+                "C:\\file2.cbr".AsOsAgnostic(),
+                "C:\\file3.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()
@@ -65,20 +65,20 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
         {
             var files = new List<string>()
             {
-                "C:\\file1.avi".AsOsAgnostic(),
-                "C:\\file2.avi".AsOsAgnostic(),
-                "C:\\file3.avi".AsOsAgnostic()
+                "C:\\file1.cbr".AsOsAgnostic(),
+                "C:\\file2.cbr".AsOsAgnostic(),
+                "C:\\file3.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
                 .Returns(new List<ChapterFile>
                 {
-                    new ChapterFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
-            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
+            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.cbr".AsOsAgnostic());
         }
 
         [Test]
@@ -88,20 +88,20 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             var files = new List<string>()
             {
-                "C:\\file1.avi".AsOsAgnostic(),
-                "C:\\FILE2.avi".AsOsAgnostic(),
-                "C:\\file3.avi".AsOsAgnostic()
+                "C:\\file1.cbr".AsOsAgnostic(),
+                "C:\\FILE2.cbr".AsOsAgnostic(),
+                "C:\\file3.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
                 .Returns(new List<ChapterFile>
                 {
-                    new ChapterFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
-            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
+            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.cbr".AsOsAgnostic());
         }
 
         [Test]
@@ -111,16 +111,16 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             var files = new List<string>()
             {
-                "C:\\file1.avi".AsOsAgnostic(),
-                "C:\\FILE2.avi".AsOsAgnostic(),
-                "C:\\file3.avi".AsOsAgnostic()
+                "C:\\file1.cbr".AsOsAgnostic(),
+                "C:\\FILE2.cbr".AsOsAgnostic(),
+                "C:\\file3.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
                 .Returns(new List<ChapterFile>
                 {
-                    new ChapterFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(3);
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
         {
             var files = new List<string>()
             {
-                "C:\\FILE1.avi".AsOsAgnostic()
+                "C:\\FILE1.cbr".AsOsAgnostic()
             };
 
             Mocker.GetMock<IMediaFileRepository>()

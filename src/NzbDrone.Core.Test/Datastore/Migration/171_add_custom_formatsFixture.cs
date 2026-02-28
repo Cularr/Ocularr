@@ -468,7 +468,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     MultiChapterStyle = 0,
                     HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Preferred Words } {Quality Full}",
-                    ChronologicalChapterFormat = "{Series Title} - {Air-Date} - {Chapter Title} {Preferred.Words } {Quality Full}",
+                    ChronologicalChapterFormat = "{Series Title} - {Release-Date} - {Chapter Title} {Preferred.Words } {Quality Full}",
                     SequentialChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Preferred_Words} {Quality Full}",
                 });
             });
@@ -477,7 +477,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             customFormats.Should().HaveCount(1);
             customFormats.First().HierarchicalChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Custom Formats } {Quality Full}");
-            customFormats.First().ChronologicalChapterFormat.Should().Be("{Series Title} - {Air-Date} - {Chapter Title} {Custom.Formats } {Quality Full}");
+            customFormats.First().ChronologicalChapterFormat.Should().Be("{Series Title} - {Release-Date} - {Chapter Title} {Custom.Formats } {Quality Full}");
             customFormats.First().SequentialChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Custom_Formats} {Quality Full}");
         }
 

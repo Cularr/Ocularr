@@ -753,8 +753,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                         FilterRegex = "(?i)-(BTN)$",
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
-                        SceneOrigin = "baka",
-                        Type = "ServicesProvider"
+                        ProviderName = "tvdb",
+                        TitleType = TitleType.Scene
                     }
                 });
 
@@ -795,8 +795,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                         ParseTerm = _xemSeries.CleanTitle,
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
-                        SceneOrigin = "baka",
-                        Type = "ServicesProvider"
+                        ProviderName = "tvdb",
+                        TitleType = TitleType.Scene
                     }
                 });
 

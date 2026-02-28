@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
     [TestFixture]
     public class DeleteChapterFileFixture : CoreTest<Core.MediaFiles.MediaFileDeletionService>
     {
-        private const string ROOT_FOLDER = @"C:\Test\TV";
+        private const string ROOT_FOLDER = @"C:\Test\Series";
         private Series _series;
         private ChapterFile _chapterFile;
 
@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                                      .Build();
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
-                                               .With(f => f.RelativePath = "Series Title - S01E01")
-                                               .With(f => f.Path = Path.Combine(_series.Path, "Series Title - S01E01"))
+                                               .With(f => f.RelativePath = "Series Title - Vol01Ch01")
+                                               .With(f => f.Path = Path.Combine(_series.Path, "Series Title - Vol01Ch01"))
                                                .Build();
 
             Mocker.GetMock<IDiskProvider>()

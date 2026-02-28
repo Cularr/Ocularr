@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Title = "Series Title")
-                                     .With(s => s.Path = @"C:\Test\TV\Series.Title".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\Series.Title".AsOsAgnostic())
                                      .With(s => s.RootFolderPath = null)
                                      .Build();
         }
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_create_new_series_path()
         {
-            var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
+            var rootFolder = @"C:\Test\Series".AsOsAgnostic();
 
             GivenSeriesFolderName(_series.Title);
             _series.RootFolderPath = rootFolder;
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_reuse_existing_relative_folder_name()
         {
             var folderName = Path.GetFileName(_series.Path);
-            var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
+            var rootFolder = @"C:\Test\Series2".AsOsAgnostic();
 
             GivenExistingRootFolder(Path.GetDirectoryName(_series.Path));
             GivenSeriesFolderName(_series.Title);
@@ -67,9 +67,9 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_reuse_existing_relative_folder_structure()
         {
-            var existingRootFolder = @"C:\Test\TV".AsOsAgnostic();
+            var existingRootFolder = @"C:\Test\Series".AsOsAgnostic();
             var existingRelativePath = @"S\Series.Title";
-            var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
+            var rootFolder = @"C:\Test\Series".AsOsAgnostic();
 
             GivenExistingRootFolder(existingRootFolder);
             GivenSeriesFolderName(_series.Title);
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_use_built_path_for_new_series()
         {
-            var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
+            var rootFolder = @"C:\Test\Series2".AsOsAgnostic();
 
             GivenSeriesFolderName(_series.Title);
             _series.RootFolderPath = rootFolder;

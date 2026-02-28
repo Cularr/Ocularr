@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
-                Path = @"C:\Test\TV\Series\Specials\S00E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Series\Series\Specials\S00E01.mkv".AsOsAgnostic(),
                 Series = _series
             };
 

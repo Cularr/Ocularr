@@ -55,12 +55,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
-        /// <summary>
-        /// Chnage test cases 
-        /// </summary>
-        [TestCase("Series.Title.S01E01.1080p.WEB.x264", QualitySource.WebRip, Confidence.Tag, 1080, Confidence.Tag)]
-        [TestCase("Series.Title.S01E01.WEB.x264", QualitySource.WebRip, Confidence.Tag, 480, Confidence.Fallback)]
-        [TestCase("Series.Title.S01E01.720p.x264", QualitySource.Scan, Confidence.Fallback, 720, Confidence.Tag)]
+        [TestCase("Batman.The.Dark.Knight.Returns.Issue01.1080p.Digital", QualitySource.WebRip, Confidence.Tag, 1080, Confidence.Tag)]
+        [TestCase("Spider-Man.Blue.Issue01.Digital", QualitySource.WebRip, Confidence.Tag, 480, Confidence.Fallback)]
+        [TestCase("Watchmen.Issue01.Scanned.720p", QualitySource.Scan, Confidence.Fallback, 720, Confidence.Tag)]
         public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, int resolution, Confidence resolutionConfidence)
         {
             Mocker.GetMock<IDownloadHistoryService>()

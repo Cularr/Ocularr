@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         [Test]
         public void should_update_path_when_rootFolderPath_is_supplied()
         {
-            var newRoot = @"C:\Test\TV2".AsOsAgnostic();
+            var newRoot = @"C:\Test\Series2".AsOsAgnostic();
             _series.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildSeriesPaths>()
@@ -71,15 +71,15 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         {
             var series = Builder<Series>.CreateListOfSize(50)
                                         .All()
-                                        .With(s => s.Path = (@"C:\Test\TV\" + s.Path).AsOsAgnostic())
+                                        .With(s => s.Path = (@"C:\Test\Series\" + s.Path).AsOsAgnostic())
                                         .Build()
                                         .ToList();
 
-            var newRoot = @"C:\Test\TV2".AsOsAgnostic();
+            var newRoot = @"C:\Test\Series2".AsOsAgnostic();
             series.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(It.IsAny<Series>(), (NamingConfig)null))
+                  .Setup(s => s.GetSeriesFolder(It.IsAny<Series>(), null))
                   .Returns<Series, NamingConfig>((s, n) => s.Title);
 
             Subject.UpdateSeries(series, false);

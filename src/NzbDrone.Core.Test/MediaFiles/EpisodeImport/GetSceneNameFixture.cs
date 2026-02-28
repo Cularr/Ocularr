@@ -18,11 +18,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     [TestFixture]
     public class GetSceneNameFixture : CoreTest
     {
-        /// <summary>
-        /// Titles remapping to ocularr
-        /// </summary>
-        private readonly string _volumeName = "series.title.v02.dvdrip.x264-ingot";
-        private readonly string _chapterName = "series.title.v02c23.dvdrip.x264-ingot";
+        private readonly string _volumeName = "series.title.v02.scan.x264-scanlator";
+        private readonly string _chapterName = "series.title.v02c23.scan.x264-scanlator";
         private LocalChapter _localChapter;
 
         [SetUp]
@@ -30,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             var series = Builder<Series>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
-                                        .With(s => s.Path = @"C:\Test\TV\Series Title".AsOsAgnostic())
+                                        .With(s => s.Path = @"C:\Test\Comic\Series Title".AsOsAgnostic())
                                         .Build();
 
             var chapter = Builder<Chapter>.CreateNew()
@@ -40,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             {
                 Series = series,
                 Chapters = new List<Chapter> { chapter },
-                Path = Path.Combine(series.Path, "Series Title - V02C23 - Chapter Title.epub"),
+                Path = Path.Combine(series.Path, "Series Title - V02C23 - Chapter Title.cbz"),
                 Quality = new QualityModel(Quality.HybridHD),
                 ReleaseGroup = "DRONE"
             };
@@ -101,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_file_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName + ".epub")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName + ".cbz")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -111,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_file_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", _chapterName, "aaaaa.epub")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localChapter).Should()
@@ -133,7 +130,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
@@ -148,7 +145,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_volume()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", _chapterName, "aaaaa.epub")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.epub")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo
@@ -164,7 +161,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_is_for_batch()
         {
-            var batchName = "[HorribleSubs] Series Title (01-62) [1080p] (Batch)";
+            var batchName = "[Scanlator] Series Title (V01-V62) [ScanHD] (Batch)";
 
             _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
             {
@@ -172,7 +169,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 ReleaseTitle = batchName
             };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Manga", batchName, "[HorribleSubs] Series Title - 14 [1080p].cbz")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", batchName, "[Scanlator] Series Title - V01C14 [ScanHD].cbz")
                                      .AsOsAgnostic();
 
             _localChapter.OtherMediaFiles = true;
@@ -191,7 +188,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_not_use_folder_name_as_scenename_if_there_are_other_media_files()
         {
             _localChapter.OtherMediaFiles = true;
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted TV", _chapterName, "aaaaa.mkv")
+            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
             _localChapter.FolderChapterInfo = new ParsedChapterInfo

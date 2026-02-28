@@ -19,12 +19,12 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         {
             _fileNames = new[]
                         {
-                            @"30 Rock1.mkv",
-                            @"30 Rock2.avi",
-                            @"30 Rock3.MP4",
-                            @"30 Rock4.wMv",
-                            @"movie.exe",
-                            @"movie"
+                            @"Batman_001.cbz",
+                            @"Superman_002.cbr",
+                            @"Spider-Man_003.pdf",
+                            @"X-Men_004.epub",
+                            @"not_a_comic.exe",
+                            @"readme.txt"
                         };
         }
 
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         {
             var path = @"C:\Test\";
 
-            Subject.GetVideoFiles(path);
+            Subject.GetMediaFiles(path);
 
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, true), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, false), Times.Never());
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         {
             var path = @"C:\Test\";
 
-            Subject.GetVideoFiles(path, true);
+            Subject.GetMediaFiles(path, true);
 
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, true), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, false), Times.Never());
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         {
             var path = @"C:\Test\";
 
-            Subject.GetVideoFiles(path, false);
+            Subject.GetMediaFiles(path, false);
 
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, true), Times.Never());
             Mocker.GetMock<IDiskProvider>().Verify(s => s.GetFiles(path, false), Times.Once());
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
             var path = @"C:\Test\";
             GivenFiles(GetFiles(path));
 
-            Subject.GetVideoFiles(path).Should().HaveCount(4);
+            Subject.GetMediaFiles(path).Should().HaveCount(4);
         }
 
         [TestCase("Extras")]

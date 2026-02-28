@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = show,
                 Release = new ReleaseInfo
                 {
-                    Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
+                    Title = "Series.Title.V01.720p.Hybrid.Drake"
                 }
             };
         }
@@ -54,13 +54,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_all_chapters_have_released()
+        public void should_return_true_if_all_chapters_are_released()
         {
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_chapters_will_have_released_in_the_next_24_hours()
+        public void should_return_true_if_all_chapters_will_are_released_in_the_next_24_hours()
         {
             _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
 
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_one_chapter_has_not_released()
+        public void should_return_false_if_one_chapter_has_not_been_released()
         {
             _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();

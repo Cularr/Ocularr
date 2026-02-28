@@ -11,405 +11,845 @@ namespace NzbDrone.Core.Test.ParserTests
     {
         public static object[] SelfQualityParserCases =
         {
+            new object[] { Quality.WebRipCAM },
+            new object[] { Quality.WebRipSD },
+            new object[] { Quality.WebRipHD },
+            new object[] { Quality.WebRipFHD },
+            new object[] { Quality.ScanCAM },
             new object[] { Quality.ScanSD },
-            new object[] { Quality.RetailSD },
-            new object[] { Quality.HybridSD },
             new object[] { Quality.ScanHD },
             new object[] { Quality.ScanFHD },
             new object[] { Quality.ScanUHD },
+            new object[] { Quality.RetailSD },
             new object[] { Quality.RetailHD },
             new object[] { Quality.RetailFHD },
             new object[] { Quality.RetailUHD },
+            new object[] { Quality.HybridSD },
             new object[] { Quality.HybridHD },
             new object[] { Quality.HybridFHD },
             new object[] { Quality.HybridUHD },
+            new object[] { Quality.DigitalSD },
+            new object[] { Quality.DigitalHD },
             new object[] { Quality.DigitalFHD },
             new object[] { Quality.DigitalUHD },
+            new object[] { Quality.DigitalVector },
+            new object[] { Quality.Master },
+            new object[] { Quality.MasterVector },
         };
 
         public static object[] OtherSourceQualityParserCases =
         {
-            new object[] { "SD TV", Quality.ScanSD },
-            new object[] { "SD DVD",  Quality.RetailSD },
-            new object[] { "480p WEB-DL", Quality.RetailSD },
-            new object[] { "HD TV", Quality.ScanHD },
-            new object[] { "1080p HD TV", Quality.ScanFHD },
-            new object[] { "2160p HD TV", Quality.ScanUHD },
-            new object[] { "720p WEB-DL", Quality.RetailHD },
-            new object[] { "1080p WEB-DL", Quality.RetailFHD },
-            new object[] { "2160p WEB-DL", Quality.RetailUHD },
-            new object[] { "720p BluRay", Quality.HybridHD },
-            new object[] { "1080p BluRay", Quality.HybridFHD },
-            new object[] { "2160p BluRay", Quality.HybridUHD },
-            new object[] { "1080p Remux", Quality.DigitalFHD },
-            new object[] { "2160p Remux", Quality.DigitalUHD },
+            new object[] { "Scan CAM", Quality.ScanCAM },
+            new object[] { "Scan SD", Quality.ScanSD },
+            new object[] { "Scan HD", Quality.ScanHD },
+            new object[] { "Scan FHD", Quality.ScanFHD },
+            new object[] { "Scan UHD", Quality.ScanUHD },
+            new object[] { "Retail SD", Quality.RetailSD },
+            new object[] { "480p Retail", Quality.RetailSD },
+            new object[] { "Retail HD", Quality.RetailHD },
+            new object[] { "Retail FHD", Quality.RetailFHD },
+            new object[] { "Retail UHD", Quality.RetailUHD },
+            new object[] { "Hybrid SD", Quality.HybridSD },
+            new object[] { "Hybrid HD", Quality.HybridHD },
+            new object[] { "Hybrid FHD", Quality.HybridFHD },
+            new object[] { "Hybrid UHD", Quality.HybridUHD },
+            new object[] { "Digital SD", Quality.DigitalSD },
+            new object[] { "Digital HD", Quality.DigitalHD },
+            new object[] { "Digital FHD", Quality.DigitalFHD },
+            new object[] { "Digital UHD", Quality.DigitalUHD },
+            new object[] { "Digital Vector", Quality.DigitalVector },
+            new object[] { "WebRip SD", Quality.WebRipSD },
+            new object[] { "WebRip HD", Quality.WebRipHD },
+            new object[] { "WebRip FHD", Quality.WebRipFHD },
+            new object[] { "WebRip CAM", Quality.WebRipCAM },
+            new object[] { "Master", Quality.Master },
+            new object[] { "Master Vector", Quality.MasterVector },
         };
 
-        [TestCase("S07E23 .avi ", false)]
-        [TestCase("The.Series.S01E13.x264-CtrlSD", false)]
-        [TestCase("The Series S02E01 HDTV XviD 2HD", false)]
-        [TestCase("The Series S05E11 PROPER HDTV XviD 2HD", true)]
-        [TestCase("The Series Show S02E08 HDTV x264 FTP", false)]
-        [TestCase("The.Series.2011.S02E01.WS.PDTV.x264-TLA", false)]
-        [TestCase("The.Series.2011.S02E01.WS.PDTV.x264-REPACK-TLA", true)]
-        [TestCase("The Series S01E04 DSR x264 2HD", false)]
-        [TestCase("The Series S01E04 Series Death Train DSR x264 MiNDTHEGAP", false)]
-        [TestCase("The Series S11E03 has no periods or extension HDTV", false)]
-        [TestCase("The.Series.S04E05.HDTV.XviD-LOL", false)]
-        [TestCase("The.Series.S02E15.avi", false)]
-        [TestCase("The.Series.S02E15.xvid", false)]
-        [TestCase("The.Series.S02E15.divx", false)]
-        [TestCase("The.Series.S03E06.HDTV-WiDE", false)]
-        [TestCase("Series.S10E27.WS.DSR.XviD-2HD", false)]
-        [TestCase("[HorribleSubs] The Series - 32 [480p]", false)]
-        [TestCase("[CR] The Series - 004 [480p][48CE2D0F]", false)]
-        [TestCase("[Hatsuyuki] The Series - 363 [848x480][ADE35E38]", false)]
-        [TestCase("The.Series.S03.TVRip.XviD-NOGRP", false)]
-        [TestCase("[HorribleSubs] The Series - 03 [360p].mkv", false)]
-        [TestCase("[SubsPlease] Series Title (540p) [AB649D32].mkv", false)]
-        [TestCase("[Erai-raws] Series Title [540p][Multiple Subtitle].mkv", false)]
-        public void should_parse_sdtv_quality(string title, bool proper)
+        [TestCase("[nao] Smoking Behind the Supermarket with You Ch.023 (Scan CAM)", false)]
+        [TestCase("Series.Title.Ch.001.Scan.CAM-CtrlSD", false)]
+        [TestCase("[iNTENSiTY] Choujin X - Ch.059.1 (CAM Scan)[ADE35E38]", false)]
+        [TestCase("Series.Title.Ch.013.Camera.Scan-TLA", false)]
+        [TestCase("[HorribleSubs] Series Title! Vol.01 [Scan][CAM]", false)]
+        [TestCase("Blue.Lock.Ch.264.Cam.Scan-DIMENSION", false)]
+        [TestCase("[Aquila] Don't Toy With Me Miss Nagatoro Ch.100 [CAM Scan]", false)]
+        [TestCase("Series.Title.Ch.004.Scan.Cam.480i-LQ", false)]
+        public void should_parse_scan_cam_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanCAM, proper);
+        }
+
+        [TestCase("[BitBook] Dark Gathering - Ch.001 (Scan SD)", false)]
+        [TestCase("[nao] Smoking Behind the Supermarket with You Ch.023 (Scan LQ)", false)]
+        [TestCase("[iNTENSiTY] Choujin X - Ch.059.1 (SD Scan)[ADE35E38]", false)]
+        [TestCase("Karate Survivor in Another World Ch.001 (480p Scan)", false)]
+        [TestCase("[Rillant] Blue Lock - Ch.264 (540p Scan)", false)]
+        [TestCase("[Aquila] Don't Toy With Me Miss Nagatoro Ch.100 [LQ Scan]", false)]
+        [TestCase("[SubsPlease] Wild Strawberry (480p Scan) [AB649D32]", false)]
+        [TestCase("Dark.Gathering.Ch.001.Scan.SD-CtrlSD", false)]
+        [TestCase("Dandadan Ch.148 PROPER Scan SD Aquila", true)]
+        [TestCase("Sakamoto.Days.Ch.243.Scan.SD-TLA", false)]
+        [TestCase("Sakamoto.Days.Ch.243.Scan.SD.REPACK-TLA", true)]
+        [TestCase("[HorribleSubs] Frieren - 032 [480p]", false)]
+        [TestCase("[CR] Series Title - 004 [480p][48CE2D0F]", false)]
+        [TestCase("[HorribleSubs] Blue Lock - 03 [360p].cbz", false)]
+        [TestCase("[SubsPlease] Kagurabachi (540p) [AB649D32].cbz", false)]
+        [TestCase("[Erai-raws] Sakamoto Days [540p][Multiple Subtitle].cbz", false)]
+        [TestCase("Frieren.Ch.147.Scan.SD-LOL", false)]
+        [TestCase("Jujutsu.Kaisen.Ch.271.Scan.SD", false)]
+        [TestCase("Blue.Box.Ch.228.Scan.SD-WiDE", false)]
+        [TestCase("Dandadan.Ch.010.Scan.SD-danke-Empire", false)]
+        [TestCase("Comics.FR.-.DC.Saga.07.Scan.SD-FoX-momorfle", false)]
+        [TestCase("[0002/4678] - \"37C - Complete [Scans] [SD].pdf\"", false)]
+        public void should_parse_scan_sd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanSD, proper);
         }
 
-        [TestCase("The.Series.S01E13.NTSC.x264-CtrlSD", false)]
-        [TestCase("The.Series.S03E06.DVDRip.XviD-WiDE", false)]
-        [TestCase("The.Series.S03E06.DVD.Rip.XviD-WiDE", false)]
-        [TestCase("the.Series.1x13.circles.ws.xvidvd-tns", false)]
-        [TestCase("the_Series.9x18.sunshine_days.ac3.ws_dvdrip_xvid-fov.avi", false)]
-        [TestCase("[FroZen] Series - 23 [DVD][7F6170E6]", false)]
-        [TestCase("[AniDL] Series - 26 -[360p][DVD][D - A][Exiled - Destiny]", false)]
-        public void should_parse_dvd_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
-        }
-
-        [TestCase("The.Series.S01E10.The.Leviathan.480p.WEB-DL.x264-mSD", false)]
-        [TestCase("The.Series.S04E10.Glee.Actually.480p.WEB-DL.x264-mSD", false)]
-        [TestCase("The.SeriesS06E11.The.Santa.Simulation.480p.WEB-DL.x264-mSD", false)]
-        [TestCase("The.Series.S02E04.480p.WEB.DL.nSD.x264-NhaNc3", false)]
-        [TestCase("The.Series.S01E08.Das.geloeschte.Ich.German.Dubbed.DL.AmazonHD.x264-TVS", false)]
-        [TestCase("The.Series.S01E04.Rod.Trip.mit.meinem.Onkel.German.DL.NetflixUHD.x264", false)]
-        [TestCase("[HorribleSubs] Series Title! S01 [Web][MKV][h264][480p][AAC 2.0][Softsubs (HorribleSubs)]", false)]
-        [TestCase("Series.Title.S13E11.Ausgebacken.German.AmazonSD.h264-4SF", false)]
-        public void should_parse_webdl480p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
-        }
-
-        [TestCase("SERIES.S03E01-06.DUAL.XviD.Bluray.AC3-REPACK.-HELLYWOOD.avi", true)]
-        [TestCase("SERIES.S03E01-06.DUAL.BDRip.XviD.AC3.-HELLYWOOD", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.BDRip.X-viD.AC3.-HELLYWOOD", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.BDRip.AC3.-HELLYWOOD", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.BDRip.XviD.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.XviD.Bluray.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("The.Series.S01E05.480p.BluRay.DD5.1.x264-HiSD", false)]
-        [TestCase("The Series (BD)(640x480(RAW) (BATCH 1) (1-13)", false)]
-        [TestCase("[Doki] Series - 02 (848x480 XviD BD MP3) [95360783]", false)]
-        [TestCase("Adventures.of.Sonic.the.Hedgehog.S01.BluRay.480i.DD.2.0.AVC.REMUX-FraMeSToR", false)]
-        [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.480i.DD.2.0.AVC.REMUX-FraMeSToR", false)]
-        public void should_parse_bluray480p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
-        }
-
-        [TestCase("The.Series.S02E10.480p.HULU.WEBRip.x264-Puffin", false)]
-        [TestCase("The.Series.S10E14.Techs.And.Balances.480p.AE.WEBRip.AAC2.0.x264-SEA", false)]
-        [TestCase("Series.Title.1x04.ITA.WEBMux.x264-NovaRip", false)]
-        public void should_parse_webrip480p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
-        }
-
-        [TestCase("The.Series.S01E05.576p.BluRay.DD5.1.x264-HiSD", false)]
-        public void should_parse_bluray576p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
-        }
-
-        [TestCase("Series - S01E01 - Title [HDTV]", false)]
-        [TestCase("Series - S01E01 - Title [HDTV-720p]", false)]
-        [TestCase("The Series S04E87 REPACK 720p HDTV x264 aAF", true)]
-        [TestCase("The.Series.S02E15.720p", false)]
-        [TestCase("S07E23 - [HDTV-720p].mkv ", false)]
-        [TestCase("Series - S22E03 - MoneyBART - HD TV.mkv", false)]
-        [TestCase("S07E23.mkv ", false)]
-        [TestCase("The.Series.S08E05.720p.HDTV.X264-DIMENSION", false)]
-        [TestCase("The.Series.S02E15.mkv", false)]
-        [TestCase(@"E:\Downloads\tv\The.Series.S01E01.720p.HDTV\ajifajjjeaeaeqwer_eppj.avi", false)]
-        [TestCase("The.Series.S01E08.Tourmaline.Nepal.720p.HDTV.x264-DHD", false)]
-        [TestCase("[Underwater-FFF] The Series - 01 (720p) [27AAA0A0]", false)]
-        [TestCase("[Doki] The Series - 07 (1280x720 Hi10P AAC) [80AF7DDE]", false)]
-        [TestCase("[Doremi].The.Series.5.Go.Go!.31.[1280x720].[C65D4B1F].mkv", false)]
-        [TestCase("[HorribleSubs]_Series_Title_-_145_[720p]", false)]
-        [TestCase("[Eveyuu] Series Title - 10 [Hi10P 1280x720 H264][10B23BD8]", false)]
-        [TestCase("The.Series.US.S12E17.HR.WS.PDTV.X264-DIMENSION", false)]
-        [TestCase("The.Series.The.Lost.Sonarr.Summer.HR.WS.PDTV.x264-DHD", false)]
-        [TestCase("The Series S01E07 - Motor zmen (CZ)[TvRip][HEVC][720p]", false)]
-        [TestCase("The.Series.S05E06.720p.HDTV.x264-FHD", false)]
-        [TestCase("Series.Title.1x01.ITA.720p.x264-RlsGrp [01/54] - \"series.title.1x01.ita.720p.x264-rlsgrp.nfo\"", false)]
-        [TestCase("[TMS-Remux].Series.Title.X.21.720p.[76EA1C53].mkv", false)]
-        public void should_parse_hdtv720p_quality(string title, bool proper)
+        [TestCase("[iNTENSiTY] Gachiakuta - Ch.100 (720p Scan HD) [859EEAFA]", false)]
+        [TestCase("[nao] Undead Unluck - Ch.239 (HD Scan)", false)]
+        [TestCase("[BitBook] Edens Zero - Ch.291 (Scan HD)", false)]
+        [TestCase("Choujin X v07 Ch.059.1 (720p SCANlation)", false)]
+        [TestCase("[The K-Team] Frieren - Ch.147 (Scan HD)", false)]
+        [TestCase("[iNTENSiTY] Dandadan - Ch.224 (720p Scan) [27AAA0A0]", false)]
+        [TestCase("[iNTENSiTY] Sakamoto Days - Ch.243 (Scan HD) REPACK", true)]
+        [TestCase("Dandadan - Ch.001 - Title [Scan-HD]", false)]
+        [TestCase("Dandadan - Ch.001 - Title [Scan-720p]", false)]
+        [TestCase("Blue.Lock.Ch.264.720p.Scan-DIMENSION", false)]
+        [TestCase("Sakamoto.Days.Ch.243.720p.Scan.HD", false)]
+        [TestCase("[Underwater-FFF] Frieren - 01 (720p) [27AAA0A0]", false)]
+        [TestCase("[HorribleSubs]_Sakamoto_Days_-_145_[720p]", false)]
+        [TestCase("[Eveyuu] Blue Lock - 10 [720x720][10B23BD8]", false)]
+        [TestCase("Series.Title.Ch.006.720p.Scan.HD-Rillant", false)]
+        [TestCase("[Kaos].Series.Title.X.21.720p.Scan.[76EA1C53].cbz", false)]
+        [TestCase("Frieren Ch.147 Scan HD", false)]
+        [TestCase("Series.Title.Ch.006.720p.Scan-Rillant", false)]
+        public void should_parse_scan_hd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanHD, proper);
         }
 
-        [TestCase("Under the Series S01E10 Let the Sonarr Begin 1080p", false)]
-        [TestCase("Series.S07E01.ARE.YOU.1080P.HDTV.X264-QCF", false)]
-        [TestCase("Series.S07E01.ARE.YOU.1080P.HDTV.x264-QCF", false)]
-        [TestCase("Series.S07E01.ARE.YOU.1080P.HDTV.proper.X264-QCF", true)]
-        [TestCase("Series - S01E01 - Title [HDTV-1080p]", false)]
-        [TestCase("[HorribleSubs] Series Title - 32 [1080p]", false)]
-        [TestCase("Series S01E07 - Sonarr zmen (CZ)[TvRip][HEVC][1080p]", false)]
-        [TestCase("The Online Series Alicization 04 vostfr FHD", false)]
-        [TestCase("Series Slayer 04 vostfr FHD.mkv", false)]
-        [TestCase("[Onii-ChanSub] The.Series - 02 vostfr (FHD 1080p 10bits).mkv", false)]
-        [TestCase("[Miaou] Series Title 02 VOSTFR FHD 10 bits", false)]
-        [TestCase("[mhastream.com]_Chapter_05_FHD.mp4", false)]
-        [TestCase("[Kousei]_One_Series_ - _609_[FHD][648A87C7].mp4", false)]
-        [TestCase("Series culpable 1x02 Culpabilidad [HDTV 1080i AVC MP2 2.0 Sub][GrupoHDS]", false)]
-        [TestCase("Series cómo pasó - 19x15 [344] Cuarenta años de baile [HDTV 1080i AVC MP2 2.0 Sub][GrupoHDS]", false)]
-        [TestCase("Super.Seires.Go.S01E02.Depths.of.Sonarr.1080i.HDTV.DD5.1.H.264-NOGRP", false)]
-        public void should_parse_hdtv1080p_quality(string title, bool proper)
+        [TestCase("[iNTENSiTY] Mao - Ch.307 (Scan FHD)", false)]
+        [TestCase("[nao] Sakamoto Days - Ch.243 (1080p Scan)", false)]
+        [TestCase("[BitBook] Blue Box - Ch.228 (FHD Scan)", false)]
+        [TestCase("[mhastream.com] Jujutsu Kaisen - Ch.271 FHD Scan", false)]
+        [TestCase("[iNTENSiTY] Goblin Slayer - Ch.093 PROPER (FHD 1080p Scan)", true)]
+        [TestCase("Record of Ragnarok Ch.001 (Scan FHD 1080p)", false)]
+        [TestCase("[iNTENSiTY] Mission Yozakura Family Ch.258 (1080i Scan FHD)", false)]
+        [TestCase("Dandadan Ch.148 1080p Scan FHD", false)]
+        [TestCase("Dandadan.Ch.148.1080P.Scan.FHD-QCF", false)]
+        [TestCase("Dandadan.Ch.148.1080P.Scan.FHD.proper-QCF", true)]
+        [TestCase("Dandadan - Ch.001 - Title [Scan-FHD]", false)]
+        [TestCase("[HorribleSubs] Sakamoto Days - 32 [1080p]", false)]
+        [TestCase("Frieren Ch.147 FRENCH FHD", false)]
+        [TestCase("Dandadan.Ch.148.FHD.Scan.cbz", false)]
+        [TestCase("[Onii-ChanSub] Kagurabachi - 02 [FHD 1080p].cbz", false)]
+        [TestCase("[Miaou] Blue Lock 02 FHD Scan", false)]
+        [TestCase("[Kousei]_Series_Title_ - _609_[FHD][648A87C7].cbz", false)]
+        [TestCase("Series.Title.Ch.011.1080i.Scan.FHD-TrollHD", false)]
+        [TestCase("Series.Title.Ch.011.1080i.Scan.FHD-NTb", false)]
+        [TestCase("Series.Title.Ch.009.1080i.UPSCALE.Scan.FHD-zebra", false)]
+        public void should_parse_scan_fhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
         }
 
-        [TestCase("My Title - S01E01 - EpTitle [HEVC 4k DTSHD-MA-6ch]", false)]
-        [TestCase("My Title - S01E01 - EpTitle [HEVC-4k DTSHD-MA-6ch]", false)]
-        [TestCase("My Title - S01E01 - EpTitle [4k HEVC DTSHD-MA-6ch]", false)]
-        [TestCase("[GM-Team][国漫][诛仙][Series Title][2022][19][HEVC][GB][4K]", false)]
-        public void should_parse_hdtv2160p_quality(string title, bool proper)
+        [TestCase("[iNTENSiTY] Ultraman - Ch.149 (4K UHD Scan)", false)]
+        [TestCase("[BitBook] Record of Ragnarok Ch.001 (Scan UHD 2160p)", false)]
+        [TestCase("[iNTENSiTY] Choujin X - 059.1 (Scan 4k)[76EA1C53]", false)]
+        [TestCase("Series Title - Ch.001 - Title [4k Scan]", false)]
+        [TestCase("Series Title - Ch.001 - Title [4K UHD Scan]", false)]
+        [TestCase("Series Title - Ch.001 - Title [Scan UHD 2160p]", false)]
+        [TestCase("[GM-Team][Series Title][2022][19][4K]", false)]
+        [TestCase("(画集・設定資料集) [Type-Moon] Fate Grand Order material XIII [Scan UHD]", false)]
+        public void should_parse_scan_uhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
         }
 
-        [TestCase("Series S01E04 Mexicos Death Train 720p WEB DL", false)]
-        [TestCase("Series Five 0 S02E21 720p WEB DL DD5 1 H 264", false)]
-        [TestCase("Series S04E22 720p WEB DL DD5 1 H 264 NFHD", false)]
-        [TestCase("Series - S11E06 - D-Yikes! - 720p WEB-DL.mkv", false)]
-        [TestCase("The.Series.S02E15.720p.WEB-DL.DD5.1.H.264-SURFER", false)]
-        [TestCase("S07E23 - [WEBDL].mkv ", false)]
-        [TestCase("Series S04E22 720p WEB-DL DD5.1 H264-EbP.mkv", false)]
-        [TestCase("Series.S04.720p.Web-Dl.Dd5.1.h264-P2PACK", false)]
-        [TestCase("Da.Series.Shows.S02E04.720p.WEB.DL.nSD.x264-NhaNc3", false)]
-        [TestCase("Series.Miami.S04E25.720p.iTunesHD.AVC-TVS", false)]
-        [TestCase("Series.S06E23.720p.WebHD.h264-euHD", false)]
-        [TestCase("Series.Title.2016.03.14.720p.WEB.x264-spamTV", false)]
-        [TestCase("Series.Title.2016.03.14.720p.WEB.h264-spamTV", false)]
-        [TestCase("Series.S01E08.Das.geloeschte.Ich.German.DD51.Dubbed.DL.720p.AmazonHD.x264-TVS", false)]
-        [TestCase("Series.Polo.S01E11.One.Hundred.Sonarrs.2015.German.DD51.DL.720p.NetflixUHD.x264.NewUp.by.Wunschtante", false)]
-        [TestCase("Series 2016 German DD51 DL 720p NetflixHD x264-TVS", false)]
-        [TestCase("Series.6x10.Basic.Sonarr.Repair.and.Replace.ITA.ENG.720p.WEB-DLMux.H.264-GiuseppeTnT", false)]
-        [TestCase("Series.6x11.Modern.Spy.ITA.ENG.720p.WEB.DLMux.H.264-GiuseppeTnT", false)]
-        [TestCase("The Series Was Dead 2010 S09E13 [MKV / H.264 / AC3/AAC / WEB / Dual Áudio / Inglês / 720p]", false)]
-        [TestCase("into.the.Series.s03e16.h264.720p-web-handbrake.mkv", false)]
-        [TestCase("Series.S01E01.The.Sonarr.Principle.720p.WEB-DL.DD5.1.H.264-BD", false)]
-        [TestCase("Series.S03E05.Griebnitzsee.German.720p.MaxdomeHD.AVC-TVS", false)]
-        [TestCase("[HorribleSubs] Series Title! S01 [Web][MKV][h264][720p][AAC 2.0][Softsubs (HorribleSubs)]", false)]
-        [TestCase("[HorribleSubs] Series Title! S01 [Web][MKV][h264][AAC 2.0][Softsubs (HorribleSubs)]", false)]
-        [TestCase("Series.Title.S04E13.960p.WEB-DL.AAC2.0.H.264-squalor", false)]
-        [TestCase("Series.Title.S16.DP.WEB.720p.DDP.5.1.H.264.PLEX", false)]
-        [TestCase("Series.Title.S01E01.Erste.Begegnungen.German.DD51.Synced.DL.720p.HBOMaxHD.AVC-TVS", false)]
-        [TestCase("Series.Title.S01E05.Tavora.greift.an.German.DL.720p.DisneyHD.h264-4SF", false)]
-        public void should_parse_webdl720p_quality(string title, bool proper)
+        [TestCase("[LuCaZ] Ultraman - Ch.142 (Retail SD)", false)]
+        [TestCase("[BitBook] Blue Lock - Ch.264 (Retail 480p)", false)]
+        [TestCase("[AniDL] Sakamoto Days - 243 [480p Retail][D-A]", false)]
+        [TestCase("[FroZen] Edens Zero - 291 [Retail SD][7F6170E6]", false)]
+        [TestCase("Yen.Press.-.Slasher.Maidens.Vol.13.2026.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Yen.Press.-.Solo.Leveling.Vol.14.2025.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Seven.Seas.Entertainment.-.Mushoku.Tensei.Vol.08.2018.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Series.Title.Ch.013.Retail.SD-CtrlSD", false)]
+        [TestCase("Series.Title.Ch.006.Retail.SD-WiDE", false)]
+        [TestCase("Series.Title.Ch.006.Retail.SD.cbz-WiDE", false)]
+        [TestCase("[AniDL] Series Title - 26 -[360p][Retail]", false)]
+        [TestCase("Series.Title.Ch.010.480p.Retail-mSD", false)]
+        [TestCase("Series.Title.Ch.004.480p.Retail.SD-NhaNc3", false)]
+        [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail][480p]", false)]
+        [TestCase("Series.Title.Ch.011.Retail.SD-4SF", false)]
+        [TestCase("Legendary.Comics.-.Lupina.Book.One.Wax.2021.Retail.Comic.eBook-BitBook", false)]
+        public void should_parse_retail_sd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
+        }
+
+        [TestCase("[danke-Empire] Sakamoto Days - Ch.231 (Retail HD)", false)]
+        [TestCase("[danke-Empire] Blue Lock - Ch.264 (Retail 720p)", false)]
+        [TestCase("[BitBook] Edens Zero v17 Ch.142 (Retail HD)", false)]
+        [TestCase("[LuCaZ] Goblin Slayer - Ch.069 (720p Retail)", false)]
+        [TestCase("[danke-Empire] Kagurabachi Ch.110 (Retail 720p HD)", false)]
+        [TestCase("[danke-Empire] Dandadan v17 Ch.148 Retail HD-aAF", false)]
+        [TestCase("Series Title Ch.004 720p Retail", false)]
+        [TestCase("Series.Title.Ch.006.720p.Retail-NhaNc3", false)]
+        [TestCase("Series.Title.Miami.Ch.025.720p.Retail-Aquila", false)]
+        [TestCase("Series.Title.Ch.023.720p.RetailHD-Kaos", false)]
+        [TestCase("Series.Title.2016.Ch.014.720p.Retail-Rillant", false)]
+        [TestCase("Series.Title.2016.Ch.014.720p.Retail.HD-1r0n", false)]
+        [TestCase("Series 2016 Ch.014 720p Retail 1r0n", false)]
+        [TestCase("Series.Title.Ch.008.Retail.HD.German.DL.720p-danke-Empire", false)]
+        [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail][720p]", false)]
+        [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail HD]", false)]
+        [TestCase("Series.Title.Ch.013.960p.Retail-squalor", false)]
+        [TestCase("Series.Title.Vol.16.Retail.720p-BitBook", false)]
+        [TestCase("Series.Title.Ch.005.Retail.HD.German.DL.720p-4SF", false)]
+        [TestCase("Yen.Press.-.Victoria.Of.Many.Faces.Vol.03.Series.2026.Retail.HD.Comic.eBook-BitBook", false)]
+        public void should_parse_retail_hd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailHD, proper);
         }
 
-        [TestCase("Series.Title.S04E01.720p.WEBRip.AAC2.0.x264-NFRiP", false)]
-        [TestCase("Series.Title.S01E07.A.Prayer.For.Mad.Sweeney.720p.AMZN.WEBRip.DD5.1.x264-NTb", false)]
-        [TestCase("Series.Title.S07E01.A.New.Home.720p.DSNY.WEBRip.AAC2.0.x264-TVSmash", false)]
-        [TestCase("Series.Title.1x04.ITA.720p.WEBMux.x264-NovaRip", false)]
-        public void should_parse_webrip720p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
-        }
-
-        [TestCase("Series S09E03 1080p WEB DL DD5 1 H264 NFHD", false)]
-        [TestCase("Two and a Half Developers of the Series S10E03 1080p WEB DL DD5 1 H 264 NFHD", false)]
-        [TestCase("Series.S08E01.1080p.WEB-DL.DD5.1.H264-NFHD", false)]
-        [TestCase("Its.Always.Sonarrs.Fault.S08E01.1080p.WEB-DL.proper.AAC2.0.H.264", true)]
-        [TestCase("This is an Easter Egg S10E03 1080p WEB DL DD5 1 H 264 REPACK NFHD", true)]
-        [TestCase("Series.S04E09.Swan.Song.1080p.WEB-DL.DD5.1.H.264-ECI", false)]
-        [TestCase("The.Big.Easter.Theory.S06E11.The.Sonarr.Simulation.1080p.WEB-DL.DD5.1.H.264", false)]
-        [TestCase("Sonarr's.Baby.S01E02.Night.2.[WEBDL-1080p].mkv", false)]
-        [TestCase("Series.Title.2016.03.14.1080p.WEB.x264-spamTV", false)]
-        [TestCase("Series.Title.2016.03.14.1080p.WEB.h264-spamTV", false)]
-        [TestCase("Series.S01.1080p.WEB-DL.AAC2.0.AVC-TrollHD", false)]
-        [TestCase("Series Title S06E08 1080p WEB h264-EXCLUSIVE", false)]
-        [TestCase("Series Title S06E08 No One PROPER 1080p WEB DD5 1 H 264-EXCLUSIVE", true)]
-        [TestCase("Series Title S06E08 No One PROPER 1080p WEB H 264-EXCLUSIVE", true)]
-        [TestCase("The.Series.S25E21.Pay.No1.1080p.WEB-DL.DD5.1.H.264-NTb", false)]
-        [TestCase("Series.S01E08.Das.geloeschte.Ich.German.DD51.Dubbed.DL.1080p.AmazonHD.x264-TVS", false)]
-        [TestCase("Death.Series.2017.German.DD51.DL.1080p.NetflixHD.x264-TVS", false)]
-        [TestCase("Series.S01E08.Pro.Gamer.1440p.BKPL.WEB-DL.H.264-LiGHT", false)]
-        [TestCase("Series.Title.S04E11.Teddy's.Choice.FHD.1080p.Web-DL", false)]
-        [TestCase("Series.S04E03.The.False.Bride.1080p.NF.WEB.DDP5.1.x264-NTb[rartv]", false)]
-        [TestCase("Series.Title.S02E02.This.Year.Will.Be.Different.1080p.AMZN.WEB...", false)]
-        [TestCase("Series.Title.S02E02.This.Year.Will.Be.Different.1080p.AMZN.WEB.", false)]
-        [TestCase("Series Title - S01E11 2020 1080p Viva MKV WEB", false)]
-        [TestCase("[HorribleSubs] Series Title! S01 [Web][MKV][h264][1080p][AAC 2.0][Softsubs (HorribleSubs)]", false)]
-        [TestCase("[LostYears] Series Title - 01-17 (WEB 1080p x264 10-bit AAC) [Dual-Audio]", false)]
-        [TestCase("Series.and.Titles.S01.1080p.NF.WEB.DD2.0.x264-SNEAkY", false)]
-        [TestCase("Series.Title.S02E02.This.Year.Will.Be.Different.1080p.WEB.H 265", false)]
-        [TestCase("Series Title Volume 2 [WEB 1080p HEVC Opus] [Netaro]", false)]
-        [TestCase("Series Title Volume 2 (WEB 1080p HEVC Opus) [Netaro]", false)]
-        [TestCase("Series.Title.S01E01.Erste.Begegnungen.German.DD51.Synced.DL.1080p.HBOMaxHD.AVC-TVS", false)]
-        [TestCase("Series.Title.S01E05.Tavora.greift.an.German.DL.1080p.DisneyHD.h264-4SF", false)]
-        [TestCase("Series.Title.S02E04.German.Dubbed.DL.AAC.1080p.WEB.AVC-GROUP", false)]
-        [TestCase("Tiny.Series.2020.DOC.S01.MULTi.1080p.ATVP.WEB.Atmos.H.265-TFA", false)]
-        [TestCase("The.Series.S25E21.Pay.No1.1080p.WEB-DL.DD5.1.H.266-GROUP", false)]
-        [TestCase("Series.Title.S04E01.1080p.WEB.H266-GROUP", false)]
-        public void should_parse_webdl1080p_quality(string title, bool proper)
+        [TestCase("[danke-Empire] Sakamoto Days - Ch.243 (Retail FHD)", false)]
+        [TestCase("[danke-Empire] Blue Box - Ch.228 (1080p Retail) PROPER", true)]
+        [TestCase("[danke-Empire] Jujutsu Kaisen v20 Ch.180 (Retail FHD)", false)]
+        [TestCase("[LuCaZ] Record of Ragnarok - 001 (Retail 1080p)", false)]
+        [TestCase("[danke-Empire] Choujin X - 069.2 (Retail FHD 1080p)", false)]
+        [TestCase("[danke-Empire] Kagurabachi Ch.110 (FHD Retail)", false)]
+        [TestCase("Series Title Ch.003 1080p Retail DL", false)]
+        [TestCase("Series.Title.Ch.001.1080p.Retail.DL-SURFER", false)]
+        [TestCase("Series.Title.Ch.022.1080p.Retail.DL-EbP.cbz", false)]
+        [TestCase("Series.Title.Vol.04.1080p.Retail-P2PACK", false)]
+        [TestCase("Series.Title.Ch.008.1080p.Retail.proper", true)]
+        [TestCase("This is a Series Easter Egg Ch.003 1080p Retail DL REPACK", true)]
+        [TestCase("Series.Title.Ch.009.1080p.Retail.DL-ECI", false)]
+        [TestCase("Series.Title.Ch.006.Retail.FHD.1080p-Rillant", false)]
+        [TestCase("Series.Title.Vol.01.1080p.Retail.DL-BitBook", false)]
+        [TestCase("Series Title Ch.008 1080p Retail-EXCLUSIVE", false)]
+        [TestCase("Series Title Ch.008 No One PROPER 1080p Retail-EXCLUSIVE", true)]
+        [TestCase("Series.Title.Ch.021.1080p.Retail-NTb", false)]
+        [TestCase("Series Title Volume 2 [Retail FullHD] [Netaro]", false)]
+        [TestCase("Series Title Volume 2 (Retail FHD) [Netaro]", false)]
+        [TestCase("Series.Title.Ch.004.Retail.FHD.DL.1080p-GROUP", false)]
+        [TestCase("[LostYears] Series Title - 01-17 (Retail 1080p)", false)]
+        [TestCase("Series.Title.Ch.011.Retail.FHD.1080p", false)]
+        [TestCase("Series.Title.Ch.003.1080p.Retail-NTb", false)]
+        public void should_parse_retail_fhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
         }
 
-        [TestCase("Series.Title.S04E01.iNTERNAL.1080p.WEBRip.x264-QRUS", false)]
-        [TestCase("Series.Title.S07E20.1080p.AMZN.WEBRip.DDP5.1.x264-ViSUM ac3.(NLsub)", false)]
-        [TestCase("Series.Title.S03E09.1080p.NF.WEBRip.DD5.1.x264-ViSUM", false)]
-        [TestCase("The Series 42 S09E13 1.54 GB WEB-RIP 1080p Dual-Audio 2019 MKV", false)]
-        [TestCase("Series.Title.1x04.ITA.1080p.WEBMux.x264-NovaRip", false)]
-        [TestCase("Series.Title.2019.S02E07.Chapter.15.The.Believer.4Kto1080p.DSNYP.Webrip.x265.10bit.EAC3.5.1.Atmos.GokiTAoE", false)]
-        [TestCase("Series.Title.S01.1080p.AMZN.WEB-Rip.DDP5.1.H.264-Telly", false)]
-        [TestCase("Series Title S01 WEBRip 1080p x266-GROUP", false)]
-        [TestCase("Series Title S01 Complete German 1080p HDR UHD WEBRip h266-GROUP", false)]
-        public void should_parse_webrip1080p_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.WebRipFHD, proper);
-        }
-
-        [TestCase("Series.Title.2016.03.14.2160p.WEB.x264-spamTV", false)]
-        [TestCase("Series.Title.2016.03.14.2160p.WEB.h264-spamTV", false)]
-        [TestCase("Series.Title.2016.03.14.2160p.WEB.PROPER.h264-spamTV", true)]
-        [TestCase("House.of.Sonarr.AK.s05e13.4K.UHD.WEB.DL", false)]
-        [TestCase("House.of.Sonarr.AK.s05e13.UHD.4K.WEB.DL", false)]
-        [TestCase("[HorribleSubs] Series Title! S01 [Web][MKV][h264][2160p][AAC 2.0][Softsubs (HorribleSubs)]", false)]
-        [TestCase("Series Title S02 2013 WEB-DL 4k H265 AAC 2Audio-HDSWEB", false)]
-        [TestCase("Series.Title.S02E02.This.Year.Will.Be.Different.2160p.WEB.H.265", false)]
-        [TestCase("Series.Title.S02E04.German.Dubbed.DL.AAC.2160p.DV.HDR.WEB.HEVC-GROUP", false)]
-        [TestCase("Series.S01.MULTi.2160p.NF.SDR.WEB.DDP.5.1.Atmos.h265-FRESH", false)]
-        [TestCase("Series.Title.2016.03.14.2160p.WEB.h266-GROUP", false)]
-        [TestCase("Series.Title.2016.03.14.2160p.WEB-DL.H.266-GROUP", false)]
-        [TestCase("Series Title S02 2013 WEB-DL 4k H266 AAC 2Audio-GROUP", false)]
-        [TestCase("Series.S01.AD.MULTi.VFF.2160p.HDR.DV.WEB.EAC3.5.1.H265-FW", false)]
-        public void should_parse_webdl2160p_quality(string title, bool proper)
+        [TestCase("[danke-Empire] Edens Zero Ch.291 (Retail UHD)", false)]
+        [TestCase("[danke-Empire] Blue Lock - Ch.264 (Retail 2160p)", false)]
+        [TestCase("[LuCaZ] Sakamoto Days - Ch.243 (Retail 4K)", false)]
+        [TestCase("Series.Title.2016.Ch.014.2160p.Retail-Rillant", false)]
+        [TestCase("Series.Title.2016.Ch.014.2160p.Retail-1r0n", false)]
+        [TestCase("Series.Title.2016.Ch.014.2160p.Retail.PROPER-danke-Empire", true)]
+        [TestCase("House.of.Series.Ch.013.4K.UHD.Retail.DL", false)]
+        [TestCase("House.of.Series.Ch.013.UHD.4K.Retail.DL", false)]
+        [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail][2160p]", false)]
+        [TestCase("Series Title Vol.02 2013 Retail 4k-Aquila", false)]
+        [TestCase("Series.Title.Ch.002.2160p.Retail", false)]
+        [TestCase("Series.Title.Ch.004.2160p.Retail-GROUP", false)]
+        [TestCase("Series.Vol.01.MULTi.2160p.Retail-FRESH", false)]
+        public void should_parse_retail_uhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailUHD, proper);
         }
 
-        [TestCase("Series S01E01.2160P AMZN WEBRIP DD2.0 HI10P X264-TROLLUHD", false)]
-        [TestCase("JUST ADD SONARR S01E01.2160P AMZN WEBRIP DD2.0 X264-TROLLUHD", false)]
-        [TestCase("The.Man.In.The.Series.S01E01.2160p.AMZN.WEBRip.DD2.0.Hi10p.X264-TrollUHD", false)]
-        [TestCase("The Man In the Series S01E01 2160p AMZN WEBRip DD2.0 Hi10P x264-TrollUHD", false)]
-        [TestCase("House.of.Sonarr.AK.S05E08.Chapter.60.2160p.NF.WEBRip.DD5.1.x264-NTb.NLsubs", false)]
-        [TestCase("Sonarr Saves the World S01 2160p Netflix WEBRip DD5.1 x264-TrollUHD", false)]
-        public void should_parse_webrip2160p_quality(string title, bool proper)
+        [TestCase("Jujutsu Kaisen Ch.271 (Hybrid SD)", false)]
+        [TestCase("[Aquila] Mao - Ch.307 (Hybrid SD Restored)[0BB96AD8]", false)]
+        [TestCase("[danke-Empire] Goblin Slayer - Ch.093 (Hybrid 480p)", false)]
+        [TestCase("[iNTENSiTY] Kagurabachi - 110 (480p Hybrid)", false)]
+        [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.REPACK-danke-Empire", true)]
+        [TestCase("Dynamite.-.Fire.And.Ice.Nekron.One.Shot.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Dynamite.-.Gargoyles.Winter.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Andrews.McMeel.-.One.Cup.At.A.Time.A.Cat.s.Cafe.Collection.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("One.Peace.Ebooks-Multi.Mind.Mayhem.Vol.07.2023.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Image.Comics-Excellence.Vol.02.The.Present.Tense.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Series.Title.Ch.001.Hybrid.SD.480i-FraMeSToR", false)]
+        [TestCase("Series.Title.Ch.005.480p.Hybrid-HiSD", false)]
+        [TestCase("Series.Title.Ch.005.576p.Hybrid-HiSD", false)]
+        [TestCase("[Doki] Series Title - 02 (548x480 Hybrid) [95360783]", false)]
+        [TestCase("Series Title (Hybrid)(640x480) (BATCH 1) (1-13)", false)]
+        public void should_parse_hybrid_sd_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
         }
 
-        [TestCase("SERIES.S03E01-06.DUAL.Bluray.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("Series - S01E03 - Come Fly With Me - 720p BluRay.mkv", false)]
-        [TestCase("The Big Series.S03E01.The Sonarr Can Opener.m2ts", false)]
-        [TestCase("Series.S01E02.Chained.Sonarr.[Bluray720p].mkv", false)]
-        [TestCase("[FFF] DATE A Sonarr Dev - 01 [BD][720p-AAC][0601BED4]", false)]
-        [TestCase("[coldhell] Series v3 [BD720p][03192D4C]", false)]
-        [TestCase("[RandomRemux] Series - 01 [720p BD][043EA407].mkv", false)]
-        [TestCase("[Kaylith] Series Friends Specials - 01 [BD 720p AAC][B7EEE164].mkv", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.Blu-ray.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.720p.Blu-ray.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("[Elysium]Lucky.Series.01(BD.720p.AAC.DA)[0BB96AD8].mkv", false)]
-        [TestCase("Series.Galaxy.S01E01.33.720p.HDDVD.x264-SiNNERS.mkv", false)]
-        [TestCase("The.Series.S01E07.RERIP.720p.BluRay.x264-DEMAND", true)]
-        [TestCase("Sans.Series.De.Traces.FRENCH.720p.BluRay.x264-FHD", false)]
-        [TestCase("Series.Black.1x01.Selezione.Naturale.ITA.720p.BDMux.x264-NovaRip", false)]
-        [TestCase("Series.Hunter.S02.720p.Blu-ray.Remux.AVC.FLAC.2.0-SiCFoI", false)]
-        [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.720p.DD.2.0.AVC.REMUX-FraMeSToR", false)]
-        public void should_parse_bluray720p_quality(string title, bool proper)
+        [TestCase("[Aquila] Frieren - Ch.138 (Hybrid HD)[FFF]", false)]
+        [TestCase("[Aquila] Dandadan Ch.148 [HY 720p Hybrid][043EA407]", false)]
+        [TestCase("[Aquila] Choujin X v07 Ch.059.1 [Hybrid 720p][B7EEE164]", false)]
+        [TestCase("[Aquila] Mao Ch.229 [HB HD Hybrid][0BB96AD8]", false)]
+        [TestCase("[iNTENSiTY] Blue Box Ch.172 720p Hybrid", false)]
+        [TestCase("MANGA.Ch.001-006.DUAL.720p.HyBriD-Aquila", false)]
+        [TestCase("Series - Ch.003 - Come Fly With Me - 720p Hybrid.cbz", false)]
+        [TestCase("Series.Ch.002.Chained.[Hybrid720p].cbz", false)]
+        [TestCase("[FFF] DATE A Series Dev - 01 [Hybrid][720p][0601BED4]", false)]
+        [TestCase("[coldhell] Series v3 [Hybrid720p][03192D4C]", false)]
+        [TestCase("[RandomRemux] Series - 01 [720p Hybrid][043EA407].cbz", false)]
+        [TestCase("[Kaylith] Series Friends Specials - 01 [Hybrid 720p][B7EEE164].cbz", false)]
+        [TestCase("[Elysium]Lucky.Series.01(Hybrid.720p)[0BB96AD8].cbz", false)]
+        [TestCase("Series.Title.Ch.007.RERIP.720p.Hybrid-DEMAND", true)]
+        [TestCase("Series.Title.ITA.720p.Hybrid-NovaRip", false)]
+        [TestCase("Series.Hunter.Vol.02.720p.Hybrid.Repack-SiCFoI", true)]
+        [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
+        [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.Repack-danke-Empire", true)]
+        public void should_parse_hybrid_hd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridHD, proper);
         }
 
-        [TestCase("Series - S01E03 - Come Fly With Me - 1080p BluRay.mkv", false)]
-        [TestCase("Sonarr.Of.Series.S02E13.1080p.BluRay.x264-AVCDVD", false)]
-        [TestCase("Series.S01E02.Chained.Heat.[Bluray1080p].mkv", false)]
-        [TestCase("[FFF] Series no Muromi-san - 10 [BD][1080p-FLAC][0C4091AF]", false)]
-        [TestCase("[coldhell] Series v2 [BD1080p][5A45EABE].mkv", false)]
-        [TestCase("[Kaylith] Series Friends Specials - 01 [BD 1080p FLAC][429FD8C7].mkv", false)]
-        [TestCase("[Zurako] Log Series - 01 - The Sonarr (BD 1080p AAC) [7AE12174].mkv", false)]
-        [TestCase("SERIES.S03E01-06.DUAL.1080p.Blu-ray.AC3.-HELLYWOOD.avi", false)]
-        [TestCase("[Coalgirls]_Series!!_01_(1920x1080_Blu-ray_FLAC)_[8370CB8F].mkv", false)]
-        [TestCase("Planet.Series.S01E11.Code.Deep.1080p.HD-DVD.DD.VC1-TRB", false)]
-        [TestCase("Series Away(2001) Bluray FHD Hi10P.mkv", false)]
-        [TestCase("S for Series 2005 1080p UHD BluRay DD+7.1 x264-LoRD.mkv", false)]
-        [TestCase("Series.Title.2011.1080p.UHD.BluRay.DD5.1.HDR.x265-CtrlHD.mkv", false)]
-        [TestCase("Fall.Of.The.Release.Groups.S02E13.1080p.BDLight.x265-AVCDVD", false)]
-        [TestCase("Series Title S01E01 1080p BluRay DD 5 1 Atmos x266-GROUP", false)]
-        public void should_parse_bluray1080p_quality(string title, bool proper)
+        [TestCase("[Aquila] Frieren - Ch.147 (Hybrid FHD)[FFF]", false)]
+        [TestCase("[Aquila] Gachiakuta Ch.100 [Hybrid 1080p][5A45EABE]", false)]
+        [TestCase("[Aquila] Kagurabachi - 057 [Hybrid 1080p][429FD8C7]", false)]
+        [TestCase("[Aquila] Sakamoto Days Ch.181 (Hybrid FHD) [7AE12174]", false)]
+        [TestCase("Undead Unluck Ch.239 (1080p Hybrid FHD)", false)]
+        [TestCase("Series - Ch.003 - Come Fly With Me - 1080p Hybrid.cbz", false)]
+        [TestCase("Series.Ch.002.Chained.[Hybrid1080p].cbz", false)]
+        [TestCase("[FFF] Series no Muromi-san - 10 [Hybrid][1080p][0C4091AF]", false)]
+        [TestCase("[coldhell] Series v2 [Hybrid1080p][5A45EABE].cbz", false)]
+        [TestCase("[Kaylith] Series Friends Specials - 01 [Hybrid 1080p][429FD8C7].cbz", false)]
+        [TestCase("[Zurako] Log Series - 01 - The Title (Hybrid 1080p) [7AE12174].cbz", false)]
+        [TestCase("MANGA.Ch.001-006.1080p.Hybrid-danke-Empire", false)]
+        [TestCase("[Coalgirls]_Series!!_01_(1920x1080_Hybrid)_[8370CB8F].cbz", false)]
+        [TestCase("Series Away(2001) Hybrid Repack FHD.cbz", true)]
+        [TestCase("Fall.Of.The.Release.Groups.Ch.013.1080p.Hybrid-AVCDVD", false)]
+        [TestCase("Series.Title.2011.1080p.Hybrid.Repack-CtrlHD.cbz", true)]
+        public void should_parse_hybrid_fhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridFHD, proper);
         }
 
-        [TestCase("Series!!! on ICE - S01E12[JP BD Remux][ENG subs]", false)]
-        [TestCase("Series.Title.S01E08.The.Well.BluRay.1080p.AVC.DTS-HD.MA.5.1.REMUX-FraMeSToR", false)]
-        [TestCase("Series.Title.2x11.Nato.Per.La.Truffa.Bluray.Remux.AVC.1080p.AC3.ITA", false)]
-        [TestCase("Series.Title.2x11.Nato.Per.La.Truffa.Bluray.Remux.AVC.AC3.ITA", false)]
-        [TestCase("Series.Title.S03E01.The.Calm.1080p.DTS-HD.MA.5.1.AVC.REMUX-FraMeSToR", false)]
-        [TestCase("Series Title Volume 2 (BDRemux 1080p HEVC FLAC) [Netaro]", false)]
-        [TestCase("[Vodes] Series Title - Other Title (2020) [BDRemux 1080p HEVC Dual-Audio]", false)]
-        [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.1080p.DD.2.0.AVC.REMUX-FraMeSToR", false)]
-        [TestCase("Series Title S01 2018 1080p BluRay Hybrid-REMUX AVC TRUEHD 5.1 Dual Audio-ZR-", false)]
-        [TestCase("Series.Title.S01.2018.1080p.BluRay.Hybrid-REMUX.AVC.TRUEHD.5.1.Dual.Audio-ZR-", false)]
-        public void should_parse_bluray1080p_remux_quality(string title, bool proper)
-        {
-            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
-        }
-
-        [TestCase("Series.Title.US.s05e13.4K.UHD.Bluray", false)]
-        [TestCase("Series.Title.US.s05e13.UHD.4K.Bluray", false)]
-        [TestCase("[DameDesuYo] Series Bundle - Part 1 (BD 4K 8bit FLAC)", false)]
-        [TestCase("Series.Title.2014.2160p.UHD.BluRay.X265-IAMABLE.mkv", false)]
-        [TestCase("Series.Title.2014.2160p.UHD.BluRay.X265-IAMABLE.mkv", false)]
-        [TestCase("Series.Title.S05EO1.Chapter.Title.2160p.BDRip.AAC.7.1.HDR10.x265.10bit-Markll", false)]
-        [TestCase("Series Title S01E01 2160p UHD BluRay H266-GROUP", false)]
-        public void should_parse_bluray2160p_quality(string title, bool proper)
+        [TestCase("[Aquila] Blue Lock - Ch.264 [Hybrid UHD]", false)]
+        [TestCase("[Aquila] Dandadan Ch.148 [4K Hybrid]", false)]
+        [TestCase("[Aquila] Dark Gathering v17 (2160p Hybrid UHD)", false)]
+        [TestCase("Series.Title.Ch.013.4K.UHD.Hybrid", false)]
+        [TestCase("Series.Title.Ch.013.UHD.4K.Hybrid", false)]
+        [TestCase("[DameDesuYo] Series Bundle - Part 1 (Hybrid 4K)", false)]
+        [TestCase("Series.Title.2014.2160p.UHD.Hybrid-IAMABLE.cbz", false)]
+        [TestCase("Series.Title.Ch.001.2160p.Hybrid-Markll", false)]
+        public void should_parse_hybrid_uhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridUHD, proper);
         }
 
-        [TestCase("Series!!! on ICE - S01E12[JP BD 2160p Remux][ENG subs]", false)]
-        [TestCase("Series.Title.S01E08.The.Sonarr.BluRay.2160p.AVC.DTS-HD.MA.5.1.REMUX-FraMeSToR", false)]
-        [TestCase("Series.Title.2x11.Nato.Per.The.Sonarr.Bluray.Remux.AVC.2160p.AC3.ITA", false)]
-        [TestCase("[Dolby Vision] Sonarr.of.Series.S07.MULTi.UHD.BLURAY.REMUX.DV-NoTag", false)]
-        [TestCase("Adventures.of.Sonic.the.Hedgehog.S01E01.Best.Hedgehog.2160p.DD.2.0.AVC.REMUX-FraMeSToR", false)]
-        [TestCase("Series Title S01 2018 2160p BluRay Hybrid-REMUX AVC TRUEHD 5.1 Dual Audio-ZR-", false)]
-        [TestCase("Series.Title.S01.2018.2160p.BluRay.Hybrid-REMUX.AVC.TRUEHD.5.1.Dual.Audio-ZR-", false)]
-        public void should_parse_bluray2160p_remux_quality(string title, bool proper)
+        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital SD)", false)]
+        [TestCase("Series Title (2024) (Digital) (1r0n)", false)]
+        [TestCase("Dandadan v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", false)]
+        [TestCase("Series.Title.Ch.001.Digital.SD-Zone-Empire", false)]
+        [TestCase("Doom_s_Division_v01__2026___digital___Marika-Empire_", false)]
+        [TestCase("[sandoe41] Monster Musume Vol. 01 (Digital) (DigitalSeriesFan)", false)]
+        [TestCase("Blue Lock 265 (2024) (Digital) (danke-Empire)", false)]
+        [TestCase("Capes_004__2026___Digital___Zone-Empire_", false)]
+        [TestCase("Astro Baby v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", false)]
+        [TestCase("Jujutsu Kaisen v00-29 + 264-271 (2021-2026) (Digital) (1r0n)", false)]
+        [TestCase("Old Knight in the Frontier - Bard Roehn v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", false)]
+        [TestCase("[Unpaid Ferryman] Gamaran: Shura v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", false)]
+        [TestCase("The Fledgling Demon Lord's Starter Shop 001-028 (Digital) (Aquila)", false)]
+        [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", false)]
+        [TestCase("Ultimate_X-Men_By_Peach_Momoko_v03__2026___digital___Marika-Empire_", false)]
+        public void should_parse_digital_sd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+        }
+
+        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital HD]", false)]
+        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital HD 720p)", false)]
+        [TestCase("Gargoyles_Winter_Special_2025_001__2025___One_Shot___Digital-HD___LeDuch_", false)]
+        [TestCase("Fire_and_Ice_-_Nekron__2025___One-Shot___Digital-HD___LeDuch_", false)]
+        [TestCase("Aggie__2025___One_Shot___AWA_Studios___Digital-HD___webp___LeDuch_", false)]
+        [TestCase("Gargoyles_Winter_Special_2025_001__2025___One_Shot___Dynamite_Entertainment___Digital-HD___webp___LeDuch_", false)]
+        [TestCase("Series.Title.Ch.001.Digital.HD-Salem-Empire", false)]
+        [TestCase("Uncle_Scrooge_005__Legacy_465__-_First_Aiders_of_Dawson__2026___2_covers___digital-HD___Salem-Empire_", false)]
+        public void should_parse_digital_hd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital FHD)", false)]
+        [TestCase("[Son_of_Ultron-Empire] Blue Box - Ch.228 Digital.FHD.1080p", false)]
+        [TestCase("[Kileko-Empire] Sakamoto Days - Ch.243 (Digital 1080p)", false)]
+        [TestCase("[Marika-Empire] Jujutsu Kaisen - Ch.271 (Digital FHD)", false)]
+        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital FHD]", false)]
+        [TestCase("Series.Title.Ch.008.Digital.1080p-FraMeSToR", false)]
+        [TestCase("Series.Title.2x11.Digital.FHD.1080p.ITA", false)]
+        [TestCase("Series.Title.Ch.001.1080p.Digital-FraMeSToR", false)]
+        [TestCase("Series Title Volume 2 (Digital 1080p) [Netaro]", false)]
+        [TestCase("[Vodes] Series Title (2020) [Digital 1080p]", false)]
+        [TestCase("Series Title Vol.01 2018 1080p Digital-ZR-", false)]
+        [TestCase("Series.Title.Vol.01.2018.1080p.Digital-ZR-", false)]
+        [TestCase("Series!!! on ICE - Ch.012[JP Digital FHD]", false)]
+        [TestCase("Series.Title.Ch.008.Digital.FHD.1080p-FraMeSToR", false)]
+        public void should_parse_digital_fhd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+        }
+
+        [TestCase("[Marika-Empire] Sakamoto Days Ch.243 Digital.UHD.2160p", false)]
+        [TestCase("[Kileko-Empire] Blue Lock Ch.264 [Digital UHD]", false)]
+        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital 2160p]", false)]
+        [TestCase("Series!!! on ICE - Ch.012[JP Digital 2160p]", false)]
+        [TestCase("Series.Title.Ch.008.Digital.2160p-FraMeSToR", false)]
+        [TestCase("Series.Title.2x11.Digital.UHD.2160p.ITA", false)]
+        [TestCase("Series.Title.Vol.07.MULTi.UHD.Digital-NoTag", false)]
+        [TestCase("Series Title Vol.01 2018 2160p Digital-ZR-", false)]
+        [TestCase("Series.Title.Vol.01.2018.2160p.Digital-ZR-", false)]
+        public void should_parse_digital_uhd_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalUHD, proper);
         }
 
-        [TestCase("POI S02E11 1080i HDTV DD5.1 MPEG2-TrollHD", false)]
-        [TestCase("How I Met Your Developer S01E18 Nothing Good Happens After Sonarr 720p HDTV DD5.1 MPEG2-TrollHD", false)]
-        [TestCase("The Series S01E11 The Finals 1080i HDTV DD5.1 MPEG2-TrollHD", false)]
-        [TestCase("Series.Title.S07E11.1080i.HDTV.DD5.1.MPEG2-NTb.ts", false)]
-        [TestCase("Game of Series S04E10 1080i HDTV MPEG2 DD5.1-CtrlHD.ts", false)]
-        [TestCase("Series.Title.S02E05.1080i.HDTV.DD2.0.MPEG2-NTb.ts", false)]
-        [TestCase("Show - S03E01 - Chapter Title Raw-HD.ts", false)]
-        [TestCase("Series.Title.S10E09.Title.1080i.UPSCALE.HDTV.DD5.1.MPEG2-zebra", false)]
-        [TestCase("Series.Title.2011-08-04.1080i.HDTV.MPEG-2-CtrlHD", false)]
-        public void should_parse_raw_quality(string title, bool proper)
+        [TestCase("[Marika-Empire] Series Title Ch.001 (Digital Vector)", false)]
+        [TestCase("Series.Title.Ch.012.Digital.Vector-Empire", false)]
+        [TestCase("Series Title Vol.03 (Digital Vector) (danke-Empire)", false)]
+        [TestCase("[LuCaZ] Series Title - 042 [Digital Vector][SVG]", false)]
+        [TestCase("Series.Title.Vol.05.Vector.Digital-BitBook", false)]
+        public void should_parse_digital_vector_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalVector, proper);
+        }
+
+        [TestCase("[SeriesDex] Frieren - Ch.147 (WebRip CAM)", false)]
+        [TestCase("Series.Title.Ch.010.WebRip.CAM-Puffin", false)]
+        [TestCase("Series.Title.Ch.014.WEBRip.Cam-SEA", false)]
+        [TestCase("[SeriesDex] Dark Gathering - Ch.001 (CAM WebRip)", false)]
+        [TestCase("Series.Title.Ch.004.ITA.WEBRip.CAM-NovaRip", false)]
+        public void should_parse_webrip_cam_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipCAM, proper);
+        }
+
+        [TestCase("Dandadan Ch.001 WEBMux SD", false)]
+        [TestCase("[SeriesDex] Frieren - Ch.147 (480p WebRip)", false)]
+        [TestCase("Insomniacs After School Ch.001 MD SD", false)]
+        [TestCase("Series.Title.Ch.010.480p.WEBRip-Puffin", false)]
+        [TestCase("Series.Title.Ch.014.480p.WEBRip-SEA", false)]
+        [TestCase("Series.Title.Ch.004.ITA.WEBMux-NovaRip", false)]
+        [TestCase("Series.Title.Ch.001.WEBRip.SD-SeriesDex", false)]
+        [TestCase("[SeriesDex] Series Title - 004 [WebRip SD][48CE2D0F]", false)]
+        public void should_parse_webrip_sd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+        }
+
+        [TestCase("Dandadan Ch.001 WEBMux HD", false)]
+        [TestCase("[SeriesDex] Dark Gathering - Ch.001 (720p WebRip)", false)]
+        [TestCase("Frieren Ch.147 MD HD", false)]
+        [TestCase("Insomniacs After School Ch.001 WEBMux 720p", false)]
+        [TestCase("Series.Title.Ch.001.720p.WEBRip-NFRiP", false)]
+        [TestCase("Series.Title.Ch.007.720p.WEBRip-NTb", false)]
+        [TestCase("Series.Title.Ch.001.720p.WEBRip-SeriesDex", false)]
+        [TestCase("Series.Title.Ch.004.ITA.720p.WEBMux-NovaRip", false)]
+        public void should_parse_webrip_hd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("[SeriesDex] Gachiakuta - Ch.100 (1080p WebRip FHD)", false)]
+        [TestCase("Dandadan Ch.001 WEBMux FHD", false)]
+        [TestCase("Frieren Ch.147 MD FHD", false)]
+        [TestCase("[SeriesDex] Undead Unluck - Ch.239 (WebRip 1080p FHD)", false)]
+        [TestCase("Series.Title.Ch.001.iNTERNAL.1080p.WEBRip-QRUS", false)]
+        [TestCase("Series.Title.Ch.020.1080p.WEBRip-ViSUM", false)]
+        [TestCase("Series.Title.Ch.009.1080p.WEBRip-ViSUM", false)]
+        [TestCase("Series Title 42 Ch.013 WEB-RIP 1080p 2019", false)]
+        [TestCase("Series.Title.Ch.004.ITA.1080p.WEBMux-NovaRip", false)]
+        [TestCase("Series.Title.Vol.01.1080p.WEB-Rip-Telly", false)]
+        public void should_parse_webrip_fhd_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipFHD, proper);
+        }
+
+        [TestCase("[danke-Empire] Series Title Vol.01 (Master Edition)", false)]
+        [TestCase("Series.Title.Vol.03.Master.2160p-BitBook", false)]
+        [TestCase("[LuCaZ] Series Title - Ch.042 (Master UHD)", false)]
+        [TestCase("Series.Title.Ch.001.Master.4K-FraMeSToR", false)]
+        [TestCase("Series Title Vol.01-12 (Master) (danke-Empire)", false)]
+        [TestCase("Series.Title.Vol.05.Master-Rillant", false)]
+        [TestCase("[Aquila] Series Title v01 [Master 2160p]", false)]
+        public void should_parse_master_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[danke-Empire] Series Title Vol.01 (Master Vector)", false)]
+        [TestCase("Series.Title.Vol.03.Master.Vector-BitBook", false)]
+        [TestCase("[LuCaZ] Series Title - Ch.042 (Master Vector SVG)", false)]
+        [TestCase("Series.Title.Ch.001.MasterVector-FraMeSToR", false)]
+        [TestCase("Series Title Vol.01-12 (Master Vector) (danke-Empire)", false)]
+        public void should_parse_master_vector_quality(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.MasterVector, proper);
+        }
+
+        [TestCase("[ScanGroup] Series Title Ch.001 (640x480) [Scan]", false)]
+        [TestCase("[ScanGroup] Series Title Ch.001 (848x480) [Scan]", false)]
+        [TestCase("[ScanGroup] 呪術廻戦 Ch.271 (640x480) [スキャン]", false)]
+        [TestCase("[스캔팀] 원피스 Ch.1120 (848x480) [스캔]", false)]
+        [TestCase("[ScanGroup] Series Title Ch.001 (1280x720) [Scan]", false)]
+        public void should_parse_scan_cam_from_wxh_height_measured(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanCAM, proper);
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (764x1200) [Scan]", false)]
+        [TestCase("[ScanGroup] Series Title Vol.05 (800x1280) [Scan]", false)]
+        [TestCase("[翻訳組] 呪術廻戦 Vol.29 (800x1200) [スキャン]", false)]
+        [TestCase("[스캔팀] 원피스 Vol.108 (800x1280) [스캔]", false)]
+        [TestCase("[ทีมแปล] วันพีซ Vol.108 (764x1200) [สแกน]", false)]
+        [TestCase("[扫描组] 咒术回战 Vol.29 (800x1200) [扫描]", false)]
+        [TestCase("[ScanGroup] Series Title Ch.001 (1920x1080) [Scan]", false)]
+        public void should_parse_scan_sd_from_wxh_height_measured(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (1200x1800) [Scan]", false)]
+        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (1200x1800) [スキャン]", false)]
+        [TestCase("[스캔팀] 원피스 Vol.108 (1200x1800) [스캔]", false)]
+        [TestCase("[สแกนไทย] วันพีซ Vol.108 (1200x1800) [สแกน]", false)]
+        [TestCase("[扫描组] 咒术回战 Vol.29 (1200x1800) [扫描]", false)]
+        [TestCase("[ScanGroup] Series Title Ch.001 (3840x2160) [Scan]", false)]
+        public void should_parse_scan_hd_from_wxh_height_measured(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (1600x2400) [Retail]", false)]
+        [TestCase("[翻訳組] 呪術廻戦 Vol.29 (1600x2400) [公式版]", false)]
+        [TestCase("[스캔팀] Solo Leveling Vol.14 (1600x2400) [리테일]", false)]
+        [TestCase("[ทีมแปล] นารูโตะ Vol.72 (1600x2400) [ขายปลีก]", false)]
+        [TestCase("[扫图组] 海贼王 Vol.108 (1600x2400) [正版]", false)]
+        public void should_parse_retail_fhd_from_wxh_height_measured(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.01 (2480x3508) [Master]", false)]
+        [TestCase("[翻訳組] ナルト Vol.72 (2480x3508) [マスター]", false)]
+        [TestCase("[한국팀] 원피스 Vol.108 (2480x3508) [마스터]", false)]
+        [TestCase("[TH-Scans] วันพีซ Vol.108 (2480x3508) [มาสเตอร์]", false)]
+        [TestCase("[翻译组] 海贼王 Vol.108 (2480x3508) [原版]", false)]
+        public void should_parse_master_from_wxh_uhd_height_measured(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[WebGroup] Manhwa Title Ch.001 (400x2000) [WebRip]", false)]
+        public void should_parse_webrip_cam_from_webtoon_strip(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipCAM, proper);
+        }
+
+        [TestCase("[WebGroup] 신의 탑 Ch.600 (800x5000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Tower of God Ch.600 (800x5000) [WebRip]", false)]
+        [TestCase("[ทีมแปล] Manhwa Title Ch.001 (800x4000) [เว็บริป]", false)]
+        public void should_parse_webrip_sd_from_webtoon_strip(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+        }
+
+        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (1200x4000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Solo Leveling Ch.200 (1200x4000) [WebRip]", false)]
+        public void should_parse_webrip_hd_from_webtoon_strip(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("[WebGroup] Manhwa Title Ch.001 (1800x6000) [Digital]", false)]
+        public void should_parse_digital_fhd_from_webtoon_strip(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+        }
+
+        [TestCase("[翻訳組] 呪術廻戦 Vol.29 Ch.271 (デジタル)", false)]
+        [TestCase("[翻訳組] ナルト Vol.72 (デジタル SD)", false)]
+        public void should_parse_japanese_digital_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+        }
+
+        [TestCase("[スキャン組] ナルト Vol.72 (デジタル HD)", false)]
+        [TestCase("ワンピース Vol.108 デジタル 720p (danke-Empire)", false)]
+        [TestCase("ワンピース Vol.108 デジタル 1080p (danke-Empire)", false)]
+        public void should_parse_japanese_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[翻訳組] 鬼滅の刃 Vol.23 (デジタル FHD)", false)]
+        public void should_parse_japanese_digital_fhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+        }
+
+        [TestCase("[翻訳組] ジョジョ Vol.01 (デジタル UHD)", false)]
+        [TestCase("ワンピース Vol.108 デジタル 2160p (danke-Empire)", false)]
+        public void should_parse_japanese_digital_uhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalUHD, proper);
+        }
+
+        [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン SD)", false)]
+        public void should_parse_japanese_scan_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+        }
+
+        [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン HD)", false)]
+        [TestCase("[スキャン] チェンソーマン Vol.17 スキャン 720p", false)]
+        [TestCase("[スキャン] チェンソーマン Vol.17 スキャン 1080p", false)]
+        public void should_parse_japanese_scan_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("鬼滅の刃 Vol.23 スキャン FHD (ScanGroup)", false)]
+        public void should_parse_japanese_scan_fhd(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
         }
 
-        [TestCase("The.Series.S02E15", false)]
-        [TestCase("Series.Title - 11x11 - Title", false)]
-        [TestCase("Series.Title.S01E01.webm", false)]
-        [TestCase("Series.Title.S01E01.The.Web.MT-dd", false)]
+        [TestCase("[スキャン組] ワンピース Vol.108 (スキャン UHD)", false)]
+        [TestCase("進撃の巨人 Vol.34 スキャン 2160p (ScanGroup)", false)]
+        public void should_parse_japanese_scan_uhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
+        }
+
+        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 SD)", false)]
+        public void should_parse_japanese_retail_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
+        }
+
+        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 HD)", false)]
+        [TestCase("[グループ] SPY×FAMILY Vol.13 (公式版 720p)", false)]
+        [TestCase("[グループ] SPY×FAMILY Vol.13 (公式版 1080p)", false)]
+        public void should_parse_japanese_retail_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+        }
+
+        [TestCase("ジョジョの奇妙な冒険 Vol.01 公式版 FHD (ScanGroup)", false)]
+        public void should_parse_japanese_retail_fhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
+        }
+
+        [TestCase("[翻訳組] ワンピース Vol.108 (公式版 UHD)", false)]
+        [TestCase("ナルト Vol.72 公式版 4K (ScanGroup)", false)]
+        public void should_parse_japanese_retail_uhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailUHD, proper);
+        }
+
+        [TestCase("[グループ] ハンター×ハンター Vol.37 (ハイブリッド HD)", false)]
+        [TestCase("ブリーチ Vol.74 ハイブリッド 1080p (ScanGroup)", false)]
+        public void should_parse_japanese_hybrid_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+        }
+
+        [TestCase("ブリーチ Vol.74 ハイブリッド FHD (ScanGroup)", false)]
+        public void should_parse_japanese_hybrid_fhd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.HybridFHD, proper);
+        }
+
+        [TestCase("[グループ] ナルト Vol.72 (マスター)", false)]
+        [TestCase("進撃の巨人 Vol.34 マスター 2160p (ScanGroup)", false)]
+        public void should_parse_japanese_master(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ SD)", false)]
+        public void should_parse_japanese_webrip_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+        }
+
+        [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ HD)", false)]
+        public void should_parse_japanese_webrip_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("[翻译组] 火影忍者 Vol.72 (数字版)", false)]
+        public void should_parse_chinese_digital_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+        }
+
+        [TestCase("[扫图组] 海贼王 Vol.108 (数字版 HD)", false)]
+        [TestCase("[中文组] 黑色四叶草 Vol.35 (數位版 HD)", false)]
+        public void should_parse_chinese_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 SD)", false)]
+        public void should_parse_chinese_scan_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+        }
+
+        [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 HD)", false)]
+        [TestCase("[扫图组] 猎人 Vol.37 (掃描 720p)", false)]
+        public void should_parse_chinese_scan_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("[翻译组] 龙珠超 Vol.21 (正版 HD)", false)]
+        public void should_parse_chinese_retail_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+        }
+
+        [TestCase("[扫图组] 海贼王 Vol.108 (混合版 HD)", false)]
+        public void should_parse_chinese_hybrid_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+        }
+
+        [TestCase("[翻译组] 灌篮高手 Vol.31 (原版 2160p)", false)]
+        [TestCase("海贼王 Vol.108 原版 (ScanCN)", false)]
+        public void should_parse_chinese_master(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[翻译组] 咒术回战 Vol.29 (网络版 HD)", false)]
+        public void should_parse_chinese_webrip_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("[한국팀] 갓 오브 하이스쿨 Vol.10 (디지털)", false)]
+        public void should_parse_korean_digital_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+        }
+
+        [TestCase("[스캔팀] 나 혼자만 레벨업 Vol.14 (디지털 HD)", false)]
+        public void should_parse_korean_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[스캔팀] 원피스 Vol.108 (스캔 HD)", false)]
+        public void should_parse_korean_scan_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("[스캔팀] 드래곤볼 슈퍼 Vol.21 (리테일 HD)", false)]
+        public void should_parse_korean_retail_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+        }
+
+        [TestCase("[스캔팀] 주술회전 Vol.29 (하이브리드 HD)", false)]
+        public void should_parse_korean_hybrid_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+        }
+
+        [TestCase("[한국팀] 원피스 Vol.108 (마스터 2160p)", false)]
+        [TestCase("나루토 Vol.72 마스터 (KR-Scans)", false)]
+        public void should_parse_korean_master(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[스캔팀] 블리치 Vol.74 (웹립 HD)", false)]
+        public void should_parse_korean_webrip_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล)", false)]
+        public void should_parse_thai_digital_sd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+        }
+
+        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล HD)", false)]
+        public void should_parse_thai_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[สแกนไทย] จูจุตสึไคเซ็น Vol.29 (สแกน HD)", false)]
+        public void should_parse_thai_scan_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("[ทีมแปล] นารูโตะ Vol.72 (ขายปลีก HD)", false)]
+        public void should_parse_thai_retail_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+        }
+
+        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ไฮบริด HD)", false)]
+        public void should_parse_thai_hybrid_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+        }
+
+        [TestCase("[TH-Scans] วันพีซ Vol.108 (มาสเตอร์ 2160p)", false)]
+        [TestCase("นารูโตะ Vol.72 มาสเตอร์ (ThaiScans)", false)]
+        public void should_parse_thai_master(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.Master, proper);
+        }
+
+        [TestCase("[ทีมแปล] ดาบพิฆาตอสูร Vol.23 (เว็บริป HD)", false)]
+        public void should_parse_thai_webrip_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+        }
+
+        [TestCase("Series.Title.Bd.39.Einzelhandel.HD.Comic.eBook-ScanGroup", false)]
+        [TestCase("[ScanDE] Attack on Titan Band 34 (Einzelhandel HD)", false)]
+        public void should_parse_german_retail_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+        }
+
+        [TestCase("[Glenat] Dragon Ball Super T21 (Numérique HD)", false)]
+        public void should_parse_french_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation HD)", false)]
+        public void should_parse_french_scan_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+        }
+
+        [TestCase("[StarComics] Dragon Ball Super Vol.21 (Digitale HD)", false)]
+        public void should_parse_italian_digital_hd(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+        }
+
+        [TestCase("Dandadan.Ch.001", false)]
+        [TestCase("Frieren - Ch.147", false)]
+        [TestCase("Sakamoto.Days.Ch.243", false)]
+        [TestCase("Series.Title.Ch.031", false)]
+        [TestCase("Series Title - 11x11 - Title", false)]
+        [TestCase("One Piece 656 [SeriesStream & Binktopia].zip", false)]
+        [TestCase("FANTASTIC FOUR SEASON ONE", false)]
+        [TestCase("SPIDER-MAN - ONE MORE DAY SAGA", false)]
         public void quality_parse(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Unknown, proper);
@@ -419,7 +859,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCaseSource(nameof(SelfQualityParserCases))]
         public void parsing_our_own_quality_enum_name(Quality quality)
         {
-            var fileName = string.Format("My series S01E01 [{0}]", quality.Name);
+            var fileName = string.Format("My Series Ch.001 [{0}]", quality.Name);
             var result = QualityParser.ParseQuality(fileName);
             result.Quality.Should().Be(quality);
         }
@@ -430,81 +870,67 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             foreach (var c in new char[] { '-', '.', ' ', '_' })
             {
-                var title = string.Format("My series S01E01 {0}", qualityString.Replace(' ', c));
-
+                var title = string.Format("My Series Ch.001 {0}", qualityString.Replace(' ', c));
                 ParseAndVerifyQuality(title, quality, false);
             }
         }
 
-        [TestCase("Series - S01E01 - Title [HDTV-1080p]")]
-        [TestCase("Series.Title.S10E09.Chapter.Title.1080i.UPSCALE.HDTV.DD5.1.MPEG2-zebra")]
-        [TestCase("Series.Title.S01E01.Bluray720p")]
-        [TestCase("Series.Title.S01E01.Bluray1080p")]
-        [TestCase("Series.Title.S01E01.Bluray2160p")]
-        [TestCase("Series.Title.S01E01.848x480.dvd")]
-        [TestCase("Series.Title.S01E01.848x480.Bluray")]
-        [TestCase("Series.Title.S01E01.1280x720.Bluray")]
-        [TestCase("Series.Title.S01E01.1920x1080.Bluray")]
+        [TestCase("Series.Title.Ch.001.Scan.HD")]
+        [TestCase("Series.Title.Ch.001.Retail.FHD")]
+        [TestCase("Series.Title.Ch.001.Hybrid.HD")]
+        [TestCase("Series.Title.Ch.001.Digital.HD")]
+        [TestCase("Series.Title.Ch.001.Master")]
+        [TestCase("Series.Title.Ch.001.Hybrid.720p")]
+        [TestCase("Series.Title.Ch.001.Hybrid.1080p")]
+        [TestCase("Series.Title.Ch.001.Hybrid.2160p")]
         public void should_parse_full_quality_from_name(string title)
         {
             var result = QualityParser.ParseQuality(title);
-
             result.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
         }
 
-        [TestCase("[CR] Series Title - 004 [480p][48CE2D0F]")]
-        [TestCase("Series.Title.S01E01.848x480")]
-        [TestCase("Series.Title.S01E01.1280x720")]
-        [TestCase("Series.Title.S01E01.1920x1080")]
-        public void should_parse_resolution_from_name(string title)
-        {
-            var result = QualityParser.ParseQuality(title);
-
-            result.SourceDetectionSource.Should().Be(QualityDetectionSource.Unknown);
-            result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
-        }
-
-        [TestCase("Series.Title.2011.S02E01.WS.PDTV.x264-REPACK-TLA")]
-        [TestCase("Series.Title.S01E01.Bluray")]
-        [TestCase("Series.Title.S01E01.HD.TV")]
-        [TestCase("Series.Title.S01E01.SD.TV")]
+        [TestCase("[CR] Series Title - 001 Scan REPACK-TLA")]
+        [TestCase("Series.Title.Ch.001.Retail")]
+        [TestCase("Series.Title.Ch.001.Hybrid")]
+        [TestCase("Series.Title.Ch.001.Cam")]
+        [TestCase("Series.Title.Ch.001.Camera")]
+        [TestCase("Series.Title.Ch.001.Digital")]
+        [TestCase("Series.Title.Ch.001.WebRip")]
+        [TestCase("Series.Title.Ch.001.Master")]
         public void should_parse_source_from_name(string title)
         {
             var result = QualityParser.ParseQuality(title);
-
             result.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Unknown);
         }
 
-        [TestCase("Series.Title.S01E02.Chained.Heat.mkv")]
-        [TestCase("Series - S01E01 - Title.avi")]
-        [TestCase("Series.Title.9x18.sunshine_days.avi")]
-        [TestCase("[CR] Series Title - 004 [48CE2D0F].avi")]
+        [TestCase("Series.Title.Ch.002.cbz")]
+        [TestCase("Series - Ch.001.cbz")]
+        [TestCase("Series.Title.Ch.018.cbz")]
+        [TestCase("[CR] Series Title - 004 [48CE2D0F].cbz")]
         public void should_parse_quality_from_extension(string title)
         {
             var result = QualityParser.ParseQuality(title);
-
             result.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Extension);
         }
 
-        [TestCase("Series.Title.S01E02.Chained.Heat.1080p.mkv")]
-        [TestCase("Series - S01E01 - Title.720p.avi")]
+        [TestCase("Series.Title.Ch.002.1080p.cbz")]
+        [TestCase("Series - Ch.001.720p.cbz")]
         public void should_parse_resolution_from_name_and_source_from_extension(string title)
         {
             var result = QualityParser.ParseQuality(title);
-
             result.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
         }
 
-        [TestCase("Series Title S04E87 REPACK 720p HDTV x264 aAF", true, 2)]
-        [TestCase("Series.Title.S04E87.REPACK.720p.HDTV.x264-aAF", true, 2)]
-        [TestCase("Series.Title.S04E87.REPACK2.720p.HDTV.x264-aAF", true, 3)]
-        [TestCase("Series.Title.S04E87.PROPER.720p.HDTV.x264-aAF", false, 2)]
-        [TestCase("Series.Title.S01E07.RERIP.720p.BluRay.x264-DEMAND", true, 2)]
-        [TestCase("Series.Title.S01E07.RERIP2.720p.BluRay.x264-DEMAND", true, 3)]
+        [TestCase("Series Title Ch.243 REPACK 720p Scan HD-aAF", true, 2)]
+        [TestCase("Sakamoto.Days.Ch.243.REPACK.720p.Scan.HD-aAF", true, 2)]
+        [TestCase("Series Title.Ch.243.REPACK2.720p.Scan.HD-aAF", true, 3)]
+        [TestCase("Sakamoto.Days.Ch.243.PROPER.720p.Scan.HD-aAF", false, 2)]
+        [TestCase("Series Title.Ch.147.RERIP.Hybrid.HD.720p-DEMAND", true, 2)]
+        [TestCase("Frieren.Ch.147.RERIP2.Hybrid.HD.720p-DEMAND", true, 3)]
         public void should_be_able_to_parse_repack(string title, bool isRepack, int version)
         {
             var result = QualityParser.ParseQuality(title);
@@ -512,8 +938,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.IsRepack.Should().Be(isRepack);
         }
 
-        [TestCase("[MTBB] Series Title - S02E02 - 027 - Chapter Title [WEBDL-1080p v2][x264][AAC]", 2)]
-        public void should_be_able_to_parse_anime_version(string title, int version)
+        [TestCase("[Aquila] Series TITLE - Ch.147 [Retail FHD v2]", 2)]
+        public void should_be_able_to_parse_sequential_version(string title, int version)
         {
             var result = QualityParser.ParseQuality(title);
             result.Revision.Version.Should().Be(version);
