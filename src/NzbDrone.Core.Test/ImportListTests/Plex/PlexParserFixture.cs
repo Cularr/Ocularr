@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Test.ImportList.Plex
             result.First().Year.Should().Be(2006);
             result.First().BakaId.Should().Be(79488);
 
-            result[1].TmdbId.Should().Be(4533);
-            result[1].ImdbId.Should().Be("tt0475900");
+            result[1].ExternalLinks.Should().Contain(l => l.Name == "TMDB" && l.ExternalId == "4533");
+            result[1].ExternalLinks.Should().Contain(l => l.Name == "IMDb" && l.ExternalId == "tt0475900");
         }
     }
 }

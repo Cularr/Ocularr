@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Organizer;
@@ -19,51 +21,52 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series = Builder<Series>
                       .CreateNew()
                       .With(s => s.Title = "Series Title")
-                      .With(s => s.ImdbId = "tt12345")
                       .With(s => s.BakaId = 12345)
-                      .With(s => s.TvRageId = 54321)
                       .Build();
 
             _namingConfig = NamingConfig.Default;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                  .Returns(new List<ExternalLink>());
         }
 
         [Test]
-        public void should_add_imdb_id()
+        public void should_add_series_baka_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({ImdbId})";
-
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.ImdbId})");
-        }
-
-        [Test]
-        public void should_add_baka_id()
-        {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({BakaId})";
+            _namingConfig.SeriesFolderFormat = "{Series Title} ({Series BakaId})";
 
             Subject.GetSeriesFolder(_series)
                    .Should().Be($"Series Title ({_series.BakaId})");
         }
 
         [Test]
-        public void should_add_tvmaze_id()
+        public void should_add_kitsu_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TvMazeId})";
+            _namingConfig.SeriesFolderFormat = "{Series Title} ({KitsuId})";
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                  .Returns(new List<ExternalLink> { new ExternalLink { Name = "Kitsu", ExternalId = "68" } });
 
             Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.TvMazeId})");
+                   .Should().Be("Series Title (68)");
         }
 
         [Test]
-        public void should_add_tmdb_id()
+        public void should_add_mal_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TmdbId})";
+            _namingConfig.SeriesFolderFormat = "{Series Title} ({MyAnimeListId})";
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                  .Returns(new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "26" } });
 
             Subject.GetSeriesFolder(_series)
-                .Should().Be($"Series Title ({_series.TmdbId})");
+                   .Should().Be("Series Title (26)");
         }
     }
 }

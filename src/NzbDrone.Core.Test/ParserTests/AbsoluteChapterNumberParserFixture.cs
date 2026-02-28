@@ -268,17 +268,17 @@ namespace NzbDrone.Core.Test.ParserTests
             result.VolumeNumber.Should().Be(volumeNumber);
         }
 
-        [TestCase("[Sequential Time] Series no Mayo - 12.5.cbz", "Series no Mayo", 12.5)]
-        [TestCase("[SubsPlease] Series Title - 26.5.1 (ScanFHD) [29AF1C23].cbz", "Series Title", 26.5)]
-        [TestCase("[HorribleSubs] Show Slayer - 10.5 [ScanFHD].cbz", "Show Slayer", 10.5)]
-        public void should_handle_sequential_recap_numbering(string postTitle, string title, double specialChapterNumber)
+        [TestCase("[Sequential Time] Series no Mayo - 12.5.cbz", "Series no Mayo", 12)]
+        [TestCase("[SubsPlease] Series Title - 26.5.1 (ScanFHD) [29AF1C23].cbz", "Series Title", 26)]
+        [TestCase("[HorribleSubs] Show Slayer - 10.5 [ScanFHD].cbz", "Show Slayer", 10)]
+        public void should_handle_sequential_recap_numbering(string postTitle, string title, int baseChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteChapterNumbers.Should().BeEmpty();
-            result.SpecialAbsoluteChapterNumbers.Should().NotBeEmpty();
-            result.SpecialAbsoluteChapterNumbers.Should().BeEquivalentTo(new[] { (decimal)specialChapterNumber });
+            result.AbsoluteChapterNumbers.Should().NotBeEmpty();
+            result.AbsoluteChapterNumbers.First().Should().Be(baseChapterNumber);
+            result.Special.Should().BeTrue();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -294,11 +294,11 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
-        [TestCase("[Dae-P9] Sequential Series - 05.5 - S00E01 - Marrying by Contesting (Retail ScanFHD) [5BCD56B8]", "Sequential Series", 5.5, 0, 1)]
-        [TestCase("[Thighs] Sequential Reincarnation - 17.5 (S00E01) (Retail ScanFHD) [A6E2110E]", "Sequential Reincarnation", 17.5, 0, 1)]
-        [TestCase("[sam] Sequential - 15.5 (S00E01) [Retail ScanFHD] [3E8D676D]", "Sequential", 15.5, 0, 1)]
-        [TestCase("[Kaleido-subs] Sky Series - 07.5 (S00E01) - (Retail ScanFHD) [A548C980].cbz", "Sky Series", 7.5, 0, 1)]
-        public void should_parse_absolute_followed_by_standard_as_standard(string releaseName, string title, decimal specialChapterNumber, int volumeNumber, int chapterNumber)
+        [TestCase("[Dae-P9] Sequential Series - 05.5 - S00E01 - Marrying by Contesting (Retail ScanFHD) [5BCD56B8]", "Sequential Series", 5, 0, 1)]
+        [TestCase("[Thighs] Sequential Reincarnation - 17.5 (S00E01) (Retail ScanFHD) [A6E2110E]", "Sequential Reincarnation", 17, 0, 1)]
+        [TestCase("[sam] Sequential - 15.5 (S00E01) [Retail ScanFHD] [3E8D676D]", "Sequential", 15, 0, 1)]
+        [TestCase("[Kaleido-subs] Sky Series - 07.5 (S00E01) - (Retail ScanFHD) [A548C980].cbz", "Sky Series", 7, 0, 1)]
+        public void should_parse_absolute_followed_by_standard_as_standard(string releaseName, string title, int baseAbsoluteChapter, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(releaseName);
 
@@ -307,9 +307,9 @@ namespace NzbDrone.Core.Test.ParserTests
             result.VolumeNumber.Should().Be(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.SpecialAbsoluteChapterNumbers.Should().HaveCount(1);
-            result.SpecialAbsoluteChapterNumbers.First().Should().Be(specialChapterNumber);
-            result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().NotBeEmpty();
+            result.AbsoluteChapterNumbers.First().Should().Be(baseAbsoluteChapter);
+            result.Special.Should().BeTrue();
             result.FullVolume.Should().BeFalse();
         }
     }

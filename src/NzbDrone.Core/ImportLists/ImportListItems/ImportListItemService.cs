@@ -81,6 +81,18 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
                     return true;
                 }
 
+                if (item.ExternalLinks != null && item.ExternalLinks.Count > 0 &&
+                    e.ExternalLinks != null && e.ExternalLinks.Count > 0)
+                {
+                    foreach (var link in item.ExternalLinks)
+                    {
+                        if (e.ExternalLinks.Any(el => el.Name == link.Name && el.ExternalId == link.ExternalId))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
                 return false;
             });
         }

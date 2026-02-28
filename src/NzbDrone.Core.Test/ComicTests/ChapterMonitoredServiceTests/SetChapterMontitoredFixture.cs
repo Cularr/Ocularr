@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
         [Test]
         public void should_not_monitor_last_volume_when_monitoring_future_and_series_ended()
         {
-            _series.Status = SeriesStatusType.Ended;
+            _series.Status = SeriesStatusType.Completed;
 
             GivenMonitoredVolumes();
 

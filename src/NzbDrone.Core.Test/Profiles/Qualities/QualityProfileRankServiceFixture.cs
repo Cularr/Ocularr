@@ -24,27 +24,27 @@ namespace NzbDrone.Core.Test.Qualities
         [Test]
         public void should_score_single_item_profile_as_1()
         {
-            var profile = BuildProfile(7, Quality.SDTV);
+            var profile = BuildProfile(7, Quality.ScanSD);
 
             var ranks = Subject.ComputeRanks(profile).ToList();
 
             ranks.Should().HaveCount(1);
             ranks[0].ProfileId.Should().Be(7);
-            ranks[0].QualityId.Should().Be(Quality.SDTV.Id);
+            ranks[0].QualityId.Should().Be(Quality.ScanSD.Id);
             ranks[0].Score.Should().Be(1.0);
         }
 
         [Test]
         public void should_score_first_item_as_0_and_last_as_1()
         {
-            var profile = BuildProfile(3, Quality.SDTV, Quality.HDTV720p, Quality.Bluray1080p);
+            var profile = BuildProfile(3, Quality.ScanSD, Quality.ScanHD, Quality.HybridFHD);
 
             var ranks = Subject.ComputeRanks(profile)
                 .ToDictionary(r => r.QualityId, r => r.Score);
 
-            ranks[Quality.SDTV.Id].Should().Be(0.0);
-            ranks[Quality.HDTV720p.Id].Should().Be(0.5);
-            ranks[Quality.Bluray1080p.Id].Should().Be(1.0);
+            ranks[Quality.ScanSD.Id].Should().Be(0.0);
+            ranks[Quality.ScanHD.Id].Should().Be(0.5);
+            ranks[Quality.HybridFHD.Id].Should().Be(1.0);
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.Qualities
                 Id = 4,
                 Items = new List<QualityProfileQualityItem>
                 {
-                    new() { Quality = Quality.SDTV, Allowed = true },
+                    new() { Quality = Quality.ScanSD, Allowed = true },
                     new()
                     {
                         Id = 1000,
@@ -63,27 +63,27 @@ namespace NzbDrone.Core.Test.Qualities
                         Allowed = true,
                         Items = new List<QualityProfileQualityItem>
                         {
-                            new() { Quality = Quality.HDTV720p, Allowed = true },
-                            new() { Quality = Quality.WEBDL720p, Allowed = true }
+                            new() { Quality = Quality.ScanHD, Allowed = true },
+                            new() { Quality = Quality.RetailHD, Allowed = true }
                         }
                     },
-                    new() { Quality = Quality.Bluray1080p, Allowed = true }
+                    new() { Quality = Quality.HybridFHD, Allowed = true }
                 }
             };
 
             var ranks = Subject.ComputeRanks(profile)
                 .ToDictionary(r => r.QualityId, r => r.Score);
 
-            ranks[Quality.SDTV.Id].Should().Be(0.0);
-            ranks[Quality.HDTV720p.Id].Should().Be(0.5);
-            ranks[Quality.WEBDL720p.Id].Should().Be(0.5);
-            ranks[Quality.Bluray1080p.Id].Should().Be(1.0);
+            ranks[Quality.ScanSD.Id].Should().Be(0.0);
+            ranks[Quality.ScanHD.Id].Should().Be(0.5);
+            ranks[Quality.RetailHD.Id].Should().Be(0.5);
+            ranks[Quality.HybridFHD.Id].Should().Be(1.0);
         }
 
         [Test]
         public void should_emit_ranks_for_disallowed_items_too()
         {
-            var profile = BuildProfile(9, Quality.SDTV, Quality.HDTV720p);
+            var profile = BuildProfile(9, Quality.ScanSD, Quality.ScanHD);
             profile.Items[0].Allowed = false;
 
             var ranks = Subject.ComputeRanks(profile).ToList();
@@ -94,8 +94,8 @@ namespace NzbDrone.Core.Test.Qualities
         [Test]
         public void seed_should_upsert_ranks_for_every_profile()
         {
-            var p1 = BuildProfile(1, Quality.SDTV, Quality.HDTV720p);
-            var p2 = BuildProfile(2, Quality.Bluray1080p);
+            var p1 = BuildProfile(1, Quality.ScanSD, Quality.ScanHD);
+            var p2 = BuildProfile(2, Quality.HybridFHD);
 
             Subject.SeedAll(new List<QualityProfile> { p1, p2 });
 

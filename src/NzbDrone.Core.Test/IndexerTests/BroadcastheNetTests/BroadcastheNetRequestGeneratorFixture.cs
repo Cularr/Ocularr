@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         [TestCase(100, "S01E100")]
         public void should_search_for_three_digit_chapter_number_for_anime(int chapterNumber, string expected)
         {
-            var criteria = new AnimeChapterSearchCriteria
+            var criteria = new SequentialChapterSearchCriteria
             {
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },

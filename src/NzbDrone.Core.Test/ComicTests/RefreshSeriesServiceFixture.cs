@@ -110,45 +110,25 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_tvrage_id_if_changed()
+        public void should_sync_external_links_when_series_refreshed()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.TvRageId = _series.TvRageId + 1;
+            var externalLinks = new List<ExternalLink>
+            {
+                new ExternalLink { Name = "MyAnimeList", ExternalId = "12345", Url = "https://myanimelist.net/manga/12345" },
+                new ExternalLink { Name = "AniList", ExternalId = "67890", Url = "https://anilist.co/manga/67890" }
+            };
+
+            Mocker.GetMock<IProvideExternalLinks>()
+                .Setup(s => s.GetExternalLinks(_series.BakaId))
+                .Returns(externalLinks);
 
             GivenNewSeriesInfo(newSeriesInfo);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.TvRageId == newSeriesInfo.TvRageId), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_update_tvmaze_id_if_changed()
-        {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.TvMazeId = _series.TvMazeId + 1;
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.TvMazeId == newSeriesInfo.TvMazeId), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_update_tmdb_id_if_changed()
-        {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.TmdbId = _series.TmdbId + 1;
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.TmdbId == newSeriesInfo.TmdbId), It.IsAny<bool>(), It.IsAny<bool>()));
+            Mocker.GetMock<IExternalLinkService>()
+                .Verify(v => v.SyncExternalLinksForSeries(_series.Id, externalLinks), Times.Once());
         }
 
         [Test]
