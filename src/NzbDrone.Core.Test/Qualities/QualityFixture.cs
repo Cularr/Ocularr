@@ -10,46 +10,64 @@ namespace NzbDrone.Core.Test.Qualities
 {
     [TestFixture]
     public class QualityFixture : CoreTest
-    {                 /// <summary>
-                      /// needs  new mapping and deduplication and addions 
-                      /// </summary>
+    {
         public static object[] FromIntCases =
-                {
-                        new object[] { 0, Quality.Unknown },
-                        new object[] { 1, Quality.ScanSD },
-                        new object[] { 2, Quality.RetailSD },
-                        new object[] { 3, Quality.RetailFHD },
-                        new object[] { 4, Quality.ScanHD },
-                        new object[] { 5, Quality.RetailHD },
-                        new object[] { 6, Quality.HybridHD },
-                        new object[] { 7, Quality.HybridFHD },
-                        new object[] { 8, Quality.RetailSD },
-                        new object[] { 9, Quality.ScanFHD },
-                        new object[] { 10, Quality.ScanFHD },
-                        new object[] { 16, Quality.ScanUHD },
-                        new object[] { 18, Quality.RetailUHD },
-                        new object[] { 19, Quality.HybridUHD },
-                };
-        /// <summary>
-        /// needs  new mapping and deduplication and addition s
-        /// </summary>
+        {
+            new object[] { 0, Quality.Unknown },
+            new object[] { 1, Quality.WebRipCAM },
+            new object[] { 2, Quality.WebRipSD },
+            new object[] { 3, Quality.WebRipHD },
+            new object[] { 4, Quality.WebRipFHD },
+            new object[] { 10, Quality.ScanCAM },
+            new object[] { 11, Quality.ScanSD },
+            new object[] { 12, Quality.ScanHD },
+            new object[] { 13, Quality.ScanFHD },
+            new object[] { 14, Quality.ScanUHD },
+            new object[] { 30, Quality.RetailSD },
+            new object[] { 31, Quality.RetailHD },
+            new object[] { 32, Quality.RetailFHD },
+            new object[] { 33, Quality.RetailUHD },
+            new object[] { 35, Quality.HybridSD },
+            new object[] { 36, Quality.HybridHD },
+            new object[] { 37, Quality.HybridFHD },
+            new object[] { 38, Quality.HybridUHD },
+            new object[] { 40, Quality.DigitalSD },
+            new object[] { 41, Quality.DigitalHD },
+            new object[] { 42, Quality.DigitalFHD },
+            new object[] { 43, Quality.DigitalUHD },
+            new object[] { 44, Quality.DigitalVector },
+            new object[] { 90, Quality.Master },
+            new object[] { 91, Quality.MasterVector }
+        };
+
         public static object[] ToIntCases =
-                {
-                        new object[] { Quality.Unknown, 0 },
-                        new object[] { Quality.ScanSD, 1 },
-                        new object[] { Quality.RetailSD, 2 },
-                        new object[] { Quality.RetailFHD, 3 },
-                        new object[] { Quality.ScanHD, 4 },
-                        new object[] { Quality.RetailHD, 5 },
-                        new object[] { Quality.HybridHD, 6 },
-                        new object[] { Quality.HybridFHD, 7 },
-                        new object[] { Quality.RetailSD, 8 },
-                        new object[] { Quality.ScanFHD, 9 },
-                        new object[] { Quality.ScanFHD, 10 },
-                        new object[] { Quality.ScanUHD, 16 },
-                        new object[] { Quality.RetailUHD, 18 },
-                        new object[] { Quality.HybridUHD, 19 },
-                };
+        {
+            new object[] { Quality.Unknown, 0 },
+            new object[] { Quality.WebRipCAM, 1 },
+            new object[] { Quality.WebRipSD, 2 },
+            new object[] { Quality.WebRipHD, 3 },
+            new object[] { Quality.WebRipFHD, 4 },
+            new object[] { Quality.ScanCAM, 10 },
+            new object[] { Quality.ScanSD, 11 },
+            new object[] { Quality.ScanHD, 12 },
+            new object[] { Quality.ScanFHD, 13 },
+            new object[] { Quality.ScanUHD, 14 },
+            new object[] { Quality.RetailSD, 30 },
+            new object[] { Quality.RetailHD, 31 },
+            new object[] { Quality.RetailFHD, 32 },
+            new object[] { Quality.RetailUHD, 33 },
+            new object[] { Quality.HybridSD, 35 },
+            new object[] { Quality.HybridHD, 36 },
+            new object[] { Quality.HybridFHD, 37 },
+            new object[] { Quality.HybridUHD, 38 },
+            new object[] { Quality.DigitalSD, 40 },
+            new object[] { Quality.DigitalHD, 41 },
+            new object[] { Quality.DigitalFHD, 42 },
+            new object[] { Quality.DigitalUHD, 43 },
+            new object[] { Quality.DigitalVector, 44 },
+            new object[] { Quality.Master, 90 },
+            new object[] { Quality.MasterVector, 91 }
+        };
 
         [Test]
         [TestCaseSource(nameof(FromIntCases))]
@@ -69,25 +87,33 @@ namespace NzbDrone.Core.Test.Qualities
 
         public static List<QualityProfileQualityItem> GetDefaultQualities(params Quality[] allowed)
         {
-            /// <summary>
-            /// needs  new mapping and deduplication and addions 
-            /// </summary>
             var qualities = new List<Quality>
             {
                 Quality.Unknown,
+                Quality.WebRipCAM,
+                Quality.WebRipSD,
+                Quality.WebRipHD,
+                Quality.WebRipFHD,
+                Quality.ScanCAM,
                 Quality.ScanSD,
-                Quality.RetailSD,
-                Quality.RetailSD,
                 Quality.ScanHD,
                 Quality.ScanFHD,
                 Quality.ScanUHD,
-                Quality.ScanFHD,
+                Quality.RetailSD,
                 Quality.RetailHD,
                 Quality.RetailFHD,
                 Quality.RetailUHD,
+                Quality.HybridSD,
                 Quality.HybridHD,
                 Quality.HybridFHD,
                 Quality.HybridUHD,
+                Quality.DigitalSD,
+                Quality.DigitalHD,
+                Quality.DigitalFHD,
+                Quality.DigitalUHD,
+                Quality.DigitalVector,
+                Quality.Master,
+                Quality.MasterVector
             };
 
             if (allowed.Length == 0)
@@ -96,9 +122,8 @@ namespace NzbDrone.Core.Test.Qualities
             }
 
             var items = qualities
-                .Except(allowed)
-                .Concat(allowed)
-                .Select(v => new QualityProfileQualityItem { Quality = v, Allowed = allowed.Contains(v) }).ToList();
+                .Select(v => new QualityProfileQualityItem { Quality = v, Allowed = allowed.Contains(v) })
+                .ToList();
 
             return items;
         }

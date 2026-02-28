@@ -30,12 +30,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\Series".AsOsAgnostic())
                                      .Build();
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
                                                .With(f => f.Path = null)
-                                               .With(f => f.RelativePath = @"Volume 1\File.avi")
+                                               .With(f => f.RelativePath = @"Volume 1\File.pdf")
                                                .Build();
 
             _localChapter = Builder<LocalChapter>.CreateNew()
@@ -45,13 +45,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
-                  .Returns(@"C:\Test\TV\Series\Volume 01\File Name.avi".AsOsAgnostic());
+                  .Returns(@"C:\Test\Series\Series\Volume 01\File Name.pdf".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>()))
-                  .Returns(@"C:\Test\TV\Series\Volume 01".AsOsAgnostic());
+                  .Returns(@"C:\Test\Series\Series\Volume 01".AsOsAgnostic());
 
-            var rootFolder = @"C:\Test\TV\".AsOsAgnostic();
+            var rootFolder = @"C:\Test\Series\".AsOsAgnostic();
 
             Mocker.GetMock<IRootFolderService>()
                 .Setup(s => s.GetBestRootFolderPath(It.IsAny<string>()))

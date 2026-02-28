@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _localChapter = new LocalChapter();
             _localChapter.Series = new Series
             {
-                Path = @"C:\Test\TV\Series".AsOsAgnostic()
+                Path = @"C:\Test\Series\Series".AsOsAgnostic()
             };
 
             _chapterFile = Builder<ChapterFile>

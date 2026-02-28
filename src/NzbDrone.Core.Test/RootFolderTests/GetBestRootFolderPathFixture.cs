@@ -20,24 +20,24 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void should_return_root_folder_that_is_parent_path()
         {
-            GivenRootFolders(@"C:\Test\TV".AsOsAgnostic(), @"D:\Test\TV".AsOsAgnostic());
-            Subject.GetBestRootFolderPath(@"C:\Test\TV\Series Title".AsOsAgnostic()).Should().Be(@"C:\Test\TV".AsOsAgnostic());
+            GivenRootFolders(@"C:\Test\Series".AsOsAgnostic(), @"D:\Test\Series".AsOsAgnostic());
+            Subject.GetBestRootFolderPath(@"C:\Test\Series\Series Title".AsOsAgnostic()).Should().Be(@"C:\Test\Series".AsOsAgnostic());
         }
 
         [Test]
         public void should_return_root_folder_that_is_grandparent_path()
         {
-            GivenRootFolders(@"C:\Test\TV".AsOsAgnostic(), @"D:\Test\TV".AsOsAgnostic());
-            Subject.GetBestRootFolderPath(@"C:\Test\TV\S\Series Title".AsOsAgnostic()).Should().Be(@"C:\Test\TV".AsOsAgnostic());
+            GivenRootFolders(@"C:\Test\Series".AsOsAgnostic(), @"D:\Test\Series".AsOsAgnostic());
+            Subject.GetBestRootFolderPath(@"C:\Test\Series\S\Series Title".AsOsAgnostic()).Should().Be(@"C:\Test\Series".AsOsAgnostic());
         }
 
         [Test]
         public void should_get_parent_path_from_os_path_if_matching_root_folder_is_not_found()
         {
-            var seriesPath = @"T:\Test\TV\Series Title".AsOsAgnostic();
+            var seriesPath = @"T:\Test\Series\Series Title".AsOsAgnostic();
 
-            GivenRootFolders(@"C:\Test\TV".AsOsAgnostic(), @"D:\Test\TV".AsOsAgnostic());
-            Subject.GetBestRootFolderPath(seriesPath).Should().Be(@"T:\Test\TV".AsOsAgnostic());
+            GivenRootFolders(@"C:\Test\Series".AsOsAgnostic(), @"D:\Test\Series".AsOsAgnostic());
+            Subject.GetBestRootFolderPath(seriesPath).Should().Be(@"T:\Test\Series".AsOsAgnostic());
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             var seriesPath = "/mnt/tv/Series Title";
 
-            GivenRootFolders(@"C:\Test\TV".AsOsAgnostic(), @"D:\Test\TV".AsOsAgnostic());
+            GivenRootFolders(@"C:\Test\Series".AsOsAgnostic(), @"D:\Test\Series".AsOsAgnostic());
             Subject.GetBestRootFolderPath(seriesPath).Should().Be(@"/mnt/tv");
         }
 
@@ -56,10 +56,10 @@ namespace NzbDrone.Core.Test.RootFolderTests
         {
             PosixOnly();
 
-            var seriesPath = @"T:\Test\TV\Series Title";
+            var seriesPath = @"T:\Test\Series\Series Title";
 
-            GivenRootFolders(@"C:\Test\TV".AsOsAgnostic(), @"D:\Test\TV".AsOsAgnostic());
-            Subject.GetBestRootFolderPath(seriesPath).Should().Be(@"T:\Test\TV");
+            GivenRootFolders(@"C:\Test\Series".AsOsAgnostic(), @"D:\Test\Series".AsOsAgnostic());
+            Subject.GetBestRootFolderPath(seriesPath).Should().Be(@"T:\Test\Series");
         }
     }
 }

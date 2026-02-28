@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter() { Release = new ReleaseInfo(), Series = new Series { Path = @"C:\Test\TV\Series".AsOsAgnostic() } };
+            _remoteChapter = new RemoteChapter() { Release = new ReleaseInfo(), Series = new Series { Path = @"C:\Test\Series\Series".AsOsAgnostic() } };
         }
 
         private void WithMinimumFreeSpace(int size)

@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
         {
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 0)
-                                        .With(s => s.PageCount = 30)
+                                        .With(s => s.PagesPerChapter = 30)
                                         .With(s => s.Monitored = true)
                                         .Build();
 

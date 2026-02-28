@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.Datastore.Converters
         [Test]
         public void should_return_string_when_saving_os_path_to_db()
         {
-            var path = @"C:\Test\TV".AsOsAgnostic();
+            var path = @"C:\Test\Series".AsOsAgnostic();
             var osPath = new OsPath(path);
 
             Subject.SetValue(_param, osPath);
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.Datastore.Converters
         [Test]
         public void should_return_os_path_when_getting_string_from_db()
         {
-            var path = @"C:\Test\TV".AsOsAgnostic();
+            var path = @"C:\Test\Series".AsOsAgnostic();
             var osPath = new OsPath(path);
 
             Subject.Parse(path).Should().Be(osPath);

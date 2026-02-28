@@ -20,14 +20,14 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\The.Series".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\The.Series".AsOsAgnostic())
                                      .Build();
         }
 
         [Test]
         public void should_return_null_if_filename_is_not_handled()
         {
-            var path = Path.Combine(_series.Path, "file.jpg");
+            var path = Path.Combine(_series.Path, "file.mkv");
 
             Subject.FindMetadataFile(_series, path).Should().BeNull();
         }
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc
         [Test]
         public void should_return_metadata_for_xbmc_nfo()
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.chapter.nfo");
+            var path = Path.Combine(_series.Path, "the.series.v01c01.chapter.nfo");
 
             Mocker.GetMock<IDetectXbmcNfo>()
                   .Setup(v => v.IsXbmcNfoFile(path))
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc
         [Test]
         public void should_return_null_for_scene_nfo()
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.chapter.nfo");
+            var path = Path.Combine(_series.Path, "the.series.v01c01.chapter.nfo");
 
             Mocker.GetMock<IDetectXbmcNfo>()
                   .Setup(v => v.IsXbmcNfoFile(path))

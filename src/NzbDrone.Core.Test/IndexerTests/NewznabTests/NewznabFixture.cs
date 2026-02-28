@@ -27,15 +27,15 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         public void Setup()
         {
             Subject.Definition = new IndexerDefinition()
+            {
+                Id = 5,
+                Name = "Newznab",
+                Settings = new NewznabSettings()
                 {
-                    Id = 5,
-                    Name = "Newznab",
-                    Settings = new NewznabSettings()
-                        {
-                            BaseUrl = "http://indexer.local/",
-                            Categories = new int[] { 1 }
-                        }
-                };
+                    BaseUrl = "http://indexer.local/",
+                    Categories = new int[] { 1 }
+                }
+            };
 
             _caps = new NewznabCapabilities();
             Mocker.GetMock<INewznabCapabilitiesProvider>()
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releases.Should().HaveCount(1);
 
             releases.First().Should().BeOfType<ReleaseInfo>();
-            var releaseInfo = releases.First() as ReleaseInfo;
+            var releaseInfo = releases.First();
 
             releaseInfo.Title.Should().Be("[HorribleSubs] Frame Arms Girl - 07 [720p].mkv");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
@@ -94,7 +94,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("Mon, 15 May 2017 19:15:56 +0000").ToUniversalTime());
             releaseInfo.Size.Should().Be(473987489);
             releaseInfo.BakaId.Should().Be(0);
-            releaseInfo.TvRageId.Should().Be(0);
         }
 
         [Test]

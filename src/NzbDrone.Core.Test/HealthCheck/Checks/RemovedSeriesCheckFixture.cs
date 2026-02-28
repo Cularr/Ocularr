@@ -24,14 +24,14 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             {
                 series = Builder<Series>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = SeriesStatusType.Continuing)
+                    .With(v => v.Status = SeriesStatusType.Ongoing)
                     .BuildList();
             }
             else
             {
                 series = Builder<Series>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = SeriesStatusType.Continuing)
+                    .With(v => v.Status = SeriesStatusType.Ongoing)
                     .Random(deleted)
                     .With(v => v.Status = SeriesStatusType.Deleted)
                     .BuildList();

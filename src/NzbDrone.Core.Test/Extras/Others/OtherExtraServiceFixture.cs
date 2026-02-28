@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.Extras.Others
         [SetUp]
         public void Setup()
         {
-            _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
+            _seriesFolder = @"C:\Test\Series\Series Title".AsOsAgnostic();
             _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()

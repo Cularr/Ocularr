@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading;
@@ -70,7 +71,11 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2015/03/14 21:10:42"));
             releaseInfo.Size.Should().Be(2538463390);
             releaseInfo.BakaId.Should().Be(273181);
-            releaseInfo.TvRageId.Should().Be(37780);
+            releaseInfo.ExternalIds.Should().BeEquivalentTo(new Dictionary<string, string>
+            {
+                ["rageid"] = "37780",
+                ["imdb"] = "3032476"
+            });
             releaseInfo.InfoHash.Should().Be("63e07ff523710ca268567dad344ce1e0e6b7e8a3");
             releaseInfo.Seeders.Should().Be(7);
             releaseInfo.Peers.Should().Be(7);

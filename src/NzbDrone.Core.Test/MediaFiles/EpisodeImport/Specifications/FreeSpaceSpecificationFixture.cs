@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
-            _rootFolder = @"C:\Test\TV".AsOsAgnostic();
+            _rootFolder = @"C:\Test\Series".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                     .With(s => s.Ordering = Order.Hierarchical)

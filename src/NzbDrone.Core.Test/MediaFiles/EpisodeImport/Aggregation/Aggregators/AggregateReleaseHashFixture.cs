@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Series\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Series\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Series\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 

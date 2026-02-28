@@ -19,14 +19,14 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\The.Series".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\The.Series".AsOsAgnostic())
                                      .Build();
         }
 
         [Test]
         public void should_return_null_if_filename_is_not_handled()
         {
-            var path = Path.Combine(_series.Path, "file.jpg");
+            var path = Path.Combine(_series.Path, "file.mkv");
 
             Subject.FindMetadataFile(_series, path).Should().BeNull();
         }
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
         [TestCase(".metathumb", MetadataType.ChapterImage)]
         public void should_return_metadata_for_chapter_if_valid_file_for_chapter(string extension, MetadataType type)
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.chapter" + extension);
+            var path = Path.Combine(_series.Path, "the.series.v01c01.chapter" + extension);
 
             Subject.FindMetadataFile(_series, path).Type.Should().Be(type);
         }

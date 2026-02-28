@@ -30,10 +30,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         private DownloadClientItem _downloadClientItem;
 
-        /// <summary>
-        /// Remap Path and title names  
-        /// </summary>
-
         [SetUp]
         public void Setup()
         {
@@ -183,7 +179,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     Series = fileDecision.LocalChapter.Series,
                     Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
-                    Path = @"C:\Test\TV\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
+                    Path = @"C:\Test\Series\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.HybridHD),
                     Size = 80.Megabytes()
                 });

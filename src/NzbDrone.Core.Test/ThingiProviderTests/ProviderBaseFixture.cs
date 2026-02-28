@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.ThingiProviderTests
 
             var storedSetting = (NewznabSettings)storedProvider.Settings;
 
-            storedSetting.Should().BeEquivalentTo(newznabSettings, o => o.IncludingAllPageCountProperties());
+            storedSetting.Should().BeEquivalentTo(newznabSettings, o => o.IncludingAllRuntimeProperties());
         }
     }
 }

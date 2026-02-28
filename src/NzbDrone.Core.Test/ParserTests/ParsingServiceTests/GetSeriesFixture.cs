@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_use_parsed_series_title()
         {
-            const string title = "30.Stone.S01E01.720p.hdtv";
+            const string title = "30.Stone.v01.Ch.001.Scan.HD";
 
             Subject.GetSeries(title);
 
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_fallback_to_title_without_year_and_year_when_title_lookup_fails()
         {
-            const string title = "Show.2004.S01E01.720p.hdtv";
+            const string title = "Comic.2004.v01.Ch.001.Scan.HD";
             var parsedChapterInfo = Parser.Parser.ParseTitle(title);
 
             Subject.GetSeries(title);
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Mocker.GetMock<ISeriesService>().Setup(v => v.FindByTitle("Welcome")).Returns(series);
             Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindBakaId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
 
-            var result = Subject.GetSeries("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
+            var result = Subject.GetSeries("Welcome (Mairimashita).v01.Ch.001.Retail.HD-Viva");
 
             result.Should().NotBeNull();
             result.BakaId.Should().Be(100);

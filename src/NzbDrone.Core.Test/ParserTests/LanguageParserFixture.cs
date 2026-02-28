@@ -9,90 +9,66 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class LanguageParserFixture : CoreTest
     {
-        [TestCase("Series Title - S01E01 - Pilot.sub")]
-        public void should_parse_subtitle_language_unknown(string fileName)
-        {
-            var result = LanguageParser.ParseSubtitleLanguage(fileName);
-            result.Should().Be(Language.Unknown);
-        }
-
-        [TestCase("Series Title - S01E01 - Pilot.en.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.EN.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.eng.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.ENG.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.English.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.english.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.en.cc.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.en.sdh.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.en.forced.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.en.sdh.forced.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.eng.sub")]
-        public void should_parse_subtitle_language_english(string fileName)
-        {
-            var result = LanguageParser.ParseSubtitleLanguage(fileName);
-            result.Should().Be(Language.English);
-        }
-
-        [TestCase("Spanish Killroy was Here S02E02 Flodden 720p AMZN WEB-DL DDP5 1 H 264-NTb")]
-        [TestCase("Title.the.Spanish.Series.S02E02.1080p.WEB.H264-CAKES")]
-        [TestCase("Title.the.Spanish.Series.S02E06.Field.of.Cloth.of.Gold.1080p.AMZN.WEBRip.DDP5.1.x264-NTb")]
-        [TestCase("Title.the.Series.2009.S01E14.Germany.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Italian.Series.S01E01.The.Family.720p.HDTV.x264-FTP")]
-        [TestCase("Title.the.Italy.Series.S02E01.720p.HDTV.x264-TLA")]
-        [TestCase("Series Title - S01E01 - Pilot.en.sub")]
-        [TestCase("Series.Title.S01E01.SUBFRENCH.1080p.WEB.x264-GROUP")]
-        [TestCase("[Judas] Series Japanese Name (Series English Name) - S02E10 [1080P][HEVC x256 10bit][Eng-Subs] (Weekly)")]
-        [TestCase("Detektiv.Conan.1996.S33E39.Ger.Eng.Sub.AAC.1080p.WEB.H264-WeebPinn")]
-        [TestCase("Detektiv.Conan.1996.S33E39.Ger.Eng.Fre.Sub.AAC.1080p.WEB.H264-WeebPinn")]
-        [TestCase("Detektiv.Conan.1996.S33E39.Ger.Fre.Eng.Sub.AAC.1080p.WEB.H264-WeebPinn")]
-        [TestCase("Detektiv.Conan.1996.S33E39.Ger.Eng.Spa.Sub.AAC.1080p.WEB.H264-WeebPinn")]
-        [TestCase("Detektiv.Conan.1996.S33E39.Ger.Spa.Eng.Sub.AAC.1080p.WEB.H264-WeebPinn")]
+        [TestCase("Astro Baby v01-04 + 036-043 (2025-2026) (Digital) (1r0n)")]
+        [TestCase("Jujutsu Kaisen v00-29 + 264-271 (2021-2026) (Digital) (1r0n)")]
+        [TestCase("Blue Lock 265 (2024) (Digital) (danke-Empire)")]
+        [TestCase("Capes_004__2026___Digital___Zone-Empire_")]
+        [TestCase("FANTASTIC FOUR SEASON ONE")]
+        [TestCase("SPIDER-MAN - ONE MORE DAY SAGA")]
+        [TestCase("One Piece 656 [SeriesStream & Binktopia].zip")]
+        [TestCase("Legendary.Comics.-.Lupina.Book.One.Wax.2021.Retail.Comic.eBook-BitBook")]
+        [TestCase("Image.Comics-Excellence.Vol.02.The.Present.Tense.2022.Hybrid.Comic.eBook-BitBook")]
+        [TestCase("Old Knight in the Frontier - Bard Roehn v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)")]
+        [TestCase("Hiragi-san's House of Vampires 001-035 as v01-06 (Digital-Compilation) (danke-Empire + Aquila) [Oak]")]
+        [TestCase("The Fledgling Demon Lord's Starter Shop 001-028 (Digital) (Aquila)")]
+        [TestCase("(Partial) Weekly K Series Chapter Updates - Week 09 2026 (Digital) (The K-Team)")]
+        [TestCase("Ultimate X-Men by Peach Momoko v02 - Children Of The Atom (2025) (Digital) (Shan-Empire) (cbz)")]
+        [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_")]
+        [TestCase("Doom_s_Division_v01__2026___digital___Marika-Empire_")]
+        [TestCase("[0002/4678] - \"37C - Complete [Digital Series Guild][Scans].pdf\"")]
         public void should_parse_language_unknown(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Unknown);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.English.HDTV.XviD-LOL")]
-        [TestCase("Series Title - S01E01 - Pilot.English.sub")]
-        [TestCase("Series Title - S01E01 - Pilot.english.sub")]
-        [TestCase("Series S02 (1999–2003)[BDRemux 1080p AVC Esp DD2.0,Ing DTS-HD5.1,Cat DD2.0 Subs][HD-Olimpo][PACK]")]
+        [TestCase("Yen.Press.-.Victoria.Of.Many.Faces.Vol.03.Series.2026.Retail.Comic.eBook-BitBook")]
+        [TestCase("Yen.Press.-.Solo.Leveling.Vol.14.Comic.Side.Stories.1.2025.Retail.Comic.eBook-BitBook")]
+        [TestCase("Yen.Press.-.When.I.Became.A.Commoner.They.Broke.Off.Our.Engagement.Vol.06.2026.Retail.Comic.eBook-BitBook")]
+        [TestCase("[ScanGroup] Solo Leveling Vol.14 Ch.001-020 [English] [Digital] [Retail]")]
+        [TestCase("One Punch Man v01 (2015) (Digital) (LuCaZ) [English]")]
+        [TestCase("Attack on Titan Vol.34 Ch.139 (2021) (English) (Retail) (Digital)")]
+        [TestCase("Tower of God Vol.03 (2024) (English) (Digital) (danke-Empire)")]
+        [TestCase("Mushoku Tensei Vol. 15 English eBook")]
+        [TestCase("Uncle_Scrooge_005__Legacy_465__-_First_Aiders_of_Dawson__2026___2_covers___digital___English___Salem-Empire_")]
+        [TestCase("Batman - The Killing Joke (2008) (Digital) (English) (Fanatical-Empire)")]
+        [TestCase("[GroupName] Naruto Vol.72 Ch.700 (ENG) [Retail]")]
         public void should_parse_language_english(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.English);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.French.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.The.1x13.Tueurs.De.Flics.FR.DVDRip.XviD")]
-        [TestCase("Title.S01.720p.VF.WEB-DL.AAC2.0.H.264-BTN")]
-        [TestCase("Title.S01.720p.VF2.WEB-DL.AAC2.0.H.264-BTN")]
-        [TestCase("Title.S01.720p.VFF.WEB-DL.AAC2.0.H.264-BTN")]
-        [TestCase("Title.S01.720p.VFQ.WEB-DL.AAC2.0.H.264-BTN")]
-        [TestCase("Title.S01.720p.TRUEFRENCH.WEB-DL.AAC2.0.H.264-BTN")]
-        [TestCase("Series In The Middle S01 Multi VFI VO 1080p WEB x265 HEVC AAC 5.1-Papaya")]
-        [TestCase("Series Title S01 AVC.1080p.Blu-ray HD.VOSTFR.VFF")]
-        [TestCase("Series Title S01 Bluray 4k HDR HEVC AC3 VFF")]
-        [TestCase("Series Title S01 AVC.1080p.Blu-ray Remux HD.VOSTFR.VFF")]
-        [TestCase("Series Title S01 x264.720p.Blu-ray Rip HD.VOSTFR.VFF. ONLY")]
-        [TestCase("Series Title S01 HEVC.2160p.Blu-ray 4K.VOSTFR.VFF. JATO")]
-        [TestCase("Series_Title_S01_ENG_ITA_FRA_AAC_1080p_WebDL_x264")]
-        [TestCase("Series.Title.S01.ENG-ITA-FRA.AAC.1080p.WebDL.x264")]
-        [TestCase("Series Title S01 (BDrip 1080p ENG-ITA-FRA) Multisub x264")]
-        [TestCase("Series.Title.S01.ENG-ITA-FRE.AAC.1080p.WebDL.x264")]
-        [TestCase("Series Title S01 (BDrip 1080p ENG-ITA-FRE) Multisub x264")]
+        [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.CBZ.eBook-TONER")]
+        [TestCase("Comics.FR.-.DC.Saga.(Urban.Comics).-.07 (FoX-momorfle)[1600px] (cbz)")]
+        [TestCase("[ScanTeam] One Piece Vol.105 Ch.1060 (French) (Digital)")]
+        [TestCase("Naruto.Tome.72.French.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[Glenat] Dragon Ball Super T21 (2024) (French) (Retail)")]
+        [TestCase("Dragon.Ball.Super.T21.2024.VF.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[TeamFR] My Hero Academia T39 Ch.410 (VF) [Retail]")]
+        [TestCase("Spy.x.Family.T13.2024.TRUEFRENCH.Retail.Comic.eBook-GroupFR")]
+        [TestCase("Jujutsu.Kaisen.T27.2025.VFF.Retail.Comic.eBook-TONER")]
+        [TestCase("One.Piece.T108.2025.VFQ.Scan.Comic.eBook-ScanTeam")]
+        [TestCase("[Kurokawa] Chainsaw Man T17 (French) (2025) (Digital)")]
         public void should_parse_language_french(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.French);
         }
 
-        [TestCase("Series Title S01 1080p Eng Fra [mkvonly]")]
-        [TestCase("Series Title S01 Eng Fre Multi Subs 720p [H264 mp4]")]
-        [TestCase("Series-Title-S01-[DVDRip]-H264-Fra-Ac3-2-0-Eng-5-1")]
-        [TestCase("Series Title S01 1080p FR ENG [mkvonly]")]
-        [TestCase("Series Title S01 1080p ENG FR [mkvonly]")]
+        [TestCase("[GroupName] Series Title Vol.05 (2024) (French) (English) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Eng.Fra.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.08.2024.FR.ENG.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_french_english(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -101,413 +77,375 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.English);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Spanish.HDTV.XviD-LOL")]
-        [TestCase("Series Title - Temporada 1 [HDTV 720p][Cap.101][AC3 5.1 Castellano][www.pctnew.ORG]")]
-        [TestCase("Series Title - Temporada 2 [HDTV 720p][Cap.206][AC3 5.1 Español Castellano]")]
+        [TestCase("[ScanGroup] One Piece Vol.105 Ch.1060 (Spanish) (Digital)")]
+        [TestCase("Naruto.Tomo.72.Spanish.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[NormaEditorial] Dragon Ball Super Vol.21 (2024) (Castellano) (Retail)")]
+        [TestCase("My.Hero.Academia.Vol.39.2024.Castellano.Retail.Comic.eBook-GrupoScan")]
+        [TestCase("Spy x Family Vol.13 (2024) (Español) (Digital) (GrupoScan)")]
         public void should_parse_language_spanish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Spanish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.German.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.S04E15.Brotherly.Love.GERMAN.DUBBED.WS.WEBRiP.XviD.REPACK-TVP")]
-        [TestCase("The Series Title - S02E16 - Kampfhaehne - mkv - by Videomann")]
-        [TestCase("Series.Title.S01E03.Ger.Dub.AAC.1080p.WebDL.x264-TKP21")]
-        [TestCase("Series Title S01 Eng Fre Ger Ita Spa Cze Jpn 2160p BluRay Remux DV HDR HEVC Atmos SGF")]
-        [TestCase("Series Title.S01.Eng.Fre.Ger.Ita.Por.Spa.2160p.WEBMux.DV.HDR.HEVC.Atmos-SGF")]
-        [TestCase("Series.Title.S02E10.Chapter.Title.German.DL.BD.x264-TVS")]
-        [TestCase("Series Title S01 Eng Fre Ger Ita Por Spa 2160p WEBMux HDR HEVC DDP SGF")]
-        [TestCase("Series Title S01 KOREAN ENG FRA GER ITA SPA MULTI 2160p NF WEB DL DDP5 1 DV HDR x265 Atmos MassModz")]
-        [TestCase("Series.Title.S02E09.ChapterName.German.DL.BD.x264-TVS")]
-        [TestCase("Series.Title.S01E10.ChapterName.SwissGerman.WEB-DL.h264-RlsGrp")]
+        [TestCase("bb mushoku tensei band 9 in dieser welt mach ich alles anders")]
+        [TestCase("[ScanGroup] One Piece Band.105 Kap.1060 (German) (Digital)")]
+        [TestCase("Naruto.Band.72.German.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[Carlsen] Dragon Ball Super Bd.21 (2024) (German) (Retail)")]
+        [TestCase("My.Hero.Academia.Bd.39.2024.Ger.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Spy x Family Band 13 (2024) (German) (Digital) (ScanTeam)")]
+        [TestCase("Chainsaw.Man.Bd.17.2025.German.DL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Jujutsu.Kaisen.Bd.27.2025.Ger.Dub.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Solo.Leveling.Vol.14.2025.German.Retail.Comic.eBook-BitBook")]
+        [TestCase("[ScanDE] Attack on Titan Band 34 Kap.139 (Ger) [Retail]")]
+        [TestCase("One.Piece.Band.108.2025.SwissGerman.Scan.Comic.eBook-ScanTeam")]
         public void should_parse_language_german(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.German);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Italian.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.1x19.ita.720p.bdmux.x264-novarip")]
-        [TestCase("Title.the.Series.ENG-FRE-ITA.AAC.1080p.WebDL.x264")]
-        [TestCase("Title the Series (BDrip 1080p ENG-FRE-ITA) Multisub x264")]
+        [TestCase("[ScanGroup] One Piece Vol.105 Cap.1060 (Italian) (Digital)")]
+        [TestCase("Naruto.Vol.72.Italian.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[StarComics] Dragon Ball Super Vol.21 (2024) (ITA) (Retail)")]
+        [TestCase("My.Hero.Academia.Vol.39.2024.Ita.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[ScanITA] Spy x Family Vol.13 Cap.090 (ITA) [Retail]")]
         public void should_parse_language_italian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Italian);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Danish.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Danish) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Danish.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_danish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Danish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Dutch.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Dutch) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Dutch.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_dutch(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Dutch);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Japanese.HDTV.XviD-LOL")]
-        [TestCase("[Erai-raws] To Be Series - 14 (JA) [1080p CR WEB-DL AVC AAC][MultiSub]")]
-        [TestCase("Spicchi di Series [Stagione 1] [COMPLETA] [1080p H265 ITA AAC JAP AC3 SUB ITA ENG] [by oldbelle]")]
-        [TestCase("Detective Series - Stagione 1 e01-29 (1996) [COMPLETA] 1080p H265 Ita Ac3 Jap Aac Sub Ita Eng [BDmux by thegatto][T7ST]")]
-        [TestCase("7th Series (2024) [Stagione 1] [COMPLETA] [1080p H265 JAP AAC 2.0 SUB ITA-ENG] [By Seregorn]\nand")]
-        [TestCase("Solo Series (2025) Stagione 1 [01/24] [IN CORSO] [1080p H265 JPN AAC SUB ITA ENG] [WebRip]")]
-        [TestCase("Le Series - Stagione 5 [COMPLETA] 1080p H264 ITA JPN EAC3 AAC SUB ITA JPN - UBI CreW")]
+        [TestCase("Chi - Chikyuu no Undou ni Tsuite | Orb - On the Movements of the Earth (2023-2024) (Digital) (1r0n)")]
+        [TestCase("Colette wa Shinu Koto ni Shita | Colette Decides to Die v01-06 (2024-2026) (Omnibus Edition) (Digital) (1r0n)")]
+        [TestCase("Yowamushi Pedal v01-28 (2015-2025) (2-in-1 Edition) (Digital) (XRA9, danke-Empire, Rillant)")]
+        [TestCase("[Unpaid Ferryman] Gamaran: Shura v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)")]
+        [TestCase("[sandoe41] Monster Musume Vol. 01-20 (Digital) (DigitalSeriesFan + danke-Empire)")]
+        [TestCase("Tensei Kizoku, Kantei Skill de Nariagaru 133 (2024) (Digital) (danke-Empire)")]
+        [TestCase("Chillin' in My 30s after Getting Fired from the Demon King's Army 001-069 as v01-16 + 70 (Digital) (danke-Empire + Aquila) [Oak]")]
+        [TestCase("(画集・設定資料集) [Type-Moon] Fate Grand Order material XIII")]
+        [TestCase("[Erai-raws] 呪術廻戦 / Jujutsu Kaisen - Ch.271 (JA) [Retail]")]
+        [TestCase("[ScanGroup] ワンピース / One Piece Vol.108 Ch.1120 (Japanese) [Retail]")]
+        [TestCase("[ScanGroup] 進撃の巨人 / Attack on Titan Vol.34 Ch.139 (Japanese) [Digital]")]
+        [TestCase("[SubsPlease] 僕のヒーローアカデミア Ch.430 (JPN) [Retail]")]
+        [TestCase("[GroupJP] チェンソーマン / Chainsaw Man Vol.17 Ch.178 (JA) [Digital]")]
+        [TestCase("[翻訳組] ドラゴンボール超 / Dragon Ball Super Vol.21 (Japanese) (2024) (Retail)")]
+        [TestCase("One.Peace.Ebooks-Multi.Mind.Mayhem.Vol.07.Sekai.Tensei.Soudouki.2023.Hybrid.Comic.eBook-BitBook")]
+        [TestCase("[Kodansha] 進撃の巨人 (Shingeki no Kyojin) Vol.01-34 (Japanese) (Retail) (Digital)")]
+        [TestCase("[Shueisha] ナルト (NARUTO) Vol.72 (JPN) [Retail]")]
+        [TestCase("呪術廻戦.Vol.29.2025.JPN.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[集英社] ジョジョの奇妙な冒険 Vol.01 (Japanese) (Retail)")]
+        [TestCase("Yoku Wakaranai keredo Isekai ni Tensei Shiteita You desu v04")]
+        [TestCase("Mushoku Tensei: Jobless Reincarnation Vol. 21")]
+        [TestCase("Mushoku Tensei: Jobless Reincarnation (Light Novel) Vol. 19")]
+        [TestCase("Isekai Tensei: Recruited to Another World Volume 1")]
+        [TestCase("[ScanJP] 鬼滅の刃 / Kimetsu no Yaiba Vol.23 Ch.205 (JA) [Retail] [Digital]")]
+        [TestCase("[漫画RAW] SPY×FAMILY Vol.13 (JPN) [Retail]")]
+        [TestCase("Tensei Shitara Slime Datta Ken: Complete")]
         public void should_parse_language_japanese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Japanese);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Icelandic.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.S01E03.1080p.WEB-DL.DD5.1.H.264-SbR Icelandic")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Icelandic) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Icelandic.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_icelandic(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Icelandic);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Chinese.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.Cantonese.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.Mandarin.HDTV.XviD-LOL")]
-        [TestCase("[abc] My Series - 01 [CHS]")]
-        [TestCase("[abc] My Series - 01 [CHT]")]
-        [TestCase("[abc] My Series - 01 [BIG5]")]
-        [TestCase("[abc] My Series - 01 [GB]")]
-        [TestCase("[abc] My Series - 01 [繁中]")]
-        [TestCase("[abc] My Series - 01 [繁体]")]
-        [TestCase("[abc] My Series - 01 [简繁外挂]")]
-        [TestCase("[abc] My Series - 01 [简繁内封字幕]")]
-        [TestCase("[ABC字幕组] My Series - 01 [HDTV]")]
-        [TestCase("[喵萌奶茶屋&LoliHouse] 拳愿阿修罗 / Kengan Ashura - 17 [WebRip 1080p HEVC-10bit AAC][中日双语字幕]")]
-        [TestCase("Series.Towards.You.S01.国语音轨.2023.1080p.NF.WEB-DL.H264.DDP2.0-SeeWEB")]
+        [TestCase("[ScanGroup] 一拳超人 / One Punch Man Vol.29 (Chinese) (Digital)")]
+        [TestCase("[扫图组] 海贼王 / One Piece Vol.108 Ch.1120 (CHS) [Digital]")]
+        [TestCase("[翻译组] 咒术回战 Vol.29 Ch.271 (CHT) [Retail]")]
+        [TestCase("[abc] 我的英雄学院 Vol.39 Ch.430 [BIG5]")]
+        [TestCase("[abc] 进击的巨人 Vol.34 Ch.139 [GB]")]
+        [TestCase("[abc] 龙珠超 Vol.21 [繁中]")]
+        [TestCase("[abc] 鬼灭之刃 Vol.23 [繁体]")]
+        [TestCase("[abc] 间谍过家家 Vol.13 [简繁外挂]")]
+        [TestCase("[abc] 电锯人 Vol.17 [简繁内封字幕]")]
+        [TestCase("[ABC字幕组] 名侦探柯南 Vol.105 [Retail]")]
+        [TestCase("[喵萌奶茶屋&LoliHouse] 拳愿阿修罗 / Kengan Ashura - 17 [中日双语字幕]")]
+        [TestCase("[ScanCN] 灌篮高手 / Slam Dunk Vol.31 (Cantonese) (Digital)")]
+        [TestCase("[翻译组] 火影忍者 / Naruto Vol.72 Ch.700 (Mandarin) (Retail)")]
+        [TestCase("Solo.Leveling.Vol.14.2025.Chinese.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[漫画组] 猎人 / Hunter x Hunter Vol.37 (CHS) [Digital]")]
+        [TestCase("[扫漫组] 死神 / Bleach Vol.74 Ch.686 (Chinese) [Retail]")]
+        [TestCase("[中文组] 黑色四叶草 / Black Clover Vol.35 (CHT) [Digital]")]
+        [TestCase("国语音轨.One.Piece.Vol.108.2024.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_chinese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Chinese);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Korean.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] 나 혼자만 레벨업 / Solo Leveling Vol.14 (Korean) (Digital)")]
+        [TestCase("[스캔팀] 원피스 / One Piece Vol.108 Ch.1120 (Korean) [Retail]")]
+        [TestCase("[KR-Scans] 신의 탑 / Tower of God Vol.03 Ch.600 (Korean) [Digital]")]
+        [TestCase("Solo.Leveling.Vol.14.2025.Korean.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[한국어] 갓 오브 하이스쿨 / God of High School Vol.10 (KOR) [Digital]")]
+        [TestCase("[스캔그룹] 노블레스 / Noblesse Vol.09 Ch.544 (Korean) [Retail]")]
+        [TestCase("[KoreanScans] 나루토 / Naruto Vol.72 (Korean) (Retail)")]
+        [TestCase("[한국팀] 블리치 / Bleach Vol.74 (Korean) (Digital)")]
+        [TestCase("[KR스캔] 드래곤볼 슈퍼 / Dragon Ball Super Vol.21 (KOR) [Retail]")]
+        [TestCase("Tower.of.God.Vol.03.2024.Korean.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[스캔조] 주술회전 / Jujutsu Kaisen Vol.29 (Korean) [Digital]")]
         public void should_parse_language_korean(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Korean);
         }
 
-        [TestCase("Title.the.Series.2009.S01E08.2160p.WEB-DL.LAV.ENG")]
-        [TestCase("Title.the.Series.S01.COMPLETE.2009.1080p.WEB-DL.x264.AVC.AAC.LT.LV.RU")]
-        [TestCase("Title.the.Series.S03.1080p.WEB.x264.LAT.ENG")]
-        [TestCase("Title.the.Series.S02E02.LATViAN.1080p.WEB.XviD-LOL")]
+        [TestCase("Series.Title.Vol.05.2024.LAV.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.08.2024.LV.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.12.2024.LATViAN.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (LAV) (Retail) (ENG) (LV)")]
         public void should_parse_language_latvian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Latvian);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Russian.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.S01E01.1080p.WEB-DL.Rus.Eng.TVKlondike")]
-        [TestCase("Title.the.Series.S01.COMPLETE.2009.1080p.WEB-DL.x264.AVC.AAC.LT.LV.RU")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Russian) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.Russian.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[RUS-Scans] One Piece Vol.108 Ch.1120 (Rus) [Digital]")]
+        [TestCase("Naruto.Vol.72.2024.RU.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_russian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Russian);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Polish.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.PL.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.PLLEK.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.PL-LEK.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.LEKPL.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.LEK-PL.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.PLDUB.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.PL-DUB.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.DUBPL.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.DUB-PL.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Polish) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.PL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.PLLEK.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.PL-LEK.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.LEKPL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.LEK-PL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.PLDUB.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.PL-DUB.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.DUBPL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.DUB-PL.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_polish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Polish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Vietnamese.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Vietnamese) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.Vietnamese.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[VietScans] One Piece Vol.108 Ch.1120 (Vietnamese) [Digital]")]
         public void should_parse_language_vietnamese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Vietnamese);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Swedish.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Swedish) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Swedish.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_swedish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Swedish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Norwegian.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Norwegian) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Norwegian.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_norwegian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Norwegian);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Finnish.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Finnish) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Finnish.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_finnish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Finnish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Turkish.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Turkish) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Turkish.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_turkish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Turkish);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Portuguese.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Portuguese) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Portuguese.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_portuguese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Portuguese);
         }
 
-        [TestCase("Title.the.Series.S01E01.FLEMISH.HDTV.x264-BRiGAND")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (FLEMISH) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.FLEMISH.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_flemish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Flemish);
         }
 
-        [TestCase("Title.the.Series.S03E13.Greek.PDTV.XviD-Ouzo")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Greek) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.Greek.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_greek(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Greek);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.HDTV.XviD.HUNDUB-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.HDTV.XviD.ENG.HUN-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.HDTV.XviD.HUN-LOL")]
+        [TestCase("Series.Title.Vol.05.2024.Retail.Comic.HUNDUB.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.ENG.HUN.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.HUN.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_hungarian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Hungarian);
         }
 
-        [TestCase("Title.the.Series.S01-03.DVDRip.HebDub")]
+        [TestCase("[ScanGroup] Series Title Vol.01-03 (HebDub) (Retail)")]
         public void should_parse_language_hebrew(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Hebrew);
         }
 
-        [TestCase("Title.the.Series.S05E01.WEBRip.x264.AC3.LT.EN-CNN")]
+        [TestCase("Series.Title.Vol.05.2024.LT.EN.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_lithuanian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Lithuanian);
         }
 
-        [TestCase("Title.the.Series.​S07E11.​WEB Rip.​XviD.​Louige-​CZ.​EN.​5.​1")]
+        [TestCase("Series.Title.Vol.05.2024.CZ.EN.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_czech(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Czech);
         }
 
-        [TestCase("Series Title.S01.ARABIC.COMPLETE.720p.NF.WEBRip.x264-PTV")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (ARABIC) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.ARABIC.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[عربي] ون بيس / One Piece Vol.108 (Arabic) [Digital]")]
         public void should_parse_language_arabic(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Arabic);
         }
 
-        [TestCase("The Shadow Series S01 E01-08 WebRip Dual Audio [Hindi 5.1] 720p x264 AAC ESub")]
-        [TestCase("The Final Sonarr (2020) S04 Complete 720p NF WEBRip [Hindi] Dual audio")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 [Hindi] [Digital]")]
+        [TestCase("Series Title Vol.05 (2024) (Hindi) (Digital) (ScanGroup)")]
         public void should_parse_language_hindi(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Hindi);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Bulgarian.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.BGAUDIO.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.BG.AUDIO.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Bulgarian) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.BGAUDIO.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.BG.AUDIO.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_bulgarian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Bulgarian);
         }
 
-        [TestCase("Series Title S01E01 Malayalam.1080p.WebRip.AVC.5.1-Rjaa")]
-        [TestCase("Series Title S01E01 Malayalam DVDRip XviD 5.1 ESub MTR")]
-        [TestCase("Series.Title.S01E01.DVDRip.1CD.Malayalam.Xvid.MP3 @Mastitorrents")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Malayalam (Digital)")]
+        [TestCase("Series.Title.Vol.05.Malayalam.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_malayalam(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Malayalam);
         }
 
-        [TestCase("Гало(Сезон 1, серії 1-5) / SeriesTitle(Volume 1, chapters 1-5) (2022) WEBRip-AVC Ukr/Eng")]
-        [TestCase("Архів 81 (Сезон 1) / Series 81 (Volume 1) (2022) WEB-DLRip-AVC Ukr/Eng | Sub Ukr/Eng")]
-        [TestCase("Книга Боби Фетта(Сезон 1) / Series Title(Volume 1) (2021) WEB-DLRip Ukr/Eng")]
+        [TestCase("Гало (Том 1, розділи 1-5) / Halo (Volume 1, chapters 1-5) (2022) Retail Ukr/Eng")]
+        [TestCase("Архів 81 (Том 1) / Archive 81 (Volume 1) (2022) Retail Ukr/Eng")]
+        [TestCase("Книга Боби Фетта (Том 1) / Book of Boba Fett (Volume 1) (2021) Digital Ukr/Eng")]
         public void should_parse_language_ukrainian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Ukrainian);
         }
 
-        [TestCase("Title.the.Series.2022.S02E22.Slovak.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2021.S01E11.HDTV.XviD.ENG.SK-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Slovak) (Retail)")]
+        [TestCase("Series.Title.Vol.05.2024.ENG.SK.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_slovak(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Slovak);
         }
 
-        [TestCase("Thai.Series.Title.S01.THAI.1080p.WEBRip.x265-RARBG")]
-        [TestCase("Series.Title.S02.THAI.1080p.NF.WEBRip.DDP2.0.x264-PAAI[rartv]")]
-        [TestCase("Series.Title.S01.THAI.1080p.NF.WEBRip.DDP5.1.x264-NTG[rartv]")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (THAI) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.THAI.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[ThaiScans] วันพีซ / One Piece Vol.108 (Thai) [Digital]")]
+        [TestCase("[ทีมแปล] นารูโตะ / Naruto Vol.72 (Thai) [Retail]")]
+        [TestCase("Solo.Leveling.Vol.14.2025.THAI.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[TH-Scans] ดาบพิฆาตอสูร / Demon Slayer Vol.23 (Thai) [Digital]")]
+        [TestCase("[สแกนไทย] จูจุตสึไคเซ็น / Jujutsu Kaisen Vol.29 (THAI) [Retail]")]
         public void should_parse_language_thai(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Thai);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Brazilian.HDTV.XviD-LOL")]
-        [TestCase("Title.the.Series.2009.S01E14.Dublado.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Brazilian) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.Dublado.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[BR-Scans] One Piece Vol.108 (Brazilian) [Digital]")]
         public void should_parse_language_portuguese_brazil(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.PortugueseBrazil);
         }
 
-        [TestCase("Series.Title.S01.2019.720p_Eng-Spa(Latino)_MovieClubMx")]
-        [TestCase("Series.Title.1.WEB-DL.720p.Complete.Latino.YG")]
-        [TestCase("Series.Title.S08E01.1080p.WEB.H264.Latino.YG")]
-        [TestCase("Series Title latino")]
-        [TestCase("Series Title (Temporada 11 Completa) Audio Dual Ingles/Latino 1920x1080")]
-        [TestCase("series title 7x4 audio latino")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Latino) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.Latino.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[LatinScans] One Piece Vol.108 (Latino) [Digital]")]
+        [TestCase("Naruto.Vol.72.2024.Retail.Comic.eBook.Latino.ScanGroup")]
         public void should_parse_language_spanish_latino(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.SpanishLatino);
         }
 
-        [TestCase("TV.Series.S01.720p.WEB-DL.RoDubbed-RLSGRP")]
-        [TestCase("TV Series S22E36 ROMANIAN 1080p WEB-DL AAC 2.0 H.264-RLSGRP")]
+        [TestCase("Series.Title.Vol.05.2024.RoDubbed.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (ROMANIAN) (2024) (Retail)")]
         public void should_parse_language_romanian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Romanian);
         }
 
-        [TestCase("Series S02 (2009–2013)[BDRemux 1080p AVC Cat.DD2.0,Subs][HD-Olimpo][PACK]")]
-        [TestCase("Series S02 (2009–2013)[BDRemux 1080p AVC Esp.DD2.0,Ing.DD2.0,Cat.DD2.0,Subs][HD-Olimpo][PACK]")]
-        [TestCase("Series S02 (1999–2003)[BDRemux 1080p AVC Esp DD2.0,Ing DTS-HD5.1,Cat DD2.0 Subs][HD-Olimpo][PACK]")]
-        [TestCase("Series S01 [WEB-DL NF 1080p EAC3 2.0 esp cat Subs][HDOlimpo]")]
-        [TestCase("Series S02E08 M+ WEBDL 1080p SPA-CAT DD5.1 SUBS x264")]
-        [TestCase("Series Title S02 (2021) [WEB-DL 1080p Castellano DD 5.1 - Catalán DD 5.1 Subs] [HDOlimpo]")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Esp) (Cat) (Retail)")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (SPA-CAT) (Retail)")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Castellano) (Catalán) (Retail)")]
         public void should_parse_language_catalan(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Catalan);
         }
 
-        [TestCase("The Shadow Series S01 E01-08 WebRip Dual Audio [Hindi 5.1 + English 5.1] 720p x264 AAC ESub")]
-        [TestCase("The Final Sonarr (2020) S04 Complete 720p NF WEBRip [Hindi+English] Dual audio")]
-        public void should_parse_hindi_and_english(string postTitle)
-        {
-            var result = LanguageParser.ParseLanguages(postTitle);
-            result.Should().BeEquivalentTo(new[] { Language.Hindi, Language.English });
-    }
-
-        [TestCase("Series S01 [WEB-DL NF 1080p EAC3 2.0 esp cat Subs][HDOlimpo]")]
-        [TestCase("Series S02E08 M+ WEBDL 1080p SPA-CAT DD5.1 SUBS x264")]
-        [TestCase("Series Title S02 (2021) [WEB-DL 1080p Castellano DD 5.1 - Catalán DD 5.1 Subs] [HDOlimpo]")]
-        public void should_parse_spanish_and_catalan(string postTitle)
-        {
-            var result = LanguageParser.ParseLanguages(postTitle);
-            result.Should().BeEquivalentTo(new[] { Language.Spanish, Language.Catalan });
-        }
-
-        [TestCase("Series S02 (2009–2013)[BDRemux 1080p AVC Esp.DD2.0,Ing.DD2.0,Cat.DD2.0,Subs][HD-Olimpo][PACK]")]
-        [TestCase("Series S02 (1999–2003)[BDRemux 1080p AVC Esp DD2.0,Ing DTS-HD5.1,Cat DD2.0 Subs][HD-Olimpo][PACK]")]
-        public void should_parse_english_spanish_and_catalan(string postTitle)
-        {
-            var result = LanguageParser.ParseLanguages(postTitle);
-            result.Should().BeEquivalentTo(new[] { Language.English, Language.Spanish, Language.Catalan });
-        }
-
-        [TestCase("Series.Title.S01E01.German.DL.1080p.BluRay.x264-RlsGrp")]
-        [TestCase("Series.Title.S01E01.GERMAN.DL.1080P.WEB.H264-RlsGrp")]
-        [TestCase("Series.Title.2023.S01E01.German.DL.EAC3.1080p.DSNP.WEB.H264-RlsGrp")]
-        public void should_add_original_language_to_german_release_with_dl_tag(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.German);
-            result.Languages.Should().Contain(Language.Original);
-        }
-
-        [TestCase("Series.Title.2023.S01E01.GERMAN.1080P.WEB-DL.H264-RlsGrp")]
-        [TestCase("Series.Title.2023.S01E01.GERMAN.1080P.WEB.DL.H264-RlsGrp")]
-        [TestCase("Series Title 2023 S01E01 GERMAN 1080P WEB DL H264-RlsGrp")]
-        [TestCase("Series.Title.2023.S01E01.GERMAN.1080P.WEBDL.H264-RlsGrp")]
-        public void should_not_add_original_language_to_german_release_when_title_contains_web_dl(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.German);
-        }
-
-        [TestCase("Series.Title.2023.S01.German.ML.EAC3.1080p.NF.WEB.H264-RlsGrp")]
-        public void should_add_original_language_and_english_to_german_release_with_ml_tag(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(3);
-            result.Languages.Should().Contain(Language.German);
-            result.Languages.Should().Contain(Language.Original);
-            result.Languages.Should().Contain(Language.English);
-        }
-
-        [TestCase("Series.Title.S01E01.Original.1080P.WEB.H264-RlsGrp")]
-        [TestCase("Series.Title.S01E01.Orig.1080P.WEB.H264-RlsGrp")]
-        [TestCase("Series / S1E1-10 of 10 [2023, HEVC, HDR10, Dolby Vision, WEB-DL 2160p] [Hybrid] 3 XX + Original")]
-        public void should_parse_original_title_from_release_name(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.Original);
-        }
-
-        [TestCase("Остання серія (Сезон 1) / The Last Series (Volume 1) (2024) WEB-DLRip-AVC 2xUkr/Eng | Sub Ukr/Eng")]
-        [TestCase("Справжня серія (Сезон 1-3) / True Series (Volume 1-3) (2014-2019) BDRip-AVC 3xUkr/Eng | Ukr/Eng")]
-        [TestCase("Серія (Сезон 1-3) / The Series (Volumes 1-3) (2019-2022) BDRip-AVC 4xUkr/Eng | Sub 2xUkr/Eng")]
-        public void should_parse_english_and_ukranian(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.Ukrainian);
-            result.Languages.Should().Contain(Language.English);
-        }
-
-        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Volume 1, chapters 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
-        public void should_parse_turkish_and_ukranian(string postTitle)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.Ukrainian);
-            result.Languages.Should().Contain(Language.Turkish);
-        }
-
-        [TestCase("series.title.s01e01.2023.[Azerbaijan.Dubbed].1080p.WEB-DLRip.TeeWee")]
-        [TestCase("Series s02e04 (2023) [Azerbaijani Dubbed] 1080p WEB-DLRip TeeWee")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Azerbaijan.Dubbed) (Retail)")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Azerbaijani Dubbed) (Retail)")]
         public void should_parse_azerbaijani(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -515,8 +453,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.Azerbaijani);
         }
 
-        [TestCase("series.title.s01e01.2023.[Uzbekistan.Dubbed].1080p.WEB-DLRip.TeeWee")]
-        [TestCase("Sweet.Series.S02E08.2023.[Uzbek.Dubbed].1080p.WEB-DLRip.TeeWee")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Uzbekistan.Dubbed) (Retail)")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Uzbek.Dubbed) (Retail)")]
         public void should_parse_uzbek(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -524,39 +462,63 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.Uzbek);
         }
 
-        [TestCase("Title.the.Series.2009.S01E14.Urdu.HDTV.XviD-LOL")]
+        [TestCase("[ScanGroup] Series Title Vol.05 Ch.040 (Urdu) (Digital)")]
+        [TestCase("Series.Title.Vol.05.2024.Urdu.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_urdu(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Urdu);
         }
 
-        [TestCase("Title.the.Series.2025.S01.Romansh.1080p.WEB-DL.h264-RlsGrp")]
-        [TestCase("Title.the.Series.2025.S01.Rumantsch.1080p.WEB.DL.h264-RlsGrp")]
-        [TestCase("Title the Series 2025 S01 Romansch 1080p WEB DL h264-RlsGrp")]
+        [TestCase("Series.Title.Vol.05.2025.Romansh.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Comic.Title.Vol.05.2025.Rumantsch.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series Title Vol.05 (2025) (Romansch) (Retail)")]
         public void should_parse_language_romansh(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Romansh);
         }
 
-        [TestCase("Title.the.Series.2025.S01.Georgian.1080p.WEB-DL.h264-RlsGrp")]
-        [TestCase("Title.the.Series.2025.S01.Geo.1080p.WEB-DL.h264-RlsGrp")]
-        [TestCase("Title.the.Series.2025.S01.KA.1080p.WEB-DL.h264-RlsGrp")]
+        [TestCase("Series.Title.Vol.05.2025.Georgian.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2025.Geo.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2025.KA.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_georgian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.Georgian);
         }
 
-        [TestCase("Title.the.Series.2025.S01.RU-KA.1080p.WEB-DL.h264-RlsGrp")]
+        [TestCase("[ScanGroup] Manga Title Vol.05 (2024) (Hindi) (English) (Retail)")]
+        [TestCase("Series Title Vol.05 (2024) [Hindi+English] (Digital) (ScanGroup)")]
+        public void should_parse_hindi_and_english(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.Hindi, Language.English });
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Esp) (Cat) (Retail)")]
+        [TestCase("[ScanGroup] Comic Title Vol.05 (2024) (SPA-CAT) (Retail)")]
+        public void should_parse_spanish_and_catalan(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.Spanish, Language.Catalan });
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (2024) (Esp) (Ing) (Cat) (Retail)")]
+        public void should_parse_english_spanish_and_catalan(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.English, Language.Spanish, Language.Catalan });
+        }
+
+        [TestCase("Series.Title.Vol.05.2025.RU-KA.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_russian_and_georgian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().BeEquivalentTo(new[] { Language.Russian, Language.Georgian });
         }
 
-        [TestCase("The Boys S02 Eng Fre Ger Ita Por Spa 2160p WEBMux HDR10Plus HDR HEVC DDP SGF")]
+        [TestCase("Series.Title.Vol.05.2024.Eng.Fra.Ger.Ita.Por.Spa.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_english_french_german_italian_portuguese_spanish(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -571,42 +533,72 @@ namespace NzbDrone.Core.Test.ParserTests
             });
         }
 
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].testtitle.default.eng.forced.ass", new[] { "default", "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].eng.default.testtitle.forced.ass", new[] { "default", "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.eng.testtitle.forced.ass", new[] { "default", "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].testtitle.forced.eng.ass", new[] { "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].eng.forced.testtitle.ass", new[] { "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].forced.eng.testtitle.ass", new[] { "forced" }, "testtitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].testtitle.default.fra.forced.ass", new[] { "default", "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].fra.default.testtitle.forced.ass", new[] { "default", "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.fra.testtitle.forced.ass", new[] { "default", "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].testtitle.forced.fra.ass", new[] { "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].fra.forced.testtitle.ass", new[] { "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].forced.fra.testtitle.ass", new[] { "forced" }, "testtitle", "French")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].ru-something-else.srt", new string[0], "something-else", "Russian")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].Full Subtitles.eng.ass", new string[0], "Full Subtitles", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].mytitle - 1.en.ass", new string[0], "mytitle", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].mytitle 1.en.ass", new string[0], "mytitle 1", "English")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].mytitle.en.ass", new string[0], "mytitle", "English")]
-        public void should_parse_title_and_tags(string postTitle, string[] expectedTags, string expectedTitle, string expectedLanguage)
+        [TestCase("[喵萌奶茶屋&LoliHouse] 拳愿阿修罗 / Kengan Ashura Vol.29 [中日双语字幕]")]
+        public void should_parse_chinese_and_japanese(string postTitle)
         {
-            var subtitleTitleInfo = LanguageParser.ParseSubtitleLanguageInformation(postTitle);
-
-            subtitleTitleInfo.LanguageTags.Should().BeEquivalentTo(expectedTags);
-            subtitleTitleInfo.Title.Should().BeEquivalentTo(expectedTitle);
-            subtitleTitleInfo.Language.Should().BeEquivalentTo((Language)expectedLanguage);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().Contain(Language.Chinese);
+            result.Should().Contain(Language.Japanese);
         }
 
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.forced.ass")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].default.ass")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].ass")]
-        [TestCase("Name (2020) - S01E20 - [AAC 2.0].testtitle.ass")]
-        public void should_not_parse_false_title(string postTitle)
+        [TestCase("Series.Title.Vol.05.German.DL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.GERMAN.DL.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.German.DL.Retail.Comic.eBook-ScanGroup")]
+        public void should_add_original_language_to_german_release_with_dl_tag(string postTitle)
         {
-            var subtitleTitleInfo = LanguageParser.ParseSubtitleLanguageInformation(postTitle);
-            subtitleTitleInfo.Language.Should().Be(Language.Unknown);
-            subtitleTitleInfo.LanguageTags.Should().BeEmpty();
-            subtitleTitleInfo.RawTitle.Should().BeNull();
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(2);
+            result.Languages.Should().Contain(Language.German);
+            result.Languages.Should().Contain(Language.Original);
+        }
+
+        [TestCase("Series.Title.Vol.05.2024.German.ML.Retail.Comic.eBook-ScanGroup")]
+        public void should_add_original_language_and_english_to_german_release_with_ml_tag(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(3);
+            result.Languages.Should().Contain(Language.German);
+            result.Languages.Should().Contain(Language.Original);
+            result.Languages.Should().Contain(Language.English);
+        }
+
+        [TestCase("[ScanGroup] Series Title Vol.05 (Original) (Retail)")]
+        [TestCase("[ScanGroup] Series Title Vol.05 (Orig) (Retail)")]
+        [TestCase("Series Title Vol.05 (2024) [Hybrid] (3 Languages + Original)")]
+        public void should_parse_original_title_from_release_name(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(1);
+            result.Languages.Should().Contain(Language.Original);
+        }
+
+        [TestCase("Останній том (Том 1) / The Last Volume (Volume 1) (2024) Retail Ukr/Eng")]
+        [TestCase("Справжня серія (Том 1-3) / True Series (Volume 1-3) (2014-2019) Retail Ukr/Eng")]
+        [TestCase("Серія (Том 1-3) / The Series (Volumes 1-3) (2019-2022) Digital Ukr/Eng")]
+        public void should_parse_english_and_ukranian(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(2);
+            result.Languages.Should().Contain(Language.Ukrainian);
+            result.Languages.Should().Contain(Language.English);
+        }
+
+        [TestCase("Серія (Том 1, розділи 01-26) / Series (Volume 1, chapters 01-26) (2018) Retail Ukr/Tur")]
+        public void should_parse_turkish_and_ukranian(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(2);
+            result.Languages.Should().Contain(Language.Ukrainian);
+            result.Languages.Should().Contain(Language.Turkish);
+        }
+
+        [TestCase("Series.Title.Vol.05.2024.GERMAN.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series Title Vol.05 (2024) (GERMAN) (Retail) (ScanGroup)")]
+        public void should_not_add_original_language_to_german_release_without_dl_tag(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Languages.Count.Should().Be(1);
+            result.Languages.Should().Contain(Language.German);
         }
     }
 }

@@ -13,7 +13,6 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.DataAugmentation.Scene
 {
     [TestFixture]
-
     public class SceneMappingServiceFixture : CoreTest<SceneMappingService>
     {
         private List<SceneMapping> _fakeMappings;
@@ -29,17 +28,17 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
                                                  .With(v => v.FilterRegex = null)
                                                  .BuildListOfNew();
 
-            _fakeMappings[0].SearchTerm = "Words";
-            _fakeMappings[1].SearchTerm = "That";
-            _fakeMappings[2].SearchTerm = "Can";
-            _fakeMappings[3].SearchTerm = "Be";
-            _fakeMappings[4].SearchTerm = "Cleaned";
+            _fakeMappings[0].SearchTerm = "One Piece";
+            _fakeMappings[1].SearchTerm = "Naruto";
+            _fakeMappings[2].SearchTerm = "Bleach";
+            _fakeMappings[3].SearchTerm = "Attack on Titan";
+            _fakeMappings[4].SearchTerm = "Chainsaw Man";
 
-            _fakeMappings[0].ParseTerm = "Words";
-            _fakeMappings[1].ParseTerm = "That";
-            _fakeMappings[2].ParseTerm = "Can";
-            _fakeMappings[3].ParseTerm = "Be";
-            _fakeMappings[4].ParseTerm = "Cleaned";
+            _fakeMappings[0].ParseTerm = "onepiece";
+            _fakeMappings[1].ParseTerm = "naruto";
+            _fakeMappings[2].ParseTerm = "bleach";
+            _fakeMappings[3].ParseTerm = "shingekinokyojin";
+            _fakeMappings[4].ParseTerm = "chainsawman";
 
             _provider1 = new Mock<ISceneMappingProvider>();
             _provider1.Setup(s => s.GetSceneMappings()).Returns(_fakeMappings);
@@ -113,10 +112,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         [Test]
         public void should_refresh_cache_if_cache_is_empty_when_looking_for_baka_id()
         {
-            Subject.FindBakaId("title", null, -1);
+            Subject.FindBakaId("One Piece", null, -1);
 
             Mocker.GetMock<ISceneMappingRepository>()
-                  .Verify(v => v.All(), Times.Once());
+                .Verify(v => v.All(), Times.Once());
         }
 
         [Test]
@@ -145,10 +144,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
             GivenProviders(new[] { _provider1 });
 
             var fakeMappings = Builder<SceneMapping>.CreateListOfSize(2)
-                                                    .TheLast(1)
-                                                    .With(m => m.Title = null)
-                                                    .Build()
-                                                    .ToList();
+                .TheLast(1)
+                .With(m => m.Title = null)
+                .Build()
+                .ToList();
 
             _provider1.Setup(s => s.GetSceneMappings()).Returns(fakeMappings);
 
@@ -166,10 +165,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
             GivenProviders(new[] { _provider1 });
 
             var fakeMappings = Builder<SceneMapping>.CreateListOfSize(2)
-                                                    .TheLast(1)
-                                                    .With(m => m.SearchTerm = null)
-                                                    .Build()
-                                                    .ToList();
+                .TheLast(1)
+                .With(m => m.SearchTerm = null)
+                .Build()
+                .ToList();
 
             _provider1.Setup(s => s.GetSceneMappings()).Returns(fakeMappings);
 
@@ -181,18 +180,18 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
             ExceptionVerification.ExpectedWarns(1);
         }
 
-        [TestCase("Working!!", "Working!!", 1)]
-        [TestCase("Working`!!", "Working`!!", 2)]
-        [TestCase("Working!!!", "Working!!!", 3)]
-        [TestCase("Working!!!!", "Working!!!", 3)]
-        [TestCase("Working !!", "Working!!", 1)]
+        [TestCase("One Piece: East Blue", "One Piece: East Blue", 1)]
+        [TestCase("One Piece: Alabasta", "One Piece: Alabasta", 2)]
+        [TestCase("One Piece: Water 7", "One Piece: Water 7", 3)]
+        [TestCase("One Piece: Dressrosa", "One Piece: Dressrosa", 4)]
         public void should_return_single_match(string parseTitle, string title, int expectedVolumeNumber)
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Working!!", ParseTerm = "working", SearchTerm = "Working!!", BakaId = 100, SceneVolumeNumber = 1 },
-                new SceneMapping { Title = "Working`!!", ParseTerm = "working", SearchTerm = "Working`!!", BakaId = 100, SceneVolumeNumber = 2 },
-                new SceneMapping { Title = "Working!!!", ParseTerm = "working", SearchTerm = "Working!!!", BakaId = 100, SceneVolumeNumber = 3 },
+                new SceneMapping { Title = "One Piece: East Blue", ParseTerm = "onepieceeastblue", SearchTerm = "One Piece: East Blue", BakaId = 100, SceneVolumeNumber = 1 },
+                new SceneMapping { Title = "One Piece: Alabasta", ParseTerm = "onepiecealabasta", SearchTerm = "One Piece: Alabasta", BakaId = 100, SceneVolumeNumber = 2 },
+                new SceneMapping { Title = "One Piece: Water 7", ParseTerm = "onepiecewater7", SearchTerm = "One Piece: Water 7", BakaId = 100, SceneVolumeNumber = 3 },
+                new SceneMapping { Title = "One Piece: Dressrosa", ParseTerm = "onepiecedressrosa", SearchTerm = "One Piece: Dressrosa", BakaId = 100, SceneVolumeNumber = 4 },
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -209,10 +208,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu 1", ParseTerm = "fudanshikoukouseikatsu1", SearchTerm = "Fudanshi Koukou Seikatsu 1", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = null },
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu 2", ParseTerm = "fudanshikoukouseikatsu2", SearchTerm = "Fudanshi Koukou Seikatsu 2", BakaId = 100, VolumeNumber = -1, SceneVolumeNumber = null },
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu 3", ParseTerm = "fudanshikoukouseikatsu3", SearchTerm = "Fudanshi Koukou Seikatsu 3", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1 },
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu 4", ParseTerm = "fudanshikoukouseikatsu4", SearchTerm = "Fudanshi Koukou Seikatsu 4", BakaId = 100, VolumeNumber = -1, SceneVolumeNumber = -1 },
+                new SceneMapping { Title = "Chainsaw Man 1", ParseTerm = "chainsawman1", SearchTerm = "Chainsaw Man 1", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = null },
+                new SceneMapping { Title = "Chainsaw Man 2", ParseTerm = "chainsawman2", SearchTerm = "Chainsaw Man 2", BakaId = 100, VolumeNumber = -1, SceneVolumeNumber = null },
+                new SceneMapping { Title = "Chainsaw Man 3", ParseTerm = "chainsawman3", SearchTerm = "Chainsaw Man 3", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1 },
+                new SceneMapping { Title = "Chainsaw Man 4", ParseTerm = "chainsawman4", SearchTerm = "Chainsaw Man 4", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1 },
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -226,7 +225,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu", ParseTerm = "fudanshikoukouseikatsu", SearchTerm = "Fudanshi Koukou Seikatsu", BakaId = 100, VolumeNumber = 1, SceneVolumeNumber = null }
+                new SceneMapping { Title = "Chainsaw Man", ParseTerm = "chainsawman", SearchTerm = "Chainsaw Man", BakaId = 100, VolumeNumber = 1, SceneVolumeNumber = null }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -240,7 +239,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu", ParseTerm = "fudanshikoukouseikatsu", SearchTerm = "Fudanshi Koukou Seikatsu", BakaId = 100, VolumeNumber = 1, SceneVolumeNumber = null }
+                new SceneMapping { Title = "Chainsaw Man", ParseTerm = "chainsawman", SearchTerm = "Chainsaw Man", BakaId = 100, VolumeNumber = 1, SceneVolumeNumber = null }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -254,7 +253,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu", ParseTerm = "fudanshikoukouseikatsu", SearchTerm = "Fudanshi Koukou Seikatsu", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
+                new SceneMapping { Title = "Chainsaw Man", ParseTerm = "chainsawman", SearchTerm = "Chainsaw Man", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -268,7 +267,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu", ParseTerm = "fudanshikoukouseikatsu", SearchTerm = "Fudanshi Koukou Seikatsu", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
+                new SceneMapping { Title = "Chainsaw Man", ParseTerm = "chainsawman", SearchTerm = "Chainsaw Man", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -282,7 +281,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fairy Tail S2", ParseTerm = "fairytails2", SearchTerm = "Fairy Tail S2", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 2 }
+                new SceneMapping { Title = "Jujutsu Kaisen Arc 2", ParseTerm = "jujutsukaisens2", SearchTerm = "Jujutsu Kaisen Arc 2", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 2 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -303,7 +302,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Fudanshi Koukou Seikatsu", ParseTerm = "fudanshikoukouseikatsu", SearchTerm = "Fudanshi Koukou Seikatsu", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
+                new SceneMapping { Title = "Spy x Family", ParseTerm = "spyxfamily", SearchTerm = "Spy x Family", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = 1 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
@@ -324,14 +323,13 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 100 },
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 101, FilterRegex = "-Viva$" }
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 100 },
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 101, FilterRegex = "-MangaPlus$" }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
-
-            Subject.FindBakaId("Amareto", "Amareto.S01E01.720p.WEB-DL-Viva", -1).Should().Be(101);
-            Subject.FindBakaId("Amareto", "Amareto.S01E01.720p.WEB-DL-DMO", -1).Should().Be(100);
+            Subject.FindBakaId("Demon Slayer", "Demon.Slayer.Ch.001-ScanGroup-MangaPlus", -1).Should().Be(101);
+            Subject.FindBakaId("Demon Slayer", "Demon.Slayer.Ch.001-ScanGroup-DMO", -1).Should().Be(100);
         }
 
         [Test]
@@ -339,13 +337,13 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 100 },
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 101 }
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 100 },
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 101 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
 
-            Assert.Throws<InvalidSceneMappingException>(() => Subject.FindBakaId("Amareto", "Amareto.S01E01.720p.WEB-DL-Viva", -1));
+            Assert.Throws<InvalidSceneMappingException>(() => Subject.FindBakaId("Demon Slayer", "Demon.Slayer.Ch.001-ScanGroup-MangaPlus", -1));
         }
 
         [Test]
@@ -353,13 +351,13 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 100 },
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", BakaId = 100 }
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 100 },
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", BakaId = 100 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
 
-            Subject.FindBakaId("Amareto", "Amareto.S01E01.720p.WEB-DL-Viva", -1).Should().Be(100);
+            Subject.FindBakaId("Demon Slayer", "Demon.Slayer.Ch.001-ScanGroup-MangaPlus", -1).Should().Be(100);
         }
 
         [Test]
@@ -367,13 +365,13 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", SceneVolumeNumber = 2, VolumeNumber = 3, BakaId = 100 },
-                new SceneMapping { Title = "Amareto", ParseTerm = "amareto", SearchTerm = "Amareto", SceneVolumeNumber = 3, VolumeNumber = 3, BakaId = 101 }
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", SceneVolumeNumber = 2, VolumeNumber = 3, BakaId = 100 },
+                new SceneMapping { Title = "Demon Slayer", ParseTerm = "demonslayer", SearchTerm = "Demon Slayer", SceneVolumeNumber = 3, VolumeNumber = 3, BakaId = 101 }
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
 
-            Subject.FindBakaId("Amareto", "Amareto.S01E01.720p.WEB-DL-Viva", 4).Should().Be(101);
+            Subject.FindBakaId("Demon Slayer", "Demon.Slayer.Ch.001-ScanGroup-MangaPlus", 4).Should().Be(101);
         }
 
         private void AssertNoUpdate()

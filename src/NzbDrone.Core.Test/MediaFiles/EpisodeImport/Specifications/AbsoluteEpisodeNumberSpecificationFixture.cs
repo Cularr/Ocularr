@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Sequential)
-                                     .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\30 Rock".AsOsAgnostic())
                                      .Build();
 
             var chapters = Builder<Chapter>.CreateListOfSize(1)
@@ -34,11 +34,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .ToList();
 
             _localChapter = new LocalChapter
-                                {
-                                    Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
-                                    Chapters = chapters,
-                                    Series = _series
-                                };
+            {
+                Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Chapters = chapters,
+                Series = _series
+            };
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.RequiresAbsoluteChapterNumber())

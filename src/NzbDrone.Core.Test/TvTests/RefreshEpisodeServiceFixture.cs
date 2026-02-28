@@ -7,7 +7,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MetadataSource.SkyHook;
+using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -19,27 +19,27 @@ namespace NzbDrone.Core.Test.TvTests
         private List<Chapter> _insertedChapters;
         private List<Chapter> _updatedChapters;
         private List<Chapter> _deletedChapters;
-        private Tuple<Series, List<Chapter>> _gameOfThrones;
+        private Tuple<Series, List<Chapter>> _onePiece;
 
         [OneTimeSetUp]
         public void TestFixture()
         {
             UseRealHttp();
 
-            _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361); // Game of thrones
+            _onePiece = Mocker.Resolve<GutterProxy>().GetSeriesInfo(377); // One Piece
 
             // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.VolumeNumber == 0);
+            _onePiece.Item2.RemoveAll(v => v.VolumeNumber == 0);
         }
 
         private List<Chapter> GetChapters()
         {
-            return _gameOfThrones.Item2.JsonClone();
+            return _onePiece.Item2.JsonClone();
         }
 
         private Series GetSeries()
         {
-            var series = _gameOfThrones.Item1.JsonClone();
+            var series = _onePiece.Item1.JsonClone();
 
             return series;
         }

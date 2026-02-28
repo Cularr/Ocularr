@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateChapterFileServiceTests
         [SetUp]
         public void Setup()
         {
-            _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
+            _seriesFolder = @"C:\Test\Series\Series Title".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)

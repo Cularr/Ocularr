@@ -28,9 +28,9 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         [SetUp]
         public void Setup()
         {
-            _rootFolder = @"C:\Test\TV".AsOsAgnostic();
-            _otherSeriesFolder = @"C:\Test\TV\OtherSeries".AsOsAgnostic();
-            var seriesFolder = @"C:\Test\TV\Series".AsOsAgnostic();
+            _rootFolder = @"C:\Test\Series".AsOsAgnostic();
+            _otherSeriesFolder = @"C:\Test\Series\OtherSeries".AsOsAgnostic();
+            var seriesFolder = @"C:\Test\Series\Series".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = seriesFolder)
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_scan_extras_series_and_subfolders()
         {
-            _series.Path = @"C:\Test\TV\Extras".AsOsAgnostic();
+            _series.Path = @"C:\Test\Series\Extras".AsOsAgnostic();
 
             GivenSeriesFolder();
 
@@ -409,7 +409,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_scan_dotHack_folder()
         {
-            _series.Path = @"C:\Test\TV\.hack".AsOsAgnostic();
+            _series.Path = @"C:\Test\Series\.hack".AsOsAgnostic();
 
             GivenSeriesFolder();
 

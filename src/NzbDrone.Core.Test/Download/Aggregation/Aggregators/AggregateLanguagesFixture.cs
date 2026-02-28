@@ -17,9 +17,9 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
     [TestFixture]
     public class AggregateLanguagesFixture : CoreTest<AggregateLanguages>
     {
+        private readonly string _simpleReleaseTitle = "Series.Title.V01C01.xyz-RlsGroup";
         private RemoteChapter _remoteChapter;
         private Series _series;
-        private string _simpleReleaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
 
         [SetUp]
         public void Setup()
@@ -42,11 +42,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         private ParsedChapterInfo GetParsedChapterInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
         {
             return new ParsedChapterInfo
-                   {
-                       Languages = languages,
-                       ReleaseTitle = releaseTitle,
-                       ReleaseTokens = releaseTokens
-                   };
+            {
+                Languages = languages,
+                ReleaseTitle = releaseTitle,
+                ReleaseTokens = releaseTokens
+            };
         }
 
         [Test]
@@ -65,10 +65,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Subject.Aggregate(_remoteChapter).Languages.Should().Equal(_remoteChapter.ParsedChapterInfo.Languages);
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_when_indexer_id_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_from_indexer_with_id_when_indexer_id_and_name_are_set(string releaseTitle)
         {
             var indexerDefinition1 = new IndexerDefinition
@@ -126,10 +126,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_when_indexer_name_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -152,10 +152,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_when_release_as_unknown_as_default_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -176,10 +176,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_when_release_as_specified_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -200,10 +200,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_multi_languages_when_release_as_other_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -224,10 +224,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_original_when_indexer_has_no_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -248,10 +248,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
+        [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
         [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("Series Title - Volume 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
+        [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_original_when_no_indexer_value(string releaseTitle)
         {
             _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
@@ -264,7 +264,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_exclude_language_that_is_part_of_chapter_title_when_release_tokens_contains_chapter_title()
         {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.xyz-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.xyz-RlsGroup";
 
             _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_remove_parsed_language_that_is_part_of_chapter_title_when_release_tokens_contains_chapter_title()
         {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.French.xyz-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.French.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.French.xyz-RlsGroup";
 
             _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_not_exclude_language_that_is_part_of_chapter_title_when_release_tokens_does_not_contain_chapter_title()
         {
-            var releaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.xyz-RlsGroup";
             var releaseTokens = ".xyz-RlsGroup";
 
             _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_use_reparse_language_after_determining_languages_that_are_in_chapter_titles()
         {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.Greek.xyz-RlsGroup";
 
             _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_multi_languages_from_indexer_with_name_when_indexer_id_does_not_exist()
         {
-            var releaseTitle = "Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup";
             var indexerDefinition1 = new IndexerDefinition
             {
                 Id = 1,
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             };
 
             Mocker.GetMock<IIndexerFactory>()
-                .Setup(v => v.Find(1))
+                .Setup(v => v.Find(10))
                 .Returns(null as IndexerDefinition);
 
             Mocker.GetMock<IIndexerFactory>()
@@ -352,7 +352,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_multi_languages_from_indexer_with_name_when_indexer_id_not_available()
         {
-            var releaseTitle = "Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup";
+            var releaseTitle = "Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup";
             var indexerDefinition1 = new IndexerDefinition
             {
                 Id = 1,

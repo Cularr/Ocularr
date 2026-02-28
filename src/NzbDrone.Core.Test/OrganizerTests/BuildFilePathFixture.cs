@@ -11,7 +11,6 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.OrganizerTests
 {
     [TestFixture]
-
     public class BuildFilePathFixture : CoreTest<FileNameBuilder>
     {
         private NamingConfig _namingConfig;
@@ -26,23 +25,23 @@ namespace NzbDrone.Core.Test.OrganizerTests
         }
 
         [Test]
-        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "Volume {volume:00}", @"C:\Test\30 Rock\Volume 01\30 Rock - S01E05 - Chapter Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "Volume {volume}", @"C:\Test\30 Rock\Volume 1\30 Rock - S01E05 - Chapter Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Chapter Title", 1, false, "Volume {volume:00}", @"C:\Test\30 Rock\30 Rock - S01E05 - Chapter Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Chapter Title", 1, false, "Volume {volume}", @"C:\Test\30 Rock\30 Rock - S01E05 - Chapter Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\30 Rock\ReallyUglyVolumeFolder 1\30 Rock - S01E05 - Chapter Title.mkv")]
-        [TestCase("30 Rock - S00E05 - Chapter Title", 0, true, "Volume {volume}", @"C:\Test\30 Rock\MySpecials\30 Rock - S00E05 - Chapter Title.mkv")]
+        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "Volume {volume:00}", @"C:\Test\One Piece\Volume 01\One Piece - V01C05 - The First Adventure.cbz")]
+        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "Volume {volume}", @"C:\Test\One Piece\Volume 1\One Piece - V01C05 - The First Adventure.cbz")]
+        [TestCase("One Piece - V01C05 - The First Adventure", 1, false, "Volume {volume:00}", @"C:\Test\One Piece\One Piece - V01C05 - The First Adventure.cbz")]
+        [TestCase("One Piece - V01C05 - The First Adventure", 1, false, "Volume {volume}", @"C:\Test\One Piece\One Piece - V01C05 - The First Adventure.cbz")]
+        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\One Piece\ReallyUglyVolumeFolder 1\One Piece - V01C05 - The First Adventure.cbz")]
+        [TestCase("Attack on Titan - V00C05 - No Regrets", 0, true, "Volume {volume}", @"C:\Test\Attack on Titan\Extras\Attack on Titan - V00C05 - No Regrets.cbz")]
         public void CalculateFilePath_VolumeFolder_SingleNumber(string filename, int volumeNumber, bool useVolumeFolder, string volumeFolderFormat, string expectedPath)
         {
             var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
                 .All()
-                .With(s => s.Title = "Chapter Title")
+                .With(s => s.Title = volumeNumber == 0 ? "No Regrets" : "The First Adventure")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.ChapterNumber = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
-                .With(s => s.Title = "30 Rock")
-                .With(s => s.Path = @"C:\Test\30 Rock".AsOsAgnostic())
+                .With(s => s.Title = volumeNumber == 0 ? "Attack on Titan" : "One Piece")
+                .With(s => s.Path = volumeNumber == 0 ? @"C:\Test\Attack on Titan".AsOsAgnostic() : @"C:\Test\One Piece".AsOsAgnostic())
                 .With(s => s.VolumeFolder = useVolumeFolder)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
@@ -51,27 +50,27 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .Build();
 
             _namingConfig.VolumeFolderFormat = volumeFolderFormat;
-            _namingConfig.SpecialsFolderFormat = "MySpecials";
+            _namingConfig.SpecialsFolderFormat = "Extras";
 
-            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
         }
 
         [Test]
         public void should_clean_volume_folder_when_it_contains_illegal_characters_in_series_title()
         {
-            var filename = @"S01E05 - Chapter Title";
+            var filename = @"V01C05 - The Rising of the Shield Hero";
             var volumeNumber = 1;
-            var expectedPath = @"C:\Test\NCIS - Los Angeles\NCIS - Los Angeles Volume 1\S01E05 - Chapter Title.mkv";
+            var expectedPath = @"C:\Test\The Rising of the Shield Hero\The Rising of the Shield Hero Volume 1\V01C05 - The Rising of the Shield Hero.cbz";
 
             var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
                 .All()
-                .With(s => s.Title = "Chapter Title")
+                .With(s => s.Title = "The Rising of the Shield Hero")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.ChapterNumber = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
-                .With(s => s.Title = "NCIS: Los Angeles")
-                .With(s => s.Path = @"C:\Test\NCIS - Los Angeles".AsOsAgnostic())
+                .With(s => s.Title = "The Rising of the Shield Hero: Fluff")
+                .With(s => s.Path = @"C:\Test\The Rising of the Shield Hero".AsOsAgnostic())
                 .With(s => s.VolumeFolder = true)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
@@ -81,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             _namingConfig.VolumeFolderFormat = "{Series Title} Volume {volume:0}";
 
-            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

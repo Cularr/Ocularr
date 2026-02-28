@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
+namespace NzbDrone.Core.Test.ComicTests.ChapterServiceTests
 {
     [TestFixture]
     public class FindChapterByTitleFixture : CoreTest<ChapterService>
@@ -37,10 +37,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
         [Test]
         public void should_find_chapter_by_title()
         {
-            const string expectedTitle = "A Journey to the Highlands";
+            const string expectedTitle = "The Promised Neverland: Search for Minerva";
             GivenChaptersWithTitles(expectedTitle);
 
-            Subject.FindChapterByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
+            Subject.FindChapterByTitle(1, 1, "[ScanTeam] The Promised Neverland Ch.037 - Search for Minerva (2020) (Digital)")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -49,10 +49,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
         [Test]
         public void should_prefer_longer_match()
         {
-            const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenChaptersWithTitles("Inside The Walking Dead", expectedTitle);
+            const string expectedTitle = "Attack on Titan: The Battle of Trost";
+            GivenChaptersWithTitles("Attack on Titan", expectedTitle);
 
-            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "Attack.on.Titan.Ch.007.The.Battle.of.Trost.1080p.Digital-ScanGroup")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -63,27 +63,27 @@ namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
         {
             GivenChaptersWithTitles();
 
-            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam")
                    .Should()
                    .BeNull();
         }
 
         [Test]
-        public void should_handle_e00_specials()
+        public void should_handle_special_chapters()
         {
-            const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenChaptersWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
+            const string expectedTitle = "One Piece: Romance Dawn";
+            GivenChaptersWithTitles("One Piece", expectedTitle, "One Piece Romance Dawn 2");
 
-            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "One.Piece.Ch.000.Romance.Dawn.1080p.Digital-ScanGroup")
                    .Title
                    .Should()
                    .Be(expectedTitle);
         }
 
-        [TestCase("Dead.Man.Walking.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F", "Inside The Walking Dead: Walker University", new[] { "Inside The Walking Dead", "Inside The Walking Dead Walker University 2" })]
-        [TestCase("Who.1999.S11E00.Twice.Upon.A.Time.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb", "Twice Upon A Time", new[] { "Last Christmas" })]
-        [TestCase("Who.1999.S11E00.Twice.Upon.A.Time.Christmas.Special.720p.HDTV.x264-FoV", "Twice Upon A Time", new[] { "Last Christmas" })]
-        [TestCase("Who.1999.S10E00.Christmas.Special.The.Return.Of.Doctor.Mysterio.1080p.BluRay.x264-OUIJA", "The Return Of Doctor Mysterio", new[] { "Doctor Mysterio" })]
+        [TestCase("[ScanTeam] One Piece Vol.105 Ch.1060 - The New Emperor (French) (Digital)", "The New Emperor", new[] { "The Will of D.", "The Straw Hat Pirates" })]
+        [TestCase("Naruto.Tome.72.Ch.700.The.Final.Valley.French.Retail.Comic.eBook-ScanGroup", "The Final Valley", new[] { "The Last Battle" })]
+        [TestCase("Dragon.Ball.Super.T21.Ch.088.The.Tournament.of.Power.French.Retail.Comic.eBook-ScanGroup", "The Tournament of Power", new[] { "The Zeno Expo" })]
+        [TestCase("Jujutsu.Kaisen.T27.Ch.200.Shibuya.Incident.French.Retail.Comic.eBook-TONER", "Shibuya Incident", new[] { "The Culling Game" })]
         public void should_handle_special(string releaseTitle, string expectedTitle, string[] rejectedTitles)
         {
             GivenChaptersWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
         [Test]
         public void should_handle_special_with_apostrophe_in_title()
         {
-            var releaseTitle = "The.Profit.S06E00.An.Inside.Look-Sweet.Petes.720p.HDTV.";
-            var title = "An Inside Look- Sweet Petes";
+            var releaseTitle = "[TeamFR] My Hero Academia T39 Ch.410 - All For One's Downfall (VF) [Retail]";
+            var title = "All For One's Downfall";
 
             GivenChaptersWithTitles(title);
 

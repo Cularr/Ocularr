@@ -23,13 +23,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_downloadclient_for_full_volume()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Viva");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
+            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01.WebRip-Viva");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Series.Title.V01\Series.Title.V01C01.WebRip.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -41,13 +41,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_for_full_volume()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Drone");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01.WebRip-Drone");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Series.Title.V01\Series.Title.V01C01.WebRip.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -59,15 +59,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_downloadclient()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
-            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Viva");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Drone");
+            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Viva");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Series.Title.V01\Series.Title.V01C01.WebRip.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -79,15 +79,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_folder()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
-            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Drone");
+            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Series.Title.V01\Series.Title.V01C01.WebRip.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -99,15 +99,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_fallback_to_file()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
-            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
+            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 

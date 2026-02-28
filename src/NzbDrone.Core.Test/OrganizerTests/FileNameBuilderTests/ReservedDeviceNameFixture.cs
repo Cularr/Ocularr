@@ -78,9 +78,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_reserved_device_name_in_file_name(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title} - S{Volume:00}E{Chapter:00}";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title} - V{Volume:00}C{Chapter:00}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile).Should().Be($"{expected} - S15E06");
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile).Should().Be($"{expected} - V15C06");
         }
     }
 }

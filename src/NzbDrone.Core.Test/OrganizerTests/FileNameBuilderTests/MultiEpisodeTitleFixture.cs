@@ -13,7 +13,6 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-
     public class MultiChapterTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
@@ -77,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Chapter Title} {Quality Full}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
-                   .Should().Be("Chapter Title HDTV-720p");
+                   .Should().Be("Chapter Title ScanHD");
         }
     }
 }

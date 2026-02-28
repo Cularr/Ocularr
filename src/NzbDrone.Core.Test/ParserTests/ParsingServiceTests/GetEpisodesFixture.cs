@@ -527,7 +527,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _series.UseSceneNumbering = false;
             _parsedChapterInfo.VolumeNumber = 1;
             _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
-            _parsedChapterInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Chapter.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
+            _parsedChapterInfo.ReleaseTitle = "Comic.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedChapterInfo.ReleaseTitle))
@@ -549,7 +549,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _series.UseSceneNumbering = false;
             _parsedChapterInfo.VolumeNumber = 1;
             _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
-            _parsedChapterInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Chapter.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
+            _parsedChapterInfo.ReleaseTitle = "Manga.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedChapterInfo.ReleaseTitle))

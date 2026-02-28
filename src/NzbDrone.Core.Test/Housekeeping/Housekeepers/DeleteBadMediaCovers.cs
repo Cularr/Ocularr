@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             _series = new Dictionary<int, string>
             {
-                { 1, "C:\\TV\\".AsOsAgnostic() }
+                { 1, "C:\\Series\\".AsOsAgnostic() }
             };
 
             _metadata = Builder<MetadataFile>.CreateListOfSize(1)
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_delete_html_images()
         {
-            var imagePath = "C:\\TV\\Volume\\image.jpg".AsOsAgnostic();
+            var imagePath = "C:\\Series\\Volume\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
             _metadata.First().RelativePath = "Volume\\image.jpg".AsOsAgnostic();
             _metadata.First().Type = MetadataType.SeriesImage;
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_delete_empty_images()
         {
-            var imagePath = "C:\\TV\\Volume\\image.jpg".AsOsAgnostic();
+            var imagePath = "C:\\Series\\Volume\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
             _metadata.First().Type = MetadataType.VolumeImage;
             _metadata.First().RelativePath = "Volume\\image.jpg".AsOsAgnostic();
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_non_html_files()
         {
-            var imagePath = "C:\\TV\\Volume\\image.jpg".AsOsAgnostic();
+            var imagePath = "C:\\Series\\Volume\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
             _metadata.First().RelativePath = "Volume\\image.jpg".AsOsAgnostic();
 

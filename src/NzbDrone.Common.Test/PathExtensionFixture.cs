@@ -101,7 +101,7 @@ namespace NzbDrone.Common.Test
         [Test]
         public void should_return_true_when_folder_is_parent_of_another_folder()
         {
-            var path = @"C:\Test\TV".AsOsAgnostic();
+            var path = @"C:\Test\Series".AsOsAgnostic();
 
             _parent.IsParentPath(path).Should().BeTrue();
         }
@@ -109,15 +109,15 @@ namespace NzbDrone.Common.Test
         [Test]
         public void should_return_true_when_folder_is_parent_of_a_file()
         {
-            var path = @"C:\Test\30.Rock.S01E01.Pilot.avi".AsOsAgnostic();
+            var path = @"C:\Test\30.Rock.V01C01.Pilot.pdf".AsOsAgnostic();
 
             _parent.IsParentPath(path).Should().BeTrue();
         }
 
         [TestCase(@"C:\Test\", @"C:\Test\mydir")]
         [TestCase(@"C:\Test\", @"C:\Test\mydir\")]
-        [TestCase(@"C:\Test", @"C:\Test\30.Rock.S01E01.Pilot.avi")]
-        [TestCase(@"C:\", @"C:\Test\30.Rock.S01E01.Pilot.avi")]
+        [TestCase(@"C:\Test", @"C:\Test\30.Rock.v01c01.Pilot.pdf")]
+        [TestCase(@"C:\", @"C:\Test\30.Rock.v01c01.Pilot.pdf")]
         public void path_should_be_parent(string parentPath, string childPath)
         {
             parentPath.AsOsAgnostic().IsParentPath(childPath.AsOsAgnostic()).Should().BeTrue();
@@ -158,7 +158,7 @@ namespace NzbDrone.Common.Test
 
         [TestCase(@"/", null)]
         [TestCase(@"/test", "/")]
-        [TestCase(@"/test/tv", "/test")]
+        [TestCase(@"/test/series", "/test")]
         public void unix_path_should_return_parent(string path, string parentPath)
         {
             path.GetParentPath().Should().Be(parentPath);
@@ -177,7 +177,7 @@ namespace NzbDrone.Common.Test
 
         [TestCase(@"/", null)]
         [TestCase(@"/test", "/")]
-        [TestCase(@"/test/tv", "test")]
+        [TestCase(@"/test/series", "test")]
         public void path_should_return_parent_name_mono(string path, string parentPath)
         {
             path.GetParentName().Should().Be(parentPath);
@@ -196,7 +196,7 @@ namespace NzbDrone.Common.Test
 
         [TestCase(@"/", "/")]
         [TestCase(@"/test", "test")]
-        [TestCase(@"/test/tv", "tv")]
+        [TestCase(@"/test/series", "series")]
         public void path_should_return_directory_name_mono(string path, string parentPath)
         {
             path.GetDirectoryName().Should().Be(parentPath);

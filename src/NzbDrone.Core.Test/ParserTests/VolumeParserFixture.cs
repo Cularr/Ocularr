@@ -7,46 +7,43 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class VolumeParserFixture : CoreTest
     {
-        [TestCase("30.Series.Volume.04.HDTV.XviD-DIMENSION", "30 Series", 4)]
-        [TestCase("Sonarr.and.Series.S02.720p.x264-DIMENSION", "Sonarr and Series", 2)]
-        [TestCase("The.Series.US.S03.720p.x264-DIMENSION", "The Series US", 3)]
-        [TestCase(@"Series.of.Sonarr.S03.720p.BluRay-CLUE\REWARD", "Series of Sonarr", 3)]
-        [TestCase("Series Time S02 720p HDTV x264 CRON", "Series Time", 2)]
-        [TestCase("Series.2021.S04.iNTERNAL.DVDRip.XviD-VCDVaULT", "Series 2021", 4)]
-        [TestCase("Series Five 0 S01 720p WEB DL DD5 1 H 264 NT", "Series Five 0", 1)]
-        [TestCase("30 Series S03 WS PDTV XviD FUtV", "30 Series", 3)]
-        [TestCase("The Series Volume 4 WS PDTV XviD FUtV", "The Series", 4)]
-        [TestCase("Series Volume 1 720p WEB DL DD 5 1 h264 TjHD", "Series", 1)]
-        [TestCase("The Series Volume4 WS PDTV XviD FUtV", "The Series", 4)]
-        [TestCase("Series S 01 720p WEB DL DD 5 1 h264 TjHD", "Series", 1)]
+        [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", "30 Series", 4)]
+        [TestCase("Sonarr.and.Series.V02.ScanHD-DIMENSION", "Sonarr and Series", 2)]
+        [TestCase("The.Series.US.V03.720p-DIMENSION", "The Series US", 3)]
+        [TestCase(@"Series.of.Sonarr.V03.ScanHD.Retail-CLUE\REWARD", "Series of Sonarr", 3)]
+        [TestCase("Series Time V02 ScanHD Scan-CRON", "Series Time", 2)]
+        [TestCase("Series.2021.V04.iNTERNAL.RetailSD-VCDVaULT", "Series 2021", 4)]
+        [TestCase("Series Five 0 V01 ScanHD Digital", "Series Five 0", 1)]
+        [TestCase("30 Series V03 720p Digital", "30 Series", 3)]
+        [TestCase("The Series Volume 4 ScanSD Digital", "The Series", 4)]
+        [TestCase("Series Volume 1 ScanHD Digital", "Series", 1)]
+        [TestCase("The Series Volume4 ScanSD Digital", "The Series", 4)]
+        [TestCase("Series V 01 ScanHD Digital", "Series", 1)]
         [TestCase("Series Confidential   Volume 3", "Series Confidential", 3)]
-        [TestCase("Series.S01.720p.WEBDL.DD5.1.H.264-NTb", "Series", 1)]
-        [TestCase("Series.Makes.It.Right.S02.720p.HDTV.AAC5.1.x265-NOGRP", "Series Makes It Right", 2)]
-        [TestCase("My.Series.S2014.720p.HDTV.x264-ME", "My Series", 2014)]
-        [TestCase("Series.Saison3.VOSTFR.HDTV.XviD-NOTAG", "Series", 3)]
-        [TestCase("Series.SAISON.1.VFQ.PDTV.H264-ACC-ROLLED", "Series", 1)]
-        [TestCase("Series Title - Series 1 (1970) DivX", "Series Title", 1)]
-        [TestCase("SeriesTitle.S03.540p.AMZN.WEB-DL.DD+2.0.x264-RTN", "SeriesTitle", 3)]
-        [TestCase("Series.Title.S01.576p.BluRay.DD5.1.x264-HiSD", "Series Title", 1)]
-        [TestCase("Series.Stagione.3.HDTV.XviD-NOTAG", "Series", 3)]
-        [TestCase("Series.Stagione.3.HDTV.XviD-NOTAG", "Series", 3)]
-        [TestCase("Series No More S01 2023 1080p WEB-DL AVC AC3 2.0 Dual Audio -ZR-", "Series No More", 1)]
-        [TestCase("Series Title / S1E1-8 of 8 [2024, WEB-DL 1080p] + Original + RUS", "Series Title", 1)]
-        [TestCase("Series Title / S2E1-16 of 16 [2022, WEB-DL] RUS", "Series Title", 2)]
-        [TestCase("[hchcsen] Mobile Series 00 S01 [BD Remux Dual Audio 1080p AVC 2xFLAC] (Kidou Senshi Gundam 00 Volume 1)", "Mobile Series 00", 1)]
-        [TestCase("[HorribleRips] Mobile Series 00 S1 [1080p]", "Mobile Series 00", 1)]
-        [TestCase("[Zoombie] Series 100: Bucket List S01 [Web][MKV][h265 10-bit][1080p][AC3 2.0][Softsubs (Zoombie)]", "Series 100: Bucket List", 1)]
-        [TestCase("[GROUP] Series: Title (2023) (Volume 1) [BDRip] [1080p Dual Audio HEVC 10 bits DDP] (serie) (Batch)", "Series: Title (2023)", 1)]
-        [TestCase("[GROUP] Series: Title (2023) (Volume 1) [BDRip] [1080p Dual Audio HEVC 10-bits DDP] (serie) (Batch)", "Series: Title (2023)", 1)]
-        [TestCase("[GROUP] Series: Title (2023) (Volume 1) [BDRip] [1080p Dual Audio HEVC 10-bit DDP] (serie) (Batch)", "Series: Title (2023)", 1)]
-        [TestCase("Seriesless (2016/S01/WEB-DL/1080p/AC3 5.1/DUAL/SUB)", "Seriesless (2016)", 1)]
-        [TestCase("Series (1994) - Temporada 10", "Series (1994)", 10)]
-        [TestCase("Series S01 1080p HMAX WEB-DL DD+ 5.1 H.265", "Series", 1)]
-        [TestCase("Series S01 1440p HMAX WEB-DL DD+ 5.1 H.265", "Series", 1)]
-        [TestCase("[Judas] Series E (Series J) (Volume 04) [1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs] (Batch)", "Series E (Series J)", 4)]
-        [TestCase("1234 [Sezon 3] [1080p] [NF] [WEB-DL] [H264] [DDP5.1.Atmos-K83] [Serial Polski]", "1234", 3)]
-        [TestCase("1234 [Volume 3] [1080p] [NF] [WEB-DL] [H264] [DDP5.1.Atmos-K83] [Serial Polski]", "1234", 3)]
-        [TestCase("1234 (2026) (S03) [MULTi] [1080p] [NF] [WEB-DL] [H.264] [DD5.1-RX] [Serial polski]", "1234 (2026)", 3)]
+        [TestCase("Series.V01.ScanHD.Digital-NTb", "Series", 1)]
+        [TestCase("Series.Makes.It.Right.V02.ScanHD-NOGRP", "Series Makes It Right", 2)]
+        [TestCase("My.Series.2014.ScanHD-ME", "My Series", 2014)]
+        [TestCase("Series.Volume3.VOSTFR.ScanSD-NOTAG", "Series", 3)]
+        [TestCase("Series.Volume.1.VFQ.ScanSD-ACC-ROLLED", "Series", 1)]
+        [TestCase("Series Title - Volume 1 (1970) Scan", "Series Title", 1)]
+        [TestCase("SeriesTitle.V03.ScanSD.Digital-RTN", "SeriesTitle", 3)]
+        [TestCase("Series.Title.V01.ScanSD.Retail-HiSD", "Series Title", 1)]
+        [TestCase("Series.Volume.3.ScanSD-NOTAG", "Series", 3)]
+        [TestCase("Series.Volume.3.ScanSD-NOTAG", "Series", 3)]
+        [TestCase("Series No More V01 2023 ScanFHD Digital-ZR-", "Series No More", 1)]
+        [TestCase("Series Title / Ch01-8 of 8 [2024, Digital ScanFHD] + Original + RUS", "Series Title", 1)]
+        [TestCase("Series Title / Ch01-16 of 16 [2022, Digital] RUS", "Series Title", 2)]
+        [TestCase("[hchcsen] Mobile Series 00 V01 [Retail ScanFHD] (Kidou Senshi Gundam 00 Volume 1)", "Mobile Series 00", 1)]
+        [TestCase("[HorribleRips] Mobile Series 00 Volume 1 [ScanFHD]", "Mobile Series 00", 1)]
+        [TestCase("[Zoombie] Series 100: Bucket List V01 [Digital][CBZ][ScanFHD]", "Series 100: Bucket List", 1)]
+        [TestCase("[GROUP] Series: Title (2023) (Volume 1) [Retail] [ScanFHD] (serie) (Batch)", "Series: Title (2023)", 1)]
+        [TestCase("[GROUP] Series: Title (2023) (Volume 1) [Retail] [ScanFHD] (serie) (Batch)", "Series: Title (2023)", 1)]
+        [TestCase("Seriesless (2016/V01/Digital/ScanFHD)", "Seriesless (2016)", 1)]
+        [TestCase("Series (1994) - Volume 10", "Series (1994)", 10)]
+        [TestCase("Series V01 ScanFHD Digital", "Series", 1)]
+        [TestCase("Series V01 ScanUHD Digital", "Series", 1)]
+        [TestCase("[Judas] Series E (Series J) (Volume 04) [Retail ScanFHD] (Batch)", "Series E (Series J)", 4)]
+        [TestCase("1234 [Volume 3] [Digital] [ScanFHD]", "1234", 3)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -57,11 +54,11 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeTrue();
         }
 
-        [TestCase("Acropolis Series S05 EXTRAS DVDRip XviD RUNNER", "Acropolis Series", 5)]
-        [TestCase("Punky Series S01 EXTRAS DVDRip XviD RUNNER", "Punky Series", 1)]
-        [TestCase("Instant Series S03 EXTRAS DVDRip XviD OSiTV", "Instant Series", 3)]
-        [TestCase("The.Series.S03.Extras.01.Deleted.Scenes.720p", "The Series", 3)]
-        [TestCase("The.Series.S03.Extras.02.720p", "The Series", 3)]
+        [TestCase("Acropolis Series V05 EXTRAS RetailSD-RUNNER", "Acropolis Series", 5)]
+        [TestCase("Punky Series V01 EXTRAS RetailSD-RUNNER", "Punky Series", 1)]
+        [TestCase("Instant Series V03 EXTRAS RetailSD-OSiTV", "Instant Series", 3)]
+        [TestCase("The.Series.V03.Extras.01.Deleted.Pages.ScanHD", "The Series", 3)]
+        [TestCase("The.Series.V03.Extras.02.ScanHD", "The Series", 3)]
         public void should_parse_volume_extras(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -73,9 +70,9 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsVolumeExtra.Should().BeTrue();
         }
 
-        [TestCase("Series.to.Me.S03.SUBPACK.DVDRip.XviD-REWARD", "Series to Me", 3)]
-        [TestCase("The.Series.S02.SUBPACK.DVDRip.XviD-REWARD", "The Series", 2)]
-        [TestCase("Series.S11.SUBPACK.DVDRip.XviD-REWARD", "Series", 11)]
+        [TestCase("Series.to.Me.V03.SUBPACK.RetailSD-REWARD", "Series to Me", 3)]
+        [TestCase("The.Series.V02.SUBPACK.RetailSD-REWARD", "The Series", 2)]
+        [TestCase("Series.V11.SUBPACK.RetailSD-REWARD", "Series", 11)]
         public void should_parse_volume_subpack(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -87,9 +84,9 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsVolumeExtra.Should().BeTrue();
         }
 
-        [TestCase("The.Series.2016.S02.Part.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series 2016", 2, 1)]
-        [TestCase("The.Series.S07.Vol.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series", 7, 1)]
-        [TestCase("The.Series.S06.P1.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD", "The Series", 6, 1)]
+        [TestCase("The.Series.2016.V02.Part.1.ScanFHD.Digital-NTb", "The Series 2016", 2, 1)]
+        [TestCase("The.Series.V07.Vol.1.ScanFHD.Digital-NTb", "The Series", 7, 1)]
+        [TestCase("The.Series.V06.P1.ScanFHD.Retail", "The Series", 6, 1)]
         public void should_parse_partial_volume_release(string postTitle, string title, int volume, int volumePart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -102,17 +99,17 @@ namespace NzbDrone.Core.Test.ParserTests
             result.VolumePart.Should().Be(volumePart);
         }
 
-        [TestCase("The Series S01-05 WS BDRip X264-REWARD-No Rars", "The Series", new[] { 1, 2, 3, 4, 5 })]
-        [TestCase("Series.Title.S01-S09.1080p.AMZN.WEB-DL.DDP2.0.H.264-NTb", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })]
-        [TestCase("Series Title S01 - S07 BluRay 1080p x264 REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
-        [TestCase("Series Title Volume 01-07 BluRay 1080p x264 REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
-        [TestCase("Series Title Volume 01 - Volume 07 BluRay 1080p x264 REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
-        [TestCase("Series Title Complete Series S01 S04 (1080p BluRay x265 HEVC 10bit AAC 5.1 Vyndros)", "Series Title", new[] { 1, 2, 3, 4 })]
-        [TestCase("Series Title S01 S04 (1080p BluRay x265 HEVC 10bit AAC 5.1 Vyndros)", "Series Title", new[] { 1, 2, 3, 4 })]
-        [TestCase("Series Title S01 04 (1080p BluRay x265 HEVC 10bit AAC 5.1 Vyndros)", "Series Title", new[] { 1, 2, 3, 4 })]
-        [TestCase("Series Title S01 S02 S03 S04", "Series Title", new[] { 1, 2, 3, 4 })]
-        [TestCase("Series Title S01 S03 S04", "Series Title", new[] { 1, 3, 4 })]
-        [TestCase("Series Title S01 S04", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("The Series V01-05 Retail-REWARD-No Rars", "The Series", new[] { 1, 2, 3, 4, 5 })]
+        [TestCase("Series.Title.V01-V09.ScanFHD.Digital-NTb", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })]
+        [TestCase("Series Title V01 - V07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
+        [TestCase("Series Title Volume 01-07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
+        [TestCase("Series Title Volume 01 - Volume 07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
+        [TestCase("Series Title Complete Series V01 V04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("Series Title V01 V04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("Series Title V01 04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("Series Title V01 V02 V03 V04", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("Series Title V01 V03 V04", "Series Title", new[] { 1, 3, 4 })]
+        [TestCase("Series Title V01 V04", "Series Title", new[] { 1, 2, 3, 4 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -125,8 +122,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.VolumeNumbers.Should().Equal(expectedVolumes);
         }
 
-        [TestCase("30.Series.Volume.04.HDTV.XviD-DIMENSION", 4)]
-        [TestCase("Sonarr.and.Series.S02.720p.x264-DIMENSION", 2)]
+        [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", 4)]
+        [TestCase("Sonarr.and.Series.V02.ScanHD-DIMENSION", 2)]
         public void should_not_be_multi_volume_for_a_single_volume_release(string postTitle, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

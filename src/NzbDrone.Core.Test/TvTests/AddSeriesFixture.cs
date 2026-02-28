@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.TvTests
             var newSeries = new Series
             {
                 BakaId = 1,
-                RootFolderPath = @"C:\Test\Comic"
+                RootFolderPath = @"C:\Test\Series"
             };
 
             GivenValidSeries(newSeries.BakaId);
