@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Comic
         {
             Ensure.That(newSeries, () => newSeries).IsNotNull();
 
-            newSeries = AddSkyhookData(newSeries);
+            newSeries = AddGutterData(newSeries);
             newSeries = SetPropertiesAndValidate(newSeries);
 
             _logger.Info("Adding Series {0} Path: [{1}]", newSeries, newSeries.Path);
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Comic
 
                 try
                 {
-                    var series = AddSkyhookData(s);
+                    var series = AddGutterData(s);
                     series = SetPropertiesAndValidate(series);
                     series.Added = added;
                     if (existingSeriesBakaIds.ContainsValue(series.BakaId))
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Comic
             return _seriesService.AddSeries(seriesToAdd);
         }
 
-        private Series AddSkyhookData(Series newSeries)
+        private Series AddGutterData(Series newSeries)
         {
             Tuple<Series, List<Chapter>> tuple;
 
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Comic
 
             var series = tuple.Item1;
 
-            // If volumes were passed in on the new series use them, otherwise use the volumes from Skyhook
+            // If volumes were passed in on the new series use them, otherwise use the volumes from Gutter
             newSeries.Volumes = newSeries.Volumes != null && newSeries.Volumes.Any() ? newSeries.Volumes : series.Volumes;
 
             series.ApplyChanges(newSeries);
