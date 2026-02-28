@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Test.Qualities
         [Test]
         public void quality_sort_orders_history_across_two_profiles_by_normalized_score()
         {
-            var profileA = AddProfile("A", Quality.HDTV720p, Quality.SDTV, Quality.HDTV720p);
-            var profileB = AddProfile("B", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
+            var profileA = AddProfile("A", Quality.ScanHD, Quality.ScanSD, Quality.ScanHD);
+            var profileB = AddProfile("B", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
 
             var seriesA = AddSeries("a", profileA.Id);
             var seriesB = AddSeries("b", profileB.Id);
@@ -42,9 +42,9 @@ namespace NzbDrone.Core.Test.Qualities
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
 
-            InsertHistory(seriesA.Id, chapterA.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, chapterB1.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, chapterB2.Id, Quality.Bluray1080p);
+            InsertHistory(seriesA.Id, chapterA.Id, Quality.ScanHD);
+            InsertHistory(seriesB.Id, chapterB1.Id, Quality.ScanHD);
+            InsertHistory(seriesB.Id, chapterB2.Id, Quality.HybridFHD);
 
             var spec = new PagingSpec<ChapterHistory>
             {
@@ -61,23 +61,23 @@ namespace NzbDrone.Core.Test.Qualities
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.Bluray1080p.Id));
+            rows[0].Should().Be((seriesB.Id, Quality.ScanHD.Id));
+            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanHD.Id));
+            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridFHD.Id));
         }
 
         [Test]
         public void quality_sort_orders_blocklist_across_two_profiles_by_normalized_score()
         {
-            var profileA = AddProfile("A", Quality.HDTV720p, Quality.SDTV, Quality.HDTV720p);
-            var profileB = AddProfile("B", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
+            var profileA = AddProfile("A", Quality.ScanHD, Quality.ScanSD, Quality.ScanHD);
+            var profileB = AddProfile("B", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
 
             var seriesA = AddSeries("a", profileA.Id);
             var seriesB = AddSeries("b", profileB.Id);
 
-            InsertBlocklist(seriesA.Id, Quality.HDTV720p);
-            InsertBlocklist(seriesB.Id, Quality.HDTV720p);
-            InsertBlocklist(seriesB.Id, Quality.Bluray1080p);
+            InsertBlocklist(seriesA.Id, Quality.ScanHD);
+            InsertBlocklist(seriesB.Id, Quality.ScanHD);
+            InsertBlocklist(seriesB.Id, Quality.HybridFHD);
 
             var spec = new PagingSpec<Blocklist>
             {
@@ -94,20 +94,20 @@ namespace NzbDrone.Core.Test.Qualities
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.Bluray1080p.Id));
+            rows[0].Should().Be((seriesB.Id, Quality.ScanHD.Id));
+            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanHD.Id));
+            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridFHD.Id));
         }
 
         [Test]
         public void quality_sort_orders_cutoff_unmet_by_normalized_score()
         {
-            var profile = AddProfile("A", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
+            var profile = AddProfile("A", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
             var series = AddSeries("a", profile.Id);
 
-            var sdFile = InsertChapterFile(Quality.SDTV);
-            var hdFile = InsertChapterFile(Quality.HDTV720p);
-            var webFile = InsertChapterFile(Quality.WEBDL1080p);
+            var sdFile = InsertChapterFile(Quality.ScanSD);
+            var hdFile = InsertChapterFile(Quality.ScanHD);
+            var webFile = InsertChapterFile(Quality.RetailFHD);
 
             AddChapter(series.Id, 1, 1, sdFile.Id);
             AddChapter(series.Id, 1, 2, hdFile.Id);
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.Qualities
 
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
-                new(profile.Id, new[] { Quality.SDTV.Id, Quality.HDTV720p.Id, Quality.WEBDL1080p.Id })
+                new(profile.Id, new[] { Quality.ScanSD.Id, Quality.ScanHD.Id, Quality.RetailFHD.Id })
             };
 
             var spec = new PagingSpec<Chapter>

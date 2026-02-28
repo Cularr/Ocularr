@@ -210,10 +210,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.SDTV.Id });
+            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.ScanSD.Id });
 
             result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.SDTV);
+            result.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanSD);
         }
 
         [Test]

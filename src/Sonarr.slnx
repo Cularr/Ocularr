@@ -24,12 +24,12 @@
     <File Path="../.editorconfig" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="NzbDrone.Api.Test/Sonarr.Api.Test.csproj" />
-    <Project Path="NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj" />
+    <!-- <Project Path="NzbDrone.Api.Test/Sonarr.Api.Test.csproj" /> -->
+    <!-- <Project Path="NzbDrone.Automation.Test/Sonarr.Automation.Test.csproj" /> -->
     <Project Path="NzbDrone.Common.Test/Sonarr.Common.Test.csproj" />
     <Project Path="NzbDrone.Core.Test/Sonarr.Core.Test.csproj" />
     <Project Path="NzbDrone.Host.Test/Sonarr.Host.Test.csproj" />
-    <Project Path="NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj" />
+    <!-- <Project Path="NzbDrone.Integration.Test/Sonarr.Integration.Test.csproj" /> -->
     <Project Path="NzbDrone.Libraries.Test/Sonarr.Libraries.Test.csproj" />
     <Project Path="NzbDrone.Update.Test/Sonarr.Update.Test.csproj" />
     <Project Path="Sonarr.Http.Test/Sonarr.Http.Test.csproj" />

@@ -134,10 +134,11 @@ namespace NzbDrone.Core.Comic
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 
-            // TODO: External links are already included in the GetSeriesInfo response.
-            // Merge into GetSeriesInfo return value to avoid duplicate API call.
-            // var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
-            // _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
+            // External links are already included in the GetSeriesInfo response from Gutter API.
+            // However, they're not currently mapped in MapSeries, so we fetch them separately.
+            // TODO: Map external links in GutterProxy.MapSeries to avoid this duplicate API call.
+            var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
+            _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
 
             _refreshChapterService.RefreshChapterInfo(series, chapters);
 

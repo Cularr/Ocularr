@@ -27,14 +27,14 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
         public void Setup()
         {
             Subject.Definition = new IndexerDefinition()
+            {
+                Name = "Torznab",
+                Settings = new TorznabSettings()
                 {
-                    Name = "Torznab",
-                    Settings = new TorznabSettings()
-                        {
-                            BaseUrl = "http://indexer.local/",
-                            Categories = new int[] { 1 }
-                        }
-                };
+                    BaseUrl = "http://indexer.local/",
+                    Categories = new int[] { 1 }
+                }
+            };
 
             _caps = new NewznabCapabilities
             {
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("Wed, 17 May 2017 20:36:06 +0000").ToUniversalTime());
             releaseInfo.Size.Should().Be(316477946);
             releaseInfo.BakaId.Should().Be(0);
-            releaseInfo.TvRageId.Should().Be(0);
+            releaseInfo.ExternalIds.Should().BeEmpty();
             releaseInfo.InfoHash.Should().Be("2d69a861bef5a9f2cdf791b7328e37b7953205e1");
             releaseInfo.Seeders.Should().BeNull();
             releaseInfo.Peers.Should().BeNull();

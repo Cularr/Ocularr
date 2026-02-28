@@ -574,7 +574,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             var chapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.Bluray1080p)
+                Quality = new QualityModel(Quality.HybridFHD)
             };
 
             _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
@@ -592,7 +592,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.ParseCustomFormat(chapterFile))
                 .Returns(chapterFileCustomFormats);
 
-            _localChapter.Quality = new QualityModel(Quality.Bluray1080p);
+            _localChapter.Quality = new QualityModel(Quality.HybridFHD);
             _localChapter.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localChapter.CustomFormatScore = 20;
             _localChapter.OriginalFileNameCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();

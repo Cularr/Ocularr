@@ -29,10 +29,6 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _listSeries = Builder<ImportListItemInfo>.CreateListOfSize(5)
                 .Build().ToList();
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>()))
-                .Returns((string value) => new List<Comic.Series>() { new Comic.Series() { ImdbId = value } });
         }
 
         private Mock<IImportList> WithList(int id, bool enabled, bool enabledAuto, ImportListFetchResult fetchResult, TimeSpan? minRefresh = null, int? lastSyncOffset = null, int? syncDeletedCount = null)

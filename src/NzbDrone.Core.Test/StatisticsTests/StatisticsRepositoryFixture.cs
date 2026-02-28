@@ -19,28 +19,28 @@ namespace NzbDrone.Core.Test.StatisticsTests;
 [TestFixture]
 public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 {
-    private int _nextTvdbId = 1;
-    private int _nextEpisodeNumber = 1;
-    private int _nextEpisodeFileNumber = 1;
+    private int _nextBakaId = 1;
+    private int _nextChapterNumber = 1;
+    private int _nextChapterFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
 
     private Series GivenSeries(bool monitored = true,
-                               SeriesStatusType status = SeriesStatusType.Continuing,
-                               SeriesTypes seriesType = SeriesTypes.Standard,
+                               SeriesStatusType status = SeriesStatusType.Ongoing,
+                               SeriesType seriesType = SeriesType.Manga,
                                int qualityProfileId = 1,
                                string path = null,
                                HashSet<int> tags = null)
     {
-        var tvdbId = _nextTvdbId++;
+        var bakaId = _nextBakaId++;
 
         var series = Builder<Series>.CreateNew()
-                                    .With(s => s.TvdbId = tvdbId)
-                                    .With(s => s.TitleSlug = $"title-slug-{tvdbId}")
+                                    .With(s => s.BakaId = bakaId)
+                                    .With(s => s.TitleSlug = $"title-slug-{bakaId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
                                     .With(s => s.SeriesType = seriesType)
                                     .With(s => s.QualityProfileId = qualityProfileId)
-                                    .With(s => s.Path = (path ?? $"/tv/Title {tvdbId}").AsOsAgnostic())
+                                    .With(s => s.Path = (path ?? $"/tv/Title {bakaId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 
@@ -49,31 +49,31 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int episodeFileId = 0, int volumeNumber = 1)
+    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int chapterFileId = 0, int volumeNumber = 1)
     {
-        var episode = Builder<Episode>.CreateNew()
+        var chapter = Builder<Chapter>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
                                       .With(e => e.VolumeNumber = volumeNumber)
-                                      .With(e => e.EpisodeNumber = _nextEpisodeNumber++)
+                                      .With(e => e.ChapterNumber = _nextChapterNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.ReleaseDateUtc = releaseDateUtc)
-                                      .With(e => e.EpisodeFileId = episodeFileId)
+                                      .With(e => e.ChapterFileId = chapterFileId)
                                       .BuildNew();
 
-        Db.Insert(episode);
+        Db.Insert(chapter);
     }
 
-    private void GivenEpisodeFile(int seriesId, long size, Quality quality = null)
+    private void GivenChapterFile(int seriesId, long size, Quality quality = null)
     {
-        var episodeFile = Builder<EpisodeFile>.CreateNew()
+        var chapterFile = Builder<ChapterFile>.CreateNew()
                                               .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Volume 1\\Episode {_nextEpisodeFileNumber++}.mkv")
+                                              .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextChapterFileNumber++}.mkv")
                                               .With(f => f.Size = size)
-                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
+                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanHD))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
-        Db.Insert(episodeFile);
+        Db.Insert(chapterFile);
     }
 
     private Tag GivenTag(string label)
@@ -108,19 +108,19 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.CompletedSeriesCount.Should().Be(0);
         stats.VolumeCount.Should().Be(0);
         stats.CompletedVolumeCount.Should().Be(0);
-        stats.ContinuingSeriesCount.Should().Be(0);
-        stats.EndedSeriesCount.Should().Be(0);
+        stats.OngoingSeriesCount.Should().Be(0);
+        stats.CompletedPublicationSeriesCount.Should().Be(0);
         stats.UpcomingSeriesCount.Should().Be(0);
         stats.DeletedSeriesCount.Should().Be(0);
-        stats.StandardSeriesCount.Should().Be(0);
-        stats.DailySeriesCount.Should().Be(0);
-        stats.AnimeSeriesCount.Should().Be(0);
-        stats.TotalEpisodeCount.Should().Be(0);
-        stats.MonitoredEpisodeCount.Should().Be(0);
-        stats.DownloadedEpisodeCount.Should().Be(0);
-        stats.MissingEpisodeCount.Should().Be(0);
-        stats.UnreleasedEpisodeCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(0);
+        stats.MangaSeriesCount.Should().Be(0);
+        stats.ManhwaSeriesCount.Should().Be(0);
+        stats.ComicSeriesCount.Should().Be(0);
+        stats.TotalChapterCount.Should().Be(0);
+        stats.MonitoredChapterCount.Should().Be(0);
+        stats.DownloadedChapterCount.Should().Be(0);
+        stats.MissingChapterCount.Should().Be(0);
+        stats.UnreleasedChapterCount.Should().Be(0);
+        stats.ChapterFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
         stats.QualityStatistics.Should().BeEmpty();
@@ -130,8 +130,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     [Test]
     public void should_count_series_by_monitored_and_status()
     {
-        GivenSeries(monitored: true, status: SeriesStatusType.Continuing);
-        GivenSeries(monitored: false, status: SeriesStatusType.Ended);
+        GivenSeries(monitored: true, status: SeriesStatusType.Ongoing);
+        GivenSeries(monitored: false, status: SeriesStatusType.Completed);
         GivenSeries(monitored: true, status: SeriesStatusType.Upcoming);
         GivenSeries(monitored: false, status: SeriesStatusType.Deleted);
 
@@ -139,8 +139,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         stats.SeriesCount.Should().Be(4);
         stats.MonitoredSeriesCount.Should().Be(2);
-        stats.ContinuingSeriesCount.Should().Be(1);
-        stats.EndedSeriesCount.Should().Be(1);
+        stats.OngoingSeriesCount.Should().Be(1);
+        stats.CompletedPublicationSeriesCount.Should().Be(1);
         stats.UpcomingSeriesCount.Should().Be(1);
         stats.DeletedSeriesCount.Should().Be(1);
     }
@@ -148,16 +148,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     [Test]
     public void should_count_series_by_type()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenSeries(seriesType: SeriesType.Manga);
+        GivenSeries(seriesType: SeriesType.Manga);
+        GivenSeries(seriesType: SeriesType.Manhwa);
+        GivenSeries(seriesType: SeriesType.Comic);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.StandardSeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
+        stats.MangaSeriesCount.Should().Be(2);
+        stats.ManhwaSeriesCount.Should().Be(1);
+        stats.ComicSeriesCount.Should().Be(1);
     }
 
     [Test]
@@ -170,9 +170,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var incompleteSeries = GivenSeries();
         GivenSeries();
 
-        GivenEpisode(completeSeries.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1);
-        GivenEpisode(completeSeries.Id, monitored: true, releaseDateUtc: unreleased);
-        GivenEpisode(incompleteSeries.Id, monitored: true, releaseDateUtc: released);
+        GivenChapter(completeSeries.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1);
+        GivenChapter(completeSeries.Id, monitored: true, releaseDateUtc: unreleased);
+        GivenChapter(incompleteSeries.Id, monitored: true, releaseDateUtc: released);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -186,9 +186,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series = GivenSeries();
         var released = DateTime.UtcNow.AddDays(-5);
 
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1, volumeNumber: 0);
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1, volumeNumber: 1);
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1, volumeNumber: 0);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1, volumeNumber: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -197,76 +197,76 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
-    public void should_count_episodes()
+    public void should_count_chapters()
     {
         var series = GivenSeries();
         var released = DateTime.UtcNow.AddDays(-5);
         var unreleased = DateTime.UtcNow.AddDays(5);
 
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released);
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1);
-        GivenEpisode(series.Id, monitored: false, releaseDateUtc: released);
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: unreleased);
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: null);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1);
+        GivenChapter(series.Id, monitored: false, releaseDateUtc: released);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: unreleased);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: null);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(5);
-        stats.MonitoredEpisodeCount.Should().Be(4);
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
-        stats.UnreleasedEpisodeCount.Should().Be(2);
+        stats.TotalChapterCount.Should().Be(5);
+        stats.MonitoredChapterCount.Should().Be(4);
+        stats.DownloadedChapterCount.Should().Be(1);
+        stats.MissingChapterCount.Should().Be(1);
+        stats.UnreleasedChapterCount.Should().Be(2);
     }
 
     [Test]
-    public void should_not_count_unreleased_episode_with_file_as_unreleased()
+    public void should_not_count_unreleased_chapter_with_file_as_unreleased()
     {
         var series = GivenSeries();
 
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(5), episodeFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(5), chapterFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.UnreleasedEpisodeCount.Should().Be(0);
+        stats.DownloadedChapterCount.Should().Be(1);
+        stats.UnreleasedChapterCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_series_is_unmonitored()
+    public void should_not_count_missing_chapter_when_series_is_unmonitored()
     {
         var series = GivenSeries(monitored: false);
 
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.TotalChapterCount.Should().Be(1);
+        stats.MissingChapterCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_episode_has_file()
+    public void should_not_count_missing_chapter_when_chapter_has_file()
     {
         var series = GivenSeries();
 
-        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), episodeFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), chapterFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.MissingChapterCount.Should().Be(0);
     }
 
     [Test]
-    public void should_sum_episode_file_count_and_size_on_disk()
+    public void should_sum_chapter_file_count_and_size_on_disk()
     {
         var series = GivenSeries();
 
-        GivenEpisodeFile(series.Id, 100);
-        GivenEpisodeFile(series.Id, 200);
+        GivenChapterFile(series.Id, 100);
+        GivenChapterFile(series.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.ChapterFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -279,8 +279,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id);
         GivenSeries(qualityProfileId: profile1.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series1.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series1.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -290,14 +290,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         profile1Stats.QualityProfileId.Should().Be(profile1.Id);
         profile1Stats.Name.Should().Be(profile1.Name);
         profile1Stats.SeriesCount.Should().Be(2);
-        profile1Stats.EpisodeFileCount.Should().Be(2);
+        profile1Stats.ChapterFileCount.Should().Be(2);
         profile1Stats.SizeOnDisk.Should().Be(300);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.QualityProfileId.Should().Be(profile2.Id);
         profile2Stats.Name.Should().Be(profile2.Name);
         profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.ChapterFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
@@ -315,28 +315,28 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
-    public void should_filter_episode_and_file_counts_by_root_folder()
+    public void should_filter_chapter_and_file_counts_by_root_folder()
     {
         var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
         var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisode(series1.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
-        GivenEpisode(series2.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenChapter(series1.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenChapter(series2.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
-        GivenEpisodeFile(series1.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series2.Id, 200, Quality.Bluray1080p);
+        GivenChapterFile(series1.Id, 100, Quality.ScanHD);
+        GivenChapterFile(series2.Id, 200, Quality.HybridFHD);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
+        stats.TotalChapterCount.Should().Be(1);
+        stats.MissingChapterCount.Should().Be(1);
         stats.VolumeCount.Should().Be(1);
         stats.CompletedSeriesCount.Should().Be(0);
         stats.CompletedVolumeCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
-        stats.QualityStatistics[0].Quality.Should().Be(Quality.HDTV720p);
+        stats.QualityStatistics[0].Quality.Should().Be(Quality.ScanHD);
     }
 
     [Test]
@@ -348,8 +348,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
         var series2 = GivenSeries(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
@@ -357,12 +357,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var profile1Stats = stats.QualityProfileStatistics[0];
         profile1Stats.SeriesCount.Should().Be(1);
-        profile1Stats.EpisodeFileCount.Should().Be(1);
+        profile1Stats.ChapterFileCount.Should().Be(1);
         profile1Stats.SizeOnDisk.Should().Be(100);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.ChapterFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
@@ -377,8 +377,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, animeTag.Id });
         GivenSeries();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -387,19 +387,19 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var animeStats = stats.TagStatistics[0];
         animeStats.Label.Should().Be("anime");
         animeStats.SeriesCount.Should().Be(1);
-        animeStats.EpisodeFileCount.Should().Be(1);
+        animeStats.ChapterFileCount.Should().Be(1);
         animeStats.SizeOnDisk.Should().Be(200);
 
         var hdStats = stats.TagStatistics[1];
         hdStats.Label.Should().Be("hd");
         hdStats.SeriesCount.Should().Be(2);
-        hdStats.EpisodeFileCount.Should().Be(2);
+        hdStats.ChapterFileCount.Should().Be(2);
         hdStats.SizeOnDisk.Should().Be(300);
 
         var unusedStats = stats.TagStatistics[2];
         unusedStats.Label.Should().Be("unused");
         unusedStats.SeriesCount.Should().Be(0);
-        unusedStats.EpisodeFileCount.Should().Be(0);
+        unusedStats.ChapterFileCount.Should().Be(0);
         unusedStats.SizeOnDisk.Should().Be(0);
     }
 
@@ -411,14 +411,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
         var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.TagStatistics.Should().HaveCount(1);
         stats.TagStatistics[0].SeriesCount.Should().Be(1);
-        stats.TagStatistics[0].EpisodeFileCount.Should().Be(1);
+        stats.TagStatistics[0].ChapterFileCount.Should().Be(1);
         stats.TagStatistics[0].SizeOnDisk.Should().Be(100);
     }
 
@@ -428,13 +428,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var monitored = GivenSeries(monitored: true);
         var unmonitored = GivenSeries(monitored: false);
 
-        GivenEpisodeFile(monitored.Id, 100);
-        GivenEpisodeFile(unmonitored.Id, 200);
+        GivenChapterFile(monitored.Id, 100);
+        GivenChapterFile(unmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
 
         stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -447,31 +447,31 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id);
         var series2 = GivenSeries(qualityProfileId: profile2.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { QualityProfileIds = new List<int> { profile2.Id } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(200);
     }
 
     [Test]
     public void should_filter_by_series_type()
     {
-        var anime = GivenSeries(seriesType: SeriesTypes.Anime);
-        var standard = GivenSeries(seriesType: SeriesTypes.Standard);
+        var comic = GivenSeries(seriesType: SeriesType.Comic);
+        var manga = GivenSeries(seriesType: SeriesType.Manga);
 
-        GivenEpisodeFile(anime.Id, 100);
-        GivenEpisodeFile(standard.Id, 200);
+        GivenChapterFile(comic.Id, 100);
+        GivenChapterFile(manga.Id, 200);
 
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime } });
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesType> { SeriesType.Comic } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ComicSeriesCount.Should().Be(1);
+        stats.MangaSeriesCount.Should().Be(0);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -485,13 +485,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var otherTagged = GivenSeries(tags: new HashSet<int> { otherTag.Id });
         GivenSeries();
 
-        GivenEpisodeFile(tagged.Id, 100);
-        GivenEpisodeFile(otherTagged.Id, 200);
+        GivenChapterFile(tagged.Id, 100);
+        GivenChapterFile(otherTagged.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
 
         stats.TagStatistics.Should().HaveCount(2);
@@ -508,8 +508,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(path: "/films/Show 2".AsOsAgnostic());
         GivenSeries(path: "/tv2/Show 3".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -517,7 +517,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.ChapterFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -531,8 +531,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(tags: new HashSet<int> { tag2.Id });
         GivenSeries();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenChapterFile(series1.Id, 100);
+        GivenChapterFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -540,7 +540,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.ChapterFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -566,19 +566,19 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     [Test]
     public void should_filter_by_multiple_series_types()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenSeries(seriesType: SeriesType.Manga);
+        GivenSeries(seriesType: SeriesType.Manhwa);
+        GivenSeries(seriesType: SeriesType.Comic);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Daily, SeriesTypes.Anime }
+            SeriesTypes = new List<SeriesType> { SeriesType.Manhwa, SeriesType.Comic }
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
+        stats.ManhwaSeriesCount.Should().Be(1);
+        stats.ComicSeriesCount.Should().Be(1);
+        stats.MangaSeriesCount.Should().Be(0);
     }
 
     [Test]
@@ -637,18 +637,18 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     [Test]
     public void should_exclude_series_types()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenSeries(seriesType: SeriesType.Manga);
+        GivenSeries(seriesType: SeriesType.Manhwa);
+        GivenSeries(seriesType: SeriesType.Comic);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime },
+            SeriesTypes = new List<SeriesType> { SeriesType.Comic },
             SeriesTypesNot = true
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.AnimeSeriesCount.Should().Be(0);
+        stats.ComicSeriesCount.Should().Be(0);
     }
 
     [Test]
@@ -660,37 +660,37 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var taggedUnmonitored = GivenSeries(monitored: false, tags: new HashSet<int> { tag.Id });
         GivenSeries(monitored: true);
 
-        GivenEpisodeFile(taggedMonitored.Id, 100);
-        GivenEpisodeFile(taggedUnmonitored.Id, 200);
+        GivenChapterFile(taggedMonitored.Id, 100);
+        GivenChapterFile(taggedUnmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id }, Monitored = true });
 
         stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
     [Test]
-    public void should_count_episode_files_per_quality()
+    public void should_count_chapter_files_per_quality()
     {
         var series = GivenSeries();
 
-        GivenEpisodeFile(series.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 200, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 400, Quality.Bluray1080p);
+        GivenChapterFile(series.Id, 100, Quality.ScanHD);
+        GivenChapterFile(series.Id, 200, Quality.ScanHD);
+        GivenChapterFile(series.Id, 400, Quality.HybridFHD);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.QualityStatistics.Should().HaveCount(2);
 
         var hdtvStats = stats.QualityStatistics[0];
-        hdtvStats.Quality.Should().Be(Quality.HDTV720p);
-        hdtvStats.EpisodeFileCount.Should().Be(2);
+        hdtvStats.Quality.Should().Be(Quality.ScanHD);
+        hdtvStats.ChapterFileCount.Should().Be(2);
         hdtvStats.SizeOnDisk.Should().Be(300);
 
         var blurayStats = stats.QualityStatistics[1];
-        blurayStats.Quality.Should().Be(Quality.Bluray1080p);
-        blurayStats.EpisodeFileCount.Should().Be(1);
+        blurayStats.Quality.Should().Be(Quality.HybridFHD);
+        blurayStats.ChapterFileCount.Should().Be(1);
         blurayStats.SizeOnDisk.Should().Be(400);
     }
 }

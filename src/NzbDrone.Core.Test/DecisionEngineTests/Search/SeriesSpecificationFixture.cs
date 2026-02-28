@@ -17,8 +17,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         private readonly SearchCriteriaBase _searchCriteria = new SingleChapterSearchCriteria();
         private Series _series1;
         private Series _series2;
-        private RemoteChapter _remoteChapter = new();
-        private SearchCriteriaBase _searchCriteria = new SingleChapterSearchCriteria();
         private ReleaseDecisionInformation _information;
 
         [SetUp]

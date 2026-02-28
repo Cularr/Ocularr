@@ -3,6 +3,7 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -36,7 +37,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
-                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Series { BakaId = 10 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 1,
                 ChapterNumber = 2
@@ -44,14 +45,14 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _volumeSearchCriteria = new VolumeSearchCriteria
             {
-                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Series { BakaId = 10 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 1,
             };
 
-            _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
+            _sequentialSearchCriteria = new SequentialChapterSearchCriteria
             {
-                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Series { BakaId = 10, SeriesType = SeriesType.Manga },
                 SceneTitles = new List<string>() { "Monkey+Island" },
                 AbsoluteChapterNumber = 100,
                 VolumeNumber = 5,
@@ -60,16 +61,31 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _sequentialVolumeSearchCriteria = new SequentialVolumeSearchCriteria()
             {
-                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Series { BakaId = 10, SeriesType = SeriesType.Manga },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 3,
             };
 
-            _capabilities = new NewznabCapabilities();
+            _capabilities = new NewznabCapabilities
+            {
+                SupportedComicSearchParameters = new[] { "q", "bakaId", "volume", "ep" }
+            };
 
             Mocker.GetMock<INewznabCapabilitiesProvider>()
                 .Setup(v => v.GetCapabilities(It.IsAny<NewznabSettings>()))
                 .Returns(_capabilities);
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "MyAnimeList"))
+                .Returns(new ExternalLink { ExternalId = "20" });
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "AniList"))
+                .Returns(new ExternalLink { ExternalId = "30" });
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "MangaUpdates"))
+                .Returns(new ExternalLink { ExternalId = "40" });
         }
 
         [Test]
@@ -157,7 +173,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
+            pages[0].Url.FullUri.Should().Contain("bakaId=10&q=100");
             pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
         }
 
@@ -170,8 +186,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             results.GetTier(0).Should().HaveCount(4);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("rid=10&volume=5&ep=4");
+            pages[0].Url.FullUri.Should().Contain("bakaId=10&q=100");
+            pages[1].Url.FullUri.Should().Contain("bakaId=10&volume=5&ep=4");
             pages[2].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
             pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ep=4");
         }
@@ -185,7 +201,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             results.GetTier(0).Should().HaveCount(2);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("rid=10&volume=3");
+            pages[0].Url.FullUri.Should().Contain("bakaId=10&volume=3");
             pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=3");
         }
 
@@ -233,7 +249,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_not_search_by_rid_if_not_supported()
+        public void should_not_search_by_bakaid_if_not_supported()
         {
             _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
 
@@ -243,105 +259,78 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().NotContain("rid=10");
-            page.Url.Query.Should().Contain("q=Monkey");
-        }
-
-        [Test]
-        public void should_search_by_rid_if_supported()
-        {
-            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
-            results.GetTier(0).Should().HaveCount(1);
-
-            var page = results.GetAllTiers().First().First();
-
-            page.Url.Query.Should().Contain("rid=10");
-        }
-
-        [Test]
-        public void should_not_search_by_bakaid_if_not_supported()
-        {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
-
-            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
-            results.GetTier(0).Should().HaveCount(1);
-
-            var page = results.GetAllTiers().First().First();
-
-            page.Url.Query.Should().NotContain("rid=10");
+            page.Url.Query.Should().NotContain("bakaId=10");
             page.Url.Query.Should().Contain("q=Monkey");
         }
 
         [Test]
         public void should_search_by_bakaid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "volume", "ep" };
-
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("bakaid=20");
+            page.Url.Query.Should().Contain("bakaId=10");
         }
 
         [Test]
-        public void should_search_by_tvmaze_if_supported()
+        public void should_search_by_malid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "tvmazeid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "malid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("tvmazeid=30");
+            page.Url.Query.Should().Contain("malid=20");
         }
 
         [Test]
-        public void should_search_by_imdbid_if_supported()
+        public void should_search_by_anilistid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "imdbid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "anilistid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("imdbid=t40");
+            page.Url.Query.Should().Contain("anilistid=30");
         }
 
         [Test]
-        public void should_search_by_tmdb_if_supported()
+        public void should_search_by_mangaupdatesid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "tmdbid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "mangaupdatesid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("tmdbid=50");
+            page.Url.Query.Should().Contain("mangaupdatesid=40");
         }
 
         [Test]
-        public void should_prefer_search_by_bakaid_if_rid_supported()
+        public void should_prefer_bakaid_over_malid_if_both_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId", "malid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("bakaid=20");
-            page.Url.Query.Should().NotContain("rid=10");
+            page.Url.Query.Should().Contain("bakaId=10");
+            page.Url.Query.Should().NotContain("malid=20");
         }
 
         [Test]
         public void should_use_aggregrated_id_search_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId", "malid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -349,15 +338,15 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var page = results.GetTier(0).First().First();
 
-            page.Url.Query.Should().Contain("bakaid=20");
-            page.Url.Query.Should().Contain("rid=10");
+            page.Url.Query.Should().Contain("bakaId=10");
+            page.Url.Query.Should().Contain("malid=20");
         }
 
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_supported()
         {
             _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
-            _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
+            _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(1);
@@ -371,10 +360,14 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_are_known()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "rid", "volume", "ep" };
-            _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId", "volume", "ep" };
+            _capabilities.SupportsAggregateIdSearch = true;
 
-            _singleChapterSearchCriteria.Series.TvRageId = 0;
+            _singleChapterSearchCriteria.Series.BakaId = 0;
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), It.IsAny<string>()))
+                .Returns((ExternalLink)null);
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
 
@@ -386,7 +379,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_title()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaId", "malid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -394,8 +387,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("bakaid=20");
-            pageTier2.Url.Query.Should().NotContain("rid=10");
+            pageTier2.Url.Query.Should().NotContain("bakaId=10");
+            pageTier2.Url.Query.Should().NotContain("malid=20");
             pageTier2.Url.Query.Should().NotContain("q=");
             pageTier2.Url.Query.Should().Contain("title=Monkey%20Island");
         }
@@ -403,7 +396,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_url_encode_title()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "bakaId", "malid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleChapterSearchCriteria.SceneTitles[0] = "Elith & Little";
@@ -413,8 +406,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("bakaid=20");
-            pageTier2.Url.Query.Should().NotContain("rid=10");
+            pageTier2.Url.Query.Should().NotContain("bakaId=10");
+            pageTier2.Url.Query.Should().NotContain("malid=20");
             pageTier2.Url.Query.Should().NotContain("q=");
             pageTier2.Url.Query.Should().Contain("title=Elith%20%26%20Little");
         }
@@ -422,7 +415,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_q()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId", "malid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -430,8 +423,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("bakaid=20");
-            pageTier2.Url.Query.Should().NotContain("rid=10");
+            pageTier2.Url.Query.Should().NotContain("bakaId=10");
+            pageTier2.Url.Query.Should().NotContain("malid=20");
             pageTier2.Url.Query.Should().Contain("q=");
         }
 
@@ -473,20 +466,20 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_allow_volume_search_even_if_chapter_search_is_not_allowed()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid", "volume" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId", "volume" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("bakaid=20");
+            page.Url.Query.Should().Contain("bakaId=10");
         }
 
         [Test]
         public void should_not_allow_volume_search_if_volume_param_is_not_allowed()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaid" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(0);

@@ -42,6 +42,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - 2026-07-03 - Friday July 3 2026 [ScanFHD Digital]-RlsGrp", "Series Title", 2026, 7, 3)]
         [TestCase("Series Title - 2026-07-03 - Recap 2025 Part 2 [ScanFHD Digital]-RlsGrp", "Series Title", 2026, 7, 3)]
         [TestCase("Series Title - 2026-07-03 - Look Back At 2025 Part.1", "Series Title", 2026, 7, 3)]
+
         // Weekly manga release patterns
         [TestCase("Weekly.Shonen.Jump.2024.01.15.Scan.720p-JumpRips", "Weekly Shonen Jump", 2024, 1, 15)]
         [TestCase("Weekly Shonen Magazine - 2023-12-06 - Scan FHD.cbz", "Weekly Shonen Magazine", 2023, 12, 6)]

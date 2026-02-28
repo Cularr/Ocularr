@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             var item1 = new ImportListItemInfo()
             {
-                Title = "Breaking Bad"
+                Title = "Re:Zero -Starting Life in Another World-"
             };
 
             _list1Series = new List<ImportListItemInfo>() { item1 };
@@ -41,46 +41,22 @@ namespace NzbDrone.Core.Test.ImportListTests
             _existingSeries = Builder<Series>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.BakaId = 6)
-                .With(s => s.ImdbId = "6")
-                .With(s => s.TmdbId = 6)
-                .With(s => s.MalIds = new HashSet<int> { 6 })
-                .With(s => s.AniListIds = new HashSet<int> { 6 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.BakaId = 7)
-                .With(s => s.ImdbId = "7")
-                .With(s => s.TmdbId = 7)
-                .With(s => s.MalIds = new HashSet<int> { 7 })
-                .With(s => s.AniListIds = new HashSet<int> { 7 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.BakaId = 8)
-                .With(s => s.ImdbId = "8")
-                .With(s => s.TmdbId = 8)
-                .With(s => s.MalIds = new HashSet<int> { 8 })
-                .With(s => s.AniListIds = new HashSet<int> { 8 })
                 .With(s => s.Monitored = true)
                 .Build().ToList();
 
             _list2Series = Builder<ImportListItemInfo>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.BakaId = 6)
-                .With(s => s.ImdbId = "6")
-                .With(s => s.TmdbId = 6)
-                .With(s => s.MalId = 6)
-                .With(s => s.AniListId = 6)
                 .TheNext(1)
                 .With(s => s.BakaId = 7)
-                .With(s => s.ImdbId = "7")
-                .With(s => s.TmdbId = 7)
-                .With(s => s.MalId = 7)
-                .With(s => s.AniListId = 7)
                 .TheNext(1)
                 .With(s => s.BakaId = 8)
-                .With(s => s.ImdbId = "8")
-                .With(s => s.TmdbId = 8)
-                .With(s => s.MalId = 8)
-                .With(s => s.AniListId = 8)
                 .Build().ToList();
 
             _importListFetch = new ImportListFetchResult(_list1Series, false);
@@ -109,8 +85,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Returns(new List<Series>());
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>()))
+                  .Setup(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(new List<Series>());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Setup(v => v.SearchForNewSeriesByExternalLink(It.IsAny<Uri>()))
+                .Returns(new List<Series>());
 
             Mocker.GetMock<IImportListFactory>()
                   .Setup(v => v.All())
@@ -142,18 +122,52 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list1Series.First().BakaId = 81189;
         }
 
-        private void WithImdbId()
+        private void WithExternalId()
         {
-            _list1Series.First().ImdbId = "tt0496424";
+            _list1Series.First().ExternalLinks = [new()
+            {
+                Name = "AniList",
+                ExternalId = "85737",
+                RelationshipType = RelationshipType.Source,
+                SeriesId = 84926,
+                Url = "https://anilist.co/manga/85737"
+            }
+            ];
+
+            var firstExternalLink = _list1Series.First().ExternalLinks.First();
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByImdbId(_list1Series.First().ImdbId))
+                .Setup(s => s.SearchForNewSeriesByExternalId(firstExternalLink.Name, firstExternalLink.ExternalId))
                 .Returns(
                     Builder<Series>
                         .CreateListOfSize(1)
                         .All()
-                        .With(s => s.Title = "Breaking Bad")
-                        .With(s => s.BakaId = 81189)
+                        .With(s => s.Title = "Re:Zero -Starting Life in Another World-")
+                        .With(s => s.BakaId = 84926)
+                        .Build()
+                        .ToList());
+        }
+
+        private void WithExternalLink()
+        {
+            _list1Series.First().ExternalLinks = [new()
+            {
+                Name = "AniList",
+                ExternalId = "85737",
+                RelationshipType = RelationshipType.Source,
+                SeriesId = 84926,
+                Url = "https://anilist.co/manga/85737"
+            }
+            ];
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Setup(s => s.SearchForNewSeriesByExternalLink(new Uri(_list1Series.First().ExternalLinks.First().Url)))
+                .Returns(
+                    Builder<Series>
+                        .CreateListOfSize(1)
+                        .All()
+                        .With(s => s.Title = "Re:Zero -Starting Life in Another World-")
+                        .With(s => s.BakaId = 84926)
                         .Build()
                         .ToList());
         }
@@ -348,7 +362,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_clean_on_clean_library_if_imdb_match()
+        public void should_not_clean_on_clean_library_if_external_link_match()
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
@@ -357,65 +371,20 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].ImdbId = _existingSeries[i].ImdbId;
+                importListItems[i].ExternalLinks =
+                [
+                    new ExternalLink { Name = "MyAnimeList", ExternalId = $"mal{i + 1}" }
+                ];
+
+                _existingSeries[i].Id = i + 1;
             }
 
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), true), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_tmdb_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].TmdbId = _existingSeries[i].TmdbId;
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), true), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_malid_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].MalId = _existingSeries[i].MalIds.First();
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), true), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_anilistid_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].AniListId = _existingSeries[i].AniListIds.First();
-            }
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                .Returns((int seriesId) =>
+                [
+                    new ExternalLink { Name = "MyAnimeList", ExternalId = $"mal{seriesId}" }
+                ]);
 
             Subject.Execute(_commandAll);
 
@@ -541,17 +510,33 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_search_by_imdb_if_series_title_and_series_imdb()
+        public void should_search_by_external_id_if_series_title_and_series_external_id()
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             WithList(1, true);
-            WithImdbId();
+            WithExternalId();
 
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>()), Times.Once());
+                  .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+
+            Mocker.GetMock<IAddSeriesService>()
+                .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1), It.IsAny<bool>()));
+        }
+
+        [Test]
+        public void should_search_by_external_link_if_series_title_and_series_external_link()
+        {
+            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+
+            WithList(1, true);
+            WithExternalLink();
+            Subject.Execute(_commandAll);
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(v => v.SearchForNewSeriesByExternalLink(It.IsAny<Uri>()), Times.Once());
 
             Mocker.GetMock<IAddSeriesService>()
                 .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1), It.IsAny<bool>()));

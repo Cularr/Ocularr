@@ -10,6 +10,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -18,6 +19,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
+
     public class FileNameBuilderFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
@@ -550,106 +552,80 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_mediainfo_properly()
+        public void should_format_comicinfo_properly()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.[{ComicInfo Language}]";
 
-            _chapterFile.MediaInfo = new Core.MediaFiles.MediaInfo.ComicMediaInfoModel()
-            {
-                VideoFormat = "h264",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Format = "dts",
-                        Language = "eng",
-                    },
-                    new MediaInfoAudioStreamModel
-                    {
-                        Format = "dts",
-                        Language = "spa",
-                    },
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "eng" },
-                    new MediaInfoSubtitleStreamModel { Language = "spa" },
-                    new MediaInfoSubtitleStreamModel { Language = "ita" },
-                ],
-            };
+            GivenMediaInfoModel(languageIso: "ja");
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.V01C01.Romance.Dawn.H264.DTS[EN+ES].[EN+ES+IT]");
+                   .Should().Be("One.Piece.V01C01.Romance.Dawn.[ja]");
         }
 
-        [TestCase("nob", "NB")]
-        [TestCase("swe", "SV")]
-        [TestCase("zho", "ZH")]
-        [TestCase("chi", "ZH")]
-        [TestCase("fre", "FR")]
-        [TestCase("rum", "RO")]
-        [TestCase("per", "FA")]
-        [TestCase("ger", "DE")]
-        [TestCase("gsw", "DE")]
-        [TestCase("cze", "CS")]
-        [TestCase("ice", "IS")]
-        [TestCase("dut", "NL")]
-        [TestCase("nor", "NO")]
-        [TestCase("geo", "KA")]
-        [TestCase("kat", "KA")]
-        public void should_format_languagecodes_properly(string language, string code)
+        [TestCase("cbz", "CBZ")]
+        [TestCase("cbr", "CBR")]
+        [TestCase("cb7", "CB7")]
+        [TestCase("cbt", "CBT")]
+        public void should_format_container_format(string containerFormat, string expected)
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo ContainerFormat}";
 
-            _chapterFile.MediaInfo = new Core.MediaFiles.MediaInfo.MediaInfoModel()
-            {
-                VideoFormat = "h264",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Format = "dts",
-                        Channels = 6,
-                        Language = "eng",
-                    },
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = language },
-                ],
-                SchemaRevision = 3
-            };
+            GivenMediaInfoModel(containerFormat: containerFormat);
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be($"One.Piece.V01C01.Romance.Dawn.H264.DTS.[{code}]");
+                   .Should().Be($"One.Piece.V01C01.Romance.Dawn.{expected}");
+        }
+
+        [TestCase("jpeg", "JPEG")]
+        [TestCase("png", "PNG")]
+        [TestCase("webp", "WEBP")]
+        [TestCase("gif", "GIF")]
+        public void should_format_image_format(string imageFormat, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo ImageFormat}";
+
+            GivenMediaInfoModel(imageFormat: imageFormat);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be($"One.Piece.V01C01.Romance.Dawn.{expected}");
+        }
+
+        [TestCase(24, "24")]
+        [TestCase(20, "20")]
+        [TestCase(32, "32")]
+        public void should_format_page_count(int pageCount, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo PageCount}p";
+
+            GivenMediaInfoModel(pageCount: pageCount);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be($"One.Piece.V01C01.Romance.Dawn.{expected}p");
+        }
+
+        [TestCase("ja", "ja")]
+        [TestCase("en", "en")]
+        [TestCase("ko", "ko")]
+        [TestCase("zh", "zh")]
+        public void should_format_language_iso(string languageIso, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.[{ComicInfo Language}]";
+
+            GivenMediaInfoModel(languageIso: languageIso);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be($"One.Piece.V01C01.Romance.Dawn.[{expected}]");
         }
 
         [Test]
-        public void should_exclude_english_in_mediainfo_audio_language()
+        public void should_format_multiple_comicinfo_tokens()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo ContainerFormat}.{ComicInfo ImageFormat}.{ComicInfo PageCount}p.[{ComicInfo Language}]";
 
-            _chapterFile.MediaInfo = new Core.MediaFiles.MediaInfo.MediaInfoModel()
-            {
-                VideoFormat = "h264",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Format = "dts",
-                        Language = "eng",
-                    },
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "eng" },
-                    new MediaInfoSubtitleStreamModel { Language = "spa" },
-                    new MediaInfoSubtitleStreamModel { Language = "ita" },
-                ],
-            };
+            GivenMediaInfoModel(containerFormat: "cbz", imageFormat: "jpeg", pageCount: 24, languageIso: "ja");
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.V01C01.Romance.Dawn.H264.DTS.[EN+ES+IT]");
+                   .Should().Be("One.Piece.V01C01.Romance.Dawn.CBZ.JPEG.24p.[ja]");
         }
 
         [Ignore("not currently supported")]
@@ -872,12 +848,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
                 _chapterFile.ReleaseGroup = null;
 
-                GivenMediaInfoModel(audioLanguages: "eng/deu");
+                GivenMediaInfoModel(pageCount: 24);
 
-                _namingConfig.HierarchicalChapterFormat = "{MediaInfo AudioLanguages}";
+                _namingConfig.HierarchicalChapterFormat = "{ComicInfo PageCount}";
 
                 Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                       .Should().Be("[EN+DE]");
+                       .Should().Be("24");
             }
             finally
             {
@@ -885,87 +861,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             }
         }
 
-        [TestCase("eng", "")]
-        [TestCase("eng/deu", "[EN+DE]")]
-        public void should_format_audio_languages(string audioLanguages, string expected)
-        {
-            _chapterFile.ReleaseGroup = null;
-
-            GivenMediaInfoModel(audioLanguages: audioLanguages);
-
-            _namingConfig.HierarchicalChapterFormat = "{MediaInfo AudioLanguages}";
-
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be(expected);
-        }
-
-        [TestCase("eng", "[EN]")]
-        [TestCase("eng/deu", "[EN+DE]")]
-        public void should_format_audio_languages_all(string audioLanguages, string expected)
-        {
-            _chapterFile.ReleaseGroup = null;
-
-            GivenMediaInfoModel(audioLanguages: audioLanguages);
-
-            _namingConfig.HierarchicalChapterFormat = "{MediaInfo AudioLanguagesAll}";
-
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be(expected);
-        }
-
-        [TestCase("eng/deu", "", "[EN+DE]")]
-        [TestCase("eng/nld/deu", "", "[EN+NL+DE]")]
-        [TestCase("eng/deu", ":DE", "[DE]")]
-        [TestCase("eng/nld/deu", ":EN+NL", "[EN+NL]")]
-        [TestCase("eng/nld/deu", ":NL+EN", "[NL+EN]")]
-        [TestCase("eng/nld/deu", ":-NL", "[EN+DE]")]
-        [TestCase("eng/nld/deu", ":DE+", "[DE+-]")]
-        [TestCase("eng/nld/deu", ":DE+NO.", "[DE].")]
-        [TestCase("eng/nld/deu", ":-EN-", "[NL+DE]-")]
-        public void should_format_subtitle_languages_all(string subtitleLanguages, string format, string expected)
-        {
-            _chapterFile.ReleaseGroup = null;
-
-            GivenMediaInfoModel(subtitles: subtitleLanguages);
-
-            _namingConfig.HierarchicalChapterFormat = "{MediaInfo SubtitleLanguages" + format + "}End";
-
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be(expected + "End");
-        }
-
-        [TestCase(HdrFormat.None, "One.Piece.V01C01.Romance.Dawn")]
-        [TestCase(HdrFormat.Hlg10, "One.Piece.V01C01.Romance.Dawn.HDR")]
-        [TestCase(HdrFormat.Hdr10, "One.Piece.V01C01.Romance.Dawn.HDR")]
-        public void should_include_hdr_for_mediainfo_videodynamicrange_with_valid_properties(HdrFormat hdrFormat, string expectedName)
-        {
-            _namingConfig.HierarchicalChapterFormat =
-                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}";
-
-            GivenMediaInfoModel(hdrFormat: hdrFormat);
-
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                .Should().Be(expectedName);
-        }
-
-        [Test]
-        public void should_update_media_info_if_token_configured_and_revision_is_old()
-        {
-            _namingConfig.HierarchicalChapterFormat =
-                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}";
-
-            GivenMediaInfoModel(schemaRevision: 3);
-
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile);
-
-            Mocker.GetMock<IUpdateComicInfo>().Verify(v => v.Update(_chapterFile, _series), Times.Once());
-        }
-
         [Test]
         public void should_not_update_media_info_if_no_series_path_available()
         {
             _namingConfig.HierarchicalChapterFormat =
-                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}";
+                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo Language}";
 
             GivenMediaInfoModel(schemaRevision: 3);
             _series.Path = null;
@@ -992,66 +892,26 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_update_media_info_if_token_configured_and_revision_is_current()
         {
             _namingConfig.HierarchicalChapterFormat =
-                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}";
+                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo Language}";
 
             GivenMediaInfoModel(schemaRevision: 5);
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile);
 
-            Mocker.GetMock<IUpdateMediaInfo>().Verify(v => v.Update(_chapterFile, _series), Times.Never());
+            Mocker.GetMock<IUpdateComicInfo>().Verify(v => v.Update(_chapterFile, _series), Times.Never());
         }
 
         [Test]
         public void should_not_update_media_info_if_token_configured_and_revision_is_newer()
         {
             _namingConfig.HierarchicalChapterFormat =
-                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}";
+                "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo Language}";
 
             GivenMediaInfoModel(schemaRevision: 8);
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile);
 
-            Mocker.GetMock<IUpdateMediaInfo>().Verify(v => v.Update(_chapterFile, _series), Times.Never());
-        }
-
-        [TestCase("{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo VideoDynamicRange}")]
-        [TestCase("{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{MediaInfo.VideoDynamicRange}")]
-        public void should_use_updated_media_info_if_token_configured_and_revision_is_old(string standardChapterFormat)
-        {
-            _namingConfig.HierarchicalChapterFormat = standardChapterFormat;
-
-            GivenMediaInfoModel(schemaRevision: 3);
-
-            Mocker.GetMock<IUpdateMediaInfo>()
-                .Setup(u => u.Update(_chapterFile, _series))
-                .Callback((ChapterFile e, Series s) => e.MediaInfo = new MediaInfoModel
-                {
-                    VideoFormat = "AVC",
-                    AudioStreams =
-                    [
-                        new MediaInfoAudioStreamModel
-                        {
-                            Format = "dts",
-                            Channels = 6,
-                            Language = "eng",
-                        },
-                    ],
-                    SubtitleStreams =
-                    [
-                        new MediaInfoSubtitleStreamModel { Language = "eng" },
-                        new MediaInfoSubtitleStreamModel { Language = "esp" },
-                        new MediaInfoSubtitleStreamModel { Language = "ita" },
-                    ],
-                    VideoBitDepth = 10,
-                    VideoColourPrimaries = "bt2020",
-                    VideoTransferCharacteristics = "PQ",
-                    VideoHdrFormat = HdrFormat.Pq10,
-                    SchemaRevision = 5
-                });
-
-            var result = Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile);
-
-            result.Should().EndWith("HDR");
+            Mocker.GetMock<IUpdateComicInfo>().Verify(v => v.Update(_chapterFile, _series), Times.Never());
         }
 
         [Test]
@@ -1085,32 +945,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Should().Be("One.Piece.V01.C01...Romance.Dawn");
         }
 
-        private void GivenMediaInfoModel(string videoCodec = "h264",
-                                         string audioCodec = "dts",
-                                         int audioChannels = 6,
-                                         int videoBitDepth = 8,
-                                         HdrFormat hdrFormat = HdrFormat.None,
-                                         string audioLanguages = "eng",
-                                         string subtitles = "eng/spa/ita",
+        private void GivenMediaInfoModel(string containerFormat = "cbz",
+                                         string imageFormat = "jpeg",
+                                         string languageIso = "ja",
+                                         int pageCount = 24,
                                          int schemaRevision = 5)
         {
             _chapterFile.MediaInfo = new ComicMediaInfoModel
             {
-                VideoFormat = videoCodec,
-                AudioStreams = audioLanguages.Split('/')
-                    .Select(language => new MediaInfoAudioStreamModel
-                    {
-                        Format = audioCodec,
-                        Channels = audioChannels,
-                        Language = language,
-                    }).ToList(),
-                SubtitleStreams = subtitles.Split('/')
-                    .Select(language => new MediaInfoSubtitleStreamModel
-                    {
-                        Language = language
-                    }).ToList(),
-                VideoBitDepth = videoBitDepth,
-                VideoHdrFormat = hdrFormat,
+                ContainerFormat = containerFormat,
+                ImageFormat = imageFormat,
+                LanguageISO = languageIso,
+                PageCount = pageCount,
                 SchemaRevision = schemaRevision
             };
         }

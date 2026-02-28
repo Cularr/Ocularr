@@ -233,11 +233,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(actualInfo, actualInfo.ChapterNumbers);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.ParseSpecialChapterTitle(fileInfo, It.IsAny<string>(), 0, 0, null, null))
+                .Setup(v => v.ParseSpecialChapterTitle(fileInfo, It.IsAny<string>(), 0, null, null))
                 .Returns(actualInfo);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.ParseSpecialChapterTitle(folderInfo, It.IsAny<string>(), 0, 0, null, null))
+                .Setup(v => v.ParseSpecialChapterTitle(folderInfo, It.IsAny<string>(), 0, null, null))
                 .Returns(actualInfo);
 
             Subject.IsSatisfiedBy(localChapter, null).Accepted.Should().BeTrue();
