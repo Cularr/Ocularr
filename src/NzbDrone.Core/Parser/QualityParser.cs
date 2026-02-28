@@ -265,6 +265,21 @@ namespace NzbDrone.Core.Parser
 
         private static ResolutionTier ParseResolutionTier(string name)
         {
+            var wxhMatch = WidthHeightRegex().Match(name);
+
+            if (wxhMatch.Success)
+            {
+                var width = int.Parse(wxhMatch.Groups["width"].Value);
+                var height = int.Parse(wxhMatch.Groups["height"].Value);
+
+                if (Quality.ShouldMeasureAgainstHeight(null, height, width))
+                {
+                    return Quality.GetTierFromHeight(height);
+                }
+
+                return Quality.GetTierFromWidth(width);
+            }
+
             var match = ResolutionRegex().Match(name);
 
             if (!match.Success)
@@ -364,6 +379,10 @@ namespace NzbDrone.Core.Parser
                                                                 (?<UHD>UHD|Ultra[\s._-]HD|4K|2160p|3200p|4096p)
                                                                 )\b", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex ResolutionRegex();
+
+        // Width x Height dimensions (e.g., 1280x720, 1600x2400, 2480x3508)
+        [GeneratedRegex(@"(?<!\d)(?<width>\d{3,5})\s*[xX×]\s*(?<height>\d{3,5})(?!\d)", RegexOptions.IgnoreCase)]
+        private static partial Regex WidthHeightRegex();
 
         // Publisher indicators (help identify Digital releases)
         [GeneratedRegex(@"\b(?<publisher>Viz|Kodansha|Crunchyroll|ComiXology|Kindle|BookWalker|Seven[\s._-]Seas|Yen[\s._-]Press|Square[\s._-]Enix|Dark[\s._-]Horse|Image[\s._-]Comics|Marvel|DC[\s._-]Comics|Fantagraphics|TOKYOPOP|Denpa)\b", RegexOptions.IgnoreCase)]
