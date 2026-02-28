@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = series,
                 Release = new ReleaseInfo
                 {
-                    Title = "Series.Title.S01-05.720p.BluRay.X264-RlsGrp"
+                    Title = "Series.Title.V01-05.720p.BluRay.X264-RlsGrp"
                 }
             };
         }

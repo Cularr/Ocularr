@@ -143,9 +143,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             WithSecondChapterUnmonitored();
             _parseResultMulti.ParsedChapterInfo = new ParsedChapterInfo
-                                                  {
-                                                    FullVolume = true
-                                                  };
+            {
+                FullVolume = true
+            };
 
             _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
