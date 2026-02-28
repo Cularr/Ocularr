@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common.Categories;
 
@@ -13,7 +14,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
 {
     [TestFixture]
     [IntegrationTest]
-    public class SkyHookProxyFixture : CoreTest<SkyHookProxy>
+    public class GutterProxyFixture : CoreTest<GutterProxy>
     {
         [SetUp]
         public void Setup()
@@ -21,9 +22,10 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             UseRealHttp();
         }
 
-        [TestCase(75978, "Family Guy")]
-        [TestCase(83462, "Castle (2009)")]
-        [TestCase(266189, "The Blacklist")]
+        [TestCase(7423, "MY HERO ACADEMIA")]
+        [TestCase(270, "NARUTO")]
+        [TestCase(3397, "Solo Leveling")]
+        [TestCase(5072, "The Promised Neverland")]
         public void should_be_able_to_get_series_detail(int bakaId, string title)
         {
             var details = Subject.GetSeriesInfo(bakaId);
@@ -43,9 +45,9 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [Test]
         public void should_not_have_period_at_start_of_title_slug()
         {
-            var details = Subject.GetSeriesInfo(79099);
+            var details = Subject.GetSeriesInfo(27419);
 
-            details.Item1.TitleSlug.Should().Be("dothack");
+            details.Item1.TitleSlug.Should().Be("dothack-link");
         }
 
         private void ValidateSeries(Series series)
@@ -59,7 +61,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.FirstReleased.Should().HaveValue();
             series.FirstReleased.Value.Kind.Should().Be(DateTimeKind.Utc);
             series.Images.Should().NotBeEmpty();
-            series.ImdbId.Should().NotBeNullOrWhiteSpace();
+            series.SeriesType.Should().NotBe(SeriesType.Unknown);
             series.Publishers.Should().HaveCountGreaterThan(0);
             series.PagesPerChapter.Should().BeGreaterThan(0);
             series.TitleSlug.Should().NotBeNullOrWhiteSpace();
