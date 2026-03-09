@@ -8,6 +8,7 @@ public class VolumeResource
     public int WorkId { get; set; }
     public int VolumeNumber { get; set; }
     public bool Monitored { get; set; }
+    public string? Title { get; set; }
     public VolumeStatisticsResource? Statistics { get; set; }
     public List<MediaCover>? Images { get; set; }
 }
@@ -21,6 +22,7 @@ public static class VolumeResourceMapper
             WorkId = model.Id,
             VolumeNumber = (int)(model.Number ?? 0),
             Monitored = model.Monitored,
+            Title = model.Title,
             Images = includeImages ? model.Images : null
         };
     }

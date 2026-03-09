@@ -28,6 +28,7 @@ namespace NzbDrone.Core.Organizer
         string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
         string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null);
         string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null);
+        string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null);
         bool RequiresChapterTitle(Series series, List<Work> chapters);
         bool RequiresAbsoluteChapterNumber();
     }
@@ -342,6 +343,16 @@ namespace NzbDrone.Core.Organizer
 
         public string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null)
         {
+            return GetVolumeFolder(series, volumeNumber, new Lazy<string>(() => GetVolumeTitle(series, volumeNumber)), namingConfig);
+        }
+
+        public string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null)
+        {
+            return GetVolumeFolder(series, volumeNumber, new Lazy<string>(volumeTitle), namingConfig);
+        }
+
+        private string GetVolumeFolder(Series series, int volumeNumber, Lazy<string> volumeTitle, NamingConfig namingConfig)
+        {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
@@ -352,12 +363,13 @@ namespace NzbDrone.Core.Organizer
             AddSeriesTokens(tokenHandlers, series, series.Title);
             AddIdTokens(tokenHandlers, series);
             AddCreatorTokens(tokenHandlers, series);
-            AddVolumeTokens(tokenHandlers, volumeNumber);
+            AddVolumeNumberToken(tokenHandlers, volumeNumber);
+            AddVolumeTitleToken(tokenHandlers, volumeTitle);
 
             var format = volumeNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.VolumeFolderFormat;
             var folderName = ReplaceTokens(format, tokenHandlers, namingConfig);
 
-            folderName = CleanFolderName(folderName);
+            folderName = CleanFolderName(folderName).Trim(' ', '.', '-', '_');
             folderName = ReplaceReservedDeviceNames(folderName);
             folderName = folderName.Replace("{ellipsis}", "...");
 
@@ -619,7 +631,7 @@ namespace NzbDrone.Core.Organizer
                 tokenHandlers[token] = m => volumeChapterPattern;
             }
 
-            AddVolumeTokens(tokenHandlers, chapters.First().VolumeNumber ?? 0);
+            AddVolumeNumberToken(tokenHandlers, chapters.First().VolumeNumber ?? 0);
 
             if (chapters.Count > 1)
             {
@@ -696,9 +708,28 @@ namespace NzbDrone.Core.Organizer
             return pattern;
         }
 
-        private void AddVolumeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int volumeNumber)
+        private string GetVolumeTitle(Series series, int volumeNumber)
+        {
+            if (series.Id == 0)
+            {
+                return null;
+            }
+
+            return _workService.GetWorksBySeries(series.Id)
+                .Where(w => w.Kind == WorkKind.Volume && w.InEdition && w.Number == volumeNumber)
+                .Select(w => w.Title)
+                .FirstOrDefault(t => t.IsNotNullOrWhiteSpace());
+        }
+
+        private void AddVolumeNumberToken(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int volumeNumber)
         {
             tokenHandlers["{Volume}"] = m => volumeNumber.ToString(m.CustomFormat);
+        }
+
+        private void AddVolumeTitleToken(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Lazy<string> title)
+        {
+            tokenHandlers["{Volume Title}"] = m => title.Value.IsNullOrWhiteSpace() ? string.Empty : Truncate(title.Value, m.CustomFormat);
+            tokenHandlers["{Volume CleanTitle}"] = m => title.Value.IsNullOrWhiteSpace() ? string.Empty : Truncate(CleanTitle(title.Value), m.CustomFormat);
         }
 
         private void AddChapterTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters)

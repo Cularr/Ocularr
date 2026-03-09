@@ -281,7 +281,7 @@ namespace NzbDrone.Core.Organizer
 
         public string GetVolumeFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber ?? 0, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber ?? 0, "Part 1", nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
