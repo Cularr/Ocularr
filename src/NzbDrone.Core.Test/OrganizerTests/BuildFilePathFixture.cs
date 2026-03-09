@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
@@ -23,6 +25,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(It.IsAny<int>()))
+                  .Returns(new List<Work>());
         }
 
         [Test]

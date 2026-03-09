@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
@@ -35,6 +36,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(It.IsAny<int>()))
+                  .Returns(new List<Work>());
 
             _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
