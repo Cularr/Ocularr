@@ -1,0 +1,178 @@
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.MediaFiles
+{
+    [TestFixture]
+    public class ComicInfoXmlParserFixture : CoreTest<ComicInfoXmlParser>
+    {
+        [Test]
+        public void should_parse_minimal_xml()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/minimal.xml");
+            var result = Subject.Parse(xml);
+
+            result.Should().NotBeNull();
+            result.Series.Should().BeNull();
+            result.PageCount.Should().Be(0);
+        }
+
+        [Test]
+        public void should_parse_all_string_fields()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Series.Should().Be("The Amazing Adventures");
+            result.Number.Should().Be("42");
+            result.Title.Should().Be("Into the Unknown");
+            result.Writer.Should().Be("Jane Smith");
+            result.Penciller.Should().Be("John Doe");
+            result.Inker.Should().Be("Bob Wilson");
+            result.Colorist.Should().Be("Alice Green");
+            result.Letterer.Should().Be("Mark Lee");
+            result.CoverArtist.Should().Be("Tom Brown");
+            result.Editor.Should().Be("Sara Davis");
+            result.Publisher.Should().Be("Stellar Comics");
+            result.Genre.Should().Be("Superhero, Adventure");
+            result.LanguageISO.Should().Be("en");
+            result.Manga.Should().Be("No");
+            result.AgeRating.Should().Be("Teen");
+            result.Format.Should().Be("Digital");
+            result.StoryArc.Should().Be("The Dimensional Wars");
+        }
+
+        [Test]
+        public void should_parse_all_numeric_fields()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Volume.Should().Be(3);
+            result.PageCount.Should().Be(24);
+            result.Year.Should().Be(2023);
+            result.Month.Should().Be(7);
+            result.Day.Should().Be(15);
+            result.StoryArcNumber.Should().Be(2);
+        }
+
+        [Test]
+        public void should_parse_community_rating()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.CommunityRating.Should().Be(4.2m);
+        }
+
+        [Test]
+        public void should_parse_fractional_chapter_number()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/fractional-number.xml");
+            var result = Subject.Parse(xml);
+
+            result.Number.Should().Be("12.5");
+        }
+
+        [Test]
+        public void should_parse_black_and_white_flag()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/blackandwhite.xml");
+            var result = Subject.Parse(xml);
+
+            result.BlackAndWhite.Should().Be("Yes");
+        }
+
+        [Test]
+        public void should_parse_manga_right_to_left()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/manga-rtl.xml");
+            var result = Subject.Parse(xml);
+
+            result.Should().NotBeNull();
+            result.Manga.Should().Be("YesAndRightToLeft");
+        }
+
+        [Test]
+        public void should_parse_pages_element()
+        {
+            var xml = ReadAllText("Files/Comics/ComicInfo/with-pages.xml");
+            var result = Subject.Parse(xml);
+
+            result.Should().NotBeNull();
+            result.Pages.Should().NotBeNull();
+            result.Pages.Should().HaveCount(3);
+            result.Pages[0].Image.Should().Be(0);
+            result.Pages[0].Type.Should().Be(ComicPageType.FrontCover);
+            result.Pages[1].Type.Should().Be(ComicPageType.Story);
+            result.Pages[2].Image.Should().Be(7);
+            result.Pages[2].Type.Should().Be(ComicPageType.BackCover);
+        }
+
+        [Test]
+        public void should_return_null_for_malformed_xml()
+        {
+            var result = Subject.Parse("<ComicInfo><UnclosedTag>");
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_return_null_for_wrong_root_element()
+        {
+            var result = Subject.Parse("<NotComicInfo><Series>Naruto</Series></NotComicInfo>");
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_reject_dtd_injection()
+        {
+            const string xml = "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><ComicInfo/>";
+
+            var result = Subject.Parse(xml);
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_round_trip_through_writer()
+        {
+            var writer = new ComicInfoXmlWriter();
+            var original = new ComicInfoModel
+            {
+                Series = "Berserk",
+                Number = "364",
+                Volume = 41,
+                Writer = "Kentaro Miura",
+                Penciller = "Studio Gaga",
+                Publisher = "Young Animal",
+                LanguageISO = "ja",
+                PageCount = 18,
+                CommunityRating = 4.9m,
+                Genre = "Dark Fantasy",
+                AgeRating = "Mature",
+                StoryArc = "Fantasia Arc",
+                StoryArcNumber = 5
+            };
+
+            var result = Subject.Parse(writer.Write(original));
+
+            result.Series.Should().Be("Berserk");
+            result.Number.Should().Be("364");
+            result.Volume.Should().Be(41);
+            result.Writer.Should().Be("Kentaro Miura");
+            result.Penciller.Should().Be("Studio Gaga");
+            result.Publisher.Should().Be("Young Animal");
+            result.LanguageISO.Should().Be("ja");
+            result.PageCount.Should().Be(18);
+            result.CommunityRating.Should().Be(4.9m);
+            result.Genre.Should().Be("Dark Fantasy");
+            result.AgeRating.Should().Be("Mature");
+            result.StoryArc.Should().Be("Fantasia Arc");
+            result.StoryArcNumber.Should().Be(5);
+        }
+    }
+}

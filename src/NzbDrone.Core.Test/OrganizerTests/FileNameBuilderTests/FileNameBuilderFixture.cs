@@ -12,6 +12,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -568,7 +569,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("cbt", "CBT")]
         public void should_format_container_format(string containerFormat, string expected)
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo ContainerFormat}";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo Container}";
 
             GivenMediaInfoModel(containerFormat: containerFormat);
 
@@ -620,7 +621,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_multiple_comicinfo_tokens()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo ContainerFormat}.{ComicInfo ImageFormat}.{ComicInfo PageCount}p.[{ComicInfo Language}]";
+            _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}.{ComicInfo Container}.{ComicInfo ImageFormat}.{ComicInfo PageCount}p.[{ComicInfo Language}]";
 
             GivenMediaInfoModel(containerFormat: "cbz", imageFormat: "jpeg", pageCount: 24, languageIso: "ja");
 
@@ -945,11 +946,541 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Should().Be("One.Piece.V01.C01...Romance.Dawn");
         }
 
+        [Test]
+        public void should_format_series_status_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - {Series Status}";
+            _series.Status = SeriesStatusType.Ongoing;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece - Ongoing");
+        }
+
+        [Test]
+        public void should_format_series_status_token_completed()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - {Series Status}";
+            _series.Status = SeriesStatusType.Completed;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece - Completed");
+        }
+
+        [Test]
+        public void should_format_series_type_token_manga()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} [{Series Type}]";
+            _series.SeriesType = SeriesType.Manga;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece [Manga]");
+        }
+
+        [Test]
+        public void should_format_series_type_token_comic()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} [{Series Type}]";
+            _series.SeriesType = SeriesType.Comic;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece [Comic]");
+        }
+
+        [Test]
+        public void should_format_series_content_rating_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} ({Series ContentRating})";
+            _series.ContentRating = "Teen";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece (Teen)");
+        }
+
+        [Test]
+        public void should_return_empty_string_for_series_content_rating_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title}{-Series ContentRating}";
+            _series.ContentRating = null;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece");
+        }
+
+        [Test]
+        public void should_format_series_genres_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} [{Series Genres}]";
+            _series.Genres = ["Action", "Adventure", "Fantasy"];
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece [Action, Adventure, Fantasy]");
+        }
+
+        [Test]
+        public void should_return_empty_string_for_series_genres_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title}{-Series Genres}";
+            _series.Genres = null;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece");
+        }
+
+        [Test]
+        public void should_format_series_publisher_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} ({Series Publisher})";
+            _series.Publishers = ["Shueisha", "Viz Media"];
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece (Shueisha)");
+        }
+
+        [Test]
+        public void should_format_series_publishers_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} ({Series Publishers})";
+            _series.Publishers = ["Shueisha", "Viz Media"];
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece (Shueisha, Viz Media)");
+        }
+
+        [Test]
+        public void should_return_empty_string_for_series_publisher_when_publishers_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title}{-Series Publisher}";
+            _series.Publishers = null;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece");
+        }
+
+        [Test]
+        public void should_format_chapter_page_count_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {Chapter PageCount}p";
+            _chapter1.PageCount = 42;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 42p");
+        }
+
+        [Test]
+        public void should_return_empty_string_for_chapter_page_count_when_zero()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-Chapter PageCount}";
+            _chapter1.PageCount = 0;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [Test]
+        public void should_format_chapter_year_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} ({Chapter Year})";
+            _chapter1.ReleaseDate = "1997-07-22";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 (1997)");
+        }
+
+        [Test]
+        public void should_return_empty_string_for_chapter_year_when_release_date_is_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-Chapter Year}";
+            _chapter1.ReleaseDate = null;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [TestCase(ReleaseType.Unknown, "Unknown")]
+        [TestCase(ReleaseType.SingleChapter, "SingleChapter")]
+        [TestCase(ReleaseType.MultiChapter, "MultiChapter")]
+        [TestCase(ReleaseType.VolumePack, "VolumePack")]
+        public void should_format_release_type_token(ReleaseType releaseType, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{Release Type}]";
+            _chapterFile.ReleaseType = releaseType;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be($"One Piece V01C01 [{expected}]");
+        }
+
+        [Test]
+        public void should_format_color_profile_for_color_comics()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ColorProfile}";
+
+            GivenMediaInfoModel(colorProfile: ComicColorProfile.StandardRGB);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 Color");
+        }
+
+        [Test]
+        public void should_format_color_profile_for_grayscale_comics()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ColorProfile}";
+
+            GivenMediaInfoModel(colorProfile: ComicColorProfile.Grayscale);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 B&W");
+        }
+
+        [Test]
+        public void should_format_color_profile_for_cmyk()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ColorProfile}";
+
+            GivenMediaInfoModel(colorProfile: ComicColorProfile.CMYK);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 CMYK");
+        }
+
+        [Test]
+        public void should_return_unknown_color_profile_when_media_info_is_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ColorProfile}";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 Unknown");
+        }
+
+        [Test]
+        public void should_format_resolution_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo Resolution}";
+
+            GivenMediaInfoModel(imageWidth: 1920, imageHeight: 2560);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 1920 x 2560");
+        }
+
+        [Test]
+        public void should_return_unknown_resolution_when_dimensions_are_zero()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo Resolution}";
+
+            GivenMediaInfoModel(imageWidth: 0, imageHeight: 0);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 Unknown");
+        }
+
+        [Test]
+        public void should_format_reading_direction_left_to_right()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ReadingDirection}";
+
+            GivenMediaInfoModel(isRightToLeft: false);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 Left to Right");
+        }
+
+        [Test]
+        public void should_format_reading_direction_right_to_left_for_manga()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} {ComicInfo ReadingDirection}";
+
+            GivenMediaInfoModel(isRightToLeft: true);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 Right to Left");
+        }
+
+        [Test]
+        public void should_format_comicinfo_publisher()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} ({ComicInfo Publisher})";
+
+            GivenMediaInfoModel(publisher: "Shueisha");
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 (Shueisha)");
+        }
+
+        [Test]
+        public void should_format_comicinfo_writers()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} ({ComicInfo Writers})";
+
+            GivenMediaInfoModel(writers: "Eiichiro Oda");
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 (Eiichiro Oda)");
+        }
+
+        [Test]
+        public void should_format_comicinfo_story_arc()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ComicInfo StoryArc}]";
+
+            GivenMediaInfoModel(storyArc: "East Blue Saga");
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 [East Blue Saga]");
+        }
+
+        [Test]
+        public void should_format_comicinfo_content_rating()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} ({ComicInfo ContentRating})";
+
+            GivenMediaInfoModel(contentRating: "Teen");
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01 (Teen)");
+        }
+
+        [Test]
+        public void should_return_empty_for_comicinfo_publisher_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-ComicInfo Publisher}";
+
+            GivenMediaInfoModel(publisher: null);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [Test]
+        public void should_return_empty_for_comicinfo_writers_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-ComicInfo Writers}";
+
+            GivenMediaInfoModel(writers: null);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [Test]
+        public void should_return_empty_for_comicinfo_story_arc_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-ComicInfo StoryArc}";
+
+            GivenMediaInfoModel(storyArc: null);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [Test]
+        public void should_return_empty_for_comicinfo_content_rating_when_null()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}{-ComicInfo ContentRating}";
+
+            GivenMediaInfoModel(contentRating: null);
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece V01C01");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleYear}";
+            _series.Year = 1997;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece (1997)");
+        }
+
+        [Test]
+        public void should_replace_Series_CleanTitleYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.CleanTitleYear}";
+            _series.Year = 1997;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One.Piece.1997");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleWithoutYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleWithoutYear}";
+            _series.Title = "One Piece (1997)";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece");
+        }
+
+        [Test]
+        public void should_replace_Series_CleanTitleWithoutYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.CleanTitleWithoutYear}";
+            _series.Title = "One Piece (1997)";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One.Piece");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleThe()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleThe}";
+            _series.Title = "The One Piece";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece, The");
+        }
+
+        [Test]
+        public void should_replace_Series_CleanTitleThe()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.CleanTitleThe}";
+            _series.Title = "The One Piece";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One.Piece.The");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleTheYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleTheYear}";
+            _series.Title = "The One Piece";
+            _series.Year = 1997;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece, The (1997)");
+        }
+
+        [Test]
+        public void should_replace_Series_CleanTitleTheYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.CleanTitleTheYear}";
+            _series.Title = "The One Piece";
+            _series.Year = 1997;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One.Piece.The.1997");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleTheWithoutYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleTheWithoutYear}";
+            _series.Title = "The One Piece (1997)";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One Piece, The");
+        }
+
+        [Test]
+        public void should_replace_Series_CleanTitleTheWithoutYear()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series.CleanTitleTheWithoutYear}";
+            _series.Title = "The One Piece (1997)";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("One.Piece.The");
+        }
+
+        [Test]
+        public void should_replace_Series_TitleFirstCharacter()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series TitleFirstCharacter}";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("O");
+        }
+
+        [Test]
+        public void should_replace_Series_Year()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Year}";
+            _series.Year = 1997;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("1997");
+        }
+
+        [Test]
+        public void should_replace_Series_BakaId()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series BakaId}";
+            _series.BakaId = 12345;
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("12345");
+        }
+
+        [Test]
+        public void should_replace_Chapter_CleanTitle()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Chapter.CleanTitle}";
+            _chapter1.Title = "Romance Dawn: The Beginning!";
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("Romance.Dawn.The.Beginning");
+        }
+
+        [Test]
+        public void should_replace_Custom_Formats()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Custom Formats}";
+            var customFormats = new List<CustomFormat>
+            {
+                new CustomFormat { Name = "HQ", IncludeCustomFormatWhenRenaming = true },
+                new CustomFormat { Name = "Official", IncludeCustomFormatWhenRenaming = true }
+            };
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile, customFormats: customFormats)
+                   .Should().Be("HQ Official");
+        }
+
+        [Test]
+        public void should_replace_Custom_Format_by_name()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Custom Format:Official}";
+            var customFormats = new List<CustomFormat>
+            {
+                new CustomFormat { Name = "HQ", IncludeCustomFormatWhenRenaming = true },
+                new CustomFormat { Name = "Official", IncludeCustomFormatWhenRenaming = true }
+            };
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile, customFormats: customFormats)
+                   .Should().Be("Official");
+        }
+
+        [Test]
+        public void should_replace_external_id_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{MangaDexId}";
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(x => x.GetBySeriesId(_series.Id))
+                  .Returns(new List<ExternalLink>
+                  {
+                      new ExternalLink { Name = "MangaDex", ExternalId = "abc123" }
+                  });
+
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+                   .Should().Be("abc123");
+        }
+
         private void GivenMediaInfoModel(string containerFormat = "cbz",
                                          string imageFormat = "jpeg",
                                          string languageIso = "ja",
                                          int pageCount = 24,
-                                         int schemaRevision = 5)
+                                         int schemaRevision = 5,
+                                         ComicColorProfile colorProfile = ComicColorProfile.Unknown,
+                                         int imageWidth = 0,
+                                         int imageHeight = 0,
+                                         bool isRightToLeft = false,
+                                         string publisher = null,
+                                         string writers = null,
+                                         string storyArc = null,
+                                         string contentRating = null)
         {
             _chapterFile.MediaInfo = new ComicMediaInfoModel
             {
@@ -957,7 +1488,15 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 ImageFormat = imageFormat,
                 LanguageISO = languageIso,
                 PageCount = pageCount,
-                SchemaRevision = schemaRevision
+                SchemaRevision = schemaRevision,
+                ColorProfile = colorProfile,
+                ImageWidth = imageWidth,
+                ImageHeight = imageHeight,
+                IsRightToLeft = isRightToLeft,
+                Publisher = publisher,
+                Writers = writers,
+                StoryArc = storyArc,
+                ContentRating = contentRating
             };
         }
     }

@@ -73,6 +73,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 .Setup(x => x.FindByDownloadId(It.IsAny<string>()))
                 .Returns(new List<ChapterHistory>());
 
+            Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
+
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew()
                 .With(d => d.OutputPath = new OsPath(outputPath))
                 .Build();
@@ -385,6 +387,72 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Mocker.GetMock<IUpgradeMediaFiles>()
                   .Verify(v => v.UpgradeChapterFile(It.Is<ChapterFile>(e => e.SceneName == firstDecision.LocalChapter.SceneName), _approvedDecisions.First().LocalChapter, false),
                       Times.Once());
+        }
+
+        [Test]
+        public void should_skip_import_for_incomplete_split_group()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitDecision = _approvedDecisions.First();
+            splitDecision.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1]
+            };
+
+            var results = Subject.Import(new List<ImportDecision> { splitDecision }, false);
+
+            results.Should().ContainSingle();
+            results.Single().Result.Should().Be(ImportResultType.Skipped);
+            results.Single().Errors.Should().Contain("Incomplete split chapter group — not all parts are present");
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<ChapterFile>()), Times.Never());
+        }
+
+        [Test]
+        public void should_import_complete_split_group()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart1 = _approvedDecisions[0];
+            splitPart1.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart1.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart1.LocalChapter.ReleaseGroup = "DRONE";
+
+            var splitPart2 = _approvedDecisions[1];
+            splitPart2.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2.cbz".AsOsAgnostic();
+            splitPart2.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 2,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart2.LocalChapter.ReleaseGroup = "DRONE";
+
+            splitPart1.LocalChapter.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
+            splitPart2.LocalChapter.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart1, splitPart2 }, false);
+
+            results.Where(r => r.Result == ImportResultType.Imported).Should().HaveCount(1);
+            results.Where(r => r.Result == ImportResultType.Skipped).Should().ContainSingle();
+            results.Single(r => r.Result == ImportResultType.Skipped).Errors.Should().Contain("Chapter has already been imported");
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Never());
         }
     }
 }

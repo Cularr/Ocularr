@@ -850,7 +850,7 @@ namespace NzbDrone.Core.MediaFiles
             return !string.IsNullOrWhiteSpace(scanInfo) ? QualitySource.Scan : QualitySource.Unknown;
         }
 
-        private string GetContainerFormat(string filename)
+        internal string GetContainerFormat(string filename)
         {
             var ext = Path.GetExtension(filename)?.ToLowerInvariant()?.TrimStart('.') ?? "unknown";
 

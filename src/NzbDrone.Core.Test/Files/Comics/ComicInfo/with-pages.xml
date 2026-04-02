@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:noNamespaceSchemaLocation="ComicInfo.xsd">
+  <Series>The Amazing Adventures</Series>
+  <Number>42</Number>
+  <Volume>3</Volume>
+  <Writer>Jane Smith</Writer>
+  <Publisher>Stellar Comics</Publisher>
+  <PageCount>24</PageCount>
+  <Pages>
+    <Page Image="0" Type="FrontCover"/>
+    <Page Image="1" Type="Story"/>
+    <Page Image="7" Type="BackCover"/>
+  </Pages>
+</ComicInfo>

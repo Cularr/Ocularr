@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="MetronInfo.xsd">
+  <Publisher>
+    <Name>Stellar Comics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Credit Test Series</Name>
+    <Volume>1</Volume>
+  </Series>
+  <Number>1</Number>
+  <PageCount>20</PageCount>
+  <Credits>
+    <Credit>
+      <Creator>Jane Smith</Creator>
+      <Roles><Role>Writer</Role></Roles>
+    </Credit>
+    <Credit>
+      <Creator>John Doe</Creator>
+      <Roles><Role>Penciller</Role><Role>Inker</Role></Roles>
+    </Credit>
+    <Credit>
+      <Creator>Alice Green</Creator>
+      <Roles><Role>Colorist</Role></Roles>
+    </Credit>
+    <Credit>
+      <Creator>Mark Lee</Creator>
+      <Roles><Role>Letterer</Role></Roles>
+    </Credit>
+  </Credits>
+</MetronInfo>

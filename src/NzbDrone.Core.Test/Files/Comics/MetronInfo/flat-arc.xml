@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="MetronInfo.xsd">
+  <Publisher>
+    <Name>Flat Arc Comics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Flat Arc Test</Name>
+    <Volume>1</Volume>
+  </Series>
+  <Number>1</Number>
+  <Arcs>
+    <Arc id="1" number="2">The Dimensional Wars</Arc>
+  </Arcs>
+</MetronInfo>

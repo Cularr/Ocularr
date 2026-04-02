@@ -1,0 +1,221 @@
+using System;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.MediaFiles.MetronInfo;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.MediaFiles
+{
+    [TestFixture]
+    public class MetronInfoXmlParserFixture : CoreTest<MetronInfoXmlParser>
+    {
+        [Test]
+        public void should_parse_minimal_xml()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/minimal.xml");
+            var result = Subject.Parse(xml);
+
+            result.Should().NotBeNull();
+            result.Number.Should().BeNull();
+            result.PageCount.Should().Be(0);
+        }
+
+        [Test]
+        public void should_parse_ids_with_primary_flag()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Ids.Should().HaveCount(2);
+            result.Ids[0].Source.Should().Be("metron");
+            result.Ids[0].Value.Should().Be("12345");
+            result.Ids[0].IsPrimary.Should().BeTrue();
+            result.Ids[1].Source.Should().Be("comicvine");
+            result.Ids[1].Value.Should().Be("67890");
+            result.Ids[1].IsPrimary.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_parse_publisher_with_imprint()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Publisher.Should().NotBeNull();
+            result.Publisher.Name.Should().Be("Stellar Comics");
+            result.Publisher.Imprint.Should().NotBeNull();
+            result.Publisher.Imprint.Value.Should().Be("Cosmic Division");
+        }
+
+        [Test]
+        public void should_parse_series_name_language_volume()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Series.Should().NotBeNull();
+            result.Series.Name.Should().Be("The Amazing Adventures");
+            result.Series.Language.Should().Be("en");
+            result.Series.Volume.Should().Be(3);
+        }
+
+        [Test]
+        public void should_parse_number_and_page_count()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Number.Should().Be("42");
+            result.PageCount.Should().Be(24);
+        }
+
+        [Test]
+        public void should_parse_summary_and_notes()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Summary.Should().Be("A thrilling adventure across dimensions.");
+            result.Notes.Should().Be("Collected edition notes.");
+        }
+
+        [Test]
+        public void should_parse_cover_date_and_store_date()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.CoverDate.Should().Be(new DateTime(2023, 7, 1));
+            result.StoreDate.Should().Be(new DateTime(2023, 6, 15));
+        }
+
+        [Test]
+        public void should_parse_age_rating_enum()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.AgeRating.Should().Be(MetronAgeRating.Teen);
+        }
+
+        [Test]
+        public void should_parse_genres_and_tags()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Genres.Should().HaveCount(2);
+            result.Genres[0].Value.Should().Be("Superhero");
+            result.Genres[1].Value.Should().Be("Adventure");
+
+            result.Tags.Should().HaveCount(2);
+            result.Tags[0].Value.Should().Be("Aliens");
+            result.Tags[1].Value.Should().Be("Time Travel");
+        }
+
+        [Test]
+        public void should_parse_story_arcs()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/full.xml");
+            var result = Subject.Parse(xml);
+
+            result.Arcs.Should().HaveCount(1);
+            result.Arcs[0].Name.Should().Be("The Dimensional Wars");
+            result.Arcs[0].Number.Should().Be(2);
+        }
+
+        [Test]
+        public void should_parse_credits_with_multiple_roles()
+        {
+            var xml = ReadAllText("Files/Comics/MetronInfo/with-credits.xml");
+            var result = Subject.Parse(xml);
+
+            result.Credits.Should().HaveCount(4);
+
+            result.Credits[0].Creator.Value.Should().Be("Jane Smith");
+            result.Credits[0].Roles.Should().HaveCount(1);
+            result.Credits[0].Roles[0].Name.Should().Be("Writer");
+
+            result.Credits[1].Creator.Value.Should().Be("John Doe");
+            result.Credits[1].Roles.Should().HaveCount(2);
+            result.Credits[1].Roles[0].Name.Should().Be("Penciller");
+            result.Credits[1].Roles[1].Name.Should().Be("Inker");
+
+            result.Credits[2].Creator.Value.Should().Be("Alice Green");
+            result.Credits[2].Roles[0].Name.Should().Be("Colorist");
+
+            result.Credits[3].Creator.Value.Should().Be("Mark Lee");
+            result.Credits[3].Roles[0].Name.Should().Be("Letterer");
+        }
+
+        [Test]
+        public void should_return_null_for_malformed_xml()
+        {
+            var result = Subject.Parse("<MetronInfo><UnclosedTag>");
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_return_null_for_wrong_root_element()
+        {
+            var result = Subject.Parse("<NotMetronInfo/>");
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_reject_dtd_injection()
+        {
+            const string xml = "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><MetronInfo/>";
+
+            var result = Subject.Parse(xml);
+
+            result.Should().BeNull();
+        }
+
+        [Test]
+        public void should_round_trip_through_writer()
+        {
+            var writer = new MetronInfoXmlWriter();
+            var original = new MetronInfoModel
+            {
+                Number = "12",
+                PageCount = 24,
+                Summary = "Test summary",
+                Series = new MetronInfoSeries { Name = "Test Series", Language = "en", Volume = 2 },
+                Publisher = new MetronInfoPublisher { Name = "Test Publisher" },
+                AgeRating = MetronAgeRating.Teen,
+                Ids = [new MetronInfoId { Source = "metron", Value = "99999", IsPrimary = true }],
+                Genres = [new MetronInfoResource { Value = "Action" }],
+                Tags = [new MetronInfoResource { Value = "Robots" }],
+                Arcs = [new MetronInfoArc { Name = "Test Arc", Number = 1 }],
+                Credits =
+                [
+                    new MetronInfoCredit
+                    {
+                        Creator = new MetronInfoResource { Value = "Test Writer" },
+                        Roles = [new MetronInfoRole { Name = "Writer" }]
+                    }
+                ]
+            };
+
+            var xml = writer.Write(original);
+            var result = Subject.Parse(xml);
+
+            result.Number.Should().Be("12");
+            result.PageCount.Should().Be(24);
+            result.Summary.Should().Be("Test summary");
+            result.Series.Name.Should().Be("Test Series");
+            result.Series.Language.Should().Be("en");
+            result.Series.Volume.Should().Be(2);
+            result.Publisher.Name.Should().Be("Test Publisher");
+            result.AgeRating.Should().Be(MetronAgeRating.Teen);
+            result.Ids.Should().HaveCount(1);
+            result.Genres.Should().HaveCount(1);
+            result.Tags.Should().HaveCount(1);
+            result.Arcs.Should().HaveCount(1);
+            result.Credits.Should().HaveCount(1);
+        }
+    }
+}

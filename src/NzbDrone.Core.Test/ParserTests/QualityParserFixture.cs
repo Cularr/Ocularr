@@ -905,13 +905,34 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Unknown);
         }
 
-        [TestCase("Series.Title.Ch.002.cbz")]
-        [TestCase("Series - Ch.001.cbz")]
-        [TestCase("Series.Title.Ch.018.cbz")]
-        [TestCase("[CR] Series Title - 004 [48CE2D0F].cbz")]
-        public void should_parse_quality_from_extension(string title)
+        // Comic archive formats - ScanSD
+        [TestCase("Series.Title.Ch.002.cbz", "Scan SD")]
+        [TestCase("Series - Ch.001.cbz", "Scan SD")]
+        [TestCase("Series.Title.Ch.018.cbz", "Scan SD")]
+        [TestCase("[CR] Series Title - 004 [48CE2D0F].cbz", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.cbr", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.cb7", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.cbt", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.cba", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.ace", "Scan SD")]
+
+        // WebRip formats - WebRipSD
+        [TestCase("Series.Title.Ch.002.cbf", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.pdf", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.zip", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.rar", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.7z", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.tar", "WebRip SD")]
+
+        // Digital formats - DigitalSD
+        [TestCase("Series.Title.Ch.002.epub", "Digital SD")]
+        [TestCase("Series.Title.Ch.002.mobi", "Digital SD")]
+        [TestCase("Series.Title.Ch.002.azw", "Digital SD")]
+        [TestCase("Series.Title.Ch.002.azw3", "Digital SD")]
+        public void should_parse_quality_from_extension(string title, string expectedQuality)
         {
             var result = QualityParser.ParseQuality(title);
+            result.Quality.ToString().Should().Be(expectedQuality);
             result.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Extension);
         }

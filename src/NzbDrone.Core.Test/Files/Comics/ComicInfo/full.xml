@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:noNamespaceSchemaLocation="ComicInfo.xsd">
+  <Series>The Amazing Adventures</Series>
+  <Number>42</Number>
+  <Volume>3</Volume>
+  <Title>Into the Unknown</Title>
+  <Summary>A thrilling adventure across dimensions.</Summary>
+  <Year>2023</Year>
+  <Month>7</Month>
+  <Day>15</Day>
+  <Writer>Jane Smith</Writer>
+  <Penciller>John Doe</Penciller>
+  <Inker>Bob Wilson</Inker>
+  <Colorist>Alice Green</Colorist>
+  <Letterer>Mark Lee</Letterer>
+  <CoverArtist>Tom Brown</CoverArtist>
+  <Editor>Sara Davis</Editor>
+  <Publisher>Stellar Comics</Publisher>
+  <Genre>Superhero, Adventure</Genre>
+  <PageCount>24</PageCount>
+  <LanguageISO>en</LanguageISO>
+  <Format>Digital</Format>
+  <BlackAndWhite>No</BlackAndWhite>
+  <Manga>No</Manga>
+  <CommunityRating>4.2</CommunityRating>
+  <AgeRating>Teen</AgeRating>
+  <StoryArc>The Dimensional Wars</StoryArc>
+  <StoryArcNumber>2</StoryArcNumber>
+  <Pages>
+    <Page Image="0" Type="FrontCover"/>
+  </Pages>
+</ComicInfo>

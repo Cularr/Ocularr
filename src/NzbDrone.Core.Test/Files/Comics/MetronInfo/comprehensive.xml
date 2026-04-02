@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="MetronInfo.xsd">
+  <IDS>
+    <ID source="metron" primary="true">12345</ID>
+    <ID source="comicvine">67890</ID>
+  </IDS>
+  <Publisher id="pub-001">
+    <Name>Stellar Comics</Name>
+    <Imprint id="imp-001">Cosmic Division</Imprint>
+  </Publisher>
+  <Series id="series-001" lang="ja">
+    <Name>The Amazing Adventures</Name>
+    <SortName>Amazing Adventures, The</SortName>
+    <Volume>3</Volume>
+    <Format>Limited Series</Format>
+    <StartYear>2020</StartYear>
+    <IssueCount>12</IssueCount>
+    <VolumeCount>2</VolumeCount>
+    <AlternativeNames>
+      <AlternativeName id="alt-001" lang="en">The Amazing Adventures English</AlternativeName>
+      <AlternativeName id="alt-002" lang="de">Die Erstaunlichen Abenteuer</AlternativeName>
+    </AlternativeNames>
+  </Series>
+  <MangaVolume>5</MangaVolume>
+  <CollectionTitle>The Complete Saga</CollectionTitle>
+  <Number>42</Number>
+  <Stories>
+    <Story id="story-001">The Beginning</Story>
+    <Story id="story-002">The Journey</Story>
+    <Story id="story-003">The End</Story>
+  </Stories>
+  <Summary>A thrilling adventure across dimensions.</Summary>
+  <Notes>Collected edition notes.</Notes>
+  <Prices>
+    <Price country="US">3.99</Price>
+    <Price country="UK">2.99</Price>
+    <Price country="CA">4.99</Price>
+  </Prices>
+  <CoverDate>2023-07-01</CoverDate>
+  <StoreDate>2023-06-15</StoreDate>
+  <PageCount>24</PageCount>
+  <Genres>
+    <Genre id="1">Superhero</Genre>
+    <Genre id="2">Adventure</Genre>
+  </Genres>
+  <Tags>
+    <Tag id="1">Aliens</Tag>
+    <Tag id="2">Time Travel</Tag>
+  </Tags>
+  <Arcs>
+    <Arc id="arc-001">
+      <Name>The Dimensional Wars</Name>
+      <Number>2</Number>
+    </Arc>
+  </Arcs>
+  <Characters>
+    <Character id="char-001">Captain Cosmos</Character>
+    <Character id="char-002">Lady Lightning</Character>
+    <Character id="char-003">The Phantom</Character>
+  </Characters>
+  <Teams>
+    <Team id="team-001">The Guardians</Team>
+    <Team id="team-002">League of Heroes</Team>
+  </Teams>
+  <Universes>
+    <Universe id="uni-001">
+      <Name>Prime Universe</Name>
+      <Designation>Earth-616</Designation>
+    </Universe>
+    <Universe id="uni-002">
+      <Name>Alternate Universe</Name>
+      <Designation>Earth-1610</Designation>
+    </Universe>
+  </Universes>
+  <Locations>
+    <Location id="loc-001">Metro City</Location>
+    <Location id="loc-002">The Watchtower</Location>
+  </Locations>
+  <Reprints>
+    <Reprint id="rep-001">Amazing Adventures #1 (1962)</Reprint>
+    <Reprint id="rep-002">Amazing Adventures #2 (1962)</Reprint>
+  </Reprints>
+  <GTIN>
+    <ISBN>978-1234567890</ISBN>
+    <UPC>012345678901</UPC>
+  </GTIN>
+  <AgeRating>Teen</AgeRating>
+  <URLs>
+    <URL primary="true">https://example.com/comic/12345</URL>
+    <URL>https://alternate.com/comic/12345</URL>
+  </URLs>
+  <Credits>
+    <Credit>
+      <Creator id="creator-001">Jane Smith</Creator>
+      <Roles><Role id="role-001">Writer</Role></Roles>
+    </Credit>
+    <Credit>
+      <Creator id="creator-002">John Doe</Creator>
+      <Roles><Role>Penciller</Role><Role>Inker</Role></Roles>
+    </Credit>
+  </Credits>
+  <LastModified>2023-10-15T14:30:00Z</LastModified>
+</MetronInfo>

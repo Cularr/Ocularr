@@ -1,5 +1,40 @@
+using System.Collections.Generic;
+
 namespace NzbDrone.Core.MediaFiles
 {
+    /// <summary>
+    /// Page type values from the ComicInfo v2.0 spec.
+    /// </summary>
+    public enum ComicPageType
+    {
+        FrontCover,
+        InnerCover,
+        Roundup,
+        Story,
+        Advertisement,
+        Editorial,
+        Letters,
+        Preview,
+        BackCover,
+        Other,
+        Deleted
+    }
+
+    /// <summary>
+    /// Per-page metadata from the ComicInfo v2.0 &lt;Pages&gt; element.
+    /// </summary>
+    public class ComicPageInfo
+    {
+        public int Image { get; set; }
+        public ComicPageType Type { get; set; } = ComicPageType.Story;
+        public bool DoublePage { get; set; }
+        public long ImageSize { get; set; }
+        public string Key { get; set; }
+        public string Bookmark { get; set; }
+        public int ImageWidth { get; set; } = -1;
+        public int ImageHeight { get; set; } = -1;
+    }
+
     /// <summary>
     /// Full ComicInfo.xml DTO. Fields from the ComicInfo standard.
     /// Reference: https://anansi-project.github.io/docs/comicinfo/schemas/v2.1
@@ -49,5 +84,6 @@ namespace NzbDrone.Core.MediaFiles
         public string MainCharacterOrTeam { get; set; }   // single value
         public decimal? CommunityRating { get; set; }     // 0.0 to 5.0
         public string Review { get; set; }
+        public List<ComicPageInfo> Pages { get; set; }
     }
 }
