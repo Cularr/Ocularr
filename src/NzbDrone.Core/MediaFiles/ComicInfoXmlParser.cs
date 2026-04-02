@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using System.Xml.Linq;
@@ -115,8 +116,46 @@ namespace NzbDrone.Core.MediaFiles
                 Tags = GetStringValue(root, "Tags"),
                 MainCharacterOrTeam = GetStringValue(root, "MainCharacterOrTeam"),
                 CommunityRating = GetDecimalValue(root, "CommunityRating"),
-                Review = GetStringValue(root, "Review")
+                Review = GetStringValue(root, "Review"),
+                Pages = ParsePages(root)
             };
+        }
+
+        private static List<ComicPageInfo> ParsePages(XElement root)
+        {
+            var pagesElement = root.Element("Pages");
+
+            if (pagesElement == null)
+            {
+                return null;
+            }
+
+            var pages = new List<ComicPageInfo>();
+
+            foreach (var pageEl in pagesElement.Elements("Page"))
+            {
+                var page = new ComicPageInfo
+                {
+                    Image = (int?)pageEl.Attribute("Image") ?? 0,
+                    DoublePage = (bool?)pageEl.Attribute("DoublePage") ?? false,
+                    ImageSize = (long?)pageEl.Attribute("ImageSize") ?? 0,
+                    Key = (string)pageEl.Attribute("Key"),
+                    Bookmark = (string)pageEl.Attribute("Bookmark"),
+                    ImageWidth = (int?)pageEl.Attribute("ImageWidth") ?? -1,
+                    ImageHeight = (int?)pageEl.Attribute("ImageHeight") ?? -1
+                };
+
+                var typeStr = (string)pageEl.Attribute("Type");
+
+                if (typeStr != null && Enum.TryParse<ComicPageType>(typeStr, out var pageType))
+                {
+                    page.Type = pageType;
+                }
+
+                pages.Add(page);
+            }
+
+            return pages.Count > 0 ? pages : null;
         }
 
         private static string GetStringValue(XElement root, string elementName)

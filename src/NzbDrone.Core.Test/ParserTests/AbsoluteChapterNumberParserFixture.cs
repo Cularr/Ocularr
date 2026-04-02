@@ -158,6 +158,22 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[SubsPlease] Series Title - #200 [ScanFHD].cbz", "Series Title", 200, 0, 0)]
         [TestCase("[Doki] Romance Story - #002.5 [ScanFHD].cbz", "Romance Story", 2, 0, 0)]
 
+        [TestCase("[第42話]ワンピース", "ワンピース", 42, 0, 0)]
+        [TestCase("[第1話]進撃の巨人", "進撃の巨人", 1, 0, 0)]
+        [TestCase("[第123話]鬼滅の刃", "鬼滅の刃", 123, 0, 0)]
+        [TestCase("[第001話]NARUTO", "NARUTO", 1, 0, 0)]
+        [TestCase("【第42話】ワンピース", "ワンピース", 42, 0, 0)]
+        [TestCase("[42話]ワンピース", "ワンピース", 42, 0, 0)]
+        [TestCase("[1話]進撃の巨人", "進撃の巨人", 1, 0, 0)]
+        [TestCase("[999話]鬼滅の刃", "鬼滅の刃", 999, 0, 0)]
+        [TestCase("[翻訳組][ワンピース][第42話]", "ワンピース", 42, 0, 0)]
+        [TestCase("[Fansub][進撃の巨人][第1話]", "進撃の巨人", 1, 0, 0)]
+        [TestCase("[GroupName][第42話] Title.cbz", "Title", 42, 0, 0)]
+        [TestCase("ワンピース 第42話", "ワンピース", 42, 0, 0)]
+        [TestCase("進撃の巨人 第1話", "進撃の巨人", 1, 0, 0)]
+        [TestCase("NARUTO_第100話", "NARUTO", 100, 0, 0)]
+        [TestCase("鬼滅の刃-第255話", "鬼滅の刃", 255, 0, 0)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_absolute_numbers(string postTitle, string title, int absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
@@ -241,6 +257,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[RandomGroup] Series Title - #101-110 [Digital]", "Series Title", 101, 110)]
         [TestCase("[MangaBox] Horror Tales - Issues#99-110 [Retail]", "Horror Tales", 99, 110)]
         [TestCase("[SubsPlease] Series Title! - #200~210 [ScanFHD]", "Series Title!", 200, 210)]
+
+        [TestCase("[翻訳組][ワンピース][第1-5話]", "ワンピース", 1, 5)]
+        [TestCase("[Fansub][進撃の巨人][第10~15話]", "進撃の巨人", 10, 15)]
+        [TestCase("[GroupName][鬼滅の刃][第01-05話]", "鬼滅の刃", 1, 5)] // Leading zeros
+        [TestCase("ワンピース + 第1-5話", "ワンピース", 1, 5)]
+        [TestCase("進撃の巨人 + 第10~20話", "進撃の巨人", 10, 20)]
+        [TestCase("NARUTO_+_第50-55話", "NARUTO", 50, 55)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)

@@ -96,11 +96,29 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_release_date_is_null()
+        public void should_be_true_if_release_date_is_null()
         {
             _remoteChapter.Chapters.First().ReleaseDateUtc = null;
 
             GivenSettings(true, -2);
+
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_be_false_if_any_chapter_is_before_release_date()
+        {
+            _remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(2)
+                                           .All()
+                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
+                                           .Build()
+                                           .ToList();
+
+            _remoteChapter.Chapters[0].ReleaseDateUtc = null;
+            _remoteChapter.Chapters[1].ReleaseDateUtc = DateTime.UtcNow;
+            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+
+            GivenSettings(true, 0);
 
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }

@@ -327,6 +327,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
+        public void should_prefer_none_split_chapter_over_split_when_other_values_are_equal()
+        {
+            var splitChapter = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanHD), Language.English);
+            var regularChapter = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanHD), Language.English);
+
+            splitChapter.ParsedChapterInfo.IsSplitChapter = true;
+            regularChapter.ParsedChapterInfo.IsSplitChapter = false;
+
+            var decisions = new List<DownloadDecision>
+            {
+                new DownloadDecision(regularChapter),
+                new DownloadDecision(splitChapter)
+            };
+
+            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
+
+            qualifiedReports.First().RemoteChapter.Should().Be(regularChapter);
+        }
+
+        [Test]
+        public void should_keep_order_when_both_are_split_chapters_and_all_else_equal()
+        {
+            var splitChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanHD), Language.English);
+            var splitChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanHD), Language.English);
+
+            splitChapter1.ParsedChapterInfo.IsSplitChapter = true;
+            splitChapter2.ParsedChapterInfo.IsSplitChapter = true;
+
+            var decisions = new List<DownloadDecision>
+            {
+                new DownloadDecision(splitChapter1),
+                new DownloadDecision(splitChapter2)
+            };
+
+            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
+
+            qualifiedReports.First().RemoteChapter.Should().Be(splitChapter1);
+        }
+
+        [Test]
         public void should_prefer_releases_with_more_seeders()
         {
             var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanHD), Language.English);

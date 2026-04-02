@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -171,6 +172,53 @@ namespace NzbDrone.Core.MediaFiles
 
             // GTIN (ISBN/UPC)
             AddElementIfNotEmpty(root, "GTIN", model.GTIN);
+
+            // Pages metadata (ComicInfo v2.0 spec)
+            if (model.Pages != null && model.Pages.Count > 0)
+            {
+                var pagesEl = new XElement("Pages");
+
+                foreach (var page in model.Pages)
+                {
+                    var pageEl = new XElement("Page",
+                        new XAttribute("Image", page.Image),
+                        new XAttribute("Type", page.Type.ToString()));
+
+                    if (page.DoublePage)
+                    {
+                        pageEl.Add(new XAttribute("DoublePage", "true"));
+                    }
+
+                    if (page.ImageSize > 0)
+                    {
+                        pageEl.Add(new XAttribute("ImageSize", page.ImageSize));
+                    }
+
+                    if (page.Key.IsNotNullOrWhiteSpace())
+                    {
+                        pageEl.Add(new XAttribute("Key", page.Key));
+                    }
+
+                    if (page.Bookmark.IsNotNullOrWhiteSpace())
+                    {
+                        pageEl.Add(new XAttribute("Bookmark", page.Bookmark));
+                    }
+
+                    if (page.ImageWidth >= 0)
+                    {
+                        pageEl.Add(new XAttribute("ImageWidth", page.ImageWidth));
+                    }
+
+                    if (page.ImageHeight >= 0)
+                    {
+                        pageEl.Add(new XAttribute("ImageHeight", page.ImageHeight));
+                    }
+
+                    pagesEl.Add(pageEl);
+                }
+
+                root.Add(pagesEl);
+            }
 
             return root;
         }

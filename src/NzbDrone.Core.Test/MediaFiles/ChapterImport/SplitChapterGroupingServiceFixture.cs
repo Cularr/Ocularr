@@ -1,0 +1,756 @@
+using System.Collections.Generic;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
+{
+    [TestFixture]
+    public class SplitChapterGroupingServiceFixture : CoreTest<SplitChapterGroupingService>
+    {
+        private LocalChapter BuildSplitChapter(int chapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = releaseGroup,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = releaseGroup
+                }
+            };
+        }
+
+        private LocalChapter BuildNonSplitChapter(int chapterNum)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.cbz",
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = false,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = 1
+                }
+            };
+        }
+
+        private LocalChapter BuildSplitChapterWithAbsolute(int chapterNum, int absoluteChapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = releaseGroup,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    AbsoluteChapterNumbers = [absoluteChapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = releaseGroup
+                }
+            };
+        }
+
+        private LocalChapter BuildSplitChapterWithFolderInfo(int chapterNum, int splitPart, int? splitTotal = null, string folderReleaseGroup = "FolderGroup", int volumeNum = 1, int seriesId = 1)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = folderReleaseGroup,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = null
+                },
+                FolderChapterInfo = new ParsedChapterInfo
+                {
+                    ReleaseGroup = folderReleaseGroup
+                }
+            };
+        }
+
+        private LocalChapter BuildSplitChapterWithDownloadClientInfo(int chapterNum, int splitPart, int? splitTotal = null, string downloadClientReleaseGroup = "DownloadGroup", int volumeNum = 1, int seriesId = 1)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = downloadClientReleaseGroup,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = null
+                },
+                DownloadClientChapterInfo = new ParsedChapterInfo
+                {
+                    ReleaseGroup = downloadClientReleaseGroup
+                }
+            };
+        }
+
+        private LocalChapter BuildSplitChapterWithNullReleaseGroup(int chapterNum, int splitPart, int? splitTotal = null, int volumeNum = 1, int seriesId = 1, string path = null)
+        {
+            return new LocalChapter
+            {
+                Path = path ?? $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = null,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = null
+                }
+            };
+        }
+
+        private LocalChapter BuildSplitChapterWithReleaseTitle(int chapterNum, int splitPart, int? splitTotal, string releaseTitle, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        {
+            return new LocalChapter
+            {
+                Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
+                ReleaseGroup = releaseGroup,
+                Series = new Series { Id = seriesId },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [chapterNum],
+                    VolumeNumber = volumeNum,
+                    SplitPart = splitPart,
+                    SplitTotal = splitTotal,
+                    ReleaseGroup = releaseGroup,
+                    ReleaseTitle = releaseTitle
+                }
+            };
+        }
+
+        [Test]
+        public void should_ignore_non_split_chapters()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildNonSplitChapter(1),
+                BuildNonSplitChapter(2)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_group_parts_by_series_volume_chapter_and_release_group()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, 3),
+                BuildSplitChapter(10, 2, 3),
+                BuildSplitChapter(10, 3, 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(3);
+            result[0].ChapterNumber.Should().Be(10);
+        }
+
+        [Test]
+        public void should_separate_different_release_groups_into_different_groups()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, releaseGroup: "GroupA"),
+                BuildSplitChapter(10, 1, releaseGroup: "GroupB")
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(2);
+        }
+
+        [Test]
+        public void should_sort_parts_ascending_by_split_part()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 3, 3),
+                BuildSplitChapter(10, 1, 3),
+                BuildSplitChapter(10, 2, 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result[0].Parts[0].FileChapterInfo.SplitPart.Should().Be(1);
+            result[0].Parts[1].FileChapterInfo.SplitPart.Should().Be(2);
+            result[0].Parts[2].FileChapterInfo.SplitPart.Should().Be(3);
+        }
+
+        [Test]
+        public void should_backfill_expected_total_from_any_part_that_has_it()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, splitTotal: null),
+                BuildSplitChapter(10, 2, splitTotal: 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result[0].ExpectedTotal.Should().Be(3);
+        }
+
+        [Test]
+        public void should_mark_group_as_complete_when_all_parts_present()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, 3),
+                BuildSplitChapter(10, 2, 3),
+                BuildSplitChapter(10, 3, 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result[0].IsComplete.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_mark_group_as_incomplete_when_parts_missing()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, 3),
+                BuildSplitChapter(10, 3, 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result[0].IsComplete.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_missing_part_numbers()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, 3),
+                BuildSplitChapter(10, 3, 3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result[0].GetMissingParts().Should().Equal(2);
+        }
+
+        [Test]
+        public void should_validate_empty_group_as_invalid()
+        {
+            var group = new SplitChapterGroup();
+
+            Subject.ValidateSplitGroup(group).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_validate_mismatched_release_groups_as_invalid()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1 };
+            group.Parts.Add(BuildSplitChapter(10, 1, releaseGroup: "GroupA"));
+            group.Parts.Add(BuildSplitChapter(10, 2, releaseGroup: "GroupB"));
+
+            Subject.ValidateSplitGroup(group).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_validate_duplicate_split_part_as_invalid()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1 };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2));
+            group.Parts.Add(BuildSplitChapter(10, 1, 2));
+
+            Subject.ValidateSplitGroup(group).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_validate_complete_group_as_valid()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = 2
+            };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2));
+            group.Parts.Add(BuildSplitChapter(10, 2, 2));
+
+            Subject.ValidateSplitGroup(group).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_group_chapters_from_same_series_but_different_volumes_separately()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(1, 1, 2, volumeNum: 1),
+                BuildSplitChapter(1, 2, 2, volumeNum: 1),
+                BuildSplitChapter(1, 1, 2, volumeNum: 2),
+                BuildSplitChapter(1, 2, 2, volumeNum: 2)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(2);
+            result.Should().Contain(g => g.VolumeNumber == 1 && g.Parts.Count == 2);
+            result.Should().Contain(g => g.VolumeNumber == 2 && g.Parts.Count == 2);
+        }
+
+        [Test]
+        public void should_group_chapters_from_same_volume_but_different_chapters_separately()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(1, 1, 2, volumeNum: 1),
+                BuildSplitChapter(1, 2, 2, volumeNum: 1),
+                BuildSplitChapter(2, 1, 2, volumeNum: 1),
+                BuildSplitChapter(2, 2, 2, volumeNum: 1)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(2);
+            result.Should().Contain(g => g.ChapterNumber == 1 && g.Parts.Count == 2);
+            result.Should().Contain(g => g.ChapterNumber == 2 && g.Parts.Count == 2);
+        }
+
+        [Test]
+        public void should_group_chapters_from_different_series_separately()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(1, 1, 2, seriesId: 100),
+                BuildSplitChapter(1, 2, 2, seriesId: 100),
+                BuildSplitChapter(1, 1, 2, seriesId: 200),
+                BuildSplitChapter(1, 2, 2, seriesId: 200)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(2);
+            result.Should().OnlyContain(g => g.Parts.Count == 2);
+        }
+
+        [Test]
+        public void should_return_empty_list_when_input_is_empty()
+        {
+            var chapters = new List<LocalChapter>();
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_return_empty_list_when_all_chapters_are_non_split()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildNonSplitChapter(1),
+                BuildNonSplitChapter(2),
+                BuildNonSplitChapter(3)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_use_absolute_chapter_numbers_for_grouping_when_available()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapterWithAbsolute(1, 100, 1, 2),
+                BuildSplitChapterWithAbsolute(1, 100, 2, 2),
+                BuildSplitChapterWithAbsolute(2, 101, 1, 2),
+                BuildSplitChapterWithAbsolute(2, 101, 2, 2)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(2);
+            result.Should().Contain(g => g.ChapterNumber == 1 && g.Parts.Count == 2);
+            result.Should().Contain(g => g.ChapterNumber == 2 && g.Parts.Count == 2);
+        }
+
+        [Test]
+        public void should_fall_back_to_folder_chapter_info_for_release_group()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapterWithFolderInfo(10, 1, 2, "FolderGroup"),
+                BuildSplitChapterWithFolderInfo(10, 2, 2, "FolderGroup")
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(2);
+            result[0].ReleaseGroup.Should().Be("FolderGroup");
+        }
+
+        [Test]
+        public void should_fall_back_to_download_client_chapter_info_for_release_group()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapterWithDownloadClientInfo(10, 1, 2, "DownloadGroup"),
+                BuildSplitChapterWithDownloadClientInfo(10, 2, 2, "DownloadGroup")
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(2);
+            result[0].ReleaseGroup.Should().Be("DownloadGroup");
+        }
+
+        [Test]
+        public void should_treat_null_release_groups_as_matching()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapterWithNullReleaseGroup(10, 1, 2),
+                BuildSplitChapterWithNullReleaseGroup(10, 2, 2)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(2);
+        }
+
+        [Test]
+        public void should_determine_expected_total_from_highest_split_part_when_no_explicit_total()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, splitTotal: null),
+                BuildSplitChapter(10, 2, splitTotal: null),
+                BuildSplitChapter(10, 3, splitTotal: null)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].ExpectedTotal.Should().BeNull();
+            result[0].Parts.Should().HaveCount(3);
+        }
+
+        [Test]
+        public void should_prefer_explicit_split_total_over_highest_split_part()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, splitTotal: null),
+                BuildSplitChapter(10, 2, splitTotal: 3),
+                BuildSplitChapter(10, 5, splitTotal: null)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].ExpectedTotal.Should().Be(3);
+        }
+
+        [Test]
+        public void should_mark_group_with_all_parts_from_same_source_as_valid()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = 2
+            };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2, releaseGroup: "SameGroup"));
+            group.Parts.Add(BuildSplitChapter(10, 2, 2, releaseGroup: "SameGroup"));
+
+            group.HasAllPartsFromSameSource.Should().BeTrue();
+            Subject.ValidateSplitGroup(group).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_mark_group_with_parts_from_different_sources_as_invalid()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = 2
+            };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2, releaseGroup: "GroupA"));
+            group.Parts.Add(BuildSplitChapter(10, 2, 2, releaseGroup: "GroupB"));
+
+            group.HasAllPartsFromSameSource.Should().BeFalse();
+            Subject.ValidateSplitGroup(group).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_validate_incomplete_group_with_known_total_as_invalid()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = 3
+            };
+            group.Parts.Add(BuildSplitChapter(10, 1, 3));
+            group.Parts.Add(BuildSplitChapter(10, 2, 3));
+
+            group.IsComplete.Should().BeFalse();
+            Subject.ValidateSplitGroup(group).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_validate_group_with_unknown_total_and_sequential_parts_as_potentially_complete()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = null
+            };
+            group.Parts.Add(BuildSplitChapter(10, 1, splitTotal: null));
+            group.Parts.Add(BuildSplitChapter(10, 2, splitTotal: null));
+            group.Parts.Add(BuildSplitChapter(10, 3, splitTotal: null));
+
+            Subject.ValidateSplitGroup(group).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_include_split_part_zero_in_groups()
+        {
+            var chapterWithZeroPart = new LocalChapter
+            {
+                Path = "/media/chapter_10.0.cbz",
+                ReleaseGroup = "TestGroup",
+                Series = new Series { Id = 1 },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [10],
+                    VolumeNumber = 1,
+                    SplitPart = 0,
+                    SplitTotal = null,
+                    ReleaseGroup = "TestGroup"
+                }
+            };
+
+            var chapters = new List<LocalChapter>
+            {
+                chapterWithZeroPart,
+                BuildSplitChapter(10, 1, 2),
+                BuildSplitChapter(10, 2, 2)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(3);
+            result[0].Parts[0].FileChapterInfo.SplitPart.Should().Be(0);
+        }
+
+        [Test]
+        public void should_handle_null_expected_total_in_all_parts()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapter(10, 1, splitTotal: null),
+                BuildSplitChapter(10, 2, splitTotal: null)
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].Parts.Should().HaveCount(2);
+            result[0].ExpectedTotal.Should().BeNull();
+            result[0].IsComplete.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_use_absolute_chapter_number_when_chapter_numbers_missing()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                new LocalChapter
+                {
+                    Path = "/media/chapter_abs_1.1.cbz",
+                    ReleaseGroup = "TestGroup",
+                    Series = new Series { Id = 1 },
+                    FileChapterInfo = new ParsedChapterInfo
+                    {
+                        IsSplitChapter = true,
+                        ChapterNumbers = [],
+                        AbsoluteChapterNumbers = [100],
+                        VolumeNumber = 1,
+                        SplitPart = 1,
+                        SplitTotal = 2,
+                        ReleaseGroup = "TestGroup"
+                    }
+                },
+                new LocalChapter
+                {
+                    Path = "/media/chapter_abs_1.2.cbz",
+                    ReleaseGroup = "TestGroup",
+                    Series = new Series { Id = 1 },
+                    FileChapterInfo = new ParsedChapterInfo
+                    {
+                        IsSplitChapter = true,
+                        ChapterNumbers = [],
+                        AbsoluteChapterNumbers = [100],
+                        VolumeNumber = 1,
+                        SplitPart = 2,
+                        SplitTotal = 2,
+                        ReleaseGroup = "TestGroup"
+                    }
+                }
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].ChapterNumber.Should().Be(100);
+        }
+
+        [Test]
+        public void should_default_chapter_number_to_zero_when_no_chapter_numbers_exist()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                new LocalChapter
+                {
+                    Path = "/media/chapter_unknown.1.cbz",
+                    ReleaseGroup = "TestGroup",
+                    Series = new Series { Id = 1 },
+                    FileChapterInfo = new ParsedChapterInfo
+                    {
+                        IsSplitChapter = true,
+                        ChapterNumbers = [],
+                        AbsoluteChapterNumbers = [],
+                        VolumeNumber = 1,
+                        SplitPart = 1,
+                        SplitTotal = 2,
+                        ReleaseGroup = "TestGroup"
+                    }
+                },
+                new LocalChapter
+                {
+                    Path = "/media/chapter_unknown.2.cbz",
+                    ReleaseGroup = "TestGroup",
+                    Series = new Series { Id = 1 },
+                    FileChapterInfo = new ParsedChapterInfo
+                    {
+                        IsSplitChapter = true,
+                        ChapterNumbers = [],
+                        AbsoluteChapterNumbers = [],
+                        VolumeNumber = 1,
+                        SplitPart = 2,
+                        SplitTotal = 2,
+                        ReleaseGroup = "TestGroup"
+                    }
+                }
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].ChapterNumber.Should().Be(0);
+        }
+
+        [Test]
+        public void should_extract_naming_pattern_from_release_title()
+        {
+            var chapters = new List<LocalChapter>
+            {
+                BuildSplitChapterWithReleaseTitle(10, 1, 3, "Series v01 c010 Part 1 [Group]"),
+                BuildSplitChapterWithReleaseTitle(10, 2, 3, "Series v01 c010 Part 2 [Group]"),
+                BuildSplitChapterWithReleaseTitle(10, 3, 3, "Series v01 c010 Part 3 [Group]")
+            };
+
+            var result = Subject.GroupSplitChapters(chapters);
+
+            result.Should().HaveCount(1);
+            result[0].NamingPattern.Should().Be("Series v01 c010 Part X [Group]");
+        }
+
+        [Test]
+        public void should_validate_release_groups_case_insensitively()
+        {
+            var group = new SplitChapterGroup
+            {
+                ChapterNumber = 10,
+                VolumeNumber = 1,
+                ExpectedTotal = 2
+            };
+
+            group.Parts.Add(BuildSplitChapter(10, 1, 2, releaseGroup: "GroupA"));
+            group.Parts.Add(BuildSplitChapter(10, 2, 2, releaseGroup: "groupa"));
+
+            Subject.ValidateSplitGroup(group).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_skip_folder_split_info_when_file_chapter_info_exists_and_is_non_split()
+        {
+            var chapter = new LocalChapter
+            {
+                Path = "/media/chapter_10.1.cbz",
+                ReleaseGroup = "TestGroup",
+                Series = new Series { Id = 1 },
+                FileChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = false,
+                    ChapterNumbers = [10],
+                    VolumeNumber = 1
+                },
+                FolderChapterInfo = new ParsedChapterInfo
+                {
+                    IsSplitChapter = true,
+                    ChapterNumbers = [10],
+                    VolumeNumber = 1,
+                    SplitPart = 1,
+                    SplitTotal = 2,
+                    ReleaseGroup = "FolderGroup"
+                }
+            };
+
+            var result = Subject.GroupSplitChapters(new List<LocalChapter> { chapter });
+
+            result.Should().BeEmpty();
+        }
+    }
+}

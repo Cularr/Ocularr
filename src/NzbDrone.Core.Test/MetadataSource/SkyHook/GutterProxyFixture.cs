@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -20,6 +21,24 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         public void Setup()
         {
             UseRealHttp();
+        }
+
+        [TestCase("manga", SeriesType.Manga)]
+        [TestCase("manhwa", SeriesType.Manhwa)]
+        [TestCase("manhua", SeriesType.Manhua)]
+        [TestCase("comic", SeriesType.Comic)]
+        [TestCase("doujinshi", SeriesType.Doujinshi)]
+        [TestCase("oneshot", SeriesType.OneShot)]
+        [TestCase("one-shot", SeriesType.OneShot)]
+        [TestCase("MaNgA", SeriesType.Manga)]
+        [TestCase("  manga  ", SeriesType.Manga)]
+        [TestCase("novel", SeriesType.Unknown)]
+        [TestCase("", SeriesType.Unknown)]
+        [TestCase(null, SeriesType.Unknown)]
+        [TestCase("unknown-type", SeriesType.Unknown)]
+        public void should_map_series_type_values(string input, SeriesType expected)
+        {
+            InvokeMapSeriesType(input).Should().Be(expected);
         }
 
         [TestCase(7423, "MY HERO ACADEMIA")]
@@ -106,6 +125,15 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             chapter.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))
                    .Should()
                    .BeFalse();
+        }
+
+        private static SeriesType InvokeMapSeriesType(string input)
+        {
+            var method = typeof(GutterProxy).GetMethod("MapSeriesType", BindingFlags.NonPublic | BindingFlags.Static);
+
+            method.Should().NotBeNull();
+
+            return (SeriesType)method.Invoke(null, [input]);
         }
     }
 }

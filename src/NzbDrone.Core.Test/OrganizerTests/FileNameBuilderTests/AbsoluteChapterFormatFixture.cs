@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("Sequential Series S15E06");
+                   .Should().Be("Sequential Series V15C06");
         }
 
         [Test]
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("Sequential Series S15E06 [SonarrTest]");
+                   .Should().Be("Sequential Series V15C06 [SonarrTest]");
         }
 
         [Test]

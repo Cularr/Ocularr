@@ -11,6 +11,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -34,7 +35,7 @@ namespace NzbDrone.Core.Test.Extras
         public void Setup()
         {
             _seriesFolder = @"C:\Test\Series\Series Title".AsOsAgnostic();
-            _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
+            _chapterFolder = @"C:\Test\Unsorted Comic\Series.Title.V01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
@@ -47,14 +48,15 @@ namespace NzbDrone.Core.Test.Extras
                                            .ToList();
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
-                                               .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
-                                               .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv".AsOsAgnostic())
+                                               .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - V01C01.cbr").AsOsAgnostic())
+                                               .With(f => f.RelativePath = @"Volume 1\Series Title - V01C01.cbr".AsOsAgnostic())
+                                               .With(f => f.MediaInfo = new ComicMediaInfoModel { PageCount = 19 })
                                                .Build();
 
             _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Series = _series)
                                                  .With(l => l.Chapters = chapters)
-                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.V01C01.mkv").AsOsAgnostic())
                                                  .Build();
 
             _subtitleService = new Mock<IManageExtraFiles>();
@@ -130,7 +132,7 @@ namespace NzbDrone.Core.Test.Extras
         {
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(false);
 
-            var nfofile = Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
+            var nfofile = Path.Combine(_chapterFolder, "Series.Title.V01C01.nfo").AsOsAgnostic();
 
             var files = new List<string>
             {
@@ -147,8 +149,8 @@ namespace NzbDrone.Core.Test.Extras
         }
 
         [Test]
-        [TestCase("Series Title - S01E01.sub")]
-        [TestCase("Series Title - S01E01.ass")]
+        [TestCase("Series Title - V01C01.sub")]
+        [TestCase("Series Title - V01C01.ass")]
         public void should_not_pass_unwanted_file(string filePath)
         {
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(false);
@@ -172,7 +174,7 @@ namespace NzbDrone.Core.Test.Extras
         [Test]
         public void should_pass_subtitle_file_to_subtitle_service()
         {
-            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.V01C01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
@@ -191,7 +193,7 @@ namespace NzbDrone.Core.Test.Extras
         [Test]
         public void should_pass_nfo_file_to_other_service()
         {
-            var nfofile = Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
+            var nfofile = Path.Combine(_chapterFolder, "Series.Title.V01C01.nfo").AsOsAgnostic();
 
             var files = new List<string>
             {
@@ -212,7 +214,7 @@ namespace NzbDrone.Core.Test.Extras
         {
             _localChapter.FolderChapterInfo = new ParsedChapterInfo();
 
-            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.V01C01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
@@ -233,7 +235,7 @@ namespace NzbDrone.Core.Test.Extras
         {
             _localChapter.FolderChapterInfo = null;
 
-            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.V01C01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
