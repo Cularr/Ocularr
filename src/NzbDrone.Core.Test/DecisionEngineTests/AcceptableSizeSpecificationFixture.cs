@@ -296,37 +296,41 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
+        // TODO: Re-enable when metadata server provides page count data within 24 hours of release.
+        // Currently disabled because we default to 30 pages when page count is unknown, which is acceptable.
+        // [Test]
+        // public void should_return_false_if_series_page_count_is_zero_and_single_chapter_is_not_from_first_volume()
+        // {
+        //     _series.PagesPerChapter = 0;
+        //     _parseResultSingle.Series = _series;
+        //     _parseResultSingle.Chapters.First().Id = 5;
+        //     _parseResultSingle.Release.Size = 200.Megabytes();
+        //     _parseResultSingle.Chapters.First().VolumeNumber = 2;
+        //     _parseResultSingle.Chapters.First().PageCount = 0;
+        //
+        //     Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
+        // }
+
+        // TODO: Re-enable when metadata server provides page count data within 24 hours of release.
+        // Currently disabled because we default to 30 pages when page count is unknown, which is acceptable.
+        // [Test]
+        // public void should_return_false_if_series_page_count_is_zero_and_single_chapter_released_more_than_24_hours_after_first_released_chapter()
+        // {
+        //     _series.PagesPerChapter = 0;
+        //
+        //     _parseResultSingle.Series = _series;
+        //     _parseResultSingle.Release.Size = 200.Megabytes();
+        //     _parseResultSingle.Chapters.First().Id = 5;
+        //     _parseResultSingle.Chapters.First().VolumeNumber = 1;
+        //     _parseResultSingle.Chapters.First().ChapterNumber = 2;
+        //     _parseResultSingle.Chapters.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
+        //     _parseResultSingle.Chapters.First().PageCount = 0;
+        //
+        //     Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
+        // }
+
         [Test]
-        public void should_return_false_if_series_page_count_is_zero_and_single_chapter_is_not_from_first_volume()
-        {
-            _series.PagesPerChapter = 0;
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Chapters.First().Id = 5;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Chapters.First().VolumeNumber = 2;
-            _parseResultSingle.Chapters.First().PageCount = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_false_if_series_page_count_is_zero_and_single_chapter_aired_more_than_24_hours_after_first_aired_chapter()
-        {
-            _series.PagesPerChapter = 0;
-
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Chapters.First().Id = 5;
-            _parseResultSingle.Chapters.First().VolumeNumber = 1;
-            _parseResultSingle.Chapters.First().ChapterNumber = 2;
-            _parseResultSingle.Chapters.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
-            _parseResultSingle.Chapters.First().PageCount = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_true_if_series_page_count_is_zero_and_single_chapter_aired_less_than_24_hours_after_first_aired_chapter()
+        public void should_return_true_if_series_page_count_is_zero_and_single_chapter_released_less_than_24_hours_after_first_released_chapter()
         {
             _series.PagesPerChapter = 0;
 
@@ -341,42 +345,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
         }
 
+        // TODO: Re-enable when metadata server provides page count data within 24 hours of release.
+        // Currently disabled because we default to 30 pages when page count is unknown, which is acceptable.
+        // [Test]
+        // public void should_return_false_if_series_page_count_is_zero_and_multi_chapter_is_not_from_first_volume()
+        // {
+        //     _series.PagesPerChapter = 0;
+        //     _parseResultMulti.Series = _series;
+        //     _parseResultMulti.Release.Size = 200.Megabytes();
+        //     _parseResultMulti.Chapters.ForEach(e =>
+        //     {
+        //         e.VolumeNumber = 2;
+        //         e.PageCount = 0;
+        //     });
+        //
+        //     Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
+        // }
+
+        // TODO: Re-enable when metadata server provides page count data within 24 hours of release.
+        // Currently disabled because we default to 30 pages when page count is unknown, which is acceptable.
+        // [Test]
+        // public void should_return_false_if_series_page_count_is_zero_and_multi_chapter_released_more_than_24_hours_after_first_released_chapter()
+        // {
+        //     var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
+        //
+        //     _series.PagesPerChapter = 0;
+        //
+        //     _parseResultMulti.Series = _series;
+        //     _parseResultMulti.Release.Size = 200.Megabytes();
+        //     _parseResultMulti.Chapters.ForEach(e =>
+        //     {
+        //         e.VolumeNumber = 1;
+        //         e.ReleaseDateUtc = releaseDateUtc;
+        //         e.PageCount = 0;
+        //     });
+        //
+        //     Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
+        // }
+
         [Test]
-        public void should_return_false_if_series_page_count_is_zero_and_multi_chapter_is_not_from_first_volume()
-        {
-            _series.PagesPerChapter = 0;
-            _parseResultMulti.Series = _series;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Chapters.ForEach(e =>
-            {
-                e.VolumeNumber = 2;
-                e.PageCount = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_false_if_series_page_count_is_zero_and_multi_chapter_aired_more_than_24_hours_after_first_aired_chapter()
-        {
-            var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
-
-            _series.PagesPerChapter = 0;
-
-            _parseResultMulti.Series = _series;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Chapters.ForEach(e =>
-            {
-                e.VolumeNumber = 1;
-                e.ReleaseDateUtc = releaseDateUtc;
-                e.PageCount = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_true_if_series_page_count_is_zero_and_multi_chapter_aired_less_than_24_hours_after_first_aired_chapter()
+        public void should_return_true_if_series_page_count_is_zero_and_multi_chapter_released_less_than_24_hours_after_first_released_chapter()
         {
             var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
 

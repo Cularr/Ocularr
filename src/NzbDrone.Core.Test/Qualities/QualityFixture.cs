@@ -87,34 +87,10 @@ namespace NzbDrone.Core.Test.Qualities
 
         public static List<QualityProfileQualityItem> GetDefaultQualities(params Quality[] allowed)
         {
-            var qualities = new List<Quality>
-            {
-                Quality.Unknown,
-                Quality.WebRipCAM,
-                Quality.WebRipSD,
-                Quality.WebRipHD,
-                Quality.WebRipFHD,
-                Quality.ScanCAM,
-                Quality.ScanSD,
-                Quality.ScanHD,
-                Quality.ScanFHD,
-                Quality.ScanUHD,
-                Quality.RetailSD,
-                Quality.RetailHD,
-                Quality.RetailFHD,
-                Quality.RetailUHD,
-                Quality.HybridSD,
-                Quality.HybridHD,
-                Quality.HybridFHD,
-                Quality.HybridUHD,
-                Quality.DigitalSD,
-                Quality.DigitalHD,
-                Quality.DigitalFHD,
-                Quality.DigitalUHD,
-                Quality.DigitalVector,
-                Quality.Master,
-                Quality.MasterVector
-            };
+            var qualities = Quality.DefaultQualityDefinitions
+                .OrderBy(q => q.Weight)
+                .Select(q => q.Quality)
+                .ToList();
 
             if (allowed.Length == 0)
             {
