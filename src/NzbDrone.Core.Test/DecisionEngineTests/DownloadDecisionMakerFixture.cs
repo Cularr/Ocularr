@@ -282,7 +282,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Mocker.GetMock<IParsingService>()
                 .Setup(v => v.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
-                .Returns<ParsedChapterInfo, int, int, string, SearchCriteriaBase>((p, _, _, _, _) =>
+                .Returns<ParsedChapterInfo, int, SearchCriteriaBase, Dictionary<string, string>>((p, _, _, _) =>
                     new RemoteChapter
                     {
                         DownloadAllowed = true,
