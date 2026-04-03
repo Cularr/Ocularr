@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Parser
             ];
 
         private static readonly Regex[] SpecialChapterTitleRegex = [
-            SpecialChapterTitleE00Regex(),
+            SpecialChapterTitleCXXRegex(),
             SpecialChapterTitleSpecialRegex()
             ];
 
@@ -1504,10 +1504,10 @@ namespace NzbDrone.Core.Parser
 
         // ==================== SpecialChapterTitleRegex ====================
 
-        [GeneratedRegex(@"\.S\d+E00\.(?<chaptertitle>.+?)(?:\.(?:720p|1080p|2160p|HDTV|WEB|WEBRip|WEB-DL)\.|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        public static partial Regex SpecialChapterTitleE00Regex();
+        [GeneratedRegex(@"(?:Ch(?:apter)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:Scan|Retail|Hybrid|Digital|WebRip|Master)(?:[\s.\-]?(?:CAM|SD|HD|FHD|UHD|Vector))?|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.cbz$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SpecialChapterTitleCXXRegex();
 
-        [GeneratedRegex(@"\.S\d+\.Special\.(?<chaptertitle>.+?)(?:\.(?:720p|1080p|2160p|HDTV|WEB|WEBRip|WEB-DL)\.|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"(?:Vol(?:ume)?|V|T(?:ome)?)\.?\s*\d+[\s.\-]+(?:Ch(?:apter)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:Scan|Retail|Hybrid|Digital|WebRip|Master)(?:[\s.\-]?(?:CAM|SD|HD|FHD|UHD|Vector))?|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.cbz$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SpecialChapterTitleSpecialRegex();
 
         // ==================== RejectHashedReleasesRegexes ====================
