@@ -208,10 +208,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         {
             var mappings = new List<SceneMapping>
             {
-                new SceneMapping { Title = "Chainsaw Man 1", ParseTerm = "chainsawman1", SearchTerm = "Chainsaw Man 1", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = null },
-                new SceneMapping { Title = "Chainsaw Man 2", ParseTerm = "chainsawman2", SearchTerm = "Chainsaw Man 2", BakaId = 100, VolumeNumber = -1, SceneVolumeNumber = null },
-                new SceneMapping { Title = "Chainsaw Man 3", ParseTerm = "chainsawman3", SearchTerm = "Chainsaw Man 3", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1 },
-                new SceneMapping { Title = "Chainsaw Man 4", ParseTerm = "chainsawman4", SearchTerm = "Chainsaw Man 4", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1 },
+                new SceneMapping { Title = "Chainsaw Man 1", ParseTerm = "chainsawman1", SearchTerm = "Chainsaw Man 1", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = null, TitleType = TitleType.Scene },
+                new SceneMapping { Title = "Chainsaw Man 2", ParseTerm = "chainsawman2", SearchTerm = "Chainsaw Man 2", BakaId = 100, VolumeNumber = -1, SceneVolumeNumber = null, TitleType = TitleType.Scene },
+                new SceneMapping { Title = "Chainsaw Man 3", ParseTerm = "chainsawman3", SearchTerm = "Chainsaw Man 3", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1, TitleType = TitleType.Scene },
+                new SceneMapping { Title = "Chainsaw Man 4", ParseTerm = "chainsawman4", SearchTerm = "Chainsaw Man 4", BakaId = 100, VolumeNumber = null, SceneVolumeNumber = -1, TitleType = TitleType.Scene },
             };
 
             Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
