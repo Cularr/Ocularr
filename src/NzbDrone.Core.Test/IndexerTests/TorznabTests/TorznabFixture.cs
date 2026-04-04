@@ -70,11 +70,13 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2015/03/14 21:10:42"));
             releaseInfo.Size.Should().Be(2538463390);
-            releaseInfo.BakaId.Should().Be(273181);
+            releaseInfo.BakaId.Should().Be(0);
+
             releaseInfo.ExternalIds.Should().BeEquivalentTo(new Dictionary<string, string>
             {
-                ["rageid"] = "37780",
-                ["imdb"] = "3032476"
+                ["MyAnimeList"] = "21405",
+                ["AniList"] = "20596",
+                ["MangaUpdates"] = "139713"
             });
             releaseInfo.InfoHash.Should().Be("63e07ff523710ca268567dad344ce1e0e6b7e8a3");
             releaseInfo.Seeders.Should().Be(7);
@@ -112,9 +114,9 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
         }
 
         [Test]
-        public async Task should_parse_recent_feed_from_torznab_sequentialtosho()
+        public async Task should_parse_recent_feed_from_torznab_animetosho()
         {
-            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_sequentialtosho.xml");
+            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_animetosho.xml");
 
             Mocker.GetMock<IHttpClient>()
                 .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))

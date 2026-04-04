@@ -23,17 +23,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void Setup()
         {
             _localChapter = Builder<LocalChapter>.CreateNew()
-                                                 .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
+                                                 .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 05.cbz".AsOsAgnostic())
                                                  .With(l => l.FileChapterInfo =
                                                      Builder<ParsedChapterInfo>.CreateNew()
                                                                                .With(p => p.ChapterNumbers = new[] { 5 })
-                                                                               .With(p => p.VolumeNumber == 1)
+                                                                               .With(p => p.VolumeNumber = 1)
                                                                                .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .With(l => l.FolderChapterInfo =
                                                      Builder<ParsedChapterInfo>.CreateNew()
                                                                                .With(p => p.ChapterNumbers = new[] { 1 })
-                                                                               .With(p => p.VolumeNumber == 1)
+                                                                               .With(p => p.VolumeNumber = 1)
                                                                                .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .Build();
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_folder_name_is_not_parseable()
         {
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title\Chapter 01.cbz".AsOsAgnostic();
             _localChapter.FolderChapterInfo = null;
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_file_name_is_not_parseable()
         {
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01\AFDAFD.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01\AFDAFD.cbz".AsOsAgnostic();
             _localChapter.FileChapterInfo = null;
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_should_be_accepted_for_full_volume()
         {
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01\Chapter 01.cbz".AsOsAgnostic();
             _localChapter.FolderChapterInfo.ChapterNumbers = Array.Empty<int>();
             _localChapter.FolderChapterInfo.FullVolume = true;
 
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localChapter.FileChapterInfo.ChapterNumbers = new[] { 1 };
             _localChapter.FolderChapterInfo.ChapterNumbers = new[] { 1 };
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 01.cbz".AsOsAgnostic();
 
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localChapter.FileChapterInfo.ChapterNumbers = new[] { 1 };
             _localChapter.FolderChapterInfo.ChapterNumbers = new[] { 1 };
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 01.cbz".AsOsAgnostic();
 
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localChapter.FileChapterInfo.ChapterNumbers = new[] { 5, 6 };
             _localChapter.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 05-06.cbz".AsOsAgnostic();
 
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_same_chapter()
         {
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 05.cbz".AsOsAgnostic();
 
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localChapter.FileChapterInfo.ChapterNumbers = new[] { 5, 6 };
             _localChapter.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 05-06.cbz".AsOsAgnostic();
 
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
 
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\V02C01.cbz".AsOsAgnostic();
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
         }
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
 
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\V02C01.cbz".AsOsAgnostic();
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
         }
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(_localChapter.FileChapterInfo, _localChapter.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
 
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\V01C01.cbz".AsOsAgnostic();
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
@@ -214,11 +214,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_both_file_and_folder_info_map_to_same_special()
         {
-            var title = "Some.Special.S12E00.WEB-DL.1080p-GoodNightTV";
-            var actualInfo = Parser.Parser.ParseTitle("Some.Special.S0E100.WEB-DL.1080p-GoodNightTV.mkv");
+            var folderTitle = "Some.Special.v02.Special.ScanHD-TestGroup";
+            var fileTitle = "Some.Special.v02.Special.ScanHD-TestGroup.cbz";
 
-            var folderInfo = Parser.Parser.ParseTitle(title);
-            var fileInfo = Parser.Parser.ParseTitle(title + ".mkv");
+            var folderInfo = Parser.Parser.ParseTitle(folderTitle);
+            var fileInfo = Parser.Parser.ParseTitle(fileTitle);
+
+            folderInfo.Should().NotBeNull("folder title should be parseable");
+            fileInfo.Should().NotBeNull("file title should be parseable");
+
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileInfo,
@@ -230,15 +234,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 }
             };
 
-            GivenChapters(actualInfo, actualInfo.ChapterNumbers);
+            var chapters = new List<Chapter>
+            {
+                Builder<Chapter>.CreateNew()
+                    .With(e => e.Id = 1)
+                    .With(e => e.VolumeNumber = 2)
+                    .With(e => e.ChapterNumber = 1)
+                    .Build()
+            };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.ParseSpecialChapterTitle(fileInfo, It.IsAny<string>(), 0, null, null))
-                .Returns(actualInfo);
+                .Setup(s => s.GetChapters(fileInfo, It.IsAny<Series>(), true, null))
+                .Returns(chapters);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.ParseSpecialChapterTitle(folderInfo, It.IsAny<string>(), 0, null, null))
-                .Returns(actualInfo);
+                .Setup(s => s.GetChapters(folderInfo, It.IsAny<Series>(), true, null))
+                .Returns(chapters);
 
             Subject.IsSatisfiedBy(localChapter, null).Accepted.Should().BeTrue();
         }
@@ -255,7 +266,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(_localChapter.FileChapterInfo, new[] { 1 });
             GivenChapters(_localChapter.FolderChapterInfo, _localChapter.FolderChapterInfo.ChapterNumbers);
 
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\Chapter 001.cbz".AsOsAgnostic();
 
             Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
@@ -263,7 +274,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_scene_volume_number_matches_but_volume_number_does_not()
         {
-            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
+            _localChapter.Path = @"C:\Test\Unsorted\Series.Title.V01\Chapter 01.cbz".AsOsAgnostic();
             _localChapter.FolderChapterInfo.ChapterNumbers = Array.Empty<int>();
             _localChapter.FolderChapterInfo.FullVolume = true;
 

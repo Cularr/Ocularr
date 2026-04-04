@@ -38,13 +38,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_for_full_volume()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_when_it_contains_more_than_one_valid_video_file()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series,
                 OtherMediaFiles = true
             };
@@ -77,13 +77,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_name_if_file_name_is_scene_name()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01E01\Series.Title.S01E01.720p.HDTV-Sonarr.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01C01\Series.Title.V01C01.Digital-Ocularr.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -96,13 +96,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_use_folder_when_only_one_video_file()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.S01E01\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01C01\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -115,13 +115,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_use_file_when_folder_is_absolute_and_file_is_not()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01");
+            var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.001");
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
-                Path = @"C:\Test\Unsorted TV\Series.Title.101\Series.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted Comic\Series.Title.001\Series.Title.V01C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 
@@ -134,13 +134,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_use_special_info_when_not_null()
         {
-            var fileChapterInfo = Parser.Parser.ParseTitle("S00E01");
+            var fileChapterInfo = Parser.Parser.ParseTitle("V00C01");
             var specialChapterInfo = fileChapterInfo.JsonClone();
 
             var localChapter = new LocalChapter
             {
                 FileChapterInfo = fileChapterInfo,
-                Path = @"C:\Test\Series\Series\Specials\S00E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Series\Series\Specials\V00C01.cbz".AsOsAgnostic(),
                 Series = _series
             };
 

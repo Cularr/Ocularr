@@ -5,6 +5,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 {
@@ -284,6 +285,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             group.Parts.Add(BuildSplitChapter(10, 2, releaseGroup: "GroupB"));
 
             Subject.ValidateSplitGroup(group).Should().BeFalse();
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -294,6 +297,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             group.Parts.Add(BuildSplitChapter(10, 1, 2));
 
             Subject.ValidateSplitGroup(group).Should().BeFalse();
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -517,6 +522,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             group.HasAllPartsFromSameSource.Should().BeFalse();
             Subject.ValidateSplitGroup(group).Should().BeFalse();
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -533,6 +540,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             group.IsComplete.Should().BeFalse();
             Subject.ValidateSplitGroup(group).Should().BeFalse();
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

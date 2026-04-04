@@ -754,7 +754,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
                         ProviderName = "tvdb",
-                        TitleType = TitleType.Scene
+                        TitleType = TitleType.Alternative
                     }
                 });
 
@@ -796,7 +796,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
                         ProviderName = "tvdb",
-                        TitleType = TitleType.Scene
+                        TitleType = TitleType.Alternative
                     }
                 });
 

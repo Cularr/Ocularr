@@ -7,7 +7,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 
         public override string ToString()
         {
-            return string.Format("[{0} : S{1:00}E{2:00}]", Series.Title, VolumeNumber, ChapterNumber);
+            return string.Format("[{0} : V{1:00}C{2:00}]", Series.Title, VolumeNumber, ChapterNumber);
         }
     }
 }

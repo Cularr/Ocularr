@@ -180,16 +180,14 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Behind the Scenes", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Deleted Scenes", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Featurettes", "file3.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Interviews", "file4.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Samples", "file5.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Scenes", "file6.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Shorts", "file7.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Trailers", "file8.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Other", "file9.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Series Title S01E01 (1080p BluRay x265 10bit Tigole).mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Extras", "bonus-art.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "EXTRAS", "omake.cbr").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "extras", "interview.pdf").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "extrafanart", "cover-variant.cb7").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Extrafanart", "poster.epub").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Samples", "preview-pages.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "SAMPLES", "sample-chapter.cbr").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Series Title Chapter 01 (Digital).cbz").AsOsAgnostic(),
                        });
 
             Subject.Scan(_series);
@@ -199,23 +197,26 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
-        public void should_not_scan_featurettes_subfolders()
+        public void should_not_scan_nested_extras_subfolders()
         {
             GivenSeriesFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Featurettes", "An Epic Reborn.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Featurettes", "Deleted & Alternate Scenes.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Featurettes", "En Garde - Multi-Angle Dailies.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Featurettes", "Layer-By-Layer - Sound Design - Multiple Audio.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Series Title S01E01 (1080p BluRay x265 10bit Tigole).mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 01", "Extras", "bonus-art.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 01", "EXTRAS", "omake.cbr").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 01", "Samples", "preview.pdf").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 01", "extrafanart", "cover-art.cb7").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 02", "extras", "author-notes.epub").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 02", "samples", "sample.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 01", "Chapter 01.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 02", "Chapter 05.cbr").AsOsAgnostic(),
                        });
 
             Subject.Scan(_series);
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _series, false), Times.Once());
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 2), _series, false), Times.Once());
         }
 
         [Test]
@@ -243,8 +244,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -260,11 +261,11 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "EXTRAS", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Extras", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "EXTRAs", "file3.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "ExTrAs", "file4.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "EXTRAS", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Extras", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "EXTRAs", "file3.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "ExTrAs", "file4.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -283,9 +284,9 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, ".AppleDouble", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, ".appledouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, ".AppleDouble", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, ".appledouble", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -303,12 +304,12 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Extras", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, ".AppleDouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e02.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 2", "s02e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 2", "s02e02.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Extras", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, ".AppleDouble", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 02.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 2", "Chapter 03.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 2", "Chapter 04.cbz").AsOsAgnostic(),
                        });
 
             Subject.Scan(_series);
@@ -324,10 +325,10 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, ".@__THUMB", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, ".@__thumb", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, ".@__THUMB", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, ".hidden", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -343,7 +344,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Volume 1", ".s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", ".Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -359,11 +360,11 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Volume 1", ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", ".@__THUMB", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", ".AppleDouble", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", ".@__thumb", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".@__THUMB", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".hidden", "file2.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".AppleDouble", "Chapter 01.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -379,8 +380,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "@eaDir", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "@eaDir", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -396,8 +397,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, ".@__thumb", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -415,8 +416,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Volume 1", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "file1.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "Chapter 01.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -432,9 +433,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Series Title S01E01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Deleted Scenes-deleted.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "The World of Pandora-other.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Series Title Chapter 01.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Bonus Art-other.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -450,8 +450,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "._24 The Status Quo Combustion.mp4").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "24 The Status Quo Combustion.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "._The Status Quo Combustion Chapter 24.cbz").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "The Status Quo Combustion Chapter 24.cbz").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -470,7 +470,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                 Path.Combine(_series.Path, ".DS_Store").AsOsAgnostic(),
                 Path.Combine(_series.Path, ".unmanic").AsOsAgnostic(),
                 Path.Combine(_series.Path, ".unmanic.part").AsOsAgnostic(),
-                Path.Combine(_series.Path, "24 The Status Quo Combustion.mkv").AsOsAgnostic()
+                Path.Combine(_series.Path, "The Status Quo Combustion Chapter 24.cbz").AsOsAgnostic()
             });
 
             Subject.Scan(_series);

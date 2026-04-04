@@ -55,10 +55,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
-        [TestCase("Batman.The.Dark.Knight.Returns.Issue01.1080p.Digital", QualitySource.WebRip, Confidence.Tag, 1080, Confidence.Tag)]
-        [TestCase("Spider-Man.Blue.Issue01.Digital", QualitySource.WebRip, Confidence.Tag, 480, Confidence.Fallback)]
-        [TestCase("Watchmen.Issue01.Scanned.720p", QualitySource.Scan, Confidence.Fallback, 720, Confidence.Tag)]
-        public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, int resolution, Confidence resolutionConfidence)
+        [TestCase("Batman.V01.720p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
+        [TestCase("Spider-Man.V01.1080p.Scan", QualitySource.Scan, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
+        [TestCase("Naruto.V01.Retail.HD", QualitySource.Retail, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
+        [TestCase("Berserk.V01.SD", QualitySource.WebRip, Confidence.Fallback, ResolutionTier.SD, Confidence.Tag)]
+        [TestCase("One.Piece.V01.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.SD, Confidence.Fallback)]
+        public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, ResolutionTier resolution, Confidence resolutionConfidence)
         {
             Mocker.GetMock<IDownloadHistoryService>()
                   .Setup(s => s.GetLatestGrab(It.IsAny<string>()))
@@ -71,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             result.Should().NotBe(null);
             result.Source.Should().Be(source);
             result.SourceConfidence.Should().Be(sourceConfidence);
-            result.Resolution.Should().Be(Core.Qualities.Quality.GetTierFromHeight(resolution));
+            result.Resolution.Should().Be(resolution);
             result.ResolutionConfidence.Should().Be(resolutionConfidence);
         }
     }

@@ -70,9 +70,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public async Task should_parse_recent_feed_from_newznab_sequentialtosho()
+        public async Task should_parse_recent_feed_from_newznab_animetosho()
         {
-            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_sequentialtosho.xml");
+            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_animetosho.xml");
 
             Mocker.GetMock<IHttpClient>()
                 .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))

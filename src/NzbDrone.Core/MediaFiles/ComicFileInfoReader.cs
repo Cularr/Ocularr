@@ -19,7 +19,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IComicFileInfoReader
     {
         ComicMediaInfoModel GetComicInfo(string filename);
-        int GetPageCount(string filename);
+        int? GetPageCount(string filename);
     }
 
     public class ComicFileInfoReader : IComicFileInfoReader
@@ -149,9 +149,9 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public int GetPageCount(string filename)
+        public int? GetPageCount(string filename)
         {
-            return GetComicInfo(filename)?.PageCount ?? 0;
+            return GetComicInfo(filename)?.PageCount;
         }
 
         private ComicMediaInfoModel GetComicInfoFromArchive(string filename)
