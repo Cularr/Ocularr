@@ -122,56 +122,6 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list1Series.First().BakaId = 81189;
         }
 
-        private void WithExternalId()
-        {
-            _list1Series.First().ExternalLinks = [new()
-            {
-                Name = "AniList",
-                ExternalId = "85737",
-                RelationshipType = RelationshipType.Source,
-                SeriesId = 84926,
-                Url = "https://anilist.co/manga/85737"
-            }
-            ];
-
-            var firstExternalLink = _list1Series.First().ExternalLinks.First();
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByExternalId(firstExternalLink.Name, firstExternalLink.ExternalId))
-                .Returns(
-                    Builder<Series>
-                        .CreateListOfSize(1)
-                        .All()
-                        .With(s => s.Title = "Re:Zero -Starting Life in Another World-")
-                        .With(s => s.BakaId = 84926)
-                        .Build()
-                        .ToList());
-        }
-
-        private void WithExternalLink()
-        {
-            _list1Series.First().ExternalLinks = [new()
-            {
-                Name = "AniList",
-                ExternalId = "85737",
-                RelationshipType = RelationshipType.Source,
-                SeriesId = 84926,
-                Url = "https://anilist.co/manga/85737"
-            }
-            ];
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByExternalLink(new Uri(_list1Series.First().ExternalLinks.First().Url)))
-                .Returns(
-                    Builder<Series>
-                        .CreateListOfSize(1)
-                        .All()
-                        .With(s => s.Title = "Re:Zero -Starting Life in Another World-")
-                        .With(s => s.BakaId = 84926)
-                        .Build()
-                        .ToList());
-        }
-
         private void WithExistingSeries()
         {
             Mocker.GetMock<ISeriesService>()
@@ -362,7 +312,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_clean_on_clean_library_if_external_link_match()
+        public void should_not_clean_on_clean_library_if_baka_id_match()
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
@@ -371,20 +321,8 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].ExternalLinks =
-                [
-                    new ExternalLink { Name = "MyAnimeList", ExternalId = $"mal{i + 1}" }
-                ];
-
-                _existingSeries[i].Id = i + 1;
+                importListItems[i].BakaId = _existingSeries[i].BakaId;
             }
-
-            Mocker.GetMock<IExternalLinkService>()
-                .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
-                .Returns((int seriesId) =>
-                [
-                    new ExternalLink { Name = "MyAnimeList", ExternalId = $"mal{seriesId}" }
-                ]);
 
             Subject.Execute(_commandAll);
 
@@ -507,39 +445,6 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Verify(v => v.SearchForNewSeries(It.IsAny<string>()), Times.Never());
-        }
-
-        [Test]
-        public void should_search_by_external_id_if_series_title_and_series_external_id()
-        {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-
-            WithList(1, true);
-            WithExternalId();
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
-
-            Mocker.GetMock<IAddSeriesService>()
-                .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_search_by_external_link_if_series_title_and_series_external_link()
-        {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-
-            WithList(1, true);
-            WithExternalLink();
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeriesByExternalLink(It.IsAny<Uri>()), Times.Once());
-
-            Mocker.GetMock<IAddSeriesService>()
-                .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1), It.IsAny<bool>()));
         }
 
         [Test]

@@ -5,8 +5,10 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.ImportListItems;
+using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
@@ -209,6 +211,156 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<IImportListStatusService>()
                 .Verify(v => v.UpdateListSyncStatus(listId, true), Times.Once());
+        }
+
+        [Test]
+        public void should_resolve_baka_id_from_external_id()
+        {
+            var listId = 1;
+            var listSeries = new List<ImportListItemInfo>
+            {
+                new ImportListItemInfo
+                {
+                    Title = "Test Series",
+                    BakaId = 0,
+                    ExternalLinks =
+                    [
+                        new ExternalLink
+                        {
+                            Name = "AniList",
+                            ExternalId = "12345",
+                            Url = "https://anilist.co/manga/12345"
+                        }
+                    ]
+                }
+            };
+
+            var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
+            WithList(listId, true, true, fetchResult);
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Setup(s => s.SearchForNewSeriesByExternalId("anilist", "12345"))
+                .Returns(
+                [
+                    new Series { BakaId = 99999, Title = "Resolved Series" }
+                ]);
+
+            var result = Subject.Fetch();
+
+            result.Series.Should().HaveCount(1);
+            result.Series.First().BakaId.Should().Be(99999);
+            result.Series.First().Title.Should().Be("Resolved Series");
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Verify(v => v.SearchForNewSeriesByExternalId("anilist", "12345"), Times.Once());
+        }
+
+        [Test]
+        public void should_resolve_baka_id_from_known_external_link_in_database()
+        {
+            var listId = 1;
+            var listSeries = new List<ImportListItemInfo>
+            {
+                new ImportListItemInfo
+                {
+                    Title = "Test Series",
+                    BakaId = 0,
+                    ExternalLinks =
+                    [
+                        new ExternalLink
+                        {
+                            Name = "AniList",
+                            ExternalId = "12345",
+                            Url = "https://anilist.co/manga/12345"
+                        }
+                    ]
+                }
+            };
+
+            var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
+            WithList(listId, true, true, fetchResult);
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Setup(s => s.FindSeriesByExternalId("AniList", "12345"))
+                .Returns(new Series { BakaId = 88888, Title = "Known Series" });
+
+            var result = Subject.Fetch();
+
+            result.Series.Should().HaveCount(1);
+            result.Series.First().BakaId.Should().Be(88888);
+            result.Series.First().Title.Should().Be("Known Series");
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Verify(v => v.FindSeriesByExternalId("AniList", "12345"), Times.Once());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_resolve_if_baka_id_already_set()
+        {
+            var listId = 1;
+            var listSeries = new List<ImportListItemInfo>
+            {
+                new ImportListItemInfo
+                {
+                    Title = "Test Series",
+                    BakaId = 77777,
+                    ExternalLinks =
+                    [
+                        new ExternalLink
+                        {
+                            Name = "AniList",
+                            ExternalId = "12345",
+                            Url = "https://anilist.co/manga/12345"
+                        }
+                    ]
+                }
+            };
+
+            var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
+            WithList(listId, true, true, fetchResult);
+
+            var result = Subject.Fetch();
+
+            result.Series.Should().HaveCount(1);
+            result.Series.First().BakaId.Should().Be(77777);
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_resolve_if_no_external_links()
+        {
+            var listId = 1;
+            var listSeries = new List<ImportListItemInfo>
+            {
+                new ImportListItemInfo
+                {
+                    Title = "Test Series",
+                    BakaId = 0,
+                    ExternalLinks = []
+                }
+            };
+
+            var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
+            WithList(listId, true, true, fetchResult);
+
+            var result = Subject.Fetch();
+
+            result.Series.Should().HaveCount(1);
+            result.Series.First().BakaId.Should().Be(0);
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
         }
     }
 }
