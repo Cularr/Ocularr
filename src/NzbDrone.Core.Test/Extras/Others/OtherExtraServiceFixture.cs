@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Extras.Others
         public void Setup()
         {
             _seriesFolder = @"C:\Test\Series\Series Title".AsOsAgnostic();
-            _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
+            _chapterFolder = @"C:\Test\Unsorted Comic\Series.Title.V01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
@@ -41,14 +41,14 @@ namespace NzbDrone.Core.Test.Extras.Others
                                            .ToList();
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
-                                               .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
-                                               .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv")
+                                               .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - V01C01.cbr").AsOsAgnostic())
+                                               .With(f => f.RelativePath = @"Volume 1\Series Title - V01C01.cbr")
                                                .Build();
 
             _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Series = _series)
                                                  .With(l => l.Chapters = chapters)
-                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.V01C01.cbr").AsOsAgnostic())
                                                  .With(l => l.FileChapterInfo = new ParsedChapterInfo
                                                  {
                                                      VolumeNumber = 1,
@@ -58,13 +58,13 @@ namespace NzbDrone.Core.Test.Extras.Others
         }
 
         [Test]
-        [TestCase("Series Title - S01E01.nfo", "Series Title - S01E01.nfo")]
-        [TestCase("Series.Title.S01E01.nfo", "Series Title - S01E01.nfo")]
-        [TestCase("Series-Title-S01E01.nfo", "Series Title - S01E01.nfo")]
-        [TestCase("Series Title S01E01.nfo", "Series Title - S01E01.nfo")]
-        [TestCase("Series_Title_S01E01.nfo", "Series Title - S01E01.nfo")]
-        [TestCase("S01E01.thumb.jpg", "Series Title - S01E01.jpg")]
-        [TestCase(@"Series.Title.S01E01\thumb.jpg", "Series Title - S01E01.jpg")]
+        [TestCase("Series Title - V01C01.nfo", "Series Title - V01C01.nfo")]
+        [TestCase("Series.Title.Vol01Chap01.nfo", "Series Title - V01C01.nfo")]
+        [TestCase("Series-Title-Vol.01Ch.01.nfo", "Series Title - V01C01.nfo")]
+        [TestCase("Series Title Volume01Ch01.nfo", "Series Title - V01C01.nfo")]
+        [TestCase("Series_Title_V01Chapter01.nfo", "Series Title - V01C01.nfo")]
+        [TestCase("V01C01.thumb.jpg", "Series Title - V01C01.jpg")]
+        [TestCase(@"Series.Title.V01Ch.01\thumb.jpg", "Series Title - V01C01.jpg")]
         public void should_import_matching_file(string filePath, string expectedOutputPath)
         {
             var files = new List<string> { Path.Combine(_chapterFolder, filePath).AsOsAgnostic() };
@@ -81,8 +81,8 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, "Series_Title_S01E01.nfo").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C01.nfo").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series_Title_V01C01.nfo").AsOsAgnostic(),
             };
 
             var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();

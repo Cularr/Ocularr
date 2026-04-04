@@ -35,12 +35,18 @@ namespace NzbDrone.Core.ImportLists.Plex
             foreach (var item in items)
             {
                 var bakaIdString = FindGuid(item.Guids, "baka");
+                var tvdbIdString = FindGuid(item.Guids, "tvdb");
                 var tmdbIdString = FindGuid(item.Guids, "tmdb");
                 var imdbId = FindGuid(item.Guids, "imdb");
 
                 int.TryParse(bakaIdString, out var bakaId);
 
                 var externalLinks = new List<ExternalLink>();
+
+                if (tvdbIdString.IsNotNullOrWhiteSpace())
+                {
+                    externalLinks.Add(new ExternalLink { Name = "TVDB", ExternalId = tvdbIdString });
+                }
 
                 if (tmdbIdString.IsNotNullOrWhiteSpace())
                 {
