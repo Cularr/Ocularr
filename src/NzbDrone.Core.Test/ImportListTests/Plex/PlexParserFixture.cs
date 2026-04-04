@@ -28,8 +28,9 @@ namespace NzbDrone.Core.Test.ImportList.Plex
 
             result.First().Title.Should().Be("30 Rock");
             result.First().Year.Should().Be(2006);
-            result.First().BakaId.Should().Be(79488);
+            result.First().BakaId.Should().Be(0);
 
+            result[1].ExternalLinks.Should().Contain(l => l.Name == "TVDB" && l.ExternalId == "79668");
             result[1].ExternalLinks.Should().Contain(l => l.Name == "TMDB" && l.ExternalId == "4533");
             result[1].ExternalLinks.Should().Contain(l => l.Name == "IMDb" && l.ExternalId == "tt0475900");
         }
