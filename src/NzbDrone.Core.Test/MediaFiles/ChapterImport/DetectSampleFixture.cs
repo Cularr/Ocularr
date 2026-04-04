@@ -87,9 +87,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_use_runtime()
+        public void should_use_page_count()
         {
-            GivenPageCount(120);
+            GivenPageCount(25);
 
             Subject.IsSample(_localChapter.Series,
                              _localChapter.Path,
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_true_if_page_count_is_less_than_minimum()
         {
-            GivenPageCount(60);
+            GivenPageCount(5);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_false_if_page_count_greater_than_minimum()
         {
-            GivenPageCount(600);
+            GivenPageCount(25);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -119,10 +119,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_if_page_count_greater_than_webisode_minimum()
+        public void should_return_false_if_page_count_greater_than_short_chapter_minimum()
         {
             _series.PagesPerChapter = 6;
-            GivenPageCount(299);
+            GivenPageCount(5);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -130,10 +130,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_false_if_page_count_greater_than_sequential_short_minimum()
+        public void should_return_false_if_page_count_greater_than_very_short_minimum()
         {
             _series.PagesPerChapter = 2;
-            GivenPageCount(60);
+            GivenPageCount(2);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -141,10 +141,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_return_true_if_page_count_less_than_sequential_short_minimum()
+        public void should_return_true_if_page_count_less_than_very_short_minimum()
         {
-            _series.PagesPerChapter = 2;
-            GivenPageCount(10);
+            _series.PagesPerChapter = 10;
+            GivenPageCount(2);
 
             Subject.IsSample(_localChapter.Series,
                 _localChapter.Path,
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             Mocker.GetMock<IComicFileInfoReader>()
                   .Setup(s => s.GetPageCount(It.IsAny<string>()))
-                  .Returns(null);
+                  .Returns((int?)null);
 
             Subject.IsSample(_localChapter.Series,
                              _localChapter.Path,
@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_treat_daily_chapter_a_special()
         {
-            GivenPageCount(600);
+            GivenPageCount(25);
             _series.Ordering = Order.Chronological;
             _localChapter.Chapters[0].VolumeNumber = 0;
 
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_page_count_from_media_info()
         {
-            GivenPageCount(120);
+            GivenPageCount(5);
 
             _localChapter.Series.PagesPerChapter = 30;
             _localChapter.Chapters.First().PageCount = 30;
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_page_count_from_chapter_over_series()
         {
-            GivenPageCount(120);
+            GivenPageCount(5);
 
             _localChapter.Series.PagesPerChapter = 5;
             _localChapter.Chapters.First().PageCount = 30;
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_default_to_30_pages_if_page_count_is_zero()
         {
-            GivenPageCount(120);
+            GivenPageCount(5);
 
             _localChapter.Series.PagesPerChapter = 0;
             _localChapter.Chapters.First().PageCount = 0;

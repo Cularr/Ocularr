@@ -9,7 +9,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 
         public override string ToString()
         {
-            return $"[{Series.Title} : S{VolumeNumber:00}E{ChapterNumber:00} ({AbsoluteChapterNumber:00})]";
+            return $"[{Series.Title} : V{VolumeNumber:00}C{ChapterNumber:00} ({AbsoluteChapterNumber:00})]";
         }
     }
 }

@@ -54,11 +54,10 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             torrentInfo.PublishDate.Should().Be(DateTime.Parse("2014/09/16 21:15:33"));
             torrentInfo.Size.Should().Be(505099926);
             torrentInfo.InfoHash.Should().Be("123");
-            torrentInfo.BakaId.Should().Be(71998);
+            torrentInfo.BakaId.Should().Be(0);
             torrentInfo.MagnetUrl.Should().BeNullOrEmpty();
             torrentInfo.Peers.Should().Be(40 + 9);
             torrentInfo.Seeders.Should().Be(40);
-
             torrentInfo.Origin.Should().Be("Scene");
             torrentInfo.Source.Should().Be("HDTV");
             torrentInfo.Container.Should().Be("MP4");

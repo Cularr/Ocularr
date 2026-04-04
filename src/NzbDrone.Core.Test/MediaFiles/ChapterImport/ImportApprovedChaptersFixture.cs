@@ -411,6 +411,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             results.Single().Errors.Should().Contain("Incomplete split chapter group — not all parts are present");
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<ChapterFile>()), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

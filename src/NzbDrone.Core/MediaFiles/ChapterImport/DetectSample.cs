@@ -1,3 +1,4 @@
+using System.IO;
 using NLog;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
@@ -25,68 +26,85 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         public DetectSampleResult IsSample(Series series, string path, bool isSpecial)
         {
+            var extensionResult = IsSample(path, isSpecial);
+
+            if (extensionResult != DetectSampleResult.Indeterminate)
+            {
+                return extensionResult;
+            }
+
+            var pageCount = _comicFileInfoReader.GetPageCount(path);
+
+            if (!pageCount.HasValue)
+            {
+                _logger.Error("Failed to get page count from the file, make sure the file is a valid comic archive");
+                return DetectSampleResult.Indeterminate;
+            }
+
+            var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : 30;
+
+            return IsSample(path, pageCount.Value, expectedPages);
+        }
+
+        public DetectSampleResult IsSample(LocalChapter localChapter)
+        {
+            var extensionResult = IsSample(localChapter.Path, localChapter.IsSpecial);
+
+            if (extensionResult != DetectSampleResult.Indeterminate)
+            {
+                return extensionResult;
+            }
+
+            var expectedPages = 0;
+
+            foreach (var chapter in localChapter.Chapters)
+            {
+                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localChapter.Series.PagesPerChapter;
+            }
+
+            if (localChapter.MediaInfo == null)
+            {
+                _logger.Error("Failed to get page count from the file, make sure the file is a valid comic archive");
+                return DetectSampleResult.Indeterminate;
+            }
+
+            if (expectedPages == 0)
+            {
+                _logger.Debug("Series page count is 0, defaulting to 30 pages");
+                expectedPages = 30;
+            }
+
+            return IsSample(localChapter.Path, localChapter.MediaInfo.PageCount, expectedPages);
+        }
+
+        private DetectSampleResult IsSample(string path, bool isSpecial)
+        {
             if (isSpecial)
             {
                 _logger.Debug("Special, skipping sample check");
                 return DetectSampleResult.NotSample;
             }
 
-            var pageCount = _comicFileInfoReader.GetPageCount(path);
+            var extension = Path.GetExtension(path);
 
-            if (pageCount == 0)
+            if (extension != null && !MediaFileExtensions.Extensions.Contains(extension))
             {
-                _logger.Debug("Could not determine page count for '{0}', skipping sample check", path);
+                _logger.Debug("Skipping sample check for {0} file", extension);
                 return DetectSampleResult.NotSample;
             }
 
-            var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : 24;
-
-            return IsSample(path, pageCount, expectedPages);
-        }
-
-        public DetectSampleResult IsSample(LocalChapter localChapter)
-        {
-            if (localChapter.IsSpecial)
-            {
-                _logger.Debug("Special, skipping sample check");
-                return DetectSampleResult.NotSample;
-            }
-
-            // If no media info available, don't block import
-            if (localChapter.MediaInfo == null)
-            {
-                _logger.Debug("No media info available for '{0}', skipping sample check", localChapter.Path);
-                return DetectSampleResult.NotSample;
-            }
-
-            var actualPages = localChapter.MediaInfo.PageCount;
-
-            // If page count is 0, don't block import
-            if (actualPages == 0)
-            {
-                _logger.Debug("Page count is 0 for '{0}', skipping sample check", localChapter.Path);
-                return DetectSampleResult.NotSample;
-            }
-
-            // Calculate expected pages from chapters
-            var expectedPages = 0;
-            foreach (var chapter in localChapter.Chapters)
-            {
-                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localChapter.Series.PagesPerChapter;
-            }
-
-            if (expectedPages == 0)
-            {
-                _logger.Debug("Expected page count is 0, defaulting to 24 pages");
-                expectedPages = 24;
-            }
-
-            return IsSample(localChapter.Path, actualPages, expectedPages);
+            return DetectSampleResult.Indeterminate;
         }
 
         private DetectSampleResult IsSample(string path, int actualPages, int expectedPages)
         {
             var minimumPages = GetMinimumAllowedPageCount(expectedPages);
+
+            if (actualPages == 0)
+            {
+                _logger.Error("[{0}] has a page count of 0, is it a valid comic file?", path);
+                return DetectSampleResult.Sample;
+            }
 
             if (actualPages < minimumPages)
             {
@@ -98,24 +116,28 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return DetectSampleResult.NotSample;
         }
 
-        // When expected pages is 0, we default to 24 earlier, so this method always receives > 0
-        // Thresholds: ≤10 pages → min 3; ≤24 pages → min 8; >24 pages → min 30%
         private int GetMinimumAllowedPageCount(int expectedPages)
         {
-            // Very short chapters (10 pages or less) - minimum 3 pages
+            // Very short chapters (2 pages or less) - minimum 1 page
+            if (expectedPages <= 2)
+            {
+                return 1;
+            }
+
+            // Short chapters (10 pages or less) - minimum 3 pages
             if (expectedPages <= 10)
             {
                 return 3;
             }
 
-            // Standard chapters (24 pages or less) - minimum 8 pages
-            if (expectedPages <= 24)
+            // Standard chapters (30 pages or less) - minimum 8 pages
+            if (expectedPages <= 30)
             {
                 return 8;
             }
 
-            // Longer chapters - minimum 30% of expected (floor)
-            return (int)(expectedPages * 0.30);
+            // Longer chapters - minimum 20 pages
+            return 20;
         }
     }
 }

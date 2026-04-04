@@ -248,12 +248,14 @@ namespace NzbDrone.Core.IndexerSearch
                 // - Mapped on Release Volume Number with sceneMapping.SceneVolumeNumber specified and optionally sceneMapping.VolumeNumber. This translates via chapter.SceneVolumeNumber/VolumeNumber to specific chapters.
                 // - Mapped on Chapter Volume Number with optionally sceneMapping.VolumeNumber. This translates from chapter.SceneVolumeNumber/VolumeNumber to specific releases. (Filter by chapter.VolumeNumber or globally)
 
-                // If the title type is not Scene, use the provider's numbering instead of scene numbering
+                // TitleType determines which numbering system the mapping uses:
+                // - Scene: mapping uses scene numbering (like Sonarr's SceneOrigin != "tvdb")
+                // - Other (Alternative, Native, etc.): mapping uses provider/original numbering (like Sonarr's SceneOrigin == "tvdb")
                 var ignoreSceneNumbering = sceneMapping.TitleType != TitleType.Scene;
                 var mappingSceneVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative();
                 var mappingVolumeNumber = sceneMapping.VolumeNumber.NonNegative();
 
-                // Select scene or baka on the chapter
+                // Select scene or baka on the chapter based on whether we ignore scene numbering
                 var mappedVolumeNumber = ignoreSceneNumbering ? chapter.VolumeNumber : (chapter.SceneVolumeNumber ?? chapter.VolumeNumber);
                 var releaseVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative() ?? mappedVolumeNumber;
 
@@ -296,7 +298,7 @@ namespace NzbDrone.Core.IndexerSearch
                     {
                         Chapter = chapter,
                         SearchMode = searchMode,
-                        SceneTitles = new List<string> { sceneMapping.SearchTerm },
+                        SceneTitles = [sceneMapping.SearchTerm],
                         VolumeSceneTitles = volumeSceneTitles,
                         VolumeNumber = releaseVolumeNumber,
                         ChapterNumber = chapter.ChapterNumber,
@@ -309,7 +311,7 @@ namespace NzbDrone.Core.IndexerSearch
                     {
                         Chapter = chapter,
                         SearchMode = searchMode,
-                        SceneTitles = new List<string> { sceneMapping.SearchTerm },
+                        SceneTitles = [sceneMapping.SearchTerm],
                         VolumeSceneTitles = volumeSceneTitles,
                         VolumeNumber = releaseVolumeNumber,
                         ChapterNumber = chapter.SceneChapterNumber ?? chapter.ChapterNumber,
@@ -324,11 +326,11 @@ namespace NzbDrone.Core.IndexerSearch
                 {
                     Chapter = chapter,
                     SearchMode = SearchMode.Default,
-                    SceneTitles = new List<string> { series.Title },
+                    SceneTitles = [series.Title],
                     VolumeSceneTitles = new List<string>(),
                     VolumeNumber = chapter.SceneVolumeNumber ?? chapter.VolumeNumber,
                     ChapterNumber = chapter.SceneChapterNumber ?? chapter.ChapterNumber,
-                    AbsoluteChapterNumber = chapter.SceneVolumeNumber ?? chapter.AbsoluteChapterNumber
+                    AbsoluteChapterNumber = chapter.SceneAbsoluteChapterNumber ?? chapter.AbsoluteChapterNumber
                 };
             }
         }
