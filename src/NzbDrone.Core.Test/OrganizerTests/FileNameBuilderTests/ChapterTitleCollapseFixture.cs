@@ -90,14 +90,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_not_collapse_chapter_titles_when_chapter_titles_are_not_the_same()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
             _chapter1.Title = "Hello";
             _chapter2.Title = "World";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
-                   .Should().Be("South Park - S15E06-E07 - Hello + World");
+                   .Should().Be("South Park - V15C06-C07 - Hello + World");
         }
 
         [Test]

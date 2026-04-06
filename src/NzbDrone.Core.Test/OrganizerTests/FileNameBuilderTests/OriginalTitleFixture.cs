@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _chapterFile.SceneName = "my.manga.v15c06";
             _chapterFile.RelativePath = "My Series - V15C06 - City Sushi";
-            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} {[Original Title]}";
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {[Original Title]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("My Series - V15C06 - City Sushi [my.manga.v15c06]");
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - Vol.15 Ch.06 - City Sushi ScanHD");
+                   .Should().Be("My Series - Vol.15 Ch.06 - City Sushi Scan HD");
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_release_date_token_for_daily_series()
+        public void should_include_current_filename_if_not_including_release_date_token_for_chronological_series()
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.ChronologicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 2022-04-28 - City Sushi ScanHD");
+                   .Should().Be("My Series - 2022-04-28 - City Sushi Scan HD");
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 123 - City Sushi ScanHD");
+                   .Should().Be("My Series - 123 - City Sushi Scan HD");
         }
 
         [Test]

@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Organizer
         private readonly ICached<bool> _patternHasChapterIdentifierCache;
         private readonly Logger _logger;
 
-        private static readonly Regex TitleRegex = new Regex(@"(?<escaped>\{\{|\}\})|\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9+-]+(?<![- ])))?(?<suffix>[- ._)\]]*)\}",
+        private static readonly Regex TitleRegex = new Regex(@"(?<escaped>\{\{|\}\})|\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))*)(?::(?<customFormat>[ ,a-z0-9+-]+(?<![- ])))?(?<suffix>[- ._)\]]*)\}",
                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static readonly Regex ChapterRegex = new Regex(@"(?<chapter>\{chapter(?:\:0+)?})",
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Organizer
         private static readonly Regex AbsoluteChapterRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex VolumeChapterPatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<volumeChapter>s?{volume(?:\:0+)?}(?<chapterSeparator>[- ._]?[ex])(?<chapter>{chapter(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex VolumeChapterPatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<volumeChapter>(?:V(?:ol(?:ume)?)?[-_. ]*)?{volume(?:\:0+)?}(?<chapterSeparator>[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*|x|\W[cx]))(?<chapter>{chapter(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex AbsoluteChapterPatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
@@ -697,10 +697,21 @@ namespace NzbDrone.Core.Organizer
             {
                 _logger.Trace("Media info is unavailable for {0}", chapterFile);
 
+                tokenHandlers["{ComicInfo Container}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo ImageFormat}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo ColorProfile}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo Resolution}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo PageCount}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo ReadingDirection}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo Language}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo Publisher}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo Writers}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo StoryArc}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo ContentRating}"] = m => string.Empty;
+
                 return;
             }
 
-            // Comic-oriented media info tokens
             var containerFormat = ComicInfoFormatter.FormatContainerFormat(chapterFile.MediaInfo);
             var imageFormat = ComicInfoFormatter.FormatImageFormat(chapterFile.MediaInfo);
             var colorProfile = ComicInfoFormatter.FormatColorProfile(chapterFile.MediaInfo);
@@ -744,7 +755,9 @@ namespace NzbDrone.Core.Organizer
 
         private void AddIdTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
         {
-            foreach (var externalLink in _externalLinkService.GetBySeriesId(series.Id))
+            var externalLinks = _externalLinkService.GetBySeriesId(series.Id) ?? [];
+
+            foreach (var externalLink in externalLinks)
             {
                 var tokenName = "{" + externalLink.Name + "Id}";
                 tokenHandlers[tokenName] = m => externalLink.ExternalId ?? string.Empty;
@@ -1091,12 +1104,24 @@ namespace NzbDrone.Core.Organizer
                 return string.Empty;
             }
 
-            if (chapterFile.RelativePath.IsNullOrWhiteSpace())
+            var path = chapterFile.RelativePath.IsNullOrWhiteSpace()
+                ? chapterFile.Path
+                : chapterFile.RelativePath;
+
+            if (path.IsNullOrWhiteSpace())
             {
-                return Path.GetFileNameWithoutExtension(chapterFile.Path);
+                return string.Empty;
             }
 
-            return Path.GetFileNameWithoutExtension(chapterFile.RelativePath);
+            var fileName = Path.GetFileName(path);
+            var extension = Path.GetExtension(path);
+
+            if (extension.IsNotNullOrWhiteSpace() && MediaFileExtensions.Extensions.Contains(extension))
+            {
+                return fileName[..^extension.Length];
+            }
+
+            return fileName;
         }
 
         private int GetLengthWithoutChapterTitle(string pattern, NamingConfig namingConfig)

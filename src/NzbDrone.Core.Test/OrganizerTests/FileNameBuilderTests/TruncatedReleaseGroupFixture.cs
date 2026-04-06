@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Bluray-1080p-IWishIWas....cbz");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid FHD-IWishIWas....cbz");
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Bluray-1080p-...ASixFourImpala.cbz");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid FHD-...ASixFourImpala.cbz");
         }
     }
 }
