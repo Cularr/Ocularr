@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
-                   .Should().Be("South Park - V15C06 - V15C07 - (ScanHD, , SonarrTest) - City Sushi");
+                   .Should().Be("South Park - V15C06 - V15C07 - (Scan HD, , SonarrTest) - City Sushi");
         }
 
         [Test]
@@ -214,7 +214,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} - {volume}x{chapter:00} - [{absolute:000}] - {Chapter Title} - {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
-                   .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - ScanHD");
+                   .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - Scan HD");
         }
 
         [Test]

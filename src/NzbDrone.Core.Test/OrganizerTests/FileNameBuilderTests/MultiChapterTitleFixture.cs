@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Chapter Title} {Quality Full}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
-                   .Should().Be("Chapter Title ScanHD");
+                   .Should().Be("Chapter Title Scan HD");
         }
     }
 }

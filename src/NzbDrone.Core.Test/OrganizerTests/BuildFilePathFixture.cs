@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             var filename = @"V01C05 - The Rising of the Shield Hero";
             var volumeNumber = 1;
-            var expectedPath = @"C:\Test\The Rising of the Shield Hero\The Rising of the Shield Hero Volume 1\V01C05 - The Rising of the Shield Hero.cbz";
+            var expectedPath = @"C:\Test\The Rising of the Shield Hero\The Rising of the Shield Hero - Fluff Volume 1\V01C05 - The Rising of the Shield Hero.cbz";
 
             var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
                 .All()

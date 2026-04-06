@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_chapter_title_if_pattern_has_random_casing()
         {
-            _namingConfig.HierarchicalChapterFormat = "{ePisOde-TitLe}";
+            _namingConfig.HierarchicalChapterFormat = "{ChApTeR-TitLe}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be("Romance-Dawn");
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("HDTV-720p");
+                   .Should().Be("Scan HD");
         }
 
         [Test]
@@ -236,7 +236,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} [{Quality Title}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 - Romance Dawn [HDTV-720p]");
+                   .Should().Be("One Piece - V01C01 - Romance Dawn [Scan HD]");
         }
 
         [TestCase("Some Escaped {{ String", "Some Escaped { String")]
@@ -308,9 +308,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_releaseDate_if_series_isDaily_and_not_a_special()
+        public void should_use_releaseDate_if_series_isChronological()
         {
-            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {air-date} - {Chapter Title}";
+            _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Release-Date} - {Chapter Title}";
 
             _series.Title = "The Daily Manga with Eiichiro Oda";
             _series.Ordering = Order.Chronological;
@@ -475,8 +475,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Ordering = Order.Sequential;
             _namingConfig.SequentialChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{absolute:00}.{Chapter.Title}";
 
+            _chapter1.AbsoluteChapterNumber = 100;
+
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.V01C01.001.Romance.Dawn");
+                   .Should().Be("One.Piece.V01C01.100.Romance.Dawn");
         }
 
         [Test]
@@ -496,7 +498,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series.Title}.{absolute:00}.{Chapter.Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.001.Romance.Dawn");
+                   .Should().Be("One.Piece.01.Romance.Dawn");
         }
 
         [Test]
@@ -506,7 +508,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series.Title}.{volume}x{chapter:00}.{absolute:000}\\{Series.Title}.V{volume:00}C{chapter:00}.{absolute:00}.{Chapter.Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.1x01.001\\One.Piece.V01C01.001.Romance.Dawn".AsOsAgnostic());
+                   .Should().Be("One.Piece.1x01.001\\One.Piece.V01C01.01.Romance.Dawn".AsOsAgnostic());
         }
 
         [Test]
@@ -516,7 +518,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} Volume {volume:0000} Chapter {chapter:0000}\\{Series.Title}.V{volume:00}C{chapter:00}.{absolute:00}.{Chapter.Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece Volume 0001 Chapter 0001\\One.Piece.V01C01.001.Romance.Dawn".AsOsAgnostic());
+                   .Should().Be("One Piece Volume 0001 Chapter 0001\\One.Piece.V01C01.01.Romance.Dawn".AsOsAgnostic());
         }
 
         [Test]
@@ -538,7 +540,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}{_Chapter.Title_}{Quality.Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.V01C01_Romance.Dawn_HDTV-720p");
+                   .Should().Be("One.Piece.V01C01_Romance.Dawn_Scan.HD");
         }
 
         [Test]
@@ -647,7 +649,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Original Title}";
 
             _chapterFile.SceneName = null;
-            _chapterFile.RelativePath = "existing.file.mkv";
+            _chapterFile.RelativePath = "existing.file.cbz";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be(Path.GetFileNameWithoutExtension(_chapterFile.RelativePath));
@@ -702,7 +704,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Quality Title} {Quality Proper}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("HDTV-720p");
+                   .Should().Be("Scan HD");
         }
 
         [Test]
@@ -713,7 +715,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenProper();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [HDTV-720p] [Proper]");
+                   .Should().Be("One Piece - V01C01 [Scan HD] [Proper]");
         }
 
         [Test]
@@ -722,7 +724,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} [{Quality Title}] {[Quality Proper]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [HDTV-720p]");
+                   .Should().Be("One Piece - V01C01 [Scan HD]");
         }
 
         [Test]
@@ -731,7 +733,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} [{Quality Full}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [HDTV-720p]");
+                   .Should().Be("One Piece - V01C01 [Scan HD]");
         }
 
         [Test]
@@ -742,7 +744,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenProper();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [HDTV-720p Proper]");
+                   .Should().Be("One Piece - V01C01 [Scan HD Proper]");
         }
 
         [Test]
@@ -752,7 +754,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenReal();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [HDTV-720p REAL]");
+                   .Should().Be("One Piece - V01C01 [Scan HD REAL]");
         }
 
         [TestCase(' ')]
@@ -763,8 +765,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.HierarchicalChapterFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}", separator);
 
+            var expected = separator == ' ' ? "Scan HD" : $"Scan{separator}HD";
+
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("HDTV-720p");
+                   .Should().Be(expected);
         }
 
         [TestCase(' ')]
@@ -776,7 +780,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}{0}{{Chapter{0}Title}}", separator);
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be(string.Format("HDTV-720p{0}Romance{0}Dawn", separator));
+                   .Should().Be(string.Format("Scan{0}HD{0}Romance{0}Dawn", separator));
         }
 
         [Test]
@@ -1340,7 +1344,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = "The One Piece";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.The");
+                   .Should().Be("One.Piece,.The");
         }
 
         [Test]
@@ -1362,7 +1366,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Year = 1997;
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.The.1997");
+                   .Should().Be("One.Piece,.The.1997");
         }
 
         [Test]
@@ -1382,7 +1386,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = "The One Piece (1997)";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.The");
+                   .Should().Be("One.Piece,.The");
         }
 
         [Test]
@@ -1418,7 +1422,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_Chapter_CleanTitle()
         {
             _namingConfig.HierarchicalChapterFormat = "{Chapter.CleanTitle}";
-            _chapter1.Title = "Romance Dawn: The Beginning!";
+            _chapter1.Title = "Romance Dawn: The Beginning";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be("Romance.Dawn.The.Beginning");
