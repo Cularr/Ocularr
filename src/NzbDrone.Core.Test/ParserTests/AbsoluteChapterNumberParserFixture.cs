@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - 100 - Mest", "Series Title", 100, 0, 0)]
 
         // [TestCase("Fairy Tail - 101 - Mest", "Fairy Tail", 101, 0, 0)] //This gets caught up in the 'see' numbering
-        [TestCase("[Exiled-Destiny] Series Title Ep01 (D2201EC5).cbz", "Series Title", 1, 0, 0)]
+        [TestCase("[Exiled-Destiny] Series Title Ch.01 (D2201EC5).cbz", "Series Title", 1, 0, 0)]
         [TestCase("[Commie] Series Title - 23 [5396CA24].cbz", "Series Title", 23, 0, 0)]
         [TestCase("[FFF] Series Title - 01 [1FB538B5].cbz", "Series Title", 1, 0, 0)]
         [TestCase("[Hatsuyuki]Series_Title-01[1280x720][122E6EF8]", "Series Title", 1, 0, 0)]
@@ -70,8 +70,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - 130 - Found You, Gohan! Harsh Training in the Kaioshin Realm! [Baaro][ScanHD][5A1AD35B].cbz", "Series Title", 130, 0, 0)]
         [TestCase("Series Title - 131 - A Merged Super-Warrior Is Born, His Name Is Gotenks!! [Baaro][ScanHD][32E03F96].cbz", "Series Title", 131, 0, 0)]
         [TestCase("[HorribleSubs] Series Title - 01 [ScanFHD]", "Series Title", 1, 0, 0)]
-        [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Ep04_(0b0e2c10).cbz", "Series Title", 4, 0, 0)]
-        [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Ep08_(8246e542).cbz", "Series Title", 8, 0, 0)]
+        [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Chap04_(0b0e2c10).cbz", "Series Title", 4, 0, 0)]
+        [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Ch08_(8246e542).cbz", "Series Title", 8, 0, 0)]
         [TestCase("Knights Series Title - 01 [ScanFHD eng].cbz", "Knights Series Title", 1, 0, 0)]
         [TestCase("Series Title (2010) {01} Chapter Title (1).Scan-HD", "Series Title (2010)", 1, 0, 0)]
         [TestCase("[HorribleSubs] Series Title - 20 [ScanHD].cbz", "Series Title", 20, 0, 0)]
@@ -225,7 +225,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[HorribleSubs] Some Sequential Show!! (01-25) [ScanFHD] (Batch)", "Some Sequential Show!!", 1, 25)]
         [TestCase("Some Sequential Show (2011) Chapter 99-100 [ScanFHD]", "Some Sequential Show (2011)", 99, 100)]
         [TestCase("Some Sequential Show 1-13 (English) [ScanHD]", "Some Sequential Show", 1, 13)]
-        [TestCase("Series.Title.Ep01-12.Complete.English.ScanFHD.Retail", "Series Title", 1, 12)]
+        [TestCase("Series.Title.Ch01-12.Complete.English.ScanFHD.Retail", "Series Title", 1, 12)]
         [TestCase("[Judas] Some Sequential Show 091-123 [ScanFHD][Multi-Subs]", "Some Sequential Show", 91, 123)]
         [TestCase("[Judas] Some Sequential Show - 091-123 [ScanFHD][Multi-Subs]", "Some Sequential Show", 91, 123)]
         [TestCase("[HorribleSubs] Some Sequential Show 01 - 119 [ScanFHD] [Batch]", "Some Sequential Show", 1, 119)]
