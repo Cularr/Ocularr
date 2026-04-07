@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (ChapterNumbers != null && ChapterNumbers.Any())
             {
-                chapterString = string.Format("S{0:00}E{1}", VolumeNumber, string.Join("-", ChapterNumbers.Select(c => c.ToString("00"))));
+                chapterString = string.Format("V{0:00}C{1}", VolumeNumber, string.Join("-", ChapterNumbers.Select(c => c.ToString("00"))));
             }
             else if (AbsoluteChapterNumbers != null && AbsoluteChapterNumbers.Any())
             {

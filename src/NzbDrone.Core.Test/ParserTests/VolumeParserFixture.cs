@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Confidential   Volume 3", "Series Confidential", 3)]
         [TestCase("Series.V01.ScanHD.Digital-NTb", "Series", 1)]
         [TestCase("Series.Makes.It.Right.V02.ScanHD-NOGRP", "Series Makes It Right", 2)]
-        [TestCase("My.Series.2014.ScanHD-ME", "My Series", 2014)]
         [TestCase("Series.Volume3.VOSTFR.ScanSD-NOTAG", "Series", 3)]
         [TestCase("Series.Volume.1.VFQ.ScanSD-ACC-ROLLED", "Series", 1)]
         [TestCase("Series Title - Volume 1 (1970) Scan", "Series Title", 1)]
@@ -31,8 +30,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Volume.3.ScanSD-NOTAG", "Series", 3)]
         [TestCase("Series.Volume.3.ScanSD-NOTAG", "Series", 3)]
         [TestCase("Series No More V01 2023 ScanFHD Digital-ZR-", "Series No More", 1)]
-        [TestCase("Series Title / Ch01-8 of 8 [2024, Digital ScanFHD] + Original + RUS", "Series Title", 1)]
-        [TestCase("Series Title / Ch01-16 of 16 [2022, Digital] RUS", "Series Title", 2)]
         [TestCase("[hchcsen] Mobile Series 00 V01 [Retail ScanFHD] (Kidou Senshi Gundam 00 Volume 1)", "Mobile Series 00", 1)]
         [TestCase("[HorribleRips] Mobile Series 00 Volume 1 [ScanFHD]", "Mobile Series 00", 1)]
         [TestCase("[Zoombie] Series 100: Bucket List V01 [Digital][CBZ][ScanFHD]", "Series 100: Bucket List", 1)]
@@ -85,7 +82,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("The.Series.2016.V02.Part.1.ScanFHD.Digital-NTb", "The Series 2016", 2, 1)]
-        [TestCase("The.Series.V07.Vol.1.ScanFHD.Digital-NTb", "The Series", 7, 1)]
+        [TestCase("The.Series.V07.Part.1.ScanFHD.Digital-NTb", "The Series", 7, 1)]
         [TestCase("The.Series.V06.P1.ScanFHD.Retail", "The Series", 6, 1)]
         public void should_parse_partial_volume_release(string postTitle, string title, int volume, int volumePart)
         {

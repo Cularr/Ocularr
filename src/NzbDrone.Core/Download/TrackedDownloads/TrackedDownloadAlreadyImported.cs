@@ -36,11 +36,11 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace("No history for chapter: S{0:00}E{1:00} [{2}]", e.VolumeNumber, e.ChapterNumber, e.Id);
+                    _logger.Trace("No history for chapter: V{0:00}C{1:00} [{2}]", e.VolumeNumber, e.ChapterNumber, e.Id);
                     return false;
                 }
 
-                _logger.Trace("Last event for chapter: S{0:00}E{1:00} [{2}] is: {3}", e.VolumeNumber, e.ChapterNumber, e.Id, lastHistoryItem.EventType);
+                _logger.Trace("Last event for chapter: V{0:00}C{1:00} [{2}] is: {3}", e.VolumeNumber, e.ChapterNumber, e.Id, lastHistoryItem.EventType);
 
                 return lastHistoryItem.EventType == ChapterHistoryEventType.DownloadFolderImported;
             });
