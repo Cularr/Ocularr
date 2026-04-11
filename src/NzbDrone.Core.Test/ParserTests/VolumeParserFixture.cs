@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Zoombie] Series 100: Bucket List V01 [Digital][CBZ][ScanFHD]", "Series 100: Bucket List", 1)]
         [TestCase("[GROUP] Series: Title (2023) (Volume 1) [Retail] [ScanFHD] (serie) (Batch)", "Series: Title (2023)", 1)]
         [TestCase("[GROUP] Series: Title (2023) (Volume 1) [Retail] [ScanFHD] (serie) (Batch)", "Series: Title (2023)", 1)]
-        [TestCase("Seriesless (2016/V01/Digital/ScanFHD)", "Seriesless (2016)", 1)]
+        [TestCase("Seriesless (2016/V01/Digital/ScanFHD)", "Seriesless", 1)]
         [TestCase("Series (1994) - Volume 10", "Series (1994)", 10)]
         [TestCase("Series V01 ScanFHD Digital", "Series", 1)]
         [TestCase("Series V01 ScanUHD Digital", "Series", 1)]

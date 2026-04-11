@@ -292,7 +292,8 @@ namespace NzbDrone.Core.Comic
             var builder = Builder()
                 .Join<Chapter, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Chapter>(f => f.ChapterFileId == 0)
-                .Where<Chapter>(f => f.VolumeNumber >= startingVolumeNumber);
+                .Where<Chapter>(f => f.VolumeNumber >= startingVolumeNumber)
+                .Where(BuildReleaseDateUtcCutoffWhereClause(currentTime));
 
             if (seriesTags is { Count: > 0 })
             {
@@ -301,6 +302,9 @@ namespace NzbDrone.Core.Comic
 
             return builder;
         }
+
+        private string BuildReleaseDateUtcCutoffWhereClause(DateTime currentTime) =>
+            $"\"Chapters\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}'";
 
         private SqlBuilder ChaptersWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingVolumeNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {

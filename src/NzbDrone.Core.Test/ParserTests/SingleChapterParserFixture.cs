@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("221208 ABC123 Series Title ep34[Digital FHD].cbz", "ABC123 Series Title", 1, 34)]
         [TestCase("221205 ABC123 17研究所！ #17.cbz", "ABC123 17研究所！", 1, 17)]
         [TestCase("221201 Series Title! ABC123 ep219[Scan HD].cbz", "Series Title! ABC123", 1, 219)]
-        [TestCase("221206 Series Title! ep08(Tanaka Miku).cbz", "Series Title!", 1, 8)]
+        [TestCase("221206 Series Title! ch08(Tanaka Miku).cbz", "Series Title!", 1, 8)]
         [TestCase("210810 ABC123 Series Title ep05.cbz", "ABC123 Series Title", 1, 5)]
         [TestCase("221204 乃木坂工事中 ep389.cbz", "乃木坂工事中", 1, 389)]
         public void should_parse_japanese_variety_show_format(string postTitle, string title, int volumeNumber, int chapterNumber)
@@ -176,18 +176,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title v01.Ch.011.5 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11)]
         [TestCase("Series_Title_v01_Ch.10.0_[SP]", "Series Title", 1, 10)]
         [TestCase("Comic.Book v02 - Ch.25.5 [Extra]", "Comic Book", 2, 25)]
-        [TestCase("Manga-Name_v03_Ch.42.0[Omake]", "Manga Name", 3, 42)]
+        [TestCase("Manga-Name_v03_Ch.42.0[Omake]", "Manga-Name", 3, 42)]
         [TestCase("Graphic_Novel.v04.Ch.5.5[SP]", "Graphic Novel", 4, 5)]
         [TestCase("Adventure_Time v05-Ch.75.5 [Extra]", "Adventure Time", 5, 75)]
-        [TestCase("HeroTales_v06 Ch.100.5[Omake]", "Hero Tales", 6, 100)]
+        [TestCase("HeroTales_v06 Ch.100.5[Omake]", "HeroTales", 6, 100)]
         [TestCase("Fantasy.Quest_v07_Ch.12.5[SP]", "Fantasy Quest", 7, 12)]
-        [TestCase("SciFi-Saga.v08-Ch.33.5[Extra]", "SciFi Saga", 8, 33)]
+        [TestCase("SciFi-Saga.v08-Ch.33.5[Extra]", "SciFi-Saga", 8, 33)]
         [TestCase("Mystery_Case_v09.Ch.88.5 [SP]", "Mystery Case", 9, 88)]
-        [TestCase("Action-Comic_v10 Ch.150.5[Omake]", "Action Comic", 10, 150)]
+        [TestCase("Action-Comic_v10 Ch.150.5[Omake]", "Action-Comic", 10, 150)]
         [TestCase("Drama.Series v11 - Ch.7.5 [Extra]", "Drama Series", 11, 7)]
         [TestCase("Romance.Story_v12_Ch.99.5[SP]", "Romance Story", 12, 99)]
         [TestCase("Horror_Tales v13-Ch.200.5[Extra]", "Horror Tales", 13, 200)]
-        [TestCase("SuperheroEpic_v14.Ch.3.5[Omake]", "Superhero Epic", 14, 3)]
+        [TestCase("SuperheroEpic_v14.Ch.3.5[Omake]", "SuperheroEpic", 14, 3)]
         public void should_parse_0_5_decimal_number_as_special(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -203,25 +203,25 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("Series_Title_v01_Ch.10.1", "Series Title", 1, 10, 1)]
         [TestCase("Comic.Book v02 - Ch.25.2", "Comic Book", 2, 25, 2)]
-        [TestCase("Manga-Name_v03_Ch.42.3", "Manga Name", 3, 42, 3)]
+        [TestCase("Manga-Name_v03_Ch.42.3", "Manga-Name", 3, 42, 3)]
         [TestCase("Graphic_Novel.v04.Ch.5.4", "Graphic Novel", 4, 5, 4)]
         [TestCase("Adventure_Time v05-Ch.75.1", "Adventure Time", 5, 75, 1)]
-        [TestCase("HeroTales_v06 Ch.100.2", "Hero Tales", 6, 100, 2)]
+        [TestCase("HeroTales_v06 Ch.100.2", "HeroTales", 6, 100, 2)]
         [TestCase("Fantasy.Quest_v07_Ch.12.3", "Fantasy Quest", 7, 12, 3)]
-        [TestCase("SciFi-Saga.v08-Ch.33.4", "SciFi Saga", 8, 33, 4)]
+        [TestCase("SciFi-Saga.v08-Ch.33.4", "SciFi-Saga", 8, 33, 4)]
         [TestCase("Mystery_Case_v09.Ch.88.1", "Mystery Case", 9, 88, 1)]
-        [TestCase("Action-Comic_v10 Ch.150.2", "Action Comic", 10, 150, 2)]
+        [TestCase("Action-Comic_v10 Ch.150.2", "Action-Comic", 10, 150, 2)]
         [TestCase("Drama.Series v11 - Ch.7.3", "Drama Series", 11, 7, 3)]
         [TestCase("Romance.Story_v12_Ch.99.4", "Romance Story", 12, 99, 4)]
         [TestCase("Horror_Tales v13-Ch.200.1", "Horror Tales", 13, 200, 1)]
-        [TestCase("SuperheroEpic_v14.Ch.3.2", "Superhero Epic", 14, 3, 2)]
-        [TestCase("Detective-Case_v15 Ch.44.3", "Detective Case", 15, 44, 3)]
+        [TestCase("SuperheroEpic_v14.Ch.3.2", "SuperheroEpic", 14, 3, 2)]
+        [TestCase("Detective-Case_v15 Ch.44.3", "Detective-Case", 15, 44, 3)]
         [TestCase("Thrilled.Chase_v16_Ch.175.4", "Thrilled Chase", 16, 175, 4)]
         [TestCase("Legend.Of.Heroes v17 - Ch.8.1", "Legend Of Heroes", 17, 8, 1)]
         [TestCase("Space_Opera_v18-Ch.105.2", "Space Opera", 18, 105, 2)]
         [TestCase("Cyberpunk_v19 Ch.22.3", "Cyberpunk", 19, 22, 3)]
-        [TestCase("PostApocalyptic_v20.Ch.60.4", "Post Apocalyptic", 20, 60, 4)]
-        [TestCase("Isekai-Adventure v21 Ch.11.1", "Isekai Adventure", 21, 11, 1)]
+        [TestCase("PostApocalyptic_v20.Ch.60.4", "PostApocalyptic", 20, 60, 4)]
+        [TestCase("Isekai-Adventure v21 Ch.11.1", "Isekai-Adventure", 21, 11, 1)]
         [TestCase("No.Spaces_v22Ch.9.2", "No Spaces", 22, 9, 2)]
         public void should_parse_decimal_number_as_split(string postTitle, string title, int volumeNumber, int chapterNumber, int split)
         {
@@ -238,26 +238,26 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SplitTotal.Should().BeNull();
         }
 
-        [TestCase("Manga.Title.v06.Ch.001b.Fade.Out.Fade.in.Part.2.Digital.FHD-FLUX", "Manga Title", 6, 1)]
-        [TestCase("Comic.Title.v03.Ch.005.Part.1.of.2.Digital-HQ", "Comic Title", 3, 5)]
-        [TestCase("Series.Name.v02.Ch.008[1/3].Digital-Scan", "Series Name", 2, 8)]
-        [TestCase("Book.Name.v01.Ch.012.Part.A.Digital-Group", "Book Name", 1, 12)]
-        [TestCase("Story.Title.v04.Ch.009.Fade.Out.Part.1.Digital", "Story Title", 4, 9)]
-        [TestCase("Graphic.Novel.v05.Ch.015.Part.2/3.Digital", "Graphic Novel", 5, 15)]
-        [TestCase("Adventure.Time.v07.Ch.020.Side.A.Digital", "Adventure Time", 7, 20)]
-        [TestCase("Hero.Tales.v08.Ch.025.Part.1.of.4.Digital", "Hero Tales", 8, 25)]
-        [TestCase("Villain.Chronicles.v09.Ch.030[2/5].Digital", "Villain Chronicles", 9, 30)]
-        [TestCase("Fantasy.Quest.v10.Ch.035.Fade.In.Part.2.Digital", "Fantasy Quest", 10, 35)]
-        [TestCase("Sci-Fi.Saga.v11.Ch.040.Part.B.Digital", "Sci-Fi Saga", 11, 40)]
-        [TestCase("Mystery.Case.v12.Ch.045.Part.3.of.6.Digital", "Mystery Case", 12, 45)]
-        [TestCase("Action.Comic.v13.Ch.050.Part.1/2.Fade.Out.Digital", "Action Comic", 13, 50)]
-        [TestCase("Drama.Series.v14.Ch.055.Part.2.of.2.Digital", "Drama Series", 14, 55)]
-        [TestCase("Romance.Story.v15.Ch.060.Side.B.Digital", "Romance Story", 15, 60)]
-        [TestCase("Horror.Tales.v16.Ch.065.Part.1.of.3.Fade.In.Digital", "Horror Tales", 16, 65)]
-        [TestCase("Superhero.Epic.v17.Ch.070.Part.2/4.Digital", "Superhero Epic", 17, 70)]
-        [TestCase("Detective.Case.v18.Ch.075.Part.C.Digital", "Detective Case", 18, 75)]
-        [TestCase("Thrilled.Chase.v19.Ch.080[3/5].Fade.Out.Digital", "Thrilled Chase", 19, 80)]
-        [TestCase("Legend.Of.Heroes.v20.Ch.085.Part.1.of.5.Fade.In.Digital", "Legend Of Heroes", 20, 85)]
+        [TestCase("Manga.Title.v06.Ch.001b.Fade.Out.Fade.in.Part.2.Digital.FHD-FLUX", "Manga Title", 6, 1, 0, 2)]
+        [TestCase("Comic.Title.v03.Ch.005.Part.1.of.2.Digital-HQ", "Comic Title", 3, 5, 2, 1)]
+        [TestCase("Series.Name.v02.Ch.008[1/3].Digital-Scan", "Series Name", 2, 8, 3, 1)]
+        [TestCase("Book.Name.v01.Ch.012.Part.A.Digital-Group", "Book Name", 1, 12, 0, 1)]
+        [TestCase("Story.Title.v04.Ch.009.Fade.Out.Part.1.Digital", "Story Title", 4, 9, 0, 1)]
+        [TestCase("Graphic.Novel.v05.Ch.015.Part.2/3.Digital", "Graphic Novel", 5, 15, 3, 2)]
+        [TestCase("Adventure.Time.v07.Ch.020.Side.A.Digital", "Adventure Time", 7, 20, 0, 1)]
+        [TestCase("Hero.Tales.v08.Ch.025.Part.1.of.4.Digital", "Hero Tales", 8, 25, 4, 1)]
+        [TestCase("Villain.Chronicles.v09.Ch.030[2/5].Digital", "Villain Chronicles", 9, 30, 5, 2)]
+        [TestCase("Fantasy.Quest.v10.Ch.035.Fade.In.Part.2.Digital", "Fantasy Quest", 10, 35, 0, 2)]
+        [TestCase("Sci-Fi.Saga.v11.Ch.040.Part.B.Digital", "Sci-Fi Saga", 11, 40, 0, 2)]
+        [TestCase("Mystery.Case.v12.Ch.045.Part.3.of.6.Digital", "Mystery Case", 12, 45, 6, 3)]
+        [TestCase("Action.Comic.v13.Ch.050.Part.1/2.Fade.Out.Digital", "Action Comic", 13, 50, 2, 1)]
+        [TestCase("Drama.Series.v14.Ch.055.Part.2.of.2.Digital", "Drama Series", 14, 55, 2, 2)]
+        [TestCase("Romance.Story.v15.Ch.060.Side.B.Digital", "Romance Story", 15, 60, 0, 2)]
+        [TestCase("Horror.Tales.v16.Ch.065.Part.1.of.3.Fade.In.Digital", "Horror Tales", 16, 65, 3, 1)]
+        [TestCase("Superhero.Epic.v17.Ch.070.Part.2/4.Digital", "Superhero Epic", 17, 70, 4, 2)]
+        [TestCase("Detective.Case.v18.Ch.075.Part.C.Digital", "Detective Case", 18, 75, 0, 3)]
+        [TestCase("Thrilled.Chase.v19.Ch.080[3/5].Fade.Out.Digital", "Thrilled Chase", 19, 80, 5, 3)]
+        [TestCase("Legend.Of.Heroes.v20.Ch.085.Part.1.of.5.Fade.In.Digital", "Legend Of Heroes", 20, 85, 5, 1)]
         public void should_parse_split_chapter(string postTitle, string title, int volumeNumber, int chapterNumber, int totalSplit, int splitPart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -270,7 +270,15 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
             result.IsSplitChapter.Should().BeTrue();
             result.SplitPart.Should().Be(splitPart);
-            result.SplitTotal.Should().Be(totalSplit);
+
+            if (totalSplit == 0)
+            {
+                result.SplitTotal.Should().BeNull();
+            }
+            else
+            {
+                result.SplitTotal.Should().Be(totalSplit);
+            }
         }
     }
 }

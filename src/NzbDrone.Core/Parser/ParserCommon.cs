@@ -6,8 +6,15 @@ namespace NzbDrone.Core.Parser;
 // they are not intended to be used outside of them parsing.
 internal static class ParserCommon
 {
-    internal static readonly RegexReplace[] PreSubstitutionRegex = new[]
-    {
+    internal static readonly RegexReplace[] PreSubstitutionRegex =
+    [
+
+        // Chinese releases with website prefix, Chinese title, chapter range
+        new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[第?(?<chapter>\d{1,4}(?:-\d{1,4})?)话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume}C${chapter} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        // Chinese releases with website prefix and full volume (no chapter range)
+        new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[全\d+话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
         // Korean series without volume number, replace with V01Cxxx and remove releasedate
         new RegexReplace(@"\.E(\d{2,4})\.\d{6}\.(.*-(F1RST|NEXT))$", ".V01C$1.$2", RegexOptions.Compiled),
 
@@ -18,7 +25,7 @@ internal static class ParserCommon
         new RegexReplace(@"^\[(?<subgroup>[^\]]*?(?:LoliHouse|ZERO|Lilith-Raws|Skymoon-Raws|orion origin)[^\]]*?)\](?<title>[^\[\]]+?)(?: - (?<chapter>[0-9-]+)\s*|\[第?(?<chapter>[0-9]+(?:-[0-9]+)?)话?(?:END|完)?\])\[", "[${subgroup}][${title}][${chapter}][", RegexOptions.Compiled),
 
         // Most Chinese anime releases contain additional brackets/separators for chinese and non-chinese titles, remove junk first and if it has S0x as volume number, convert it to Vx
-        new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s?★[^\[ -]+\s?)?\[?(?:(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:\]\[|\s*[_/·]\s*)){0,2}(?<title>[^\[\]]+?)(?:\s(?:S?(?<!\d+)((0)(?<volume>\d)|(?<volume>[1-9]\d))(?!\d+)))\]?(?:\[\d{4}\])?\[第?(?<chapter>[0-9]+(?:-[0-9]+)?)(?:话|集)?(?: ?END|完| ?Fin)?\]", "[${subgroup}] ${title} V${volume} - ${chapter} ", RegexOptions.Compiled),
+        new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s?★[^\[ -]+\s?)?\[?(?:(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:\]\[|\s*[_/·]\s*)){0,2}(?<title>[^\[\]]+?)(?:\s(?:S?(?<!\d+)((0)(?<volume>\d)|(?<volume>[1-9]\d))(?!\d+)))\]?(?:\[\d{4}\])?\[第?(?<chapter>[0-9]+(?:-[0-9]+)?)(?:话|集)?(?: ?END|完| ?Fin)?\]", "[${subgroup}] ${title} V${volume}C${chapter} ", RegexOptions.Compiled),
 
         // Some Chinese releases don't include a separation between Chinese and English titles within the same bracketed group
         new RegexReplace(@"^\[(?<subgroup>[^\]]+)\]\[(?<chinesetitle>(?<![^a-zA-Z0-9])[^a-zA-Z0-9]+)(?<title>[^\]]+?)\](?:\[\d{4}\])?\[第?(?<chapter>[0-9]+(?:-[0-9]+)?)(?:话|集)?(?: ?END|完| ?Fin)?\]", "[${subgroup}] ${title} - ${chapter} ", RegexOptions.Compiled),
@@ -33,7 +40,7 @@ internal static class ParserCommon
         new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s?★[^\[ -]+\s?)?\[?(?:(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:\]\[|\s*[_/·]\s*)){0,2}(?<title>[^\]]+?)\]?(?:\[\d{4}\])?\[第?(?<chapter>[0-9]{1,4}(?:-[0-9]{1,4})?)(?:话|集)?(?: ?END|完| ?Fin)?\]", "[${subgroup}] ${title} - ${chapter} ", RegexOptions.Compiled),
 
         // Some Chinese anime releases contain both Chinese and English titles, remove the Chinese title first and if it has S0x as volume number, convert it to Vx
-        new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s)(?:(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:\s/\s))(?<title>[^\[\]]+?)(?:\s(?:S?(?<!\d+)((0)(?<volume>\d)|(?<volume>[1-9]\d))(?!\d+)))(?:[- ]+)(?<chapter>[0-9]+(?:-[0-9]+)?)话?(?:END|完)?", "[${subgroup}] ${title} V${volume} - ${chapter} ", RegexOptions.Compiled),
+        new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s)(?:(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:\s/\s))(?<title>[^\[\]]+?)(?:\s(?:S?(?<!\d+)((0)(?<volume>\d)|(?<volume>[1-9]\d))(?!\d+)))(?:[- ]+)(?<chapter>[0-9]+(?:-[0-9]+)?)话?(?:END|完)?", "[${subgroup}] ${title} V${volume}C${chapter} ", RegexOptions.Compiled),
 
         // Some Chinese anime releases contain both English and Chinese titles, remove the Chinese title and replace with normal anime pattern
         new RegexReplace(@"^\[(?<subgroup>[^\]]+)\](?:\s)(?:(?<title>[^\]]+?)(?:\s/\s))(?<chinesetitle>(?=[^\]]*?[\u4E00-\u9FCC])[^\]]*?)(?:[- ]+)(?<chapter>[0-9]+(?:-[0-9]+)?(?![a-z]))话?(?:END|完)?", "[${subgroup}] ${title} - ${chapter} ", RegexOptions.Compiled),
@@ -49,7 +56,7 @@ internal static class ParserCommon
 
         // Spanish releases with information in brackets
         new RegexReplace(@"^(?<title>.+?(?=[ ._-]\()).+?\((?<year>\d{4})\/(?<info>S[^\/]+)", "${title} (${year}) - ${info} ", RegexOptions.Compiled),
-    };
+    ];
 
     internal static readonly RegexReplace[] PathPreSubstitutionRegex = new[]
     {
@@ -57,7 +64,7 @@ internal static class ParserCommon
         new RegexReplace(@"(?<separator>^|[-_. ])S(?<volume>(?<!\d+)\d{1,2}(?!\d+)) (?<chapter>(?<!\d+)\d{1,2}(?!\d+))(?!\d+)", "${separator}S${volume}E${chapter}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
     };
 
-    internal static readonly RegexReplace WebsitePrefixRegex = new(@"^(?:(?:\[|\()\s*)?(?:www\.)?[-a-z0-9-]{1,256}\.(?<!Naruto-Kun\.)(?:[a-z]{2,6}\.[a-z]{2,6}|xn--[a-z0-9-]{4,}|[a-z]{2,})\b(?:\s*(?:\]|\))|[ -]{2,})[ -]*",
+    internal static readonly RegexReplace WebsitePrefixRegex = new(@"^(?:(?:\[|\()\s*)?(?:[^\]\)]*?\s+)?(?:www\.)?[-a-z0-9-]{1,256}\.(?<!Naruto-Kun\.)(?:[a-z]{2,6}\.[a-z]{2,6}|xn--[a-z0-9-]{4,}|[a-z]{2,})\b(?:\s*(?:\]|\))|[ -]{2,})[ -]*",
         string.Empty,
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 

@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.GetMock<IPlatformInfo>().SetupGet(c => c.Version).Returns(new Version("3.0.0"));
             Mocker.GetMock<IOsInfo>().SetupGet(c => c.Version).Returns("1.0.0");
             Mocker.GetMock<IOsInfo>().SetupGet(c => c.Name).Returns("TestOS");
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.GutterBaseUrl).Returns("https://gutter.ocularr.ink/");
 
             Mocker.SetConstant<IHttpProxySettingsProvider>(new HttpProxySettingsProvider(Mocker.Resolve<ConfigService>()));
             Mocker.SetConstant<ICreateManagedWebProxy>(new ManagedWebProxyFactory(Mocker.Resolve<CacheManager>()));
