@@ -147,22 +147,22 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
         }
 
         [Test]
-        public void should_not_return_chapters_on_air()
+        public void should_return_chapters_that_are_released()
         {
-            var onAirChapter = Builder<Chapter>.CreateNew()
+            var onReleaseChapter = Builder<Chapter>.CreateNew()
                                                .With(e => e.Id = 0)
                                                .With(e => e.SeriesId = _monitoredSeries.Id)
                                                .With(e => e.ChapterFileId = 0)
-                                               .With(e => e.ReleaseDateUtc = DateTime.Now.AddMinutes(-15))
+                                               .With(e => e.ReleaseDateUtc = DateTime.Now.AddMinutes(-5))
                                                .With(e => e.Monitored = true)
                                                .Build();
 
-            Db.Insert(onAirChapter);
+            Db.Insert(onReleaseChapter);
 
             var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            chapters.TotalRecords.Should().Be(4);
-            chapters.Records.Where(e => e.Id == onAirChapter.Id).Should().BeEmpty();
+            chapters.TotalRecords.Should().Be(5);
+            chapters.Records.Where(e => e.Id == onReleaseChapter.Id).Should().NotBeEmpty();
         }
 
         [Test]

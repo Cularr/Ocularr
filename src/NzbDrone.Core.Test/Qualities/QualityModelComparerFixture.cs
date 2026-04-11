@@ -19,7 +19,16 @@ namespace NzbDrone.Core.Test.Qualities
 
         private void GivenCustomProfile()
         {
-            Subject = new QualityModelComparer(new QualityProfile { Items = QualityFixture.GetDefaultQualities(Quality.HybridHD, Quality.RetailSD) });
+            var profile = new QualityProfile
+            {
+                Items =
+                [
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailSD }
+                ]
+            };
+
+            Subject = new QualityModelComparer(profile);
         }
 
         private void GivenGroupedProfile()

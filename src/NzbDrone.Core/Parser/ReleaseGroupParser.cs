@@ -29,6 +29,19 @@ public static class ReleaseGroupParser
     {
         title = title.Trim();
         title = FileExtensions.RemoveFileExtension(title);
+
+        var earlyAnimeMatch = AnimeReleaseGroupRegex.Match(title);
+
+        if (earlyAnimeMatch.Success)
+        {
+            var subgroup = earlyAnimeMatch.Groups["subgroup"].Value;
+
+            if (!subgroup.Contains("www.") && !Regex.IsMatch(subgroup, @"^[-a-z0-9]+\.(com|net|org|io|de)$", RegexOptions.IgnoreCase))
+            {
+                return subgroup;
+            }
+        }
+
         foreach (var replace in ParserCommon.PreSubstitutionRegex)
         {
             if (replace.TryReplace(ref title))

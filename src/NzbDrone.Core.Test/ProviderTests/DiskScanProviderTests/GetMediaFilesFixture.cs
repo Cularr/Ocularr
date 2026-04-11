@@ -10,7 +10,7 @@ using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
 {
-    public class GetVideoFilesFixture : CoreTest<DiskScanService>
+    public class GetMediaFilesFixture : CoreTest<DiskScanService>
     {
         private string[] _fileNames;
 
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         }
 
         [Test]
-        public void should_return_video_files_only()
+        public void should_return_media_files_only()
         {
             var path = @"C:\Test\";
             GivenFiles(GetFiles(path));
@@ -91,6 +91,12 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         [TestCase(".hidden")]
         [TestCase(".unwanted")]
         [TestCase("theme-music")]
+        [TestCase("preview")]
+        [TestCase("previews")]
+        [TestCase("promo")]
+        [TestCase("promotional")]
+        [TestCase("teaser")]
+        [TestCase("trial")]
         public void should_filter_certain_sub_folders(string subFolder)
         {
             var path = @"C:\Test\";
@@ -101,6 +107,23 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
             var filteredFiles = Subject.FilterPaths(path, allFiles);
             filteredFiles.Should().NotContain(specialFiles);
             filteredFiles.Count.Should().BeGreaterThan(0);
+        }
+
+        [TestCase("-sample")]
+        [TestCase("-preview")]
+        [TestCase("-promo")]
+        [TestCase("-trial")]
+        [TestCase("-other")]
+        public void should_filter_files_with_extra_suffixes(string suffix)
+        {
+            var path = @"C:\Test\";
+            var normalFile = Path.Combine(path, "Batman_001.cbz");
+            var extraFile = Path.Combine(path, $"Batman_001{suffix}.cbz");
+
+            var filteredFiles = Subject.FilterPaths(path, [normalFile, extraFile]);
+
+            filteredFiles.Should().Contain(normalFile);
+            filteredFiles.Should().NotContain(extraFile);
         }
     }
 }

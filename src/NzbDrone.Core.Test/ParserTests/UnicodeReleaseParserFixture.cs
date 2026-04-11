@@ -37,34 +37,42 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
-        [TestCase("[Lilith-Raws] 在地下城尋求邂逅是否搞錯了什麼 / Sequential-Series Title S04 - 12 [Baha][Digital][Scan.FHD][CHT][CBZ]", "Sequential-Series Title S4", "Lilith-Raws", 12)]
-        [TestCase("[Lilith-Raws] 魔王學院的不適任者 / Sequential-Series Title S02 - 01 [Baha][Digital][Scan.FHD][CHT][CBZ]", "Sequential-Series Title S2", "Lilith-Raws", 1)]
-        [TestCase("[Lilith-Raws x WitEx.io] 盾之勇者成名录 / Sequential-Series Title S02 - 03 [Baha][Digital][Scan.FHD][CHT][CBZ] [557.3MB]", "Sequential-Series Title S2", "Lilith-Raws x WitEx.io", 3)]
+        [TestCase("[Lilith-Raws] 在地下城尋求邂逅是否搞錯了什麼 / Sequential-Series Title S04 - 12 [Baha][Digital][Scan.FHD][CHT][CBZ]", "Sequential-Series Title", "Lilith-Raws", 12)]
+        [TestCase("[Lilith-Raws] 魔王學院的不適任者 / Sequential-Series Title S02 - 01 [Baha][Digital][Scan.FHD][CHT][CBZ]", "Sequential-Series Title", "Lilith-Raws", 1)]
+        [TestCase("[Lilith-Raws x WitEx.io] 盾之勇者成名录 / Sequential-Series Title S02 - 03 [Baha][Digital][Scan.FHD][CHT][CBZ] [557.3MB]", "Sequential-Series Title", "Lilith-Raws x WitEx.io", 3)]
         [TestCase("[SweetSub&LoliHouse] 来自深渊 烈日黄金乡 / Sequential-Series Title S2 - 07 [Scan.FHD][简繁日内封字幕]", "Sequential-Series Title S2", "SweetSub&LoliHouse", 7)]
         [TestCase("[LoliHouse] Love Live! 虹咲学园学园偶像同好会 第二季 / Sequential-Series Title S2 - 10 [Scan.FHD][简繁内封字幕]", "Sequential-Series Title S2", "LoliHouse", 10)]
         [TestCase("[澄空学园&雪飘工作室&LoliHouse] 辉夜大小姐想让我告白 第三季 / Sequential-Series Title S3 - 06 [Scan.FHD][简繁内封字幕]", "Sequential-Series Title S3", "澄空学园&雪飘工作室&LoliHouse", 6)]
         [TestCase("[诸神字幕组][致不灭的你 第二季][Sequential-Series Title S2][10][简繁日语字幕][Scan.FHD][CBZ]", "Sequential-Series Title S2", "诸神字幕组", 10)]
         [TestCase("[NC-Raws] 魔王学院的不适任者～史上最强的魔王始祖，转生就读子孙们的学校～第二季 / Sequential-Series Title S2 - 01 (Baha 1920x1080 CBZ)", "Sequential-Series Title S2", "NC-Raws", 1)]
-        [TestCase("[Lilith-Raws] Sequential-Series Title S02 - 11 [Baha][Digital][Scan.FHD][CHT][CBZ].cbz", "Sequential-Series Title S2", "Lilith-Raws", 11)]
-        [TestCase("[天月搬运组] 不要欺负我，长瀞同学 2nd Attack / Sequential-Series Title S02 - 01 [Scan.FHD][简繁日外挂]", "Sequential-Series Title S2", "天月搬运组", 1)]
-        [TestCase("[Skymoon-Raws] 怕痛的我，把防御力点满就对了 第二季 / Sequential-Series Title S02 - 01 [ViuTV][Digital][Scan.FHD][繁体外挂][CBZ](正式版本) ", "Sequential-Series Title S2", "Skymoon-Raws", 1)]
-        [TestCase("[Skymoon-Raws] Sequential-Series Title S02 - 01 [ViuTV][CHT][Digital][Scan.FHD][CBZ]", "Sequential-Series Title S2", "Skymoon-Raws", 1)]
-        [TestCase("[orion origin] Sequential-Series Title S02[07][Scan.FHD][CHS][ENG＆JPN stidio]", "Sequential-Series Title S2", "orion origin", 7)]
-        [TestCase("[UHA-WINGS][Sequential-Series Title S02][01][Scan.FHD][CHT].cbz", "Sequential-Series Title S2", "UHA-WINGS", 1)]
+        [TestCase("[Lilith-Raws] Sequential-Series Title S02 - 11 [Baha][Digital][Scan.FHD][CHT][CBZ].cbz", "Sequential-Series Title", "Lilith-Raws", 11)]
+        [TestCase("[天月搬运组] 不要欺负我，长瀞同学 2nd Attack / Sequential-Series Title S02 - 01 [Scan.FHD][简繁日外挂]", "Sequential-Series Title", "天月搬运组", 1)]
+        [TestCase("[Skymoon-Raws] 怕痛的我，把防御力点满就对了 第二季 / Sequential-Series Title S02 - 01 [ViuTV][Digital][Scan.FHD][繁体外挂][CBZ](正式版本) ", "Sequential-Series Title", "Skymoon-Raws", 1)]
+        [TestCase("[Skymoon-Raws] Sequential-Series Title S02 - 01 [ViuTV][CHT][Digital][Scan.FHD][CBZ]", "Sequential-Series Title", "Skymoon-Raws", 1)]
+        [TestCase("[orion origin] Sequential-Series Title S02[07][Scan.FHD][CHS][ENG＆JPN stidio]", "Sequential-Series Title", "orion origin", 7)]
+        [TestCase("[UHA-WINGS][Sequential-Series Title S02][01][Scan.FHD][CHT].cbz", "Sequential-Series Title", "UHA-WINGS", 1)]
         [TestCase("[Suzuya Raws] 腼腆英雄 东京夺还篇 / Series 2nd Volume - 01 [Digital Scan.FHD][Multi-Subs]", "Series 2nd Volume", "Suzuya Raws", 1)]
         [TestCase("[ANi] SERIES / SERIES 靦腆英雄 - 11 [Scan.FHD][Baha][Digital][CHT][CBZ]", "SERIES", "ANi", 11)]
         [TestCase("[Q] 全职高手 第3季 / Series S3 - 09 (Scan.FHD Retail Multi-Sub)", "Series S3", "Q", 9)]
         [TestCase("[Q] 全职高手 第3季 | Series S3 - 09 (Scan.FHD Retail Multi-Sub)", "Series S3", "Q", 9)]
-        public void should_parse_chinese_sequential_volume_chapter_releases(string postTitle, string title, string subgroup, int absoluteChapterNumber)
+        public void should_parse_chinese_sequential_volume_chapter_releases(string postTitle, string title, string subgroup, int chapterNumber)
         {
             postTitle = XmlCleaner.ReplaceUnicode(postTitle);
 
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ReleaseGroup.Should().Be(subgroup);
-            result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
+
+            if (result.VolumeNumber > 0)
+            {
+                result.ChapterNumbers.Single().Should().Be(chapterNumber);
+            }
+            else
+            {
+                result.AbsoluteChapterNumbers.Single().Should().Be(chapterNumber);
+            }
         }
 
         [TestCase("[喵萌奶茶屋&LoliHouse]玛娜利亚魔法学院/巴哈姆特之怒Sequential Series Title - 03 [Scan.FHD][简繁内封字幕]", "巴哈姆特之怒Sequential Series Title", "喵萌奶茶屋&LoliHouse", 3)]
