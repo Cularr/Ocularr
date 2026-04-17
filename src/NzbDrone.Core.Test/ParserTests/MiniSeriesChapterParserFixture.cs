@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Test.ParserTests
     public class MiniSeriesChapterParserFixture : CoreTest
     {
         [TestCase("The.Big.Series.Leader.Part.2.ScanSD-SYS", "The Big Series Leader", 2)]
-        [TestCase("kill-roy-was-here-e07-ScanHD", "kill-roy-was-here", 7)]
+        [TestCase("kill-roy-was-here-c07-ScanHD", "kill-roy-was-here", 7)]
         [TestCase("Series and Show 2012 Part 1 REPACK ScanHD Scan-2HD", "Series and Show 2012", 1)]
         [TestCase("Series Show.2016.C04.Power.ScanHD.Digital-MARS", "Series Show 2016", 4)]
 

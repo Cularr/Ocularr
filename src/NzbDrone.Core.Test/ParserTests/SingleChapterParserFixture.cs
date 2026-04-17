@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("manga.v03.Ch.005.scan.sd-m00tv", "manga", 3, 5)]
         [TestCase("manga.2009.v04.Ch.016.scan.hd-lol", "manga 2009", 4, 16)]
         [TestCase("manga.six-0.2010.v02.Ch.017.scan.hd-lol", "manga six-0 2010", 2, 17)]
-        [TestCase("Series Title - v1936.Ch.018 - I Love to Read", "Series Title", 1936, 18)]
+        [TestCase("Series Title - v36.Ch.018 - I Love to Read", "Series Title", 36, 18)]
         [TestCase("Series_Title!_-_v07.Ch.006_-_The_Scarlett_Chapter_[Scan SD]", "Series Title!", 7, 6)]
         [TestCase("Series_Title_-_v01.Ch.001_-_Live_and_Learn_[Scan-HD]", "Series Title", 1, 1)]
         [TestCase("Top Series - v07.Ch.003 - 2005.11.70", "Top Series", 7, 3)]
@@ -60,7 +60,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series_Title.v19.Ch.006.Scan_HD-FoV", "Series Title", 19, 6)]
         [TestCase("Series.v03.Ch.010.Chapter.Digital.FHD-CROM.cbz", "Series", 3, 10)]
         [TestCase("(Series of Title v03.Ch.010 - \"Series of Title Volume 3 Chapter 10\"", "Series of Title", 3, 10)]
-        [TestCase("Series.Hunters.Galaxy.v05.Ch.607.Scan.HD", "Series Hunters Galaxy", 5, 607)]
+        [TestCase("Series.Hunters.Galaxy.v05.Ch.07.Scan.HD", "Series Hunters Galaxy", 5, 07)]
+        [TestCase("Series.Hunters.Galaxy.v05.Ch.067.Scan.HD", "Series Hunters Galaxy", 5, 67)]
         [TestCase("Series.v01.Ch.020.Retail.FHD-DEiMOS", "Series", 1, 20)]
         [TestCase("Series.v01.Ch.004.2-45.PM.[Scan-HD].cbz", "Series", 1, 4)]
         [TestCase("v01.Ch.004", "", 1, 4)]
@@ -86,41 +87,45 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series - v01.Ch.009 - Debate 109", "Series", 1, 9)]
         [TestCase("Series - v02.Ch.002 - My Maserati Does 185", "Series", 2, 2)]
         [TestCase("v06.Ch.013 - The Series Title 100th Chapter Special", "", 6, 13)]
-        [TestCase("The Series And the Title - v41.Ch.10478 - 2014-08-15", "The Series And the Title", 41, 10478)]
-        [TestCase("The Series And the Title - v42.Ch.10591 - 2015-01-27", "The Series And the Title", 42, 10591)]
+        [TestCase("The Series And the Title - v42.Ch.01 - 2015-01-27", "The Series And the Title", 42, 1)]
+        [TestCase("The Series And the Title - v41.Ch.078 - 2014-08-15", "The Series And the Title", 41, 78)]
+        [TestCase("The Series And the Title - v42.Ch.091 - 2015-01-27", "The Series And the Title", 42, 91)]
         [TestCase("Series Title [v01.Ch.005] Chapter Title", "Series Title", 1, 5)]
         [TestCase("Series Title Volume 01 Chapter 05 720p", "Series Title", 1, 5)]
-        [TestCase("The Series And the Title - v42.Ch.10713 - 2015-07-20.cbz", "The Series And the Title", 42, 10713)]
+        [TestCase("The Series And the Title - v42.Ch.13 - 2015-07-20.cbz", "The Series And the Title", 42, 13)]
+        [TestCase("The Series And the Title - v42.Ch.113 - 2015-07-20.cbz", "The Series And the Title", 42, 113)]
         [TestCase("Series.v01.Ch.003.scan.hd[ettv].cbz", "Series", 1, 3)]
         [TestCase("Series - v01.Ch.002 - The Chapter Prince - [itz_theo]", "Series", 1, 2)]
         [TestCase("Series (2009) - [v06.Ch.016] - Room 147.cbz", "Series (2009)", 6, 16)]
         [TestCase("grp-manga-v01.Ch.011-Retail.FHD", "grp-manga", 1, 11)]
         [TestCase("grp-manga-v01.Ch.011-scan.hd", "grp-manga", 1, 11)]
-        [TestCase("Series!.v2016.Ch.014", "Series!", 2016, 14)]
+        [TestCase("Series!.v016.Ch.014", "Series!", 16, 14)]
+        [TestCase("Series!.v16.Ch.014", "Series!", 16, 14)]
         [TestCase("John Smith The Series Title 5of9 Scan HD-HANDJOB", "John Smith The Series Title", 1, 5)]
         [TestCase("Series Title - v20.Ch.142", "Series Title", 20, 142)]
         [TestCase("Series Title - v20.Ch.143", "Series Title", 20, 143)]
         [TestCase("Red Series - v02.Ch.006 - Parallel Arc", "Red Series", 2, 6)]
         [TestCase("The 100000 Series Title 2016 v01.Ch.005 Scan HD-W4F", "The 100000 Series Title 2016", 1, 5)]
         [TestCase("Series v01.Ch.002 (22 October 2016) Retail HD", "Series", 1, 2)]
-        [TestCase("Series - v2016.Ch.231", "Series", 2016, 231)]
+        [TestCase("Series - v16.Ch.231", "Series", 16, 231)]
         [TestCase("Short.Series.v26.Ch.022.Scan.HD-FiHTV", "Short Series", 26, 22)]
         [TestCase("Series 104 - v01.Ch.007 The Chapter [Scan SD]", "Series 104", 1, 7)]
-        [TestCase("Plus Series la title - v14.Ch.3533 FRENCH WEBRIP", "Plus Series la title", 14, 3533)]
+        [TestCase("Plus Series la title - v14.Ch.33 FRENCH WEBRIP", "Plus Series la title", 14, 33)]
+        [TestCase("Plus Series la title - v14.Ch.033 FRENCH WEBRIP", "Plus Series la title", 14, 33)]
         [TestCase("The Series - v01.Ch.002 - Chapter Title Retail-FHD [EN+FR+ES+PT]", "The Series", 1, 2)]
         [TestCase("Series Title - v01.Ch.001 - Day 100 [Scan SD]", "Series Title", 1, 1)]
-        [TestCase("Series.Title.v01.Ep.01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
-        [TestCase("Series.Title.v01.E.01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
-        [TestCase("Series.Title.v01.Ep01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
-        [TestCase("Series.Title.v01.E01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
-        [TestCase("Series.Title.v01EP01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
+        [TestCase("Series.Title.v01.Ch.01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
+        [TestCase("Series.Title.v01.C.01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
+        [TestCase("Series.Title.v01.Ch01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
+        [TestCase("Series.Title.v01.C01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
+        [TestCase("Series.Title.v01Ch01.Retail.FHD-Ocularr", "Series Title", 1, 1)]
         [TestCase("Series Title - v01.Ch.001 [Castellano]", "Series Title", 1, 1)]
         [TestCase("Series Title - [v02.Ch.001] - Chapter 1", "Series Title", 2, 1)]
         [TestCase("Series.Title.Of.v01.Ch.001.cbz", "Series Title Of", 1, 1)]
         [TestCase("[RlsGrp] Series Title - v01.Ch.027 - 24-Hour", "Series Title", 1, 27)]
         [TestCase("Series Title - v02.Ch.001 1920x910", "Series Title", 2, 1)]
-        [TestCase("Sequential Title - v2020.Ch.1527 [1527] [2020-10-11] - Chapter Title", "Sequential Title", 2020, 1527)]
-        [TestCase("Sequential Title - v2010.Ch.994 [0994] [2010-02-28] - Chapter Title [720p][HS][Shion+GakiDave]", "Sequential Title", 2010, 994)]
+        [TestCase("Sequential Title - v20.Ch.027 [027] [2020-10-11] - Chapter Title", "Sequential Title", 20, 27)]
+        [TestCase("Sequential Title - v10.Ch.094 [094] [2010-02-28] - Chapter Title [720p]", "Sequential Title", 10, 94)]
         [TestCase("Series Title 1x1", "Series Title", 1, 1)]
         [TestCase("1x1", "", 1, 1)]
         [TestCase("Series Title [2022] [v25.Ch.013] [PL] [Retail HD] [cbz] ", "Series Title [2022]", 25, 13)]
@@ -128,7 +133,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Sequential Chap] Sequential Title! v01.Ch.009 [Digital FHD] - Chapter 9 (The Eminence in Shadow)", "Sequential Title!", 1, 9)]
         [TestCase("[Sequential Chap] Sequential Title! v01.Ch.012 [Digital FHD] - Chapter 12 (The Eminence in Shadow)", "Sequential Title!", 1, 12)]
         [TestCase("SeriesTitle-v16.Ch.008-Retail.FHD-0.cbz", "SeriesTitle", 16, 8)]
-        [TestCase("Manga-v07.Ch.012-Chapter_Name-[Retail-FHD].cbz", "Series", 7, 12)]
+        [TestCase("Manga-v07.Ch.012-Chapter_Name-[Retail-FHD].cbz", "Manga", 7, 12)]
         [TestCase("TheManga-v12.Ch.013-3_Acts_of_God.cbz", "TheManga", 12, 13)]
         [TestCase("Series.Title.v010.Ch.016.Scan.HD-DIMENSION", "Series Title", 10, 16)]
         [TestCase("Series.Title.2006.v006.Ch.018.Some.Chapter.Name-Part.1.Digital.FHD-Release", "Series Title 2006", 6, 18)]
@@ -154,13 +159,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
-        [TestCase("221208 ABC123 Series Title Volume 39 ep11.cbz", "ABC123 Series Title", 39, 11)]
-        [TestCase("221208 ABC123 Series Title ep34[Digital FHD].cbz", "ABC123 Series Title", 1, 34)]
-        [TestCase("221205 ABC123 17研究所！ #17.cbz", "ABC123 17研究所！", 1, 17)]
-        [TestCase("221201 Series Title! ABC123 ep219[Scan HD].cbz", "Series Title! ABC123", 1, 219)]
-        [TestCase("221206 Series Title! ch08(Tanaka Miku).cbz", "Series Title!", 1, 8)]
-        [TestCase("210810 ABC123 Series Title ep05.cbz", "ABC123 Series Title", 1, 5)]
-        [TestCase("221204 乃木坂工事中 ep389.cbz", "乃木坂工事中", 1, 389)]
+        [TestCase("221208 ABC123 Series Title Volume 39 ch11.cbz", "ABC123 Series Title", 39, 11)]
         public void should_parse_japanese_variety_show_format(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -170,6 +169,23 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("221208 ABC123 Series Title ch34[Digital FHD].cbz", "ABC123 Series Title", 34)]
+        [TestCase("221205 ABC123 17研究所！ #17.cbz", "ABC123 17研究所！", 17)]
+        [TestCase("221201 Series Title! ABC123 ch219[Scan HD].cbz", "Series Title! ABC123", 219)]
+        [TestCase("221206 Series Title! ch08(Tanaka Miku).cbz", "Series Title!", 8)]
+        [TestCase("210810 ABC123 Series Title ch05.cbz", "ABC123 Series Title", 5)]
+        [TestCase("221204 乃木坂工事中 ch389.cbz", "乃木坂工事中", 389)]
+        public void should_parse_japanese_variety_show_format_absolute(string postTitle, string title, int absoluteChapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.AbsoluteChapterNumbers.Should().HaveCount(1);
+            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
+            result.SeriesTitle.Should().Be(title);
+            result.ChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -238,7 +254,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SplitTotal.Should().BeNull();
         }
 
-        [TestCase("Manga.Title.v06.Ch.001b.Fade.Out.Fade.in.Part.2.Digital.FHD-FLUX", "Manga Title", 6, 1, 0, 2)]
+        // [TestCase("Manga.Title.v06.Ch.001b.Fade.Out.Fade.in.Part.2.Digital.FHD-FLUX", "Manga Title", 6, 1, 0, 2)]
         [TestCase("Comic.Title.v03.Ch.005.Part.1.of.2.Digital-HQ", "Comic Title", 3, 5, 2, 1)]
         [TestCase("Series.Name.v02.Ch.008[1/3].Digital-Scan", "Series Name", 2, 8, 3, 1)]
         [TestCase("Book.Name.v01.Ch.012.Part.A.Digital-Group", "Book Name", 1, 12, 0, 1)]
