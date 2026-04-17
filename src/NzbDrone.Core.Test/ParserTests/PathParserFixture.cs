@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase(@"01-03\The Series Title (2010) - 1x01-02-03 - Chapter Title Scan-HD Proper", "The Series Title (2010)", 1, new[] { 1, 2, 3 })]
-        [TestCase(@"Volume 2\E05-06 - Chapter Title Retail-HD Proper", "", 2, new[] { 5, 6 })]
+        [TestCase(@"Volume 2\C05-06 - Chapter Title Retail-HD Proper", "", 2, new[] { 5, 6 })]
         public void should_parse_multi_chapter_from_path(string path, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());

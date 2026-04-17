@@ -252,7 +252,7 @@ namespace NzbDrone.Core.Parser
                 {
                     ResolutionTier.CAM => Quality.WebRipCAM,
                     ResolutionTier.SD => Quality.WebRipSD,
-                    ResolutionTier.HD => Quality.WebRipSD,
+                    ResolutionTier.HD => Quality.WebRipHD,
                     ResolutionTier.FHD => Quality.WebRipFHD,
                     ResolutionTier.UHD => Quality.ScanUHD,
                     _ => Quality.Unknown
@@ -338,9 +338,14 @@ namespace NzbDrone.Core.Parser
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
 
-            if (RepackRegex().IsMatch(normalizedName))
+            var repackRegexResult = RepackRegex().Match(normalizedName);
+
+            if (repackRegexResult.Success)
             {
-                result.Revision.Version = versionRegexResult.Success ? Convert.ToInt32(versionRegexResult.Groups["version"].Value) + 1 : 2;
+                var repackNum = repackRegexResult.Groups["repacknum"].Success
+                    ? Convert.ToInt32(repackRegexResult.Groups["repacknum"].Value)
+                    : 1;
+                result.Revision.Version = repackNum + 1;
                 result.Revision.IsRepack = true;
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
@@ -406,10 +411,10 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\b(?<proper>proper|fix)\b", RegexOptions.IgnoreCase)]
         private static partial Regex ProperRegex();
 
-        [GeneratedRegex(@"\b(?<repack>repack\d?|rerip\d?|v\d+)\b", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();
 
-        [GeneratedRegex(@"\bv(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"(?:\b|(?<=\d))v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
         private static partial Regex VersionRegex();
 
         [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]

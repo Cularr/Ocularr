@@ -1,12 +1,13 @@
 using System.Linq;
 using System.Text.RegularExpressions;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Parser;
 
 public static class ReleaseGroupParser
 {
-    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:HDTV|SDTV|480p|576p|720p|1080p|2160p)))(?<!(?:HDTV|SDTV|WEB-DL|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-HD|DTS-X|DTS-MA|DTS-ES|-ES|-EN|-CAT|-GER|-FRA|-FRE|-ITA|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)\]$",
+    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)))(?<!(?:-EN|-ES|-DE|-FR|-IT|-JP|-KR|-CN|-TW|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)\]$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex InvalidReleaseGroupRegex = new(@"^([se]\d+|[0-9a-f]{8})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -14,11 +15,14 @@ public static class ReleaseGroupParser
     private static readonly Regex AnimeReleaseGroupRegex = new(@"^(?:\[(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    // Handle Exception Release Groups that don't follow -RlsGrp; Manual List
-    // name only...be very careful with this last; high chance of false positives
+    private static readonly Regex P2PComicReleaseGroupRegex = new(
+        @"(?:\(Digital(?:-Compilation)?\)\s*\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex QualityTermRegex = new(@"^(Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex ExceptionReleaseGroupRegexExact = new(@"(?:(?<releasegroup>Fight-BB|VARYG|E\.N\.D|KRaLiMaRKo|BluDragon|DarQ|KCRT|BEN[_. ]THE[_. ]MEN|TAoE|QxR|Vialle)\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    // groups whose releases end with RlsGroup) or RlsGroup]
     private static readonly Regex ExceptionReleaseGroupRegex = new(@"(?<=[._ \[])(?<releasegroup>(Joy|ImE|UTR|t3nzin|Anime Time|Project Angel|Hakata Ramen|HONE|Vyndros|SEV|Garshasp|Kappa|Natty|RCVR|SAMPA|YOGI|r00t|EDGE2020|Celdra)(?=\]|\)))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly RegexReplace CleanReleaseGroupRegex = new(@"^(.*?[-._ ](S\d+E\d+)[-._ ])|(-(RP|1|NZBGeek|\[N-Z-B\]|Obfuscated|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$",
@@ -29,6 +33,27 @@ public static class ReleaseGroupParser
     {
         title = title.Trim();
         title = FileExtensions.RemoveFileExtension(title);
+
+        var p2pMatch = P2PComicReleaseGroupRegex.Match(title);
+
+        if (p2pMatch.Success)
+        {
+            var bracketed = p2pMatch.Groups["bracketed"];
+
+            if (bracketed.Success && bracketed.Value.IsNotNullOrWhiteSpace())
+            {
+                return bracketed.Value;
+            }
+
+            var underscoreGroup = p2pMatch.Groups["underscoregroup"];
+
+            if (underscoreGroup.Success)
+            {
+                return underscoreGroup.Value;
+            }
+
+            return p2pMatch.Groups["releasegroup"].Value;
+        }
 
         var earlyAnimeMatch = AnimeReleaseGroupRegex.Match(title);
 
@@ -88,6 +113,11 @@ public static class ReleaseGroupParser
             }
 
             if (InvalidReleaseGroupRegex.IsMatch(group))
+            {
+                return null;
+            }
+
+            if (QualityTermRegex.IsMatch(group))
             {
                 return null;
             }
