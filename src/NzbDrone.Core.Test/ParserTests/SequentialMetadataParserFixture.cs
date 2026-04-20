@@ -51,6 +51,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Rillant] Series Title! - Ch.093 (ScanHD 10bit) [10BBF2EA].cbz", "10BBF2EA")]
         [TestCase("[Aquila] Series Title! - Ch.100 (ScanHD 10bit) [008BF28B].cbz", "008BF28B")]
         [TestCase("[1r0n] Series Title! - Ch.264 (ScanHD 10bit) [000BF10B].cbz", "000BF10B")]
+        [TestCase("[1r0n] Series Title! - Ch.265 (ScanHD 10bit) [000BF10B].cbz", "000BF10B")]
+        [TestCase("[1r0n] Series Title! - CH-265 (ScanHD 10bit) [000BF10B].cbz", "000BF10B")]
         [TestCase("[SubsPlease] Series Title! - Ch.079 (ScanHD 8bit) [8B8BF2EA].cbz", "8B8BF2EA")]
         [TestCase("[nao] Series Title! - Ch.291 (ScanHD 8bit) [10B10BEA].cbz", "10B10BEA")]
         public void should_parse_release_hashes_with_10b_or_8b(string postTitle, string hash)
@@ -58,6 +60,16 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ReleaseHash.Should().Be(hash);
+        }
+
+        [TestCase("[Release] Series 01 (Hi10x264) [HASH].mkv")]
+        [TestCase("[Release] Series 01 (10bit HEVC x265) [HASH].mkv")]
+        [TestCase("[Release] Series 01 (h264) [HASH].mkv")]
+        [TestCase("[Release] Series 01 (h.265) [HASH].mkv")]
+        public void should_correctly_parse_real_codec_variants(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull("Title should parse successfully: " + postTitle);
         }
     }
 }

@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanSD, new Revision(version: 2)), FullVolume = true },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)), FullVolume = true },
                 Chapters = _chapters.ToList()
             };
 
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = new List<Chapter>()
             };
         }

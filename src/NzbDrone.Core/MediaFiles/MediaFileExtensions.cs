@@ -13,26 +13,26 @@ namespace NzbDrone.Core.MediaFiles
             _fileExtensions = new Dictionary<string, Quality>(StringComparer.OrdinalIgnoreCase)
             {
                 // WebRip/Archive formats
-                { ".cbf", Quality.WebRipSD },
-                { ".pdf", Quality.WebRipSD },
-                { ".zip", Quality.WebRipSD },
-                { ".rar", Quality.WebRipSD },
-                { ".7z", Quality.WebRipSD },
-                { ".tar", Quality.WebRipSD },
-                { ".ace", Quality.ScanSD },
+                { ".cbf", Quality.WebRipLQ },
+                { ".pdf", Quality.WebRipLQ },
+                { ".zip", Quality.WebRipLQ },
+                { ".rar", Quality.WebRipLQ },
+                { ".7z", Quality.WebRipLQ },
+                { ".tar", Quality.WebRipLQ },
+                { ".ace", Quality.ScanLQ },
 
                 // Comic formats
-                { ".cbz", Quality.ScanSD },
-                { ".cbr", Quality.ScanSD },
-                { ".cb7", Quality.ScanSD },
-                { ".cbt", Quality.ScanSD },
-                { ".cba", Quality.ScanSD },
+                { ".cbz", Quality.ScanLQ },
+                { ".cbr", Quality.ScanLQ },
+                { ".cb7", Quality.ScanLQ },
+                { ".cbt", Quality.ScanLQ },
+                { ".cba", Quality.ScanLQ },
 
                 // Digital formats
-                { ".epub", Quality.DigitalSD },
-                { ".mobi", Quality.DigitalSD },
-                { ".azw", Quality.DigitalSD },
-                { ".azw3", Quality.DigitalSD },
+                { ".epub", Quality.DigitalLQ },
+                { ".mobi", Quality.DigitalLQ },
+                { ".azw", Quality.DigitalLQ },
+                { ".azw3", Quality.DigitalLQ },
             };
         }
 

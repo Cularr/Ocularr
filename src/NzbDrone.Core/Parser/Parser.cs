@@ -1709,7 +1709,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex NormalizeRegex();
 
         // Simple title - removes quality/resolution info
-        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|[xh][\W_]?26[456]|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?(b(?![a-z0-9])|bit)|(?:WebRip|Scan|Retail|Hybrid|Digital|Master)[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector)?|(?:CAM|SD|HD|FHD|UHD|Vector)[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master)?)\s*?", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|(?:x[\W_]?26[456]|(?<![a-z0-9])h[\W_]?26[456])|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?(b(?![a-z0-9])|bit)|(?:WebRip|Scan|Retail|Hybrid|Digital|Master)[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector)?|(?:CAM|SD|HD|FHD|UHD|Vector)[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master)?)\s*?", RegexOptions.IgnoreCase)]
         public static partial Regex SimpleTitleRegex();
     }
 }

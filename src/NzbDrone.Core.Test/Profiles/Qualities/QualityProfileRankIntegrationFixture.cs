@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Test.Qualities
         [Test]
         public void quality_sort_orders_history_across_two_profiles_by_normalized_score()
         {
-            var profileA = AddProfile("A", Quality.ScanHD, Quality.ScanSD, Quality.ScanHD);
-            var profileB = AddProfile("B", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
+            var profileA = AddProfile("A", Quality.ScanMQ, Quality.ScanLQ, Quality.ScanMQ);
+            var profileB = AddProfile("B", Quality.HybridHQ, Quality.ScanLQ, Quality.ScanMQ, Quality.RetailHQ, Quality.HybridHQ);
 
             var seriesA = AddSeries("a", profileA.Id);
             var seriesB = AddSeries("b", profileB.Id);
@@ -42,9 +42,9 @@ namespace NzbDrone.Core.Test.Qualities
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
 
-            InsertHistory(seriesA.Id, chapterA.Id, Quality.ScanHD);
-            InsertHistory(seriesB.Id, chapterB1.Id, Quality.ScanHD);
-            InsertHistory(seriesB.Id, chapterB2.Id, Quality.HybridFHD);
+            InsertHistory(seriesA.Id, chapterA.Id, Quality.ScanMQ);
+            InsertHistory(seriesB.Id, chapterB1.Id, Quality.ScanMQ);
+            InsertHistory(seriesB.Id, chapterB2.Id, Quality.HybridHQ);
 
             var spec = new PagingSpec<ChapterHistory>
             {
@@ -61,23 +61,23 @@ namespace NzbDrone.Core.Test.Qualities
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.ScanHD.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanHD.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridFHD.Id));
+            rows[0].Should().Be((seriesB.Id, Quality.ScanMQ.Id));
+            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanMQ.Id));
+            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridHQ.Id));
         }
 
         [Test]
         public void quality_sort_orders_blocklist_across_two_profiles_by_normalized_score()
         {
-            var profileA = AddProfile("A", Quality.ScanHD, Quality.ScanSD, Quality.ScanHD);
-            var profileB = AddProfile("B", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
+            var profileA = AddProfile("A", Quality.ScanMQ, Quality.ScanLQ, Quality.ScanMQ);
+            var profileB = AddProfile("B", Quality.HybridHQ, Quality.ScanLQ, Quality.ScanMQ, Quality.RetailHQ, Quality.HybridHQ);
 
             var seriesA = AddSeries("a", profileA.Id);
             var seriesB = AddSeries("b", profileB.Id);
 
-            InsertBlocklist(seriesA.Id, Quality.ScanHD);
-            InsertBlocklist(seriesB.Id, Quality.ScanHD);
-            InsertBlocklist(seriesB.Id, Quality.HybridFHD);
+            InsertBlocklist(seriesA.Id, Quality.ScanMQ);
+            InsertBlocklist(seriesB.Id, Quality.ScanMQ);
+            InsertBlocklist(seriesB.Id, Quality.HybridHQ);
 
             var spec = new PagingSpec<Blocklist>
             {
@@ -94,20 +94,20 @@ namespace NzbDrone.Core.Test.Qualities
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.ScanHD.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanHD.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridFHD.Id));
+            rows[0].Should().Be((seriesB.Id, Quality.ScanMQ.Id));
+            rows.Skip(1).Should().Contain((seriesA.Id, Quality.ScanMQ.Id));
+            rows.Skip(1).Should().Contain((seriesB.Id, Quality.HybridHQ.Id));
         }
 
         [Test]
         public void quality_sort_orders_cutoff_unmet_by_normalized_score()
         {
-            var profile = AddProfile("A", Quality.HybridFHD, Quality.ScanSD, Quality.ScanHD, Quality.RetailFHD, Quality.HybridFHD);
+            var profile = AddProfile("A", Quality.HybridHQ, Quality.ScanLQ, Quality.ScanMQ, Quality.RetailHQ, Quality.HybridHQ);
             var series = AddSeries("a", profile.Id);
 
-            var sdFile = InsertChapterFile(Quality.ScanSD);
-            var hdFile = InsertChapterFile(Quality.ScanHD);
-            var webFile = InsertChapterFile(Quality.RetailFHD);
+            var sdFile = InsertChapterFile(Quality.ScanLQ);
+            var hdFile = InsertChapterFile(Quality.ScanMQ);
+            var webFile = InsertChapterFile(Quality.RetailHQ);
 
             AddChapter(series.Id, 1, 1, sdFile.Id);
             AddChapter(series.Id, 1, 2, hdFile.Id);
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.Qualities
 
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
-                new(profile.Id, new[] { Quality.ScanSD.Id, Quality.ScanHD.Id, Quality.RetailFHD.Id })
+                new(profile.Id, new[] { Quality.ScanLQ.Id, Quality.ScanMQ.Id, Quality.RetailHQ.Id })
             };
 
             var spec = new PagingSpec<Chapter>

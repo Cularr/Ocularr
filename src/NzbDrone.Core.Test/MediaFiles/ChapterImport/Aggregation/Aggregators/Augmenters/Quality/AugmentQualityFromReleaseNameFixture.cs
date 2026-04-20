@@ -24,12 +24,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
         {
             _hdtvParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                .With(p => p.Quality =
-                                                                   new QualityModel(Core.Qualities.Quality.ScanHD))
+                                                                   new QualityModel(Core.Qualities.Quality.ScanMQ))
                                                                .Build();
 
             _webdlParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                 .With(p => p.Quality =
-                                                                    new QualityModel(Core.Qualities.Quality.RetailHD))
+                                                                    new QualityModel(Core.Qualities.Quality.RetailMQ))
                                                                 .Build();
 
             _localChapter = Builder<LocalChapter>.CreateNew()
@@ -55,11 +55,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
-        [TestCase("Batman.V01.720p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
-        [TestCase("Spider-Man.V01.1080p.Scan", QualitySource.Scan, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
-        [TestCase("Naruto.V01.Retail.HD", QualitySource.Retail, Confidence.Tag, ResolutionTier.HD, Confidence.Tag)]
-        [TestCase("Berserk.V01.SD", QualitySource.WebRip, Confidence.Fallback, ResolutionTier.SD, Confidence.Tag)]
-        [TestCase("One.Piece.V01.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.SD, Confidence.Fallback)]
+        [TestCase("Batman.V01.720p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
+        [TestCase("Spider-Man.V01.1080p.Scan", QualitySource.Scan, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
+        [TestCase("Naruto.V01.Retail.HD", QualitySource.Retail, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
+        [TestCase("Naruto.V01.Retail.HQ", QualitySource.Retail, Confidence.Tag, ResolutionTier.HQ, Confidence.Tag)]
+        [TestCase("Berserk.V01.SD", QualitySource.WebRip, Confidence.Fallback, ResolutionTier.LQ, Confidence.Tag)]
+        [TestCase("One.Piece.V01.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.LQ, Confidence.Fallback)]
         public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, ResolutionTier resolution, Confidence resolutionConfidence)
         {
             Mocker.GetMock<IDownloadHistoryService>()

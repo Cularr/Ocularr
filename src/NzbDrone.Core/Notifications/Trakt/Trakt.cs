@@ -293,6 +293,7 @@ namespace NzbDrone.Core.Notifications.Trakt
         {
             var traktSource = source switch
             {
+                QualitySource.Cam => "cam",
                 QualitySource.WebRip => "digital",
                 QualitySource.Digital => "digital",
                 QualitySource.Retail => "bluray",
@@ -310,11 +311,11 @@ namespace NzbDrone.Core.Notifications.Trakt
             // For comics, we don't have interlaced content, so always use "p" suffix
             var traktResolution = tier switch
             {
-                ResolutionTier.UHD => "uhd_4k",
-                ResolutionTier.FHD => "hd_1080p",
-                ResolutionTier.HD => "hd_720p",
-                ResolutionTier.SD => "sd_576p",
-                ResolutionTier.CAM => "sd_480p",
+                ResolutionTier.UHQ => "uhd_4k",
+                ResolutionTier.HQ => "hd_1080p",
+                ResolutionTier.MQ => "hd_720p",
+                ResolutionTier.LQ => "sd_576p",
+                ResolutionTier.ELQ => "sd_480p",
                 _ => string.Empty
             };
 

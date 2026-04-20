@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.HybridHD))
+                .With(c => c.Quality = new QualityModel(Quality.HybridMQ))
                 .Random(4)
                 .With(s => s.SeriesId = 12)
                 .BuildListOfNew();
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .With(c => c.SeriesId = _series1.Id)
                 .All()
                 .With(c => c.Id = 0)
-                .With(c => c.Quality = new QualityModel(Quality.HybridFHD))
+                .With(c => c.Quality = new QualityModel(Quality.HybridHQ))
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .BuildListOfNew();
 

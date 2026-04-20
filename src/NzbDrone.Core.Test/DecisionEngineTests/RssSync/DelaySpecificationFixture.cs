@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                    .Build();
 
             _profile.Items = new List<QualityProfileQualityItem>();
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHD });
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailHD });
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD });
+            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanMQ });
+            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailMQ });
+            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridMQ });
 
-            _profile.Cutoff = Quality.RetailHD.Id;
+            _profile.Cutoff = Quality.RetailMQ.Id;
 
             _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
             _remoteChapter.Release = new ReleaseInfo();
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanSD);
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanLQ);
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_be_false_when_quality_and_language_is_last_allowed_in_profile_and_bypass_disabled()
         {
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHD);
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridMQ);
             _remoteChapter.ParsedChapterInfo.Languages = new List<Language> { Language.French };
 
             _delayProfile.UsenetDelay = 720;
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _delayProfile.BypassIfHighestQuality = true;
 
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHD);
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridMQ);
             _remoteChapter.ParsedChapterInfo.Languages = new List<Language> { Language.French };
 
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHD);
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ);
             _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanSD);
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanLQ);
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
@@ -170,10 +170,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHD, new Revision(version: 2));
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
-            GivenExistingFile(new QualityModel(Quality.ScanHD), Language.English);
+            GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
 
             Mocker.GetMock<IUpgradableSpecification>()
@@ -191,10 +191,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHD, new Revision(real: 1));
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(real: 1));
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
-            GivenExistingFile(new QualityModel(Quality.ScanHD), Language.English);
+            GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
 
             Mocker.GetMock<IUpgradableSpecification>()
@@ -212,10 +212,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHD, new Revision(version: 2));
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
-            GivenExistingFile(new QualityModel(Quality.ScanHD), Language.English);
+            GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
 
             Mocker.GetMock<IUpgradableSpecification>()
@@ -230,10 +230,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_release_is_proper_for_existing_chapter_of_different_quality()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHD, new Revision(version: 2));
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailMQ, new Revision(version: 2));
             _remoteChapter.Release.PublishDate = DateTime.UtcNow;
 
-            GivenExistingFile(new QualityModel(Quality.ScanHD), Language.English);
+            GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
 
             _delayProfile.UsenetDelay = 720;
 

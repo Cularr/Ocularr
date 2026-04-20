@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                      })
                                      .Build();
 
-            _quality = new QualityModel(Quality.RetailSD);
+            _quality = new QualityModel(Quality.RetailLQ);
 
             _localChapter = new LocalChapter
             {

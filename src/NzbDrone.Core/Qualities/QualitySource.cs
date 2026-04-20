@@ -3,11 +3,12 @@ namespace NzbDrone.Core.Qualities
     public enum QualitySource
     {
         Unknown = 0,
-        WebRip = 1,      // Aggregator sites
-        Scan = 2,        // Generic scans
-        Retail = 3,      // Volume scans
-        Hybrid = 4,      // Mixed sources
-        Digital = 5,     // Official digital
-        Master = 6       // Publisher source files
+        Cam = 2,        // Pictures
+        WebRip = 4,     // Aggregator sites
+        Scan = 6,       // Generic scans
+        Retail = 8,     // Volume scans
+        Hybrid = 10,    // Mixed sources
+        Digital = 12,   // Official digital
+        Master = 14     // Publisher source files
     }
 }

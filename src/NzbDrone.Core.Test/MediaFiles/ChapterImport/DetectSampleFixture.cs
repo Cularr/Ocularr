@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
                 Chapters = chapters,
                 Series = _series,
-                Quality = new QualityModel(Quality.ScanHD),
+                Quality = new QualityModel(Quality.ScanMQ),
             };
         }
 

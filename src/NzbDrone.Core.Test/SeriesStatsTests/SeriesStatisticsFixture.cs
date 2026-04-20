@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             _chapterFile = Builder<ChapterFile>.CreateNew()
                                            .With(e => e.SeriesId = _series.Id)
-                                           .With(e => e.Quality = new QualityModel(Quality.ScanHD))
+                                           .With(e => e.Quality = new QualityModel(Quality.ScanMQ))
                                            .With(e => e.Languages = new List<Language> { Language.English })
                                            .BuildNew();
         }

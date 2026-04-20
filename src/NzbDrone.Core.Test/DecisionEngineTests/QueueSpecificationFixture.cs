@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                    .With(r => r.Series = _series)
                                                    .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
@@ -129,14 +129,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_everything_is_the_same()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.RetailSD),
+                    Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish }
                 })
                 .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -151,14 +151,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_quality_in_queue_is_lower()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanSD),
+                                                          Quality = new QualityModel(Quality.ScanLQ),
                                                           Languages = new List<Language> { Language.Spanish }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -172,14 +172,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_quality_in_queue_is_lower_but_language_is_higher()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanSD),
+                                                          Quality = new QualityModel(Quality.ScanLQ),
                                                           Languages = new List<Language> { Language.English }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _otherChapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.RetailSD)
+                                                          Quality = new QualityModel(Quality.RetailLQ)
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -211,9 +211,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_qualities_are_the_same_and_languages_are_the_same_with_higher_custom_format_score()
         {
-            _remoteChapter.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.FHD }) { Id = 1 } };
+            _remoteChapter.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.HQ }) { Id = 1 } };
 
-            var lowFormat = new List<CustomFormat> { new CustomFormat("Bad Format", new ResolutionSpecification { Value = (int)ResolutionTier.FHD }) { Id = 2 } };
+            var lowFormat = new List<CustomFormat> { new CustomFormat("Bad Format", new ResolutionSpecification { Value = (int)ResolutionTier.HQ }) { Id = 2 } };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_remoteChapter.CustomFormats.First(), lowFormat.First());
 
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.RetailSD),
+                    Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish },
                 })
                 .With(r => r.Release = _releaseInfo)
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.RetailSD),
+                                                          Quality = new QualityModel(Quality.RetailLQ),
                                                           Languages = new List<Language> { Language.Spanish },
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -259,14 +259,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_in_queue_is_better()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanHD),
+                                                          Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -285,7 +285,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanHD),
+                                                          Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -304,7 +304,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanHD),
+                                                          Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -325,7 +325,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanHD),
+                                                          Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -349,7 +349,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                        {
                                                            Quality =
                                                                                                 new QualityModel(
-                                                                                                Quality.ScanHD),
+                                                                                                Quality.ScanMQ),
                                                            Languages = new List<Language> { Language.English }
                                                        })
                                                        .With(r => r.Release = _releaseInfo)
@@ -374,7 +374,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                                                       {
-                                                          Quality = new QualityModel(Quality.ScanHD),
+                                                          Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.Spanish }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
@@ -394,7 +394,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.RetailSD),
+                    Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.English }
                 })
                 .With(r => r.Release = _releaseInfo)
@@ -408,7 +408,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_is_better_languages_are_the_same_and_upgrade_allowed_is_false_for_quality_profile()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
             _series.QualityProfile.Value.UpgradeAllowed = false;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
@@ -416,7 +416,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.HybridFHD),
+                    Quality = new QualityModel(Quality.HybridHQ),
                     Languages = new List<Language> { Language.Spanish }
                 })
                 .With(r => r.Release = _releaseInfo)
@@ -430,14 +430,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_everything_is_the_same_for_failed_pending()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.HybridFHD.Id;
+            _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteChapter = Builder<RemoteChapter>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.RetailSD),
+                    Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish }
                 })
                 .With(r => r.Release = _releaseInfo)
@@ -452,7 +452,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHD, new Revision(2));
+            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(2));
             _series.QualityProfile.Value.Cutoff = _remoteChapter.ParsedChapterInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
@@ -464,7 +464,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
                 .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
                 {
-                    Quality = new QualityModel(Quality.ScanHD),
+                    Quality = new QualityModel(Quality.ScanMQ),
                     Languages = new List<Language> { Language.English }
                 })
                 .With(r => r.Release = _releaseInfo)

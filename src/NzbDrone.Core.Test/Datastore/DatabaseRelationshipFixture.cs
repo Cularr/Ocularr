@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void embedded_document_as_json()
         {
-            var quality = new QualityModel { Quality = Quality.HybridHD, Revision = new Revision(version: 2) };
+            var quality = new QualityModel { Quality = Quality.HybridMQ, Revision = new Revision(version: 2) };
 
             var history = Builder<ChapterHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
@@ -93,14 +93,14 @@ namespace NzbDrone.Core.Test.Datastore
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .Build().ToList();
 
-            history[0].Quality = new QualityModel(Quality.ScanFHD, new Revision(version: 2));
-            history[1].Quality = new QualityModel(Quality.HybridHD, new Revision(version: 2));
+            history[0].Quality = new QualityModel(Quality.ScanHQ, new Revision(version: 2));
+            history[1].Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 2));
 
             Db.InsertMany(history);
 
             var returnedHistory = Db.All<ChapterHistory>();
 
-            returnedHistory[0].Quality.Quality.Should().Be(Quality.ScanFHD);
+            returnedHistory[0].Quality.Quality.Should().Be(Quality.ScanHQ);
         }
     }
 }

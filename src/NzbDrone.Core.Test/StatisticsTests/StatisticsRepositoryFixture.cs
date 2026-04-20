@@ -69,7 +69,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
                                               .With(f => f.SeriesId = seriesId)
                                               .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextChapterFileNumber++}.mkv")
                                               .With(f => f.Size = size)
-                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanHD))
+                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanMQ))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
@@ -323,8 +323,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         GivenChapter(series1.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
         GivenChapter(series2.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
-        GivenChapterFile(series1.Id, 100, Quality.ScanHD);
-        GivenChapterFile(series2.Id, 200, Quality.HybridFHD);
+        GivenChapterFile(series1.Id, 100, Quality.ScanMQ);
+        GivenChapterFile(series2.Id, 200, Quality.HybridHQ);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
@@ -336,7 +336,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.ChapterFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
-        stats.QualityStatistics[0].Quality.Should().Be(Quality.ScanHD);
+        stats.QualityStatistics[0].Quality.Should().Be(Quality.ScanMQ);
     }
 
     [Test]
@@ -675,21 +675,21 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenChapterFile(series.Id, 100, Quality.ScanHD);
-        GivenChapterFile(series.Id, 200, Quality.ScanHD);
-        GivenChapterFile(series.Id, 400, Quality.HybridFHD);
+        GivenChapterFile(series.Id, 100, Quality.ScanMQ);
+        GivenChapterFile(series.Id, 200, Quality.ScanMQ);
+        GivenChapterFile(series.Id, 400, Quality.HybridHQ);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.QualityStatistics.Should().HaveCount(2);
 
         var hdtvStats = stats.QualityStatistics[0];
-        hdtvStats.Quality.Should().Be(Quality.ScanHD);
+        hdtvStats.Quality.Should().Be(Quality.ScanMQ);
         hdtvStats.ChapterFileCount.Should().Be(2);
         hdtvStats.SizeOnDisk.Should().Be(300);
 
         var blurayStats = stats.QualityStatistics[1];
-        blurayStats.Quality.Should().Be(Quality.HybridFHD);
+        blurayStats.Quality.Should().Be(Quality.HybridHQ);
         blurayStats.ChapterFileCount.Should().Be(1);
         blurayStats.SizeOnDisk.Should().Be(400);
     }

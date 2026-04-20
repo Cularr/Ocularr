@@ -18,9 +18,9 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
         {
             var profile = new QualityProfile
             {
-                Items = Qualities.QualityFixture.GetDefaultQualities(Quality.HybridFHD, Quality.RetailSD, Quality.ScanHD),
+                Items = Qualities.QualityFixture.GetDefaultQualities(Quality.HybridHQ, Quality.RetailLQ, Quality.ScanMQ),
 
-                Cutoff = Quality.HybridFHD.Id,
+                Cutoff = Quality.HybridHQ.Id,
                 Name = "TestProfile"
             };
 

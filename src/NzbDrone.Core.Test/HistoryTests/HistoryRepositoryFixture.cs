@@ -50,14 +50,14 @@ namespace NzbDrone.Core.Test.HistoryTests
         {
             var historyBluray = Builder<ChapterHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.HybridFHD))
+                .With(c => c.Quality = new QualityModel(Quality.HybridHQ))
                 .With(c => c.SeriesId = 12)
                 .With(c => c.EventType = ChapterHistoryEventType.Grabbed)
                 .BuildNew();
 
             var historyDvd = Builder<ChapterHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.RetailSD))
+                .With(c => c.Quality = new QualityModel(Quality.RetailLQ))
                 .With(c => c.SeriesId = 12)
                 .With(c => c.EventType = ChapterHistoryEventType.Grabbed)
              .BuildNew();
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.HistoryTests
             Subject.Insert(historyBluray);
             Subject.Insert(historyDvd);
 
-            var downloadHistory = Subject.FindDownloadHistory(12, new QualityModel(Quality.HybridFHD));
+            var downloadHistory = Subject.FindDownloadHistory(12, new QualityModel(Quality.HybridHQ));
 
             downloadHistory.Should().HaveCount(1);
         }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.HistoryTests
                 .With(c => c.SeriesId = _series1.Id)
                 .All()
                 .With(c => c.Id = 0)
-                .With(c => c.Quality = new QualityModel(Quality.HybridFHD))
+                .With(c => c.Quality = new QualityModel(Quality.HybridHQ))
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.EventType = ChapterHistoryEventType.Grabbed)
                 .BuildListOfNew();

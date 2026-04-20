@@ -28,14 +28,14 @@ namespace NzbDrone.Core.Test.HistoryTests
         {
             _profile = new QualityProfile
             {
-                Cutoff = Quality.RetailHD.Id,
+                Cutoff = Quality.RetailMQ.Id,
                 Items = QualityFixture.GetDefaultQualities(),
             };
 
             _profileCustom = new QualityProfile
             {
-                Cutoff = Quality.RetailHD.Id,
-                Items = QualityFixture.GetDefaultQualities(Quality.RetailSD),
+                Cutoff = Quality.RetailMQ.Id,
+                Items = QualityFixture.GetDefaultQualities(Quality.RetailLQ),
             };
         }
 

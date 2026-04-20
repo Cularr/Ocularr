@@ -34,14 +34,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Id = 1,
                 RelativePath = "My.Series.V01C01.mkv",
-                Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
+                Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
             _secondFile = new ChapterFile
             {
                 Id = 2,
                 RelativePath = "My.Series.V01C02.mkv",
-                Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)),
+                Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
 
@@ -53,21 +53,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             };
 
             var fakeSeries = Builder<Series>.CreateNew()
-                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridFHD.Id })
+                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
                          .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
                          .Build();
 
             _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = doubleChapterList
             };
 
             _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = singleChapterList
             };
 

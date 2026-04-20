@@ -18,13 +18,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         public static object[] IsUpgradeTestCases =
         {
-            new object[] { Quality.ScanSD, 1, Quality.ScanSD, 2, Quality.ScanSD, UpgradeableRejectReason.None },
-            new object[] { Quality.RetailHD, 1, Quality.RetailHD, 2, Quality.RetailHD, UpgradeableRejectReason.None },
-            new object[] { Quality.ScanSD, 1, Quality.ScanSD, 1, Quality.ScanSD, UpgradeableRejectReason.CustomFormatScore },
-            new object[] { Quality.RetailHD, 1, Quality.ScanHD, 2, Quality.HybridHD, UpgradeableRejectReason.BetterQuality },
-            new object[] { Quality.RetailHD, 1, Quality.ScanHD, 2, Quality.RetailHD, UpgradeableRejectReason.BetterQuality },
-            new object[] { Quality.RetailHD, 1, Quality.RetailHD, 1, Quality.RetailHD, UpgradeableRejectReason.CustomFormatScore },
-            new object[] { Quality.RetailFHD, 1, Quality.RetailFHD, 1, Quality.RetailFHD, UpgradeableRejectReason.CustomFormatScore }
+            new object[] { Quality.ScanLQ, 1, Quality.ScanLQ, 2, Quality.ScanLQ, UpgradeableRejectReason.None },
+            new object[] { Quality.RetailMQ, 1, Quality.RetailMQ, 2, Quality.RetailMQ, UpgradeableRejectReason.None },
+            new object[] { Quality.ScanLQ, 1, Quality.ScanLQ, 1, Quality.ScanLQ, UpgradeableRejectReason.CustomFormatScore },
+            new object[] { Quality.RetailMQ, 1, Quality.ScanMQ, 2, Quality.HybridMQ, UpgradeableRejectReason.BetterQuality },
+            new object[] { Quality.RetailMQ, 1, Quality.ScanMQ, 2, Quality.RetailMQ, UpgradeableRejectReason.BetterQuality },
+            new object[] { Quality.RetailMQ, 1, Quality.RetailMQ, 1, Quality.RetailMQ, UpgradeableRejectReason.CustomFormatScore },
+            new object[] { Quality.RetailHQ, 1, Quality.RetailHQ, 1, Quality.RetailHQ, UpgradeableRejectReason.CustomFormatScore }
         };
 
         private void GivenAutoDownloadPropers(ProperDownloadTypes type)
@@ -67,9 +67,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsUpgradable(
                        profile,
-                       new QualityModel(Quality.RetailSD, new Revision(version: 1)),
+                       new QualityModel(Quality.RetailLQ, new Revision(version: 1)),
                        new List<CustomFormat>(),
-                       new QualityModel(Quality.RetailSD, new Revision(version: 2)),
+                       new QualityModel(Quality.RetailLQ, new Revision(version: 2)),
                        new List<CustomFormat>())
                     .Should().Be(UpgradeableRejectReason.None);
         }
@@ -86,9 +86,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsUpgradable(
                        profile,
-                       new QualityModel(Quality.RetailSD, new Revision(version: 1)),
+                       new QualityModel(Quality.RetailLQ, new Revision(version: 1)),
                        new List<CustomFormat>(),
-                       new QualityModel(Quality.RetailSD, new Revision(version: 2)),
+                       new QualityModel(Quality.RetailLQ, new Revision(version: 2)),
                        new List<CustomFormat>())
                    .Should().Be(UpgradeableRejectReason.UpgradesNotAllowed);
         }
@@ -103,9 +103,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsUpgradable(
                        profile,
-                       new QualityModel(Quality.ScanHD, new Revision(version: 1)),
+                       new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
                        new List<CustomFormat>(),
-                       new QualityModel(Quality.ScanHD, new Revision(version: 1)),
+                       new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
                        new List<CustomFormat>())
                    .Should().Be(UpgradeableRejectReason.UpgradesNotAllowed);
         }
@@ -117,14 +117,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true,
-                Cutoff = Quality.ScanFHD.Id
+                Cutoff = Quality.ScanHQ.Id
             };
 
             Subject.IsUpgradable(
                     profile,
-                    new QualityModel(Quality.ScanHD, new Revision(version: 1)),
+                    new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
                     new List<CustomFormat>(),
-                    new QualityModel(Quality.ScanFHD, new Revision(version: 1)),
+                    new QualityModel(Quality.ScanHQ, new Revision(version: 1)),
                     new List<CustomFormat>())
                 .Should().Be(UpgradeableRejectReason.None);
         }
@@ -136,14 +136,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Items = Qualities.QualityFixture.GetDefaultQualities(),
                 UpgradeAllowed = true,
-                Cutoff = Quality.ScanHD.Id
+                Cutoff = Quality.ScanMQ.Id
             };
 
             Subject.IsUpgradable(
                     profile,
-                    new QualityModel(Quality.ScanHD, new Revision(version: 1)),
+                    new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
                     new List<CustomFormat>(),
-                    new QualityModel(Quality.ScanFHD, new Revision(version: 1)),
+                    new QualityModel(Quality.ScanHQ, new Revision(version: 1)),
                     new List<CustomFormat>())
                 .Should().Be(UpgradeableRejectReason.QualityCutoff);
         }
@@ -186,9 +186,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsUpgradable(
                     profile,
-                    new QualityModel(Quality.RetailSD),
+                    new QualityModel(Quality.RetailLQ),
                     new List<CustomFormat> { customFormatOne },
-                    new QualityModel(Quality.RetailSD),
+                    new QualityModel(Quality.RetailLQ),
                     new List<CustomFormat> { customFormatTwo })
                 .Should().Be(UpgradeableRejectReason.MinCustomFormatScore);
         }
@@ -231,9 +231,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsUpgradable(
                     profile,
-                    new QualityModel(Quality.RetailSD),
+                    new QualityModel(Quality.RetailLQ),
                     new List<CustomFormat> { customFormatOne },
-                    new QualityModel(Quality.RetailSD),
+                    new QualityModel(Quality.RetailLQ),
                     new List<CustomFormat> { customFormatTwo })
                 .Should().Be(UpgradeableRejectReason.None);
         }

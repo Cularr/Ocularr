@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                      .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                      .Build();
 
-            _quality = new QualityModel(Quality.ScanHD);
+            _quality = new QualityModel(Quality.ScanMQ);
 
             _localChapter = new LocalChapter
             {

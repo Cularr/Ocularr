@@ -109,67 +109,70 @@ namespace NzbDrone.Core.Profiles.Qualities
             _logger.Info("Setting up default quality profiles");
 
             AddDefaultProfile("Any",
-                Quality.WebRipSD,
-                Quality.WebRipSD,
-                Quality.ScanSD,
-                Quality.RetailSD,
-                Quality.HybridSD,
-                Quality.DigitalSD,
-                Quality.WebRipHD,
-                Quality.ScanHD,
-                Quality.RetailHD,
-                Quality.HybridHD,
-                Quality.DigitalHD,
-                Quality.WebRipFHD,
-                Quality.ScanFHD,
-                Quality.RetailFHD,
-                Quality.HybridFHD,
-                Quality.DigitalFHD,
-                Quality.ScanUHD,
-                Quality.RetailUHD,
-                Quality.HybridUHD,
-                Quality.DigitalUHD);
+                Quality.WebRipLQ,
+                Quality.ScanLQ,
+                Quality.RetailLQ,
+                Quality.HybridLQ,
+                Quality.DigitalLQ,
+                Quality.WebRipMQ,
+                Quality.ScanMQ,
+                Quality.RetailMQ,
+                Quality.HybridMQ,
+                Quality.DigitalMQ,
+                Quality.WebRipHQ,
+                Quality.ScanHQ,
+                Quality.RetailHQ,
+                Quality.HybridHQ,
+                Quality.DigitalHQ,
+                Quality.ScanUHQ,
+                Quality.RetailUHQ,
+                Quality.HybridUHQ,
+                Quality.DigitalUHQ);
 
-            AddDefaultProfile("SD",
-                Quality.WebRipSD,
-                Quality.WebRipSD,
-                Quality.ScanSD,
-                Quality.RetailSD,
-                Quality.HybridSD,
-                Quality.DigitalSD);
+            AddDefaultProfile("ELQ",
+                Quality.ScanELQ,
+                Quality.ScanELQ,
+                Quality.WebRipELQ);
 
-            AddDefaultProfile("HD",
-                Quality.WebRipHD,
-                Quality.ScanHD,
-                Quality.RetailHD,
-                Quality.HybridHD,
-                Quality.DigitalHD);
+            AddDefaultProfile("LQ",
+                Quality.WebRipLQ,
+                Quality.ScanLQ,
+                Quality.RetailLQ,
+                Quality.HybridLQ,
+                Quality.DigitalLQ);
 
-            AddDefaultProfile("FHD",
-                Quality.WebRipFHD,
-                Quality.ScanFHD,
-                Quality.RetailFHD,
-                Quality.HybridFHD,
-                Quality.DigitalFHD);
+            AddDefaultProfile("MQ",
+                Quality.WebRipMQ,
+                Quality.ScanMQ,
+                Quality.RetailMQ,
+                Quality.HybridMQ,
+                Quality.DigitalMQ);
 
-            AddDefaultProfile("UHD",
-                Quality.ScanUHD,
-                Quality.RetailUHD,
-                Quality.HybridUHD,
-                Quality.DigitalUHD);
+            AddDefaultProfile("HQ",
+                Quality.WebRipHQ,
+                Quality.ScanHQ,
+                Quality.RetailHQ,
+                Quality.HybridHQ,
+                Quality.DigitalHQ);
 
-            AddDefaultProfile("HD & FHD",
-               Quality.WebRipHD,
-               Quality.WebRipHD,
-               Quality.ScanHD,
-               Quality.RetailHD,
-               Quality.HybridHD,
-               Quality.DigitalHD,
-               Quality.WebRipFHD,
-               Quality.ScanFHD,
-               Quality.RetailFHD,
-               Quality.HybridFHD,
-               Quality.DigitalFHD);
+            AddDefaultProfile("UHQ",
+                Quality.ScanUHQ,
+                Quality.RetailUHQ,
+                Quality.HybridUHQ,
+                Quality.DigitalUHQ);
+
+            AddDefaultProfile("MQ & HQ",
+               Quality.WebRipMQ,
+               Quality.WebRipMQ,
+               Quality.ScanMQ,
+               Quality.RetailMQ,
+               Quality.HybridMQ,
+               Quality.DigitalMQ,
+               Quality.WebRipHQ,
+               Quality.ScanHQ,
+               Quality.RetailHQ,
+               Quality.HybridHQ,
+               Quality.DigitalHQ);
         }
 
         public void Handle(CustomFormatAddedEvent message)

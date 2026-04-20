@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             {
                 SeriesId = 12345,
                 ChapterIds = new List<int> { 1 },
-                Quality = new QualityModel(Quality.HybridHD),
+                Quality = new QualityModel(Quality.HybridMQ),
                 SourceTitle = "series.title.v01c01",
                 DownloadClient = "SabnzbdClient",
                 DownloadId = "Sabnzbd_nzo_2dfh73k"
