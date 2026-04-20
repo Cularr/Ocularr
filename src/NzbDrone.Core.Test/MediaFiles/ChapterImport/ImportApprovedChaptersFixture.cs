@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                                Series = series,
                                                Chapters = new List<Chapter> { chapter },
                                                Path = Path.Combine(series.Path, "30 Rock - V01S01 - Pilot.pdf"),
-                                               Quality = new QualityModel(Quality.HybridHD),
+                                               Quality = new QualityModel(Quality.HybridMQ),
                                                ReleaseGroup = "DRONE",
                                                FileChapterInfo = new ParsedChapterInfo()
                                            }));
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                     Series = fileDecision.LocalChapter.Series,
                     Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
                     Path = @"C:\Test\Series\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
-                    Quality = new QualityModel(Quality.HybridHD),
+                    Quality = new QualityModel(Quality.HybridMQ),
                     Size = 80.Megabytes()
                 });
 

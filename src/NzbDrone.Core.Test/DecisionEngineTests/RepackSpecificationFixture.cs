@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.Resolve<UpgradableSpecification>();
 
             _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
-                                                           .With(p => p.Quality = new QualityModel(Quality.ScanSD,
+                                                           .With(p => p.Quality = new QualityModel(Quality.ScanLQ,
                                                                new Revision(2, 0, false)))
                                                            .With(p => p.ReleaseGroup = "Sonarr")
                                                            .Build();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.RetailSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.RetailLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "NotSonarr")
                                                                 .Build();
 
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "")
                                                                 .Build();
 
@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedChapterInfo.Quality.Revision.IsRepack = true;
             _chapters.First().ChapterFileId = 1;
             _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanSD))
+                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 

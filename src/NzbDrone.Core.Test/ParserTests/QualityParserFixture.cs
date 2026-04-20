@@ -11,27 +11,30 @@ namespace NzbDrone.Core.Test.ParserTests
     {
         public static object[] SelfQualityParserCases =
         {
-            new object[] { Quality.WebRipCAM },
-            new object[] { Quality.WebRipSD },
-            new object[] { Quality.WebRipHD },
-            new object[] { Quality.WebRipFHD },
-            new object[] { Quality.ScanCAM },
-            new object[] { Quality.ScanSD },
-            new object[] { Quality.ScanHD },
-            new object[] { Quality.ScanFHD },
-            new object[] { Quality.ScanUHD },
-            new object[] { Quality.RetailSD },
-            new object[] { Quality.RetailHD },
-            new object[] { Quality.RetailFHD },
-            new object[] { Quality.RetailUHD },
-            new object[] { Quality.HybridSD },
-            new object[] { Quality.HybridHD },
-            new object[] { Quality.HybridFHD },
-            new object[] { Quality.HybridUHD },
-            new object[] { Quality.DigitalSD },
-            new object[] { Quality.DigitalHD },
-            new object[] { Quality.DigitalFHD },
-            new object[] { Quality.DigitalUHD },
+            new object[] { Quality.CamELQ },
+            new object[] { Quality.CamLQ },
+            new object[] { Quality.CamMQ },
+            new object[] { Quality.WebRipELQ },
+            new object[] { Quality.WebRipLQ },
+            new object[] { Quality.WebRipMQ },
+            new object[] { Quality.WebRipHQ },
+            new object[] { Quality.ScanELQ },
+            new object[] { Quality.ScanLQ },
+            new object[] { Quality.ScanMQ },
+            new object[] { Quality.ScanHQ },
+            new object[] { Quality.ScanUHQ },
+            new object[] { Quality.RetailLQ },
+            new object[] { Quality.RetailMQ },
+            new object[] { Quality.RetailHQ },
+            new object[] { Quality.RetailUHQ },
+            new object[] { Quality.HybridLQ },
+            new object[] { Quality.HybridMQ },
+            new object[] { Quality.HybridHQ },
+            new object[] { Quality.HybridUHQ },
+            new object[] { Quality.DigitalLQ },
+            new object[] { Quality.DigitalMQ },
+            new object[] { Quality.DigitalHQ },
+            new object[] { Quality.DigitalUHQ },
             new object[] { Quality.DigitalVector },
             new object[] { Quality.Master },
             new object[] { Quality.MasterVector },
@@ -39,29 +42,29 @@ namespace NzbDrone.Core.Test.ParserTests
 
         public static object[] OtherSourceQualityParserCases =
         {
-            new object[] { "Scan CAM", Quality.ScanCAM },
-            new object[] { "Scan SD", Quality.ScanSD },
-            new object[] { "Scan HD", Quality.ScanHD },
-            new object[] { "Scan FHD", Quality.ScanFHD },
-            new object[] { "Scan UHD", Quality.ScanUHD },
-            new object[] { "Retail SD", Quality.RetailSD },
-            new object[] { "480p Retail", Quality.RetailSD },
-            new object[] { "Retail HD", Quality.RetailHD },
-            new object[] { "Retail FHD", Quality.RetailFHD },
-            new object[] { "Retail UHD", Quality.RetailUHD },
-            new object[] { "Hybrid SD", Quality.HybridSD },
-            new object[] { "Hybrid HD", Quality.HybridHD },
-            new object[] { "Hybrid FHD", Quality.HybridFHD },
-            new object[] { "Hybrid UHD", Quality.HybridUHD },
-            new object[] { "Digital SD", Quality.DigitalSD },
-            new object[] { "Digital HD", Quality.DigitalHD },
-            new object[] { "Digital FHD", Quality.DigitalFHD },
-            new object[] { "Digital UHD", Quality.DigitalUHD },
+            new object[] { "Scan EQL", Quality.ScanELQ },
+            new object[] { "Scan LQ", Quality.ScanLQ },
+            new object[] { "Scan MQ", Quality.ScanMQ },
+            new object[] { "Scan HQ", Quality.ScanHQ },
+            new object[] { "Scan UHQ", Quality.ScanUHQ },
+            new object[] { "Retail LQ", Quality.RetailLQ },
+            new object[] { "480p Retail", Quality.RetailLQ },
+            new object[] { "Retail MQ", Quality.RetailMQ },
+            new object[] { "Retail HQ", Quality.RetailHQ },
+            new object[] { "Retail UHQ", Quality.RetailUHQ },
+            new object[] { "Hybrid LQ", Quality.HybridLQ },
+            new object[] { "Hybrid MQ", Quality.HybridMQ },
+            new object[] { "Hybrid HQ", Quality.HybridHQ },
+            new object[] { "Hybrid UHQ", Quality.HybridUHQ },
+            new object[] { "Digital LQ", Quality.DigitalLQ },
+            new object[] { "Digital MQ", Quality.DigitalMQ },
+            new object[] { "Digital HQ", Quality.DigitalHQ },
+            new object[] { "Digital UHQ", Quality.DigitalUHQ },
             new object[] { "Digital Vector", Quality.DigitalVector },
-            new object[] { "WebRip SD", Quality.WebRipSD },
-            new object[] { "WebRip HD", Quality.WebRipHD },
-            new object[] { "WebRip FHD", Quality.WebRipFHD },
-            new object[] { "WebRip CAM", Quality.WebRipCAM },
+            new object[] { "WebRip LQ", Quality.WebRipLQ },
+            new object[] { "WebRip MQ", Quality.WebRipMQ },
+            new object[] { "WebRip HQ", Quality.WebRipHQ },
+            new object[] { "WebRip EQL", Quality.WebRipELQ },
             new object[] { "Master", Quality.Master },
             new object[] { "Master Vector", Quality.MasterVector },
         };
@@ -76,7 +79,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.004.Scan.Cam.480i-LQ", false)]
         public void should_parse_scan_cam_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanCAM, proper);
+            ParseAndVerifyQuality(title, Quality.ScanELQ, proper);
         }
 
         [TestCase("[BitBook] Dark Gathering - Ch.001 (Scan SD)", false)]
@@ -101,9 +104,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Dandadan.Ch.010.Scan.SD-danke-Empire", false)]
         [TestCase("Comics.FR.-.DC.Saga.07.Scan.SD-FoX-momorfle", false)]
         [TestCase("[0002/4678] - \"37C - Complete [Scans] [SD].pdf\"", false)]
-        public void should_parse_scan_sd_quality(string title, bool proper)
+        public void should_parse_scan_lq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
         [TestCase("[iNTENSiTY] Gachiakuta - Ch.100 (720p Scan HD) [859EEAFA]", false)]
@@ -124,9 +127,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Kaos].Series.Title.X.21.720p.Scan.[76EA1C53].cbz", false)]
         [TestCase("Frieren Ch.147 Scan HD", false)]
         [TestCase("Series.Title.Ch.006.720p.Scan-Rillant", false)]
-        public void should_parse_scan_hd_quality(string title, bool proper)
+        public void should_parse_scan_mq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[iNTENSiTY] Mao - Ch.307 (Scan FHD)", false)]
@@ -149,9 +152,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.011.1080i.Scan.FHD-TrollHD", false)]
         [TestCase("Series.Title.Ch.011.1080i.Scan.FHD-NTb", false)]
         [TestCase("Series.Title.Ch.009.1080i.UPSCALE.Scan.FHD-zebra", false)]
-        public void should_parse_scan_fhd_quality(string title, bool proper)
+        public void should_parse_scan_hq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanHQ, proper);
         }
 
         [TestCase("[iNTENSiTY] Ultraman - Ch.149 (4K UHD Scan)", false)]
@@ -162,9 +165,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - Ch.001 - Title [Scan UHD 2160p]", false)]
         [TestCase("[GM-Team][Series Title][2022][19][4K]", false)]
         [TestCase("(画集・設定資料集) [Type-Moon] Fate Grand Order material XIII [Scan UHD]", false)]
-        public void should_parse_scan_uhd_quality(string title, bool proper)
+        public void should_parse_scan_uhq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanUHQ, proper);
         }
 
         [TestCase("[LuCaZ] Ultraman - Ch.142 (Retail SD)", false)]
@@ -183,9 +186,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail][480p]", false)]
         [TestCase("Series.Title.Ch.011.Retail.SD-4SF", false)]
         [TestCase("Legendary.Comics.-.Lupina.Book.One.Wax.2021.Retail.Comic.eBook-BitBook", false)]
-        public void should_parse_retail_sd_quality(string title, bool proper)
+        public void should_parse_retail_lq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailLQ, proper);
         }
 
         [TestCase("[danke-Empire] Sakamoto Days - Ch.231 (Retail HD)", false)]
@@ -208,9 +211,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Vol.16.Retail.720p-BitBook", false)]
         [TestCase("Series.Title.Ch.005.Retail.HD.German.DL.720p-4SF", false)]
         [TestCase("Yen.Press.-.Victoria.Of.Many.Faces.Vol.03.Series.2026.Retail.HD.Comic.eBook-BitBook", false)]
-        public void should_parse_retail_hd_quality(string title, bool proper)
+        public void should_parse_retail_mq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
         [TestCase("[danke-Empire] Sakamoto Days - Ch.243 (Retail FHD)", false)]
@@ -237,9 +240,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[LostYears] Series Title - 01-17 (Retail 1080p)", false)]
         [TestCase("Series.Title.Ch.011.Retail.FHD.1080p", false)]
         [TestCase("Series.Title.Ch.003.1080p.Retail-NTb", false)]
-        public void should_parse_retail_fhd_quality(string title, bool proper)
+        public void should_parse_retail_hq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
         [TestCase("[danke-Empire] Edens Zero Ch.291 (Retail UHD)", false)]
@@ -255,9 +258,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.002.2160p.Retail", false)]
         [TestCase("Series.Title.Ch.004.2160p.Retail-GROUP", false)]
         [TestCase("Series.Vol.01.MULTi.2160p.Retail-FRESH", false)]
-        public void should_parse_retail_uhd_quality(string title, bool proper)
+        public void should_parse_retail_uhq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailUHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailUHQ, proper);
         }
 
         [TestCase("Jujutsu Kaisen Ch.271 (Hybrid SD)", false)]
@@ -275,9 +278,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.005.576p.Hybrid-HiSD", false)]
         [TestCase("[Doki] Series Title - 02 (548x480 Hybrid) [95360783]", false)]
         [TestCase("Series Title (Hybrid)(640x480) (BATCH 1) (1-13)", false)]
-        public void should_parse_hybrid_sd_quality(string title, bool proper)
+        public void should_parse_hybrid_lq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridSD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridLQ, proper);
         }
 
         [TestCase("[Aquila] Frieren - Ch.138 (Hybrid HD)[FFF]", false)]
@@ -298,9 +301,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Hunter.Vol.02.720p.Hybrid.Repack-SiCFoI", true)]
         [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
         [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.Repack-danke-Empire", true)]
-        public void should_parse_hybrid_hd_quality(string title, bool proper)
+        public void should_parse_hybrid_mq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
         [TestCase("[Aquila] Frieren - Ch.147 (Hybrid FHD)[FFF]", false)]
@@ -319,9 +322,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Away(2001) Hybrid Repack FHD.cbz", true)]
         [TestCase("Fall.Of.The.Release.Groups.Ch.013.1080p.Hybrid-AVCDVD", false)]
         [TestCase("Series.Title.2011.1080p.Hybrid.Repack-CtrlHD.cbz", true)]
-        public void should_parse_hybrid_fhd_quality(string title, bool proper)
+        public void should_parse_hybrid_hq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridFHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridHQ, proper);
         }
 
         [TestCase("[Aquila] Blue Lock - Ch.264 [Hybrid UHD]", false)]
@@ -332,9 +335,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[DameDesuYo] Series Bundle - Part 1 (Hybrid 4K)", false)]
         [TestCase("Series.Title.2014.2160p.UHD.Hybrid-IAMABLE.cbz", false)]
         [TestCase("Series.Title.Ch.001.2160p.Hybrid-Markll", false)]
-        public void should_parse_hybrid_uhd_quality(string title, bool proper)
+        public void should_parse_hybrid_uhq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridUHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridUHQ, proper);
         }
 
         [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital SD)", false)]
@@ -352,9 +355,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The Fledgling Demon Lord's Starter Shop 001-028 (Digital) (Aquila)", false)]
         [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", false)]
         [TestCase("Ultimate_X-Men_By_Peach_Momoko_v03__2026___digital___Marika-Empire_", false)]
-        public void should_parse_digital_sd_quality(string title, bool proper)
+        public void should_parse_digital_lq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
         [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital HD]", false)]
@@ -365,9 +368,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Gargoyles_Winter_Special_2025_001__2025___One_Shot___Dynamite_Entertainment___Digital-HD___webp___LeDuch_", false)]
         [TestCase("Series.Title.Ch.001.Digital.HD-Salem-Empire", false)]
         [TestCase("Uncle_Scrooge_005__Legacy_465__-_First_Aiders_of_Dawson__2026___2_covers___digital-HD___Salem-Empire_", false)]
-        public void should_parse_digital_hd_quality(string title, bool proper)
+        public void should_parse_digital_mq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital FHD)", false)]
@@ -384,9 +387,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Vol.01.2018.1080p.Digital-ZR-", false)]
         [TestCase("Series!!! on ICE - Ch.012[JP Digital FHD]", false)]
         [TestCase("Series.Title.Ch.008.Digital.FHD.1080p-FraMeSToR", false)]
-        public void should_parse_digital_fhd_quality(string title, bool proper)
+        [TestCase("Series.Title.Ch.008.Digital.HQ.1080p-FraMeSToR", false)]
+        public void should_parse_digital_hq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
         [TestCase("[Marika-Empire] Sakamoto Days Ch.243 Digital.UHD.2160p", false)]
@@ -395,12 +399,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series!!! on ICE - Ch.012[JP Digital 2160p]", false)]
         [TestCase("Series.Title.Ch.008.Digital.2160p-FraMeSToR", false)]
         [TestCase("Series.Title.2x11.Digital.UHD.2160p.ITA", false)]
+        [TestCase("Series.Title.2x11.Digital.UHQ.2160p.ITA", false)]
         [TestCase("Series.Title.Vol.07.MULTi.UHD.Digital-NoTag", false)]
         [TestCase("Series Title Vol.01 2018 2160p Digital-ZR-", false)]
         [TestCase("Series.Title.Vol.01.2018.2160p.Digital-ZR-", false)]
-        public void should_parse_digital_uhd_quality(string title, bool proper)
+        public void should_parse_digital_uhq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalUHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalUHQ, proper);
         }
 
         [TestCase("[Marika-Empire] Series Title Ch.001 (Digital Vector)", false)]
@@ -418,9 +423,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.014.WEBRip.Cam-SEA", false)]
         [TestCase("[SeriesDex] Dark Gathering - Ch.001 (CAM WebRip)", false)]
         [TestCase("Series.Title.Ch.004.ITA.WEBRip.CAM-NovaRip", false)]
-        public void should_parse_webrip_cam_quality(string title, bool proper)
+        public void should_parse_webrip_elq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipCAM, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipELQ, proper);
         }
 
         [TestCase("Dandadan Ch.001 WEBMux SD", false)]
@@ -431,9 +436,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.004.ITA.WEBMux-NovaRip", false)]
         [TestCase("Series.Title.Ch.001.WEBRip.SD-SeriesDex", false)]
         [TestCase("[SeriesDex] Series Title - 004 [WebRip SD][48CE2D0F]", false)]
-        public void should_parse_webrip_sd_quality(string title, bool proper)
+        public void should_parse_webrip_lq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
         [TestCase("Dandadan Ch.001 WEBMux HD", false)]
@@ -444,9 +449,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.007.720p.WEBRip-NTb", false)]
         [TestCase("Series.Title.Ch.001.720p.WEBRip-SeriesDex", false)]
         [TestCase("Series.Title.Ch.004.ITA.720p.WEBMux-NovaRip", false)]
-        public void should_parse_webrip_hd_quality(string title, bool proper)
+        public void should_parse_webrip_mq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
         [TestCase("[SeriesDex] Gachiakuta - Ch.100 (1080p WebRip FHD)", false)]
@@ -459,9 +464,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 42 Ch.013 WEB-RIP 1080p 2019", false)]
         [TestCase("Series.Title.Ch.004.ITA.1080p.WEBMux-NovaRip", false)]
         [TestCase("Series.Title.Vol.01.1080p.WEB-Rip-Telly", false)]
-        public void should_parse_webrip_fhd_quality(string title, bool proper)
+        public void should_parse_webrip_hq_quality(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipFHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipHQ, proper);
         }
 
         [TestCase("[danke-Empire] Series Title Vol.01 (Master Edition)", false)]
@@ -491,9 +496,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[ScanGroup] 呪術廻戦 Ch.271 (640x480) [スキャン]", false)]
         [TestCase("[스캔팀] 원피스 Ch.1120 (848x480) [스캔]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (1280x720) [Scan]", false)]
-        public void should_parse_scan_cam_from_wxh_height_measured(string title, bool proper)
+        public void should_parse_scan_eql_from_wxh_height_measured(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanCAM, proper);
+            ParseAndVerifyQuality(title, Quality.ScanELQ, proper);
         }
 
         [TestCase("[ScanGroup] Series Title Vol.05 (764x1200) [Scan]", false)]
@@ -503,9 +508,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[ทีมแปล] วันพีซ Vol.108 (764x1200) [สแกน]", false)]
         [TestCase("[扫描组] 咒术回战 Vol.29 (800x1200) [扫描]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (1920x1080) [Scan]", false)]
-        public void should_parse_scan_sd_from_wxh_height_measured(string title, bool proper)
+        public void should_parse_scan_lq_from_wxh_height_measured(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
         [TestCase("[ScanGroup] Series Title Vol.05 (1200x1800) [Scan]", false)]
@@ -514,9 +519,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[สแกนไทย] วันพีซ Vol.108 (1200x1800) [สแกน]", false)]
         [TestCase("[扫描组] 咒术回战 Vol.29 (1200x1800) [扫描]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (3840x2160) [Scan]", false)]
-        public void should_parse_scan_hd_from_wxh_height_measured(string title, bool proper)
+        public void should_parse_scan_mq_from_wxh_height_measured(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[ScanGroup] Series Title Vol.05 (1600x2400) [Retail]", false)]
@@ -524,9 +529,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[스캔팀] Solo Leveling Vol.14 (1600x2400) [리테일]", false)]
         [TestCase("[ทีมแปล] นารูโตะ Vol.72 (1600x2400) [ขายปลีก]", false)]
         [TestCase("[扫图组] 海贼王 Vol.108 (1600x2400) [正版]", false)]
-        public void should_parse_retail_fhd_from_wxh_height_measured(string title, bool proper)
+        public void should_parse_retail_hq_from_wxh_height_measured(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
         [TestCase("[ScanGroup] Series Title Vol.01 (2480x3508) [Master]", false)]
@@ -534,131 +539,137 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[한국팀] 원피스 Vol.108 (2480x3508) [마스터]", false)]
         [TestCase("[TH-Scans] วันพีซ Vol.108 (2480x3508) [มาสเตอร์]", false)]
         [TestCase("[翻译组] 海贼王 Vol.108 (2480x3508) [原版]", false)]
-        public void should_parse_master_from_wxh_uhd_height_measured(string title, bool proper)
+        public void should_parse_master_from_wxh_uhq_height_measured(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
         }
 
         [TestCase("[WebGroup] Manhwa Title Ch.001 (400x2000) [WebRip]", false)]
-        public void should_parse_webrip_cam_from_webtoon_strip(string title, bool proper)
+        public void should_parse_webrip_eql_from_webtoon_strip(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipCAM, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipELQ, proper);
+        }
+
+        [TestCase("[WebGroup] Manhwa Title Ch.001 (400x2000) [cam]", false)]
+        public void should_parse_cam_eql_from_webtoon_strip(string title, bool proper)
+        {
+            ParseAndVerifyQuality(title, Quality.CamELQ, proper);
         }
 
         [TestCase("[WebGroup] 신의 탑 Ch.600 (800x5000) [WebRip]", false)]
         [TestCase("[SeriesDex] Tower of God Ch.600 (800x5000) [WebRip]", false)]
         [TestCase("[ทีมแปล] Manhwa Title Ch.001 (800x4000) [เว็บริป]", false)]
-        public void should_parse_webrip_sd_from_webtoon_strip(string title, bool proper)
+        public void should_parse_webrip_lq_from_webtoon_strip(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
         [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (1200x4000) [WebRip]", false)]
         [TestCase("[SeriesDex] Solo Leveling Ch.200 (1200x4000) [WebRip]", false)]
-        public void should_parse_webrip_hd_from_webtoon_strip(string title, bool proper)
+        public void should_parse_webrip_mq_from_webtoon_strip(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
         [TestCase("[WebGroup] Manhwa Title Ch.001 (1800x6000) [Digital]", false)]
-        public void should_parse_digital_fhd_from_webtoon_strip(string title, bool proper)
+        public void should_parse_digital_hq_from_webtoon_strip(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
         [TestCase("[翻訳組] 呪術廻戦 Vol.29 Ch.271 (デジタル)", false)]
         [TestCase("[翻訳組] ナルト Vol.72 (デジタル SD)", false)]
-        public void should_parse_japanese_digital_sd(string title, bool proper)
+        public void should_parse_japanese_digital_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
         [TestCase("[スキャン組] ナルト Vol.72 (デジタル HD)", false)]
         [TestCase("ワンピース Vol.108 デジタル 720p (danke-Empire)", false)]
         [TestCase("ワンピース Vol.108 デジタル 1080p (danke-Empire)", false)]
-        public void should_parse_japanese_digital_hd(string title, bool proper)
+        public void should_parse_japanese_digital_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[翻訳組] 鬼滅の刃 Vol.23 (デジタル FHD)", false)]
-        public void should_parse_japanese_digital_fhd(string title, bool proper)
+        public void should_parse_japanese_digital_hq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalFHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
         [TestCase("[翻訳組] ジョジョ Vol.01 (デジタル UHD)", false)]
         [TestCase("ワンピース Vol.108 デジタル 2160p (danke-Empire)", false)]
-        public void should_parse_japanese_digital_uhd(string title, bool proper)
+        public void should_parse_japanese_digital_uhq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalUHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalUHQ, proper);
         }
 
         [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン SD)", false)]
-        public void should_parse_japanese_scan_sd(string title, bool proper)
+        public void should_parse_japanese_scan_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
         [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン HD)", false)]
         [TestCase("[スキャン] チェンソーマン Vol.17 スキャン 720p", false)]
         [TestCase("[スキャン] チェンソーマン Vol.17 スキャン 1080p", false)]
-        public void should_parse_japanese_scan_hd(string title, bool proper)
+        public void should_parse_japanese_scan_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("鬼滅の刃 Vol.23 スキャン FHD (ScanGroup)", false)]
-        public void should_parse_japanese_scan_fhd(string title, bool proper)
+        public void should_parse_japanese_scan_hq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanFHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanHQ, proper);
         }
 
         [TestCase("[スキャン組] ワンピース Vol.108 (スキャン UHD)", false)]
         [TestCase("進撃の巨人 Vol.34 スキャン 2160p (ScanGroup)", false)]
-        public void should_parse_japanese_scan_uhd(string title, bool proper)
+        public void should_parse_japanese_scan_uhq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanUHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanUHQ, proper);
         }
 
         [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 SD)", false)]
-        public void should_parse_japanese_retail_sd(string title, bool proper)
+        public void should_parse_japanese_retail_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailSD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailLQ, proper);
         }
 
         [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 HD)", false)]
         [TestCase("[グループ] SPY×FAMILY Vol.13 (公式版 720p)", false)]
         [TestCase("[グループ] SPY×FAMILY Vol.13 (公式版 1080p)", false)]
-        public void should_parse_japanese_retail_hd(string title, bool proper)
+        public void should_parse_japanese_retail_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
         [TestCase("ジョジョの奇妙な冒険 Vol.01 公式版 FHD (ScanGroup)", false)]
-        public void should_parse_japanese_retail_fhd(string title, bool proper)
+        public void should_parse_japanese_retail_hq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailFHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
         [TestCase("[翻訳組] ワンピース Vol.108 (公式版 UHD)", false)]
         [TestCase("ナルト Vol.72 公式版 4K (ScanGroup)", false)]
-        public void should_parse_japanese_retail_uhd(string title, bool proper)
+        public void should_parse_japanese_retail_uhq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailUHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailUHQ, proper);
         }
 
         [TestCase("[グループ] ハンター×ハンター Vol.37 (ハイブリッド HD)", false)]
         [TestCase("ブリーチ Vol.74 ハイブリッド 1080p (ScanGroup)", false)]
-        public void should_parse_japanese_hybrid_hd(string title, bool proper)
+        public void should_parse_japanese_hybrid_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
         [TestCase("ブリーチ Vol.74 ハイブリッド FHD (ScanGroup)", false)]
-        public void should_parse_japanese_hybrid_fhd(string title, bool proper)
+        public void should_parse_japanese_hybrid_hq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridFHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridHQ, proper);
         }
 
         [TestCase("[グループ] ナルト Vol.72 (マスター)", false)]
@@ -669,53 +680,53 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ SD)", false)]
-        public void should_parse_japanese_webrip_sd(string title, bool proper)
+        public void should_parse_japanese_webrip_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipSD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
         [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ HD)", false)]
-        public void should_parse_japanese_webrip_hd(string title, bool proper)
+        public void should_parse_japanese_webrip_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
         [TestCase("[翻译组] 火影忍者 Vol.72 (数字版)", false)]
-        public void should_parse_chinese_digital_sd(string title, bool proper)
+        public void should_parse_chinese_digital_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
         [TestCase("[扫图组] 海贼王 Vol.108 (数字版 HD)", false)]
         [TestCase("[中文组] 黑色四叶草 Vol.35 (數位版 HD)", false)]
-        public void should_parse_chinese_digital_hd(string title, bool proper)
+        public void should_parse_chinese_digital_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 SD)", false)]
-        public void should_parse_chinese_scan_sd(string title, bool proper)
+        public void should_parse_chinese_scan_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanSD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
         [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 HD)", false)]
         [TestCase("[扫图组] 猎人 Vol.37 (掃描 720p)", false)]
-        public void should_parse_chinese_scan_hd(string title, bool proper)
+        public void should_parse_chinese_scan_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[翻译组] 龙珠超 Vol.21 (正版 HD)", false)]
-        public void should_parse_chinese_retail_hd(string title, bool proper)
+        public void should_parse_chinese_retail_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
         [TestCase("[扫图组] 海贼王 Vol.108 (混合版 HD)", false)]
-        public void should_parse_chinese_hybrid_hd(string title, bool proper)
+        public void should_parse_chinese_hybrid_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
         [TestCase("[翻译组] 灌篮高手 Vol.31 (原版 2160p)", false)]
@@ -726,39 +737,39 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[翻译组] 咒术回战 Vol.29 (网络版 HD)", false)]
-        public void should_parse_chinese_webrip_hd(string title, bool proper)
+        public void should_parse_chinese_webrip_md(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
         [TestCase("[한국팀] 갓 오브 하이스쿨 Vol.10 (디지털)", false)]
-        public void should_parse_korean_digital_sd(string title, bool proper)
+        public void should_parse_korean_digital_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
         [TestCase("[스캔팀] 나 혼자만 레벨업 Vol.14 (디지털 HD)", false)]
-        public void should_parse_korean_digital_hd(string title, bool proper)
+        public void should_parse_korean_digital_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[스캔팀] 원피스 Vol.108 (스캔 HD)", false)]
-        public void should_parse_korean_scan_hd(string title, bool proper)
+        public void should_parse_korean_scan_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[스캔팀] 드래곤볼 슈퍼 Vol.21 (리테일 HD)", false)]
-        public void should_parse_korean_retail_hd(string title, bool proper)
+        public void should_parse_korean_retail_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
         [TestCase("[스캔팀] 주술회전 Vol.29 (하이브리드 HD)", false)]
-        public void should_parse_korean_hybrid_hd(string title, bool proper)
+        public void should_parse_korean_hybrid_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
         [TestCase("[한국팀] 원피스 Vol.108 (마스터 2160p)", false)]
@@ -769,39 +780,39 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[스캔팀] 블리치 Vol.74 (웹립 HD)", false)]
-        public void should_parse_korean_webrip_hd(string title, bool proper)
+        public void should_parse_korean_webrip_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
         [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล)", false)]
-        public void should_parse_thai_digital_sd(string title, bool proper)
+        public void should_parse_thai_digital_lq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalSD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
         [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล HD)", false)]
-        public void should_parse_thai_digital_hd(string title, bool proper)
+        public void should_parse_thai_digital_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[สแกนไทย] จูจุตสึไคเซ็น Vol.29 (สแกน HD)", false)]
-        public void should_parse_thai_scan_hd(string title, bool proper)
+        public void should_parse_thai_scan_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[ทีมแปล] นารูโตะ Vol.72 (ขายปลีก HD)", false)]
-        public void should_parse_thai_retail_hd(string title, bool proper)
+        public void should_parse_thai_retail_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
         [TestCase("[ทีมแปล] วันพีซ Vol.108 (ไฮบริด HD)", false)]
-        public void should_parse_thai_hybrid_hd(string title, bool proper)
+        public void should_parse_thai_hybrid_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.HybridHD, proper);
+            ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
         [TestCase("[TH-Scans] วันพีซ Vol.108 (มาสเตอร์ 2160p)", false)]
@@ -812,34 +823,35 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[ทีมแปล] ดาบพิฆาตอสูร Vol.23 (เว็บริป HD)", false)]
-        public void should_parse_thai_webrip_hd(string title, bool proper)
+        public void should_parse_thai_webrip_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.WebRipHD, proper);
+            ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("Series.Title.Bd.39.Einzelhandel.HD.Comic.eBook-ScanGroup", false)]
+        [TestCase("Series.Title.Bd.39.Einzelhandel.HQ.Comic.eBook-ScanGroup", false)]
         [TestCase("[ScanDE] Attack on Titan Band 34 (Einzelhandel HD)", false)]
-        public void should_parse_german_retail_hd(string title, bool proper)
+        public void should_parse_german_retail_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.RetailHD, proper);
+            ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
         [TestCase("[Glenat] Dragon Ball Super T21 (Numérique HD)", false)]
-        public void should_parse_french_digital_hd(string title, bool proper)
+        public void should_parse_french_digital_hq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation HD)", false)]
-        public void should_parse_french_scan_hd(string title, bool proper)
+        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation MD)", false)]
+        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation MQ)", false)]
+        public void should_parse_french_scan_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.ScanHD, proper);
+            ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
         [TestCase("[StarComics] Dragon Ball Super Vol.21 (Digitale HD)", false)]
-        public void should_parse_italian_digital_hd(string title, bool proper)
+        public void should_parse_italian_digital_mq(string title, bool proper)
         {
-            ParseAndVerifyQuality(title, Quality.DigitalHD, proper);
+            ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("Dandadan.Ch.001", false)]
@@ -879,6 +891,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.001.Retail.FHD")]
         [TestCase("Series.Title.Ch.001.Hybrid.HD")]
         [TestCase("Series.Title.Ch.001.Digital.HD")]
+        [TestCase("Series.Title.Ch.001.Digital.HQ")]
+        [TestCase("Series.Title.Ch.001.Digital.ELQ")]
         [TestCase("Series.Title.Ch.001.Master")]
         [TestCase("Series.Title.Ch.001.Hybrid.720p")]
         [TestCase("Series.Title.Ch.001.Hybrid.1080p")]
@@ -906,29 +920,29 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         // Comic archive formats - ScanSD
-        [TestCase("Series.Title.Ch.002.cbz", "Scan SD")]
-        [TestCase("Series - Ch.001.cbz", "Scan SD")]
-        [TestCase("Series.Title.Ch.018.cbz", "Scan SD")]
-        [TestCase("[CR] Series Title - 004 [48CE2D0F].cbz", "Scan SD")]
-        [TestCase("Series.Title.Ch.002.cbr", "Scan SD")]
-        [TestCase("Series.Title.Ch.002.cb7", "Scan SD")]
-        [TestCase("Series.Title.Ch.002.cbt", "Scan SD")]
-        [TestCase("Series.Title.Ch.002.cba", "Scan SD")]
-        [TestCase("Series.Title.Ch.002.ace", "Scan SD")]
+        [TestCase("Series.Title.Ch.002.cbz", "Scan LQ")]
+        [TestCase("Series - Ch.001.cbz", "Scan LQ")]
+        [TestCase("Series.Title.Ch.018.cbz", "Scan LQ")]
+        [TestCase("[CR] Series Title - 004 [48CE2D0F].cbz", "Scan LQ")]
+        [TestCase("Series.Title.Ch.002.cbr", "Scan LQ")]
+        [TestCase("Series.Title.Ch.002.cb7", "Scan LQ")]
+        [TestCase("Series.Title.Ch.002.cbt", "Scan LQ")]
+        [TestCase("Series.Title.Ch.002.cba", "Scan LQ")]
+        [TestCase("Series.Title.Ch.002.ace", "Scan LQ")]
 
         // WebRip formats - WebRipSD
-        [TestCase("Series.Title.Ch.002.cbf", "WebRip SD")]
-        [TestCase("Series.Title.Ch.002.pdf", "WebRip SD")]
-        [TestCase("Series.Title.Ch.002.zip", "WebRip SD")]
-        [TestCase("Series.Title.Ch.002.rar", "WebRip SD")]
-        [TestCase("Series.Title.Ch.002.7z", "WebRip SD")]
-        [TestCase("Series.Title.Ch.002.tar", "WebRip SD")]
+        [TestCase("Series.Title.Ch.002.cbf", "WebRip LQ")]
+        [TestCase("Series.Title.Ch.002.pdf", "WebRip LQ")]
+        [TestCase("Series.Title.Ch.002.zip", "WebRip LQ")]
+        [TestCase("Series.Title.Ch.002.rar", "WebRip LQ")]
+        [TestCase("Series.Title.Ch.002.7z", "WebRip LQ")]
+        [TestCase("Series.Title.Ch.002.tar", "WebRip LQ")]
 
         // Digital formats - DigitalSD
-        [TestCase("Series.Title.Ch.002.epub", "Digital SD")]
-        [TestCase("Series.Title.Ch.002.mobi", "Digital SD")]
-        [TestCase("Series.Title.Ch.002.azw", "Digital SD")]
-        [TestCase("Series.Title.Ch.002.azw3", "Digital SD")]
+        [TestCase("Series.Title.Ch.002.epub", "Digital LQ")]
+        [TestCase("Series.Title.Ch.002.mobi", "Digital LQ")]
+        [TestCase("Series.Title.Ch.002.azw", "Digital LQ")]
+        [TestCase("Series.Title.Ch.002.azw3", "Digital LQ")]
         public void should_parse_quality_from_extension(string title, string expectedQuality)
         {
             var result = QualityParser.ParseQuality(title);

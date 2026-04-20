@@ -86,12 +86,12 @@ namespace NzbDrone.Core.Parser
                     result.Quality = tier switch
                     {
                         ResolutionTier.Vector => Quality.DigitalVector,
-                        ResolutionTier.CAM => Quality.ScanCAM,
-                        ResolutionTier.SD => Quality.DigitalSD,
-                        ResolutionTier.HD => Quality.DigitalHD,
-                        ResolutionTier.FHD => Quality.DigitalFHD,
-                        ResolutionTier.UHD => Quality.DigitalUHD,
-                        _ => Quality.DigitalSD
+                        ResolutionTier.ELQ => Quality.ScanELQ,
+                        ResolutionTier.LQ => Quality.DigitalLQ,
+                        ResolutionTier.MQ => Quality.DigitalMQ,
+                        ResolutionTier.HQ => Quality.DigitalHQ,
+                        ResolutionTier.UHQ => Quality.DigitalUHQ,
+                        _ => Quality.DigitalLQ
                     };
                     return result;
                 }
@@ -106,12 +106,12 @@ namespace NzbDrone.Core.Parser
                 {
                     result.Quality = tier switch
                     {
-                        ResolutionTier.CAM => Quality.ScanCAM,
-                        ResolutionTier.SD => Quality.HybridSD,
-                        ResolutionTier.HD => Quality.HybridHD,
-                        ResolutionTier.FHD => Quality.HybridFHD,
-                        ResolutionTier.UHD => Quality.HybridUHD,
-                        _ => Quality.HybridSD
+                        ResolutionTier.ELQ => Quality.ScanELQ,
+                        ResolutionTier.LQ => Quality.HybridLQ,
+                        ResolutionTier.MQ => Quality.HybridMQ,
+                        ResolutionTier.HQ => Quality.HybridHQ,
+                        ResolutionTier.UHQ => Quality.HybridUHQ,
+                        _ => Quality.HybridLQ
                     };
                     return result;
                 }
@@ -121,12 +121,12 @@ namespace NzbDrone.Core.Parser
                 {
                     result.Quality = tier switch
                     {
-                        ResolutionTier.CAM => Quality.ScanCAM,
-                        ResolutionTier.SD => Quality.RetailSD,
-                        ResolutionTier.HD => Quality.RetailHD,
-                        ResolutionTier.FHD => Quality.RetailFHD,
-                        ResolutionTier.UHD => Quality.RetailUHD,
-                        _ => Quality.RetailSD
+                        ResolutionTier.ELQ => Quality.ScanELQ,
+                        ResolutionTier.LQ => Quality.RetailLQ,
+                        ResolutionTier.MQ => Quality.RetailMQ,
+                        ResolutionTier.HQ => Quality.RetailHQ,
+                        ResolutionTier.UHQ => Quality.RetailUHQ,
+                        _ => Quality.RetailLQ
                     };
                     return result;
                 }
@@ -136,12 +136,12 @@ namespace NzbDrone.Core.Parser
                 {
                     result.Quality = tier switch
                     {
-                        ResolutionTier.CAM => Quality.ScanCAM,
-                        ResolutionTier.SD => Quality.ScanSD,
-                        ResolutionTier.HD => Quality.ScanHD,
-                        ResolutionTier.FHD => Quality.ScanFHD,
-                        ResolutionTier.UHD => Quality.ScanUHD,
-                        _ => Quality.ScanSD
+                        ResolutionTier.ELQ => Quality.ScanELQ,
+                        ResolutionTier.LQ => Quality.ScanLQ,
+                        ResolutionTier.MQ => Quality.ScanMQ,
+                        ResolutionTier.HQ => Quality.ScanHQ,
+                        ResolutionTier.UHQ => Quality.ScanUHQ,
+                        _ => Quality.ScanLQ
                     };
                     return result;
                 }
@@ -151,11 +151,24 @@ namespace NzbDrone.Core.Parser
                 {
                     result.Quality = tier switch
                     {
-                        ResolutionTier.CAM => Quality.WebRipCAM,
-                        ResolutionTier.SD => Quality.WebRipSD,
-                        ResolutionTier.HD => Quality.WebRipHD,
-                        ResolutionTier.FHD => Quality.WebRipFHD,
-                        _ => Quality.WebRipSD
+                        ResolutionTier.ELQ => Quality.WebRipELQ,
+                        ResolutionTier.LQ => Quality.WebRipLQ,
+                        ResolutionTier.MQ => Quality.WebRipMQ,
+                        ResolutionTier.HQ => Quality.WebRipHQ,
+                        _ => Quality.WebRipLQ
+                    };
+                    return result;
+                }
+
+                // Camera source (phone captures, photos of pages)
+                if (sourceMatch.Groups["camera"].Success)
+                {
+                    result.Quality = tier switch
+                    {
+                        ResolutionTier.ELQ => Quality.CamELQ,
+                        ResolutionTier.LQ => Quality.CamLQ,
+                        ResolutionTier.MQ => Quality.CamMQ,
+                        _ => Quality.CamELQ
                     };
                     return result;
                 }
@@ -168,12 +181,12 @@ namespace NzbDrone.Core.Parser
                 result.Quality = tier switch
                 {
                     ResolutionTier.Vector => Quality.DigitalVector,
-                    ResolutionTier.CAM => Quality.ScanCAM,
-                    ResolutionTier.SD => Quality.ScanSD,
-                    ResolutionTier.HD => Quality.DigitalHD,
-                    ResolutionTier.FHD => Quality.DigitalFHD,
-                    ResolutionTier.UHD => Quality.DigitalUHD,
-                    _ => Quality.DigitalHD
+                    ResolutionTier.ELQ => Quality.ScanELQ,
+                    ResolutionTier.LQ => Quality.ScanLQ,
+                    ResolutionTier.MQ => Quality.DigitalMQ,
+                    ResolutionTier.HQ => Quality.DigitalHQ,
+                    ResolutionTier.UHQ => Quality.DigitalUHQ,
+                    _ => Quality.DigitalMQ
                 };
                 return result;
             }
@@ -186,12 +199,12 @@ namespace NzbDrone.Core.Parser
                 result.SourceDetectionSource = QualityDetectionSource.Name;
                 result.Quality = tier switch
                 {
-                    ResolutionTier.CAM => Quality.ScanCAM,
-                    ResolutionTier.SD => Quality.HybridSD,
-                    ResolutionTier.HD => Quality.HybridHD,
-                    ResolutionTier.FHD => Quality.HybridFHD,
-                    ResolutionTier.UHD => Quality.HybridUHD,
-                    _ => Quality.HybridHD
+                    ResolutionTier.ELQ => Quality.ScanELQ,
+                    ResolutionTier.LQ => Quality.HybridLQ,
+                    ResolutionTier.MQ => Quality.HybridMQ,
+                    ResolutionTier.HQ => Quality.HybridHQ,
+                    ResolutionTier.UHQ => Quality.HybridUHQ,
+                    _ => Quality.HybridMQ
                 };
                 return result;
             }
@@ -202,12 +215,12 @@ namespace NzbDrone.Core.Parser
                 result.SourceDetectionSource = QualityDetectionSource.Name;
                 result.Quality = tier switch
                 {
-                    ResolutionTier.CAM => Quality.ScanCAM,
-                    ResolutionTier.SD => Quality.RetailSD,
-                    ResolutionTier.HD => Quality.RetailHD,
-                    ResolutionTier.FHD => Quality.RetailFHD,
-                    ResolutionTier.UHD => Quality.RetailUHD,
-                    _ => Quality.RetailHD
+                    ResolutionTier.ELQ => Quality.ScanELQ,
+                    ResolutionTier.LQ => Quality.RetailLQ,
+                    ResolutionTier.MQ => Quality.RetailMQ,
+                    ResolutionTier.HQ => Quality.RetailHQ,
+                    ResolutionTier.UHQ => Quality.RetailUHQ,
+                    _ => Quality.RetailMQ
                 };
                 return result;
             }
@@ -219,12 +232,12 @@ namespace NzbDrone.Core.Parser
                 result.Quality = tier switch
                 {
                     ResolutionTier.Vector => Quality.DigitalVector,
-                    ResolutionTier.CAM => Quality.ScanCAM,
-                    ResolutionTier.SD => Quality.DigitalSD,
-                    ResolutionTier.HD => Quality.DigitalHD,
-                    ResolutionTier.FHD => Quality.DigitalFHD,
-                    ResolutionTier.UHD => Quality.DigitalUHD,
-                    _ => Quality.DigitalHD
+                    ResolutionTier.ELQ => Quality.ScanELQ,
+                    ResolutionTier.LQ => Quality.DigitalLQ,
+                    ResolutionTier.MQ => Quality.DigitalMQ,
+                    ResolutionTier.HQ => Quality.DigitalHQ,
+                    ResolutionTier.UHQ => Quality.DigitalUHQ,
+                    _ => Quality.DigitalMQ
                 };
                 return result;
             }
@@ -235,12 +248,12 @@ namespace NzbDrone.Core.Parser
                 result.SourceDetectionSource = QualityDetectionSource.Name;
                 result.Quality = tier switch
                 {
-                    ResolutionTier.CAM => Quality.ScanCAM,
-                    ResolutionTier.SD => Quality.ScanSD,
-                    ResolutionTier.HD => Quality.ScanHD,
-                    ResolutionTier.FHD => Quality.ScanFHD,
-                    ResolutionTier.UHD => Quality.ScanUHD,
-                    _ => Quality.ScanHD
+                    ResolutionTier.ELQ => Quality.ScanELQ,
+                    ResolutionTier.LQ => Quality.ScanLQ,
+                    ResolutionTier.MQ => Quality.ScanMQ,
+                    ResolutionTier.HQ => Quality.ScanHQ,
+                    ResolutionTier.UHQ => Quality.ScanUHQ,
+                    _ => Quality.ScanMQ
                 };
                 return result;
             }
@@ -250,11 +263,11 @@ namespace NzbDrone.Core.Parser
                 result.ResolutionDetectionSource = QualityDetectionSource.Name;
                 result.Quality = tier switch
                 {
-                    ResolutionTier.CAM => Quality.WebRipCAM,
-                    ResolutionTier.SD => Quality.WebRipSD,
-                    ResolutionTier.HD => Quality.WebRipHD,
-                    ResolutionTier.FHD => Quality.WebRipFHD,
-                    ResolutionTier.UHD => Quality.ScanUHD,
+                    ResolutionTier.ELQ => Quality.WebRipELQ,
+                    ResolutionTier.LQ => Quality.WebRipLQ,
+                    ResolutionTier.MQ => Quality.WebRipMQ,
+                    ResolutionTier.HQ => Quality.WebRipHQ,
+                    ResolutionTier.UHQ => Quality.ScanUHQ,
                     _ => Quality.Unknown
                 };
                 return result;
@@ -287,29 +300,29 @@ namespace NzbDrone.Core.Parser
                 return ResolutionTier.Unknown;
             }
 
-            if (match.Groups["CAM"].Success)
+            if (match.Groups["ELQ"].Success)
             {
-                return ResolutionTier.CAM;
+                return ResolutionTier.ELQ;
             }
 
-            if (match.Groups["SD"].Success)
+            if (match.Groups["LQ"].Success)
             {
-                return ResolutionTier.SD;
+                return ResolutionTier.LQ;
             }
 
-            if (match.Groups["HD"].Success)
+            if (match.Groups["MQ"].Success)
             {
-                return ResolutionTier.HD;
+                return ResolutionTier.MQ;
             }
 
-            if (match.Groups["FHD"].Success)
+            if (match.Groups["HQ"].Success)
             {
-                return ResolutionTier.FHD;
+                return ResolutionTier.HQ;
             }
 
-            if (match.Groups["UHD"].Success)
+            if (match.Groups["UHQ"].Success)
             {
-                return ResolutionTier.UHD;
+                return ResolutionTier.UHQ;
             }
 
             if (match.Groups["Vector"].Success)
@@ -364,10 +377,11 @@ namespace NzbDrone.Core.Parser
         // Comic source patterns, detecting where the release came from
         // Matches: "HYBRID COMIC eBook-21A1", "Retail Comic eBook-BitBook", etc.
         [GeneratedRegex(@"(?:
+                                                                \b(?<camera>CAM|Camera|Phone[\s._-]?(?:Scan|Photo))|
                                                                 \b(?<hybrid>HYBRID|ハイブリッド|混合版|하이브리드|ไฮบริด)[\s._-]*(?:COMIC|COMiC|Comic)?|
                                                                 \b(?<retail>Retail|Einzelhandel|公式版|리테일|正版|ขายปลีก)[\s._-]*(?:COMiC|Comic)?|
                                                                 \b(?<scan>SCAN(?:lation)?|スキャン|扫描|掃描|스캔|สแกน|Numérisation)[\s._-]*(?:COMIC)?|
-                                                                \b(?<digital>Digital(?:[\s._-](?:HD|FHD|UHD))?|\(Digital(?:[\s._-](?:HD|FHD|UHD))?\)|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
+                                                                \b(?<digital>Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?|\(Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?\)|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
                                                                 \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
                                                                 \b(?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source|マスター|原版|마스터|มาสเตอร์)
                                                                 )(?:\b|$|[\s._-])", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
@@ -377,11 +391,11 @@ namespace NzbDrone.Core.Parser
         // Matches: "720p", "HD", "FHD", "UHD", "4K", "SVG", "Vector", etc.
         [GeneratedRegex(@"\b(?:
                                                                 (?<Vector>SVG|Vector|EPS)|
-                                                                (?<CAM>CAM|Camera|Phone[\s._-]?(?:Scan|Photo))|
-                                                                (?<SD>SD|LQ|Low[\s._-]Quality|480p|540p|576p|600p)|
-                                                                (?<HD>HD|HQ|High[\s._-]Quality|720p|900p|1080p|1200p|1400p)|
-                                                                (?<FHD>FHD|Full[\s._-]HD|2K|1440p|2048p|2200p)|
-                                                                (?<UHD>UHD|Ultra[\s._-]HD|4K|2160p|3200p|4096p)
+                                                                (?<UHQ>UHQ|UHD|Ultra[\s._-]?HD|4K|2160p|3200p|4096p)|
+                                                                (?<HQ>FHD|HQ|Full[\s._-]?HD|2K|1440p|2048p|2200p)|
+                                                                (?<MQ>MQ|HD|High[\s._-]?Quality|Medium[\s._-]?Quality|900p|1080p|1200p|1400p)|
+                                                                (?<LQ>LQ|SD|Low[\s._-]?Quality|540p|576p|600p|720p)|
+                                                                (?<ELQ>ELQ|Trash|VLQ|Very[\s._-]?Low[\s._-]?Quality|360p|480p)
                                                                 )\b", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex ResolutionRegex();
 

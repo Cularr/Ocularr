@@ -32,18 +32,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
-                                        Cutoff = Quality.ScanSD.Id,
+                                        Cutoff = Quality.ScanLQ.Id,
                                         Items = new List<QualityProfileQualityItem>
                                         {
                                             new QualityProfileQualityItem
                                             {
-                                                Quality = Quality.ScanSD,
+                                                Quality = Quality.ScanLQ,
                                                 MinSize = 2,
                                                 MaxSize = 10
                                             },
                                             new QualityProfileQualityItem
                                             {
-                                                Quality = Quality.ScanFHD,
+                                                Quality = Quality.ScanHQ,
                                                 MinSize = 2,
                                                 MaxSize = null
                                             },
@@ -54,13 +54,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                 {
                                                     new QualityProfileQualityItem
                                                     {
-                                                        Quality = Quality.RetailHD,
+                                                        Quality = Quality.RetailMQ,
                                                         MinSize = 2,
                                                         MaxSize = 20,
                                                     },
                                                     new QualityProfileQualityItem
                                                     {
-                                                        Quality = Quality.WebRipHD,
+                                                        Quality = Quality.WebRipMQ,
                                                         MinSize = 2,
                                                         MaxSize = 20,
                                                     }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = Builder<Chapter>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = Builder<Chapter>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = new List<Chapter>
                                         {
                                             Builder<Chapter>.CreateNew()
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_grouped_quality_limits()
         {
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHD);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailMQ);
 
             _series.PagesPerChapter = 30;
             _parseResultSingle.Series = _series;
@@ -275,9 +275,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_RAWHD()
+        public void should_return_true_if_ScanHQ()
         {
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanFHD);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHQ);
 
             _series.PagesPerChapter = 45;
             _parseResultSingle.Series = _series;

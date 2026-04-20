@@ -29,12 +29,12 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             var profile = new QualityProfile
             {
                 Id = 1,
-                Cutoff = Quality.RetailSD.Id,
+                Cutoff = Quality.RetailLQ.Id,
                 Items = new List<QualityProfileQualityItem>
                 {
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanSD },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailSD },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanFHD }
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanLQ },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailLQ },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHQ }
                 }
             };
 
@@ -69,18 +69,18 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 
             _qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
                                     {
-                                        new QualitiesBelowCutoff(profile.Id, new[] { Quality.ScanSD.Id })
+                                        new QualitiesBelowCutoff(profile.Id, new[] { Quality.ScanLQ.Id })
                                     };
 
-            var qualityMetLanguageUnmet = new ChapterFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.English } };
-            var qualityMetLanguageMet = new ChapterFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityMetLanguageExceed = new ChapterFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.RetailSD }, Languages = new List<Language> { Language.French } };
-            var qualityUnmetLanguageUnmet = new ChapterFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.English } };
-            var qualityUnmetLanguageMet = new ChapterFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityUnmetLanguageExceed = new ChapterFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.ScanSD }, Languages = new List<Language> { Language.French } };
-            var qualityScanFHDLanguageUnmet = new ChapterFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.English } };
-            var qualityScanFHDLanguageMet = new ChapterFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityScanFHDLanguageExceed = new ChapterFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.ScanFHD }, Languages = new List<Language> { Language.French } };
+            var qualityMetLanguageUnmet = new ChapterFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.RetailLQ }, Languages = new List<Language> { Language.English } };
+            var qualityMetLanguageMet = new ChapterFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.RetailLQ }, Languages = new List<Language> { Language.Spanish } };
+            var qualityMetLanguageExceed = new ChapterFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.RetailLQ }, Languages = new List<Language> { Language.French } };
+            var qualityUnmetLanguageUnmet = new ChapterFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.ScanLQ }, Languages = new List<Language> { Language.English } };
+            var qualityUnmetLanguageMet = new ChapterFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.ScanLQ }, Languages = new List<Language> { Language.Spanish } };
+            var qualityUnmetLanguageExceed = new ChapterFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.ScanLQ }, Languages = new List<Language> { Language.French } };
+            var qualityScanFHDLanguageUnmet = new ChapterFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.ScanHQ }, Languages = new List<Language> { Language.English } };
+            var qualityScanFHDLanguageMet = new ChapterFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.ScanHQ }, Languages = new List<Language> { Language.Spanish } };
+            var qualityScanFHDLanguageExceed = new ChapterFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.ScanHQ }, Languages = new List<Language> { Language.French } };
 
             var fileRepository = Mocker.Resolve<MediaFileRepository>();
 
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
             var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
-            spec.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanSD);
+            spec.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanLQ);
         }
 
         [Test]
@@ -210,10 +210,10 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.ScanSD.Id });
+            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.ScanLQ.Id });
 
             result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanSD);
+            result.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.ScanLQ);
         }
 
         [Test]

@@ -19,29 +19,29 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         public static object[] AllowedTestCases =
         {
-            new object[] { Quality.RetailSD },
-            new object[] { Quality.ScanHD },
-            new object[] { Quality.HybridFHD }
+            new object[] { Quality.RetailLQ },
+            new object[] { Quality.ScanMQ },
+            new object[] { Quality.HybridHQ }
         };
 
         public static object[] DeniedTestCases =
         {
-            new object[] { Quality.ScanSD },
-            new object[] { Quality.RetailHD },
-            new object[] { Quality.HybridHD }
+            new object[] { Quality.ScanLQ },
+            new object[] { Quality.RetailMQ },
+            new object[] { Quality.HybridMQ }
         };
 
         [SetUp]
         public void Setup()
         {
             var fakeSeries = Builder<Series>.CreateNew()
-                         .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile { Cutoff = Quality.HybridFHD.Id })
-                         .Build();
+                                            .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile { Cutoff = Quality.HybridHQ.Id })
+                                            .Build();
 
             _remoteChapter = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
             };
         }
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_allow_if_quality_is_defined_in_profile(Quality qualityType)
         {
             _remoteChapter.ParsedChapterInfo.Quality.Quality = qualityType;
-            _remoteChapter.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.RetailSD, Quality.ScanHD, Quality.HybridFHD);
+            _remoteChapter.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.RetailLQ, Quality.ScanMQ, Quality.HybridHQ);
 
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_allow_if_quality_is_not_defined_in_profile(Quality qualityType)
         {
             _remoteChapter.ParsedChapterInfo.Quality.Quality = qualityType;
-            _remoteChapter.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.RetailSD, Quality.ScanHD, Quality.HybridFHD);
+            _remoteChapter.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.RetailLQ, Quality.ScanMQ, Quality.HybridHQ);
 
             Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }

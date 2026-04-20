@@ -42,12 +42,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _profile = new QualityProfile
             {
                 Name = "Test",
-                Cutoff = Quality.ScanHD.Id,
+                Cutoff = Quality.ScanMQ.Id,
                 Items = new List<QualityProfileQualityItem>
                                    {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanHD },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailHD },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD }
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanMQ },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailMQ },
+                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridMQ }
                                    },
             };
 
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew().Build();
-            _parsedChapterInfo.Quality = new QualityModel(Quality.ScanHD);
+            _parsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ);
 
             _remoteChapter = new RemoteChapter();
             _remoteChapter.Chapters = new List<Chapter> { _chapter };

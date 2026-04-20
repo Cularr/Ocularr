@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))

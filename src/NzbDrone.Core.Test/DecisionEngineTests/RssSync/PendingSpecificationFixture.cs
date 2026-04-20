@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                    .With(r => r.Series = _series)
                                                    .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 

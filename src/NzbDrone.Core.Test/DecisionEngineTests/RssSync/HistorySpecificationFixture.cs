@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     UpgradeAllowed = true,
-                    Cutoff = Quality.HybridFHD.Id,
+                    Cutoff = Quality.HybridHQ.Id,
                     FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("None"),
                     MinFormatScore = 0,
                     Items = Qualities.QualityFixture.GetDefaultQualities()
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteChapter
             {
                 Series = _fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -73,14 +73,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _parseResultSingle = new RemoteChapter
             {
                 Series = _fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.ScanSD, new Revision(version: 1)), Language.English);
+            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.ScanLQ, new Revision(version: 1)), Language.English);
 
-            _notupgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.ScanFHD, new Revision(version: 2)), Language.English);
+            _notupgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.ScanHQ, new Revision(version: 2)), Language.English);
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.EnableCompletedDownloadHandling)
@@ -180,9 +180,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_not_be_upgradable_if_chapter_is_of_same_quality_as_existing()
         {
-            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.HybridFHD.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailFHD, new Revision(version: 1));
-            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailFHD, new Revision(version: 1)), Language.English);
+            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
+            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.English);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
 
@@ -192,9 +192,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_not_be_upgradable_if_cutoff_already_met()
         {
-            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailFHD.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailFHD, new Revision(version: 1));
-            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailFHD, new Revision(version: 1)), Language.Spanish);
+            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
+            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.Spanish);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
 
@@ -220,9 +220,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_return_false_if_cutoff_already_met_and_cdh_is_disabled()
         {
             GivenCdhDisabled();
-            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailFHD.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1));
-            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailFHD, new Revision(version: 1)), Language.Spanish);
+            _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1));
+            _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.Spanish);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), ChapterHistoryEventType.Grabbed);
 

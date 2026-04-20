@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             {
                 SeriesId = 12345,
                 ChapterIds = new List<int> { 1 },
-                Quality = new QualityModel(Quality.HybridHD),
+                Quality = new QualityModel(Quality.HybridMQ),
                 Languages = new List<Language> { Language.English },
                 SourceTitle = "series.title.v01c01",
                 Date = DateTime.UtcNow

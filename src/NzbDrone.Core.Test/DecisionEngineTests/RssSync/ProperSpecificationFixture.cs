@@ -31,40 +31,40 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)), DateAdded = DateTime.Now };
-            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.HybridFHD, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
 
             var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
             var doubleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = _secondFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
 
             var fakeSeries = Builder<Series>.CreateNew()
-                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridFHD.Id })
-                         .Build();
+                                            .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
+                                            .Build();
 
             _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = doubleChapterList
             };
 
             _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailSD, new Revision(version: 2)) },
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = singleChapterList
             };
         }
 
         private void WithFirstFileUpgradable()
         {
-            _firstFile.Quality = new QualityModel(Quality.ScanSD);
+            _firstFile.Quality = new QualityModel(Quality.ScanLQ);
         }
 
         [Test]
         public void should_return_false_when_chapterFile_was_added_more_than_7_days_ago()
         {
-            _firstFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
 
             _firstFile.DateAdded = DateTime.Today.AddDays(-30);
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
@@ -73,8 +73,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_false_when_first_chapterFile_was_added_more_than_7_days_ago()
         {
-            _firstFile.Quality.Quality = Quality.RetailSD;
-            _secondFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
+            _secondFile.Quality.Quality = Quality.RetailLQ;
 
             _firstFile.DateAdded = DateTime.Today.AddDays(-30);
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
@@ -83,8 +83,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_false_when_second_chapterFile_was_added_more_than_7_days_ago()
         {
-            _firstFile.Quality.Quality = Quality.RetailSD;
-            _secondFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
+            _secondFile.Quality.Quality = Quality.RetailLQ;
 
             _secondFile.DateAdded = DateTime.Today.AddDays(-30);
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            _firstFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
 
             _firstFile.DateAdded = DateTime.Today;
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _firstFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
 
             _firstFile.DateAdded = DateTime.Today;
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _firstFile.Quality.Quality = Quality.RetailSD;
+            _firstFile.Quality.Quality = Quality.RetailLQ;
 
             _firstFile.DateAdded = DateTime.Today;
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();

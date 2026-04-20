@@ -23,8 +23,8 @@ namespace NzbDrone.Core.Test.Qualities
             {
                 Items =
                 [
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridHD },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailSD }
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.HybridMQ },
+                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RetailLQ }
                 ]
             };
 
@@ -34,18 +34,18 @@ namespace NzbDrone.Core.Test.Qualities
         private void GivenGroupedProfile()
         {
             var profile = new QualityProfile
-            {
-                Items = new List<QualityProfileQualityItem>
+                          {
+                              Items = new List<QualityProfileQualityItem>
                                       {
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = false,
-                                              Quality = Quality.ScanSD
+                                              Quality = Quality.ScanLQ
                                           },
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = false,
-                                              Quality = Quality.RetailSD
+                                              Quality = Quality.RetailLQ
                                           },
                                           new QualityProfileQualityItem
                                           {
@@ -55,22 +55,22 @@ namespace NzbDrone.Core.Test.Qualities
                                                           new QualityProfileQualityItem
                                                           {
                                                               Allowed = true,
-                                                              Quality = Quality.ScanHD
+                                                              Quality = Quality.ScanMQ
                                                           },
                                                           new QualityProfileQualityItem
                                                           {
                                                               Allowed = true,
-                                                              Quality = Quality.RetailHD
+                                                              Quality = Quality.RetailMQ
                                                           }
                                                       }
                                           },
                                           new QualityProfileQualityItem
                                           {
                                               Allowed = true,
-                                              Quality = Quality.HybridHD
+                                              Quality = Quality.HybridMQ
                                           }
                                       }
-            };
+                          };
 
             Subject = new QualityModelComparer(profile);
         }
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.HybridFHD);
-            var second = new QualityModel(Quality.RetailSD);
+            var first = new QualityModel(Quality.HybridHQ);
+            var second = new QualityModel(Quality.RetailLQ);
 
             var compare = Subject.Compare(first, second);
 
@@ -93,8 +93,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.RetailSD);
-            var second = new QualityModel(Quality.HybridFHD);
+            var first = new QualityModel(Quality.RetailLQ);
+            var second = new QualityModel(Quality.HybridHQ);
 
             var compare = Subject.Compare(first, second);
 
@@ -106,8 +106,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenDefaultProfile();
 
-            var first = new QualityModel(Quality.HybridFHD, new Revision(version: 2));
-            var second = new QualityModel(Quality.HybridFHD, new Revision(version: 1));
+            var first = new QualityModel(Quality.HybridHQ, new Revision(version: 2));
+            var second = new QualityModel(Quality.HybridHQ, new Revision(version: 1));
 
             var compare = Subject.Compare(first, second);
 
@@ -119,8 +119,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenCustomProfile();
 
-            var first = new QualityModel(Quality.RetailSD);
-            var second = new QualityModel(Quality.HybridHD);
+            var first = new QualityModel(Quality.RetailLQ);
+            var second = new QualityModel(Quality.HybridMQ);
 
             var compare = Subject.Compare(first, second);
 
@@ -132,8 +132,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenGroupedProfile();
 
-            var first = new QualityModel(Quality.ScanHD);
-            var second = new QualityModel(Quality.RetailHD);
+            var first = new QualityModel(Quality.ScanMQ);
+            var second = new QualityModel(Quality.RetailMQ);
 
             var compare = Subject.Compare(first, second);
 
@@ -145,8 +145,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             GivenGroupedProfile();
 
-            var first = new QualityModel(Quality.ScanHD);
-            var second = new QualityModel(Quality.RetailHD);
+            var first = new QualityModel(Quality.ScanMQ);
+            var second = new QualityModel(Quality.RetailMQ);
 
             var compare = Subject.Compare(first, second, true);
 

@@ -17,25 +17,27 @@ namespace NzbDrone.Core.Qualities
                 return matchingQuality;
             }
 
-            // Handle releases that have a Web source, so they don't get rolled up to Digital
-            if (tier < ResolutionTier.HD)
+            // Handle releases that have a lower tier source, so they don't get rolled up incorrectly
+            if (tier < ResolutionTier.MQ)
             {
                 switch (source)
                 {
+                    case QualitySource.Cam:
+                        return Quality.CamLQ;
                     case QualitySource.WebRip:
-                        return Quality.WebRipSD;
+                        return Quality.WebRipLQ;
                     case QualitySource.Scan:
-                        return Quality.ScanSD;
+                        return Quality.ScanLQ;
                     case QualitySource.Retail:
-                        return Quality.RetailSD;
+                        return Quality.RetailLQ;
                     case QualitySource.Hybrid:
-                        return Quality.HybridSD;
+                        return Quality.HybridLQ;
                 }
             }
 
-            var matchingTier = Quality.All.Where(q => q.Tier == tier)
-                                            .OrderBy(q => q.Source)
-                                            .ToList();
+            var matchingTier = Quality.All.Where(q => q.Tier == tier && q.Source != QualitySource.Cam)
+                                          .OrderBy(q => q.Source)
+                                          .ToList();
 
             var nearestQuality = Quality.Unknown;
 

@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Organizer
 
             _singleChapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01.FHD.Digital.cbz",
                 SceneName = "The.Series.Title's!.C01.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Organizer
 
             _multiChapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01-C03.FHD.Digital.cbz",
                 SceneName = "The.Series.Title's!.C01-C03.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Organizer
 
             _chronologicalChapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.2013.10.30.FHD.Digital.cbz",
                 SceneName = "The.Series.Title's!.2013.10.30.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Organizer
 
             _sequentialChapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 [FHD].cbz",
                 SceneName = "[RlsGroup] The Series Title's! - 001 [FHD]",
                 ReleaseGroup = "RlsGrp",
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Organizer
 
             _sequentialMultiChapterFile = new ChapterFile
             {
-                Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
+                Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [FHD].cbz",
                 SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [FHD]",
                 ReleaseGroup = "RlsGrp",

@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                                             .Build()
                         };
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -65,14 +65,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Title = "The Fantastic Life of Mr. Sisko";
 
-            _chapterFile.Quality.Quality = Quality.HybridFHD;
+            _chapterFile.Quality.Quality = Quality.HybridHQ;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:12}";
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid FHD-IWishIWas....cbz");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid HQ-IWishIWas....cbz");
         }
 
         [Test]
@@ -80,14 +80,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Title = "The Fantastic Life of Mr. Sisko";
 
-            _chapterFile.Quality.Quality = Quality.HybridFHD;
+            _chapterFile.Quality.Quality = Quality.HybridHQ;
             _chapterFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _chapters = _chapters.Take(1).ToList();
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {Quality Full}-{ReleaseGroup:-17}";
 
             var result = Subject.BuildFileName(_chapters, _series, _chapterFile, ".cbz");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid FHD-...ASixFourImpala.cbz");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - V01C01 - Chapter Title 1 Hybrid HQ-...ASixFourImpala.cbz");
         }
     }
 }

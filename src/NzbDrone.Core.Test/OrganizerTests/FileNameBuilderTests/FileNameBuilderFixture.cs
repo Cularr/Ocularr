@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteChapterNumber = 1)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("Scan HD");
+                   .Should().Be("Scan MQ");
         }
 
         [Test]
@@ -236,7 +236,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} [{Quality Title}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 - Romance Dawn [Scan HD]");
+                   .Should().Be("One Piece - V01C01 - Romance Dawn [Scan MQ]");
         }
 
         [TestCase("Some Escaped {{ String", "Some Escaped { String")]
@@ -540,7 +540,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}{_Chapter.Title_}{Quality.Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One.Piece.V01C01_Romance.Dawn_Scan.HD");
+                   .Should().Be("One.Piece.V01C01_Romance.Dawn_Scan.MQ");
         }
 
         [Test]
@@ -704,7 +704,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Quality Title} {Quality Proper}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("Scan HD");
+                   .Should().Be("Scan MQ");
         }
 
         [Test]
@@ -715,7 +715,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenProper();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [Scan HD] [Proper]");
+                   .Should().Be("One Piece - V01C01 [Scan MQ] [Proper]");
         }
 
         [Test]
@@ -724,7 +724,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} [{Quality Title}] {[Quality Proper]}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [Scan HD]");
+                   .Should().Be("One Piece - V01C01 [Scan MQ]");
         }
 
         [Test]
@@ -733,7 +733,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} [{Quality Full}]";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [Scan HD]");
+                   .Should().Be("One Piece - V01C01 [Scan MQ]");
         }
 
         [Test]
@@ -744,7 +744,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenProper();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [Scan HD Proper]");
+                   .Should().Be("One Piece - V01C01 [Scan MQ Proper]");
         }
 
         [Test]
@@ -754,7 +754,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             GivenReal();
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be("One Piece - V01C01 [Scan HD REAL]");
+                   .Should().Be("One Piece - V01C01 [Scan MQ REAL]");
         }
 
         [TestCase(' ')]
@@ -765,7 +765,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.HierarchicalChapterFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}", separator);
 
-            var expected = separator == ' ' ? "Scan HD" : $"Scan{separator}HD";
+            var expected = separator == ' ' ? "Scan MQ" : $"Scan{separator}MQ";
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
                    .Should().Be(expected);
@@ -780,7 +780,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}{0}{{Chapter{0}Title}}", separator);
 
             Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
-                   .Should().Be(string.Format("Scan{0}HD{0}Romance{0}Dawn", separator));
+                   .Should().Be(string.Format("Scan{0}MQ{0}Romance{0}Dawn", separator));
         }
 
         [Test]

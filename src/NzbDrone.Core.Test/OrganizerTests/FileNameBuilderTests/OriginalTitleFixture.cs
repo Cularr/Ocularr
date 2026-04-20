@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.ScanHD), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - Vol.15 Ch.06 - City Sushi Scan HD");
+                   .Should().Be("My Series - Vol.15 Ch.06 - City Sushi Scan MQ");
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.ChronologicalChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 2022-04-28 - City Sushi Scan HD");
+                   .Should().Be("My Series - 2022-04-28 - City Sushi Scan MQ");
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
-                   .Should().Be("My Series - 123 - City Sushi Scan HD");
+                   .Should().Be("My Series - 123 - City Sushi Scan MQ");
         }
 
         [Test]

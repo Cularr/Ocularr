@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Series = series,
                 Chapters = new List<Chapter> { chapter },
                 Path = Path.Combine(series.Path, "Series Title - V02C23 - Chapter Title.cbz"),
-                Quality = new QualityModel(Quality.HybridHD),
+                Quality = new QualityModel(Quality.HybridMQ),
                 ReleaseGroup = "DRONE"
             };
         }
