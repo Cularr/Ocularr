@@ -377,25 +377,25 @@ namespace NzbDrone.Core.Parser
         // Comic source patterns, detecting where the release came from
         // Matches: "HYBRID COMIC eBook-21A1", "Retail Comic eBook-BitBook", etc.
         [GeneratedRegex(@"(?:
-                                                                \b(?<camera>CAM|Camera|Phone[\s._-]?(?:Scan|Photo))|
+                                                                \b(?<camera>CAM[\s._-]?Scan|Camera[\s._-]?Scan|CAM|Camera|Phone[\s._-]?(?:Scan|Photo))|
                                                                 \b(?<hybrid>HYBRID|ハイブリッド|混合版|하이브리드|ไฮบริด)[\s._-]*(?:COMIC|COMiC|Comic)?|
                                                                 \b(?<retail>Retail|Einzelhandel|公式版|리테일|正版|ขายปลีก)[\s._-]*(?:COMiC|Comic)?|
                                                                 \b(?<scan>SCAN(?:lation)?|スキャン|扫描|掃描|스캔|สแกน|Numérisation)[\s._-]*(?:COMIC)?|
                                                                 \b(?<digital>Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?|\(Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?\)|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
                                                                 \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
                                                                 \b(?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source|マスター|原版|마스터|มาสเตอร์)
-                                                                )(?:\b|$|[\s._-])", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
+                                                                )(?:\b|$|[\s._-]|(?=(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ|ELQ|Vector|SVG)))", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex SourceRegex();
 
         // Resolution/quality indicators for comics
         // Matches: "720p", "HD", "FHD", "UHD", "4K", "SVG", "Vector", etc.
-        [GeneratedRegex(@"\b(?:
+        [GeneratedRegex(@"(?:(?<=(?:Hybrid|Scan|Digital|Retail|WebRip|Master|Web[\s._-]?Rip|CAM|Camera))|\b)(?:
                                                                 (?<Vector>SVG|Vector|EPS)|
                                                                 (?<UHQ>UHQ|UHD|Ultra[\s._-]?HD|4K|2160p|3200p|4096p)|
                                                                 (?<HQ>FHD|HQ|Full[\s._-]?HD|2K|1440p|2048p|2200p)|
-                                                                (?<MQ>MQ|HD|High[\s._-]?Quality|Medium[\s._-]?Quality|900p|1080p|1200p|1400p)|
+                                                                (?<MQ>MQ|HD|High[\s._-]?Quality|Medium[\s._-]?Quality|900p|960p|1080p|1200p|1400p)|
                                                                 (?<LQ>LQ|SD|Low[\s._-]?Quality|540p|576p|600p|720p)|
-                                                                (?<ELQ>ELQ|Trash|VLQ|Very[\s._-]?Low[\s._-]?Quality|360p|480p)
+                                                                (?<ELQ>ELQ|Trash|VLQ|Very[\s._-]?Low[\s._-]?Quality|360p|480p|480i)
                                                                 )\b", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex ResolutionRegex();
 
@@ -428,7 +428,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();
 
-        [GeneratedRegex(@"(?:\b|(?<=\d))v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d+)\b|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
         private static partial Regex VersionRegex();
 
         [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]
