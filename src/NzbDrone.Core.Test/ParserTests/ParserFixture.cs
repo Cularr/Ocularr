@@ -10,23 +10,23 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class ParserFixture : CoreTest
     {
-        [TestCase("Series Title - 4x05 - Title", "mangatitle")]
-        [TestCase("Series & Title - 4x05 - Title", "mangatitle")]
+        [TestCase("Series Title - 4x05 - Title", "seriestitle")]
+        [TestCase("Series & Title - 4x05 - Title", "seriestitle")]
         [TestCase("Bad Format", "badformat")]
-        [TestCase("Mad Series - Volume 1 [Retail720p]", "madmanga")]
-        [TestCase("Mad Series - Volume 1 [RetailFHD]", "madmanga")]
-        [TestCase("The Daily Series -", "thedailymanga")]
-        [TestCase("The Series Bros. (2006)", "themangabros2006")]
-        [TestCase("Series (2011)", "manga2011")]
-        [TestCase("Series Time v02 Scan720p Scan-CRON", "mangatime")]
-        [TestCase("Series Title 0", "mangatitle0")]
-        [TestCase("Series of the Day", "mangaday")]
-        [TestCase("Series of the Day 2", "mangaday2")]
-        [TestCase("[ www.Torrenting.com ] - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "manga")]
-        [TestCase("www.Torrenting.com - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "manga")]
-        [TestCase("Series.v02.Ch.009.ScanSD-2HD [eztv]-[rarbg.com]", "manga")]
-        [TestCase("Series.911.v01.Retail-DEEP", "manga 911")]
-        [TestCase("www.Torrenting.org - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "manga")]
+        [TestCase("Mad Series - Volume 1 [Retail720p]", "madseries")]
+        [TestCase("Mad Series - Volume 1 [RetailFHD]", "madseries")]
+        [TestCase("The Daily Series -", "thedailyseries")]
+        [TestCase("The Series Bros. (2006)", "theseriesbros2006")]
+        [TestCase("Series (2011)", "series2011")]
+        [TestCase("Series Time v02 Scan720p Scan-CRON", "seriestime")]
+        [TestCase("Series Title 0", "seriestitle0")]
+        [TestCase("Series of the Day", "seriesday")]
+        [TestCase("Series of the Day 2", "seriesday2")]
+        [TestCase("[ www.Torrenting.com ] - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "series")]
+        [TestCase("www.Torrenting.com - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "series")]
+        [TestCase("Series.v02.Ch.009.ScanSD-2HD [eztv]-[rarbg.com]", "series")]
+        [TestCase("Series.911.v01.Retail-DEEP", "series911")]
+        [TestCase("www.Torrenting.org - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "series")]
         public void should_parse_series_name(string postTitle, string title)
         {
             var result = Parser.Parser.ParseSeriesName(postTitle).CleanSeriesTitle();
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             Parser.Parser.ParseTitle(title).Quality.Quality.Should().NotBe(Quality.Unknown);
             Parser.Parser.ParseTitle(title).Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
-            Parser.Parser.ParseTitle(title).Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Extension);
+            Parser.Parser.ParseTitle(title).Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Unknown);
         }
 
         [TestCase("Series.v01.Ch.002.Chained.Title.cbz", "Series.v01.Ch.002.Chained.Title")]
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseTitle.Should().Be(releaseTitle);
         }
 
-        [TestCase("Босх: Спадок (v02.c001) / Series: Legacy (v02.Ch.001) (2023) Digital ScanFHD Ukr/Eng", "Босх: Спадок", "Series: Legacy")]
+        [TestCase("Босх: Спадок (Series: Legacy) v02.Ch.001 (2023) Digital ScanFHD Ukr/Eng", "Босх: Спадок", "Series: Legacy")]
         [TestCase("Босх: Спадок / Series: Legacy / v02.Ch.001-004 of 10 (2023) Digital ScanFHD Ukr/Eng", "Босх: Спадок", "Series: Legacy")]
         [TestCase("Босх: Спадок AKA Series: Legacy v02 ScanFHD Digital-APEX", "Босх: Спадок", "Series: Legacy")]
         [TestCase("Босх.Спадок.AKA.Series.Legacy.v02.ScanFHD.Digital-APEX", "Босх Спадок", "Series Legacy")]

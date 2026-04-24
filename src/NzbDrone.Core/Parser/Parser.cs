@@ -601,7 +601,7 @@ namespace NzbDrone.Core.Parser
 
             if (matchComponents.Success)
             {
-                seriesTitleInfo.AllTitles = matchComponents.Groups["title"].Captures.OfType<Capture>().Select(v => v.Value).ToArray();
+                seriesTitleInfo.AllTitles = matchComponents.Groups["title"].Captures.OfType<Capture>().Select(v => v.Value.Trim()).ToArray();
             }
             else if (matchCollection[0].Groups["title"].Captures.Count > 1)
             {
@@ -1663,7 +1663,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex YearInTitleRegex();
 
         // Title components
-        [GeneratedRegex(@"^(?:(?<title>.+?) \((?<title>.+?)\)|(?<title>.+?) \| (?<title>.+?)|(?<title>.+?) AKA (?<title>.+?)|(?<title>.+?) / (?<title>.+?))$", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?:(?<title>.+?)\s*\((?<title>.+?)\)|(?<title>.+?)\s*\|\s*(?<title>.+?)|(?<title>.+?)\s+AKA\s+(?<title>.+?)|(?<title>.+?)\s*/\s*(?<title>[^/]+))(?:\s*/\s*)?$", RegexOptions.IgnoreCase)]
         public static partial Regex TitleComponentsRegex();
 
         // Part in parentheses
