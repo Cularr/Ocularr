@@ -83,7 +83,8 @@ namespace NzbDrone.Core.Parser
             Anime4DigitAbsoluteRegex(),
             AnimeTitle4DigitAbsoluteSubGroupRegex(),
             MiniSeriesYearInTitleRegex(),
-            MiniSeriesMultiChapterERegex(),
+            MiniSeriesMultiChapterCRegex(),
+            MiniSeriesChapterReleaseDateRegex(),
             ChaptersReleaseDatePartRegex(),
             ThreeDigitVolumeRegex(),
             MiniSeriesXofYRegex(),
@@ -1315,7 +1316,11 @@ namespace NzbDrone.Core.Parser
 
         // Mini-Series multi chapters labelled as C1-C2
         [GeneratedRegex(@"^(?<title>.+?)(?:[-._ ][cC])(?<chapter>\d{2,3}(?!\d+))(?:(?:\-?[cC])(?<chapter>\d{2,3}(?!\d+)))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        public static partial Regex MiniSeriesMultiChapterERegex();
+        public static partial Regex MiniSeriesMultiChapterCRegex();
+
+        // Mini-Series with chapter and release date (Korean format: Title.CXX.YYMMDD → Title.CXX.YYYY.MM.DD after preprocessing)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:C(?:h(?:ap(?:ter)?)?)?|E)[-_. ]?(?<chapter>\d{1,4})[-_. ]+\d{4}[-_. ]+[0-1][0-9][-_. ]+[0-3][0-9]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex MiniSeriesChapterReleaseDateRegex();
 
         // Chapters with releasedate and part (2018.04.28.Part.2)
         [GeneratedRegex(@"^(?<title>.+?)?\W*(?<releaseyear>\d{4})[-_. ]+(?<releasemonth>[0-1][0-9])[-_. ]+(?<releaseday>[0-3][0-9])(?![-_. ]+[0-3][0-9])[-_. ]+Part[-_. ]?(?<part>[1-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -1606,7 +1611,7 @@ namespace NzbDrone.Core.Parser
 
         // ==================== SpecialChapterTitleRegex ====================
 
-        [GeneratedRegex(@"(?:C(?:h(?:apter)?)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:Scan|Retail|Hybrid|Digital|WebRip|Master)(?:[\s.\-]?(?:CAM|SD|LQ|MQ|HD|HQ|FHD|UHD|Vector))?|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.\w{2,4}$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"(?:C(?:h(?:apter)?)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:(?:Scan|Retail|Hybrid|Digital|WebRip|Master|CAM|SD|LQ|MQ|HD|HQ|FHD|UHD|Vector)(?:[\s.\-]?)){1,2}(?=[\s.\-\(\[\{]|$)|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.\w{2,4}$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SpecialChapterTitleCXXRegex();
 
         [GeneratedRegex(@"(?:V(?:ol(?:ume)?)?|T(?:ome)?)\.?\s*\d+[\s.\-]+(?:C(?:h(?:apter)?)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:Scan|Retail|Hybrid|Digital|WebRip|Master)(?:[\s.\-]?(?:CAM|SD|LQ|MQ|HD|HQ|FHD|UHD|Vector))?|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.\w{2,4}$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
