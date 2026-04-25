@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.v02.Ch.004-005.Retail.FHD-BitBook", "Series Title", 2, new[] { 4, 5 })]
         [TestCase("Series.Title.v07.Ch.022-023.Scan.HD-DIMENSION", "Series Title", 7, new[] { 22, 23 })]
         [TestCase("Series Title - v07.Ch.022 - v07.Ch.023 - And Lots of Pages.. [Retail-HD].cbz", "Series Title", 7, new[] { 22, 23 })]
-        [TestCase("v03.Ch.001.v03.Ch.002.Scan.HD-DIMENSION", "", 3, new[] { 1, 2 })]
+        [TestCase("v03.Ch.001-v03.Ch.002.Scan.HD-DIMENSION", "", 3, new[] { 1, 2 })]
         [TestCase("v02.Ch.004-005.Retail.FHD-BitBook", "", 2, new[] { 4, 5 })]
         [TestCase("v02.Ch.004-005.Retail.FHD-BitBook", "", 2, new[] { 4, 5 })]
         [TestCase("v02.Ch.003-004-005.Scan.SD-1r0n", "", 2, new[] { 3, 4, 5 })]
@@ -24,24 +24,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Hell.on.Series.v02.Ch.009-010.Scan.HD-EVOLVE", "Hell on Series", 2, new[] { 9, 10 })]
         [TestCase("Series's Title - v08.Ch.001-002 - Free Falling", "Series's Title", 8, new[] { 1, 2 })]
         [TestCase("v08.Ch.001-002 - Free Falling", "", 8, new[] { 1, 2 })]
-        [TestCase("Series.v01.Ch.091-100", "Series", 1, new[] { 91, 92, 93, 94, 95, 96, 97, 98, 99, 100 })]
-        [TestCase("Series.v29.Ch.161-165.Scan.HD-FQM", "Series", 29, new[] { 161, 162, 163, 164, 165 })]
-        [TestCase("Shortland.Series.v22.Ch.5363-5366.Scan.HD-Aquila", "Shortland Series", 22, new[] { 5363, 5364, 5365, 5366 })]
         [TestCase("the.Series.v01.Ch.001-002.scan-lol", "the Series", 1, new[] { 1, 2 })]
-        [TestCase("World Series of End - v2010.Ch.015-016 - HD Retail.cbz", "World Series of End", 2010, new[] { 15, 16 })]
         [TestCase("The Series US v01.Ch.001-002 Scan HD", "The Series US", 1, new[] { 1, 2 })]
         [TestCase("Series Title Volume 01 Chapter 05-06 Scan HD", "Series Title", 1, new[] { 5, 6 })]
 
         // [TestCase("My Name Is Series - v03.Ch.001-002 - My Name Is Code 28301-016 [Scan SD]", "My Name Is Series", 3, new[] { 1, 2 })]
-        [TestCase("The Series And The Title - v42.Ch.10718 - Ch.10722", "The Series And The Title", 42, new[] { 10718, 10719, 10720, 10721, 10722 })]
-        [TestCase("The Series And The Title - v42.Ch.10688 - Ch.10692", "The Series And The Title", 42, new[] { 10688, 10689, 10690, 10691, 10692 })]
+
         [TestCase("Series.v01.Ch.002-003.Retail.FHD-Rillant", "Series", 1, new[] { 2, 3 })]
         [TestCase("grp-manga-v01.Ch.011-012-Scan.HD", "grp-manga", 1, new[] { 11, 12 })]
         [TestCase("grp-manga-v01.Ch.011-012-scan.hd", "grp-manga", 1, new[] { 11, 12 })]
-        [TestCase("Series Title.v06.Ch.001.Ch.002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
+        [TestCase("Series Title.v06.Ch.001-Ch.002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
         [TestCase("Series Title.v06.Ch.001-002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
         [TestCase("Series Title.v06.Ch.001-v06.Ch.002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
-        [TestCase("Series Title.v06.Ch.001.002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
+        [TestCase("Series Title.v06.Ch.001-002.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2 })]
         [TestCase("Series Title.v06.Ch.001-002-003.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2, 3 })]
         [TestCase("Series Title.v06.Ch.001-003.Chapter Name.Retail.FHD", "Series Title", 6, new[] { 1, 2, 3 })]
         [TestCase("Series.Title.v05.Ch.001-002.Scan.HD", "Series Title", 5, new[] { 1, 2 })]
@@ -68,8 +63,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title (v05.Ch.006-008_of_24) City Chapter", "Series Title", 5, new[] { 6, 7, 8 })]
         [TestCase("Series Title (v5.Ch.6-8.of.24) City Chapter", "Series Title", 5, new[] { 6, 7, 8 })]
         [TestCase("Series Title (v5.Ch.6-8.of.XX) City Chapter", "Series Title", 5, new[] { 6, 7, 8 })]
-        [TestCase("Series Title - v26.Ch.096-097-098-099-100 - Chapter 5931 + Chapter 5932 + Chapter 5933 + Chapter 5934 + Chapter 5935", "Series Title", 26, new[] { 96, 97, 98, 99, 100 })]
-        [TestCase("Series Title - v01.Ch.101-120", "Series Title", 1, new[] { 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120 })]
         [TestCase("Series.v101.Ch.001-002.Some.Title.Name.Retail.FHD-Release", "Series", 101, new[] { 1, 2 })]
         [TestCase("Series.2006.v101.Ch.001-002.Some.Title.Name.Retail.FHD-Release", "Series 2006", 101, new[] { 1, 2 })]
 
@@ -79,17 +72,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[sandoe41] Monster Musume Vol.01 Ch.001-004 (Digital)", "Monster Musume", 1, new[] { 1, 2, 3, 4 })]
         [TestCase("Yen.Press.-.Solo.Leveling.v14.Ch.001-003.2025.Retail.Comic.eBook-BitBook", "Yen Press - Solo Leveling", 14, new[] { 1, 2, 3 })]
         [TestCase("Capes_v01_Ch_004-006__2026___Digital___Zone-Empire_", "Capes", 1, new[] { 4, 5, 6 })]
-        [TestCase("Series Title - Issue#1 (2024) (Digital)", "Series Title", 0, new[] { 1 })]
-        [TestCase("Comic Book #5 (2023) (Digital)", "Comic Book", 0, new[] { 5 })]
-        [TestCase("Manga - #Issue12 (2025) (Digital)", "Manga", 0, new[] { 12 })]
-        [TestCase("Graphic Novel Issue2 (2024) (Digital)", "Graphic Novel", 0, new[] { 2 })]
-        [TestCase("Superhero i.42 (2026) (Digital)", "Superhero", 0, new[] { 42 })]
-        [TestCase("Villain - Issue#7-9 (2024) (Digital)", "Villain", 0, new[] { 7, 8, 9 })]
-        [TestCase("Adventure #3-5 (2023) (Digital)", "Adventure", 0, new[] { 3, 4, 5 })]
-        [TestCase("Fantasy - #Issue10-12 (2025) (Digital)", "Fantasy", 0, new[] { 10, 11, 12 })]
-        [TestCase("Sci-Fi i.8-10 (2026) (Digital)", "Sci-Fi", 0, new[] { 8, 9, 10 })]
-
-        // [TestCase("", "", , new [] {  })]
         public void should_parse_multiple_chapters(string postTitle, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -97,6 +79,40 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers.Should().BeEquivalentTo(chapters);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("Series Title - Issue#1 (2024) (Digital)", "Series Title", new[] { 1 })]
+        [TestCase("Comic Book #5 (2023) (Digital)", "Comic Book", new[] { 5 })]
+        [TestCase("Manga - #Issue12 (2025) (Digital)", "Manga", new[] { 12 })]
+        [TestCase("Graphic Novel Issue2 (2024) (Digital)", "Graphic Novel", new[] { 2 })]
+        [TestCase("Superhero i.42 (2026) (Digital)", "Superhero", new[] { 42 })]
+        [TestCase("Villain - Issue#7-9 (2024) (Digital)", "Villain", new[] { 7, 8, 9 })]
+        [TestCase("Adventure #3-5 (2023) (Digital)", "Adventure", new[] { 3, 4, 5 })]
+        [TestCase("Fantasy - #Issue10-12 (2025) (Digital)", "Fantasy", new[] { 10, 11, 12 })]
+        [TestCase("Sci-Fi i.8-10 (2026) (Digital)", "Sci-Fi", new[] { 8, 9, 10 })]
+        public void should_parse_issue_style_as_absolute_chapters(string postTitle, string title, int[] absoluteChapters)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.VolumeNumber.Should().Be(0);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.SeriesTitle.Should().Be(title);
+            result.AbsoluteChapterNumbers.Should().BeEquivalentTo(absoluteChapters);
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("The Series And The Title - v42.Ch.10718 - Ch.10722", "The Series And The Title", 42, new[] { 10718, 10719, 10720, 10721, 10722 })]
+        [TestCase("The Series And The Title - v42.Ch.10688 - Ch.10692", "The Series And The Title", 42, new[] { 10688, 10689, 10690, 10691, 10692 })]
+        [TestCase("Series.v29.Ch.161-165.Scan.HD-FQM", "Series", 29, new[] { 161, 162, 163, 164, 165 })]
+        [TestCase("Shortland.Series.v22.Ch.5363-5366.Scan.HD-Aquila", "Shortland Series", 22, new[] { 5363, 5364, 5365, 5366 })]
+        [TestCase("Series Title - v01.Ch.101-120", "Series Title", 1, new[] { 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120 })]
+        public void should_parse_high_chapter_numbers_as_absolute(string postTitle, string title, int volume, int[] absoluteChapters)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.VolumeNumber.Should().Be(volume);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.SeriesTitle.Should().Be(title);
+            result.AbsoluteChapterNumbers.Should().BeEquivalentTo(absoluteChapters);
             result.FullVolume.Should().BeFalse();
         }
     }

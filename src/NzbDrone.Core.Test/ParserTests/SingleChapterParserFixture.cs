@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("v05.Ch.010 Scan SD", "", 5, 10)]
         [TestCase("Series.Title.2009.v01.Ch.014.Scan.HD-LOL", "Series Title 2009", 1, 14)]
         [TestCase("Series.Title.1995.v03.Ch.020.Scan.HD-LOL", "Series Title 1995", 3, 20)]
-        [TestCase("Series.Title.v03.Ch.115.Scan.SD-OSiTV", "Series Title", 3, 115)]
         [TestCase(@"Series Title - v02.Ch.021 - 94 Chapters - Retail HD.cbz", "Series Title", 2, 21)]
         [TestCase(@"24-7 Series - Title - Road to the End - v01.Ch.003 - Chapter 3.cbz", "24-7 Series - Title - Road to the End", 1, 3)]
         [TestCase("Series.Title.Inc.v03.Ch.019.Scan.SD-OSiTV", "Series Title Inc", 3, 19)]
@@ -93,7 +92,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title [v01.Ch.005] Chapter Title", "Series Title", 1, 5)]
         [TestCase("Series Title Volume 01 Chapter 05 720p", "Series Title", 1, 5)]
         [TestCase("The Series And the Title - v42.Ch.13 - 2015-07-20.cbz", "The Series And the Title", 42, 13)]
-        [TestCase("The Series And the Title - v42.Ch.113 - 2015-07-20.cbz", "The Series And the Title", 42, 113)]
         [TestCase("Series.v01.Ch.003.scan.hd[ettv].cbz", "Series", 1, 3)]
         [TestCase("Series - v01.Ch.002 - The Chapter Prince - [itz_theo]", "Series", 1, 2)]
         [TestCase("Series (2009) - [v06.Ch.016] - Room 147.cbz", "Series (2009)", 6, 16)]
@@ -102,12 +100,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series!.v016.Ch.014", "Series!", 16, 14)]
         [TestCase("Series!.v16.Ch.014", "Series!", 16, 14)]
         [TestCase("John Smith The Series Title 5of9 Scan HD-HANDJOB", "John Smith The Series Title", 1, 5)]
-        [TestCase("Series Title - v20.Ch.142", "Series Title", 20, 142)]
-        [TestCase("Series Title - v20.Ch.143", "Series Title", 20, 143)]
         [TestCase("Red Series - v02.Ch.006 - Parallel Arc", "Red Series", 2, 6)]
         [TestCase("The 100000 Series Title 2016 v01.Ch.005 Scan HD-W4F", "The 100000 Series Title 2016", 1, 5)]
         [TestCase("Series v01.Ch.002 (22 October 2016) Retail HD", "Series", 1, 2)]
-        [TestCase("Series - v16.Ch.231", "Series", 16, 231)]
         [TestCase("Short.Series.v26.Ch.022.Scan.HD-FiHTV", "Short Series", 26, 22)]
         [TestCase("Series 104 - v01.Ch.007 The Chapter [Scan SD]", "Series 104", 1, 7)]
         [TestCase("Plus Series la title - v14.Ch.33 FRENCH WEBRIP", "Plus Series la title", 14, 33)]
@@ -195,14 +190,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Manga-Name_v03_Ch.42.0[Omake]", "Manga-Name", 3, 42)]
         [TestCase("Graphic_Novel.v04.Ch.5.5[SP]", "Graphic Novel", 4, 5)]
         [TestCase("Adventure_Time v05-Ch.75.5 [Extra]", "Adventure Time", 5, 75)]
-        [TestCase("HeroTales_v06 Ch.100.5[Omake]", "HeroTales", 6, 100)]
         [TestCase("Fantasy.Quest_v07_Ch.12.5[SP]", "Fantasy Quest", 7, 12)]
         [TestCase("SciFi-Saga.v08-Ch.33.5[Extra]", "SciFi-Saga", 8, 33)]
         [TestCase("Mystery_Case_v09.Ch.88.5 [SP]", "Mystery Case", 9, 88)]
-        [TestCase("Action-Comic_v10 Ch.150.5[Omake]", "Action-Comic", 10, 150)]
         [TestCase("Drama.Series v11 - Ch.7.5 [Extra]", "Drama Series", 11, 7)]
         [TestCase("Romance.Story_v12_Ch.99.5[SP]", "Romance Story", 12, 99)]
-        [TestCase("Horror_Tales v13-Ch.200.5[Extra]", "Horror Tales", 13, 200)]
         [TestCase("SuperheroEpic_v14.Ch.3.5[Omake]", "SuperheroEpic", 14, 3)]
         public void should_parse_0_5_decimal_number_as_special(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
@@ -222,19 +214,14 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Manga-Name_v03_Ch.42.3", "Manga-Name", 3, 42, 3)]
         [TestCase("Graphic_Novel.v04.Ch.5.4", "Graphic Novel", 4, 5, 4)]
         [TestCase("Adventure_Time v05-Ch.75.1", "Adventure Time", 5, 75, 1)]
-        [TestCase("HeroTales_v06 Ch.100.2", "HeroTales", 6, 100, 2)]
         [TestCase("Fantasy.Quest_v07_Ch.12.3", "Fantasy Quest", 7, 12, 3)]
         [TestCase("SciFi-Saga.v08-Ch.33.4", "SciFi-Saga", 8, 33, 4)]
         [TestCase("Mystery_Case_v09.Ch.88.1", "Mystery Case", 9, 88, 1)]
-        [TestCase("Action-Comic_v10 Ch.150.2", "Action-Comic", 10, 150, 2)]
         [TestCase("Drama.Series v11 - Ch.7.3", "Drama Series", 11, 7, 3)]
         [TestCase("Romance.Story_v12_Ch.99.4", "Romance Story", 12, 99, 4)]
-        [TestCase("Horror_Tales v13-Ch.200.1", "Horror Tales", 13, 200, 1)]
         [TestCase("SuperheroEpic_v14.Ch.3.2", "SuperheroEpic", 14, 3, 2)]
         [TestCase("Detective-Case_v15 Ch.44.3", "Detective-Case", 15, 44, 3)]
-        [TestCase("Thrilled.Chase_v16_Ch.175.4", "Thrilled Chase", 16, 175, 4)]
         [TestCase("Legend.Of.Heroes v17 - Ch.8.1", "Legend Of Heroes", 17, 8, 1)]
-        [TestCase("Space_Opera_v18-Ch.105.2", "Space Opera", 18, 105, 2)]
         [TestCase("Cyberpunk_v19 Ch.22.3", "Cyberpunk", 19, 22, 3)]
         [TestCase("PostApocalyptic_v20.Ch.60.4", "PostApocalyptic", 20, 60, 4)]
         [TestCase("Isekai-Adventure v21 Ch.11.1", "Isekai-Adventure", 21, 11, 1)]
@@ -295,6 +282,58 @@ namespace NzbDrone.Core.Test.ParserTests
             {
                 result.SplitTotal.Should().Be(totalSplit);
             }
+        }
+
+        [TestCase("Series.Title.v03.Ch.115.Scan.SD-OSiTV", "Series Title", 3, 115)]
+        [TestCase("The Series And the Title - v42.Ch.113 - 2015-07-20.cbz", "The Series And the Title", 42, 113)]
+        [TestCase("Series Title - v20.Ch.142", "Series Title", 20, 142)]
+        [TestCase("Series Title - v20.Ch.143", "Series Title", 20, 143)]
+        [TestCase("Series - v16.Ch.231", "Series", 16, 231)]
+        public void should_parse_high_chapter_as_absolute(string postTitle, string title, int volumeNumber, int absoluteChapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.AbsoluteChapterNumbers.Should().HaveCount(1);
+            result.VolumeNumber.Should().Be(volumeNumber);
+            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
+            result.SeriesTitle.Should().Be(title);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("HeroTales_v06 Ch.100.5[Omake]", "HeroTales", 6, 100)]
+        [TestCase("Action-Comic_v10 Ch.150.5[Omake]", "Action-Comic", 10, 150)]
+        [TestCase("Horror_Tales v13-Ch.200.5[Extra]", "Horror Tales", 13, 200)]
+        public void should_parse_high_0_5_decimal_as_absolute_special(string postTitle, string title, int volumeNumber, int absoluteChapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.AbsoluteChapterNumbers.Should().HaveCount(1);
+            result.VolumeNumber.Should().Be(volumeNumber);
+            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
+            result.SeriesTitle.Should().Be(title);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+            result.Special.Should().BeTrue();
+        }
+
+        [TestCase("HeroTales_v06 Ch.100.2", "HeroTales", 6, 100, 2)]
+        [TestCase("Action-Comic_v10 Ch.150.2", "Action-Comic", 10, 150, 2)]
+        [TestCase("Horror_Tales v13-Ch.200.1", "Horror Tales", 13, 200, 1)]
+        [TestCase("Thrilled.Chase_v16_Ch.175.4", "Thrilled Chase", 16, 175, 4)]
+        [TestCase("Space_Opera_v18-Ch.105.2", "Space Opera", 18, 105, 2)]
+        public void should_parse_high_decimal_as_absolute_split(string postTitle, string title, int volumeNumber, int absoluteChapterNumber, int split)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.AbsoluteChapterNumbers.Should().HaveCount(1);
+            result.VolumeNumber.Should().Be(volumeNumber);
+            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
+            result.SeriesTitle.Should().Be(title);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(split);
         }
     }
 }
