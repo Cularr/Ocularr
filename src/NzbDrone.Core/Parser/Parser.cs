@@ -64,10 +64,10 @@ namespace NzbDrone.Core.Parser
             AnimeTitleTrailingAbsoluteHashRegex(),
             JapaneseVarietyShowRegex(),
             JapaneseVarietyShowAbsoluteRegex(),
-            ComicVolChRegex(),
-            AnimeTitleAbsoluteHashRegex(),
             ChaptersReleaseDateVolumeChapterOnlyRegex(),
             ChaptersReleaseDateVolumeChapterRegex(),
+            ComicVolChRegex(),
+            AnimeTitleAbsoluteHashRegex(),
             ChaptersAbsoluteReleaseDateRegex(),
             MultiTitleVolumeChapterRegex(),
             MultiChapterTitleVCRangeRegex(),
@@ -125,6 +125,8 @@ namespace NzbDrone.Core.Parser
             Naming103113Regex(),
             FourDigitChapterNoTitleRegex(),
             FourDigitChapterWithTitleRegex(),
+            ChaptersReleaseWeekNumberRegex(),
+            ChaptersReleaseMonthNameRegex(),
             ChaptersReleaseDateRegex(),
             TurkishTrackerRegex(),
             ChaptersReleaseDateMDYRegex(),
@@ -197,6 +199,98 @@ namespace NzbDrone.Core.Parser
             { "nov", 11 },
             { "dec", 12 },
         };
+
+        private static readonly Dictionary<string, int> MonthNames = BuildMonthNameDictionary();
+
+        private static readonly Regex CjkMonthRegex = new(@"^(\d{1,2})[月월M]$", RegexOptions.Compiled);
+
+        private static readonly Regex WeekNumberRegex = new(@"^(?:W|week|Woche|semaine|неделя|周|주)?\s*(\d{1,2})(?:\s*(?:#|周|주|неделя))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static Dictionary<string, int> BuildMonthNameDictionary()
+        {
+            var dict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var culture in CultureInfo.GetCultures(CultureTypes.AllCultures))
+            {
+                try
+                {
+                    var dtfi = culture.DateTimeFormat;
+
+                    for (var i = 1; i <= 12; i++)
+                    {
+                        var fullName = dtfi.GetMonthName(i);
+                        var abbrevName = dtfi.GetAbbreviatedMonthName(i);
+
+                        if (fullName.IsNotNullOrWhiteSpace() && !dict.ContainsKey(fullName))
+                        {
+                            dict[fullName] = i;
+                        }
+
+                        if (abbrevName.IsNotNullOrWhiteSpace() && !dict.ContainsKey(abbrevName))
+                        {
+                            dict[abbrevName] = i;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return dict;
+        }
+
+        private static int? TryParseMonthName(string monthStr)
+        {
+            if (monthStr.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            var cjkMatch = CjkMonthRegex.Match(monthStr);
+
+            if (cjkMatch.Success && int.TryParse(cjkMatch.Groups[1].Value, out var cjkMonth) && cjkMonth >= 1 && cjkMonth <= 12)
+            {
+                return cjkMonth;
+            }
+
+            if (MonthNames.TryGetValue(monthStr, out var month))
+            {
+                return month;
+            }
+
+            return null;
+        }
+
+        private static DateTime? TryParseWeekNumber(int year, string weekStr)
+        {
+            if (string.IsNullOrWhiteSpace(weekStr))
+            {
+                return null;
+            }
+
+            var match = WeekNumberRegex.Match(weekStr.Trim());
+            if (!match.Success || !int.TryParse(match.Groups[1].Value, out var weekNumber))
+            {
+                return null;
+            }
+
+            if (weekNumber < 1 || weekNumber > 53)
+            {
+                return null;
+            }
+
+            return ISOWeekToDate(year, weekNumber);
+        }
+
+        private static DateTime ISOWeekToDate(int year, int weekNumber)
+        {
+            var jan4 = new DateTime(year, 1, 4);
+            var daysOffset = DayOfWeek.Monday - jan4.DayOfWeek;
+            var firstMonday = jan4.AddDays(daysOffset);
+
+            return firstMonday.AddDays((weekNumber - 1) * 7);
+        }
 
         public static ParsedChapterInfo ParsePath(string path)
         {
@@ -893,6 +987,36 @@ namespace NzbDrone.Core.Parser
                         throw new InvalidDateException("Unable to determine air month from month: {0}", shortMonthValue);
                     }
                 }
+                else if (matchCollection[0].Groups["releasemonthname"].Success)
+                {
+                    var monthNameValue = matchCollection[0].Groups["releasemonthname"].Value;
+                    var parsedMonth = TryParseMonthName(monthNameValue);
+
+                    if (parsedMonth.HasValue)
+                    {
+                        releasemonth = parsedMonth.Value;
+                        releaseday = 1;
+                    }
+                    else
+                    {
+                        throw new InvalidDateException("Unable to determine release month from month name: {0}", monthNameValue);
+                    }
+                }
+                else if (matchCollection[0].Groups["releaseweeknumber"].Success)
+                {
+                    var weekValue = matchCollection[0].Groups["releaseweeknumber"].Value;
+                    var weekDate = TryParseWeekNumber(releaseyear, weekValue);
+
+                    if (weekDate.HasValue)
+                    {
+                        releasemonth = weekDate.Value.Month;
+                        releaseday = weekDate.Value.Day;
+                    }
+                    else
+                    {
+                        throw new InvalidDateException("Unable to determine release date from week number: {0}", weekValue);
+                    }
+                }
                 else
                 {
                     releasemonth = Convert.ToInt32(matchCollection[0].Groups["releasemonth"].Value);
@@ -1501,6 +1625,14 @@ namespace NzbDrone.Core.Parser
         // Chapters with releasedate (2018.04.28)
         [GeneratedRegex(@"^(?<title>.+?)?\W*(?<releaseyear>\d{4})[-_. ]+(?<releasemonth>[0-1][0-9])[-_. ]+(?<releaseday>[0-3][0-9])(?![-_. ]+[0-3][0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChaptersReleaseDateRegex();
+
+        // Chapters with year and full month name (2024 June, 2024 Mai, 2024 5月, 2024 5월)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<releaseyear>19[4-9]\d|20\d\d)[-_. ]+(?<releasemonthname>(?:\d{1,2}[月월M]|[A-Za-zА-Яа-яёЁ\u00C0-\u017F]+))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ChaptersReleaseMonthNameRegex();
+
+        // Chapters with year and week number (2024 W32, 2024 week 32, 2024 Woche 10, 2024 32周, 2024 32#)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<releaseyear>19[4-9]\d|20\d\d)[-_. ]+(?<releaseweeknumber>(?:W|week|Woche|semaine|неделя|semana)[-_. ]*\d{1,2}|\d{1,2}[-_. ]*(?:#|周|주|неделя))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ChaptersReleaseWeekNumberRegex();
 
         // Turkish tracker releases
         [GeneratedRegex(@"^(?<title>.+?)[_. ](?<absolutechapter>\d{1,4})(?:[_. ]+)(?:BLM|B[oö]l[uü]m)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
