@@ -13,7 +13,7 @@ internal static class ParserCommon
         new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[第?(?<chapter>\d{1,4}(?:-\d{1,4})?)话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume}C${chapter} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
         // Chinese releases with website prefix and full volume (no chapter range)
-        new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[全\d+话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[全\d+话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title}.V${volume}${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
         // Korean series without volume number, replace with V01Cxxx and remove releasedate
         new RegexReplace(@"\.E(\d{2,4})\.\d{6}\.(.*-(F1RST|NEXT))$", ".V01C$1.$2", RegexOptions.Compiled),

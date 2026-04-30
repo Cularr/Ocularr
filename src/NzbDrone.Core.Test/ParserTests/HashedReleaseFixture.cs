@@ -27,14 +27,14 @@ namespace NzbDrone.Core.Test.ParserTests
             },
             new object[]
             {
-                @"C:\Test\Fake.Dir.V01C01-Test\eripme-Eknad-DH.liaiteR.130.hC.10v.syaD.otomakaS.cbz".AsOsAgnostic(),
+                @"C:\Test\Fake.Dir.V01C01-Test\eripmE-eknad-DH.liateR.130.hC.10v.syaD.otomakaS.cbz".AsOsAgnostic(),
                 "Sakamoto Days",
                 Quality.RetailMQ,
                 "danke-Empire"
             },
             new object[]
             {
-                @"C:\Test\Fake.Dir.V01C01-Test\aliuqA-DHF.liaiteR 130.hC 10v syaD otomakaS.cbz".AsOsAgnostic(),
+                @"C:\Test\Fake.Dir.V01C01-Test\aliuqA-DHF.liateR 130.hC 10v syaD otomakaS.cbz".AsOsAgnostic(),
                 "Sakamoto Days",
                 Quality.RetailHQ,
                 "Aquila"
@@ -90,21 +90,21 @@ namespace NzbDrone.Core.Test.ParserTests
             },
             new object[]
             {
-                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.010.hC.70v.X.niujohC.cbz".AsOsAgnostic(),
+                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.010.hC.70v.X.nijuohC.cbz".AsOsAgnostic(),
                 "Choujin X",
                 Quality.ScanMQ,
                 null
             },
             new object[]
             {
-                @"DH.nacS.500.hC.50v.atukaihaG.cbz".AsOsAgnostic(),
+                @"DH.nacS.500.hC.50v.atukaihcaG.cbz".AsOsAgnostic(),
                 "Gachiakuta",
                 Quality.ScanMQ,
                 null
             },
             new object[]
             {
-                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.500.hC.50v.atukaihaG.cbz".AsOsAgnostic(),
+                @"C:\Test\XxQVHK4GJMP3n2dLpmhW\XxQVHK4GJMP3n2dLpmhW\DH.nacS.500.hC.50v.atukaihcaG.cbz".AsOsAgnostic(),
                 "Gachiakuta",
                 Quality.ScanMQ,
                 null
