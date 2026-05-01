@@ -10,6 +10,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Notifications.Komga;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.NotificationTests.Komga
 {
@@ -51,7 +52,13 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
         {
             _settings.LibraryId = null;
 
-            var komgaSeries = new KomgaSeriesResource("series-1", "lib-456", "Test Series", 10, null);
+            var komgaSeries = new KomgaSeriesResource
+            {
+                Id = "series-1",
+                LibraryId = "lib-456",
+                Name = "Test Series",
+                BooksCount = 10
+            };
 
             Mocker.GetMock<IKomgaProxy>()
                   .Setup(s => s.FindSeries(_settings, _series))
@@ -74,11 +81,11 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             Mocker.GetMock<IKomgaProxy>()
                   .Setup(s => s.GetLibraries(_settings))
-                  .Returns(new List<KomgaLibraryResource>
-                  {
-                      new KomgaLibraryResource("lib-1", "Library 1", "/comics", false),
-                      new KomgaLibraryResource("lib-2", "Library 2", "/manga", false)
-                  });
+                  .Returns(
+                  [
+                      new KomgaLibraryResource { Id = "lib-1", Name = "Library 1", Root = "/comics", Unavailable = false },
+                      new KomgaLibraryResource { Id = "lib-2", Name = "Library 2", Root = "/manga", Unavailable = false }
+                  ]);
 
             Subject.Scan(_settings, _series);
 
@@ -91,11 +98,11 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
         {
             Mocker.GetMock<IKomgaProxy>()
                   .Setup(s => s.GetLibraries(_settings))
-                  .Returns(new List<KomgaLibraryResource>
-                  {
-                      new KomgaLibraryResource("lib-1", "Library 1", "/comics", false),
-                      new KomgaLibraryResource("lib-2", "Library 2", "/manga", false)
-                  });
+                  .Returns(
+                  [
+                      new KomgaLibraryResource { Id = "lib-1", Name = "Library 1", Root = "/comics", Unavailable = false },
+                      new KomgaLibraryResource { Id = "lib-2", Name = "Library 2", Root = "/manga", Unavailable = false }
+                  ]);
 
             Subject.ScanAllLibraries(_settings);
 
@@ -110,7 +117,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
         {
             Mocker.GetMock<IKomgaProxy>()
                   .Setup(s => s.GetLibraries(_settings))
-                  .Returns(new List<KomgaLibraryResource>());
+                  .Returns([]);
 
             var result = Subject.Test(_settings);
 
@@ -173,6 +180,8 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             result.Should().NotBeNull();
             result.PropertyName.Should().Be("Host");
+
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
@@ -186,7 +195,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             Mocker.GetMock<IKomgaProxy>()
                   .Setup(s => s.GetLibraries(_settings))
-                  .Returns(new List<KomgaLibraryResource>());
+                  .Returns([]);
 
             Subject.Scan(_settings, _series);
 

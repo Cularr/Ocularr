@@ -21,25 +21,57 @@ namespace NzbDrone.Core.Notifications.Komga
         public int Size { get; set; }
     }
 
-    public record KomgaLibraryResource(
-        [property: JsonProperty("id")] string Id,
-        [property: JsonProperty("name")] string Name,
-        [property: JsonProperty("root")] string Root,
-        [property: JsonProperty("unavailable")] bool Unavailable);
+    public class KomgaLibraryResource
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; }
 
-    public record KomgaSeriesResource(
-        [property: JsonProperty("id")] string Id,
-        [property: JsonProperty("libraryId")] string LibraryId,
-        [property: JsonProperty("name")] string Name,
-        [property: JsonProperty("booksCount")] int BooksCount,
-        [property: JsonProperty("metadata")] KomgaSeriesMetadataResource Metadata);
+        [JsonProperty("name")]
+        public string Name { get; set; }
 
-    public record KomgaSeriesMetadataResource(
-        [property: JsonProperty("title")] string Title,
-        [property: JsonProperty("titleSort")] string TitleSort,
-        [property: JsonProperty("links")] List<KomgaWebLinkResource> Links);
+        [JsonProperty("root")]
+        public string Root { get; set; }
 
-    public record KomgaWebLinkResource(
-        [property: JsonProperty("label")] string Label,
-        [property: JsonProperty("url")] string Url);
+        [JsonProperty("unavailable")]
+        public bool Unavailable { get; set; }
+    }
+
+    public class KomgaSeriesResource
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; }
+
+        [JsonProperty("libraryId")]
+        public string LibraryId { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+        [JsonProperty("booksCount")]
+        public int BooksCount { get; set; }
+
+        [JsonProperty("metadata")]
+        public KomgaSeriesMetadataResource Metadata { get; set; }
+    }
+
+    public class KomgaSeriesMetadataResource
+    {
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("titleSort")]
+        public string TitleSort { get; set; }
+
+        [JsonProperty("links")]
+        public List<KomgaWebLinkResource> Links { get; set; }
+    }
+
+    public class KomgaWebLinkResource
+    {
+        [JsonProperty("label")]
+        public string Label { get; set; }
+
+        [JsonProperty("url")]
+        public string Url { get; set; }
+    }
 }
