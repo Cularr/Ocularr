@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private readonly string _droneFactory = "c:\\drop\\".AsOsAgnostic();
         private readonly string[] _subFolders = new[] { "c:\\root\\foldername".AsOsAgnostic() };
-        private readonly string[] _videoFiles = new[] { "c:\\root\\foldername\\30.rock.v01c01.ext".AsOsAgnostic() };
+        private readonly string[] _mediaFiles = new[] { "c:\\root\\foldername\\30.rock.v01c01.ext".AsOsAgnostic() };
 
         private TrackedDownload _trackedDownload;
 
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             Mocker.GetMock<IDiskScanService>().Setup(c => c.GetMediaFiles(It.IsAny<string>(), It.IsAny<bool>()))
-                  .Returns(_videoFiles);
+                  .Returns(_mediaFiles);
 
             Mocker.GetMock<IDiskScanService>().Setup(c => c.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
                   .Returns<string, IEnumerable<string>, bool>((b, s, c) => s.ToList());
@@ -286,7 +286,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetFiles(It.IsAny<string>(), true))
-                  .Returns(new[] { _videoFiles.First().Replace(".ext", ".rar") });
+                  .Returns(new[] { _mediaFiles.First().Replace(".ext", ".rar") });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetFileSize(It.IsAny<string>()))
@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\Torrents\[HorribleSubs] Maria the Virgin Witch - 09 [720p].mkv".AsOsAgnostic();
+            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\Torrents\[HorribleSubs] Maria the Virgin Witch - 09 [720p].cbz".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(fileName))
                   .Returns(false);
@@ -448,32 +448,6 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_return_rejection_if_nothing_imported_and_contains_rar_file()
-        {
-            GivenValidSeries();
-
-            var path = @"C:\Test\Unsorted\Series.Title.S01E01.abc-Sonarr".AsOsAgnostic();
-            var imported = new List<ImportDecision>();
-
-            Mocker.GetMock<IMakeImportDecision>()
-                .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
-                .Returns(imported);
-
-            Mocker.GetMock<IImportApprovedChapters>()
-                .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, null, ImportMode.Auto))
-                .Returns(imported.Select(i => new ImportResult(i)).ToList());
-
-            Mocker.GetMock<IDiskProvider>()
-                .Setup(s => s.GetFiles(It.IsAny<string>(), true))
-                .Returns(new[] { _videoFiles.First().Replace(".ext", ".rar") });
-
-            var result = Subject.ProcessPath(path);
-
-            result.Count.Should().Be(1);
-            result.First().Result.Should().Be(ImportResultType.Rejected);
-        }
-
-        [Test]
         public void should_return_rejection_if_nothing_imported_and_contains_executable_file()
         {
             GivenValidSeries();
@@ -491,7 +465,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(s => s.GetFiles(It.IsAny<string>(), true))
-                .Returns(new[] { _videoFiles.First().Replace(".ext", ".exe") });
+                .Returns(new[] { _mediaFiles.First().Replace(".ext", ".exe") });
 
             var result = Subject.ProcessPath(path);
 

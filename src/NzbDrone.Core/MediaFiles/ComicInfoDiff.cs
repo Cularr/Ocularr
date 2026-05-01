@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles
@@ -66,8 +67,8 @@ namespace NzbDrone.Core.MediaFiles
                 (oldInfo.CommunityRating.HasValue && newInfo.CommunityRating.HasValue &&
                  Math.Abs(oldInfo.CommunityRating.Value - newInfo.CommunityRating.Value) > 0.01m))
             {
-                var oldValue = oldInfo.CommunityRating.HasValue ? oldInfo.CommunityRating.Value.ToString("F1") : null;
-                var newValue = newInfo.CommunityRating.HasValue ? newInfo.CommunityRating.Value.ToString("F1") : null;
+                var oldValue = oldInfo.CommunityRating.HasValue ? oldInfo.CommunityRating.Value.ToString("F1", CultureInfo.InvariantCulture) : null;
+                var newValue = newInfo.CommunityRating.HasValue ? newInfo.CommunityRating.Value.ToString("F1", CultureInfo.InvariantCulture) : null;
                 output.Add("CommunityRating", Tuple.Create(oldValue, newValue));
             }
 
