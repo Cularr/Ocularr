@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
             Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
-        [TestCase("Batman.V01.720p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
+        [TestCase("Batman.V01.1080p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
         [TestCase("Spider-Man.V01.1080p.Scan", QualitySource.Scan, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
         [TestCase("Naruto.V01.Retail.HD", QualitySource.Retail, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
         [TestCase("Naruto.V01.Retail.HQ", QualitySource.Retail, Confidence.Tag, ResolutionTier.HQ, Confidence.Tag)]

@@ -231,7 +231,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 element.SetAttributeValue("id", series.Id);
             }
 
-            if (!string.IsNullOrWhiteSpace(series.Language) && series.Language != "en")
+            if (!string.IsNullOrWhiteSpace(series.Language))
             {
                 element.SetAttributeValue("lang", series.Language);
             }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Xml;
 using System.Xml.Linq;
@@ -173,9 +174,7 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            // TODO: Add proper decimal Number support (e.g., "12.5" for half-issues)
-            // Currently truncates to integer for compatibility
-            if (decimal.TryParse(stringValue, out var decimalValue))
+            if (decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decimalValue))
             {
                 return (int)decimalValue;
             }
@@ -191,7 +190,7 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            if (decimal.TryParse(stringValue, out var decimalValue))
+            if (decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decimalValue))
             {
                 return decimalValue;
             }

@@ -2,6 +2,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -116,6 +117,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var result = Subject.Parse("<ComicInfo><UnclosedTag>");
 
+            ExceptionVerification.ExpectedWarns(1);
             result.Should().BeNull();
         }
 
@@ -134,6 +136,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.Parse(xml);
 
+            ExceptionVerification.ExpectedWarns(1);
             result.Should().BeNull();
         }
 
