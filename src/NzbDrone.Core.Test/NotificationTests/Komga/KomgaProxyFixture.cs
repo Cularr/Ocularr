@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -30,13 +31,13 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
         public void should_scan_specific_library()
         {
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), ""));
 
             Subject.ScanLibrary(_settings, "lib-123");
 
             Mocker.GetMock<IHttpClient>()
-                  .Verify(v => v.Execute(It.Is<HttpRequest>(r =>
+                  .Verify(v => v.Post(It.Is<HttpRequest>(r =>
                       r.Url.ToString().Contains("/api/v1/libraries/lib-123/scan"))),
                       Times.Once());
         }
@@ -47,7 +48,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             HttpRequest capturedRequest = null;
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post(It.IsAny<HttpRequest>()))
                   .Callback<HttpRequest>(r => capturedRequest = r)
                   .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), ""));
 
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             HttpRequest capturedRequest = null;
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post(It.IsAny<HttpRequest>()))
                   .Callback<HttpRequest>(r => capturedRequest = r)
                   .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), ""));
 
@@ -83,7 +84,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             HttpRequest capturedRequest = null;
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post(It.IsAny<HttpRequest>()))
                   .Callback<HttpRequest>(r => capturedRequest = r)
                   .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), ""));
 
@@ -99,8 +100,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             var json = "[{\"id\":\"lib-1\",\"name\":\"Comics\",\"root\":\"/comics\",\"unavailable\":false}]";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<List<KomgaLibraryResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<List<KomgaLibraryResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.GetLibraries(_settings);
 
@@ -119,8 +121,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             var json = "{\"content\":[],\"totalElements\":0,\"totalPages\":0,\"number\":0,\"size\":20}";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<KomgaPageResource<KomgaSeriesResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.FindSeries(_settings, series);
 
@@ -137,8 +140,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             ]";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<List<KomgaLibraryResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<List<KomgaLibraryResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.GetLibraries(_settings);
 
@@ -181,8 +185,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             }";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<KomgaPageResource<KomgaSeriesResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.FindSeries(_settings, series);
 
@@ -219,8 +224,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             }";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<KomgaPageResource<KomgaSeriesResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.FindSeries(_settings, series);
 
@@ -259,8 +265,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             }";
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), json));
+                  .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<KomgaPageResource<KomgaSeriesResource>>(
+                      new HttpResponse(r, new HttpHeader(), json)));
 
             var result = Subject.FindSeries(_settings, series);
 
