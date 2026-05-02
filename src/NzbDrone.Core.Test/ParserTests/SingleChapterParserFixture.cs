@@ -141,6 +141,23 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("vol3C3 - Part 3 Seventeen Pages [Retail FHD]", "", 3, 3)]
         [TestCase("volume03chap03 - Part 3 Seventeen Pages [Retail FHD]", "", 3, 3)]
 
+        // Japanese native markers (巻 = volume, 話 = chapter)
+        [TestCase("ワンピース 第10巻 第25話", "ワンピース", 10, 25)]
+
+        // Korean native markers (권 = volume, 화 = chapter)
+        [TestCase("원피스 10권 25화", "원피스", 10, 25)]
+
+        // Chinese native markers (卷 = volume, 话 = chapter)
+        [TestCase("海贼王 第10卷 第25话", "海贼王", 10, 25)]
+
+        // Thai native markers (เล่ม = volume, บทที่/ตอนที่ = chapter)
+        [TestCase("วันพีซ เล่ม 10 บทที่ 25", "วันพีซ", 10, 25)]
+        [TestCase("นารูโตะ เล่มที่ 7 ตอนที่ 50", "นารูโตะ", 7, 50)]
+
+        // Russian native markers (Том = volume, Глава = chapter)
+        [TestCase("Ван Пис Том 10 Глава 25", "Ван Пис", 10, 25)]
+        [TestCase("Наруто Тома 7 Главы 50", "Наруто", 7, 50)]
+
         // [TestCase("", "", 0, 0)]
         public void should_parse_single_chapter(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
