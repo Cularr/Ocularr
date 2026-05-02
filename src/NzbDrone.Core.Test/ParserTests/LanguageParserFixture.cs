@@ -158,6 +158,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[ScanJP] 鬼滅の刃 / Kimetsu no Yaiba Vol.23 Ch.205 (JA) [Retail] [Digital]")]
         [TestCase("[漫画RAW] SPY×FAMILY Vol.13 (JPN) [Retail]")]
         [TestCase("Tensei Shitara Slime Datta Ken: Complete (JPN)")]
+        [TestCase("ワンピース 1巻")]
+        [TestCase("進撃の巨人 34巻")]
+        [TestCase("呪術廻戦 第271話")]
+        [TestCase("ナルト 第700話")]
+        [TestCase("[RAW] 鬼滅の刃 23巻")]
+        [TestCase("チェンソーマン 17巻 (2024)")]
         public void should_parse_language_japanese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -190,6 +196,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[扫漫组] 死神 / Bleach Vol.74 Ch.686 (Chinese) [Retail]")]
         [TestCase("[中文组] 黑色四叶草 / Black Clover Vol.35 (CHT) [Digital]")]
         [TestCase("国语音轨.One.Piece.Vol.108.2024.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("海贼王 第1120卷")]
+        [TestCase("火影忍者 第72册")]
+        [TestCase("咒术回战 第271话")]
+        [TestCase("卷108 海贼王")]
+        [TestCase("册35 黑色四叶草")]
+        [TestCase("[汉化组] 进击的巨人 第34卷")]
         public void should_parse_language_chinese(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -207,6 +219,14 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[KR스캔] 드래곤볼 슈퍼 / Dragon Ball Super Vol.21 (KOR) [Retail]")]
         [TestCase("Tower.of.God.Vol.03.2024.Korean.Retail.Comic.eBook-ScanGroup")]
         [TestCase("[스캔조] 주술회전 / Jujutsu Kaisen Vol.29 (Korean) [Digital]")]
+        [TestCase("신의 탑 14권")]
+        [TestCase("나 혼자만 레벨업 29회")]
+        [TestCase("원피스 1120화")]
+        [TestCase("갓 오브 하이스쿨 10장")]
+        [TestCase("제14권 솔로 레벨링")]
+        [TestCase("타워 오브 갓 시즌1")]
+        [TestCase("나루토 72권#200.zip")]
+        [TestCase("시즌2 신의탑")]
         public void should_parse_language_korean(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -227,6 +247,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Vol.05.2024.Russian.Retail.Comic.eBook-ScanGroup")]
         [TestCase("[RUS-Scans] One Piece Vol.108 Ch.1120 (Rus) [Digital]")]
         [TestCase("Naruto.Vol.72.2024.RU.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Ван Пис Том 108")]
+        [TestCase("Наруто Том.72")]
+        [TestCase("Атака Титанов Тома 34")]
+        [TestCase("Глава 271 Магическая Битва")]
+        [TestCase("Убийца Демонов Глава.205")]
+        [TestCase("Человек-Бензопила Главы 178")]
         public void should_parse_language_russian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -402,6 +428,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Solo.Leveling.Vol.14.2025.THAI.Retail.Comic.eBook-ScanGroup")]
         [TestCase("[TH-Scans] ดาบพิฆาตอสูร / Demon Slayer Vol.23 (Thai) [Digital]")]
         [TestCase("[สแกนไทย] จูจุตสึไคเซ็น / Jujutsu Kaisen Vol.29 (THAI) [Retail]")]
+        [TestCase("วันพีซ เล่ม 108")]
+        [TestCase("นารูโตะ เล่มที่ 72")]
+        [TestCase("ดาบพิฆาตอสูร บทที่ 205")]
+        [TestCase("จูจุตสึไคเซ็น ตอนที่ 271")]
         public void should_parse_language_thai(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);

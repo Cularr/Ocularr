@@ -41,6 +41,29 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series V01 ScanUHD Digital", "Series", 1)]
         [TestCase("[Judas] Series E (Series J) (Volume 04) [Retail ScanFHD] (Batch)", "Series E (Series J)", 4)]
         [TestCase("1234 [Volume 3] [Digital] [ScanFHD]", "1234", 3)]
+
+        // Japanese native volume markers (巻 = volume, 第XX巻 = volume XX)
+        [TestCase("ワンピース 第108巻", "ワンピース", 108)]
+        [TestCase("進撃の巨人 34巻", "進撃の巨人", 34)]
+        [TestCase("[RAW] 呪術廻戦 第29巻", "呪術廻戦", 29)]
+
+        // Korean native volume markers (권 = volume)
+        [TestCase("원피스 108권", "원피스", 108)]
+        [TestCase("나 혼자만 레벨업 14권", "나 혼자만 레벨업", 14)]
+        [TestCase("신의 탑 3권", "신의 탑", 3)]
+
+        // Chinese native volume markers (卷 = volume, 册 = volume)
+        [TestCase("海贼王 第108卷", "海贼王", 108)]
+        [TestCase("进击的巨人 卷34", "进击的巨人", 34)]
+        [TestCase("火影忍者 第72册", "火影忍者", 72)]
+
+        // Thai native volume markers (เล่ม = volume)
+        [TestCase("วันพีซ เล่ม 108", "วันพีซ", 108)]
+        [TestCase("นารูโตะ เล่มที่ 72", "นารูโตะ", 72)]
+
+        // Russian native volume markers (Том = volume)
+        [TestCase("Ван Пис Том 108", "Ван Пис", 108)]
+        [TestCase("Наруто Тома 72", "Наруто", 72)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -107,6 +130,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title V01 V02 V03 V04", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title V01 V03 V04", "Series Title", new[] { 1, 3, 4 })]
         [TestCase("Series Title V01 V04", "Series Title", new[] { 1, 2, 3, 4 })]
+
+        // Japanese native multi-volume markers (第XX-YY巻 = volume XX-YY)
+        [TestCase("ワンピース 第1-10巻", "ワンピース", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })]
+        [TestCase("進撃の巨人 第1~34巻", "進撃の巨人", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
