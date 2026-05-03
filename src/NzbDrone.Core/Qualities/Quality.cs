@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Qualities
             public const int LQ_Max = 1099;    // 600 - 1099px
             public const int MQ_Max = 1699;    // 1100 - 1699px
             public const int HQ_Max = 2499;    // 1700 - 2499px
-            public const int UHQ_Max = 5999;   // 2500-5999px
+            public const int UHQ_Max = 4999;   // 2500-4999px
         }
 
         public static ResolutionTier GetTierFromHeight(int pixelHeight) => pixelHeight switch
