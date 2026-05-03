@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expected Source: Master — "Master" keyword in Notes field -->
+<ComicInfo>
+  <Title>X-Men #1</Title>
+  <Series>X-Men</Series>
+  <Number>1</Number>
+  <Publisher>Marvel</Publisher>
+  <Notes>Master source provided directly by publisher. Uncompressed original files.</Notes>
+  <PageCount>36</PageCount>
+</ComicInfo>

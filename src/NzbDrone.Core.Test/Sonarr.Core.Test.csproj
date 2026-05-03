@@ -11,6 +11,7 @@
     <ProjectReference Include="..\NzbDrone.Core\Sonarr.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="MediaFiles\MediaFileExpectations.json" LogicalName="NzbDrone.Core.Test.MediaFiles.MediaFileExpectations.json" />
     <None Include="..\..\Logo\1024.png">
       <Link>Files\1024.png</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

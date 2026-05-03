@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: WebRip — "MangaPlus" in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Shueisha</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Jujutsu Kaisen</Name>
+    <Format>Single Issue</Format>
+    <StartYear>2018</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>Obtained from MangaPlus official reader. English simulpub.</Notes>
+  <PageCount>22</PageCount>
+</MetronInfo>

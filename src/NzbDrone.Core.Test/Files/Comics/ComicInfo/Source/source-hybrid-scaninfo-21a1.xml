@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expected Source: Hybrid — "HYBRID (21A1)" in ScanInformation field -->
+<ComicInfo>
+  <Title>Batman #100</Title>
+  <Series>Batman</Series>
+  <Number>100</Number>
+  <Publisher>DC Comics</Publisher>
+  <ScanInformation>HYBRID (21A1) — color corrected, leveled</ScanInformation>
+  <PageCount>32</PageCount>
+</ComicInfo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Cam — "CAM Scan" in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Viz Media</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Bleach</Name>
+    <Format>Single Issue</Format>
+    <StartYear>2001</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>CAM Scan taken with phone from physical tankobon. Low quality, unedited.</Notes>
+  <PageCount>18</PageCount>
+</MetronInfo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Retail — Series Format "Trade Paperback" maps to QualitySource.Retail -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Image Comics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>The Walking Dead</Name>
+    <Format>Trade Paperback</Format>
+    <StartYear>2003</StartYear>
+  </Series>
+  <Number>1</Number>
+  <PageCount>128</PageCount>
+</MetronInfo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Hybrid — "HYBRID" and "21A1" group in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>DC Comics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Green Lantern</Name>
+    <Format>Single Issue</Format>
+    <StartYear>2011</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>HYBRID source — digital and retail combined by 21A1. Color corrected.</Notes>
+  <PageCount>32</PageCount>
+</MetronInfo>

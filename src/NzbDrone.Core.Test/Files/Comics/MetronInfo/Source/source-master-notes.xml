@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Master — "Master" keyword in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Dark Horse Comics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Hellboy</Name>
+    <Format>Single Issue</Format>
+    <StartYear>1993</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>Master quality — original publisher-provided source files. Unaltered.</Notes>
+  <PageCount>40</PageCount>
+</MetronInfo>

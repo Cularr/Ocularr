@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Scan — Japanese "スキャン" (scan) keyword in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Shogakukan</Name>
+  </Publisher>
+  <Series lang="ja">
+    <Name>ドラゴンボール</Name>
+    <Format>Single Issue</Format>
+    <StartYear>1984</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>スキャン by anonymous. 非公式スキャン版。</Notes>
+  <PageCount>36</PageCount>
+</MetronInfo>

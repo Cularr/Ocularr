@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expected Source: Retail — "Retail" in Format field (baseline case) -->
+<ComicInfo>
+  <Title>Saga #1</Title>
+  <Series>Saga</Series>
+  <Number>1</Number>
+  <Publisher>Image Comics</Publisher>
+  <Format>Retail</Format>
+  <PageCount>44</PageCount>
+</ComicInfo>

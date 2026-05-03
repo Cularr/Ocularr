@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expected Source: Cam — "Camera Scan" in ScanInformation field -->
+<ComicInfo>
+  <Title>Detective Comics #27</Title>
+  <Series>Detective Comics</Series>
+  <Number>27</Number>
+  <Publisher>DC Comics</Publisher>
+  <ScanInformation>Camera Scan from physical copy, phone photo, unrestored</ScanInformation>
+  <PageCount>12</PageCount>
+</ComicInfo>

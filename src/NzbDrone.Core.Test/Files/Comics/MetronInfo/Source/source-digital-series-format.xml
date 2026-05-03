@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Digital — Series Format "Digital Chapter" maps to QualitySource.Digital -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Kodansha</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Attack on Titan</Name>
+    <Format>Digital Chapter</Format>
+    <StartYear>2009</StartYear>
+  </Series>
+  <Number>1</Number>
+  <PageCount>56</PageCount>
+</MetronInfo>

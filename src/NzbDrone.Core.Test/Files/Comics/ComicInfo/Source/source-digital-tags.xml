@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expected Source: Digital — "digital" keyword inside Tags field -->
+<ComicInfo>
+  <Title>Amazing Spider-Man #1</Title>
+  <Series>Amazing Spider-Man</Series>
+  <Number>1</Number>
+  <Publisher>Marvel Entertainment</Publisher>
+  <Tags>digital, hq, superhero, marvel</Tags>
+  <PageCount>28</PageCount>
+</ComicInfo>

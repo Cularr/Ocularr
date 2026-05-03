@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Digital — Publisher name "Kodansha" matched by PublisherRegex, no Notes -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Kodansha</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Fairy Tail</Name>
+    <Format>Single Issue</Format>
+    <StartYear>2006</StartYear>
+  </Series>
+  <Number>1</Number>
+  <PageCount>50</PageCount>
+</MetronInfo>

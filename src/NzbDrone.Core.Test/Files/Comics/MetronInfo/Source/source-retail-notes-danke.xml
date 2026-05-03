@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Retail — "danke-empire" retail group in Notes field -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Marvel</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Hawkeye</Name>
+    <Format>Single Issue</Format>
+    <StartYear>2012</StartYear>
+  </Series>
+  <Number>1</Number>
+  <Notes>Comic eBook-danke-empire. Retail scan, high quality.</Notes>
+  <PageCount>30</PageCount>
+</MetronInfo>

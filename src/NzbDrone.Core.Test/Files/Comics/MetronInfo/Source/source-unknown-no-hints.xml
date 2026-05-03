@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected Source: Unknown — no source indicators anywhere, Single Issue format -->
+<MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Publisher>
+    <Name>Fantagraphics</Name>
+  </Publisher>
+  <Series lang="en">
+    <Name>Peanuts</Name>
+    <Format>Single Issue</Format>
+    <StartYear>1950</StartYear>
+  </Series>
+  <Number>1</Number>
+  <PageCount>24</PageCount>
+</MetronInfo>
