@@ -1,0 +1,1613 @@
+[
+  {
+    "Path": "ArchiveFormats/format_cbz.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_cbr.cbr",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_cb7.cb7",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_cbt.cbt",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_zip.zip",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_rar.rar",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_tar.tar",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_folder",
+    "Expected": {
+      "PageCount": 3,
+      "ContainerFormat": "folder"
+    }
+  },
+  {
+    "Path": "ImageFormats/images_jpeg.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_png.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_webp.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_avif.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_tiff.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_gif.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_bmp.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ImageFormats/images_mixed.cbz",
+    "Expected": {
+      "PageCount": 7,
+      "ImageFormat": "JPEG"
+    }
+  },
+  {
+    "Path": "ImageFormats/mode_L.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ImageFormats/mode_RGB-gray.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ImageFormats/mode_1.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ImageFormats/mode_RGBA.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "ImageFormats/mode_CMYK.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_comicinfo_only.cbz",
+    "Expected": {
+      "Series": "ComicInfo Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_metroninfo_only.cbz",
+    "Expected": {
+      "Series": "Metron Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_comicbook_only.cbz",
+    "Expected": {
+      "Series": "Legacy Series",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_both_comic_metron.cbz",
+    "Expected": {
+      "Series": "Metron Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_both_comic_comicbook.cbz",
+    "Expected": {
+      "Series": "ComicInfo Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_all_three.cbz",
+    "Expected": {
+      "Series": "Metron Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_none.cbz",
+    "Expected": {
+      "Series": null,
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_invalid_metron_fallback.cbz",
+    "Expected": {
+      "Series": "ComicInfo Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_nested_case.cbz",
+    "Expected": {
+      "Series": "ComicInfo Winner",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_unicode.cbz",
+    "Expected": {
+      "Series": "\u8a3a\u65ad \u2013 Caf\u00e9 & \u0394",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "ColorDetection/color_pure_gray.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ColorDetection/color_pure_color.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "ColorDetection/color_cover_bw_interior.cbz",
+    "Expected": {
+      "PageCount": 10,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ColorDetection/color_bw_flag_override.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ColorDetection/color_mixed_even.cbz",
+    "Expected": {
+      "PageCount": 2,
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "ColorDetection/color_rgb_encoded_gray.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "Sampling/sample_1page.cbz",
+    "Expected": {
+      "PageCount": 1,
+      "SampleEntries": [
+        "0001.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_2page.cbz",
+    "Expected": {
+      "PageCount": 2,
+      "SampleEntries": [
+        "0001.png",
+        "0002.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_3page.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "SampleEntries": [
+        "0001.png",
+        "0002.png",
+        "0003.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_10page.cbz",
+    "Expected": {
+      "PageCount": 10,
+      "SampleEntries": [
+        "0001.png",
+        "0006.png",
+        "0010.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_50page.cbz",
+    "Expected": {
+      "PageCount": 50,
+      "SampleEntries": [
+        "0001.png",
+        "0026.png",
+        "0050.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_99page.cbz",
+    "Expected": {
+      "PageCount": 99,
+      "SampleEntries": [
+        "0001.png",
+        "0050.png",
+        "0099.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_100page.cbz",
+    "Expected": {
+      "PageCount": 100,
+      "SampleEntries": [
+        "0001.png",
+        "0051.png",
+        "0100.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_101page.cbz",
+    "Expected": {
+      "PageCount": 101,
+      "SampleEntries": [
+        "0001.png",
+        "0051.png",
+        "0101.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_105page.cbz",
+    "Expected": {
+      "PageCount": 105,
+      "SampleEntries": [
+        "0001.png",
+        "0053.png",
+        "0101.png",
+        "0105.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_199page.cbz",
+    "Expected": {
+      "PageCount": 199,
+      "SampleEntries": [
+        "0001.png",
+        "0100.png",
+        "0101.png",
+        "0199.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_200page.cbz",
+    "Expected": {
+      "PageCount": 200,
+      "SampleEntries": [
+        "0001.png",
+        "0101.png",
+        "0200.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_201page.cbz",
+    "Expected": {
+      "PageCount": 201,
+      "SampleEntries": [
+        "0001.png",
+        "0101.png",
+        "0201.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_250page.cbz",
+    "Expected": {
+      "PageCount": 250,
+      "SampleEntries": [
+        "0001.png",
+        "0101.png",
+        "0126.png",
+        "0201.png",
+        "0250.png"
+      ]
+    }
+  },
+  {
+    "Path": "Sampling/sample_301page.cbz",
+    "Expected": {
+      "PageCount": 301,
+      "SampleEntries": [
+        "0001.png",
+        "0101.png",
+        "0151.png",
+        "0201.png",
+        "0301.png"
+      ]
+    }
+  },
+  {
+    "Path": "PageCountFallback/pagecount_metadata_correct.cbz",
+    "Expected": {
+      "PageCount": 20
+    }
+  },
+  {
+    "Path": "PageCountFallback/pagecount_metadata_zero.cbz",
+    "Expected": {
+      "PageCount": 15
+    }
+  },
+  {
+    "Path": "PageCountFallback/pagecount_no_metadata.cbz",
+    "Expected": {
+      "PageCount": 12
+    }
+  },
+  {
+    "Path": "PageCountFallback/pagecount_metadata_wrong.cbz",
+    "Expected": {
+      "PageCount": 50
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_digital.cbz",
+    "Expected": {
+      "QualitySource": "Digital"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_webrip.cbz",
+    "Expected": {
+      "QualitySource": "WebRip"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_web.cbz",
+    "Expected": {
+      "QualitySource": "WebRip"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_retail.cbz",
+    "Expected": {
+      "QualitySource": "Retail"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_master.cbz",
+    "Expected": {
+      "QualitySource": "Master"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_hybrid.cbz",
+    "Expected": {
+      "QualitySource": "Hybrid"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_scan.cbz",
+    "Expected": {
+      "QualitySource": "Scan"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/quality_unknown.cbz",
+    "Expected": {
+      "QualitySource": "Unknown"
+    }
+  },
+  {
+    "Path": "RightToLeft/rtl_YesAndRightToLeft.cbz",
+    "Expected": {
+      "IsRightToLeft": true
+    }
+  },
+  {
+    "Path": "RightToLeft/rtl_Yes.cbz",
+    "Expected": {
+      "IsRightToLeft": false
+    }
+  },
+  {
+    "Path": "RightToLeft/rtl_No.cbz",
+    "Expected": {
+      "IsRightToLeft": false
+    }
+  },
+  {
+    "Path": "RightToLeft/rtl_metron_volume.cbz",
+    "Expected": {
+      "IsRightToLeft": true
+    }
+  },
+  {
+    "Path": "MultiValueFields/credits_multiple_writers.cbz",
+    "Expected": {
+      "Writers": "Writer One, Writer Two, Writer Three"
+    }
+  },
+  {
+    "Path": "MultiValueFields/credits_metron_roles.cbz",
+    "Expected": {
+      "Writers": "Writer Person"
+    }
+  },
+  {
+    "Path": "StoryArcs/arcs_single.cbz",
+    "Expected": {
+      "StoryArc": "Diagnostic Arc"
+    }
+  },
+  {
+    "Path": "StoryArcs/arcs_multiple.cbz",
+    "Expected": {
+      "StoryArc": "First Arc, Second Arc"
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_flat.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_nested.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_deep.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_mixed_files.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_natural_sort.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "SubfolderStructure/subfolder_unicode.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_533x600.cbz",
+    "Expected": {
+      "ImageWidth": 533,
+      "ImageHeight": 600,
+      "ResolutionTier": "ELQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_533x799.cbz",
+    "Expected": {
+      "ImageWidth": 533,
+      "ImageHeight": 799,
+      "ResolutionTier": "ELQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_533x800.cbz",
+    "Expected": {
+      "ImageWidth": 533,
+      "ImageHeight": 800,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_667x1000.cbz",
+    "Expected": {
+      "ImageWidth": 667,
+      "ImageHeight": 1000,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_933x1399.cbz",
+    "Expected": {
+      "ImageWidth": 933,
+      "ImageHeight": 1399,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_933x1400.cbz",
+    "Expected": {
+      "ImageWidth": 933,
+      "ImageHeight": 1400,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_1200x1800.cbz",
+    "Expected": {
+      "ImageWidth": 1200,
+      "ImageHeight": 1800,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_1466x2199.cbz",
+    "Expected": {
+      "ImageWidth": 1466,
+      "ImageHeight": 2199,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_1466x2200.cbz",
+    "Expected": {
+      "ImageWidth": 1466,
+      "ImageHeight": 2200,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_1800x2700.cbz",
+    "Expected": {
+      "ImageWidth": 1800,
+      "ImageHeight": 2700,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_2133x3199.cbz",
+    "Expected": {
+      "ImageWidth": 2133,
+      "ImageHeight": 3199,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_2133x3200.cbz",
+    "Expected": {
+      "ImageWidth": 2133,
+      "ImageHeight": 3200,
+      "ResolutionTier": "UHQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_2667x4000.cbz",
+    "Expected": {
+      "ImageWidth": 2667,
+      "ImageHeight": 4000,
+      "ResolutionTier": "UHQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_4999x7499.cbz",
+    "Expected": {
+      "ImageWidth": 4999,
+      "ImageHeight": 7499,
+      "ResolutionTier": "UHQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/height_4999x7500.cbz",
+    "Expected": {
+      "ImageWidth": 4999,
+      "ImageHeight": 7500,
+      "ResolutionTier": "Unknown"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_400x1400.cbz",
+    "Expected": {
+      "ImageWidth": 400,
+      "ImageHeight": 1400,
+      "ResolutionTier": "ELQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_599x1800.cbz",
+    "Expected": {
+      "ImageWidth": 599,
+      "ImageHeight": 1800,
+      "ResolutionTier": "ELQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_600x1801.cbz",
+    "Expected": {
+      "ImageWidth": 600,
+      "ImageHeight": 1801,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_800x3000.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 3000,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_1099x3298.cbz",
+    "Expected": {
+      "ImageWidth": 1099,
+      "ImageHeight": 3298,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_1100x3301.cbz",
+    "Expected": {
+      "ImageWidth": 1100,
+      "ImageHeight": 3301,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_1200x5000.cbz",
+    "Expected": {
+      "ImageWidth": 1200,
+      "ImageHeight": 5000,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_1699x5098.cbz",
+    "Expected": {
+      "ImageWidth": 1699,
+      "ImageHeight": 5098,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_1700x5101.cbz",
+    "Expected": {
+      "ImageWidth": 1700,
+      "ImageHeight": 5101,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_2000x7000.cbz",
+    "Expected": {
+      "ImageWidth": 2000,
+      "ImageHeight": 7000,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_2499x7498.cbz",
+    "Expected": {
+      "ImageWidth": 2499,
+      "ImageHeight": 7498,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_2500x7501.cbz",
+    "Expected": {
+      "ImageWidth": 2500,
+      "ImageHeight": 7501,
+      "ResolutionTier": "UHQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_3000x10000.cbz",
+    "Expected": {
+      "ImageWidth": 3000,
+      "ImageHeight": 10000,
+      "ResolutionTier": "UHQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/width_5000x16000.cbz",
+    "Expected": {
+      "ImageWidth": 5000,
+      "ImageHeight": 16000,
+      "ResolutionTier": "Unknown"
+    }
+  },
+  {
+    "Path": "Webtoon/trigger_800x2400.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 2400,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "Webtoon/trigger_800x2401.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 2401,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Dimensions/cover_hq_interior_lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "EdgeCases/empty_archive.cbz",
+    "Expected": {
+      "PageCount": 0
+    }
+  },
+  {
+    "Path": "EdgeCases/invalid_xml.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "EdgeCases/oversized_metadata.cbz",
+    "Expected": {
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "EdgeCases/unreadable_first_image.cbz",
+    "Expected": {
+      "PageCount": 4,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "EdgeCases/corrupt_cbz.cbz",
+    "Expected": {
+      "PageCount": 0,
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "EdgeCases/corrupt_pdf.pdf",
+    "Expected": {
+      "PageCount": 0,
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "EdgeCases/corrupt_epub.epub",
+    "Expected": {
+      "PageCount": 0,
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "EdgeCases/corrupt_mobi.mobi",
+    "Expected": {
+      "PageCount": 0,
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/PDF/pdf_with_images.pdf",
+    "Expected": {
+      "PageCount": 3,
+      "ContainerFormat": "pdf",
+      "QualitySource": "Scan",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/PDF/pdf_no_images.pdf",
+    "Expected": {
+      "PageCount": 3,
+      "ContainerFormat": "pdf",
+      "QualitySource": "Scan",
+      "ImageWidth": 750,
+      "ImageHeight": 1125
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/PDF/pdf_with_metadata.pdf",
+    "Expected": {
+      "PageCount": 3,
+      "ContainerFormat": "pdf",
+      "QualitySource": "Scan",
+      "ImageWidth": 320,
+      "ImageHeight": 480,
+      "Title": "Ocularr Diagnostic PDF",
+      "Writers": "Diagnostic Author"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/EPUB/epub_with_metadata.epub",
+    "Expected": {
+      "PageCount": 3,
+      "Title": "Ocularr Diagnostic EPUB",
+      "LanguageISO": "en",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/EPUB/epub_reading_order.epub",
+    "Expected": {
+      "PageCount": 3,
+      "Title": "Ocularr Diagnostic EPUB",
+      "LanguageISO": "en",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Kindle/basic.mobi",
+    "Expected": {
+      "Title": "Ocularr Diagnostic EPUB",
+      "ContainerFormat": "MOBI",
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Kindle/basic.azw3",
+    "Expected": {
+      "Title": "Ocularr Diagnostic EPUB",
+      "ContainerFormat": "MOBI",
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T01.cbz",
+    "Expected": {
+      "Series": "The Amazing Adventures",
+      "Number": "42",
+      "Volume": 3,
+      "PageCount": 24
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T01.cb7",
+    "Expected": {
+      "Series": "The Amazing Adventures",
+      "Number": "42",
+      "Volume": 3,
+      "PageCount": 24
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T01.cbr",
+    "Expected": {
+      "Series": "The Amazing Adventures",
+      "Number": "42",
+      "Volume": 3,
+      "PageCount": 24
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T01_3Digit_ComicInfo",
+    "Expected": {
+      "Series": "The Amazing Adventures",
+      "Number": "42",
+      "Volume": 3,
+      "PageCount": 24
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T02.cbz",
+    "Expected": {
+      "PageCount": 5,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T03.cbz",
+    "Expected": {
+      "PageCount": 10,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T04.cbz",
+    "Expected": {
+      "Series": "Test Comicbook Series",
+      "Number": "5"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T05.cbz",
+    "Expected": {
+      "Series": "Metron Test Series",
+      "Number": "7",
+      "PageCount": 18
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T06.cbz",
+    "Expected": {
+      "Series": "Correct Series",
+      "PageCount": 18
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T07.cbz",
+    "Expected": {
+      "PageCount": 7,
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T08.cbz",
+    "Expected": {
+      "PageCount": 9,
+      "Series": "Zero Count Test"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T09.cbz",
+    "Expected": {
+      "PageCount": 8,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T10.cbz",
+    "Expected": {
+      "PageCount": 12,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T11.cbz",
+    "Expected": {
+      "PageCount": 14,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T12.cbz",
+    "Expected": {
+      "PageCount": 10,
+      "Series": "Multi Chapter Test"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T13.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ColorProfile": "Grayscale"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T14.cbz",
+    "Expected": {
+      "Series": "ComicInfo Wins",
+      "Number": "10"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T_Edge1.cbz",
+    "Expected": {
+      "PageCount": 1
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T_Edge2.cbz",
+    "Expected": {
+      "PageCount": 2
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/Legacy/T_Color.cbz",
+    "Expected": {
+      "ColorProfile": "StandardRGB"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_digital_chapter.cbz",
+    "Expected": {
+      "QualitySource": "Digital"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_graphic_novel.cbz",
+    "Expected": {
+      "QualitySource": "Retail"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_hardcover.cbz",
+    "Expected": {
+      "QualitySource": "Retail"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_omnibus.cbz",
+    "Expected": {
+      "QualitySource": "Retail"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_trade_paperback.cbz",
+    "Expected": {
+      "QualitySource": "Retail"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_annual.cbz",
+    "Expected": {
+      "QualitySource": "Unknown"
+    }
+  },
+  {
+    "Path": "QualityFormats/Sources/metron_unrecognized.cbz",
+    "Expected": {
+      "QualitySource": "Unknown"
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/RAR/rar5_compressed.cbr",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/RAR/rar5_solid.cbr",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/RAR/rar5_encrypted_data.cbr",
+    "Expected": {
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/RAR/rar5_encrypted_headers.cbr",
+    "Expected": {
+      "ImageWidth": 0,
+      "ImageHeight": 0,
+      "Series": null
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-cover-hq-story-lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-cover-lq-story-hq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-cover-width-story-height.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-cover-height-story-width.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3hq-1lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3lq-1hq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3mq-1lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "MQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-2hq-1mq-1lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3lq-1hq-outlier.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3height-hq-1width-lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3width-lq-1height-hq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "LQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-3width-hq-1height-lq.cbz",
+    "Expected": {
+      "PageCount": 6,
+      "ResolutionTier": "HQ"
+    }
+  },
+  {
+    "Path": "QualityFormats/Majority/tier-majority-tie-2height-hq-2width-lq.cbz",
+    "Expected": {
+      "PageCount": 6
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/cover_hq_then_lq_strips.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 8
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/cover_lq_then_hq_strips.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 8
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/front_and_back_covers.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 8
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/color_covers_gray_story.cbz",
+    "Expected": {
+      "ColorProfile": "Grayscale",
+      "ResolutionTier": "LQ",
+      "PageCount": 9
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/no_cover_first_story_is_decisive.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/two_images_cover_and_story.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 2,
+      "MustSampleEntries": [
+        "0002.png"
+      ]
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/two_images_both_story.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 2
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/unmarked_first_story.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 6
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/short_final_slice.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 7
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/split_panels_no_tall_image.cbz",
+    "Expected": {
+      "PageCount": 8
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/different_lengths_same_width.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 7
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/very_tall_32000.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/very_tall_64000.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/middle_outlier_must_not_decide.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 7
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/story_majority_hq.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 7
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/widths_differ_same_tier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 6
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/equal_quality_votes.cbz",
+    "Expected": {
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/rgb_gray_pixels.cbz",
+    "Expected": {
+      "ColorProfile": "Grayscale",
+      "ResolutionTier": "LQ",
+      "PageCount": 5
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/encoding_jpeg.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/encoding_png.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/encoding_webp.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/encoding_tiff.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/encoding_avif.cbz",
+    "Expected": {
+      "ImageWidth": 800,
+      "ImageHeight": 4000,
+      "ResolutionTier": "LQ",
+      "PageCount": 4
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_599.cbz",
+    "Expected": {
+      "ResolutionTier": "ELQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_600.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_1099.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_1100.cbz",
+    "Expected": {
+      "ResolutionTier": "MQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_1699.cbz",
+    "Expected": {
+      "ResolutionTier": "MQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_1700.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_2499.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/width_boundary_2500.cbz",
+    "Expected": {
+      "ResolutionTier": "UHQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/ratio_boundary_portrait.cbz",
+    "Expected": {
+      "ResolutionTier": "HQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/ratio_boundary_vertical.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/natural_page_names.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 5
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/nested_chapters.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 6
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_99_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 99
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_100_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 100
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_101_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 101
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_199_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 199
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_200_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 200
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_201_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 201
+    }
+  },
+  {
+    "Path": "Webtoon/ChapterCases/long_chapter_250_middle_outlier.cbz",
+    "Expected": {
+      "ResolutionTier": "LQ",
+      "PageCount": 250
+    }
+  }
+]
