@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -449,7 +449,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                return ArchiveFactory.OpenArchive(archivePath);
+                return ArchiveFactory.Open(archivePath);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
