@@ -53,7 +53,7 @@ namespace NzbDrone.Core.MediaFiles
             "__macosx", ".ds_store", "thumbs.db", "desktop.ini"
         };
 
-        private static readonly HashSet<string> AllowedMetadataEntryNames = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> WritableMetadataEntryNames = new(StringComparer.OrdinalIgnoreCase)
         {
             "ComicInfo.xml", "MetronInfo.xml"
         };
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
-                var entry = FindEntry(archive, "ComicInfo.xml");
+                var entry = FindEntry(archive, "ComicInfo.xml") ?? FindEntry(archive, "Comicbook.xml");
 
                 if (entry == null)
                 {
@@ -147,6 +147,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 IArchiveEntry metronInfoEntry = null;
                 IArchiveEntry comicInfoEntry = null;
+                IArchiveEntry comicbookEntry = null;
 
                 foreach (var entry in archive.Entries)
                 {
@@ -164,6 +165,10 @@ namespace NzbDrone.Core.MediaFiles
                     else if (string.Equals(fileName, "ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
                         comicInfoEntry = entry;
+                    }
+                    else if (string.Equals(fileName, "Comicbook.xml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        comicbookEntry = entry;
                     }
 
                     if (metronInfoEntry != null && comicInfoEntry != null)
@@ -184,6 +189,8 @@ namespace NzbDrone.Core.MediaFiles
                         _logger.Warn(ex, "Failed to parse MetronInfo.xml from archive: {0}", archivePath);
                     }
                 }
+
+                comicInfoEntry ??= comicbookEntry;
 
                 if (comicInfoEntry != null)
                 {
@@ -439,7 +446,7 @@ namespace NzbDrone.Core.MediaFiles
                 throw new ArgumentException($"Entry name contains invalid path characters: '{entryName}'", nameof(entryName));
             }
 
-            if (!AllowedMetadataEntryNames.Contains(entryName))
+            if (!WritableMetadataEntryNames.Contains(entryName))
             {
                 throw new ArgumentException($"Entry name '{entryName}' is not an allowed metadata file name.", nameof(entryName));
             }

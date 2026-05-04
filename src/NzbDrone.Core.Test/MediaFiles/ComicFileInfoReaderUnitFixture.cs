@@ -740,7 +740,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_use_second_sample_for_dimensions()
+        public void should_use_dimensions_from_the_majority_quality_tier()
         {
             var comicInfo = new ComicInfoModel { Series = "Test" };
 
@@ -771,7 +771,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.GetComicInfo(ArchivePath);
 
-            // Should use second sample's dimensions (page1.jpg)
+            // The two content pages outvote the differently sized cover.
             result.ImageWidth.Should().Be(800);
             result.ImageHeight.Should().Be(1200);
         }

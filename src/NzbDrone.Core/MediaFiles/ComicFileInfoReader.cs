@@ -10,7 +10,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Qualities;
-using SixLabors.ImageSharp;
 using UglyToad.PdfPig;
 using VersOne.Epub;
 
@@ -175,7 +174,7 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Debug("Populated comic info from ComicInfo.xml: {0}", filename);
             }
 
-            SampleArchiveImages(filename, model);
+            SampleArchiveImages(filename, model, metadata.ComicInfo?.Pages);
 
             if (model.PageCount == 0)
             {
@@ -393,7 +392,7 @@ namespace NzbDrone.Core.MediaFiles
                 indices.Add(i + offset);
             }
 
-            if (count >= 3 && indices.Count < 3)
+            if (count >= 2)
             {
                 var mid = (count / 2) + offset;
                 var last = (count - 1) + offset;
@@ -420,38 +419,25 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
-            var dim = samples.Count > 1 ? samples[1] : samples[0];
+            var story = samples.Where(s => !s.IsCover).ToList();
+
+            if (story.Count == 0)
+            {
+                story = samples;
+            }
+
+            var winningTier = story.GroupBy(s => Quality.ShouldMeasureAgainstHeight(null, s.Height, s.Width)
+                    ? Quality.GetTierFromHeight(s.Height) : Quality.GetTierFromWidth(s.Width))
+                .OrderByDescending(g => g.Count()).First();
+            var dim = winningTier.OrderBy(s => (long)s.Width * s.Height).ElementAt(winningTier.Count() / 2);
             model.ImageWidth = dim.Width;
             model.ImageHeight = dim.Height;
-
-            var formatCounts = new Dictionary<string, int>();
-            var grayCount = 0;
-
-            foreach (var s in samples)
+            model.ImageFormat = story.GroupBy(s => s.Format).OrderByDescending(g => g.Count()).First().Key;
+            if (model.ColorProfile != ComicColorProfile.Grayscale)
             {
-                formatCounts.TryGetValue(s.Format, out var c);
-                formatCounts[s.Format] = c + 1;
-
-                if (s.ColorProfile == ComicColorProfile.Grayscale)
-                {
-                    grayCount++;
-                }
+                model.ColorProfile = story.Count(s => s.ColorProfile == ComicColorProfile.Grayscale) > story.Count / 2
+                    ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
             }
-
-            var maxFmt = string.Empty;
-            var maxCnt = 0;
-
-            foreach (var kv in formatCounts)
-            {
-                if (kv.Value > maxCnt)
-                {
-                    maxCnt = kv.Value;
-                    maxFmt = kv.Key;
-                }
-            }
-
-            model.ImageFormat = maxFmt;
-            model.ColorProfile = grayCount > samples.Count / 2 ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
         }
 
         private void SamplePdfImages(PdfDocument document, ComicMediaInfoModel model)
@@ -516,7 +502,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model)
+        private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
             var entries = _comicArchiveService.GetImageEntries(archivePath);
             if (entries.Count == 0)
@@ -526,12 +512,12 @@ namespace NzbDrone.Core.MediaFiles
 
             var sampleIndices = GetSampleIndices(entries.Count, true);
             var samples = new List<SampleData>();
-
-            foreach (var idx in sampleIndices)
+            var visited = new HashSet<int>();
+            void Sample(int idx)
             {
-                if (idx >= entries.Count)
+                if (!visited.Add(idx))
                 {
-                    continue;
+                    return;
                 }
 
                 try
@@ -539,20 +525,15 @@ namespace NzbDrone.Core.MediaFiles
                     using var stream = _comicArchiveService.GetEntryStream(archivePath, entries[idx]);
                     if (stream == null)
                     {
-                        continue;
+                        return;
                     }
 
-                    var imgInfo = Image.Identify(stream);
-                    if (imgInfo != null)
-                    {
-                        samples.Add(new SampleData
-                        {
-                            Width = imgInfo.Width,
-                            Height = imgInfo.Height,
-                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
-                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
-                        });
-                    }
+                    var sample = ReadSample(stream);
+                    var page = pages?.FirstOrDefault(p => p.Image == idx);
+                    sample.IsCover = page != null
+                        ? page.Type is ComicPageType.FrontCover or ComicPageType.BackCover or ComicPageType.InnerCover
+                        : (pages == null || pages.Count == 0) && entries.Count >= 4 && (idx == 0 || idx == entries.Count - 1);
+                    samples.Add(sample);
                 }
                 catch (Exception ex)
                 {
@@ -560,7 +541,27 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
+            foreach (var idx in sampleIndices)
+            {
+                Sample(idx);
+            }
+
+            if (samples.Select(s => (s.Width, s.Height, s.Format, s.ColorProfile)).Distinct().Count() > 1 || samples.All(s => s.IsCover))
+            {
+                var additional = Math.Min(entries.Count, 9);
+                for (var i = 0; i < additional; i++)
+                {
+                    Sample(i * (entries.Count - 1) / Math.Max(1, additional - 1));
+                }
+            }
+
             ProcessSamples(samples, model);
+        }
+
+        private static SampleData ReadSample(Stream stream)
+        {
+            var image = ComicImageReader.Read(stream);
+            return new SampleData { Width = image.Width, Height = image.Height, Format = image.Format, ColorProfile = image.Color };
         }
 
         private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)
@@ -583,17 +584,8 @@ namespace NzbDrone.Core.MediaFiles
 
                 try
                 {
-                    var imgInfo = Image.Identify(imageFiles[idx]);
-                    if (imgInfo != null)
-                    {
-                        samples.Add(new SampleData
-                        {
-                            Width = imgInfo.Width,
-                            Height = imgInfo.Height,
-                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
-                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
-                        });
-                    }
+                    using var stream = File.OpenRead(imageFiles[idx]);
+                    samples.Add(ReadSample(stream));
                 }
                 catch (Exception ex)
                 {
@@ -950,17 +942,7 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-                    var imgInfo = Image.Identify(imageStream);
-                    if (imgInfo != null)
-                    {
-                        samples.Add(new SampleData
-                        {
-                            Width = imgInfo.Width,
-                            Height = imgInfo.Height,
-                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
-                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
-                        });
-                    }
+                    samples.Add(ReadSample(imageStream));
                 }
                 catch (Exception ex)
                 {
@@ -991,17 +973,7 @@ namespace NzbDrone.Core.MediaFiles
                 try
                 {
                     using var stream = imageRefs[idx].GetContentStream();
-                    var imgInfo = Image.Identify(stream);
-                    if (imgInfo != null)
-                    {
-                        samples.Add(new SampleData
-                        {
-                            Width = imgInfo.Width,
-                            Height = imgInfo.Height,
-                            Format = imgInfo.Metadata?.DecodedImageFormat?.Name ?? "Unknown",
-                            ColorProfile = GetColorProfile(imgInfo.PixelType?.BitsPerPixel ?? 24)
-                        });
-                    }
+                    samples.Add(ReadSample(stream));
                 }
                 catch (Exception ex)
                 {
@@ -1039,6 +1011,7 @@ namespace NzbDrone.Core.MediaFiles
             public int Height;
             public string Format;
             public ComicColorProfile ColorProfile;
+            public bool IsCover;
         }
     }
 }
