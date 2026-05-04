@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using NLog;
@@ -67,6 +68,15 @@ namespace NzbDrone.Core.MediaFiles
         private ComicInfoModel ParseDocument(XDocument doc)
         {
             var root = doc.Root;
+            if (root != null && root.Name.LocalName.Equals("comicbook", StringComparison.OrdinalIgnoreCase))
+            {
+                var fieldNames = typeof(ComicInfoModel).GetProperties().ToDictionary(p => p.Name, p => p.Name, StringComparer.OrdinalIgnoreCase);
+                fieldNames["issue"] = "Number";
+                root = new XElement("ComicInfo", root.Elements()
+                    .Where(e => fieldNames.ContainsKey(e.Name.LocalName))
+                    .Select(e => new XElement(fieldNames[e.Name.LocalName], e.Value)));
+            }
+
             if (root == null || !root.Name.LocalName.Equals("ComicInfo", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.Debug("Root element is not ComicInfo");

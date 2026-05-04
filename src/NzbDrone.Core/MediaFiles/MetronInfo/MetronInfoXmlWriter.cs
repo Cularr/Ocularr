@@ -38,13 +38,14 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 OmitXmlDeclaration = false
             };
 
-            var sb = new StringBuilder();
-            using (var writer = XmlWriter.Create(sb, settings))
+            using var buffer = new MemoryStream();
+
+            using (var writer = XmlWriter.Create(buffer, settings))
             {
                 doc.Save(writer);
             }
 
-            return sb.ToString();
+            return Encoding.UTF8.GetString(buffer.ToArray());
         }
 
         public void WriteToStream(MetronInfoModel model, Stream stream)
