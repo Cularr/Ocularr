@@ -57,7 +57,15 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         public List<Series> SearchForNewSeriesByExternalId(string source, string id) => SearchByPrefix($"{source}/{id}");
 
-        public List<Series> SearchForNewSeriesByExternalLink(Uri uri) => SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}");
+        public List<Series> SearchForNewSeriesByExternalLink(Uri uri)
+        {
+            if (uri == null || !uri.IsAbsoluteUri)
+            {
+                return [];
+            }
+
+            return SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}");
+        }
 
         public List<Series> SearchForNewSeries(string title)
         {
