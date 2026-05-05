@@ -2,8 +2,8 @@ using System;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -81,15 +81,17 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         }
 
         [TestCase("mangabaka/677")]
+        [TestCase(null)]
         public void should_not_search_by_url_if_invalid(string url)
         {
-            var result = Subject.SearchForNewSeriesByExternalLink(new Uri(url));
+            var httpClient = new Mock<IHttpClient>(MockBehavior.Strict);
+            Mocker.SetConstant<IHttpClient>(httpClient.Object);
+            var uri = url == null ? null : new Uri(url, UriKind.Relative);
+
+            var result = Subject.SearchForNewSeriesByExternalLink(uri);
+
             result.Should().BeEmpty();
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeries(It.IsAny<string>()), Times.Never());
-
-            ExceptionVerification.IgnoreWarns();
+            httpClient.VerifyNoOtherCalls();
         }
 
         [TestCase("bakaid:")]
