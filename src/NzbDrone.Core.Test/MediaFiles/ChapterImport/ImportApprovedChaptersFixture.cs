@@ -449,12 +449,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var results = Subject.Import(new List<ImportDecision> { splitPart1, splitPart2 }, false);
 
-            results.Where(r => r.Result == ImportResultType.Imported).Should().HaveCount(1);
-            results.Where(r => r.Result == ImportResultType.Skipped).Should().ContainSingle();
-            results.Single(r => r.Result == ImportResultType.Skipped).Errors.Should().Contain("Chapter has already been imported");
+            results.Should().HaveCount(2);
+            results.Should().OnlyContain(r => r.Result == ImportResultType.Imported);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Once());
         }
     }
 }

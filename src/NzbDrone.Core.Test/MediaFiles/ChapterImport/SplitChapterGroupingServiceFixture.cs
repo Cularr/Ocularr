@@ -301,19 +301,54 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             ExceptionVerification.ExpectedWarns(1);
         }
 
-        [Test]
-        public void should_validate_complete_group_as_valid()
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void should_validate_complete_group_as_valid(int total)
         {
             var group = new SplitChapterGroup
             {
                 ChapterNumber = 10,
                 VolumeNumber = 1,
-                ExpectedTotal = 2
+                ExpectedTotal = total
             };
-            group.Parts.Add(BuildSplitChapter(10, 1, 2));
-            group.Parts.Add(BuildSplitChapter(10, 2, 2));
+
+            for (var part = 1; part <= total; part++)
+            {
+                group.Parts.Add(BuildSplitChapter(10, part, total));
+            }
 
             Subject.ValidateSplitGroup(group).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_reject_group_with_missing_part_even_when_file_count_matches_total()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1, ExpectedTotal = 2 };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2));
+            group.Parts.Add(BuildSplitChapter(10, 3, 2));
+
+            var valid = Subject.ValidateSplitGroup(group);
+
+            valid.Should().BeFalse();
+            group.IsComplete.Should().BeFalse();
+        }
+
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        public void should_reject_complete_groups_exceeding_four_parts(int total)
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1, ExpectedTotal = total };
+
+            for (var part = 1; part <= total; part++)
+            {
+                group.Parts.Add(BuildSplitChapter(10, part, total));
+            }
+
+            var valid = Subject.ValidateSplitGroup(group);
+
+            valid.Should().BeFalse();
         }
 
         [Test]
@@ -589,8 +624,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var result = Subject.GroupSplitChapters(chapters);
 
             result.Should().HaveCount(1);
-            result[0].Parts.Should().HaveCount(3);
-            result[0].Parts[0].FileChapterInfo.SplitPart.Should().Be(0);
+            result[0].Parts.Should().HaveCount(2);
+            result[0].Parts.Should().OnlyContain(p => p.FileChapterInfo.SplitPart > 0);
         }
 
         [Test]

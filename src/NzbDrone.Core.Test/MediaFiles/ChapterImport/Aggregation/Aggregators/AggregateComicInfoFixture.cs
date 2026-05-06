@@ -190,6 +190,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
             _localChapter.FileChapterInfo.Special.Should().BeTrue();
+            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localChapter.FileChapterInfo.SplitPart.Should().BeNull();
         }
 
         [Test]
@@ -202,6 +204,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
             _localChapter.FileChapterInfo.IsSplitChapter.Should().BeTrue();
             _localChapter.FileChapterInfo.SplitPart.Should().Be(3);
+        }
+
+        [TestCase("12.6")]
+        [TestCase("12.7")]
+        [TestCase("12.11")]
+        public void should_not_guess_chapter_number_for_unsupported_fractional_metadata(string number)
+        {
+            _mediaInfo.Number = number;
+
+            Subject.Aggregate(_localChapter, null);
+
+            _localChapter.FileChapterInfo.ChapterNumbers.Should().BeEmpty();
+            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localChapter.FileChapterInfo.SplitPart.Should().BeNull();
         }
 
         [Test]

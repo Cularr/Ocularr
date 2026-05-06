@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_delete_all_when_all_existing_chapters_are_gone_from_datasource()
+        public void should_preserve_existing_chapters_when_metadata_response_is_empty()
         {
             Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
                 .Returns(GetChapters());
@@ -107,7 +107,61 @@ namespace NzbDrone.Core.Test.TvTests
 
             _insertedChapters.Should().BeEmpty();
             _updatedChapters.Should().BeEmpty();
-            _deletedChapters.Should().HaveSameCount(GetChapters());
+            _deletedChapters.Should().BeEmpty();
+        }
+
+        [TestCase(0, 1)]
+        [TestCase(1, 0)]
+        public void should_preserve_chapter_identity_and_file_when_provider_renumbers_chapter(int volumeOffset, int chapterOffset)
+        {
+            var series = GetSeries();
+            var existing = GetChapters().First();
+            var volumeNumber = existing.VolumeNumber + volumeOffset;
+            var chapterNumber = existing.ChapterNumber + chapterOffset;
+            existing.ChapterFileId = 42;
+            existing.Monitored = false;
+            existing.LastSearchTime = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var remote = existing.JsonClone();
+            remote.Id = 0;
+            remote.ChapterFileId = 0;
+            remote.Monitored = true;
+            remote.LastSearchTime = null;
+            remote.VolumeNumber = volumeNumber;
+            remote.ChapterNumber = chapterNumber;
+            remote.Title = "Updated title";
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(series.Id))
+                .Returns(new List<Chapter> { existing });
+
+            Subject.RefreshChapterInfo(series, new[] { remote });
+
+            _deletedChapters.Should().BeEmpty();
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.Should().ContainSingle();
+            var updated = _updatedChapters.Single();
+            updated.Id.Should().Be(existing.Id);
+            updated.BakaId.Should().Be(remote.BakaId);
+            updated.ChapterFileId.Should().Be(42);
+            updated.Monitored.Should().BeFalse();
+            updated.LastSearchTime.Should().Be(new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            updated.VolumeNumber.Should().Be(volumeNumber);
+            updated.ChapterNumber.Should().Be(chapterNumber);
+            updated.Title.Should().Be("Updated title");
+        }
+
+        [Test]
+        public void should_preserve_missing_chapters_when_metadata_response_does_not_confirm_removals()
+        {
+            var series = GetSeries();
+            var existing = GetChapters();
+            existing.Last().ChapterFileId = 42;
+            var remote = existing.Take(1).ToList().JsonClone();
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(series.Id)).Returns(existing);
+
+            Subject.RefreshChapterInfo(series, remote);
+
+            _deletedChapters.Should().BeEmpty();
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.Should().ContainSingle();
         }
 
         [Test]
