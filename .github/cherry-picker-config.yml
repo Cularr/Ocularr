@@ -1,0 +1,11 @@
+# Cherry Picker Configuration
+
+# History depth for checking already picked commits
+commitHistoryDepth: 50
+
+# Conflict label (auto-created if doesn't exist)
+conflictLabel: cherry-pick conflict
+
+rules:
+  - base: v5-develop
+    upstream: Sonarr/Sonarr:v5-develop
