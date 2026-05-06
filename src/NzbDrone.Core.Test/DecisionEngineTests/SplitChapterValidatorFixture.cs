@@ -56,6 +56,58 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             result.IsValid.Should().BeTrue();
         }
 
+        [TestCase(5, null)]
+        [TestCase(6, null)]
+        [TestCase(7, null)]
+        [TestCase(1, 5)]
+        [TestCase(1, 6)]
+        [TestCase(1, 7)]
+        public void should_reject_unsupported_split_numbers_for_download(int part, int? total)
+        {
+            _remoteChapter.ParsedChapterInfo.SplitPart = part;
+            _remoteChapter.ParsedChapterInfo.SplitTotal = total;
+
+            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+
+            result.IsValid.Should().BeFalse();
+            result.Message.Should().NotBeNullOrWhiteSpace();
+        }
+
+        [TestCase(5, null)]
+        [TestCase(6, null)]
+        [TestCase(7, null)]
+        [TestCase(1, 5)]
+        [TestCase(1, 6)]
+        [TestCase(1, 7)]
+        public void should_reject_unsupported_split_numbers_for_import(int part, int? total)
+        {
+            _localChapter.FileChapterInfo.SplitPart = part;
+            _localChapter.FileChapterInfo.SplitTotal = total;
+
+            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+
+            result.IsValid.Should().BeFalse();
+            result.Message.Should().NotBeNullOrWhiteSpace();
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void should_accept_supported_split_numbers_for_download_and_import(int part)
+        {
+            _remoteChapter.ParsedChapterInfo.SplitPart = part;
+            _remoteChapter.ParsedChapterInfo.SplitTotal = 4;
+            _localChapter.FileChapterInfo.SplitPart = part;
+            _localChapter.FileChapterInfo.SplitTotal = 4;
+
+            var download = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var import = Subject.ValidateForImport(_localChapter, _existingFiles);
+
+            download.IsValid.Should().BeTrue();
+            import.IsValid.Should().BeTrue();
+        }
+
         [Test]
         public void should_accept_when_no_existing_files_for_download()
         {

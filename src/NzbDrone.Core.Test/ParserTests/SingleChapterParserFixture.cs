@@ -201,6 +201,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
+        [TestCase("Test Manga v01 Ch.12.5.cbz", "Test Manga", 1, 12)]
         [TestCase("Series Title v01.Ch.011.5 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11)]
         [TestCase("Series_Title_v01_Ch.10.0_[SP]", "Series Title", 1, 10)]
         [TestCase("Comic.Book v02 - Ch.25.5 [Extra]", "Comic Book", 2, 25)]
@@ -224,6 +225,18 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
             result.Special.Should().BeTrue();
+            result.IsSplitChapter.Should().BeFalse();
+            result.SplitPart.Should().BeNull();
+        }
+
+        [TestCase("Test Manga v01 Ch.12.6.cbz")]
+        [TestCase("Test Manga v01 Ch.12.7.cbz")]
+        [TestCase("Test Manga v01 Ch.12.11.cbz")]
+        public void should_reject_unsupported_fractional_split_number(string title)
+        {
+            var result = Parser.Parser.ParseTitle(title);
+
+            result.Should().BeNull();
         }
 
         [TestCase("Series_Title_v01_Ch.10.1", "Series Title", 1, 10, 1)]
