@@ -39,10 +39,6 @@ namespace NzbDrone.Core.Comic
         // Rename to SceneChapterNumber
         public int? SceneChapterNumber { get; set; }
 
-        // Remove not provided by source
-        public int? ReleasedAfterVolumeNumber { get; set; }
-        public int? ReleasedBeforeVolumeNumber { get; set; }
-        public int? ReleasedBeforeChapterNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
