@@ -80,9 +80,6 @@ namespace NzbDrone.Core.Comic
                     chapterToUpdate.ChapterNumber = chapter.ChapterNumber;
                     chapterToUpdate.VolumeNumber = chapter.VolumeNumber;
                     chapterToUpdate.AbsoluteChapterNumber = chapter.AbsoluteChapterNumber;
-                    chapterToUpdate.ReleasedAfterVolumeNumber = chapter.ReleasedAfterVolumeNumber;
-                    chapterToUpdate.ReleasedBeforeVolumeNumber = chapter.ReleasedBeforeVolumeNumber;
-                    chapterToUpdate.ReleasedBeforeChapterNumber = chapter.ReleasedBeforeChapterNumber;
                     chapterToUpdate.Title = chapter.Title ?? "TBA";
                     chapterToUpdate.Overview = chapter.Overview;
                     chapterToUpdate.ReleaseDate = chapter.ReleaseDate;

@@ -315,16 +315,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 details.Add(new XElement("released", chapter.ReleaseDate));
                 details.Add(new XElement("plot", chapter.Overview));
 
-                if (chapter.VolumeNumber == 0 && chapter.ReleasedAfterVolumeNumber.HasValue)
-                {
-                    details.Add(new XElement("displayaftervolume", chapter.ReleasedAfterVolumeNumber));
-                }
-                else if (chapter.VolumeNumber == 0 && chapter.ReleasedBeforeVolumeNumber.HasValue)
-                {
-                    details.Add(new XElement("displayvolume", chapter.ReleasedBeforeVolumeNumber));
-                    details.Add(new XElement("displaychapter", chapter.ReleasedBeforeChapterNumber ?? -1));
-                }
-
                 var bakaId = new XElement("uniqueid", chapter.BakaId);
                 bakaId.SetAttributeValue("type", "baka");
                 bakaId.SetAttributeValue("default", true);
