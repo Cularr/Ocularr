@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.Extras.Others
         }
 
         [Test]
-        [TestCase(@"audio_folder_1\Series Title S01E01.mka", @"audio_folder_2\Series Title S01E01.mka", "Series Title - S01E01.1.mka", "Series Title - S01E01.2.mka")]
+        [TestCase(@"audio_folder_1\Series Title V01C01.mka", @"audio_folder_2\Series Title V01C01.mka", "Series Title - V01C01.1.mka", "Series Title - V01C01.2.mka")]
         public void should_import_all_files_with_same_name(string firstExtraFilePath, string secondExtraFilePath, string firstOutputPath, string secondOutputPath)
         {
             var files = new List<string>
@@ -113,17 +113,17 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_chapterFolder, @"audio_folder_1\Series Title S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, @"audio_folder_2\Series Title S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, @"audio_folder_3\Series Title S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_1\Series Title V01C01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_2\Series Title V01C01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_3\Series Title V01C01.mka").AsOsAgnostic(),
             };
 
             var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(3);
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
-            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.2.mka").AsOsAgnostic()).Should().Be(true);
-            results[2].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.3.mka").AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
+            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.2.mka").AsOsAgnostic()).Should().Be(true);
+            results[2].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.3.mka").AsOsAgnostic()).Should().Be(true);
         }
 
         [Test]
@@ -131,15 +131,15 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_chapterFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, "Series.Title.S01E01.commentary.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C01.behind_scenes.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C01.commentary.mka").AsOsAgnostic(),
             };
 
             var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
-            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.2.mka").AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
+            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.2.mka").AsOsAgnostic()).Should().Be(true);
         }
 
         [Test]
@@ -147,15 +147,15 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_chapterFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, @"extras\S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C01.behind_scenes.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"extras\V01C01.mka").AsOsAgnostic(),
             };
 
             var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
-            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.2.mka").AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
+            results[1].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.2.mka").AsOsAgnostic()).Should().Be(true);
         }
 
         [Test]
@@ -163,14 +163,14 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_chapterFolder, "Series.Title.S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_chapterFolder, "Series.Title.S01E02.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.V01C02.mka").AsOsAgnostic(),
             };
 
             var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.mka").AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.mka").AsOsAgnostic()).Should().Be(true);
         }
     }
 }

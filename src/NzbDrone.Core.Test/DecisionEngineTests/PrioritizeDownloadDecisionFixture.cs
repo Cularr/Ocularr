@@ -189,6 +189,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var remoteChapterSmall = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1200.Megabytes(), age: 1);
             var remoteChapterLarge = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 10000.Megabytes(), age: 1);
 
+            remoteChapterSmall.Chapters[0].PageCount = 60;
+            remoteChapterLarge.Chapters[0].PageCount = 60;
+
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapterSmall));
             decisions.Add(new DownloadDecision(remoteChapterLarge));
@@ -207,6 +210,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 2000.Megabytes(), age: 1);
             var remoteChapter3 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 3000.Megabytes(), age: 1);
             var remoteChapter4 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 5000.Megabytes(), age: 1);
+
+            remoteChapter1.Chapters[0].PageCount = 60;
+            remoteChapter2.Chapters[0].PageCount = 60;
+            remoteChapter3.Chapters[0].PageCount = 60;
+            remoteChapter4.Chapters[0].PageCount = 60;
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteChapter1));

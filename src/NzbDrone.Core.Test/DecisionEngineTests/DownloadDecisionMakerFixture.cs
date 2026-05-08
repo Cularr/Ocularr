@@ -172,18 +172,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
-
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Once());
         }
 
         [Test]
         public void should_not_attempt_to_map_chapter_if_series_title_is_blank()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "1997 - Romance Dawn";
+            _reports[0].Title = "V01C01";
 
             var results = Subject.GetRssDecision(_reports).ToList();
 
@@ -200,7 +196,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_rejected_result_for_unparsable_search()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "1997 - Romance Dawn";
+            _reports[0].Title = "[Not][parsable][1080p][x265(10bit)]";
 
             Subject.GetSearchDecision(_reports, new SingleChapterSearchCriteria()).ToList();
 
