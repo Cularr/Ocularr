@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 chapterInfo.SeriesTitle = mediaInfo.Title;
             }
 
-            if (chapterInfo.VolumeNumber == 0 && mediaInfo.Volume.HasValue && mediaInfo.Volume.Value > 0)
+            if ((chapterInfo.VolumeNumber == null || chapterInfo.VolumeNumber == 0) && mediaInfo.Volume.HasValue && mediaInfo.Volume.Value > 0)
             {
                 chapterInfo.VolumeNumber = mediaInfo.Volume.Value;
             }

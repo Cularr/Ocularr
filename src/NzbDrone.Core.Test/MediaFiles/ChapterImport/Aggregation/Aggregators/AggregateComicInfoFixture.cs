@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localChapter, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().Be(0);
+            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localChapter, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().Be(0);
+            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
@@ -323,7 +323,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localChapter, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().Be(0);
+            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
