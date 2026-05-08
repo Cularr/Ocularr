@@ -478,7 +478,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            _trackedDownload.DownloadItem.Title = "Series Title S01-S11";
+            _trackedDownload.DownloadItem.Title = "Series Title V01-V11";
 
             var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]".AsOsAgnostic();
 

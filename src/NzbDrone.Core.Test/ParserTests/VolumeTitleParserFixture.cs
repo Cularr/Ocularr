@@ -54,9 +54,9 @@ public class VolumeTitleParserFixture : CoreTest
         Parser.Parser.ParseVolumeTitle(releaseTitle).Should().BeNull();
     }
 
-    [TestCase("Series Title S02E05 1080p WEB-DL")]
+    [TestCase("Series Title V02C05 ScanHQ Digital")]
     [TestCase("[Group] Series Title - 05 (1080p)")]
-    [TestCase("Series Title S02 1080p WEB-DL")]
+    [TestCase("Series Title V02 ScanHQ Digital")]
     public void should_not_flag_a_release_the_regexes_can_parse(string releaseTitle)
     {
         Parser.Parser.ParseTitle(releaseTitle).IsVolumeTitle.Should().BeFalse();

@@ -509,7 +509,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Series - S01E01",
+                Title = "TV Series - V01C01",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
