@@ -54,6 +54,7 @@ namespace NzbDrone.Core.Parser
             AnimeSubGroupTitleBatchRangeRegex(),
             VolumeChapterNoTitleRegex(),
             ComicSubGroupIssueRegex(),
+            ExplicitBracketedVolumeRegex(),
             AnimeSubGroupTitleAbsoluteRegex(),
             MultiChapterRepeatedVRegex(),
             MultiChapterRepeatedXRegex(),
@@ -85,11 +86,12 @@ namespace NzbDrone.Core.Parser
             PartialVolumePackRegex(),
             Anime4DigitAbsoluteBatchRegex(),
             Anime4DigitAbsoluteRegex(),
+            MiniSeriesChapterReleaseDateRegex(),
+            ChaptersReleaseDatePartRegex(),
+            ChaptersReleaseDateRegex(),
             AnimeTitle4DigitAbsoluteSubGroupRegex(),
             MiniSeriesYearInTitleRegex(),
             MiniSeriesMultiChapterCRegex(),
-            MiniSeriesChapterReleaseDateRegex(),
-            ChaptersReleaseDatePartRegex(),
             ThreeDigitVolumeRegex(),
             MiniSeriesXofYRegex(),
             VolumeChapterExplicitRegex(),
@@ -137,7 +139,6 @@ namespace NzbDrone.Core.Parser
             ChaptersReleaseDateCompactRegex(),
             ChaptersReleaseWeekNumberRegex(),
             ChaptersReleaseMonthNameRegex(),
-            ChaptersReleaseDateRegex(),
             TurkishTrackerRegex(),
             ChaptersReleaseDateMDYRegex(),
             ChaptersReleaseDateDMYRegex(),
@@ -1776,6 +1777,10 @@ namespace NzbDrone.Core.Parser
         // Extant multi-chapter naming (extant.10708.hdtv-lol.mp4)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ](?<volume>[0]?\d?)(?:(?<chapter>\d{2}){2}(?!\d+))[-_. ]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ExtantMultiChapterRegex();
+
+        // A complete explicit Volume tag takes precedence over otherwise ambiguous absolute numbers.
+        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ])?(?<title>.+?)[-_. ]+?[\[(]Volume[-_. ]?(?<volume>\d{1,3})[)\]][-_. ]*(?<extras>EXTRAS|SUBPACK)?(?!\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ExplicitBracketedVolumeRegex();
 
         // Volume only releases for poorly named anime/manga
         [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ])?(?<title>.+?)[-_. ]+?[\[(](?:V(?:ol(?:ume)?)?|T(?:ome)?|Sezon|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]?(?<volume>\d{1,3}(?![-_. ]?\d+))(?:[-_. )\]]|$)+(?<extras>EXTRAS|SUBPACK)?(?!\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
