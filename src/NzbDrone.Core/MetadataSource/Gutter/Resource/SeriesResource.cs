@@ -19,11 +19,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Url,
         int RelationshipType);
 
-    public record VolumeResource(
-        int VolumeNumber,
-        string Name,
-        List<ImageResource> Images);
-
     public record SeriesResource(
         int SeriesId,
         string Title,
@@ -42,8 +37,9 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<CreatorResource> Creators,
         List<ImageResource> Images,
         List<ExternalLinkResource> ExternalLinks,
-        List<VolumeResource> Volumes,
-        List<ChapterResource> Chapters);
+        List<WorkResource> Works,
+        List<WorkBindingResource> Bindings,
+        List<WorkCollectionResource> Collections);
 
     public record SearchResults(
         List<SeriesResource> Records);

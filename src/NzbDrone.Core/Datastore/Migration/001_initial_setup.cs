@@ -124,7 +124,50 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OriginalCountry").AsString().Nullable()
                 .WithColumn("LastReleased").AsDateTime().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SeriesType").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("SeriesType").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("SelectedCollectionId").AsInt32().Nullable();
+
+            // Works
+            Create.TableForModel("Works")
+                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("ForeignWorkId").AsString().NotNullable()
+                .WithColumn("Kind").AsInt32().NotNullable()
+                .WithColumn("CountType").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("Number").AsDecimal(18, 6).Nullable()
+                .WithColumn("NumberLabel").AsString().Nullable()
+                .WithColumn("Title").AsString().Nullable()
+                .WithColumn("Overview").AsString().Nullable()
+                .WithColumn("ReleaseDate").AsString().Nullable()
+                .WithColumn("ReleaseDateUtc").AsDateTime().Nullable()
+                .WithColumn("PageCount").AsInt32().Nullable()
+                .WithColumn("Images").AsString().NotNullable()
+                .WithColumn("Monitored").AsBoolean().NotNullable()
+                .WithColumn("LastSearchTime").AsDateTime().Nullable()
+                .WithColumn("Added").AsDateTime().NotNullable();
+
+            // WorkBindings
+            Create.TableForModel("WorkBindings")
+                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("ParentWorkId").AsInt32().NotNullable()
+                .WithColumn("ChildWorkId").AsInt32().NotNullable();
+
+            // WorkCollections
+            Create.TableForModel("WorkCollections")
+                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("ForeignCollectionId").AsString().Nullable()
+                .WithColumn("Kind").AsInt32().NotNullable()
+                .WithColumn("Language").AsString().Nullable()
+                .WithColumn("Medium").AsString().Nullable()
+                .WithColumn("Format").AsString().Nullable()
+                .WithColumn("ForeignEditionId").AsString().Nullable()
+                .WithColumn("EditionName").AsString().Nullable();
+
+            // WorkCollectionMembers
+            Create.TableForModel("WorkCollectionMembers")
+                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("CollectionId").AsInt32().NotNullable()
+                .WithColumn("WorkId").AsInt32().NotNullable()
+                .WithColumn("Position").AsInt32().NotNullable();
 
             // Chapters
             Create.TableForModel("Chapters")
@@ -173,6 +216,30 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("ChapterFileChapters")
                 .WithColumn("ChapterFileId").AsInt32().NotNullable()
                 .WithColumn("ChapterId").AsInt32().NotNullable();
+
+            // WorkFiles
+            Create.TableForModel("WorkFiles")
+                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("Quality").AsString().NotNullable()
+                .WithColumn("Size").AsInt64().NotNullable()
+                .WithColumn("DateAdded").AsDateTime().NotNullable()
+                .WithColumn("SceneName").AsString().Nullable()
+                .WithColumn("ReleaseGroup").AsString().Nullable()
+                .WithColumn("MediaInfo").AsString().Nullable()
+                .WithColumn("RelativePath").AsString().Nullable()
+                .WithColumn("OriginalFilePath").AsString().Nullable()
+                .WithColumn("Languages").AsString().NotNullable()
+                .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("ReleaseHash").AsString().Nullable()
+                .WithColumn("IsSplitPart").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("SplitPart").AsInt32().Nullable()
+                .WithColumn("SplitTotal").AsInt32().Nullable();
+
+            // WorkFileWorks
+            Create.TableForModel("WorkFileWorks")
+                .WithColumn("WorkFileId").AsInt32().NotNullable()
+                .WithColumn("WorkId").AsInt32().NotNullable();
 
             // ExternalLinks
             Create.TableForModel("ExternalLinks")
@@ -460,6 +527,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 "CREATE INDEX \"IX_ChapterFiles_QualityId\" ON \"ChapterFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
             IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
+                "CREATE INDEX \"IX_WorkFiles_QualityId\" ON \"WorkFiles\" (json_extract(\"Quality\", '$.quality'));");
+            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
+                "CREATE INDEX \"IX_WorkFiles_QualityId\" ON \"WorkFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
+
+            IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (json_extract(\"Quality\", '$.quality'));");
             IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (((\"Quality\"::jsonb ->> 'quality')::int));");
@@ -483,6 +555,35 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("SeriesId").Ascending()
                 .OnColumn("VolumeNumber").Ascending()
                 .OnColumn("ChapterNumber").Ascending();
+
+            Create.Index("IX_WorkFiles_SeriesId_RelativePath").OnTable("WorkFiles").OnColumn("SeriesId").Ascending().OnColumn("RelativePath").Ascending();
+
+            Create.Index("IX_WorkFileWorks_WorkId").OnTable("WorkFileWorks").OnColumn("WorkId");
+            Create.Index("IX_WorkFileWorks_WorkFileId_WorkId").OnTable("WorkFileWorks")
+                .OnColumn("WorkFileId").Ascending()
+                .OnColumn("WorkId").Ascending()
+                .WithOptions().Unique();
+
+            Create.Index("IX_Works_SeriesId_ForeignWorkId").OnTable("Works")
+                .OnColumn("SeriesId").Ascending()
+                .OnColumn("ForeignWorkId").Ascending()
+                .WithOptions().Unique();
+
+            Create.Index("IX_WorkBindings_SeriesId").OnTable("WorkBindings").OnColumn("SeriesId");
+            Create.Index("IX_WorkBindings_ChildWorkId").OnTable("WorkBindings").OnColumn("ChildWorkId");
+            Create.Index("IX_WorkBindings_ParentWorkId_ChildWorkId").OnTable("WorkBindings")
+                .OnColumn("ParentWorkId").Ascending()
+                .OnColumn("ChildWorkId").Ascending()
+                .WithOptions().Unique();
+
+            Create.Index("IX_WorkCollections_SeriesId").OnTable("WorkCollections").OnColumn("SeriesId");
+
+            Create.Index("IX_WorkCollectionMembers_SeriesId").OnTable("WorkCollectionMembers").OnColumn("SeriesId");
+            Create.Index("IX_WorkCollectionMembers_WorkId").OnTable("WorkCollectionMembers").OnColumn("WorkId");
+            Create.Index("IX_WorkCollectionMembers_CollectionId_WorkId").OnTable("WorkCollectionMembers")
+                .OnColumn("CollectionId").Ascending()
+                .OnColumn("WorkId").Ascending()
+                .WithOptions().Unique();
 
             Create.Index("IX_DownloadHistory_DownloadId").OnTable("DownloadHistory").OnColumn("DownloadId");
             Create.Index("IX_DownloadHistory_EventType").OnTable("DownloadHistory").OnColumn("EventType");

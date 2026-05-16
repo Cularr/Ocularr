@@ -73,6 +73,7 @@ namespace NzbDrone.Core.Comic
         public Language OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }
         public List<Volume> Volumes { get; set; }
+        public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
 
@@ -94,6 +95,7 @@ namespace NzbDrone.Core.Comic
             MonitorNewItems = otherSeries.MonitorNewItems;
 
             Ordering = otherSeries.Ordering;
+            SelectedCollectionId = otherSeries.SelectedCollectionId;
             RootFolderPath = otherSeries.RootFolderPath;
             Tags = otherSeries.Tags;
             AddOptions = otherSeries.AddOptions;

@@ -13,6 +13,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MetadataSource.Gutter
 {
@@ -26,7 +27,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         private readonly ISeriesService _seriesService = seriesService;
         private readonly IHttpRequestBuilderFactory _requestBuilder = requestBuilder.GutterApi;
 
-        public Tuple<Series, List<Chapter>> GetSeriesInfo(int bakaSeriesId)
+        public SeriesInfo GetSeriesInfo(int bakaSeriesId)
         {
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", $"series/{bakaSeriesId}")
@@ -49,10 +50,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 }
             }
 
-            var chapters = httpResponse.Resource.Chapters.Select(MapChapter);
-            var series = MapSeries(httpResponse.Resource);
-
-            return new Tuple<Series, List<Chapter>>(series, [.. chapters]);
+            return MapSeriesInfo(httpResponse.Resource);
         }
 
         public List<Series> SearchForNewSeriesByExternalId(string source, string id) => SearchByPrefix($"{source}/{id}");
@@ -95,7 +93,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                             return [existingSeries];
                         }
 
-                        return [GetSeriesInfo(bakaId).Item1];
+                        return [GetSeriesInfo(bakaId).Series];
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -277,7 +275,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             series.Genres = gutterSeries.Tags ?? new List<string>();
             series.Creators = gutterSeries.Creators?.Select(MapCreator).ToList() ?? new List<Creator>();
-            series.Volumes = gutterSeries.Volumes?.Select(MapVolume).ToList() ?? new List<Volume>();
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.Monitored = true;
 
@@ -306,50 +303,81 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return creator;
         }
 
-        private static Chapter MapChapter(Resource.ChapterResource r)
+        private SeriesInfo MapSeriesInfo(SeriesResource resource)
         {
-            var chapter = new Chapter();
-            chapter.BakaId = r.ChapterId;
-            chapter.VolumeNumber = r.VolumeNumber;
-            chapter.ChapterNumber = r.ChapterNumber;
-            chapter.AbsoluteChapterNumber = r.AbsoluteChapterNumber;
-            chapter.Title = r.Title;
-            chapter.Overview = r.Overview;
-            chapter.ReleaseDate = r.ReleaseDate;
-            chapter.PageCount = r.PageCount ?? 0;
-            chapter.FinaleType = MapFinaleType(r.FinaleType);
-
-            if (r.ReleaseDateUtc.IsNotNullOrWhiteSpace())
+            var info = new SeriesInfo
             {
-                if (DateTime.TryParse(r.ReleaseDateUtc, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var releaseDateUtc))
-                {
-                    chapter.ReleaseDateUtc = releaseDateUtc;
-                }
+                Series = MapSeries(resource)
+            };
+
+            var collections = resource.Collections ?? new List<WorkCollectionResource>();
+            var kinds = collections
+                .SelectMany(c => (c.WorkIds ?? new List<Guid>()).Select(id => (Id: id, Kind: MapWorkKind(c.Kind))))
+                .GroupBy(x => x.Id)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.Kind).Distinct().ToList());
+
+            foreach (var work in resource.Works ?? new List<WorkResource>())
+            {
+                info.Works.Add(MapWork(work, kinds.TryGetValue(work.Id, out var workKinds) && workKinds.Count == 1 ? workKinds[0] : WorkKind.Unknown));
             }
 
-            if (r.Images != null && r.Images.Count > 0)
-            {
-                foreach (var image in r.Images)
-                {
-                    chapter.Images.Add(new MediaCover.MediaCover(MapCoverType(image.CoverType), image.Url));
-                }
-            }
+            info.Bindings = resource.Bindings?.Select(b => new ForeignWorkBinding(b.ParentWorkId, b.ChildWorkId)).ToList() ?? new List<ForeignWorkBinding>();
+            info.Collections = collections.Select(MapCollection).ToList();
 
-            return chapter;
+            return info;
         }
 
-        private static string MapFinaleType(int? finaleType) => finaleType switch
+        private static Work MapWork(WorkResource resource, WorkKind kind)
         {
-            1 => "season",
-            2 => "series",
-            _ => null
-        };
+            var work = new Work
+            {
+                ForeignWorkId = resource.Id,
+                Kind = kind,
+                CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
+                Number = resource.Number,
+                NumberLabel = resource.NumberLabel,
+                Title = resource.Title,
+                Overview = resource.Overview,
+                ReleaseDate = resource.ReleaseDate,
+                PageCount = resource.PageCount
+            };
 
-        private static Volume MapVolume(Resource.VolumeResource v) => new Volume
+            if (resource.ReleaseDate.IsNotNullOrWhiteSpace() &&
+                DateTime.TryParseExact(resource.ReleaseDate, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var releaseDate))
+            {
+                work.ReleaseDateUtc = releaseDate;
+            }
+
+            if (resource.ImageUrl.IsNotNullOrWhiteSpace())
+            {
+                work.Images.Add(new MediaCover.MediaCover(MediaCoverTypes.Poster, resource.ImageUrl));
+            }
+
+            return work;
+        }
+
+        private static ForeignWorkCollection MapCollection(WorkCollectionResource resource)
         {
-            VolumeNumber = v.VolumeNumber,
-            Images = v.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>(),
-            Monitored = v.VolumeNumber > -1
+            var collection = new WorkCollection
+            {
+                ForeignCollectionId = resource.CollectionId,
+                Kind = MapWorkKind(resource.Kind),
+                Language = resource.Language,
+                Medium = resource.Medium,
+                Format = resource.Format,
+                ForeignEditionId = resource.EditionId,
+                EditionName = resource.EditionName
+            };
+
+            return new ForeignWorkCollection(collection, resource.WorkIds ?? new List<Guid>());
+        }
+
+        private static WorkKind MapWorkKind(string kind) => kind?.ToLowerInvariant() switch
+        {
+            "chapter" => WorkKind.Chapter,
+            "volume" => WorkKind.Volume,
+            "other" => WorkKind.Other,
+            _ => WorkKind.Unknown
         };
 
         private static SeriesStatusType MapSeriesStatus(string status)

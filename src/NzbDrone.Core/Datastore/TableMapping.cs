@@ -40,6 +40,7 @@ using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Update.History;
+using NzbDrone.Core.Works;
 using static Dapper.SqlMapper;
 
 namespace NzbDrone.Core.Datastore
@@ -127,6 +128,15 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<ChapterFileChapter>("ChapterFileChapters").RegisterModel();
 
+            Mapper.Entity<WorkFile>("WorkFiles").RegisterModel()
+                  .HasOne(f => f.Series, f => f.SeriesId)
+                  .LazyLoad(x => x.Works,
+                            (db, parent) => GetWorksForFile(db, parent.Id),
+                            t => t.Id > 0)
+                  .Ignore(f => f.Path);
+
+            Mapper.Entity<WorkFileWork>("WorkFileWorks").RegisterModel();
+
             Mapper.Entity<Chapter>("Chapters").RegisterModel()
                   .Ignore(e => e.SeriesTitle)
                   .Ignore(e => e.Series)
@@ -178,6 +188,12 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
 
             Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
+
+            Mapper.Entity<Work>("Works").RegisterModel();
+            Mapper.Entity<WorkBinding>("WorkBindings").RegisterModel();
+            Mapper.Entity<WorkCollection>("WorkCollections").RegisterModel()
+                  .Ignore(c => c.Synthetic);
+            Mapper.Entity<WorkCollectionMember>("WorkCollectionMembers").RegisterModel();
         }
 
         private static void RegisterMappers()
@@ -250,6 +266,20 @@ namespace NzbDrone.Core.Datastore
             var converter = (ITypeHandler)Activator.CreateInstance(embeddedConverterType);
 
             SqlMapper.AddTypeHandler(embeddedType, converter);
+        }
+
+        private static List<Work> GetWorksForFile(IDatabase db, int workFileId)
+        {
+            var workIds = db.Query<WorkFileWork>(new SqlBuilder(db.DatabaseType).Where<WorkFileWork>(l => l.WorkFileId == workFileId))
+                .Select(l => l.WorkId)
+                .ToList();
+
+            if (workIds.Count == 0)
+            {
+                return new List<Work>();
+            }
+
+            return db.Query<Work>(new SqlBuilder(db.DatabaseType).Where<Work>(w => workIds.Contains(w.Id))).ToList();
         }
 
         private static List<Chapter> GetChaptersForFile(IDatabase db, int chapterFileId)

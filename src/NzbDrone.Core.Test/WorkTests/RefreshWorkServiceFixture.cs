@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.WorkTests
+{
+    [TestFixture]
+    public class RefreshWorkServiceFixture : DbTest<RefreshWorkService, Work>
+    {
+        private Series _series;
+        private Guid _volume1;
+        private Guid _chapter1;
+        private Guid _chapter2;
+        private Guid _volumeCollection;
+        private Guid _chapterCollection;
+
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
+            Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
+            Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
+            Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
+
+            _series = Builder<Series>.CreateNew()
+                .With(s => s.Id = 1)
+                .With(s => s.Monitored = true)
+                .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
+                .With(s => s.SelectedCollectionId = null)
+                .Build();
+
+            _volume1 = Guid.NewGuid();
+            _chapter1 = Guid.NewGuid();
+            _chapter2 = Guid.NewGuid();
+            _volumeCollection = Guid.NewGuid();
+            _chapterCollection = Guid.NewGuid();
+        }
+
+        private static Work RemoteWork(Guid id, WorkKind kind, decimal? number)
+        {
+            return new Work { ForeignWorkId = id, Kind = kind, Number = number, Title = $"{kind} {number}" };
+        }
+
+        private SeriesInfo GivenInfo()
+        {
+            return new SeriesInfo
+            {
+                Series = _series,
+                Works = new List<Work>
+                {
+                    RemoteWork(_volume1, WorkKind.Volume, 1m),
+                    RemoteWork(_chapter1, WorkKind.Chapter, 1m),
+                    RemoteWork(_chapter2, WorkKind.Chapter, 1.5m)
+                },
+                Bindings = new List<ForeignWorkBinding>
+                {
+                    new ForeignWorkBinding(_volume1, _chapter1),
+                    new ForeignWorkBinding(_volume1, _chapter2)
+                },
+                Collections = new List<ForeignWorkCollection>
+                {
+                    new ForeignWorkCollection(new WorkCollection { ForeignCollectionId = _volumeCollection, Kind = WorkKind.Volume, Language = "ja" }, new List<Guid> { _volume1 }),
+                    new ForeignWorkCollection(new WorkCollection { ForeignCollectionId = _chapterCollection, Kind = WorkKind.Chapter }, new List<Guid> { _chapter2, _chapter1 })
+                }
+            };
+        }
+
+        private Work StoredWork(Guid foreignId)
+        {
+            return Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Single(w => w.ForeignWorkId == foreignId);
+        }
+
+        [Test]
+        public void should_insert_works_collections_members_and_bindings()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var works = Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id);
+            works.Should().HaveCount(3);
+            works.Should().OnlyContain(w => w.Monitored);
+            StoredWork(_chapter2).Number.Should().Be(1.5m);
+
+            var bindings = Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id);
+            bindings.Should().HaveCount(2);
+            bindings.Should().OnlyContain(b => b.ParentWorkId == StoredWork(_volume1).Id);
+
+            var collections = Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id);
+            collections.Should().HaveCount(2);
+
+            var chapterCollection = collections.Single(c => c.ForeignCollectionId == _chapterCollection);
+            var members = Mocker.Resolve<IWorkCollectionMemberRepository>().GetBySeriesId(_series.Id)
+                .Where(m => m.CollectionId == chapterCollection.Id)
+                .OrderBy(m => m.Position)
+                .Select(m => m.WorkId)
+                .ToList();
+
+            members.Should().Equal(StoredWork(_chapter2).Id, StoredWork(_chapter1).Id);
+        }
+
+        [Test]
+        public void should_keep_local_state_when_refreshing_existing_work()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var repository = Mocker.Resolve<IWorkRepository>();
+            var existing = StoredWork(_chapter1);
+            existing.Monitored = false;
+            existing.LastSearchTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            repository.Update(existing);
+
+            var info = GivenInfo();
+            info.Works.Single(w => w.ForeignWorkId == _chapter1).Title = "Renamed";
+
+            Subject.RefreshWorks(_series, info);
+
+            var stored = StoredWork(_chapter1);
+            stored.Id.Should().Be(existing.Id);
+            stored.Title.Should().Be("Renamed");
+            stored.Monitored.Should().BeFalse();
+            stored.LastSearchTime.Should().Be(existing.LastSearchTime);
+        }
+
+        [Test]
+        public void should_use_monitor_new_items_for_works_added_later()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var chapter3 = Guid.NewGuid();
+            var info = GivenInfo();
+            info.Works.Add(RemoteWork(chapter3, WorkKind.Chapter, 2m));
+
+            Subject.RefreshWorks(_series, info);
+
+            StoredWork(chapter3).Monitored.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_remove_works_and_bindings_no_longer_present()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var info = GivenInfo();
+            info.Works.RemoveAll(w => w.ForeignWorkId == _chapter2);
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Should().HaveCount(2);
+            Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id).Should().ContainSingle();
+            Mocker.Resolve<IWorkCollectionMemberRepository>().GetBySeriesId(_series.Id).Should().HaveCount(2);
+        }
+
+        [Test]
+        public void should_keep_existing_works_when_no_works_received()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            Subject.RefreshWorks(_series, new SeriesInfo { Series = _series });
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Should().HaveCount(3);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_match_synthetic_collection_by_kind()
+        {
+            var info = GivenInfo();
+            info.Collections.Add(new ForeignWorkCollection(new WorkCollection { Kind = WorkKind.Chapter }, new List<Guid> { _chapter1 }));
+
+            Subject.RefreshWorks(_series, info);
+
+            var synthetic = Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id).Single(c => c.Synthetic);
+
+            info = GivenInfo();
+            info.Collections.Add(new ForeignWorkCollection(new WorkCollection { Kind = WorkKind.Chapter }, new List<Guid> { _chapter1 }));
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id).Single(c => c.Synthetic).Id.Should().Be(synthetic.Id);
+        }
+
+        [Test]
+        public void should_clear_selected_collection_when_removed()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            _series.SelectedCollectionId = Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id)
+                .Single(c => c.ForeignCollectionId == _volumeCollection).Id;
+
+            var info = GivenInfo();
+            info.Collections.RemoveAll(c => c.Collection.ForeignCollectionId == _volumeCollection);
+
+            Subject.RefreshWorks(_series, info);
+
+            _series.SelectedCollectionId.Should().BeNull();
+        }
+
+        [Test]
+        public void should_ignore_bindings_to_unknown_works()
+        {
+            var info = GivenInfo();
+            info.Bindings.Add(new ForeignWorkBinding(_volume1, Guid.NewGuid()));
+            info.Bindings.Add(new ForeignWorkBinding(_volume1, _chapter1));
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id).Should().HaveCount(2);
+        }
+    }
+}
