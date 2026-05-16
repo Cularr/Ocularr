@@ -113,11 +113,11 @@ namespace NzbDrone.Core.Comic
 
         private Series AddGutterData(Series newSeries)
         {
-            Tuple<Series, List<Chapter>> tuple;
+            SeriesInfo info;
 
             try
             {
-                tuple = _seriesInfo.GetSeriesInfo(newSeries.BakaId);
+                info = _seriesInfo.GetSeriesInfo(newSeries.BakaId);
             }
             catch (SeriesNotFoundException)
             {
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Comic
                                               });
             }
 
-            var series = tuple.Item1;
+            var series = info.Series;
 
             // If volumes were passed in on the new series use them, otherwise use the volumes from Gutter
             newSeries.Volumes = newSeries.Volumes != null && newSeries.Volumes.Any() ? newSeries.Volumes : series.Volumes;

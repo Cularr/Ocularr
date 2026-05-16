@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
-using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common.Categories;
 
 namespace NzbDrone.Core.Test.MetadataSource.SkyHook
@@ -49,10 +48,10 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         {
             var details = Subject.GetSeriesInfo(bakaId);
 
-            ValidateSeries(details.Item1);
-            ValidateChapters(details.Item2);
+            ValidateSeries(details.Series);
+            ValidateWorks(details.Works);
 
-            details.Item1.Title.Should().Be(title);
+            details.Series.Title.Should().Be(title);
         }
 
         [Test]
@@ -66,7 +65,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         {
             var details = Subject.GetSeriesInfo(27419);
 
-            details.Item1.TitleSlug.Should().Be("dothack-link");
+            details.Series.TitleSlug.Should().Be("dothack-link");
         }
 
         private void ValidateSeries(Series series)
@@ -89,42 +88,21 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.BakaId.Should().BeGreaterThan(0);
         }
 
-        private void ValidateChapters(List<Chapter> chapters)
+        private void ValidateWorks(List<Work> works)
         {
-            chapters.Should().NotBeEmpty();
+            works.Should().NotBeEmpty();
+            works.Should().OnlyHaveUniqueItems(w => w.ForeignWorkId);
+            works.Should().Contain(w => w.Kind == WorkKind.Chapter || w.Kind == WorkKind.Volume);
 
-            var chapterGroup = chapters.GroupBy(e => e.VolumeNumber.ToString("000") + e.ChapterNumber.ToString("000"));
-            chapterGroup.Should().OnlyContain(c => c.Count() == 1);
-
-            chapters.Should().Contain(c => c.VolumeNumber > 0);
-            chapters.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Overview));
-
-            foreach (var chapter in chapters)
+            foreach (var work in works)
             {
-                ValidateChapter(chapter);
+                work.ForeignWorkId.Should().NotBeEmpty();
 
-                // if atleast one episdoe has title it means parse it working.
-                chapters.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Title));
+                if (work.ReleaseDateUtc.HasValue)
+                {
+                    work.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+                }
             }
-        }
-
-        private void ValidateChapter(Chapter chapter)
-        {
-            chapter.Should().NotBeNull();
-
-            // TODO: Is there a better way to validate that chapter number or volume number is greater than zero?
-            (chapter.ChapterNumber + chapter.VolumeNumber).Should().NotBe(0);
-
-            chapter.Should().NotBeNull();
-
-            if (chapter.ReleaseDateUtc.HasValue)
-            {
-                chapter.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
-            }
-
-            chapter.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))
-                   .Should()
-                   .BeFalse();
         }
 
         private static SeriesType InvokeMapSeriesType(string input)

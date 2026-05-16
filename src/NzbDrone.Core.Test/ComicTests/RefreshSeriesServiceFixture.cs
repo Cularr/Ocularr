@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -54,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(_series.BakaId))
-                  .Returns(new Tuple<Series, List<Chapter>>(series, new List<Chapter>()));
+                  .Returns(new SeriesInfo { Series = series });
         }
 
         [Test]

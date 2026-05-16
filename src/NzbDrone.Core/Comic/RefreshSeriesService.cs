@@ -14,6 +14,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
 {
@@ -23,7 +24,7 @@ namespace NzbDrone.Core.Comic
         private readonly IProvideExternalLinks _externalLinksProvider;
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
-        private readonly IRefreshChapterService _refreshChapterService;
+        private readonly IRefreshWorkService _refreshWorkService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
@@ -37,7 +38,7 @@ namespace NzbDrone.Core.Comic
                                     IProvideExternalLinks externalLinksProvider,
                                     ISeriesService seriesService,
                                     IExternalLinkService externalLinkService,
-                                    IRefreshChapterService refreshChapterService,
+                                    IRefreshWorkService refreshWorkService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
@@ -51,7 +52,7 @@ namespace NzbDrone.Core.Comic
             _externalLinksProvider = externalLinksProvider;
             _seriesService = seriesService;
             _externalLinkService = externalLinkService;
-            _refreshChapterService = refreshChapterService;
+            _refreshWorkService = refreshWorkService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
@@ -70,14 +71,11 @@ namespace NzbDrone.Core.Comic
 
             _logger.ProgressInfo("Updating {0}", series.Title);
 
-            Series seriesInfo;
-            List<Chapter> chapters;
+            SeriesInfo info;
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(series.BakaId);
-                seriesInfo = tuple.Item1;
-                chapters = tuple.Item2;
+                info = _seriesInfo.GetSeriesInfo(series.BakaId);
             }
             catch (SeriesNotFoundException)
             {
@@ -91,6 +89,8 @@ namespace NzbDrone.Core.Comic
 
                 throw;
             }
+
+            var seriesInfo = info.Series;
 
             if (series.BakaId != seriesInfo.BakaId)
             {
@@ -132,6 +132,8 @@ namespace NzbDrone.Core.Comic
 
             series.Volumes = UpdateVolumes(series, seriesInfo);
 
+            _refreshWorkService.RefreshWorks(series, info);
+
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 
             // External links are already included in the GetSeriesInfo response from Gutter API.
@@ -139,8 +141,6 @@ namespace NzbDrone.Core.Comic
             // TODO: Map external links in GutterProxy.MapSeries to avoid this duplicate API call.
             var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
             _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
-
-            _refreshChapterService.RefreshChapterInfo(series, chapters);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));

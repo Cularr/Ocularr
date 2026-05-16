@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using FizzWare.NBuilder;
@@ -34,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(bakaId))
-                  .Returns(new Tuple<Series, List<Chapter>>(_fakeSeries, new List<Chapter>()));
+                  .Returns(new SeriesInfo { Series = _fakeSeries });
         }
 
         private void GivenValidPath()

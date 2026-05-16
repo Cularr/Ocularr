@@ -9,10 +9,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     [JsonSerializable(typeof(AlternativeTitleResource))]
     [JsonSerializable(typeof(CreatorResource))]
     [JsonSerializable(typeof(ExternalLinkResource))]
-    [JsonSerializable(typeof(VolumeResource))]
     [JsonSerializable(typeof(RatingResource))]
     [JsonSerializable(typeof(ImageResource))]
-    [JsonSerializable(typeof(ChapterResource))]
+    [JsonSerializable(typeof(WorkResource))]
+    [JsonSerializable(typeof(WorkBindingResource))]
+    [JsonSerializable(typeof(WorkCollectionResource))]
     [JsonSourceGenerationOptions(
         PropertyNameCaseInsensitive = true,
         PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
