@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookGrabPayload BuildOnGrabPayload(GrabMessage message)
         {
-            var remoteChapter = message.Chapter;
+            var remoteWork = message.Chapter;
             var quality = message.Quality;
 
             return new WebhookGrabPayload
@@ -42,12 +42,12 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = remoteChapter.Chapters.ConvertAll(x => new WebhookChapter(x)),
-                Release = new WebhookRelease(quality, remoteChapter),
+                Chapters = remoteWork.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                Release = new WebhookRelease(quality, remoteWork),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteChapter.CustomFormats, remoteChapter.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteWork.CustomFormats, remoteWork.CustomFormatScore),
             };
         }
 
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookManualInteractionPayload BuildManualInteractionRequiredPayload(ManualInteractionRequiredMessage message)
         {
-            var remoteChapter = message.Chapter;
+            var remoteWork = message.Chapter;
             var quality = message.Quality;
 
             return new WebhookManualInteractionPayload
@@ -207,14 +207,14 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = remoteChapter.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                Chapters = remoteWork.Chapters.ConvertAll(x => new WebhookChapter(x)),
                 DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
                 DownloadStatus = message.TrackedDownload.Status.ToString(),
                 DownloadStatusMessages = message.TrackedDownload.StatusMessages.Select(x => new WebhookDownloadStatusMessage(x)).ToList(),
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteChapter.CustomFormats, remoteChapter.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteWork.CustomFormats, remoteWork.CustomFormatScore),
                 Release = new WebhookGrabbedRelease(message.Release)
             };
         }

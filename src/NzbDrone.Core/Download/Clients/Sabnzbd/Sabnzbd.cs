@@ -37,16 +37,16 @@ namespace NzbDrone.Core.Download.Clients.Sabnzbd
         // patch can be a number (releases) or 'x' (git)
         private static readonly Regex VersionRegex = new Regex(@"(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+|x)", RegexOptions.Compiled);
 
-        protected override string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
             var category = Settings.ComicCategory;
-            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
+            var priority = remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
 
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, Settings);
 
             if (response == null || response.Ids.Empty())
             {
-                throw new DownloadClientRejectedReleaseException(remoteChapter.Release, "SABnzbd rejected the NZB for an unknown reason");
+                throw new DownloadClientRejectedReleaseException(remoteWork.Release, "SABnzbd rejected the NZB for an unknown reason");
             }
 
             return response.Ids.First();

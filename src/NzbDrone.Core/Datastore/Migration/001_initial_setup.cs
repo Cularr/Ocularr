@@ -284,7 +284,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("Added").AsDateTime().NotNullable()
-                .WithColumn("ParsedChapterInfo").AsString().NotNullable()
+                .WithColumn("ParsedWorkInfo").AsString().NotNullable()
                 .WithColumn("Release").AsString().NotNullable()
                 .WithColumn("Reason").AsInt32().NotNullable()
                 .WithColumn("AdditionalInfo").AsString().Nullable();

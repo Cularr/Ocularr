@@ -26,14 +26,14 @@ namespace NzbDrone.Core.DecisionEngine
         private readonly IEnumerable<IDownloadDecisionEngineSpecification> _specifications;
         private readonly IParsingService _parsingService;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly IRemoteChapterAggregationService _aggregationService;
+        private readonly IRemoteWorkAggregationService _aggregationService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDownloadDecisionEngineSpecification> specifications,
                                      IParsingService parsingService,
                                      ICustomFormatCalculationService formatService,
-                                     IRemoteChapterAggregationService aggregationService,
+                                     IRemoteWorkAggregationService aggregationService,
                                      ISceneMappingService sceneMappingService,
                                      Logger logger)
         {
@@ -76,83 +76,83 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    var parsedChapterInfo = Parser.Parser.ParseTitle(report.Title);
+                    var parsedWorkInfo = Parser.Parser.ParseTitle(report.Title);
 
-                    if (parsedChapterInfo == null || parsedChapterInfo.IsPossibleSpecialChapter)
+                    if (parsedWorkInfo == null || parsedWorkInfo.IsPossibleSpecialChapter)
                     {
-                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, report.Title, report.BakaId, searchCriteria);
+                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, report.Title, report.BakaId, searchCriteria);
 
                         if (specialChapterInfo != null)
                         {
-                            parsedChapterInfo = specialChapterInfo;
+                            parsedWorkInfo = specialChapterInfo;
                         }
                     }
 
-                    if (parsedChapterInfo == null)
+                    if (parsedWorkInfo == null)
                     {
                         // Attempt to parse as a release that includes the volume title without a volume number
-                        parsedChapterInfo = Parser.Parser.ParseVolumeTitle(report.Title);
+                        parsedWorkInfo = Parser.Parser.ParseVolumeTitle(report.Title);
                     }
 
-                    if (parsedChapterInfo != null && !parsedChapterInfo.SeriesTitle.IsNullOrWhiteSpace())
+                    if (parsedWorkInfo != null && !parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, searchCriteria, report.ExternalIds);
-                        remoteChapter.Release = report;
-                        remoteChapter.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
+                        var remoteWork = _parsingService.Map(parsedWorkInfo, report.BakaId, searchCriteria, report.ExternalIds);
+                        remoteWork.Release = report;
+                        remoteWork.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
-                        if (remoteChapter.Series == null)
+                        if (remoteWork.Series == null)
                         {
-                            var matchingBakaId = _sceneMappingService.FindBakaId(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+                            var matchingBakaId = _sceneMappingService.FindBakaId(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
 
                             if (matchingBakaId.HasValue)
                             {
-                                decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedChapterInfo.SeriesTitle} matches an alias for series with BAKA ID: {matchingBakaId}"));
+                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedWorkInfo.SeriesTitle} matches an alias for series with BAKA ID: {matchingBakaId}"));
                             }
                             else
                             {
-                                decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
+                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
                             }
                         }
-                        else if (remoteChapter.Chapters.Empty())
+                        else if (remoteWork.Chapters.Empty())
                         {
-                            decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.UnknownChapter, "Unable to identify correct chapter(s) using release name and scene mappings"));
+                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownChapter, "Unable to identify correct chapter(s) using release name and scene mappings"));
                         }
                         else
                         {
-                            _aggregationService.Augment(remoteChapter);
+                            _aggregationService.Augment(remoteWork);
 
-                            remoteChapter.CustomFormats = _formatCalculator.ParseCustomFormat(remoteChapter, remoteChapter.Release.Size);
-                            remoteChapter.CustomFormatScore = remoteChapter?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteChapter.CustomFormats) ?? 0;
+                            remoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(remoteWork, remoteWork.Release.Size);
+                            remoteWork.CustomFormatScore = remoteWork?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteWork.CustomFormats) ?? 0;
 
-                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteChapter.CustomFormatScore, remoteChapter.CustomFormats?.ConcatToString(), report.Title);
+                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteWork.CustomFormatScore, remoteWork.CustomFormats?.ConcatToString(), report.Title);
 
-                            remoteChapter.DownloadAllowed = remoteChapter.Chapters.Any();
-                            decision = GetDecisionForReport(remoteChapter, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
+                            remoteWork.DownloadAllowed = remoteWork.Chapters.Any();
+                            decision = GetDecisionForReport(remoteWork, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
                         }
                     }
 
                     if (searchCriteria != null)
                     {
-                        if (parsedChapterInfo == null)
+                        if (parsedWorkInfo == null)
                         {
-                            parsedChapterInfo = new ParsedChapterInfo
+                            parsedWorkInfo = new ParsedWorkInfo
                             {
                                 Languages = LanguageParser.ParseLanguages(report.Title),
                                 Quality = QualityParser.ParseQuality(report.Title)
                             };
                         }
 
-                        if (parsedChapterInfo.SeriesTitle.IsNullOrWhiteSpace())
+                        if (parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
                         {
-                            var remoteChapter = new RemoteChapter
+                            var remoteWork = new RemoteWork
                             {
                                 Release = report,
                                 ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
-                                ParsedChapterInfo = parsedChapterInfo,
-                                Languages = parsedChapterInfo.Languages,
+                                ParsedWorkInfo = parsedWorkInfo,
+                                Languages = parsedWorkInfo.Languages,
                             };
 
-                            decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
+                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
                         }
                     }
                 }
@@ -160,9 +160,9 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    var remoteChapter = new RemoteChapter { Release = report, ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria) };
+                    var remoteWork = new RemoteWork { Release = report, ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria) };
 
-                    decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
+                    decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
                 }
 
                 reportNumber++;
@@ -183,13 +183,13 @@ namespace NzbDrone.Core.DecisionEngine
             }
         }
 
-        private DownloadDecision GetDecisionForReport(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
+        private DownloadDecision GetDecisionForReport(RemoteWork remoteWork, ReleaseDecisionInformation information)
         {
             var reasons = Array.Empty<DownloadRejection>();
 
             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))
             {
-                reasons = specifications.Select(c => EvaluateSpec(c, remoteChapter, information))
+                reasons = specifications.Select(c => EvaluateSpec(c, remoteWork, information))
                                         .Where(c => c != null)
                                         .ToArray();
 
@@ -199,14 +199,14 @@ namespace NzbDrone.Core.DecisionEngine
                 }
             }
 
-            return new DownloadDecision(remoteChapter, reasons.ToArray());
+            return new DownloadDecision(remoteWork, reasons.ToArray());
         }
 
-        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteChapter remoteChapter, ReleaseDecisionInformation information)
+        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteWork remoteWork, ReleaseDecisionInformation information)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(remoteChapter, information);
+                var result = spec.IsSatisfiedBy(remoteWork, information);
 
                 if (!result.Accepted)
                 {
@@ -215,9 +215,9 @@ namespace NzbDrone.Core.DecisionEngine
             }
             catch (Exception e)
             {
-                e.Data.Add("report", remoteChapter.Release.ToJson());
-                e.Data.Add("parsed", remoteChapter.ParsedChapterInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteChapter.Release.Title);
+                e.Data.Add("report", remoteWork.Release.ToJson());
+                e.Data.Add("parsed", remoteWork.ParsedWorkInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteWork.Release.Title);
                 return new DownloadRejection(DownloadRejectionReason.DecisionError, $"{spec.GetType().Name}: {e.Message}");
             }
 

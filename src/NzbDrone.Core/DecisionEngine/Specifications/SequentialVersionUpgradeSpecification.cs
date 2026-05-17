@@ -24,9 +24,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            var releaseGroup = subject.ParsedChapterInfo.ReleaseGroup;
+            var releaseGroup = subject.ParsedWorkInfo.ReleaseGroup;
 
             if (subject.Series.Ordering != Order.Sequential)
             {
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedChapterInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedWorkInfo.Quality))
                 {
                     if (file.ReleaseGroup.IsNullOrWhiteSpace())
                     {

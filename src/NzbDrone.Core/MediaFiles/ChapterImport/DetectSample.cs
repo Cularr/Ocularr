@@ -8,7 +8,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     public interface IDetectSample
     {
         DetectSampleResult IsSample(Series series, string path, bool isSpecial);
-        DetectSampleResult IsSample(LocalChapter localChapter);
+        DetectSampleResult IsSample(LocalWork localWork);
     }
 
     // Sample detection for comic chapters, uses page count thresholds
@@ -46,9 +46,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return IsSample(path, pageCount.Value, expectedPages);
         }
 
-        public DetectSampleResult IsSample(LocalChapter localChapter)
+        public DetectSampleResult IsSample(LocalWork localWork)
         {
-            var extensionResult = IsSample(localChapter.Path, localChapter.IsSpecial);
+            var extensionResult = IsSample(localWork.Path, localWork.IsSpecial);
 
             if (extensionResult != DetectSampleResult.Indeterminate)
             {
@@ -57,12 +57,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var expectedPages = 0;
 
-            foreach (var chapter in localChapter.Chapters)
+            foreach (var chapter in localWork.Chapters)
             {
-                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localChapter.Series.PagesPerChapter;
+                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localWork.Series.PagesPerChapter;
             }
 
-            if (localChapter.MediaInfo == null)
+            if (localWork.MediaInfo == null)
             {
                 _logger.Error("Failed to get page count from the file, make sure the file is a valid comic archive");
                 return DetectSampleResult.Indeterminate;
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 expectedPages = 30;
             }
 
-            return IsSample(localChapter.Path, localChapter.MediaInfo.PageCount, expectedPages);
+            return IsSample(localWork.Path, localWork.MediaInfo.PageCount, expectedPages);
         }
 
         private DetectSampleResult IsSample(string path, bool isSpecial)

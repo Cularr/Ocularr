@@ -17,7 +17,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IImportScript
     {
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalChapter localChapter, ChapterFile chapterFile, TransferMode mode);
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalWork localWork, ChapterFile chapterFile, TransferMode mode);
     }
 
     public class ImportScriptService : IImportScript
@@ -113,12 +113,12 @@ namespace NzbDrone.Core.MediaFiles
             return new ScriptImportInfo(possibleExtraFiles, mediaFile, decision, importExtraFiles);
         }
 
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalChapter localChapter, ChapterFile chapterFile, TransferMode mode)
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalWork localWork, ChapterFile chapterFile, TransferMode mode)
         {
-            var series = localChapter.Series;
-            var oldFiles = localChapter.OldFiles;
-            var downloadClientInfo = localChapter.DownloadItem?.DownloadClientInfo;
-            var downloadId = localChapter.DownloadItem?.DownloadId;
+            var series = localWork.Series;
+            var oldFiles = localWork.OldFiles;
+            var downloadClientInfo = localWork.DownloadItem?.DownloadClientInfo;
+            var downloadId = localWork.DownloadItem?.DownloadId;
 
             if (!_configService.UseScriptImport)
             {
@@ -144,69 +144,69 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", series.Genres));
             environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
 
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterCount", localChapter.Chapters.Count.ToString());
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterIds", string.Join(",", localChapter.Chapters.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_ChapterFile_VolumeNumber", localChapter.VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterNumbers", string.Join(",", localChapter.Chapters.Select(e => e.ChapterNumber)));
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterReleaseDates", string.Join(",", localChapter.Chapters.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterReleaseDatesUtc", string.Join(",", localChapter.Chapters.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterTitles", string.Join("|", localChapter.Chapters.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_ChapterFile_ChapterOverviews", string.Join("|", localChapter.Chapters.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ChapterFile_Quality", localChapter.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_ChapterFile_QualityVersion", localChapter.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_ChapterFile_ReleaseGroup", localChapter.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_ChapterFile_SceneName", localChapter.SceneName ?? string.Empty);
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterCount", localWork.Chapters.Count.ToString());
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterIds", string.Join(",", localWork.Chapters.Select(e => e.Id)));
+            environmentVariables.Add("Sonarr_ChapterFile_VolumeNumber", localWork.VolumeNumber.ToString());
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterNumbers", string.Join(",", localWork.Chapters.Select(e => e.ChapterNumber)));
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterReleaseDates", string.Join(",", localWork.Chapters.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterReleaseDatesUtc", string.Join(",", localWork.Chapters.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterTitles", string.Join("|", localWork.Chapters.Select(e => e.Title)));
+            environmentVariables.Add("Sonarr_ChapterFile_ChapterOverviews", string.Join("|", localWork.Chapters.Select(e => e.Overview)));
+            environmentVariables.Add("Sonarr_ChapterFile_Quality", localWork.Quality.Quality.Name);
+            environmentVariables.Add("Sonarr_ChapterFile_QualityVersion", localWork.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_ChapterFile_ReleaseGroup", localWork.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Sonarr_ChapterFile_SceneName", localWork.SceneName ?? string.Empty);
 
             environmentVariables.Add("Sonarr_Download_Client", downloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", downloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Id", downloadId ?? string.Empty);
 
-            if (localChapter.MediaInfo == null)
+            if (localWork.MediaInfo == null)
             {
                 _logger.Trace("ComicInfo is null for chapter file import. This may cause issues with the import script.");
             }
             else
             {
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_PageCount",
-                    localChapter.MediaInfo.PageCount.ToString());
+                    localWork.MediaInfo.PageCount.ToString());
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ContainerFormat",
-                    ComicInfoFormatter.FormatContainerFormat(localChapter.MediaInfo));
+                    ComicInfoFormatter.FormatContainerFormat(localWork.MediaInfo));
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageFormat",
-                    ComicInfoFormatter.FormatImageFormat(localChapter.MediaInfo));
+                    ComicInfoFormatter.FormatImageFormat(localWork.MediaInfo));
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ColorProfile",
-                    ComicInfoFormatter.FormatColorSpace(localChapter.MediaInfo));
+                    ComicInfoFormatter.FormatColorSpace(localWork.MediaInfo));
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageHeight",
-                    localChapter.MediaInfo.ImageHeight.ToString());
+                    localWork.MediaInfo.ImageHeight.ToString());
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ImageWidth",
-                    localChapter.MediaInfo.ImageWidth.ToString());
+                    localWork.MediaInfo.ImageWidth.ToString());
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Language",
-                    localChapter.MediaInfo.LanguageISO ?? string.Empty);
+                    localWork.MediaInfo.LanguageISO ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_QualitySource",
-                    localChapter.MediaInfo.QualitySource.ToString());
+                    localWork.MediaInfo.QualitySource.ToString());
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Writers",
-                    localChapter.MediaInfo.Writers ?? string.Empty);
+                    localWork.MediaInfo.Writers ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Colorists",
-                    localChapter.MediaInfo.Colorists ?? string.Empty);
+                    localWork.MediaInfo.Colorists ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Pencillers",
-                    localChapter.MediaInfo.Pencillers ?? string.Empty);
+                    localWork.MediaInfo.Pencillers ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Inkers",
-                    localChapter.MediaInfo.Inkers ?? string.Empty);
+                    localWork.MediaInfo.Inkers ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Letterers",
-                    localChapter.MediaInfo.Letterers ?? string.Empty);
+                    localWork.MediaInfo.Letterers ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_CoverArtists",
-                    localChapter.MediaInfo.CoverArtists ?? string.Empty);
+                    localWork.MediaInfo.CoverArtists ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_Translators",
-                    localChapter.MediaInfo.Translators ?? string.Empty);
+                    localWork.MediaInfo.Translators ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_ContentRating",
-                    localChapter.MediaInfo.ContentRating ?? string.Empty);
+                    localWork.MediaInfo.ContentRating ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_StoryArc",
-                    localChapter.MediaInfo.StoryArc ?? string.Empty);
+                    localWork.MediaInfo.StoryArc ?? string.Empty);
                 environmentVariables.Add("Sonarr_ChapterFile_ComicInfo_IsRightToLeft",
-                    localChapter.MediaInfo.IsRightToLeft.ToString());
+                    localWork.MediaInfo.IsRightToLeft.ToString());
             }
 
-            environmentVariables.Add("Sonarr_ChapterFile_CustomFormat", string.Join("|", localChapter.CustomFormats));
-            environmentVariables.Add("Sonarr_ChapterFile_CustomFormatScore", localChapter.CustomFormatScore.ToString());
+            environmentVariables.Add("Sonarr_ChapterFile_CustomFormat", string.Join("|", localWork.CustomFormats));
+            environmentVariables.Add("Sonarr_ChapterFile_CustomFormatScore", localWork.CustomFormatScore.ToString());
 
             if (oldFiles.Any())
             {
@@ -236,18 +236,18 @@ namespace NzbDrone.Core.MediaFiles
             var scriptImportInfo = ProcessOutput(processOutput.Lines);
 
             var mediaFile = scriptImportInfo.MediaFile ?? destinationFilePath;
-            localChapter.PossibleExtraFiles = scriptImportInfo.PossibleExtraFiles;
+            localWork.PossibleExtraFiles = scriptImportInfo.PossibleExtraFiles;
 
             chapterFile.RelativePath = series.Path.GetRelativePath(mediaFile);
             chapterFile.Path = mediaFile;
 
             var exitCode = processOutput.ExitCode;
 
-            localChapter.ShouldImportExtras = scriptImportInfo.ImportExtraFiles;
+            localWork.ShouldImportExtras = scriptImportInfo.ImportExtraFiles;
 
             if (scriptImportInfo.Decision != ScriptImportDecision.DeferMove)
             {
-                localChapter.ScriptImported = true;
+                localWork.ScriptImported = true;
             }
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)

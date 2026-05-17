@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class SeriesSpecificationFixture : TestBase<SeriesSpecification>
     {
-        private readonly RemoteChapter _remoteChapter = new();
+        private readonly RemoteWork _remoteWork = new();
         private readonly SearchCriteriaBase _searchCriteria = new SingleChapterSearchCriteria();
         private Series _series1;
         private Series _series2;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
             _series1 = Builder<Series>.CreateNew().With(s => s.Id = 1).Build();
             _series2 = Builder<Series>.CreateNew().With(s => s.Id = 2).Build();
 
-            _remoteChapter.Series = _series1;
+            _remoteWork.Series = _series1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
         }
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Series = _series2;
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Series = _series1;
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
         }
     }
 }

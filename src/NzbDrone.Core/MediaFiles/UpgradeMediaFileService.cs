@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpgradeMediaFiles
     {
-        ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalChapter localChapter, bool copyOnly = false);
+        ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalWork localWork, bool copyOnly = false);
     }
 
     public class UpgradeMediaFileService : IUpgradeMediaFiles
@@ -34,17 +34,17 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalChapter localChapter, bool copyOnly = false)
+        public ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalWork localWork, bool copyOnly = false)
         {
             var moveFileResult = new ChapterFileMoveResult();
-            var existingFiles = localChapter.Chapters
+            var existingFiles = localWork.Chapters
                                             .Where(e => e.ChapterFileId > 0)
                                             .Select(e => e.ChapterFile.Value)
                                             .Where(e => e != null)
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
-            var rootFolder = _diskProvider.GetParentFolder(localChapter.Series.Path);
+            var rootFolder = _diskProvider.GetParentFolder(localWork.Series.Path);
 
             // If there are existing chapter files and the root folder is missing, throw, so the old file isn't left behind during the import process.
             if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolder))
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var existingFile in existingFiles)
             {
                 var file = existingFile.First();
-                var chapterFilePath = Path.Combine(localChapter.Series.Path, file.RelativePath);
+                var chapterFilePath = Path.Combine(localWork.Series.Path, file.RelativePath);
                 var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(chapterFilePath));
                 string recycleBinPath = null;
 
@@ -73,15 +73,15 @@ namespace NzbDrone.Core.MediaFiles
                 _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
             }
 
-            localChapter.OldFiles = moveFileResult.OldFiles;
+            localWork.OldFiles = moveFileResult.OldFiles;
 
             if (copyOnly)
             {
-                moveFileResult.ChapterFile = _chapterFileMover.CopyChapterFile(chapterFile, localChapter);
+                moveFileResult.ChapterFile = _chapterFileMover.CopyChapterFile(chapterFile, localWork);
             }
             else
             {
-                moveFileResult.ChapterFile = _chapterFileMover.MoveChapterFile(chapterFile, localChapter);
+                moveFileResult.ChapterFile = _chapterFileMover.MoveChapterFile(chapterFile, localWork);
             }
 
             return moveFileResult;

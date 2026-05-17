@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Download
 
             foreach (var report in prioritizedDecisions)
             {
-                var downloadProtocol = report.RemoteChapter.Release.DownloadProtocol;
+                var downloadProtocol = report.RemoteWork.Release.DownloadProtocol;
 
                 // Skip if already grabbed
                 if (IsChapterProcessed(grabbed, report))
@@ -161,14 +161,14 @@ namespace NzbDrone.Core.Download
         internal bool IsQualifiedReport(DownloadDecision decision)
         {
             // Process both approved and temporarily rejected
-            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteChapter.Chapters.Any();
+            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Chapters.Any();
         }
 
         private bool IsChapterProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var chapterIds = report.RemoteChapter.Chapters.Select(e => e.Id).ToList();
+            var chapterIds = report.RemoteWork.Chapters.Select(e => e.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteChapter.Chapters)
+            return decisions.SelectMany(r => r.RemoteWork.Chapters)
                             .Select(e => e.Id)
                             .ToList()
                             .Intersect(chapterIds)
@@ -195,31 +195,31 @@ namespace NzbDrone.Core.Download
 
         private async Task<ProcessedDecisionResult> ProcessDecisionInternal(DownloadDecision decision, int? downloadClientId = null)
         {
-            var remoteChapter = decision.RemoteChapter;
-            var remoteIndexer = remoteChapter.Release.Indexer;
+            var remoteWork = decision.RemoteWork;
+            var remoteIndexer = remoteWork.Release.Indexer;
 
             try
             {
-                _logger.Trace("Grabbing release '{0}' from Indexer {1} at priority {2}.", remoteChapter, remoteIndexer, remoteChapter.Release.IndexerPriority);
-                await _downloadService.DownloadReport(remoteChapter, downloadClientId);
+                _logger.Trace("Grabbing release '{0}' from Indexer {1} at priority {2}.", remoteWork, remoteIndexer, remoteWork.Release.IndexerPriority);
+                await _downloadService.DownloadReport(remoteWork, downloadClientId);
 
                 return ProcessedDecisionResult.Grabbed;
             }
             catch (ReleaseUnavailableException)
             {
-                _logger.Warn("Failed to download release '{0}' from Indexer {1}. Release not available", remoteChapter, remoteIndexer);
+                _logger.Warn("Failed to download release '{0}' from Indexer {1}. Release not available", remoteWork, remoteIndexer);
                 return ProcessedDecisionResult.Rejected;
             }
             catch (Exception ex)
             {
                 if (ex is DownloadClientUnavailableException || ex is DownloadClientAuthenticationException)
                 {
-                    _logger.Debug(ex, "Failed to send release '{0}' from Indexer {1} to download client, storing until later.", remoteChapter, remoteIndexer);
+                    _logger.Debug(ex, "Failed to send release '{0}' from Indexer {1} to download client, storing until later.", remoteWork, remoteIndexer);
                     return ProcessedDecisionResult.Failed;
                 }
                 else
                 {
-                    _logger.Warn(ex, "Couldn't add release '{0}' from Indexer {1} to download queue.", remoteChapter, remoteIndexer);
+                    _logger.Warn(ex, "Couldn't add release '{0}' from Indexer {1} to download queue.", remoteWork, remoteIndexer);
                     return ProcessedDecisionResult.Skipped;
                 }
             }

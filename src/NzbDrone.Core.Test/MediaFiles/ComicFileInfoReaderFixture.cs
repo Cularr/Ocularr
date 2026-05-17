@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _sampledEntries.Clear();
 
             var actual = _reader.GetComicInfo(Path.Combine(_root, relative));
-            var quality = new AugmentQualityFromMediaInfo(_logger).AugmentQuality(new LocalChapter { MediaInfo = actual }, null);
+            var quality = new AugmentQualityFromMediaInfo(_logger).AugmentQuality(new LocalWork { MediaInfo = actual }, null);
 
             actual.Should().NotBeNull(relative);
 

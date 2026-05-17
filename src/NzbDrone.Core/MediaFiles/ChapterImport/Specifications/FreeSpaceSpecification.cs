@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             if (_configService.SkipFreeSpaceCheckWhenImporting)
             {
@@ -32,13 +32,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
             try
             {
-                if (localChapter.ExistingFile)
+                if (localWork.ExistingFile)
                 {
                     _logger.Debug("Skipping free space check for existing chapter");
                     return ImportSpecDecision.Accept();
                 }
 
-                var path = Directory.GetParent(localChapter.Series.Path);
+                var path = Directory.GetParent(localWork.Series.Path);
                 var freeSpace = _diskProvider.GetAvailableSpace(path.FullName);
 
                 if (!freeSpace.HasValue)
@@ -47,9 +47,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                     return ImportSpecDecision.Accept();
                 }
 
-                if (freeSpace < localChapter.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes())
+                if (freeSpace < localWork.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes())
                 {
-                    _logger.Warn("Not enough free space ({0}) to import: {1} ({2})", freeSpace, localChapter, localChapter.Size);
+                    _logger.Warn("Not enough free space ({0}) to import: {1} ({2})", freeSpace, localWork, localWork.Size);
                     return ImportSpecDecision.Reject(ImportRejectionReason.MinimumFreeSpace, "Not enough free space");
                 }
             }
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Unable to check free disk space while importing. {0}", localChapter.Path);
+                _logger.Error(ex, "Unable to check free disk space while importing. {0}", localWork.Path);
             }
 
             return ImportSpecDecision.Accept();

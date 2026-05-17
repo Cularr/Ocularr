@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
         {
             _input = new CustomFormatInput
             {
-                ChapterInfo = Builder<ParsedChapterInfo>.CreateNew().Build(),
+                ChapterInfo = Builder<ParsedWorkInfo>.CreateNew().Build(),
                 Series = Builder<Series>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
                 Size = 100.Megabytes(),
                 Languages = new List<Language>

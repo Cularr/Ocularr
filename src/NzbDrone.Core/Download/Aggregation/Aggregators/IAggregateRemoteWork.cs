@@ -2,8 +2,8 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation.Aggregators
 {
-    public interface IAggregateRemoteChapter
+    public interface IAggregateRemoteWork
     {
-        RemoteChapter Aggregate(RemoteChapter remoteChapter);
+        RemoteWork Aggregate(RemoteWork remoteWork);
     }
 }

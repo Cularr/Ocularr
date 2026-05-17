@@ -11,9 +11,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         IMediaFileService mediaFileService,
         Logger logger) : IImportDecisionEngineSpecification
     {
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var chapterInfo = localChapter.FileChapterInfo ?? localChapter.FolderChapterInfo ?? localChapter.DownloadClientChapterInfo;
+            var chapterInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
 
             if (chapterInfo is not { IsSplitChapter: true })
             {
@@ -24,14 +24,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 chapterInfo.SplitPart?.ToString() ?? "?",
                 chapterInfo.SplitTotal.HasValue ? $"/{chapterInfo.SplitTotal}" : "");
 
-            var existingSplitFiles = new List<ChapterFile>(localChapter.Chapters.Count * 3);
-            foreach (var chapter in localChapter.Chapters)
+            var existingSplitFiles = new List<ChapterFile>(localWork.Chapters.Count * 3);
+            foreach (var chapter in localWork.Chapters)
             {
                 var chapterFiles = mediaFileService.GetSplitFilesForChapter(chapter.Id);
                 existingSplitFiles.AddRange(chapterFiles);
             }
 
-            var validationResult = splitChapterValidator.ValidateForImport(localChapter, existingSplitFiles);
+            var validationResult = splitChapterValidator.ValidateForImport(localWork, existingSplitFiles);
 
             if (!validationResult.IsValid)
             {

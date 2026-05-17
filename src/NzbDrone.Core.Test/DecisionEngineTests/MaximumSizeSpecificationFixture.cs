@@ -9,12 +9,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     public class MaximumSizeSpecificationFixture : CoreTest<MaximumSizeSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter() { Release = new ReleaseInfo() };
+            _remoteWork = new RemoteWork() { Release = new ReleaseInfo() };
         }
 
         private void WithMaximumSize(int size)
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void WithSize(int size)
         {
-            _remoteChapter.Release.Size = size * 1024 * 1024;
+            _remoteWork.Release.Size = size * 1024 * 1024;
         }
 
         [Test]
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithMaximumSize(0);
             WithSize(1000);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithMaximumSize(2000);
             WithSize(1999);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithMaximumSize(2000);
             WithSize(2000);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithMaximumSize(2000);
             WithSize(2001);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithMaximumSize(2000);
             WithSize(0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
     }
 }

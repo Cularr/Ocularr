@@ -49,23 +49,23 @@ namespace NzbDrone.Core.Download
 
         public virtual bool PreferTorrentFile => false;
 
-        protected abstract string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink);
-        protected abstract string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent);
+        protected abstract string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink);
+        protected abstract string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteChapter remoteChapter, IIndexer indexer)
+        public override async Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var torrentInfo = remoteChapter.Release as TorrentInfo;
+            var torrentInfo = remoteWork.Release as TorrentInfo;
 
             string magnetUrl = null;
             string torrentUrl = null;
 
-            if (remoteChapter.Release.DownloadUrl.IsNotNullOrWhiteSpace() && remoteChapter.Release.DownloadUrl.StartsWith("magnet:"))
+            if (remoteWork.Release.DownloadUrl.IsNotNullOrWhiteSpace() && remoteWork.Release.DownloadUrl.StartsWith("magnet:"))
             {
-                magnetUrl = remoteChapter.Release.DownloadUrl;
+                magnetUrl = remoteWork.Release.DownloadUrl;
             }
             else
             {
-                torrentUrl = remoteChapter.Release.DownloadUrl;
+                torrentUrl = remoteWork.Release.DownloadUrl;
             }
 
             if (torrentInfo != null && !torrentInfo.MagnetUrl.IsNullOrWhiteSpace())
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Download
                 {
                     try
                     {
-                        return await DownloadFromWebUrl(remoteChapter, indexer, torrentUrl);
+                        return await DownloadFromWebUrl(remoteWork, indexer, torrentUrl);
                     }
                     catch (ReleaseBlockedException)
                     {
@@ -100,11 +100,11 @@ namespace NzbDrone.Core.Download
                 {
                     try
                     {
-                        return DownloadFromMagnetUrl(remoteChapter, indexer, magnetUrl);
+                        return DownloadFromMagnetUrl(remoteWork, indexer, magnetUrl);
                     }
                     catch (NotSupportedException ex)
                     {
-                        throw new ReleaseDownloadException(remoteChapter.Release, "Magnet not supported by download client. ({0})", ex.Message);
+                        throw new ReleaseDownloadException(remoteWork.Release, "Magnet not supported by download client. ({0})", ex.Message);
                     }
                 }
             }
@@ -114,13 +114,13 @@ namespace NzbDrone.Core.Download
                 {
                     try
                     {
-                        return DownloadFromMagnetUrl(remoteChapter, indexer, magnetUrl);
+                        return DownloadFromMagnetUrl(remoteWork, indexer, magnetUrl);
                     }
                     catch (NotSupportedException ex)
                     {
                         if (torrentUrl.IsNullOrWhiteSpace())
                         {
-                            throw new ReleaseDownloadException(remoteChapter.Release, "Magnet not supported by download client. ({0})", ex.Message);
+                            throw new ReleaseDownloadException(remoteWork.Release, "Magnet not supported by download client. ({0})", ex.Message);
                         }
 
                         _logger.Debug("Magnet not supported by download client, trying torrent. ({0})", ex.Message);
@@ -129,21 +129,21 @@ namespace NzbDrone.Core.Download
 
                 if (torrentUrl.IsNotNullOrWhiteSpace())
                 {
-                    return await DownloadFromWebUrl(remoteChapter, indexer, torrentUrl);
+                    return await DownloadFromWebUrl(remoteWork, indexer, torrentUrl);
                 }
             }
 
             return null;
         }
 
-        private async Task<string> DownloadFromWebUrl(RemoteChapter remoteChapter, IIndexer indexer, string torrentUrl)
+        private async Task<string> DownloadFromWebUrl(RemoteWork remoteWork, IIndexer indexer, string torrentUrl)
         {
             byte[] torrentFile = null;
 
             try
             {
                 var request = indexer?.GetDownloadRequest(torrentUrl) ?? new HttpRequest(torrentUrl);
-                request.RateLimitKey = remoteChapter?.Release?.IndexerId.ToString();
+                request.RateLimitKey = remoteWork?.Release?.IndexerId.ToString();
                 request.Headers.Accept = "application/x-bittorrent";
                 request.AllowAutoRedirect = false;
 
@@ -163,12 +163,12 @@ namespace NzbDrone.Core.Download
                     {
                         if (locationHeader.StartsWith("magnet:"))
                         {
-                            return DownloadFromMagnetUrl(remoteChapter, indexer, locationHeader);
+                            return DownloadFromMagnetUrl(remoteWork, indexer, locationHeader);
                         }
 
                         request.Url += new HttpUri(locationHeader);
 
-                        return await DownloadFromWebUrl(remoteChapter, indexer, request.Url.ToString());
+                        return await DownloadFromWebUrl(remoteWork, indexer, request.Url.ToString());
                     }
 
                     throw new WebException("Remote website tried to redirect without providing a location.");
@@ -176,14 +176,14 @@ namespace NzbDrone.Core.Download
 
                 torrentFile = response.ResponseData;
 
-                _logger.Debug("Downloading torrent for chapter '{0}' finished ({1} bytes from {2})", remoteChapter.Release.Title, torrentFile.Length, torrentUrl);
+                _logger.Debug("Downloading torrent for chapter '{0}' finished ({1} bytes from {2})", remoteWork.Release.Title, torrentFile.Length, torrentUrl);
             }
             catch (HttpException ex)
             {
                 if (ex.Response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
                 {
-                    _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed since it no longer exists ({1})", remoteChapter.Release.Title, torrentUrl);
-                    throw new ReleaseUnavailableException(remoteChapter.Release, "Downloading torrent failed", ex);
+                    _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed since it no longer exists ({1})", remoteWork.Release.Title, torrentUrl);
+                    throw new ReleaseUnavailableException(remoteWork.Release, "Downloading torrent failed", ex);
                 }
 
                 if ((int)ex.Response.StatusCode == 429)
@@ -192,38 +192,38 @@ namespace NzbDrone.Core.Download
                 }
                 else
                 {
-                    _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed ({1})", remoteChapter.Release.Title, torrentUrl);
+                    _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed ({1})", remoteWork.Release.Title, torrentUrl);
                 }
 
-                throw new ReleaseDownloadException(remoteChapter.Release, "Downloading torrent failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading torrent failed", ex);
             }
             catch (WebException ex)
             {
-                _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed ({1})", remoteChapter.Release.Title, torrentUrl);
+                _logger.Error(ex, "Downloading torrent file for chapter '{0}' failed ({1})", remoteWork.Release.Title, torrentUrl);
 
-                throw new ReleaseDownloadException(remoteChapter.Release, "Downloading torrent failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading torrent failed", ex);
             }
 
-            var filename = string.Format("{0}.torrent", FileNameBuilder.CleanFileName(remoteChapter.Release.Title));
+            var filename = string.Format("{0}.torrent", FileNameBuilder.CleanFileName(remoteWork.Release.Title));
             var hash = _torrentFileInfoReader.GetHashFromTorrentFile(torrentFile);
 
-            EnsureReleaseIsNotBlocklisted(remoteChapter, indexer, hash);
-            EnsureTorrentDoesNotContainRejectedFiles(remoteChapter, indexer, torrentFile);
+            EnsureReleaseIsNotBlocklisted(remoteWork, indexer, hash);
+            EnsureTorrentDoesNotContainRejectedFiles(remoteWork, indexer, torrentFile);
 
-            var actualHash = AddFromTorrentFile(remoteChapter, hash, filename, torrentFile);
+            var actualHash = AddFromTorrentFile(remoteWork, hash, filename, torrentFile);
 
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
             {
                 _logger.Debug(
                     "{0} did not return the expected InfoHash for '{1}', Sonarr could potentially lose track of the download in progress.",
                     Definition.Implementation,
-                    remoteChapter.Release.DownloadUrl);
+                    remoteWork.Release.DownloadUrl);
             }
 
             return actualHash;
         }
 
-        private string DownloadFromMagnetUrl(RemoteChapter remoteChapter, IIndexer indexer, string magnetUrl)
+        private string DownloadFromMagnetUrl(RemoteWork remoteWork, IIndexer indexer, string magnetUrl)
         {
             string hash = null;
             string actualHash = null;
@@ -234,14 +234,14 @@ namespace NzbDrone.Core.Download
             }
             catch (FormatException ex)
             {
-                throw new ReleaseDownloadException(remoteChapter.Release, "Failed to parse magnetlink for chapter '{0}': '{1}'", ex, remoteChapter.Release.Title, magnetUrl);
+                throw new ReleaseDownloadException(remoteWork.Release, "Failed to parse magnetlink for chapter '{0}': '{1}'", ex, remoteWork.Release.Title, magnetUrl);
             }
 
             if (hash != null)
             {
-                EnsureReleaseIsNotBlocklisted(remoteChapter, indexer, hash);
+                EnsureReleaseIsNotBlocklisted(remoteWork, indexer, hash);
 
-                actualHash = AddFromMagnetLink(remoteChapter, hash, magnetUrl);
+                actualHash = AddFromMagnetLink(remoteWork, hash, magnetUrl);
             }
 
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
@@ -249,13 +249,13 @@ namespace NzbDrone.Core.Download
                 _logger.Debug(
                     "{0} did not return the expected InfoHash for '{1}', Sonarr could potentially lose track of the download in progress.",
                     Definition.Implementation,
-                    remoteChapter.Release.DownloadUrl);
+                    remoteWork.Release.DownloadUrl);
             }
 
             return actualHash;
         }
 
-        private void EnsureTorrentDoesNotContainRejectedFiles(RemoteChapter remoteChapter, IIndexer indexer, byte[] torrentFile)
+        private void EnsureTorrentDoesNotContainRejectedFiles(RemoteWork remoteWork, IIndexer indexer, byte[] torrentFile)
         {
             var indexerSettings = indexer?.Definition?.Settings as ITorrentIndexerSettings;
 
@@ -281,14 +281,14 @@ namespace NzbDrone.Core.Download
             }
             catch (Exception ex)
             {
-                _logger.Warn(ex, "Unable to parse file list from torrent for '{0}', skipping file extension check", remoteChapter.Release.Title);
+                _logger.Warn(ex, "Unable to parse file list from torrent for '{0}', skipping file extension check", remoteWork.Release.Title);
                 return;
             }
 
-            ValidateFileNames(remoteChapter, fileNames, failDownloads);
+            ValidateFileNames(remoteWork, fileNames, failDownloads);
         }
 
-        private void ValidateFileNames(RemoteChapter remoteChapter, List<string> fileNames, HashSet<FailDownloads> failDownloads)
+        private void ValidateFileNames(RemoteWork remoteWork, List<string> fileNames, HashSet<FailDownloads> failDownloads)
         {
             var userRejectedExtensions = failDownloads.Contains(FailDownloads.UserDefinedExtensions)
                 ? FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions)
@@ -347,16 +347,16 @@ namespace NzbDrone.Core.Download
 
             var rejection = $"Caution:{Environment.NewLine}{string.Join(Environment.NewLine, rejections)}";
 
-            _logger.Warn("Torrent for '{0}' rejected: {1}. Blocklisting release.", remoteChapter.Release.Title, rejection);
-            _blocklistService.Block(remoteChapter, rejection, "TorrentFileValidation");
+            _logger.Warn("Torrent for '{0}' rejected: {1}. Blocklisting release.", remoteWork.Release.Title, rejection);
+            _blocklistService.Block(remoteWork, rejection, "TorrentFileValidation");
 
-            throw new ReleaseBlockedException(remoteChapter.Release, rejection);
+            throw new ReleaseBlockedException(remoteWork.Release, rejection);
         }
 
-        private void EnsureReleaseIsNotBlocklisted(RemoteChapter remoteChapter, IIndexer indexer, string hash)
+        private void EnsureReleaseIsNotBlocklisted(RemoteWork remoteWork, IIndexer indexer, string hash)
         {
             var indexerSettings = indexer?.Definition?.Settings as ITorrentIndexerSettings;
-            var torrentInfo = remoteChapter.Release as TorrentInfo;
+            var torrentInfo = remoteWork.Release as TorrentInfo;
             var torrentInfoHash = torrentInfo?.InfoHash;
 
             // If the release didn't come from an interactive search,
@@ -369,11 +369,11 @@ namespace NzbDrone.Core.Download
                 // If the hash isn't known from parsing we set it here so it can be used for blocklisting.
                 torrentInfo.InfoHash = hash;
 
-                if (remoteChapter.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
+                if (remoteWork.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
                     indexerSettings?.RejectBlocklistedTorrentHashesWhileGrabbing == true &&
-                    _blocklistService.BlocklistedTorrentHash(remoteChapter.Series.Id, hash))
+                    _blocklistService.BlocklistedTorrentHash(remoteWork.Series.Id, hash))
                 {
-                    throw new ReleaseBlockedException(remoteChapter.Release, "Release previously added to blocklist");
+                    throw new ReleaseBlockedException(remoteWork.Release, "Release previously added to blocklist");
                 }
             }
         }

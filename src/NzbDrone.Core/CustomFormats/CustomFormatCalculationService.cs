@@ -14,12 +14,12 @@ namespace NzbDrone.Core.CustomFormats
 {
     public interface ICustomFormatCalculationService
     {
-        List<CustomFormat> ParseCustomFormat(RemoteChapter remoteChapter, long size);
+        List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size);
         List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series);
         List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
         List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series);
-        List<CustomFormat> ParseCustomFormat(LocalChapter localChapter, string fileName);
+        List<CustomFormat> ParseCustomFormat(LocalWork localWork, string fileName);
     }
 
     public class CustomFormatCalculationService : ICustomFormatCalculationService
@@ -33,16 +33,16 @@ namespace NzbDrone.Core.CustomFormats
             _logger = logger;
         }
 
-        public List<CustomFormat> ParseCustomFormat(RemoteChapter remoteChapter, long size)
+        public List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size)
         {
             var input = new CustomFormatInput
             {
-                ChapterInfo = remoteChapter.ParsedChapterInfo,
-                Series = remoteChapter.Series,
+                ChapterInfo = remoteWork.ParsedWorkInfo,
+                Series = remoteWork.Series,
                 Size = size,
-                Languages = remoteChapter.Languages,
-                IndexerFlags = remoteChapter.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteChapter.ParsedChapterInfo.ReleaseType
+                Languages = remoteWork.Languages,
+                IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0,
+                ReleaseType = remoteWork.ParsedWorkInfo.ReleaseType
             };
 
             return ParseCustomFormat(input);
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.CustomFormats
         {
             var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
 
-            var chapterInfo = new ParsedChapterInfo
+            var chapterInfo = new ParsedWorkInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.CustomFormats
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
             Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType);
 
-            var chapterInfo = new ParsedChapterInfo
+            var chapterInfo = new ParsedWorkInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
@@ -114,25 +114,25 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(LocalChapter localChapter, string fileName)
+        public List<CustomFormat> ParseCustomFormat(LocalWork localWork, string fileName)
         {
-            var chapterInfo = new ParsedChapterInfo
+            var chapterInfo = new ParsedWorkInfo
             {
-                SeriesTitle = localChapter.Series.Title,
-                ReleaseTitle = localChapter.SceneName.IsNotNullOrWhiteSpace() ? localChapter.SceneName : Path.GetFileName(localChapter.Path),
-                Quality = localChapter.Quality,
-                Languages = localChapter.Languages,
-                ReleaseGroup = localChapter.ReleaseGroup
+                SeriesTitle = localWork.Series.Title,
+                ReleaseTitle = localWork.SceneName.IsNotNullOrWhiteSpace() ? localWork.SceneName : Path.GetFileName(localWork.Path),
+                Quality = localWork.Quality,
+                Languages = localWork.Languages,
+                ReleaseGroup = localWork.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
                 ChapterInfo = chapterInfo,
-                Series = localChapter.Series,
-                Size = localChapter.Size,
-                Languages = localChapter.Languages,
-                IndexerFlags = localChapter.IndexerFlags,
-                ReleaseType = localChapter.ReleaseType,
+                Series = localWork.Series,
+                Size = localWork.Size,
+                Languages = localWork.Languages,
+                IndexerFlags = localWork.IndexerFlags,
+                ReleaseType = localWork.ReleaseType,
                 Filename = fileName
             };
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.CustomFormats
                 releaseTitle = Path.GetFileName(chapterFile.RelativePath);
             }
 
-            var chapterInfo = new ParsedChapterInfo
+            var chapterInfo = new ParsedWorkInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = releaseTitle,

@@ -13,15 +13,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class MultiVolumeSpecificationFixture : CoreTest<MultiVolumeSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
         {
             var series = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true,
                     VolumeNumbers = new[] { 1, 2, 3, 4, 5 }
@@ -41,15 +41,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_multi_volume_release()
         {
-            _remoteChapter.ParsedChapterInfo.VolumeNumbers = new[] { 1 };
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = new[] { 1 };
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_is_a_multi_volume_release()
         {
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }
 }

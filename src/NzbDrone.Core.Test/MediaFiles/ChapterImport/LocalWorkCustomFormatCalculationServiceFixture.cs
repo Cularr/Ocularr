@@ -19,11 +19,11 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 {
     [TestFixture]
-    public class LocalChapterCustomFormatCalculationServiceFixture : CoreTest<LocalChapterCustomFormatCalculationService>
+    public class LocalWorkCustomFormatCalculationServiceFixture : CoreTest<LocalWorkCustomFormatCalculationService>
     {
         private const int EnglishCustomFormatScore = 10;
         private const int SpanishCustomFormatScore = 2;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private Series _series;
         private QualityModel _quality;
         private CustomFormat _englishCustomFormat;
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _quality = new QualityModel(Quality.RetailLQ);
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Series = _series,
                 Quality = _quality,
@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalChapter>(), It.Is<string>(x => x.Contains("English"))))
+                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalWork>(), It.Is<string>(x => x.Contains("English"))))
                 .Returns([_englishCustomFormat]);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalChapter>(), It.Is<string>(x => x.Contains("Spanish"))))
+                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalWork>(), It.Is<string>(x => x.Contains("Spanish"))))
                 .Returns([_spanishCustomFormat]);
         }
 
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
                 .Returns(renamedFileName);
 
-            Subject.ParseChapterCustomFormats(_localChapter).Should().BeEquivalentTo([_englishCustomFormat]);
+            Subject.ParseChapterCustomFormats(_localWork).Should().BeEquivalentTo([_englishCustomFormat]);
         }
 
         [Test]
@@ -87,14 +87,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
                 .Returns(renamedFileName);
 
-            Subject.UpdateChapterCustomFormats(_localChapter);
-            _localChapter.FileNameUsedForCustomFormatCalculation.Should().Be(renamedFileName);
+            Subject.UpdateChapterCustomFormats(_localWork);
+            _localWork.FileNameUsedForCustomFormatCalculation.Should().Be(renamedFileName);
 
-            _localChapter.OriginalFileNameCustomFormats.Should().BeEquivalentTo([_spanishCustomFormat]);
-            _localChapter.OriginalFileNameCustomFormatScore.Should().Be(SpanishCustomFormatScore);
+            _localWork.OriginalFileNameCustomFormats.Should().BeEquivalentTo([_spanishCustomFormat]);
+            _localWork.OriginalFileNameCustomFormatScore.Should().Be(SpanishCustomFormatScore);
 
-            _localChapter.CustomFormats.Should().BeEquivalentTo([_englishCustomFormat]);
-            _localChapter.CustomFormatScore.Should().Be(EnglishCustomFormatScore);
+            _localWork.CustomFormats.Should().BeEquivalentTo([_englishCustomFormat]);
+            _localWork.CustomFormatScore.Should().Be(EnglishCustomFormatScore);
         }
     }
 }

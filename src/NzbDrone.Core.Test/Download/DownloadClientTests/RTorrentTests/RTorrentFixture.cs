@@ -116,9 +116,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.RTorrentTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }

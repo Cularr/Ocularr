@@ -16,15 +16,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.MediaInfo == null)
+            if (localWork.MediaInfo == null)
             {
                 _logger.Debug("No media info available, skipping page check");
                 return ImportSpecDecision.Accept();
             }
 
-            if (localChapter.MediaInfo.PageCount > 0)
+            if (localWork.MediaInfo.PageCount > 0)
             {
                 return ImportSpecDecision.Accept();
             }

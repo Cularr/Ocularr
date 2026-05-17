@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     public class AbsoluteChapterNumberSpecificationFixture : CoreTest<AbsoluteChapterNumberSpecification>
     {
         private Series _series;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .Build()
                                            .ToList();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Chapters = chapters,
@@ -48,30 +48,30 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_when_absolute_chapter_number_is_null()
         {
-            _localChapter.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Chapters.First().AbsoluteChapterNumber = null;
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_accept_when_did_not_air_recently_but_absolute_chapter_number_is_null()
         {
-            _localChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
-            _localChapter.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
+            _localWork.Chapters.First().AbsoluteChapterNumber = null;
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_accept_when_absolute_chapter_number_is_not_required()
         {
-            _localChapter.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Chapters.First().AbsoluteChapterNumber = null;
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.RequiresAbsoluteChapterNumber())
                   .Returns(false);
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
     }
 }

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     [TestFixture]
     public class NotUnpackingSpecificationFixture : CoreTest<NotUnpackingSpecification>
     {
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .SetupGet(s => s.DownloadClientWorkingFolders)
                 .Returns("_UNPACK_|_FAILED_");
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted TV\30.rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Size = 100,
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         private void GivenInWorkingFolder()
         {
-            _localChapter.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock\someSubFolder\30.rock.v01c01.pdf".AsOsAgnostic();
+            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock\someSubFolder\30.rock.v01c01.pdf".AsOsAgnostic();
         }
 
         private void GivenLastWriteTimeUtc(DateTime time)
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_if_not_in_working_folder()
         {
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenInWorkingFolder();
             GivenLastWriteTimeUtc(DateTime.UtcNow.AddHours(-1));
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenInWorkingFolder();
             GivenLastWriteTimeUtc(DateTime.UtcNow);
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenInWorkingFolder();
             GivenLastWriteTimeUtc(DateTime.UtcNow.AddDays(-5));
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
     }
 }

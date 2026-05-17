@@ -13,17 +13,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.ExistingFile)
+            if (localWork.ExistingFile)
             {
                 _logger.Debug("Skipping scene numbering check for existing chapter");
                 return ImportSpecDecision.Accept();
             }
 
-            if (localChapter.Chapters.Any(v => v.UnverifiedSceneNumbering))
+            if (localWork.Chapters.Any(v => v.UnverifiedSceneNumbering))
             {
-                _logger.Debug("This file uses unverified scene numbers, will not auto-import until numbering is confirmed on TheXEM. Skipping {0}", localChapter.Path);
+                _logger.Debug("This file uses unverified scene numbers, will not auto-import until numbering is confirmed on TheXEM. Skipping {0}", localWork.Path);
                 return ImportSpecDecision.Reject(ImportRejectionReason.UnverifiedSceneMapping, "This show has individual chapter mappings on TheXEM but the mapping for this chapter has not been confirmed yet by their administrators. TheXEM needs manual input.");
             }
 

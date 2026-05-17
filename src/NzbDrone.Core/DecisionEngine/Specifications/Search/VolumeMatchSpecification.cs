@@ -19,7 +19,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria == null)
             {
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var volumeNumber = remoteChapter.ParsedChapterInfo.VolumeNumber ?? remoteChapter.MappedVolumeNumber;
+            var volumeNumber = remoteWork.ParsedWorkInfo.VolumeNumber ?? remoteWork.MappedVolumeNumber;
 
             if (singleChapterSpec.VolumeNumber != volumeNumber)
             {

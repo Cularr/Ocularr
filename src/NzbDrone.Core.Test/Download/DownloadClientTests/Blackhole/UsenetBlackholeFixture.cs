@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         [Test]
         public async Task Download_should_download_file_if_it_doesnt_exist()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Once());
@@ -133,10 +133,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             var illegalTitle = "Saturday Night Live - S38E08 - Jeremy Renner/Maroon 5 [SDTV]";
             var expectedFilename = Path.Combine(_blackholeFolder, "Saturday Night Live - S38E08 - Jeremy Renner+Maroon 5 [SDTV]" + Path.GetExtension(_filePath));
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.Title = illegalTitle;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.Title = illegalTitle;
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(expectedFilename), Times.Once());

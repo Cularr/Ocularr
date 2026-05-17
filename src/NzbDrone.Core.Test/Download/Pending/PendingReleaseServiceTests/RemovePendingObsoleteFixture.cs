@@ -44,11 +44,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { new Series() });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteChapter { Chapters = new List<Chapter> { _chapter } });
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
+                  .Returns(new RemoteWork { Chapters = new List<Chapter> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null))
+                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null))
                   .Returns(new List<Chapter> { _chapter });
         }
 
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             {
                 Id = id,
                 Title = "Series.Title.S01E05.abc-Sonarr",
-                ParsedChapterInfo = new ParsedChapterInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters },
+                ParsedWorkInfo = new ParsedWorkInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters },
                 Release = Builder<ReleaseInfo>.CreateNew().Build()
             });
         }

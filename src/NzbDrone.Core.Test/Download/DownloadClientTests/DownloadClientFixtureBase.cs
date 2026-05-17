@@ -35,8 +35,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
-                .Returns(() => CreateRemoteChapter());
+                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+                .Returns(() => CreateRemoteWork());
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.GetAsync(It.IsAny<HttpRequest>()))
@@ -47,22 +47,22 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns<string, OsPath>((h, r) => r);
         }
 
-        protected virtual RemoteChapter CreateRemoteChapter()
+        protected virtual RemoteWork CreateRemoteWork()
         {
-            var remoteChapter = new RemoteChapter();
-            remoteChapter.Release = new ReleaseInfo();
-            remoteChapter.Release.Title = _title;
-            remoteChapter.Release.DownloadUrl = _downloadUrl;
-            remoteChapter.Release.DownloadProtocol = Subject.Protocol;
+            var remoteWork = new RemoteWork();
+            remoteWork.Release = new ReleaseInfo();
+            remoteWork.Release.Title = _title;
+            remoteWork.Release.DownloadUrl = _downloadUrl;
+            remoteWork.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
-            remoteChapter.ParsedChapterInfo.FullVolume = false;
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo.FullVolume = false;
 
-            remoteChapter.Chapters = new List<Chapter>();
+            remoteWork.Chapters = new List<Chapter>();
 
-            remoteChapter.Series = new Series();
+            remoteWork.Series = new Series();
 
-            return remoteChapter;
+            return remoteWork;
         }
 
         protected virtual IIndexer CreateIndexer()

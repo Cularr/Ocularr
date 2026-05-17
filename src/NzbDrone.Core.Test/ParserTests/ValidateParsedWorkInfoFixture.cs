@@ -10,26 +10,26 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class ValidateParsedChapterInfoFixture : CoreTest
+    public class ValidateParsedWorkInfoFixture : CoreTest
     {
-        private ParsedChapterInfo _parsedChapterInfo;
+        private ParsedWorkInfo _parsedWorkInfo;
         private Series _series;
 
         [SetUp]
         public void Setup()
         {
-            _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
-                                                           .With(p => p.ReleaseDate = null)
-                                                           .Build();
+            _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
+                                                     .With(p => p.ReleaseDate = null)
+                                                     .Build();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Hierarchical)
                                      .Build();
         }
 
-        private void GivenDailyParsedChapterInfo()
+        private void GivenDailyParsedWorkInfo()
         {
-            _parsedChapterInfo.ReleaseDate = "2018-05-21";
+            _parsedWorkInfo.ReleaseDate = "2018-05-21";
         }
 
         private void GivenDailySeries()
@@ -40,33 +40,33 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_return_true_if_chapter_info_is_not_daily()
         {
-            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeTrue();
+            ValidateParsedWorkInfo.ValidateForSeriesType(_parsedWorkInfo, _series).Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_chapter_info_is_daily_for_daily_series()
         {
-            GivenDailyParsedChapterInfo();
+            GivenDailyParsedWorkInfo();
             GivenDailySeries();
 
-            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeTrue();
+            ValidateParsedWorkInfo.ValidateForSeriesType(_parsedWorkInfo, _series).Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_chapter_info_is_daily_for_standard_series()
         {
-            GivenDailyParsedChapterInfo();
+            GivenDailyParsedWorkInfo();
 
-            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeFalse();
+            ValidateParsedWorkInfo.ValidateForSeriesType(_parsedWorkInfo, _series).Should().BeFalse();
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
         public void should_not_log_warning_if_warnIfInvalid_is_false()
         {
-            GivenDailyParsedChapterInfo();
+            GivenDailyParsedWorkInfo();
 
-            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series, false);
+            ValidateParsedWorkInfo.ValidateForSeriesType(_parsedWorkInfo, _series, false);
             ExceptionVerification.ExpectedWarns(0);
         }
     }

@@ -19,18 +19,18 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
             _logger = logger;
         }
 
-        public AugmentQualityResult AugmentQuality(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public AugmentQualityResult AugmentQuality(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.MediaInfo == null)
+            if (localWork.MediaInfo == null)
             {
                 return null;
             }
 
-            var width = localChapter.MediaInfo.ImageWidth;
-            var height = localChapter.MediaInfo.ImageHeight;
+            var width = localWork.MediaInfo.ImageWidth;
+            var height = localWork.MediaInfo.ImageHeight;
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
-            var title = localChapter.MediaInfo.Title?.Trim();
+            var title = localWork.MediaInfo.Title?.Trim();
 
             if (title.IsNotNullOrWhiteSpace())
             {
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
             // This needs to be aspect-ratio aware and potentially series.Type aware.
             if (width > 0 && height > 0)
             {
-                var series = localChapter.Series;
+                var series = localWork.Series;
                 var useHeight = Qualities.Quality.ShouldMeasureAgainstHeight(series, height, width);
                 var tier = useHeight ? Qualities.Quality.GetTierFromHeight(height) : Qualities.Quality.GetTierFromWidth(width);
 

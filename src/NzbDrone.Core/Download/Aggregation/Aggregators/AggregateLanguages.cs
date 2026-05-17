@@ -10,7 +10,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation.Aggregators
 {
-    public class AggregateLanguages : IAggregateRemoteChapter
+    public class AggregateLanguages : IAggregateRemoteWork
     {
         private readonly IIndexerFactory _indexerFactory;
         private readonly Logger _logger;
@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public RemoteChapter Aggregate(RemoteChapter remoteChapter)
+        public RemoteWork Aggregate(RemoteWork remoteWork)
         {
-            var parsedChapterInfo = remoteChapter.ParsedChapterInfo;
-            var releaseInfo = remoteChapter.Release;
-            var languages = parsedChapterInfo.Languages;
-            var series = remoteChapter.Series;
-            var releaseTokens = parsedChapterInfo.ReleaseTokens ?? parsedChapterInfo.ReleaseTitle;
+            var parsedWorkInfo = remoteWork.ParsedWorkInfo;
+            var releaseInfo = remoteWork.Release;
+            var languages = parsedWorkInfo.Languages;
+            var series = remoteWork.Series;
+            var releaseTokens = parsedWorkInfo.ReleaseTokens ?? parsedWorkInfo.ReleaseTitle;
             var normalizedReleaseTokens = Parser.Parser.NormalizeChapterTitle(releaseTokens);
             var languagesToRemove = new List<Language>();
 
@@ -36,9 +36,9 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             {
                 _logger.Debug("Unable to aggregate languages, using parsed values: {0}", string.Join(", ", languages.ToList()));
 
-                remoteChapter.Languages = releaseInfo != null && releaseInfo.Languages.Any() ? releaseInfo.Languages : languages;
+                remoteWork.Languages = releaseInfo != null && releaseInfo.Languages.Any() ? releaseInfo.Languages : languages;
 
-                return remoteChapter;
+                return remoteWork;
             }
 
             if (releaseInfo != null && releaseInfo.Languages.Any())
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             else
             {
                 // Exclude any languages that are part of the chapter title, if the chapter title is in the release tokens (falls back to release title)
-                foreach (var chapter in remoteChapter.Chapters)
+                foreach (var chapter in remoteWork.Chapters)
                 {
                     var chapterTitleLanguage = LanguageParser.ParseLanguages(chapter.Title);
 
@@ -127,9 +127,9 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
 
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
 
-            remoteChapter.Languages = languages;
+            remoteWork.Languages = languages;
 
-            return remoteChapter;
+            return remoteWork;
         }
     }
 }

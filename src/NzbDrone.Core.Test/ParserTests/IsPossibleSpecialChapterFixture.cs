@@ -10,26 +10,26 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_not_treat_files_without_a_series_title_as_a_special()
         {
-            var parsedChapterInfo = new ParsedChapterInfo
+            var parsedWorkInfo = new ParsedWorkInfo
             {
                 ChapterNumbers = new[] { 7 },
                 VolumeNumber = 1,
                 SeriesTitle = ""
             };
 
-            parsedChapterInfo.IsPossibleSpecialChapter.Should().BeFalse();
+            parsedWorkInfo.IsPossibleSpecialChapter.Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_when_chapter_numbers_is_empty()
         {
-            var parsedChapterInfo = new ParsedChapterInfo
+            var parsedWorkInfo = new ParsedWorkInfo
             {
                 VolumeNumber = 1,
                 SeriesTitle = ""
             };
 
-            parsedChapterInfo.IsPossibleSpecialChapter.Should().BeTrue();
+            parsedWorkInfo.IsPossibleSpecialChapter.Should().BeTrue();
         }
 
         [TestCase("Title.the.Series.v02.Special-Inside.Chesters.Mill.ScanSD-BAJSKORV")]

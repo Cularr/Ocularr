@@ -9,13 +9,13 @@ namespace NzbDrone.Core.Download.Pending
         public int SeriesId { get; set; }
         public string Title { get; set; }
         public DateTime Added { get; set; }
-        public ParsedChapterInfo ParsedChapterInfo { get; set; }
+        public ParsedWorkInfo ParsedWorkInfo { get; set; }
         public ReleaseInfo Release { get; set; }
         public PendingReleaseReason Reason { get; set; }
         public PendingReleaseAdditionalInfo AdditionalInfo { get; set; }
 
         // Not persisted
-        public RemoteChapter RemoteChapter { get; set; }
+        public RemoteWork RemoteWork { get; set; }
 
         public PendingRelease Clone()
         {

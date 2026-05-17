@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Extras
     public interface IExtraService
     {
         void MoveFilesAfterRename(Series series, ChapterFile chapterFile);
-        void ImportChapter(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly);
+        void ImportChapter(LocalWork localWork, ChapterFile chapterFile, bool isReadOnly);
     }
 
     public class ExtraService : IExtraService,
@@ -51,28 +51,28 @@ namespace NzbDrone.Core.Extras
             _seriesWithImportedFiles = new Dictionary<int, Series>();
         }
 
-        public void ImportChapter(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly)
+        public void ImportChapter(LocalWork localWork, ChapterFile chapterFile, bool isReadOnly)
         {
-            ImportExtraFiles(localChapter, chapterFile, isReadOnly);
+            ImportExtraFiles(localWork, chapterFile, isReadOnly);
 
-            CreateAfterChapterImport(localChapter.Series, chapterFile);
+            CreateAfterChapterImport(localWork.Series, chapterFile);
         }
 
-        private void ImportExtraFiles(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly)
+        private void ImportExtraFiles(LocalWork localWork, ChapterFile chapterFile, bool isReadOnly)
         {
             if (!_configService.ImportExtraFiles)
             {
                 return;
             }
 
-            var folderSearchOption = localChapter.FolderChapterInfo != null;
+            var folderSearchOption = localWork.FolderChapterInfo != null;
 
             var wantedExtensions = _configService.ExtraFileExtensions.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                                      .Select(e => e.Trim(' ', '.')
                                                                      .Insert(0, "."))
                                                                      .ToList();
 
-            var sourceFolder = _diskProvider.GetParentFolder(localChapter.Path);
+            var sourceFolder = _diskProvider.GetParentFolder(localWork.Path);
             var files = _diskProvider.GetFiles(sourceFolder, folderSearchOption);
             var managedFiles = _extraFileManagers.Select((i) => new List<string>()).ToArray();
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Extras
 
                 for (var i = 0; i < _extraFileManagers.Count; i++)
                 {
-                    if (_extraFileManagers[i].CanImportFile(localChapter, chapterFile, file, extension, isReadOnly))
+                    if (_extraFileManagers[i].CanImportFile(localWork, chapterFile, file, extension, isReadOnly))
                     {
                         managedFiles[i].Add(file);
                         break;
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Extras
 
             for (var i = 0; i < _extraFileManagers.Count; i++)
             {
-                _extraFileManagers[i].ImportFiles(localChapter, chapterFile, managedFiles[i], isReadOnly);
+                _extraFileManagers[i].ImportFiles(localWork, chapterFile, managedFiles[i], isReadOnly);
             }
         }
 
@@ -197,8 +197,8 @@ namespace NzbDrone.Core.Extras
 
             foreach (var chapterFile in chapterFiles)
             {
-                var localChapterFile = chapterFile;
-                chapterFile.Chapters = new List<Chapter>(chapters.Where(e => e.ChapterFileId == localChapterFile.Id));
+                var localWorkFile = chapterFile;
+                chapterFile.Chapters = new List<Chapter>(chapters.Where(e => e.ChapterFileId == localWorkFile.Id));
             }
 
             return chapterFiles;

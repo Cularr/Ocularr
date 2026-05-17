@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                   .Setup(v => v.GetSettings(It.IsAny<int>()))
                   .Returns<CachedIndexerSettings>(null);
 
-            var result = Subject.GetSeedConfiguration(new RemoteChapter
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
@@ -39,14 +39,14 @@ namespace NzbDrone.Core.Test.IndexerTests
                   .Setup(v => v.GetSettings(It.IsAny<int>()))
                   .Returns<CachedIndexerSettings>(null);
 
-            var result = Subject.GetSeedConfiguration(new RemoteChapter
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true
                 }
@@ -70,14 +70,14 @@ namespace NzbDrone.Core.Test.IndexerTests
                          SeedCriteriaSettings = settings.SeedCriteria
                      });
 
-            var result = Subject.GetSeedConfiguration(new RemoteChapter
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true
                 }
@@ -103,14 +103,14 @@ namespace NzbDrone.Core.Test.IndexerTests
                     SeedCriteriaSettings = settings.SeedCriteria
                 });
 
-            var result = Subject.GetSeedConfiguration(new RemoteChapter
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true
                 }
@@ -136,14 +136,14 @@ namespace NzbDrone.Core.Test.IndexerTests
                     SeedCriteriaSettings = settings.SeedCriteria
                 });
 
-            var result = Subject.GetSeedConfiguration(new RemoteChapter
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true
                 }

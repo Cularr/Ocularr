@@ -8,7 +8,7 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser.Model
 {
-    public class ParsedChapterInfo
+    public class ParsedWorkInfo
     {
         public string ReleaseTitle { get; set; }
         public string SeriesTitle { get; set; }
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Parser.Model
         public int? SplitPart { get; set; }
         public int? SplitTotal { get; set; }
 
-        public ParsedChapterInfo()
+        public ParsedWorkInfo()
         {
             ChapterNumbers = Array.Empty<int>();
             AbsoluteChapterNumbers = Array.Empty<int>();

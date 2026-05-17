@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Extras.Others
     {
         private Series _series;
         private ChapterFile _chapterFile;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         private string _seriesFolder;
         private string _chapterFolder;
@@ -45,11 +45,11 @@ namespace NzbDrone.Core.Test.Extras.Others
                                                .With(f => f.RelativePath = @"Volume 1\Series Title - V01C01.cbr")
                                                .Build();
 
-            _localChapter = Builder<LocalChapter>.CreateNew()
+            _localWork = Builder<LocalWork>.CreateNew()
                                                  .With(l => l.Series = _series)
                                                  .With(l => l.Chapters = chapters)
                                                  .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.V01C01.cbr").AsOsAgnostic())
-                                                 .With(l => l.FileChapterInfo = new ParsedChapterInfo
+                                                 .With(l => l.FileChapterInfo = new ParsedWorkInfo
                                                  {
                                                      VolumeNumber = 1,
                                                      ChapterNumbers = new[] { 1 }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string> { Path.Combine(_chapterFolder, filePath).AsOsAgnostic() };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
 
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, "Series_Title_V01C01.nfo").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
         }
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, secondExtraFilePath).AsOsAgnostic()
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
 
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, @"audio_folder_3\Series Title V01C01.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(3);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, "Series.Title.V01C01.commentary.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, @"extras\V01C01.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                 Path.Combine(_chapterFolder, "Series.Title.V01C02.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localWork, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.mka").AsOsAgnostic()).Should().Be(true);

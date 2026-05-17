@@ -35,12 +35,12 @@ namespace NzbDrone.Core.Download.Clients.Pneumatic
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        public override async Task<string> Download(RemoteChapter remoteChapter, IIndexer indexer)
+        public override async Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var url = remoteChapter.Release.DownloadUrl;
-            var title = remoteChapter.Release.Title;
+            var url = remoteWork.Release.DownloadUrl;
+            var title = remoteWork.Release.Title;
 
-            if (remoteChapter.ParsedChapterInfo.FullVolume)
+            if (remoteWork.ParsedWorkInfo.FullVolume)
             {
                 throw new NotSupportedException("Full volume releases are not supported with Pneumatic.");
             }

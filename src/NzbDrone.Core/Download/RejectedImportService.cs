@@ -24,12 +24,12 @@ public class RejectedImportService : IRejectedImportService
 
     public bool Process(TrackedDownload trackedDownload, ImportResult importResult)
     {
-        if (importResult.Result != ImportResultType.Rejected || trackedDownload.RemoteChapter?.Release == null)
+        if (importResult.Result != ImportResultType.Rejected || trackedDownload.RemoteWork?.Release == null)
         {
             return false;
         }
 
-        var indexerSettings = _cachedIndexerSettingsProvider.GetSettings(trackedDownload.RemoteChapter.Release.IndexerId);
+        var indexerSettings = _cachedIndexerSettingsProvider.GetSettings(trackedDownload.RemoteWork.Release.IndexerId);
         var rejectionReason = importResult.ImportDecision.Rejections.FirstOrDefault()?.Reason;
 
         if (indexerSettings == null)

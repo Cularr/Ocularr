@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private QualityProfile _profile;
         private DelayProfile _delayProfile;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                         .With(s => s.QualityProfile = _profile)
                                         .Build();
 
-            _remoteChapter = Builder<RemoteChapter>.CreateNew()
-                                                   .With(r => r.Series = series)
-                                                   .Build();
+            _remoteWork = Builder<RemoteWork>.CreateNew()
+                                             .With(r => r.Series = series)
+                                             .Build();
 
             _profile.Items = new List<QualityProfileQualityItem>();
             _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.ScanMQ });
@@ -56,27 +56,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _profile.Cutoff = Quality.RetailMQ.Id;
 
-            _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
-            _remoteChapter.Release = new ReleaseInfo();
-            _remoteChapter.Release.DownloadProtocol = DownloadProtocol.Usenet;
+            _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            _remoteWork.Release = new ReleaseInfo();
+            _remoteWork.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList();
-            _remoteChapter.Chapters.First().ChapterFileId = 0;
+            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList();
+            _remoteWork.Chapters.First().ChapterFileId = 0;
 
             Mocker.GetMock<IDelayProfileService>()
                   .Setup(s => s.BestForTags(It.IsAny<HashSet<int>>()))
                   .Returns(_delayProfile);
 
             Mocker.GetMock<IPendingReleaseService>()
-                  .Setup(s => s.GetPendingRemoteChapters(It.IsAny<int>()))
-                  .Returns(new List<RemoteChapter>());
+                  .Setup(s => s.GetPendingRemoteWorks(It.IsAny<int>()))
+                  .Returns(new List<RemoteWork>());
         }
 
         private void GivenExistingFile(QualityModel quality, Language language)
         {
-            _remoteChapter.Chapters.First().ChapterFileId = 1;
+            _remoteWork.Chapters.First().ChapterFileId = 1;
 
-            _remoteChapter.Chapters.First().ChapterFile = new ChapterFile
+            _remoteWork.Chapters.First().ChapterFile = new ChapterFile
             {
                 Quality = quality,
                 Languages = new List<Language> { language },
@@ -94,18 +94,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_user_invoked_search()
         {
-            Subject.IsSatisfiedBy(new RemoteChapter(), new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(new RemoteWork(), new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanLQ);
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanLQ);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria())).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria())).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -113,19 +113,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             _delayProfile.UsenetDelay = 0;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_quality_and_language_is_last_allowed_in_profile_and_bypass_disabled()
         {
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridMQ);
-            _remoteChapter.ParsedChapterInfo.Languages = new List<Language> { Language.French };
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridMQ);
+            _remoteWork.ParsedWorkInfo.Languages = new List<Language> { Language.French };
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -134,33 +134,33 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfHighestQuality = true;
 
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridMQ);
-            _remoteChapter.ParsedChapterInfo.Languages = new List<Language> { Language.French };
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridMQ);
+            _remoteWork.ParsedWorkInfo.Languages = new List<Language> { Language.French };
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ);
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanLQ);
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanLQ);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -170,8 +170,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -191,8 +191,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(real: 1));
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(real: 1));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -212,8 +212,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
             GivenUpgradeForExistingFile();
@@ -224,58 +224,58 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_release_is_proper_for_existing_chapter_of_different_quality()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailMQ, new Revision(version: 2));
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailMQ, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.ScanMQ), Language.English);
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_but_bypass_disabled()
         {
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.CustomFormatScore = 100;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_and_bypass_enabled_but_under_minimum()
         {
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.CustomFormatScore = 5;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 5;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_true_when_custom_format_score_is_above_minimum_and_bypass_enabled()
         {
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow;
-            _remoteChapter.CustomFormatScore = 100;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
     }
 }

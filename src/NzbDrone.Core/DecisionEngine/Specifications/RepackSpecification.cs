@@ -24,9 +24,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            if (!subject.ParsedChapterInfo.Quality.Revision.IsRepack)
+            if (!subject.ParsedWorkInfo.Quality.Revision.IsRepack)
             {
                 return DownloadSpecDecision.Accept();
             }
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
             {
-                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedChapterInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedWorkInfo.Quality))
                 {
                     if (downloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                     {
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.RepackDisabled, "Repack downloading is disabled");
                     }
 
-                    var releaseGroup = subject.ParsedChapterInfo.ReleaseGroup;
+                    var releaseGroup = subject.ParsedWorkInfo.ReleaseGroup;
                     var fileReleaseGroup = file.ReleaseGroup;
 
                     if (fileReleaseGroup.IsNullOrWhiteSpace())

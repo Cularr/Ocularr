@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria != null)
             {
@@ -67,13 +67,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                         subject.Series.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedChapterInfo.Quality);
+                        subject.ParsedWorkInfo.Quality);
 
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(
                         subject.Series.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedChapterInfo.Quality,
+                        subject.ParsedWorkInfo.Quality,
                         subject.CustomFormats);
 
                     if (!cutoffUnmet)

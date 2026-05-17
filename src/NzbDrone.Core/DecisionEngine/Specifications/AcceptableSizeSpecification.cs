@@ -19,13 +19,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Beginning size check for: {0}", subject);
 
-            var quality = subject.ParsedChapterInfo.Quality.Quality;
+            var quality = subject.ParsedWorkInfo.Quality.Quality;
 
-            if (subject.ParsedChapterInfo.Special)
+            if (subject.ParsedWorkInfo.Special)
             {
                 _logger.Debug("Special release found, skipping size check.");
                 return DownloadSpecDecision.Accept();

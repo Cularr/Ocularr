@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_delete_orphaned_pending_items()
         {
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.ParsedChapterInfo = new ParsedChapterInfo())
+                .With(h => h.ParsedWorkInfo = new ParsedWorkInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var pendingRelease = Builder<PendingRelease>.CreateNew()
                 .With(h => h.SeriesId = series.Id)
-                .With(h => h.ParsedChapterInfo = new ParsedChapterInfo())
+                .With(h => h.ParsedWorkInfo = new ParsedWorkInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 

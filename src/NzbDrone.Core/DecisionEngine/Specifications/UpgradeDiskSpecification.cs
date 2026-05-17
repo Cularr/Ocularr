@@ -28,11 +28,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            if (subject.ParsedChapterInfo.FullVolume)
+            if (subject.ParsedWorkInfo.FullVolume)
             {
                 var totalChaptersInPack = subject.Chapters.Count;
 
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                             file.Quality,
                             _formatService.ParseCustomFormat(file),
-                            subject.ParsedChapterInfo.Quality))
+                            subject.ParsedWorkInfo.Quality))
                     {
                         _logger.Debug("Cutoff already met for existing file, not an upgrade.");
                         continue;
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                         file.Quality,
                         customFormats,
-                        subject.ParsedChapterInfo.Quality,
+                        subject.ParsedWorkInfo.Quality,
                         subject.CustomFormats);
 
                     if (upgradeableRejectReason == UpgradeableRejectReason.None)
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.ChapterFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteChapter subject)
+        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.ChapterFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteWork subject)
         {
             if (file == null)
             {
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                     file.Quality,
                     _formatService.ParseCustomFormat(file),
-                    subject.ParsedChapterInfo.Quality))
+                    subject.ParsedWorkInfo.Quality))
             {
                 _logger.Debug("Cutoff already met, rejecting.");
                 var cutoff = qualityProfile.UpgradeAllowed ? qualityProfile.Cutoff : qualityProfile.FirststAllowedQuality().Id;
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                 file.Quality,
                 customFormats,
-                subject.ParsedChapterInfo.Quality,
+                subject.ParsedWorkInfo.Quality,
                 subject.CustomFormats);
 
             switch (upgradeableRejectReason)

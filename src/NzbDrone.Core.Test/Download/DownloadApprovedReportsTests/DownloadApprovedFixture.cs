@@ -39,80 +39,80 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
                             .Build();
         }
 
-        private RemoteChapter GetRemoteChapter(List<Chapter> chapters, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
+        private RemoteWork GetRemoteWork(List<Chapter> chapters, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
         {
-            var remoteChapter = new RemoteChapter();
-            remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
-            remoteChapter.ParsedChapterInfo.Quality = quality;
+            var remoteWork = new RemoteWork();
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo.Quality = quality;
 
-            remoteChapter.Chapters = new List<Chapter>();
-            remoteChapter.Chapters.AddRange(chapters);
+            remoteWork.Chapters = new List<Chapter>();
+            remoteWork.Chapters.AddRange(chapters);
 
-            remoteChapter.Release = new ReleaseInfo();
-            remoteChapter.Release.DownloadProtocol = downloadProtocol;
-            remoteChapter.Release.PublishDate = DateTime.UtcNow;
+            remoteWork.Release = new ReleaseInfo();
+            remoteWork.Release.DownloadProtocol = downloadProtocol;
+            remoteWork.Release.PublishDate = DateTime.UtcNow;
 
-            remoteChapter.Series = Builder<Series>.CreateNew()
+            remoteWork.Series = Builder<Series>.CreateNew()
                 .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                 .Build();
 
-            return remoteChapter;
+            return remoteWork;
         }
 
         [Test]
         public async Task should_download_report_if_chapter_was_not_already_downloaded()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteChapter>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_only_download_chapter_once()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
+            decisions.Add(new DownloadDecision(remoteWork));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteChapter>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_not_download_if_any_chapter_was_already_downloaded()
         {
-            var remoteChapter1 = GetRemoteChapter(
+            var remoteWork1 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
-            var remoteChapter2 = GetRemoteChapter(
+            var remoteWork2 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(1), GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteChapter>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_return_downloaded_reports()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -122,17 +122,17 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_return_all_downloaded_reports()
         {
-            var remoteChapter1 = GetRemoteChapter(
+            var remoteWork1 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
-            var remoteChapter2 = GetRemoteChapter(
+            var remoteWork2 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -142,22 +142,22 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_only_return_downloaded_reports()
         {
-            var remoteChapter1 = GetRemoteChapter(
+            var remoteWork1 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
-            var remoteChapter2 = GetRemoteChapter(
+            var remoteWork2 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
-            var remoteChapter3 = GetRemoteChapter(
+            var remoteWork3 = GetRemoteWork(
                                                     new List<Chapter> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
-            decisions.Add(new DownloadDecision(remoteChapter3));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
+            decisions.Add(new DownloadDecision(remoteWork3));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -168,12 +168,12 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_downloaded_list_when_download_fails()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteChapter>(), null)).Throws(new Exception());
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteWork>(), null)).Throws(new Exception());
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -196,24 +196,24 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_grab_if_pending()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteChapter>(), null), Times.Never());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Never());
         }
 
         [Test]
         public async Task should_not_add_to_pending_if_chapter_was_grabbed()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
-            decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteWork));
+            decisions.Add(new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
             Mocker.GetMock<IPendingReleaseService>().Verify(v => v.AddMany(It.IsAny<List<Tuple<DownloadDecision, PendingReleaseReason>>>()), Times.Never());
@@ -223,11 +223,11 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_pending_even_if_already_added_to_pending()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
-            decisions.Add(new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
             Mocker.GetMock<IPendingReleaseService>().Verify(v => v.AddMany(It.IsAny<List<Tuple<DownloadDecision, PendingReleaseReason>>>()), Times.Once());
@@ -237,50 +237,50 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_failed_if_already_failed_for_that_protocol()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
+            decisions.Add(new DownloadDecision(remoteWork));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteChapter>(), null))
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteWork>(), null))
                   .Throws(new DownloadClientUnavailableException("Download client failed"));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteChapter>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_not_add_to_failed_if_failed_for_a_different_protocol()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Usenet);
-            var remoteChapter2 = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Torrent);
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Usenet);
+            var remoteWork2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Torrent);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteChapter>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null))
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteWork>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null))
                   .Throws(new DownloadClientUnavailableException("Download client failed"));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteChapter>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteChapter>(r => r.Release.DownloadProtocol == DownloadProtocol.Torrent), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteWork>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteWork>(r => r.Release.DownloadProtocol == DownloadProtocol.Torrent), null), Times.Once());
         }
 
         [Test]
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
             var chapters = new List<Chapter> { GetChapter(1) };
-            var remoteChapter = GetRemoteChapter(chapters, new QualityModel(Quality.ScanMQ));
+            var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter));
+            decisions.Add(new DownloadDecision(remoteWork));
 
             Mocker.GetMock<IDownloadService>()
-                  .Setup(s => s.DownloadReport(It.IsAny<RemoteChapter>(), null))
-                  .Throws(new ReleaseUnavailableException(remoteChapter.Release, "That 404 Error is not just a Quirk"));
+                  .Setup(s => s.DownloadReport(It.IsAny<RemoteWork>(), null))
+                  .Throws(new ReleaseUnavailableException(remoteWork.Release, "That 404 Error is not just a Quirk"));
 
             var result = await Subject.ProcessDecisions(decisions);
 

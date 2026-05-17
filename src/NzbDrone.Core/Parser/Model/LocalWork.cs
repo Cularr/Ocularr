@@ -12,14 +12,14 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser.Model
 {
-    public class LocalChapter
+    public class LocalWork
     {
         public string Path { get; set; }
         public long Size { get; set; }
-        public ParsedChapterInfo FileChapterInfo { get; set; }
-        public ParsedChapterInfo DownloadClientChapterInfo { get; set; }
+        public ParsedWorkInfo FileChapterInfo { get; set; }
+        public ParsedWorkInfo DownloadClientChapterInfo { get; set; }
         public DownloadClientItem DownloadItem { get; set; }
-        public ParsedChapterInfo FolderChapterInfo { get; set; }
+        public ParsedWorkInfo FolderChapterInfo { get; set; }
         public Series Series { get; set; }
         public List<Chapter> Chapters { get; set; } = [];
         public List<DeletedChapterFile> OldFiles { get; set; }

@@ -61,25 +61,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                             .Build();
         }
 
-        private RemoteChapter GivenRemoteChapter(List<Chapter> chapters, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
+        private RemoteWork GivenRemoteWork(List<Chapter> chapters, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
         {
-            var remoteChapter = new RemoteChapter();
-            remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
-            remoteChapter.ParsedChapterInfo.Quality = quality;
-            remoteChapter.ParsedChapterInfo.Languages = new List<Language> { language };
+            var remoteWork = new RemoteWork();
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo.Quality = quality;
+            remoteWork.ParsedWorkInfo.Languages = new List<Language> { language };
 
-            remoteChapter.Chapters = new List<Chapter>();
-            remoteChapter.Chapters.AddRange(chapters);
+            remoteWork.Chapters = new List<Chapter>();
+            remoteWork.Chapters.AddRange(chapters);
 
-            remoteChapter.Release = new ReleaseInfo();
-            remoteChapter.Release.PublishDate = DateTime.Now.AddDays(-age);
-            remoteChapter.Release.Size = size;
-            remoteChapter.Release.DownloadProtocol = downloadProtocol;
-            remoteChapter.Release.IndexerPriority = indexerPriority;
+            remoteWork.Release = new ReleaseInfo();
+            remoteWork.Release.PublishDate = DateTime.Now.AddDays(-age);
+            remoteWork.Release.Size = size;
+            remoteWork.Release.DownloadProtocol = downloadProtocol;
+            remoteWork.Release.IndexerPriority = indexerPriority;
 
-            remoteChapter.Series = _series;
+            remoteWork.Series = _series;
 
-            return remoteChapter;
+            return remoteWork;
         }
 
         private void GivenPreferredDownloadProtocol(DownloadProtocol downloadProtocol)
@@ -95,89 +95,89 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_put_reals_before_non_reals()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1, real: 0)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1, real: 1)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1, real: 0)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1, real: 1)), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Real.Should().Be(1);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Real.Should().Be(1);
         }
 
         [Test]
         public void should_put_propers_before_non_propers()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 2)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 1)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(version: 2)), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
         public void should_put_higher_quality_before_lower()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Quality.Should().Be(Quality.ScanMQ);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.ScanMQ);
         }
 
         [Test]
         public void should_order_by_lowest_number_of_chapters()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Chapters.First().ChapterNumber.Should().Be(1);
+            qualifiedReports.First().RemoteWork.Chapters.First().ChapterNumber.Should().Be(1);
         }
 
         [Test]
         public void should_order_by_lowest_number_of_chapters_with_multiple_chapters()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(2), GivenChapter(3) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(2), GivenChapter(3) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Chapters.First().ChapterNumber.Should().Be(1);
+            qualifiedReports.First().RemoteWork.Chapters.First().ChapterNumber.Should().Be(1);
         }
 
         [Test]
         public void should_order_by_age_then_largest_rounded_to_200mb()
         {
-            var remoteChapterSd = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English, size: 100.Megabytes(), age: 1);
-            var remoteChapterHdSmallOld = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1200.Megabytes(), age: 1000);
-            var remoteChapterSmallYoung = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1250.Megabytes(), age: 10);
-            var remoteChapterHdLargeYoung = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 3000.Megabytes(), age: 1);
+            var remoteWorkSd = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English, size: 100.Megabytes(), age: 1);
+            var remoteWorkHdSmallOld = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1200.Megabytes(), age: 1000);
+            var remoteWorkSmallYoung = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1250.Megabytes(), age: 10);
+            var remoteWorkHdLargeYoung = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 3000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapterSd));
-            decisions.Add(new DownloadDecision(remoteChapterHdSmallOld));
-            decisions.Add(new DownloadDecision(remoteChapterSmallYoung));
-            decisions.Add(new DownloadDecision(remoteChapterHdLargeYoung));
+            decisions.Add(new DownloadDecision(remoteWorkSd));
+            decisions.Add(new DownloadDecision(remoteWorkHdSmallOld));
+            decisions.Add(new DownloadDecision(remoteWorkSmallYoung));
+            decisions.Add(new DownloadDecision(remoteWorkHdLargeYoung));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapterHdLargeYoung);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWorkHdLargeYoung);
         }
 
         [Test]
@@ -186,18 +186,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             // 200 MB/Min * 60 Min PageCount = 12000 MB
             GivenPreferredSize(_series.QualityProfile.Value, 200);
 
-            var remoteChapterSmall = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1200.Megabytes(), age: 1);
-            var remoteChapterLarge = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 10000.Megabytes(), age: 1);
+            var remoteWorkSmall = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 1200.Megabytes(), age: 1);
+            var remoteWorkLarge = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 10000.Megabytes(), age: 1);
 
-            remoteChapterSmall.Chapters[0].PageCount = 60;
-            remoteChapterLarge.Chapters[0].PageCount = 60;
+            remoteWorkSmall.Chapters[0].PageCount = 60;
+            remoteWorkLarge.Chapters[0].PageCount = 60;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapterSmall));
-            decisions.Add(new DownloadDecision(remoteChapterLarge));
+            decisions.Add(new DownloadDecision(remoteWorkSmall));
+            decisions.Add(new DownloadDecision(remoteWorkLarge));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapterLarge);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWorkLarge);
         }
 
         [Test]
@@ -206,51 +206,51 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             // 46 MB/Min * 60 Min PageCount = 6900 MB
             GivenPreferredSize(_series.QualityProfile.Value, 46);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes(), age: 1);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 2000.Megabytes(), age: 1);
-            var remoteChapter3 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 3000.Megabytes(), age: 1);
-            var remoteChapter4 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 5000.Megabytes(), age: 1);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes(), age: 1);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 2000.Megabytes(), age: 1);
+            var remoteWork3 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 3000.Megabytes(), age: 1);
+            var remoteWork4 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 5000.Megabytes(), age: 1);
 
-            remoteChapter1.Chapters[0].PageCount = 60;
-            remoteChapter2.Chapters[0].PageCount = 60;
-            remoteChapter3.Chapters[0].PageCount = 60;
-            remoteChapter4.Chapters[0].PageCount = 60;
+            remoteWork1.Chapters[0].PageCount = 60;
+            remoteWork2.Chapters[0].PageCount = 60;
+            remoteWork3.Chapters[0].PageCount = 60;
+            remoteWork4.Chapters[0].PageCount = 60;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
-            decisions.Add(new DownloadDecision(remoteChapter3));
-            decisions.Add(new DownloadDecision(remoteChapter4));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
+            decisions.Add(new DownloadDecision(remoteWork3));
+            decisions.Add(new DownloadDecision(remoteWork4));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapter3);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWork3);
         }
 
         [Test]
         public void should_order_by_youngest()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, age: 10);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, age: 5);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, age: 10);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, age: 5);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapter2);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWork2);
         }
 
         [Test]
         public void should_not_throw_if_no_chapters_are_found()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes());
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes());
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes());
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, size: 500.Megabytes());
 
-            remoteChapter1.Chapters = new List<Chapter>();
+            remoteWork1.Chapters = new List<Chapter>();
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             Subject.PrioritizeDecisions(decisions);
         }
@@ -260,15 +260,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Release.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
+            qualifiedReports.First().RemoteWork.Release.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
         }
 
         [Test]
@@ -276,72 +276,72 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Torrent);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Release.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
+            qualifiedReports.First().RemoteWork.Release.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
         }
 
         [Test]
         public void should_prefer_volume_pack_above_single_chapter()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            remoteChapter1.ParsedChapterInfo.FullVolume = true;
+            remoteWork1.ParsedWorkInfo.FullVolume = true;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.FullVolume.Should().BeTrue();
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.FullVolume.Should().BeTrue();
         }
 
         [Test]
         public void should_prefer_multichapter_over_single_chapter_for_sequential()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            remoteChapter1.Series.Ordering = Order.Sequential;
-            remoteChapter2.Series.Ordering = Order.Sequential;
+            remoteWork1.Series.Ordering = Order.Sequential;
+            remoteWork2.Series.Ordering = Order.Sequential;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Chapters.Count.Should().Be(remoteChapter1.Chapters.Count);
+            qualifiedReports.First().RemoteWork.Chapters.Count.Should().Be(remoteWork1.Chapters.Count);
         }
 
         [Test]
         public void should_prefer_single_chapter_over_multi_chapter_for_non_sequential()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1), GivenChapter(2) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Chapters.Count.Should().Be(remoteChapter2.Chapters.Count);
+            qualifiedReports.First().RemoteWork.Chapters.Count.Should().Be(remoteWork2.Chapters.Count);
         }
 
         [Test]
         public void should_prefer_none_split_chapter_over_split_when_other_values_are_equal()
         {
-            var splitChapter = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var regularChapter = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var splitChapter = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var regularChapter = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            splitChapter.ParsedChapterInfo.IsSplitChapter = true;
-            regularChapter.ParsedChapterInfo.IsSplitChapter = false;
+            splitChapter.ParsedWorkInfo.IsSplitChapter = true;
+            regularChapter.ParsedWorkInfo.IsSplitChapter = false;
 
             var decisions = new List<DownloadDecision>
             {
@@ -351,17 +351,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
 
-            qualifiedReports.First().RemoteChapter.Should().Be(regularChapter);
+            qualifiedReports.First().RemoteWork.Should().Be(regularChapter);
         }
 
         [Test]
         public void should_keep_order_when_both_are_split_chapters_and_all_else_equal()
         {
-            var splitChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var splitChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var splitChapter1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var splitChapter2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            splitChapter1.ParsedChapterInfo.IsSplitChapter = true;
-            splitChapter2.ParsedChapterInfo.IsSplitChapter = true;
+            splitChapter1.ParsedWorkInfo.IsSplitChapter = true;
+            splitChapter2.ParsedWorkInfo.IsSplitChapter = true;
 
             var decisions = new List<DownloadDecision>
             {
@@ -371,14 +371,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
 
-            qualifiedReports.First().RemoteChapter.Should().Be(splitChapter1);
+            qualifiedReports.First().RemoteWork.Should().Be(splitChapter1);
         }
 
         [Test]
         public void should_prefer_releases_with_more_seeders()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -389,22 +389,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var torrentInfo2 = torrentInfo1.JsonClone();
             torrentInfo2.Seeders = 100;
 
-            remoteChapter1.Release = torrentInfo1;
-            remoteChapter2.Release = torrentInfo2;
+            remoteWork1.Release = torrentInfo1;
+            remoteWork2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteChapter.Release).Seeders.Should().Be(torrentInfo2.Seeders);
+            ((TorrentInfo)qualifiedReports.First().RemoteWork.Release).Seeders.Should().Be(torrentInfo2.Seeders);
         }
 
         [Test]
         public void should_prefer_releases_with_more_peers_given_equal_number_of_seeds()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -416,22 +416,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var torrentInfo2 = torrentInfo1.JsonClone();
             torrentInfo2.Peers = 100;
 
-            remoteChapter1.Release = torrentInfo1;
-            remoteChapter2.Release = torrentInfo2;
+            remoteWork1.Release = torrentInfo1;
+            remoteWork2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteChapter.Release).Peers.Should().Be(torrentInfo2.Peers);
+            ((TorrentInfo)qualifiedReports.First().RemoteWork.Release).Peers.Should().Be(torrentInfo2.Peers);
         }
 
         [Test]
         public void should_prefer_releases_with_more_peers_no_seeds()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -444,22 +444,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Seeders = 0;
             torrentInfo2.Peers = 100;
 
-            remoteChapter1.Release = torrentInfo1;
-            remoteChapter2.Release = torrentInfo2;
+            remoteWork1.Release = torrentInfo1;
+            remoteWork2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteChapter.Release).Peers.Should().Be(torrentInfo2.Peers);
+            ((TorrentInfo)qualifiedReports.First().RemoteWork.Release).Peers.Should().Be(torrentInfo2.Peers);
         }
 
         [Test]
         public void should_prefer_first_release_if_peers_and_size_are_too_similar()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -473,42 +473,42 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Peers = 10;
             torrentInfo1.Size = 250.Megabytes();
 
-            remoteChapter1.Release = torrentInfo1;
-            remoteChapter2.Release = torrentInfo2;
+            remoteWork1.Release = torrentInfo1;
+            remoteWork2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteChapter.Release).Should().Be(torrentInfo1);
+            ((TorrentInfo)qualifiedReports.First().RemoteWork.Release).Should().Be(torrentInfo1);
         }
 
         [Test]
         public void should_prefer_first_release_if_age_and_size_are_too_similar()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            remoteChapter1.Release.PublishDate = DateTime.UtcNow.AddDays(-100);
-            remoteChapter1.Release.Size = 200.Megabytes();
+            remoteWork1.Release.PublishDate = DateTime.UtcNow.AddDays(-100);
+            remoteWork1.Release.Size = 200.Megabytes();
 
-            remoteChapter2.Release.PublishDate = DateTime.UtcNow.AddDays(-150);
-            remoteChapter2.Release.Size = 250.Megabytes();
+            remoteWork2.Release.PublishDate = DateTime.UtcNow.AddDays(-150);
+            remoteWork2.Release.Size = 250.Megabytes();
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Release.Should().Be(remoteChapter1.Release);
+            qualifiedReports.First().RemoteWork.Release.Should().Be(remoteWork1.Release);
         }
 
         [Test]
         public void should_prefer_quality_over_the_number_of_peers()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HybridHQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.HybridHQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -522,46 +522,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Peers = 10;
             torrentInfo1.Size = 250.Megabytes();
 
-            remoteChapter1.Release = torrentInfo1;
-            remoteChapter2.Release = torrentInfo2;
+            remoteWork1.Release = torrentInfo1;
+            remoteWork2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteChapter.Release).Should().Be(torrentInfo1);
+            ((TorrentInfo)qualifiedReports.First().RemoteWork.Release).Should().Be(torrentInfo1);
         }
 
         [Test]
         public void should_put_higher_quality_before_lower_always()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.French);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.German);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ), Language.French);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.German);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Quality.Should().Be(Quality.ScanMQ);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.ScanMQ);
         }
 
         [Test]
         public void should_prefer_higher_score_over_lower_score()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ), Language.English);
 
-            remoteChapter1.CustomFormatScore = 10;
-            remoteChapter2.CustomFormatScore = 0;
+            remoteWork1.CustomFormatScore = 10;
+            remoteWork2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteWork.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
@@ -571,18 +571,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
 
-            remoteChapter1.CustomFormatScore = 10;
-            remoteChapter2.CustomFormatScore = 0;
+            remoteWork1.CustomFormatScore = 10;
+            remoteWork2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -592,18 +592,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
 
-            remoteChapter1.CustomFormatScore = 10;
-            remoteChapter2.CustomFormatScore = 0;
+            remoteWork1.CustomFormatScore = 10;
+            remoteWork2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -613,20 +613,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(2)), Language.English);
 
-            remoteChapter1.CustomFormatScore = 10;
-            remoteChapter2.CustomFormatScore = 0;
+            remoteWork1.CustomFormatScore = 10;
+            remoteWork2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Quality.Should().Be(Quality.RetailHQ);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteChapter.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.RetailHQ);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteWork.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
@@ -636,55 +636,55 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1, 0)), Language.English);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1, 1)), Language.English);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1, 0)), Language.English);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1, 1)), Language.English);
 
-            remoteChapter1.CustomFormatScore = 10;
-            remoteChapter2.CustomFormatScore = 0;
+            remoteWork1.CustomFormatScore = 10;
+            remoteWork2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteChapter1));
-            decisions.Add(new DownloadDecision(remoteChapter2));
+            decisions.Add(new DownloadDecision(remoteWork1));
+            decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Quality.Should().Be(Quality.RetailHQ);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteChapter.ParsedChapterInfo.Quality.Revision.Real.Should().Be(0);
-            qualifiedReports.First().RemoteChapter.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.RetailHQ);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Real.Should().Be(0);
+            qualifiedReports.First().RemoteWork.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
         public void sort_download_decisions_based_on_indexer_priority()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteChapter3 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 1);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 50);
+            var remoteWork3 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.AddRange(new[] { new DownloadDecision(remoteChapter1), new DownloadDecision(remoteChapter2), new DownloadDecision(remoteChapter3) });
+            decisions.AddRange(new[] { new DownloadDecision(remoteWork1), new DownloadDecision(remoteWork2), new DownloadDecision(remoteWork3) });
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapter3);
-            qualifiedReports.Skip(1).First().RemoteChapter.Should().Be(remoteChapter1);
-            qualifiedReports.Last().RemoteChapter.Should().Be(remoteChapter2);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWork3);
+            qualifiedReports.Skip(1).First().RemoteWork.Should().Be(remoteWork1);
+            qualifiedReports.Last().RemoteWork.Should().Be(remoteWork2);
         }
 
         [Test]
         public void ensure_download_decisions_indexer_priority_is_not_perfered_over_quality()
         {
-            var remoteChapter1 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteChapter2 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteChapter3 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ, new Revision(1)), Language.English, indexerPriority: 1);
-            var remoteChapter4 = GivenRemoteChapter(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteWork1 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteWork2 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 50);
+            var remoteWork3 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.ScanLQ, new Revision(1)), Language.English, indexerPriority: 1);
+            var remoteWork4 = GivenRemoteWork(new List<Chapter> { GivenChapter(1) }, new QualityModel(Quality.RetailHQ, new Revision(1)), Language.English, indexerPriority: 25);
 
             var decisions = new List<DownloadDecision>();
-            decisions.AddRange(new[] { new DownloadDecision(remoteChapter1), new DownloadDecision(remoteChapter2), new DownloadDecision(remoteChapter3), new DownloadDecision(remoteChapter4) });
+            decisions.AddRange(new[] { new DownloadDecision(remoteWork1), new DownloadDecision(remoteWork2), new DownloadDecision(remoteWork3), new DownloadDecision(remoteWork4) });
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteChapter.Should().Be(remoteChapter4);
-            qualifiedReports.Skip(1).First().RemoteChapter.Should().Be(remoteChapter2);
-            qualifiedReports.Skip(2).First().RemoteChapter.Should().Be(remoteChapter1);
-            qualifiedReports.Last().RemoteChapter.Should().Be(remoteChapter3);
+            qualifiedReports.First().RemoteWork.Should().Be(remoteWork4);
+            qualifiedReports.Skip(1).First().RemoteWork.Should().Be(remoteWork2);
+            qualifiedReports.Skip(2).First().RemoteWork.Should().Be(remoteWork1);
+            qualifiedReports.Last().RemoteWork.Should().Be(remoteWork3);
         }
     }
 }

@@ -38,7 +38,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly Logger _logger;
 
     private readonly QualityProfile _qualityProfile;
-    private readonly ICached<RemoteChapter> _remoteChapterCache;
+    private readonly ICached<RemoteWork> _remoteWorkCache;
 
     public ReleaseController(IFetchAndParseRss rssFetcherAndParser,
                          ISearchForReleases releaseSearchService,
@@ -65,7 +65,7 @@ public class ReleaseController : RestController<ReleaseResource>
         _logger = logger;
 
         _qualityProfile = qualityProfileService.GetDefaultProfile(string.Empty);
-        _remoteChapterCache = cacheManager.GetCache<RemoteChapter>(GetType(), "remoteChapters");
+        _remoteWorkCache = cacheManager.GetCache<RemoteWork>(GetType(), "remoteWorks");
 
         PostValidator.RuleFor(s => s.Release).NotNull();
         PostValidator.RuleFor(s => s.Release!.IndexerId).ValidId();
@@ -87,9 +87,9 @@ public class ReleaseController : RestController<ReleaseResource>
     [Consumes("application/json")]
     public async Task<Results<Ok<ReleaseGrabResource>, NotFound>> DownloadRelease([FromBody] ReleaseGrabResource release)
     {
-        var remoteChapter = _remoteChapterCache.Find(GetCacheKey(release));
+        var remoteWork = _remoteWorkCache.Find(GetCacheKey(release));
 
-        if (remoteChapter == null)
+        if (remoteWork == null)
         {
             _logger.Debug("Couldn't find requested release in cache, cache timeout probably expired.");
 
@@ -109,57 +109,57 @@ public class ReleaseController : RestController<ReleaseResource>
                 Ensure.That(overrideInfo.Languages, () => overrideInfo.Languages).IsNotNull();
 
                 // Clone the remote chapter so we don't overwrite anything on the original
-                remoteChapter = new RemoteChapter
+                remoteWork = new RemoteWork
                 {
-                    Release = remoteChapter.Release,
-                    ParsedChapterInfo = remoteChapter.ParsedChapterInfo.JsonClone(),
-                    SceneMapping = remoteChapter.SceneMapping,
-                    MappedVolumeNumber = remoteChapter.MappedVolumeNumber,
-                    ChapterRequested = remoteChapter.ChapterRequested,
-                    DownloadAllowed = remoteChapter.DownloadAllowed,
-                    SeedConfiguration = remoteChapter.SeedConfiguration,
-                    CustomFormats = remoteChapter.CustomFormats,
-                    CustomFormatScore = remoteChapter.CustomFormatScore,
-                    SeriesMatchType = remoteChapter.SeriesMatchType,
-                    ReleaseSource = remoteChapter.ReleaseSource
+                    Release = remoteWork.Release,
+                    ParsedWorkInfo = remoteWork.ParsedWorkInfo.JsonClone(),
+                    SceneMapping = remoteWork.SceneMapping,
+                    MappedVolumeNumber = remoteWork.MappedVolumeNumber,
+                    ChapterRequested = remoteWork.ChapterRequested,
+                    DownloadAllowed = remoteWork.DownloadAllowed,
+                    SeedConfiguration = remoteWork.SeedConfiguration,
+                    CustomFormats = remoteWork.CustomFormats,
+                    CustomFormatScore = remoteWork.CustomFormatScore,
+                    SeriesMatchType = remoteWork.SeriesMatchType,
+                    ReleaseSource = remoteWork.ReleaseSource
                 };
 
-                remoteChapter.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
-                remoteChapter.Chapters = _chapterService.GetChapters(overrideInfo.ChapterIds);
-                remoteChapter.ParsedChapterInfo.Quality = overrideInfo.Quality;
-                remoteChapter.Languages = overrideInfo.Languages;
+                remoteWork.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
+                remoteWork.Chapters = _chapterService.GetChapters(overrideInfo.ChapterIds);
+                remoteWork.ParsedWorkInfo.Quality = overrideInfo.Quality;
+                remoteWork.Languages = overrideInfo.Languages;
             }
 
-            if (remoteChapter.Series == null)
+            if (remoteWork.Series == null)
             {
                 if (release.SearchInfo?.ChapterId.HasValue == true)
                 {
                     var chapter = _chapterService.GetChapter(release.SearchInfo.ChapterId.Value);
 
-                    remoteChapter.Series = _seriesService.GetSeries(chapter.SeriesId);
-                    remoteChapter.Chapters = new List<Chapter> { chapter };
+                    remoteWork.Series = _seriesService.GetSeries(chapter.SeriesId);
+                    remoteWork.Chapters = new List<Chapter> { chapter };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
                 {
                     var series = _seriesService.GetSeries(release.SearchInfo.SeriesId.Value);
-                    var chapters = _parsingService.GetChapters(remoteChapter.ParsedChapterInfo, series, true);
+                    var chapters = _parsingService.GetChapters(remoteWork.ParsedWorkInfo, series, true);
 
                     if (chapters.Empty())
                     {
                         throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse chapters in the release, will need to be manually provided");
                     }
 
-                    remoteChapter.Series = series;
-                    remoteChapter.Chapters = chapters;
+                    remoteWork.Series = series;
+                    remoteWork.Chapters = chapters;
                 }
                 else
                 {
                     throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and chapters, will need to be manually provided");
                 }
             }
-            else if (remoteChapter.Chapters.Empty())
+            else if (remoteWork.Chapters.Empty())
             {
-                var chapters = _parsingService.GetChapters(remoteChapter.ParsedChapterInfo, remoteChapter.Series, true);
+                var chapters = _parsingService.GetChapters(remoteWork.ParsedWorkInfo, remoteWork.Series, true);
 
                 if (chapters.Empty() && release.SearchInfo?.ChapterId.HasValue == true)
                 {
@@ -168,15 +168,15 @@ public class ReleaseController : RestController<ReleaseResource>
                     chapters = new List<Chapter> { chapter };
                 }
 
-                remoteChapter.Chapters = chapters;
+                remoteWork.Chapters = chapters;
             }
 
-            if (remoteChapter.Chapters.Empty())
+            if (remoteWork.Chapters.Empty())
             {
                 throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse chapters in the release, will need to be manually provided");
             }
 
-            await _downloadService.DownloadReport(remoteChapter, release.Override?.DownloadClientId);
+            await _downloadService.DownloadReport(remoteWork, release.Override?.DownloadClientId);
         }
         catch (ReleaseDownloadException ex)
         {
@@ -273,8 +273,8 @@ public class ReleaseController : RestController<ReleaseResource>
         {
             var release = downloadDecision.MapDecision(result.Count, _qualityProfile);
 
-            release.History = AddHistory(downloadDecision.RemoteChapter.Release, history);
-            _remoteChapterCache.Set(GetCacheKey(release), downloadDecision.RemoteChapter, TimeSpan.FromMinutes(30));
+            release.History = AddHistory(downloadDecision.RemoteWork.Release, history);
+            _remoteWorkCache.Set(GetCacheKey(release), downloadDecision.RemoteWork, TimeSpan.FromMinutes(30));
 
             result.Add(release);
         }

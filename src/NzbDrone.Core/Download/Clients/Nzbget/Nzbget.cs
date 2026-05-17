@@ -36,16 +36,16 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
             _proxy = proxy;
         }
 
-        protected override string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
             var category = Settings.ComicCategory;
-            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
+            var priority = remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
             var addpaused = Settings.AddPaused;
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, addpaused, Settings);
 
             if (response == null)
             {
-                throw new DownloadClientRejectedReleaseException(remoteChapter.Release, "NZBGet rejected the NZB for an unknown reason");
+                throw new DownloadClientRejectedReleaseException(remoteWork.Release, "NZBGet rejected the NZB for an unknown reason");
             }
 
             return response;

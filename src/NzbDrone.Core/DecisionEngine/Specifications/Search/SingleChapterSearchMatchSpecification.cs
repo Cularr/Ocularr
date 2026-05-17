@@ -20,7 +20,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
@@ -31,32 +31,32 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
             if (searchCriteria is SingleChapterSearchCriteria singleChapterSpec)
             {
-                return IsSatisfiedBy(remoteChapter, singleChapterSpec);
+                return IsSatisfiedBy(remoteWork, singleChapterSpec);
             }
 
             if (searchCriteria is SequentialChapterSearchCriteria sequentialChapterSpec)
             {
-                return IsSatisfiedBy(remoteChapter, sequentialChapterSpec);
+                return IsSatisfiedBy(remoteWork, sequentialChapterSpec);
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, SingleChapterSearchCriteria singleChapterSpec)
+        private DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, SingleChapterSearchCriteria singleChapterSpec)
         {
-            if (singleChapterSpec.VolumeNumber != remoteChapter.ParsedChapterInfo.VolumeNumber)
+            if (singleChapterSpec.VolumeNumber != remoteWork.ParsedWorkInfo.VolumeNumber)
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");
             }
 
-            if (!remoteChapter.ParsedChapterInfo.ChapterNumbers.Any())
+            if (!remoteWork.ParsedWorkInfo.ChapterNumbers.Any())
             {
                 _logger.Debug("Full volume result during single chapter search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");
             }
 
-            if (!remoteChapter.ParsedChapterInfo.ChapterNumbers.Contains(singleChapterSpec.ChapterNumber))
+            if (!remoteWork.ParsedWorkInfo.ChapterNumbers.Contains(singleChapterSpec.ChapterNumber))
             {
                 _logger.Debug("Chapter number does not match searched chapter number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, "Wrong chapter");
@@ -65,9 +65,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, SequentialChapterSearchCriteria sequentialChapterSpec)
+        private DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, SequentialChapterSearchCriteria sequentialChapterSpec)
         {
-            if (remoteChapter.ParsedChapterInfo.FullVolume && !sequentialChapterSpec.IsVolumeSearch)
+            if (remoteWork.ParsedWorkInfo.FullVolume && !sequentialChapterSpec.IsVolumeSearch)
             {
                 _logger.Debug("Full volume result during single chapter search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");

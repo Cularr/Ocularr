@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Series Series { get; set; }
-        public LocalChapter ChapterInfo { get; set; }
+        public LocalWork ChapterInfo { get; set; }
         public ChapterFile ChapterFile { get; set; }
         public List<DeletedChapterFile> OldFiles { get; set; }
         public string SourcePath { get; set; }

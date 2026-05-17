@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     public class ChapterTitleSpecificationFixture : CoreTest<ChapterTitleSpecification>
     {
         private Series _series;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .Build()
                                            .ToList();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Chapters = chapters,
@@ -51,47 +51,47 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_when_title_is_null()
         {
-            _localChapter.Chapters.First().Title = null;
+            _localWork.Chapters.First().Title = null;
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_reject_when_title_is_TBA()
         {
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.Chapters.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_accept_when_file_is_in_series_folder()
         {
-            _localChapter.ExistingFile = true;
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.ExistingFile = true;
+            _localWork.Chapters.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_accept_when_did_not_air_recently_but_title_is_TBA()
         {
-            _localChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
+            _localWork.Chapters.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_accept_when_chapter_title_is_not_required()
         {
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.Chapters.First().Title = "TBA";
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.RequiresChapterTitle(_series, _localChapter.Chapters))
+                  .Setup(s => s.RequiresChapterTitle(_series, _localWork.Chapters))
                   .Returns(false);
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.ChapterTitleRequired)
                   .Returns(ChapterTitleRequiredType.Never);
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Chapter>.CreateListOfSize(5).BuildList());
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -129,16 +129,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Chapter>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.ReleaseDateUtc == _localChapter.Chapters.First().ReleaseDateUtc)
+                                           .With(e => e.ReleaseDateUtc == _localWork.Chapters.First().ReleaseDateUtc)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_reject_if_chapter_title_is_required_for_bulk_volume_releases_and_it_is_missing()
         {
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.Chapters.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ChapterTitleRequired)
@@ -148,16 +148,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Chapter>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.ReleaseDateUtc = _localChapter.Chapters.First().ReleaseDateUtc)
+                                           .With(e => e.ReleaseDateUtc = _localWork.Chapters.First().ReleaseDateUtc)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_reject_if_chapter_title_is_required_for_bulk_volume_releases_and_some_chapters_do_not_have_release_date()
         {
-            _localChapter.Chapters.First().Title = "TBA";
+            _localWork.Chapters.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ChapterTitleRequired)
@@ -170,10 +170,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .With(e => e.Title = "TBA")
                                            .With(e => e.ReleaseDateUtc = null)
                                            .TheFirst(1)
-                                           .With(e => e.ReleaseDateUtc = _localChapter.Chapters.First().ReleaseDateUtc)
+                                           .With(e => e.ReleaseDateUtc = _localWork.Chapters.First().ReleaseDateUtc)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
     }
 }

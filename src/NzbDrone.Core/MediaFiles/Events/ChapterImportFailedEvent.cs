@@ -8,12 +8,12 @@ namespace NzbDrone.Core.MediaFiles.Events
     public class ChapterImportFailedEvent : IEvent
     {
         public Exception Exception { get; set; }
-        public LocalChapter ChapterInfo { get; }
+        public LocalWork ChapterInfo { get; }
         public bool NewDownload { get; }
         public DownloadClientItemClientInfo DownloadClientInfo { get;  }
         public string DownloadId { get; }
 
-        public ChapterImportFailedEvent(Exception exception, LocalChapter chapterInfo, bool newDownload, DownloadClientItem downloadClientItem)
+        public ChapterImportFailedEvent(Exception exception, LocalWork chapterInfo, bool newDownload, DownloadClientItem downloadClientItem)
         {
             Exception = exception;
             ChapterInfo = chapterInfo;

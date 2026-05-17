@@ -11,16 +11,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class SplitChapterValidatorFixture : CoreTest<SplitChapterValidator>
     {
-        private RemoteChapter _remoteChapter;
-        private LocalChapter _localChapter;
+        private RemoteWork _remoteWork;
+        private LocalWork _localWork;
         private List<ChapterFile> _existingFiles;
 
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     SplitPart = 2,
@@ -30,10 +30,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Chapters = []
             };
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = "/media/test.cbz",
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     SplitPart = 2,
@@ -49,9 +49,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_non_split_chapter_for_download()
         {
-            _remoteChapter.ParsedChapterInfo.IsSplitChapter = false;
+            _remoteWork.ParsedWorkInfo.IsSplitChapter = false;
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -64,10 +64,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(1, 7)]
         public void should_reject_unsupported_split_numbers_for_download(int part, int? total)
         {
-            _remoteChapter.ParsedChapterInfo.SplitPart = part;
-            _remoteChapter.ParsedChapterInfo.SplitTotal = total;
+            _remoteWork.ParsedWorkInfo.SplitPart = part;
+            _remoteWork.ParsedWorkInfo.SplitTotal = total;
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Message.Should().NotBeNullOrWhiteSpace();
@@ -81,10 +81,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(1, 7)]
         public void should_reject_unsupported_split_numbers_for_import(int part, int? total)
         {
-            _localChapter.FileChapterInfo.SplitPart = part;
-            _localChapter.FileChapterInfo.SplitTotal = total;
+            _localWork.FileChapterInfo.SplitPart = part;
+            _localWork.FileChapterInfo.SplitTotal = total;
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Message.Should().NotBeNullOrWhiteSpace();
@@ -96,13 +96,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(4)]
         public void should_accept_supported_split_numbers_for_download_and_import(int part)
         {
-            _remoteChapter.ParsedChapterInfo.SplitPart = part;
-            _remoteChapter.ParsedChapterInfo.SplitTotal = 4;
-            _localChapter.FileChapterInfo.SplitPart = part;
-            _localChapter.FileChapterInfo.SplitTotal = 4;
+            _remoteWork.ParsedWorkInfo.SplitPart = part;
+            _remoteWork.ParsedWorkInfo.SplitTotal = 4;
+            _localWork.FileChapterInfo.SplitPart = part;
+            _localWork.FileChapterInfo.SplitTotal = 4;
 
-            var download = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
-            var import = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var download = Subject.ValidateForDownload(_remoteWork, _existingFiles);
+            var import = Subject.ValidateForImport(_localWork, _existingFiles);
 
             download.IsValid.Should().BeTrue();
             import.IsValid.Should().BeTrue();
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_no_existing_files_for_download()
         {
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = false });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.FullChapterAvailable);
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.ReleaseGroupMismatch);
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = null });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.DuplicatePart);
@@ -172,10 +172,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_download_release_group_is_null()
         {
-            _remoteChapter.ParsedChapterInfo.ReleaseGroup = null;
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = null;
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -183,10 +183,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_split_part_is_null_for_download()
         {
-            _remoteChapter.ParsedChapterInfo.SplitPart = null;
+            _remoteWork.ParsedWorkInfo.SplitPart = null;
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -194,10 +194,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_match_release_groups_case_insensitively_for_download()
         {
-            _remoteChapter.ParsedChapterInfo.ReleaseGroup = "GroupA";
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = "GroupA";
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -208,7 +208,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
             _existingFiles.Add(new ChapterFile { IsSplitPart = false });
 
-            var result = Subject.ValidateForDownload(_remoteChapter, _existingFiles);
+            var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.FullChapterAvailable);
@@ -217,9 +217,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_non_split_chapter_for_import()
         {
-            _localChapter.FileChapterInfo.IsSplitChapter = false;
+            _localWork.FileChapterInfo.IsSplitChapter = false;
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_no_existing_files_for_import()
         {
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = false });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.FullChapterAvailable);
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.ReleaseGroupMismatch);
@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeFalse();
             result.Reason.Should().Be(SplitChapterValidationReason.DuplicatePart);
@@ -268,10 +268,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_local_chapter_release_group_is_null_for_import()
         {
-            _localChapter.FileChapterInfo.ReleaseGroup = null;
+            _localWork.FileChapterInfo.ReleaseGroup = null;
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -279,10 +279,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_split_part_is_null_for_import()
         {
-            _localChapter.FileChapterInfo.SplitPart = null;
+            _localWork.FileChapterInfo.SplitPart = null;
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -290,10 +290,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_match_release_groups_case_insensitively_for_import()
         {
-            _localChapter.FileChapterInfo.ReleaseGroup = "GroupA";
+            _localWork.FileChapterInfo.ReleaseGroup = "GroupA";
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _existingFiles = [];
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -311,8 +311,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_folder_chapter_info_release_group_when_file_is_null_for_import()
         {
-            _localChapter.FileChapterInfo = null;
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FileChapterInfo = null;
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
                 SplitPart = 2,
@@ -320,7 +320,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ChapterNumbers = [10]
             };
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -328,9 +328,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_download_client_chapter_info_when_file_and_folder_info_are_null_for_import()
         {
-            _localChapter.FileChapterInfo = null;
-            _localChapter.FolderChapterInfo = null;
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.FileChapterInfo = null;
+            _localWork.FolderChapterInfo = null;
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
                 SplitPart = 3,
@@ -340,7 +340,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -348,13 +348,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_for_import_when_all_parsed_info_sources_are_null()
         {
-            _localChapter.FileChapterInfo = null;
-            _localChapter.FolderChapterInfo = null;
-            _localChapter.DownloadClientChapterInfo = null;
+            _localWork.FileChapterInfo = null;
+            _localWork.FolderChapterInfo = null;
+            _localWork.DownloadClientChapterInfo = null;
 
             _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
-            var result = Subject.ValidateForImport(_localChapter, _existingFiles);
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
             result.IsValid.Should().BeTrue();
         }
@@ -362,7 +362,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_compatible_parts_when_new_release_group_is_null()
         {
-            var newPart = new ParsedChapterInfo { ReleaseGroup = null };
+            var newPart = new ParsedWorkInfo { ReleaseGroup = null };
             var existingPart = new ChapterFile { ReleaseGroup = "GroupB" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
@@ -373,7 +373,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_compatible_parts_when_existing_release_group_is_null()
         {
-            var newPart = new ParsedChapterInfo { ReleaseGroup = "GroupA" };
+            var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
             var existingPart = new ChapterFile { ReleaseGroup = null };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
@@ -384,7 +384,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_compatible_parts_when_release_groups_match_case_insensitively()
         {
-            var newPart = new ParsedChapterInfo { ReleaseGroup = "GroupA" };
+            var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
             var existingPart = new ChapterFile { ReleaseGroup = "groupa" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
@@ -395,7 +395,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_compatible_parts_when_release_groups_differ()
         {
-            var newPart = new ParsedChapterInfo { ReleaseGroup = "GroupA" };
+            var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
             var existingPart = new ChapterFile { ReleaseGroup = "GroupB" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);

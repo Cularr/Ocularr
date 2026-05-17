@@ -18,13 +18,13 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class UpgradeMediaFileServiceFixture : CoreTest<UpgradeMediaFileService>
     {
         private ChapterFile _chapterFile;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
         {
-            _localChapter = new LocalChapter();
-            _localChapter.Series = new Series
+            _localWork = new LocalWork();
+            _localWork.Series = new Series
             {
                 Path = @"C:\Test\Series\Series".AsOsAgnostic()
             };
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Build();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localChapter.Series.Path).FullName))
+                  .Setup(c => c.FolderExists(Directory.GetParent(_localWork.Series.Path).FullName))
                   .Returns(true);
 
             Mocker.GetMock<IDiskProvider>()
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenSingleChapterWithSingleChapterFile()
         {
-            _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.ChapterFileId = 1)
                                                      .With(e => e.ChapterFile = new ChapterFile
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenMultipleChaptersWithSingleChapterFile()
         {
-            _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(2)
+            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.ChapterFileId = 1)
                                                      .With(e => e.ChapterFile = new ChapterFile
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenMultipleChaptersWithMultipleChapterFiles()
         {
-            _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(2)
+            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
                                                      .TheFirst(1)
                                                      .With(e => e.ChapterFile = new ChapterFile
                                                      {
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenSingleChapterWithSingleChapterFile();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenMultipleChaptersWithSingleChapterFile();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenMultipleChaptersWithMultipleChapterFiles();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
         }
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenSingleChapterWithSingleChapterFile();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<ChapterFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
         }
@@ -142,9 +142,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localChapter.Chapters.Single().ChapterFile, DeleteMediaFileReason.Upgrade), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localWork.Chapters.Single().ChapterFile, DeleteMediaFileReason.Upgrade), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenSingleChapterWithSingleChapterFile();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter).OldFiles.Count.Should().Be(1);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork).OldFiles.Count.Should().Be(1);
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenMultipleChaptersWithMultipleChapterFiles();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter).OldFiles.Count.Should().Be(2);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork).OldFiles.Count.Should().Be(2);
         }
 
         [Test]
@@ -187,27 +187,27 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenSingleChapterWithSingleChapterFile();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localChapter.Series.Path).FullName))
+                  .Setup(c => c.FolderExists(Directory.GetParent(_localWork.Series.Path).FullName))
                   .Returns(false);
 
-            Assert.Throws<RootFolderNotFoundException>(() => Subject.UpgradeChapterFile(_chapterFile, _localChapter));
+            Assert.Throws<RootFolderNotFoundException>(() => Subject.UpgradeChapterFile(_chapterFile, _localWork));
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localChapter.Chapters.Single().ChapterFile, DeleteMediaFileReason.Upgrade), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localWork.Chapters.Single().ChapterFile, DeleteMediaFileReason.Upgrade), Times.Never());
         }
 
         [Test]
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
-            _localChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.ChapterFileId = 1)
                                                      .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(null))
                                                      .Build()
                                                      .ToList();
 
-            Subject.UpgradeChapterFile(_chapterFile, _localChapter);
+            Subject.UpgradeChapterFile(_chapterFile, _localWork);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localChapter.Chapters.Single().ChapterFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localWork.Chapters.Single().ChapterFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }
     }
 }

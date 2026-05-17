@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private Chapter _chapter;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedChapterInfo _parsedChapterInfo;
-        private RemoteChapter _remoteChapter;
+        private ParsedWorkInfo _parsedWorkInfo;
+        private RemoteWork _remoteWork;
         private List<PendingRelease> _heldReleases;
 
         [SetUp]
@@ -54,18 +54,18 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
+            _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
                                                            .With(h => h.Quality = new QualityModel(Quality.ScanMQ))
                                                            .With(h => h.ReleaseDate = null)
                                                            .Build();
 
-            _remoteChapter = new RemoteChapter();
-            _remoteChapter.Chapters = new List<Chapter> { _chapter };
-            _remoteChapter.Series = _series;
-            _remoteChapter.ParsedChapterInfo = _parsedChapterInfo;
-            _remoteChapter.Release = _release;
+            _remoteWork = new RemoteWork();
+            _remoteWork.Chapters = new List<Chapter> { _chapter };
+            _remoteWork.Series = _series;
+            _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
+            _remoteWork.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteChapter, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteWork, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             _heldReleases = new List<PendingRelease>();
 
@@ -86,11 +86,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { _series });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteChapter { Chapters = new List<Chapter> { _chapter } });
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
+                  .Returns(new RemoteWork { Chapters = new List<Chapter> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedChapterInfo>(), _series, true, null))
+                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _series, true, null))
                   .Returns(new List<Chapter> { _chapter });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -100,14 +100,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
         private void GivenHeldRelease(QualityModel quality)
         {
-            var parsedChapterInfo = _parsedChapterInfo.JsonClone();
-            parsedChapterInfo.Quality = quality;
+            var parsedWorkInfo = _parsedWorkInfo.JsonClone();
+            parsedWorkInfo.Quality = quality;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
                                                    .With(h => h.SeriesId = _series.Id)
                                                    .With(h => h.Release = _release.JsonClone())
-                                                   .With(h => h.ParsedChapterInfo = parsedChapterInfo)
+                                                   .With(h => h.ParsedWorkInfo = parsedWorkInfo)
                                                    .Build();
 
             _heldReleases.AddRange(heldReleases);
@@ -121,10 +121,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_delete_if_the_grabbed_quality_is_the_same()
         {
-            GivenHeldRelease(_parsedChapterInfo.Quality);
+            GivenHeldRelease(_parsedWorkInfo.Quality);
 
             InitializeReleases();
-            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteWork));
 
             VerifyDelete();
         }
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.ScanLQ));
 
             InitializeReleases();
-            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteWork));
 
             VerifyDelete();
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.HybridMQ));
 
             InitializeReleases();
-            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteWork));
 
             VerifyNoDelete();
         }

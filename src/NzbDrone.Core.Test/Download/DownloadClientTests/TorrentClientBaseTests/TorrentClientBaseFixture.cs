@@ -52,15 +52,15 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         [Test]
         public void should_blocklist_and_throw_when_torrent_contains_dangerous_file()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables, FailDownloads.PotentiallyDangerous);
 
             GivenTorrentFiles("Droned.S01E01.Pilot.1080p.WEB-DL-DRONE.exe");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteChapter, indexer));
+            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteWork, indexer));
 
             Mocker.GetMock<IBlocklistService>()
-                  .Verify(s => s.Block(remoteChapter, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.Block(remoteWork, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -70,15 +70,15 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         {
             Subject.SetPreferTorrentFile(true);
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables);
 
             GivenTorrentFiles("Droned.S01E01.Pilot.1080p.WEB-DL-DRONE.exe");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteChapter, indexer));
+            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteWork, indexer));
 
             Mocker.GetMock<IBlocklistService>()
-                  .Verify(s => s.Block(remoteChapter, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.Block(remoteWork, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -86,21 +86,21 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         [Test]
         public async Task should_not_check_torrent_files_when_downloading_magnet_link()
         {
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = "magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a";
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = "magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a";
 
-            await Subject.Download(remoteChapter, CreateIndexerWithFailDownloads(FailDownloads.Executables));
+            await Subject.Download(remoteWork, CreateIndexerWithFailDownloads(FailDownloads.Executables));
 
             Mocker.GetMock<ITorrentFileInfoReader>()
                   .Verify(s => s.GetFileNamesFromTorrentFile(It.IsAny<byte[]>()), Times.Never());
             Mocker.GetMock<IBlocklistService>()
-                  .Verify(s => s.Block(It.IsAny<RemoteChapter>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                  .Verify(s => s.Block(It.IsAny<RemoteWork>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
         }
 
         [Test]
         public async Task should_not_check_torrent_files_when_fail_downloads_is_empty()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexer();
 
             indexer.Definition = new IndexerDefinition
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
                 }
             };
 
-            await Subject.Download(remoteChapter, indexer);
+            await Subject.Download(remoteWork, indexer);
 
             Mocker.GetMock<ITorrentFileInfoReader>()
                   .Verify(s => s.GetFileNamesFromTorrentFile(It.IsAny<byte[]>()), Times.Never());
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         [Test]
         public async Task should_not_check_torrent_files_when_reject_setting_is_disabled()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexer();
 
             indexer.Definition = new IndexerDefinition
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
                 }
             };
 
-            await Subject.Download(remoteChapter, indexer);
+            await Subject.Download(remoteWork, indexer);
 
             Mocker.GetMock<ITorrentFileInfoReader>()
                   .Verify(s => s.GetFileNamesFromTorrentFile(It.IsAny<byte[]>()), Times.Never());
@@ -146,15 +146,15 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
                   .SetupGet(s => s.UserRejectedExtensions)
                   .Returns("nfo");
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexerWithFailDownloads(FailDownloads.UserDefinedExtensions);
 
             GivenTorrentFiles("Droned.S01E01.Pilot.1080p.WEB-DL-DRONE.NFO");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteChapter, indexer));
+            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteWork, indexer));
 
             Mocker.GetMock<IBlocklistService>()
-                  .Verify(s => s.Block(remoteChapter, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.Block(remoteWork, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
                   .SetupGet(s => s.UserRejectedExtensions)
                   .Returns("nfo");
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables, FailDownloads.PotentiallyDangerous, FailDownloads.UserDefinedExtensions);
 
             GivenTorrentFiles(
@@ -175,12 +175,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
                 "payload.lnk",
                 "info.nfo");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteChapter, indexer));
+            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteWork, indexer));
 
             Mocker.GetMock<IBlocklistService>()
                   .Verify(
                       s => s.Block(
-                          remoteChapter,
+                          remoteWork,
                           It.Is<string>(msg =>
                               msg.Contains("potentially dangerous") &&
                               msg.Contains("executables") &&
@@ -194,15 +194,15 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         [Test]
         public async Task should_not_blocklist_when_torrent_contains_only_safe_files()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
             var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables, FailDownloads.PotentiallyDangerous);
 
             GivenTorrentFiles("Droned.S01E01.Pilot.1080p.WEB-DL-DRONE.mkv", "Sample/sample.mkv");
 
-            await Subject.Download(remoteChapter, indexer);
+            await Subject.Download(remoteWork, indexer);
 
             Mocker.GetMock<IBlocklistService>()
-                  .Verify(s => s.Block(It.IsAny<RemoteChapter>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+                  .Verify(s => s.Block(It.IsAny<RemoteWork>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
         }
     }
 }

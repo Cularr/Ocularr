@@ -7,6 +7,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
     {
         int Order { get; }
         string Name { get; }
-        AugmentQualityResult AugmentQuality(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        AugmentQualityResult AugmentQuality(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 }

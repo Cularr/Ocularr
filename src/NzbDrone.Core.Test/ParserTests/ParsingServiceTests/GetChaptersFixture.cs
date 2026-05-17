@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     {
         private Series _series;
         private List<Chapter> _chapters;
-        private ParsedChapterInfo _parsedChapterInfo;
+        private ParsedWorkInfo _parsedWorkInfo;
         private SingleChapterSearchCriteria _singleChapterSearchCriteria;
 
         [SetUp]
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                                         .Build()
                                         .ToList();
 
-            _parsedChapterInfo = new ParsedChapterInfo
+            _parsedWorkInfo = new ParsedWorkInfo
             {
                 SeriesTitle = _series.Title,
                 VolumeNumber = 1,
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenDailyParseResult()
         {
-            _parsedChapterInfo.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT);
+            _parsedWorkInfo.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT);
         }
 
         private void GivenSceneNumberingSeries()
@@ -76,13 +76,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenAbsoluteNumberingSeries()
         {
-            _parsedChapterInfo.AbsoluteChapterNumbers = new[] { 1 };
+            _parsedWorkInfo.AbsoluteChapterNumbers = new[] { 1 };
         }
 
         private void GivenFullVolume()
         {
-            _parsedChapterInfo.FullVolume = true;
-            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
+            _parsedWorkInfo.FullVolume = true;
+            _parsedWorkInfo.ChapterNumbers = Array.Empty<int>();
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenDailySeries();
             GivenDailyParseResult();
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenDailySeries();
             GivenDailyParseResult();
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
@@ -113,9 +113,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_fallback_to_daily_chapter_lookup_when_search_criteria_chapter_doesnt_match()
         {
             GivenDailySeries();
-            _parsedChapterInfo.ReleaseDate = DateTime.Today.AddDays(-5).ToString(Chapter.RELEASE_DATE_FORMAT);
+            _parsedWorkInfo.ReleaseDate = DateTime.Today.AddDays(-5).ToString(Chapter.RELEASE_DATE_FORMAT);
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
@@ -126,9 +126,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenDailySeries();
             GivenDailyParseResult();
-            _parsedChapterInfo.DailyPart = 1;
+            _parsedWorkInfo.DailyPart = 1;
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), 1), Times.Once());
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(new List<Chapter>());
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenSceneNumberingSeries();
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenSceneNumberingSeries();
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
@@ -177,7 +177,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenSceneNumberingSeries();
             _chapters.First().SceneChapterNumber = 10;
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_find_chapter()
         {
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_match_chapter_with_search_criteria()
         {
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             _chapters.First().ChapterNumber = 10;
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId, _singleChapterSearchCriteria);
+            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -217,9 +217,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenAbsoluteNumberingSeries();
 
-            _parsedChapterInfo.Special = true;
+            _parsedWorkInfo.Special = true;
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Never());
@@ -236,14 +236,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedWorkInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(new List<Chapter>());
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
@@ -260,14 +260,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedWorkInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
@@ -281,14 +281,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedChapterInfo.VolumeNumber = volumeNumber;
-            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
+            _parsedWorkInfo.VolumeNumber = volumeNumber;
+            _parsedWorkInfo.ChapterNumbers = Array.Empty<int>();
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
@@ -302,8 +302,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher_and_scene_volume_number_lookup_failed(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedChapterInfo.VolumeNumber = volumeNumber;
-            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
+            _parsedWorkInfo.VolumeNumber = volumeNumber;
+            _parsedWorkInfo.ChapterNumbers = Array.Empty<int>();
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
@@ -313,7 +313,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(_chapters.First());
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
@@ -327,14 +327,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_not_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher_and_a_chapter_number_was_parsed(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedChapterInfo.VolumeNumber = volumeNumber;
-            _parsedChapterInfo.ChapterNumbers = new[] { 1 };
+            _parsedWorkInfo.VolumeNumber = volumeNumber;
+            _parsedWorkInfo.ChapterNumbers = new[] { 1 };
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
@@ -351,14 +351,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedWorkInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(Builder<Chapter>.CreateListOfSize(5).Build().ToList());
 
-            var result = Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            var result = Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             result.Should().HaveCount(5);
 
@@ -377,14 +377,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedWorkInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
             Mocker.GetMock<IChapterService>()
                   .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
                   .Returns(new List<Chapter>());
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
@@ -402,13 +402,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Returns<string, string, int>((s, r, sn) => new SceneMapping { SceneVolumeNumber = 1, VolumeNumber = bakaVolumeNumber });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
+                .Verify(v => v.FindChapter(_series.Id, _parsedWorkInfo.VolumeNumber.Value, _parsedWorkInfo.ChapterNumbers.First()), Times.Never());
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
+                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedWorkInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -420,13 +420,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Returns<string, string, int>((s, r, sn) => new SceneMapping { SceneVolumeNumber = 101, VolumeNumber = bakaVolumeNumber });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
+                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedWorkInfo.ChapterNumbers.First()), Times.Never());
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
+                .Verify(v => v.FindChapter(_series.Id, _parsedWorkInfo.VolumeNumber.Value, _parsedWorkInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -434,13 +434,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             const int bakaVolumeNumber = 5;
 
-            Subject.GetChapters(_parsedChapterInfo, _series, false, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, false, null);
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
+                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedWorkInfo.ChapterNumbers.First()), Times.Never());
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
+                .Verify(v => v.FindChapter(_series.Id, _parsedWorkInfo.VolumeNumber.Value, _parsedWorkInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -449,16 +449,16 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             const int bakaVolumeNumber = -1;
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindSceneMapping(_parsedChapterInfo.SeriesTitle, It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new SceneMapping { VolumeNumber = bakaVolumeNumber, SceneVolumeNumber = _parsedChapterInfo.VolumeNumber });
+                  .Setup(s => s.FindSceneMapping(_parsedWorkInfo.SeriesTitle, It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns(new SceneMapping { VolumeNumber = bakaVolumeNumber, SceneVolumeNumber = _parsedWorkInfo.VolumeNumber });
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
-
-            Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
-                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
+                .Verify(v => v.FindChapter(_series.Id, bakaVolumeNumber, _parsedWorkInfo.ChapterNumbers.First()), Times.Never());
+
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, _parsedWorkInfo.VolumeNumber.Value, _parsedWorkInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -467,10 +467,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenFullVolume();
 
             Mocker.GetMock<IChapterService>()
-                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedWorkInfo.VolumeNumber.Value))
                 .Returns(_chapters);
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
@@ -486,10 +486,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenFullVolume();
 
             Mocker.GetMock<IChapterService>()
-                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedWorkInfo.VolumeNumber.Value))
                 .Returns(_chapters);
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
@@ -505,14 +505,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenFullVolume();
 
             Mocker.GetMock<IChapterService>()
-                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedWorkInfo.VolumeNumber.Value))
                 .Returns(new List<Chapter>());
 
             Mocker.GetMock<IChapterService>()
-                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedWorkInfo.VolumeNumber.Value))
                 .Returns(_chapters);
 
-            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
+            Subject.GetChapters(_parsedWorkInfo, _series, true, null);
 
             Mocker.GetMock<IChapterService>()
                 .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
@@ -525,19 +525,19 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_use_volume_zero_when_looking_up_is_partial_special_chapter_found_by_title()
         {
             _series.UseSceneNumbering = false;
-            _parsedChapterInfo.VolumeNumber = 1;
-            _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
-            _parsedChapterInfo.ReleaseTitle = "Comic.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
+            _parsedWorkInfo.VolumeNumber = 1;
+            _parsedWorkInfo.ChapterNumbers = new int[] { 0 };
+            _parsedWorkInfo.ReleaseTitle = "Comic.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
 
             Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedChapterInfo.ReleaseTitle))
+                  .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedWorkInfo.ReleaseTitle))
                   .Returns(
                       Builder<Chapter>.CreateNew()
                                       .With(e => e.VolumeNumber = 0)
                                       .With(e => e.ChapterNumber = 1)
                                       .Build());
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
                   .Verify(v => v.FindChapter(_series.BakaId, 0, 1), Times.Once());
@@ -547,18 +547,18 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_use_original_parse_result_when_special_chapter_lookup_by_title_fails()
         {
             _series.UseSceneNumbering = false;
-            _parsedChapterInfo.VolumeNumber = 1;
-            _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
-            _parsedChapterInfo.ReleaseTitle = "Manga.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
+            _parsedWorkInfo.VolumeNumber = 1;
+            _parsedWorkInfo.ChapterNumbers = new int[] { 0 };
+            _parsedWorkInfo.ReleaseTitle = "Manga.Title.v01.Ch.000.My.Special.Chapter.1080p.Retail.FHD-TEPES";
 
             Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedChapterInfo.ReleaseTitle))
+                  .Setup(s => s.FindChapterByTitle(_series.BakaId, 0, _parsedWorkInfo.ReleaseTitle))
                   .Returns((Chapter)null);
 
-            Subject.Map(_parsedChapterInfo, _series.BakaId);
+            Subject.Map(_parsedWorkInfo, _series.BakaId);
 
             Mocker.GetMock<IChapterService>()
-                  .Verify(v => v.FindChapter(_series.BakaId, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
+                  .Verify(v => v.FindChapter(_series.BakaId, _parsedWorkInfo.VolumeNumber.Value, _parsedWorkInfo.ChapterNumbers.First()), Times.Once());
         }
     }
 }

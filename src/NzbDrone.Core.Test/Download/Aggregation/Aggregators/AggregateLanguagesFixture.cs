@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
     public class AggregateLanguagesFixture : CoreTest<AggregateLanguages>
     {
         private readonly string _simpleReleaseTitle = "Series.Title.V01C01.xyz-RlsGroup";
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
         private Series _series;
 
         [SetUp]
@@ -31,17 +31,17 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
-            _remoteChapter = Builder<RemoteChapter>.CreateNew()
-                                                 .With(l => l.ParsedChapterInfo = null)
+            _remoteWork = Builder<RemoteWork>.CreateNew()
+                                                 .With(l => l.ParsedWorkInfo = null)
                                                  .With(l => l.Chapters = chapters)
                                                  .With(l => l.Series = _series)
                                                  .With(l => l.Release = new ReleaseInfo())
                                                  .Build();
         }
 
-        private ParsedChapterInfo GetParsedChapterInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
+        private ParsedWorkInfo GetParsedWorkInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
         {
-            return new ParsedChapterInfo
+            return new ParsedWorkInfo
             {
                 Languages = languages,
                 ReleaseTitle = releaseTitle,
@@ -52,17 +52,17 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_existing_language_if_chapter_title_does_not_have_language()
         {
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Contain(_series.OriginalLanguage);
+            Subject.Aggregate(_remoteWork).Languages.Should().Contain(_series.OriginalLanguage);
         }
 
         [Test]
         public void should_return_parsed_language()
         {
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Equal(_remoteChapter.ParsedChapterInfo.Languages);
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(_remoteWork.ParsedWorkInfo.Languages);
         }
 
         [TestCase("Series.Title.V01C01.MULTi.1080p.WEB.H265-RlsGroup")]
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -116,12 +116,12 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Indexer = "MyIndexer2";
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Indexer = "MyIndexer2";
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -143,11 +143,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.FindByName("MyIndexer (Prowlarr)"))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.Indexer = "MyIndexer (Prowlarr)";
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.Indexer = "MyIndexer (Prowlarr)";
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer (Prowlarr)"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -167,11 +167,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Unknown }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Unknown }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -191,11 +191,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.French }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -215,11 +215,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.German }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.German }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French, Language.German });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French, Language.German });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -239,11 +239,11 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 1;
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.IndexerId = 1;
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -254,10 +254,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [TestCase("Series Title (2007) V01C01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_original_when_no_indexer_value(string releaseTitle)
         {
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage });
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
@@ -267,10 +267,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.xyz-RlsGroup";
 
-            _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Equal(_series.OriginalLanguage);
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(_series.OriginalLanguage);
         }
 
         [Test]
@@ -279,10 +279,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.French.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.French.xyz-RlsGroup";
 
-            _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
+            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Equal(Language.French);
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.French);
         }
 
         [Test]
@@ -291,10 +291,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.xyz-RlsGroup";
             var releaseTokens = ".xyz-RlsGroup";
 
-            _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Equal(Language.Greek);
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Greek);
         }
 
         [Test]
@@ -303,10 +303,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.Greek.xyz-RlsGroup";
 
-            _remoteChapter.Chapters.First().Title = "Jimmy The Greek";
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().Equal(Language.Greek);
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Greek);
         }
 
         [Test]
@@ -338,12 +338,12 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 10;
-            _remoteChapter.Release.Indexer = "MyIndexer1";
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.IndexerId = 10;
+            _remoteWork.Release.Indexer = "MyIndexer1";
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(10), Times.Once());
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer1"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
@@ -378,12 +378,12 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteChapter.ParsedChapterInfo = GetParsedChapterInfo(new List<Language> { }, releaseTitle);
-            _remoteChapter.Release.IndexerId = 0;
-            _remoteChapter.Release.Indexer = "MyIndexer1";
-            _remoteChapter.Release.Title = releaseTitle;
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { }, releaseTitle);
+            _remoteWork.Release.IndexerId = 0;
+            _remoteWork.Release.Indexer = "MyIndexer1";
+            _remoteWork.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteChapter).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteWork).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(10), Times.Never());
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer1"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();

@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Series Series { get; set; }
-        public RemoteChapter Chapter { get; set; }
+        public RemoteWork Chapter { get; set; }
         public TrackedDownload TrackedDownload { get; set; }
         public QualityModel Quality { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

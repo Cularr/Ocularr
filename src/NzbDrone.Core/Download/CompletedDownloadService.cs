@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            if (trackedDownload.RemoteChapter == null)
+            if (trackedDownload.RemoteWork == null)
             {
                 trackedDownload.Warn("Unable to parse download, automatic import is not possible.");
                 SetStateToImportBlocked(trackedDownload);
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Download
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
             var importResults = _downloadedChaptersImportService.ProcessPath(outputPath,
                 ImportMode.Auto,
-                trackedDownload.RemoteChapter.Series,
+                trackedDownload.RemoteWork.Series,
                 trackedDownload.ImportItem);
 
             if (VerifyImport(trackedDownload, importResults))
@@ -195,10 +195,10 @@ namespace NzbDrone.Core.Download
             {
                 statusMessages.AddRange(
                     importResults
-                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalChapter != null)
-                        .OrderBy(v => v.ImportDecision.LocalChapter.Path)
+                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalWork != null)
+                        .OrderBy(v => v.ImportDecision.LocalWork.Path)
                         .Select(v =>
-                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalChapter.Path),
+                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalWork.Path),
                                 v.Errors)));
             }
 
@@ -212,9 +212,9 @@ namespace NzbDrone.Core.Download
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
             var allChaptersImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .SelectMany(c => c.ImportDecision.LocalChapter.Chapters)
+                                                   .SelectMany(c => c.ImportDecision.LocalWork.Chapters)
                                                    .Count() >= Math.Max(1,
-                                          trackedDownload.RemoteChapter.Chapters.Count);
+                                          trackedDownload.RemoteWork.Chapters.Count);
 
             var historyItems = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId)
                 .OrderByDescending(h => h.Date)
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Download
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
-                    trackedDownload.RemoteChapter.Series.Id,
+                    trackedDownload.RemoteWork.Series.Id,
                     importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.ChapterFile).ToList(),
                     releaseInfo));
 
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Download
                 {
                     _logger.ForDebugEvent()
                            .Message("No Chapters were just imported, but all chapters were previously imported, possible issue with download history.")
-                           .Property("SeriesId", trackedDownload.RemoteChapter.Series.Id)
+                           .Property("SeriesId", trackedDownload.RemoteWork.Series.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)
                            .Property("Path", trackedDownload.ImportItem.OutputPath.ToString())
@@ -269,11 +269,11 @@ namespace NzbDrone.Core.Download
                            .Log();
                 }
 
-                var chapters = _chapterService.GetChapters(trackedDownload.RemoteChapter.Chapters.Select(e => e.Id));
+                var chapters = _chapterService.GetChapters(trackedDownload.RemoteWork.Chapters.Select(e => e.Id));
                 var files = _mediaFileService.GetFiles(chapters.Select(e => e.ChapterFileId).Where(i => i > 0).Distinct());
 
                 trackedDownload.State = TrackedDownloadState.Imported;
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteChapter.Series.Id, files, releaseInfo));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork.Series.Id, files, releaseInfo));
 
                 return true;
             }

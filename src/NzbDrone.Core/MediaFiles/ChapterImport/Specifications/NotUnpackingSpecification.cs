@@ -22,30 +22,30 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.ExistingFile)
+            if (localWork.ExistingFile)
             {
-                _logger.Debug("{0} is in series folder, skipping unpacking check", localChapter.Path);
+                _logger.Debug("{0} is in series folder, skipping unpacking check", localWork.Path);
                 return ImportSpecDecision.Accept();
             }
 
             foreach (var workingFolder in _configService.DownloadClientWorkingFolders.Split('|'))
             {
-                var parent = Directory.GetParent(localChapter.Path);
+                var parent = Directory.GetParent(localWork.Path);
                 while (parent != null)
                 {
                     if (parent.Name.StartsWith(workingFolder))
                     {
                         if (OsInfo.IsNotWindows)
                         {
-                            _logger.Debug("{0} is still being unpacked", localChapter.Path);
+                            _logger.Debug("{0} is still being unpacked", localWork.Path);
                             return ImportSpecDecision.Reject(ImportRejectionReason.Unpacking, "File is still being unpacked");
                         }
 
-                        if (_diskProvider.FileGetLastWrite(localChapter.Path) > DateTime.UtcNow.AddMinutes(-5))
+                        if (_diskProvider.FileGetLastWrite(localWork.Path) > DateTime.UtcNow.AddMinutes(-5))
                         {
-                            _logger.Debug("{0} appears to be unpacking still", localChapter.Path);
+                            _logger.Debug("{0} appears to be unpacking still", localWork.Path);
                             return ImportSpecDecision.Reject(ImportRejectionReason.Unpacking, "File is still being unpacked");
                         }
                     }

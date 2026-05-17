@@ -12,15 +12,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
         public int Order => 4;
         public string Name => "MediaInfo";
 
-        public AugmentLanguageResult AugmentLanguage(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public AugmentLanguageResult AugmentLanguage(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.MediaInfo == null)
+            if (localWork.MediaInfo == null)
             {
                 return null;
             }
 
             // LanguageISO is a single IETF BCP 47 language tag (e.g., "en", "ja", "zh-TW")
-            var languageISO = localChapter.MediaInfo.LanguageISO;
+            var languageISO = localWork.MediaInfo.LanguageISO;
 
             if (languageISO.IsNullOrWhiteSpace())
             {

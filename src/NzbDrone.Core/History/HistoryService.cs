@@ -149,7 +149,7 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ChapterHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
-                    Quality = message.Chapter.ParsedChapterInfo.Quality,
+                    Quality = message.Chapter.ParsedWorkInfo.Quality,
                     SourceTitle = message.Chapter.Release.Title,
                     SeriesId = chapter.SeriesId,
                     ChapterId = chapter.Id,
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.History
 
                 history.Data.Add("Indexer", message.Chapter.Release.Indexer);
                 history.Data.Add("NzbInfoUrl", message.Chapter.Release.InfoUrl);
-                history.Data.Add("ReleaseGroup", message.Chapter.ParsedChapterInfo.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.Chapter.ParsedWorkInfo.ReleaseGroup);
                 history.Data.Add("Age", message.Chapter.Release.Age.ToString());
                 history.Data.Add("AgeHours", message.Chapter.Release.AgeHours.ToString());
                 history.Data.Add("AgeMinutes", message.Chapter.Release.AgeMinutes.ToString());
@@ -175,11 +175,11 @@ namespace NzbDrone.Core.History
                 history.Data.Add("SeriesMatchType", message.Chapter.SeriesMatchType.ToString());
                 history.Data.Add("ReleaseSource", message.Chapter.ReleaseSource.ToString());
                 history.Data.Add("IndexerFlags", message.Chapter.Release.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.Chapter.ParsedChapterInfo.ReleaseType.ToString());
+                history.Data.Add("ReleaseType", message.Chapter.ParsedWorkInfo.ReleaseType.ToString());
 
-                if (!message.Chapter.ParsedChapterInfo.ReleaseHash.IsNullOrWhiteSpace())
+                if (!message.Chapter.ParsedWorkInfo.ReleaseHash.IsNullOrWhiteSpace())
                 {
-                    history.Data.Add("ReleaseHash", message.Chapter.ParsedChapterInfo.ReleaseHash);
+                    history.Data.Add("ReleaseHash", message.Chapter.ParsedWorkInfo.ReleaseHash);
                 }
 
                 if (message.Chapter.Release is TorrentInfo torrentRelease)
@@ -254,9 +254,9 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
                 history.Data.Add("Source", message.Source);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteChapter?.ParsedChapterInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(ChapterHistory.RELEASE_GROUP));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedWorkInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(ChapterHistory.RELEASE_GROUP));
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(ChapterHistory.SIZE));
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteChapter?.Release?.Indexer ?? message.Data.GetValueOrDefault(ChapterHistory.INDEXER));
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer ?? message.Data.GetValueOrDefault(ChapterHistory.INDEXER));
 
                 _historyRepository.Insert(history);
             }
@@ -352,10 +352,10 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteChapter?.ParsedChapterInfo?.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedWorkInfo?.ReleaseGroup);
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString());
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteChapter?.Release?.Indexer);
-                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteChapter?.ParsedChapterInfo?.ReleaseType.ToString());
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer);
+                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteWork?.ParsedWorkInfo?.ReleaseType.ToString());
 
                 historyToAdd.Add(history);
             }

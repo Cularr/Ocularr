@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             var actualHash = _proxy.AddTorrentFromMagnet(magnetLink, Settings);
 
@@ -64,14 +64,14 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add magnet " + magnetLink);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)DelugePriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)DelugePriority.First))
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             return actualHash.ToUpper();
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             var actualHash = _proxy.AddTorrentFromFile(filename, fileContent, Settings);
 
@@ -91,14 +91,14 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add torrent " + filename);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)DelugePriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)DelugePriority.First))

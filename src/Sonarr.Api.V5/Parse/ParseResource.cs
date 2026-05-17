@@ -10,7 +10,7 @@ namespace Sonarr.Api.V5.Parse;
 public class ParseResource : RestResource
 {
     public string? Title { get; set; }
-    public ParsedChapterInfo? ParsedChapterInfo { get; set; }
+    public ParsedWorkInfo? ParsedWorkInfo { get; set; }
     public SeriesResource? Series { get; set; }
     public List<ChapterResource>? Chapters { get; set; }
     public List<Language>? Languages { get; set; }

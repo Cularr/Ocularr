@@ -16,12 +16,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class ReleaseDateSpecificationFixture : CoreTest<ReleaseDateSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
                            {
                                Series = new Series
                                         {
@@ -58,109 +58,109 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSettings(false, 0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_after_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_with_grace_period_is_after_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_the_same_as_release_date()
         {
             var releaseDate = DateTime.UtcNow;
-            _remoteChapter.Chapters.First().ReleaseDateUtc = releaseDate;
-            _remoteChapter.Release.PublishDate = releaseDate;
+            _remoteWork.Chapters.First().ReleaseDateUtc = releaseDate;
+            _remoteWork.Release.PublishDate = releaseDate;
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_null()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = null;
+            _remoteWork.Chapters.First().ReleaseDateUtc = null;
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_if_any_chapter_is_before_release_date()
         {
-            _remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(2)
+            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                                            .Build()
                                            .ToList();
 
-            _remoteChapter.Chapters[0].ReleaseDateUtc = null;
-            _remoteChapter.Chapters[1].ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteWork.Chapters[0].ReleaseDateUtc = null;
+            _remoteWork.Chapters[1].ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_is_before_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_with_grace_period_is_before_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-3);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-3);
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_is_after_release_date_and_grace_period_is_positive()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 2);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_with_highest_grace_period_is_before_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -178,14 +178,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_release_date()
         {
-            _remoteChapter.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteChapter.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }
 }

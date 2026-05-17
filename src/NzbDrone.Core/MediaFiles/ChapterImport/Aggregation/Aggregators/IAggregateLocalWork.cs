@@ -3,9 +3,9 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public interface IAggregateLocalChapter
+    public interface IAggregateLocalWork
     {
         int Order { get; }
-        LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 }

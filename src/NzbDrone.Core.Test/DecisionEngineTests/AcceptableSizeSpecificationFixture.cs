@@ -19,9 +19,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class AcceptableSizeSpecificationFixture : CoreTest<AcceptableSizeSpecification>
     {
-        private RemoteChapter _parseResultMultiSet;
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMultiSet;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private Series _series;
         private List<Chapter> _chapters;
 
@@ -76,11 +76,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(s => s.PageCount = 30)
                 .BuildList();
 
-            _parseResultMultiSet = new RemoteChapter
+            _parseResultMultiSet = new RemoteWork
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = Builder<Chapter>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
@@ -88,11 +88,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                             .BuildList()
             };
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = Builder<Chapter>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
@@ -100,11 +100,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                             .BuildList()
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = new List<Chapter>
                                         {
                                             Builder<Chapter>.CreateNew()
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_grouped_quality_limits()
         {
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailMQ);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailMQ);
 
             _series.PagesPerChapter = 30;
             _parseResultSingle.Series = _series;
@@ -277,7 +277,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_ScanHQ()
         {
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanHQ);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanHQ);
 
             _series.PagesPerChapter = 45;
             _parseResultSingle.Series = _series;
@@ -291,7 +291,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_for_special()
         {
-            _parseResultSingle.ParsedChapterInfo.Special = true;
+            _parseResultSingle.ParsedWorkInfo.Special = true;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }

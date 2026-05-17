@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private IndexerTagSpecification _specification;
 
-        private RemoteChapter _parseResultMulti;
+        private RemoteWork _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Series _fakeSeries;
         private Chapter _firstChapter;
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = _fakeSeries,
                 Chapters = doubleChapterList,

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria == null)
             {
@@ -24,15 +24,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             }
 
             var criteriaChapters = information.SearchCriteria.Chapters.Select(v => v.Id).ToList();
-            var remoteChapters = remoteChapter.Chapters.Select(v => v.Id).ToList();
+            var remoteWorks = remoteWork.Chapters.Select(v => v.Id).ToList();
 
-            if (!criteriaChapters.Intersect(remoteChapters).Any())
+            if (!criteriaChapters.Intersect(remoteWorks).Any())
             {
-                _logger.Debug("Release rejected since the chapter wasn't requested: {0}", remoteChapter.ParsedChapterInfo);
+                _logger.Debug("Release rejected since the chapter wasn't requested: {0}", remoteWork.ParsedWorkInfo);
 
-                if (remoteChapters.Any())
+                if (remoteWorks.Any())
                 {
-                    var chapters = remoteChapter.Chapters.OrderBy(v => v.VolumeNumber).ThenBy(v => v.ChapterNumber).ToList();
+                    var chapters = remoteWork.Chapters.OrderBy(v => v.VolumeNumber).ThenBy(v => v.ChapterNumber).ToList();
 
                     if (chapters.Count > 1)
                     {

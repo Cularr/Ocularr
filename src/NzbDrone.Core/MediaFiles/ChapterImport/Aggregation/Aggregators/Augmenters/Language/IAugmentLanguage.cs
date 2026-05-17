@@ -7,6 +7,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
     {
         int Order { get; }
         string Name { get; }
-        AugmentLanguageResult AugmentLanguage(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        AugmentLanguageResult AugmentLanguage(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 }

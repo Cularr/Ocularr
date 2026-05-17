@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCDEF01]");
             var folderChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCD1234]");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -35,9 +35,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseHash.Should().Be("ABCDEF01");
+            localWork.ReleaseHash.Should().Be("ABCDEF01");
         }
 
         [Test]
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCD1234]");
             var folderChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -55,9 +55,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseHash.Should().Be("ABCD1234");
+            localWork.ReleaseHash.Should().Be("ABCD1234");
         }
 
         [Test]
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
             var folderChapterInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -75,9 +75,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseHash.Should().Be("12345678");
+            localWork.ReleaseHash.Should().Be("12345678");
         }
     }
 }

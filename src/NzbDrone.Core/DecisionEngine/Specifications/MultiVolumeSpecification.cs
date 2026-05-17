@@ -16,9 +16,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public RejectionType Type => RejectionType.Permanent;
 
         // TODO: Could be favourable to allow multi-volume releases.
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            if (subject.ParsedChapterInfo.IsMultiVolume)
+            if (subject.ParsedWorkInfo.IsMultiVolume)
             {
                 _logger.Debug("Multi-volume release {0} rejected. Not supported", subject.Release.Title);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.MultiVolume, "Multi-volume releases are not supported");

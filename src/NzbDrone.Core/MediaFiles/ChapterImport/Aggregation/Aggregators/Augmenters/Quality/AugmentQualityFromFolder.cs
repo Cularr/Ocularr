@@ -9,9 +9,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
         public int Order => 2;
         public string Name => "FolderName";
 
-        public AugmentQualityResult AugmentQuality(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public AugmentQualityResult AugmentQuality(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var quality = localChapter.FolderChapterInfo?.Quality;
+            var quality = localWork.FolderChapterInfo?.Quality;
 
             if (quality == null)
             {

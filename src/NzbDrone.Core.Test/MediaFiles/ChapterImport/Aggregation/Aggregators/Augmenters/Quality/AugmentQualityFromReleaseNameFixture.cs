@@ -14,26 +14,26 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
     [TestFixture]
     public class AugmentQualityFromReleaseNameFixture : CoreTest<AugmentQualityFromReleaseName>
     {
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private DownloadClientItem _downloadClientItem;
-        private ParsedChapterInfo _hdtvParsedChapterInfo;
-        private ParsedChapterInfo _webdlParsedChapterInfo;
+        private ParsedWorkInfo _hdtvParsedWorkInfo;
+        private ParsedWorkInfo _webdlParsedWorkInfo;
 
         [SetUp]
         public void Setup()
         {
-            _hdtvParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
-                                                               .With(p => p.Quality =
-                                                                   new QualityModel(Core.Qualities.Quality.ScanMQ))
-                                                               .Build();
+            _hdtvParsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
+                                                         .With(p => p.Quality =
+                                                             new QualityModel(Core.Qualities.Quality.ScanMQ))
+                                                         .Build();
 
-            _webdlParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
+            _webdlParsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
                                                                 .With(p => p.Quality =
                                                                     new QualityModel(Core.Qualities.Quality.RetailMQ))
                                                                 .Build();
 
-            _localChapter = Builder<LocalChapter>.CreateNew()
-                                                 .Build();
+            _localWork = Builder<LocalWork>.CreateNew()
+                                           .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew()
                                                              .Build();
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
         [Test]
         public void should_return_null_if_download_client_item_is_null()
         {
-            Subject.AugmentQuality(_localChapter, null).Should().BeNull();
+            Subject.AugmentQuality(_localWork, null).Should().BeNull();
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
                   .Setup(s => s.GetLatestGrab(It.IsAny<string>()))
                   .Returns((DownloadHistory)null);
 
-            Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
+            Subject.AugmentQuality(_localWork, _downloadClientItem).Should().BeNull();
         }
 
         [TestCase("Batman.V01.1080p.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.MQ, Confidence.Tag)]
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
                                                    .With(h => h.SourceTitle = title)
                                                    .Build());
 
-            var result = Subject.AugmentQuality(_localChapter, _downloadClientItem);
+            var result = Subject.AugmentQuality(_localWork, _downloadClientItem);
 
             result.Should().NotBe(null);
             result.Source.Should().Be(source);

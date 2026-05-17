@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     public class NotSampleSpecificationFixture : CoreTest<NotSampleSpecification>
     {
         private Series _series;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                            .Build()
                                            .ToList();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
                 Chapters = chapters,
@@ -41,8 +41,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_for_existing_file()
         {
-            _localChapter.ExistingFile = true;
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            _localWork.ExistingFile = true;
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
     }
 }

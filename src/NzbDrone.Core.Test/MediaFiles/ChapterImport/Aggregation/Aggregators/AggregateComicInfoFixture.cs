@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
     [TestFixture]
     public class AggregateComicInfoFixture : CoreTest<AggregateComicInfo>
     {
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private ComicMediaInfoModel _mediaInfo;
 
         [SetUp]
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 LanguageISO = "ja"
             };
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = "/media/test.cbz",
                 MediaInfo = _mediaInfo
@@ -42,9 +42,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_local_chapter_unchanged_when_media_info_is_null()
         {
-            _localChapter.MediaInfo = null;
+            _localWork.MediaInfo = null;
 
-            var result = Subject.Aggregate(_localChapter, null);
+            var result = Subject.Aggregate(_localWork, null);
 
             result.FileChapterInfo.Should().BeNull();
         }
@@ -52,17 +52,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_same_local_chapter_instance()
         {
-            var result = Subject.Aggregate(_localChapter, null);
+            var result = Subject.Aggregate(_localWork, null);
 
-            result.Should().BeSameAs(_localChapter);
+            result.Should().BeSameAs(_localWork);
         }
 
         [Test]
         public void should_set_series_title_from_media_info_series()
         {
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().Be("Test Series");
+            _localWork.FileChapterInfo.SeriesTitle.Should().Be("Test Series");
         }
 
         [Test]
@@ -70,47 +70,47 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Series = null;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().Be("Chapter Title");
+            _localWork.FileChapterInfo.SeriesTitle.Should().Be("Chapter Title");
         }
 
         [Test]
         public void should_not_overwrite_existing_series_title()
         {
-            _localChapter.FileChapterInfo = new ParsedChapterInfo { SeriesTitle = "Existing Title" };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Existing Title" };
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().Be("Existing Title");
+            _localWork.FileChapterInfo.SeriesTitle.Should().Be("Existing Title");
         }
 
         [Test]
         public void should_create_file_chapter_info_when_null()
         {
-            _localChapter.FileChapterInfo = null;
+            _localWork.FileChapterInfo = null;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.Should().NotBeNull();
+            _localWork.FileChapterInfo.Should().NotBeNull();
         }
 
         [Test]
         public void should_set_volume_number_from_media_info()
         {
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().Be(3);
+            _localWork.FileChapterInfo.VolumeNumber.Should().Be(3);
         }
 
         [Test]
         public void should_not_overwrite_non_zero_volume_number()
         {
-            _localChapter.FileChapterInfo = new ParsedChapterInfo { VolumeNumber = 5 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { VolumeNumber = 5 };
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().Be(5);
+            _localWork.FileChapterInfo.VolumeNumber.Should().Be(5);
         }
 
         [Test]
@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Volume = 0;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
@@ -128,27 +128,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Volume = null;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
         public void should_set_chapter_number_from_integer_media_info_number()
         {
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(42);
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(42);
         }
 
         [Test]
         public void should_not_overwrite_existing_chapter_numbers()
         {
-            _localChapter.FileChapterInfo = new ParsedChapterInfo { ChapterNumbers = [10] };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [10] };
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
         }
 
         [Test]
@@ -156,9 +156,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = null;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
         }
 
         [Test]
@@ -166,9 +166,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
         }
 
         [Test]
@@ -176,9 +176,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "abc";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
         }
 
         [Test]
@@ -186,12 +186,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "10.5";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
-            _localChapter.FileChapterInfo.Special.Should().BeTrue();
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
-            _localChapter.FileChapterInfo.SplitPart.Should().BeNull();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
+            _localWork.FileChapterInfo.Special.Should().BeTrue();
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.SplitPart.Should().BeNull();
         }
 
         [Test]
@@ -199,11 +199,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "10.3";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeTrue();
-            _localChapter.FileChapterInfo.SplitPart.Should().Be(3);
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeTrue();
+            _localWork.FileChapterInfo.SplitPart.Should().Be(3);
         }
 
         [TestCase("12.6")]
@@ -213,63 +213,63 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = number;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().BeEmpty();
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
-            _localChapter.FileChapterInfo.SplitPart.Should().BeNull();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeEmpty();
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.SplitPart.Should().BeNull();
         }
 
         [Test]
         public void should_set_language_from_media_info_iso_code_when_unknown()
         {
-            _localChapter.Languages = [Language.Unknown];
+            _localWork.Languages = [Language.Unknown];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Contain(Language.Japanese);
+            _localWork.Languages.Should().Contain(Language.Japanese);
         }
 
         [Test]
         public void should_set_language_when_languages_list_is_empty()
         {
-            _localChapter.Languages = [];
+            _localWork.Languages = [];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Contain(Language.Japanese);
+            _localWork.Languages.Should().Contain(Language.Japanese);
         }
 
         [Test]
         public void should_not_overwrite_known_language()
         {
-            _localChapter.Languages = [Language.English];
+            _localWork.Languages = [Language.English];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Equal(Language.English);
+            _localWork.Languages.Should().Equal(Language.English);
         }
 
         [Test]
         public void should_not_set_language_when_iso_code_is_null()
         {
             _mediaInfo.LanguageISO = null;
-            _localChapter.Languages = [Language.Unknown];
+            _localWork.Languages = [Language.Unknown];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Equal(Language.Unknown);
+            _localWork.Languages.Should().Equal(Language.Unknown);
         }
 
         [Test]
         public void should_not_set_language_when_iso_code_is_unrecognised()
         {
             _mediaInfo.LanguageISO = "zzz";
-            _localChapter.Languages = [Language.Unknown];
+            _localWork.Languages = [Language.Unknown];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Equal(Language.Unknown);
+            _localWork.Languages.Should().Equal(Language.Unknown);
         }
 
         [Test]
@@ -278,9 +278,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _mediaInfo.Series = null;
             _mediaInfo.Title = null;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().BeNullOrWhiteSpace();
+            _localWork.FileChapterInfo.SeriesTitle.Should().BeNullOrWhiteSpace();
         }
 
         [Test]
@@ -289,9 +289,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _mediaInfo.Series = "  ";
             _mediaInfo.Title = "  ";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().BeNullOrWhiteSpace();
+            _localWork.FileChapterInfo.SeriesTitle.Should().BeNullOrWhiteSpace();
         }
 
         [Test]
@@ -300,20 +300,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _mediaInfo.Series = "  ";
             _mediaInfo.Title = "My Comic";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.SeriesTitle.Should().Be("My Comic");
+            _localWork.FileChapterInfo.SeriesTitle.Should().Be("My Comic");
         }
 
         [Test]
         public void should_set_language_when_languages_list_is_null()
         {
-            _localChapter.Languages = null;
+            _localWork.Languages = null;
             _mediaInfo.LanguageISO = "en";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Contain(Language.English);
+            _localWork.Languages.Should().Contain(Language.English);
         }
 
         [Test]
@@ -321,9 +321,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Volume = -1;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
         }
 
         [Test]
@@ -331,21 +331,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "42";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.Special.Should().BeFalse();
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.Special.Should().BeFalse();
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
         }
 
         [Test]
         public void should_handle_chapter_numbers_explicitly_null()
         {
-            _localChapter.FileChapterInfo = new ParsedChapterInfo { ChapterNumbers = null };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = null };
             _mediaInfo.Number = "10";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
         }
 
         [Test]
@@ -353,22 +353,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "10.0";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.ChapterNumbers.Should().Equal(10);
-            _localChapter.FileChapterInfo.Special.Should().BeFalse();
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
+            _localWork.FileChapterInfo.Special.Should().BeFalse();
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
         }
 
         [Test]
         public void should_preserve_existing_file_chapter_info_instance()
         {
-            var existingInfo = new ParsedChapterInfo();
-            _localChapter.FileChapterInfo = existingInfo;
+            var existingInfo = new ParsedWorkInfo();
+            _localWork.FileChapterInfo = existingInfo;
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.Should().BeSameAs(existingInfo);
+            _localWork.FileChapterInfo.Should().BeSameAs(existingInfo);
         }
 
         [Test]
@@ -376,21 +376,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             _mediaInfo.Number = "5.1";
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.FileChapterInfo.IsSplitChapter.Should().BeTrue();
-            _localChapter.FileChapterInfo.SplitPart.Should().Be(1);
+            _localWork.FileChapterInfo.IsSplitChapter.Should().BeTrue();
+            _localWork.FileChapterInfo.SplitPart.Should().Be(1);
         }
 
         [Test]
         public void should_not_set_language_when_iso_code_is_empty_string()
         {
             _mediaInfo.LanguageISO = "";
-            _localChapter.Languages = [Language.Unknown];
+            _localWork.Languages = [Language.Unknown];
 
-            Subject.Aggregate(_localChapter, null);
+            Subject.Aggregate(_localWork, null);
 
-            _localChapter.Languages.Should().Equal(Language.Unknown);
+            _localWork.Languages.Should().Equal(Language.Unknown);
         }
     }
 }

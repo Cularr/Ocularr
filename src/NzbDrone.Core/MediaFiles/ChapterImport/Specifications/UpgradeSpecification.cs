@@ -24,13 +24,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             var downloadPropersAndRepacks = _configService.DownloadPropersAndRepacks;
-            var qualityProfile = localChapter.Series.QualityProfile.Value;
+            var qualityProfile = localWork.Series.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var chapter in localChapter.Chapters.Where(e => e.ChapterFileId > 0))
+            foreach (var chapter in localWork.Chapters.Where(e => e.ChapterFileId > 0))
             {
                 var chapterFile = chapter.ChapterFile.Value;
 
@@ -40,30 +40,30 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                     continue;
                 }
 
-                var qualityCompare = qualityComparer.Compare(localChapter.Quality.Quality, chapterFile.Quality.Quality);
+                var qualityCompare = qualityComparer.Compare(localWork.Quality.Quality, chapterFile.Quality.Quality);
 
                 if (qualityCompare < 0)
                 {
-                    _logger.Debug("This file isn't a quality upgrade for all chapters. Existing quality: {0}. New Quality {1}. Skipping {2}", chapterFile.Quality.Quality, localChapter.Quality.Quality, localChapter.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing chapter file(s). Existing quality: {0}. New Quality {1}.", chapterFile.Quality.Quality, localChapter.Quality.Quality);
+                    _logger.Debug("This file isn't a quality upgrade for all chapters. Existing quality: {0}. New Quality {1}. Skipping {2}", chapterFile.Quality.Quality, localWork.Quality.Quality, localWork.Path);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing chapter file(s). Existing quality: {0}. New Quality {1}.", chapterFile.Quality.Quality, localWork.Quality.Quality);
                 }
 
                 // Same quality, propers/repacks are preferred and it is not a revision update. Reject revision downgrade.
 
                 if (qualityCompare == 0 &&
                     downloadPropersAndRepacks != ProperDownloadTypes.DoNotPrefer &&
-                    localChapter.Quality.Revision.CompareTo(chapterFile.Quality.Revision) < 0)
+                    localWork.Quality.Revision.CompareTo(chapterFile.Quality.Revision) < 0)
                 {
-                    _logger.Debug("This file isn't a quality revision upgrade for all chapters. Skipping {0}", localChapter.Path);
+                    _logger.Debug("This file isn't a quality revision upgrade for all chapters. Skipping {0}", localWork.Path);
                     return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing chapter file(s)");
                 }
 
                 var currentFormats = _formatService.ParseCustomFormat(chapterFile);
                 var currentFormatScore = qualityProfile.CalculateCustomFormatScore(currentFormats);
-                var newFormats = localChapter.CustomFormats;
-                var newFormatScore = localChapter.CustomFormatScore;
-                var newFormatsBeforeRename = localChapter.OriginalFileNameCustomFormats;
-                var newFormatScoreBeforeRename = localChapter.OriginalFileNameCustomFormatScore;
+                var newFormats = localWork.CustomFormats;
+                var newFormatScore = localWork.CustomFormatScore;
+                var newFormatsBeforeRename = localWork.OriginalFileNameCustomFormats;
+                var newFormatScoreBeforeRename = localWork.OriginalFileNameCustomFormatScore;
 
                 if (qualityCompare == 0 && newFormatScore < currentFormatScore)
                 {

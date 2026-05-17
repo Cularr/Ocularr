@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.WorkTests
             _chapterCollection = Guid.NewGuid();
         }
 
-        private static Work RemoteWork(Guid id, WorkKind kind, decimal? number)
+        private static Work ForeignWork(Guid id, WorkKind kind, decimal? number)
         {
             return new Work { ForeignWorkId = id, Kind = kind, Number = number, Title = $"{kind} {number}" };
         }
@@ -56,9 +56,9 @@ namespace NzbDrone.Core.Test.WorkTests
                 Series = _series,
                 Works = new List<Work>
                 {
-                    RemoteWork(_volume1, WorkKind.Volume, 1m),
-                    RemoteWork(_chapter1, WorkKind.Chapter, 1m),
-                    RemoteWork(_chapter2, WorkKind.Chapter, 1.5m)
+                    ForeignWork(_volume1, WorkKind.Volume, 1m),
+                    ForeignWork(_chapter1, WorkKind.Chapter, 1m),
+                    ForeignWork(_chapter2, WorkKind.Chapter, 1.5m)
                 },
                 Bindings = new List<ForeignWorkBinding>
                 {
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.WorkTests
 
             var chapter3 = Guid.NewGuid();
             var info = GivenInfo();
-            info.Works.Add(RemoteWork(chapter3, WorkKind.Chapter, 2m));
+            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
 
             Subject.RefreshWorks(_series, info);
 

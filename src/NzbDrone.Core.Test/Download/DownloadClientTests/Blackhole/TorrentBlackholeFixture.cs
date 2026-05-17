@@ -92,19 +92,19 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             _magnetFilePath = Path.ChangeExtension(_filePath, extension);
         }
 
-        protected override RemoteChapter CreateRemoteChapter()
+        protected override RemoteWork CreateRemoteWork()
         {
-            var remoteChapter = base.CreateRemoteChapter();
+            var remoteWork = base.CreateRemoteWork();
             var torrentInfo = new TorrentInfo();
 
-            torrentInfo.Title = remoteChapter.Release.Title;
-            torrentInfo.DownloadUrl = remoteChapter.Release.DownloadUrl;
-            torrentInfo.DownloadProtocol = remoteChapter.Release.DownloadProtocol;
+            torrentInfo.Title = remoteWork.Release.Title;
+            torrentInfo.DownloadUrl = remoteWork.Release.DownloadUrl;
+            torrentInfo.DownloadProtocol = remoteWork.Release.DownloadProtocol;
             torrentInfo.MagnetUrl = "magnet:?xt=urn:btih:755248817d32b00cc853e633ecdc48e4c21bff15&dn=Series.S05E10.PROPER.HDTV.x264-DEFiNE%5Brartv%5D&tr=http%3A%2F%2Ftracker.trackerfix.com%3A80%2Fannounce&tr=udp%3A%2F%2F9.rarbg.me%3A2710&tr=udp%3A%2F%2F9.rarbg.to%3A2710";
 
-            remoteChapter.Release = torrentInfo;
+            remoteWork.Release = torrentInfo;
 
-            return remoteChapter;
+            return remoteWork;
         }
 
         [Test]
@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         [Test]
         public async Task Download_should_download_file_if_it_doesnt_exist()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Once());
@@ -161,10 +161,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             GivenMagnetFilePath();
             Subject.Definition.Settings.As<TorrentBlackholeSettings>().SaveMagnetFiles = true;
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = null;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = null;
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Never());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Never());
@@ -180,10 +180,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             Subject.Definition.Settings.As<TorrentBlackholeSettings>().SaveMagnetFiles = true;
             Subject.Definition.Settings.As<TorrentBlackholeSettings>().MagnetFileExtension = magnetFileExtension;
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = null;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = null;
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Never());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Never());
@@ -195,10 +195,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         public void Download_should_not_save_magnet_if_disabled()
         {
             GivenMagnetFilePath();
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = null;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = null;
 
-            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteChapter, CreateIndexer()));
+            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteWork, CreateIndexer()));
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Never());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Never());
@@ -211,9 +211,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         {
             Subject.Definition.Settings.As<TorrentBlackholeSettings>().SaveMagnetFiles = true;
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Once());
@@ -227,10 +227,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             var illegalTitle = "Saturday Night Live - S38E08 - Jeremy Renner/Maroon 5 [SDTV]";
             var expectedFilename = Path.Combine(_blackholeFolder, "Saturday Night Live - S38E08 - Jeremy Renner+Maroon 5 [SDTV]" + Path.GetExtension(_filePath));
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.Title = illegalTitle;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.Title = illegalTitle;
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(expectedFilename), Times.Once());
@@ -240,10 +240,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         [Test]
         public void Download_should_throw_if_magnet_and_torrent_url_does_not_exist()
         {
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = null;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = null;
 
-            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteChapter, CreateIndexer()));
+            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteWork, CreateIndexer()));
         }
 
         [Test]
@@ -315,9 +315,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         [Test]
         public async Task should_return_null_hash()
         {
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            var result = await Subject.Download(remoteChapter, CreateIndexer());
+            var result = await Subject.Download(remoteWork, CreateIndexer());
 
             result.Should().BeNull();
         }

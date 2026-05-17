@@ -9,10 +9,10 @@ using NzbDrone.Core.Languages;
 
 namespace NzbDrone.Core.Parser.Model
 {
-    public class RemoteChapter
+    public class RemoteWork
     {
         public ReleaseInfo Release { get; set; }
-        public ParsedChapterInfo ParsedChapterInfo { get; set; }
+        public ParsedWorkInfo ParsedWorkInfo { get; set; }
         public SceneMapping SceneMapping { get; set; }
         public int? MappedVolumeNumber { get; set; }
         public Series Series { get; set; }
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Parser.Model
         public List<Language> Languages { get; set; }
         public ReleaseSourceType ReleaseSource { get; set; }
 
-        public RemoteChapter()
+        public RemoteWork()
         {
             Chapters = new List<Chapter>();
             CustomFormats = new List<CustomFormat>();

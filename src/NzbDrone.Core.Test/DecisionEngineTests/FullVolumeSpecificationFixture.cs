@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class FullVolumeSpecificationFixture : CoreTest<FullVolumeSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
@@ -26,9 +26,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(new List<ReleaseProfile>());
 
             var show = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true
                 },
@@ -48,37 +48,37 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_full_volume()
         {
-            _remoteChapter.ParsedChapterInfo.FullVolume = false;
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _remoteWork.ParsedWorkInfo.FullVolume = false;
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_all_chapters_are_released()
         {
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_all_chapters_will_are_released_in_the_next_24_hours()
         {
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_one_chapter_has_not_been_released()
         {
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_an_chapter_does_not_have_an_release_date()
         {
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = null;
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _remoteWork.Chapters.Last().ReleaseDateUtc = null;
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -94,8 +94,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -115,8 +115,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }
 }

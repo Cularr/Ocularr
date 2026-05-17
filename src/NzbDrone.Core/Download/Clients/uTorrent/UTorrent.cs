@@ -57,17 +57,17 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)UTorrentPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)UTorrentPriority.First))
@@ -80,17 +80,17 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromFile(filename, fileContent, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.ComicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)UTorrentPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)UTorrentPriority.First))

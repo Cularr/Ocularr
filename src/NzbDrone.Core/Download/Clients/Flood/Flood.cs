@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Download.Clients.Flood
             _downloadSeedConfigProvider = downloadSeedConfigProvider;
         }
 
-        private static IEnumerable<string> HandleTags(RemoteChapter remoteChapter, FloodSettings settings)
+        private static IEnumerable<string> HandleTags(RemoteWork remoteWork, FloodSettings settings)
         {
             var result = new HashSet<string>();
 
@@ -55,25 +55,25 @@ namespace NzbDrone.Core.Download.Clients.Flood
                     switch (additionalTag)
                     {
                         case (int)AdditionalTags.TitleSlug:
-                            result.Add(remoteChapter.Series.TitleSlug);
+                            result.Add(remoteWork.Series.TitleSlug);
                             break;
                         case (int)AdditionalTags.Quality:
-                            result.Add(remoteChapter.ParsedChapterInfo.Quality.Quality.ToString());
+                            result.Add(remoteWork.ParsedWorkInfo.Quality.Quality.ToString());
                             break;
                         case (int)AdditionalTags.Languages:
-                            result.UnionWith(remoteChapter.Languages.ConvertAll(language => language.ToString()));
+                            result.UnionWith(remoteWork.Languages.ConvertAll(language => language.ToString()));
                             break;
                         case (int)AdditionalTags.ReleaseGroup:
-                            result.Add(remoteChapter.ParsedChapterInfo.ReleaseGroup);
+                            result.Add(remoteWork.ParsedWorkInfo.ReleaseGroup);
                             break;
                         case (int)AdditionalTags.Year:
-                            result.Add(remoteChapter.Series.Year.ToString());
+                            result.Add(remoteWork.Series.Year.ToString());
                             break;
                         case (int)AdditionalTags.Indexer:
-                            result.Add(remoteChapter.Release.Indexer);
+                            result.Add(remoteWork.Release.Indexer);
                             break;
                         case (int)AdditionalTags.Publishers:
-                            result.UnionWith(remoteChapter.Series.Publishers);
+                            result.UnionWith(remoteWork.Series.Publishers);
                             break;
                         default:
                             throw new DownloadClientException("Unexpected additional tag ID");
@@ -87,16 +87,16 @@ namespace NzbDrone.Core.Download.Clients.Flood
         public override string Name => "Flood";
         public override ProviderMessage Message => new ProviderMessage(_localizationService.GetLocalizedString("DownloadClientFloodSettingsRemovalInfo"), ProviderMessageType.Info);
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
-            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteChapter, Settings), Settings);
+            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteWork, Settings), Settings);
 
             return hash;
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
-            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteChapter, Settings), Settings);
+            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteWork, Settings), Settings);
 
             return hash;
         }

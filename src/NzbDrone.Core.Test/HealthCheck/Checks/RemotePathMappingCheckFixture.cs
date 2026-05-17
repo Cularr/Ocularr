@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         public void should_return_ok_on_chapter_imported_event()
         {
             GivenFolderExists(_downloadRootPath);
-            var importEvent = new ChapterImportedEvent(new LocalChapter(), new ChapterFile(), new List<DeletedChapterFile>(), true, new DownloadClientItem());
+            var importEvent = new ChapterImportedEvent(new LocalWork(), new ChapterFile(), new List<DeletedChapterFile>(), true, new DownloadClientItem());
 
             Subject.Check(importEvent).ShouldBeOk();
         }
@@ -184,13 +184,13 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         [Test]
         public void should_return_permissions_error_on_chapter_import_failed_event_if_file_exists()
         {
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 Path = Path.Combine(_downloadItemPath, "file.mkv")
             };
-            GivenFileExists(localChapter.Path);
+            GivenFileExists(localWork.Path);
 
-            var importEvent = new ChapterImportFailedEvent(new Exception(), localChapter, true, new DownloadClientItem());
+            var importEvent = new ChapterImportFailedEvent(new Exception(), localWork, true, new DownloadClientItem());
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "permissions-error");
         }

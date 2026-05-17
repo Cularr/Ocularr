@@ -13,18 +13,18 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
 {
     public interface IAggregationService
     {
-        LocalChapter Augment(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        LocalWork Augment(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 
     public class AggregationService : IAggregationService
     {
-        private readonly IEnumerable<IAggregateLocalChapter> _augmenters;
+        private readonly IEnumerable<IAggregateLocalWork> _augmenters;
         private readonly IDiskProvider _diskProvider;
         private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public AggregationService(IEnumerable<IAggregateLocalChapter> augmenters,
+        public AggregationService(IEnumerable<IAggregateLocalWork> augmenters,
                                  IDiskProvider diskProvider,
                                  IComicFileInfoReader comicFileInfoReader,
                                  IConfigService configService,
@@ -37,43 +37,43 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
             _logger = logger;
         }
 
-        public LocalChapter Augment(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Augment(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localChapter.Path));
+            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localWork.Path));
 
-            if (localChapter.DownloadClientChapterInfo == null &&
-                localChapter.FolderChapterInfo == null &&
-                localChapter.FileChapterInfo == null)
+            if (localWork.DownloadClientChapterInfo == null &&
+                localWork.FolderChapterInfo == null &&
+                localWork.FileChapterInfo == null)
             {
                 if (isMediaFile)
                 {
-                    throw new AugmentingFailedException("Unable to parse chapter info from path: {0}", localChapter.Path);
+                    throw new AugmentingFailedException("Unable to parse chapter info from path: {0}", localWork.Path);
                 }
             }
 
-            localChapter.Size = _diskProvider.GetFileSize(localChapter.Path);
-            localChapter.SceneName = localChapter.SceneSource ? SceneNameCalculator.GetSceneName(localChapter) : null;
+            localWork.Size = _diskProvider.GetFileSize(localWork.Path);
+            localWork.SceneName = localWork.SceneSource ? SceneNameCalculator.GetSceneName(localWork) : null;
 
-            if (isMediaFile && (!localChapter.ExistingFile || _configService.EnableMediaInfo))
+            if (isMediaFile && (!localWork.ExistingFile || _configService.EnableMediaInfo))
             {
-                localChapter.MediaInfo = _comicFileInfoReader.GetComicInfo(localChapter.Path);
+                localWork.MediaInfo = _comicFileInfoReader.GetComicInfo(localWork.Path);
             }
 
             foreach (var augmenter in _augmenters)
             {
                 try
                 {
-                    augmenter.Aggregate(localChapter, downloadClientItem);
+                    augmenter.Aggregate(localWork, downloadClientItem);
                 }
                 catch (Exception ex)
                 {
-                    var message = $"Unable to augment information for file: '{localChapter.Path}'. Series: {localChapter.Series} Error: {ex.Message}";
+                    var message = $"Unable to augment information for file: '{localWork.Path}'. Series: {localWork.Series} Error: {ex.Message}";
 
                     _logger.Warn(ex, message);
                 }
             }
 
-            return localChapter;
+            return localWork;
         }
     }
 }

@@ -7,14 +7,14 @@ namespace NzbDrone.Core.MediaFiles.Events
 {
     public class ChapterImportedEvent : IEvent
     {
-        public LocalChapter ChapterInfo { get; private set; }
+        public LocalWork ChapterInfo { get; private set; }
         public ChapterFile ImportedChapter { get; private set; }
         public List<DeletedChapterFile> OldFiles { get; private set; }
         public bool NewDownload { get; private set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; private set; }
 
-        public ChapterImportedEvent(LocalChapter chapterInfo, ChapterFile importedChapter, List<DeletedChapterFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
+        public ChapterImportedEvent(LocalWork chapterInfo, ChapterFile importedChapter, List<DeletedChapterFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
         {
             ChapterInfo = chapterInfo;
             ImportedChapter = importedChapter;

@@ -170,9 +170,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.RQBitTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -182,10 +182,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.RQBitTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.DownloadUrl = magnetUrl;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.DownloadUrl = magnetUrl;
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().Be(expectedHash);
         }

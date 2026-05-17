@@ -1,4 +1,4 @@
-using FizzWare.NBuilder;
+﻿using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01.WebRip-Viva");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 DownloadClientChapterInfo = downloadClientChapterInfo,
@@ -33,9 +33,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseGroup.Should().Be("Wizzy");
+            localWork.ReleaseGroup.Should().Be("Wizzy");
         }
 
         [Test]
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01.WebRip-Drone");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -51,9 +51,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseGroup.Should().Be("Wizzy");
+            localWork.ReleaseGroup.Should().Be("Wizzy");
         }
 
         [Test]
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Drone");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Viva");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -71,9 +71,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseGroup.Should().Be("Viva");
+            localWork.ReleaseGroup.Should().Be("Viva");
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Drone");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -91,9 +91,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseGroup.Should().Be("Drone");
+            localWork.ReleaseGroup.Should().Be("Drone");
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip-Wizzy");
             var folderChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
             var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01C01.WebRip");
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 FileChapterInfo = fileChapterInfo,
                 FolderChapterInfo = folderChapterInfo,
@@ -111,9 +111,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Series = _series
             };
 
-            Subject.Aggregate(localChapter, null);
+            Subject.Aggregate(localWork, null);
 
-            localChapter.ReleaseGroup.Should().Be("Wizzy");
+            localWork.ReleaseGroup.Should().Be("Wizzy");
         }
     }
 }

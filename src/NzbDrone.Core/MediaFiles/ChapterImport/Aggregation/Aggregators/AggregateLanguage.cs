@@ -8,7 +8,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateLanguage : IAggregateLocalChapter
+    public class AggregateLanguage : IAggregateLocalWork
     {
         public int Order => 1;
 
@@ -22,14 +22,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var languages = new List<Language> { localChapter.Series?.OriginalLanguage ?? Language.Unknown };
+            var languages = new List<Language> { localWork.Series?.OriginalLanguage ?? Language.Unknown };
             var languagesConfidence = Confidence.Default;
 
             foreach (var augmentLanguage in _augmentLanguages)
             {
-                var augmentedLanguage = augmentLanguage.AugmentLanguage(localChapter, downloadClientItem);
+                var augmentedLanguage = augmentLanguage.AugmentLanguage(localWork, downloadClientItem);
                 if (augmentedLanguage == null)
                 {
                     continue;
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
 
-            localChapter.Languages = languages;
+            localWork.Languages = languages;
 
-            return localChapter;
+            return localWork;
         }
     }
 }

@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteChapter?.Chapters != null && trackedDownload.RemoteChapter.Chapters.Any())
+            if (trackedDownload.RemoteWork?.Chapters != null && trackedDownload.RemoteWork.Chapters.Any())
             {
-                foreach (var chapter in trackedDownload.RemoteChapter.Chapters)
+                foreach (var chapter in trackedDownload.RemoteWork.Chapters)
                 {
                     yield return MapQueueItem(trackedDownload, chapter);
                 }
@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Queue
         {
             var queue = new Queue
             {
-                Series = trackedDownload.RemoteChapter?.Series,
+                Series = trackedDownload.RemoteWork?.Series,
                 Chapter = chapter,
-                Languages = trackedDownload.RemoteChapter?.Languages ?? new List<Language> { Language.Unknown },
-                Quality = trackedDownload.RemoteChapter?.ParsedChapterInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Languages = trackedDownload.RemoteWork?.Languages ?? new List<Language> { Language.Unknown },
+                Quality = trackedDownload.RemoteWork?.ParsedWorkInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = Parser.Parser.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 SizeLeft = trackedDownload.DownloadItem.RemainingSize,
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Queue
                 TrackedDownloadState = trackedDownload.State,
                 StatusMessages = trackedDownload.StatusMessages.ToList(),
                 ErrorMessage = trackedDownload.DownloadItem.Message,
-                RemoteChapter = trackedDownload.RemoteChapter,
+                RemoteWork = trackedDownload.RemoteWork,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,
                 Protocol = trackedDownload.Protocol,
                 DownloadClient = trackedDownload.DownloadItem.DownloadClientInfo.Name,

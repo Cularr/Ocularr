@@ -128,24 +128,24 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return queueItems;
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             return _proxy.AddTaskFromUrl(magnetLink,
-                                         GetDownloadDirectory(remoteChapter).EncodeBase64(),
+                                         GetDownloadDirectory(remoteWork).EncodeBase64(),
                                          ToBePaused(),
-                                         ToBeQueuedFirst(remoteChapter),
-                                         GetSeedRatio(remoteChapter),
+                                         ToBeQueuedFirst(remoteWork),
+                                         GetSeedRatio(remoteWork),
                                          Settings);
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             return _proxy.AddTaskFromFile(filename,
                                           fileContent,
-                                          GetDownloadDirectory(remoteChapter).EncodeBase64(),
+                                          GetDownloadDirectory(remoteWork).EncodeBase64(),
                                           ToBePaused(),
-                                          ToBeQueuedFirst(remoteChapter),
-                                          GetSeedRatio(remoteChapter),
+                                          ToBeQueuedFirst(remoteWork),
+                                          GetSeedRatio(remoteWork),
                                           Settings);
         }
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             }
         }
 
-        private string GetDownloadDirectory(RemoteChapter remoteChapter = null)
+        private string GetDownloadDirectory(RemoteWork remoteWork = null)
         {
             string destDir;
 
@@ -205,9 +205,9 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
                 }
             }
 
-            if (remoteChapter?.Release?.Title.IsNotNullOrWhiteSpace() ?? false)
+            if (remoteWork?.Release?.Title.IsNotNullOrWhiteSpace() ?? false)
             {
-                var folderName = FileNameBuilder.CleanFileName(remoteChapter.Release.Title);
+                var folderName = FileNameBuilder.CleanFileName(remoteWork.Release.Title);
                 destDir = $"{destDir}/{folderName}";
             }
 
@@ -219,10 +219,10 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return Settings.AddPaused;
         }
 
-        private bool ToBeQueuedFirst(RemoteChapter remoteChapter)
+        private bool ToBeQueuedFirst(RemoteWork remoteWork)
         {
-            if ((remoteChapter.IsRecentChapter() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
-                (!remoteChapter.IsRecentChapter() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
+            if ((remoteWork.IsRecentChapter() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
+                (!remoteWork.IsRecentChapter() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
             {
                 return true;
             }
@@ -230,14 +230,14 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return false;
         }
 
-        private double? GetSeedRatio(RemoteChapter remoteChapter)
+        private double? GetSeedRatio(RemoteWork remoteWork)
         {
-            if (remoteChapter.SeedConfiguration == null || remoteChapter.SeedConfiguration.Ratio == null)
+            if (remoteWork.SeedConfiguration == null || remoteWork.SeedConfiguration.Ratio == null)
             {
                 return null;
             }
 
-            return remoteChapter.SeedConfiguration.Ratio.Value * 100;
+            return remoteWork.SeedConfiguration.Ratio.Value * 100;
         }
     }
 }
