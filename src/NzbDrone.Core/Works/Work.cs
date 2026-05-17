@@ -25,8 +25,11 @@ namespace NzbDrone.Core.Works
         public int? PageCount { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public bool Monitored { get; set; }
+        public WorkFileState FileState { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public DateTime Added { get; set; }
+
+        public bool HasFile => FileState != WorkFileState.Missing;
 
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
     }

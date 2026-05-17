@@ -7,6 +7,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IWorkFileWorkRepository : IBasicRepository<WorkFileWork>
     {
         List<WorkFileWork> GetByWorkFileId(int workFileId);
+        List<WorkFileWork> GetBySeriesId(int seriesId);
         void DeleteByWorkFileId(int workFileId);
     }
 
@@ -20,6 +21,12 @@ namespace NzbDrone.Core.MediaFiles
         public List<WorkFileWork> GetByWorkFileId(int workFileId)
         {
             return Query(l => l.WorkFileId == workFileId);
+        }
+
+        public List<WorkFileWork> GetBySeriesId(int seriesId)
+        {
+            return Query(Builder().Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
+                                  .Where<WorkFile>(f => f.SeriesId == seriesId));
         }
 
         public void DeleteByWorkFileId(int workFileId)

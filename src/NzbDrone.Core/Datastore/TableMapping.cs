@@ -189,7 +189,8 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
 
-            Mapper.Entity<Work>("Works").RegisterModel();
+            Mapper.Entity<Work>("Works").RegisterModel()
+                  .Ignore(w => w.HasFile);
             Mapper.Entity<WorkBinding>("WorkBindings").RegisterModel();
             Mapper.Entity<WorkCollection>("WorkCollections").RegisterModel()
                   .Ignore(c => c.Synthetic);

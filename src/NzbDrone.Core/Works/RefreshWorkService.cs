@@ -18,18 +18,21 @@ namespace NzbDrone.Core.Works
         private readonly IWorkBindingRepository _bindingRepository;
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkCollectionMemberRepository _memberRepository;
+        private readonly IWorkFileStateService _fileStateService;
         private readonly Logger _logger;
 
         public RefreshWorkService(IWorkRepository workRepository,
                                   IWorkBindingRepository bindingRepository,
                                   IWorkCollectionRepository collectionRepository,
                                   IWorkCollectionMemberRepository memberRepository,
+                                  IWorkFileStateService fileStateService,
                                   Logger logger)
         {
             _workRepository = workRepository;
             _bindingRepository = bindingRepository;
             _collectionRepository = collectionRepository;
             _memberRepository = memberRepository;
+            _fileStateService = fileStateService;
             _logger = logger;
         }
 
@@ -44,6 +47,7 @@ namespace NzbDrone.Core.Works
             var works = SyncWorks(series, seriesInfo.Works);
             SyncCollections(series, seriesInfo.Collections, works);
             SyncBindings(series, seriesInfo.Bindings, works);
+            _fileStateService.Recalculate(series.Id);
 
             _logger.Debug("Finished work refresh for {0}", series);
         }
