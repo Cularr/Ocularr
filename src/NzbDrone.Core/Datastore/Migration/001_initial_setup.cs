@@ -142,6 +142,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("PageCount").AsInt32().Nullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
+                .WithColumn("FileState").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("LastSearchTime").AsDateTime().Nullable()
                 .WithColumn("Added").AsDateTime().NotNullable();
 
