@@ -56,7 +56,7 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-// var localEpsiode = _parsingService.GetLocalChapter(chapterFile.Path, series);
+// var localEpsiode = _parsingService.GetLocalWork(chapterFile.Path, series);
 //
 //                    if (localEpsiode == null || chapters.Count != localEpsiode.Chapters.Count)
 //                    {

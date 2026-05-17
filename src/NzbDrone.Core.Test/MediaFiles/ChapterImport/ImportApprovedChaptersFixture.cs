@@ -46,27 +46,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var chapters = Builder<Chapter>.CreateListOfSize(5)
                                            .Build();
 
-            _rejectedDecisions.Add(new ImportDecision(new LocalChapter(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
-            _rejectedDecisions.Add(new ImportDecision(new LocalChapter(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
-            _rejectedDecisions.Add(new ImportDecision(new LocalChapter(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
-            _rejectedDecisions.ForEach(r => r.LocalChapter.FileChapterInfo = new ParsedChapterInfo());
+            _rejectedDecisions.Add(new ImportDecision(new LocalWork(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
+            _rejectedDecisions.Add(new ImportDecision(new LocalWork(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
+            _rejectedDecisions.Add(new ImportDecision(new LocalWork(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
+            _rejectedDecisions.ForEach(r => r.LocalWork.FileChapterInfo = new ParsedWorkInfo());
 
             foreach (var chapter in chapters)
             {
                 _approvedDecisions.Add(new ImportDecision(
-                                           new LocalChapter
+                                           new LocalWork
                                            {
                                                Series = series,
                                                Chapters = new List<Chapter> { chapter },
                                                Path = Path.Combine(series.Path, "30 Rock - V01S01 - Pilot.pdf"),
                                                Quality = new QualityModel(Quality.HybridMQ),
                                                ReleaseGroup = "DRONE",
-                                               FileChapterInfo = new ParsedChapterInfo()
+                                               FileChapterInfo = new ParsedWorkInfo()
                                            }));
             }
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Setup(s => s.UpgradeChapterFile(It.IsAny<ChapterFile>(), It.IsAny<LocalChapter>(), It.IsAny<bool>()))
+                  .Setup(s => s.UpgradeChapterFile(It.IsAny<ChapterFile>(), It.IsAny<LocalWork>(), It.IsAny<bool>()))
                   .Returns(new ChapterFileMoveResult());
 
             Mocker.GetMock<IHistoryService>()
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         private void GivenNewDownload()
         {
-            _approvedDecisions.ForEach(a => a.LocalChapter.Path = Path.Combine(_downloadClientItem.OutputPath.ToString(), Path.GetFileName(a.LocalChapter.Path)));
+            _approvedDecisions.ForEach(a => a.LocalWork.Path = Path.Combine(_downloadClientItem.OutputPath.ToString(), Path.GetFileName(a.LocalWork.Path)));
         }
 
         private void GivenExistingFileOnDisk()
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var all = new List<ImportDecision>();
             all.AddRange(_approvedDecisions);
-            all.Add(new ImportDecision(_approvedDecisions.First().LocalChapter));
+            all.Add(new ImportDecision(_approvedDecisions.First().LocalWork));
 
             var result = Subject.Import(all, false);
 
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalChapter, false),
+                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false),
                           Times.Once());
         }
 
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, false);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalChapter, false),
+                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false),
                           Times.Never());
         }
 
@@ -174,13 +174,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var fileDecision = _approvedDecisions.First();
-            fileDecision.LocalChapter.Size = 1.Gigabytes();
+            fileDecision.LocalWork.Size = 1.Gigabytes();
 
             var sampleDecision = new ImportDecision(
-                new LocalChapter
+                new LocalWork
                 {
-                    Series = fileDecision.LocalChapter.Series,
-                    Chapters = new List<Chapter> { fileDecision.LocalChapter.Chapters.First() },
+                    Series = fileDecision.LocalWork.Series,
+                    Chapters = new List<Chapter> { fileDecision.LocalWork.Chapters.First() },
                     Path = @"C:\Test\Series\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.HybridMQ),
                     Size = 80.Megabytes()
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             results.Should().HaveCount(all.Count);
             results.Should().ContainSingle(d => d.Result == ImportResultType.Imported);
-            results.Should().ContainSingle(d => d.Result == ImportResultType.Imported && d.ImportDecision.LocalChapter.Size == fileDecision.LocalChapter.Size);
+            results.Should().ContainSingle(d => d.Result == ImportResultType.Imported && d.ImportDecision.LocalWork.Size == fileDecision.LocalWork.Size);
         }
 
         [Test]
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalChapter, true), Times.Once());
+                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, true), Times.Once());
         }
 
         [Test]
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem, ImportMode.Move);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalChapter, false), Times.Once());
+                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false), Times.Once());
         }
 
         [Test]
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var path = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), fileName);
 
             _downloadClientItem.OutputPath = new OsPath(path);
-            _approvedDecisions.First().LocalChapter.Path = path;
+            _approvedDecisions.First().LocalWork.Path = path;
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
-            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, name + ".epub");
+            _approvedDecisions.First().LocalWork.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
@@ -258,7 +258,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Comic\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
-            _approvedDecisions.First().LocalChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
+            _approvedDecisions.First().LocalWork.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
@@ -270,10 +270,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".cbr");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, "subfolder", name + ".cbr");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
@@ -287,10 +287,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = @"C:\";
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".epub");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
@@ -304,10 +304,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = "/";
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".epub");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
@@ -321,10 +321,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = @"\\server\share";
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, name + ".epub");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
@@ -336,11 +336,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
             _downloadClientItem.OutputPath = new OsPath(Path.Combine(@"C:\Test\Unsorted\Comic-Other\".AsOsAgnostic(), name));
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
@@ -365,11 +365,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
-            var localChapter = _approvedDecisions.First().LocalChapter;
+            var localWork = _approvedDecisions.First().LocalWork;
 
             _downloadClientItem.OutputPath = default(OsPath);
-            localChapter.FolderChapterInfo = new ParsedChapterInfo { ReleaseTitle = name };
-            localChapter.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
+            localWork.FolderChapterInfo = new ParsedWorkInfo { ReleaseTitle = name };
+            localWork.Path = Path.Combine(outputPath, "subfolder", name + ".epub");
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
@@ -380,12 +380,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_include_scene_name_with_new_downloads()
         {
             var firstDecision = _approvedDecisions.First();
-            firstDecision.LocalChapter.SceneName = "Series.Title.V01C01.dvdrip-DRONE";
+            firstDecision.LocalWork.SceneName = "Series.Title.V01C01.dvdrip-DRONE";
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.Is<ChapterFile>(e => e.SceneName == firstDecision.LocalChapter.SceneName), _approvedDecisions.First().LocalChapter, false),
+                  .Verify(v => v.UpgradeChapterFile(It.Is<ChapterFile>(e => e.SceneName == firstDecision.LocalWork.SceneName), _approvedDecisions.First().LocalWork, false),
                       Times.Once());
         }
 
@@ -395,8 +395,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitDecision = _approvedDecisions.First();
-            splitDecision.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
-            splitDecision.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
                 SplitPart = 1,
@@ -421,8 +421,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart1 = _approvedDecisions[0];
-            splitPart1.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
-            splitPart1.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            splitPart1.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart1.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
                 SplitPart = 1,
@@ -430,11 +430,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 ChapterNumbers = [1],
                 ReleaseGroup = "DRONE"
             };
-            splitPart1.LocalChapter.ReleaseGroup = "DRONE";
+            splitPart1.LocalWork.ReleaseGroup = "DRONE";
 
             var splitPart2 = _approvedDecisions[1];
-            splitPart2.LocalChapter.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2.cbz".AsOsAgnostic();
-            splitPart2.LocalChapter.FileChapterInfo = new ParsedChapterInfo
+            splitPart2.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2.cbz".AsOsAgnostic();
+            splitPart2.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
                 SplitPart = 2,
@@ -442,10 +442,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 ChapterNumbers = [1],
                 ReleaseGroup = "DRONE"
             };
-            splitPart2.LocalChapter.ReleaseGroup = "DRONE";
+            splitPart2.LocalWork.ReleaseGroup = "DRONE";
 
-            splitPart1.LocalChapter.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
-            splitPart2.LocalChapter.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
+            splitPart1.LocalWork.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
+            splitPart2.LocalWork.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
 
             var results = Subject.Import(new List<ImportDecision> { splitPart1, splitPart2 }, false);
 

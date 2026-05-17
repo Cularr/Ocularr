@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     {
         private readonly string _volumeName = "series.title.v02.scan.x264-scanlator";
         private readonly string _chapterName = "series.title.v02c23.scan.x264-scanlator";
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var chapter = Builder<Chapter>.CreateNew()
                                           .Build();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Series = series,
                 Chapters = new List<Chapter> { chapter },
@@ -53,108 +53,108 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_download_client_item_title_as_scene_name()
         {
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _chapterName
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .Be(_chapterName);
         }
 
         [Test]
         public void should_not_use_download_client_item_title_as_scene_name_if_full_volume()
         {
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _volumeName,
                 FullVolume = true
             };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
                                      .AsOsAgnostic();
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
         [Test]
         public void should_not_use_download_client_item_title_as_scene_name_if_there_are_other_media_files()
         {
-            _localChapter.OtherMediaFiles = true;
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.OtherMediaFiles = true;
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _volumeName,
                 FullVolume = false
             };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName)
                                      .AsOsAgnostic();
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
         [Test]
         public void should_use_file_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName + ".cbz")
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _volumeName, _chapterName + ".cbz")
                                      .AsOsAgnostic();
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .Be(_chapterName);
         }
 
         [Test]
         public void should_not_use_file_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
         [Test]
         public void should_use_folder_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _chapterName
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .Be(_chapterName);
         }
 
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = "aaaaa"
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_volume()
         {
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.epub")
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.epub")
                                      .AsOsAgnostic();
 
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _volumeName,
                 FullVolume = true
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
@@ -163,41 +163,41 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             var batchName = "[Scanlator] Series Title (V01-V62) [ScanHD] (Batch)";
 
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 FullVolume = false,
                 ReleaseTitle = batchName
             };
 
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", batchName, "[Scanlator] Series Title - V01C14 [ScanHD].cbz")
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", batchName, "[Scanlator] Series Title - V01C14 [ScanHD].cbz")
                                      .AsOsAgnostic();
 
-            _localChapter.OtherMediaFiles = true;
+            _localWork.OtherMediaFiles = true;
 
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _volumeName,
                 FullVolume = false
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
         [Test]
         public void should_not_use_folder_name_as_scenename_if_there_are_other_media_files()
         {
-            _localChapter.OtherMediaFiles = true;
-            _localChapter.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
+            _localWork.OtherMediaFiles = true;
+            _localWork.Path = Path.Combine(@"C:\Test\Unsorted Comic", _chapterName, "aaaaa.cbz")
                                      .AsOsAgnostic();
 
-            _localChapter.FolderChapterInfo = new ParsedChapterInfo
+            _localWork.FolderChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _volumeName,
                 FullVolume = false
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .BeNull();
         }
 
@@ -207,12 +207,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [TestCase(".nzb")]
         public void should_remove_extension_from_nzb_title_for_scene_name(string extension)
         {
-            _localChapter.DownloadClientChapterInfo = new ParsedChapterInfo
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _chapterName + extension
             };
 
-            SceneNameCalculator.GetSceneName(_localChapter).Should()
+            SceneNameCalculator.GetSceneName(_localWork).Should()
                                .Be(_chapterName);
         }
     }

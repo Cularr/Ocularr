@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             _chapters = new List<Chapter>();
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Chapters = _chapters)
                                                       .Build();
 
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                                          .Build();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
-                                                       .With(t => t.RemoteChapter = remoteChapter)
+                                                       .With(t => t.RemoteWork = remoteWork)
                                                        .With(t => t.DownloadItem = downloadItem)
                                                        .Build();
 

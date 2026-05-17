@@ -8,26 +8,26 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateComicInfo : IAggregateLocalChapter
+    public class AggregateComicInfo : IAggregateLocalWork
     {
         public int Order => 2;
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var mediaInfo = localChapter.MediaInfo;
+            var mediaInfo = localWork.MediaInfo;
             if (mediaInfo == null)
             {
-                return localChapter;
+                return localWork;
             }
 
-            localChapter.FileChapterInfo ??= new ParsedChapterInfo();
-            AugmentFromMediaInfo(localChapter.FileChapterInfo, mediaInfo);
-            AugmentLanguages(localChapter, mediaInfo);
+            localWork.FileChapterInfo ??= new ParsedWorkInfo();
+            AugmentFromMediaInfo(localWork.FileChapterInfo, mediaInfo);
+            AugmentLanguages(localWork, mediaInfo);
 
-            return localChapter;
+            return localWork;
         }
 
-        private void AugmentFromMediaInfo(ParsedChapterInfo chapterInfo, ComicMediaInfoModel mediaInfo)
+        private void AugmentFromMediaInfo(ParsedWorkInfo chapterInfo, ComicMediaInfoModel mediaInfo)
         {
             if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Series.IsNullOrWhiteSpace())
             {
@@ -68,11 +68,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             }
         }
 
-        private void AugmentLanguages(LocalChapter localChapter, ComicMediaInfoModel mediaInfo)
+        private void AugmentLanguages(LocalWork localWork, ComicMediaInfoModel mediaInfo)
         {
-            if (localChapter.Languages != null &&
-                localChapter.Languages.Count > 0 &&
-                !localChapter.Languages.All(l => l == Language.Unknown))
+            if (localWork.Languages != null &&
+                localWork.Languages.Count > 0 &&
+                !localWork.Languages.All(l => l == Language.Unknown))
             {
                 return;
             }
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             var isoLanguage = IsoLanguages.Find(mediaInfo.LanguageISO);
             if (isoLanguage != null)
             {
-                localChapter.Languages = [isoLanguage.Language];
+                localWork.Languages = [isoLanguage.Language];
             }
         }
     }

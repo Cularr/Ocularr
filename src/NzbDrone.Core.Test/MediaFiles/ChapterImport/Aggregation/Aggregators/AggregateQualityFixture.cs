@@ -33,16 +33,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _mediaInfoAugmenter.SetupGet(s => s.Order).Returns(4);
             _releaseNameAugmenter.SetupGet(s => s.Order).Returns(5);
 
-            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                                .Returns(AugmentQualityResult.ResolutionOnly(ResolutionTier.HQ, Confidence.MediaInfo));
 
-            _fileExtensionAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _fileExtensionAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                                    .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Fallback, ResolutionTier.MQ, Confidence.Fallback, new Revision(), Confidence.Fallback));
 
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                           .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(), Confidence.Default));
 
-            _releaseNameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _releaseNameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                                  .Returns(AugmentQualityResult.SourceOnly(QualitySource.Retail, Confidence.MediaInfo));
         }
 
@@ -55,12 +55,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         public void should_return_HDTV720_from_extension_when_other_augments_are_null()
         {
             var nullMock = new Mock<IAugmentQuality>();
-            nullMock.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
-                    .Returns<LocalChapter, DownloadClientItem>((l, d) => null);
+            nullMock.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                    .Returns<LocalWork, DownloadClientItem>((l, d) => null);
 
             GivenAugmenters(_fileExtensionAugmenter, nullMock);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Extension);
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             GivenAugmenters(_fileExtensionAugmenter, _nameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             GivenAugmenters(_fileExtensionAugmenter, _mediaInfoAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Extension);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             GivenAugmenters(_nameAugmenter, _mediaInfoAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             GivenAugmenters(_nameAugmenter, _releaseNameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), new DownloadClientItem());
+            var result = Subject.Aggregate(new LocalWork(), new DownloadClientItem());
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             GivenAugmenters(_nameAugmenter, _releaseNameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), new DownloadClientItem());
+            var result = Subject.Aggregate(new LocalWork(), new DownloadClientItem());
 
             result.Quality.Revision.Version.Should().Be(1);
             result.Quality.RevisionDetectionSource.Should().Be(QualityDetectionSource.Unknown);
@@ -129,12 +129,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_version_2_when_name_indicates_proper()
         {
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                           .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(2), Confidence.Tag));
 
             GivenAugmenters(_nameAugmenter, _releaseNameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), new DownloadClientItem());
+            var result = Subject.Aggregate(new LocalWork(), new DownloadClientItem());
 
             result.Quality.Revision.Version.Should().Be(2);
             result.Quality.RevisionDetectionSource.Should().Be(QualityDetectionSource.Name);
@@ -143,12 +143,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_version_0_when_file_name_indicates_v0()
         {
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                           .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(0), Confidence.Tag));
 
             GivenAugmenters(_nameAugmenter, _releaseNameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), new DownloadClientItem());
+            var result = Subject.Aggregate(new LocalWork(), new DownloadClientItem());
 
             result.Quality.Revision.Version.Should().Be(0);
             result.Quality.RevisionDetectionSource.Should().Be(QualityDetectionSource.Name);
@@ -157,15 +157,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_version_2_when_file_name_indicates_v0_and_release_name_indicates_v2()
         {
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                           .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(0), Confidence.Tag));
 
-            _releaseNameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _releaseNameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                                  .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(2), Confidence.Tag));
 
             GivenAugmenters(_nameAugmenter, _releaseNameAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), new DownloadClientItem());
+            var result = Subject.Aggregate(new LocalWork(), new DownloadClientItem());
 
             result.Quality.Revision.Version.Should().Be(2);
             result.Quality.RevisionDetectionSource.Should().Be(QualityDetectionSource.Name);
@@ -174,15 +174,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_HybridSD_when_Hybrid_came_from_name_and_mediainfo_indicates_SD()
         {
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new AugmentQualityResult(QualitySource.Hybrid, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(0), Confidence.Tag));
 
-            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                 .Returns(AugmentQualityResult.ResolutionOnly(ResolutionTier.LQ, Confidence.MediaInfo));
 
             GivenAugmenters(_nameAugmenter, _mediaInfoAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);
@@ -192,15 +192,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_ScanSD_when_ScanHD_came_from_name_and_mediainfo_indicates_SD()
         {
-            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _nameAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new AugmentQualityResult(QualitySource.Scan, Confidence.Default, ResolutionTier.LQ, Confidence.Default, new Revision(0), Confidence.Tag));
 
-            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            _mediaInfoAugmenter.Setup(s => s.AugmentQuality(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                 .Returns(AugmentQualityResult.ResolutionOnly(ResolutionTier.LQ, Confidence.MediaInfo));
 
             GivenAugmenters(_nameAugmenter, _mediaInfoAugmenter);
 
-            var result = Subject.Aggregate(new LocalChapter(), null);
+            var result = Subject.Aggregate(new LocalWork(), null);
 
             result.Quality.SourceDetectionSource.Should().Be(QualityDetectionSource.Name);
             result.Quality.ResolutionDetectionSource.Should().Be(QualityDetectionSource.MediaInfo);

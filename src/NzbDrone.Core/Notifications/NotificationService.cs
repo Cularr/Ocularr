@@ -104,6 +104,7 @@ namespace NzbDrone.Core.Notifications
                 return true;
             }
 
+
             if (definition.Tags.Intersect(series.Tags).Any())
             {
                 _logger.Debug("Notification and series have one or more intersecting tags.");
@@ -142,9 +143,9 @@ namespace NzbDrone.Core.Notifications
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Chapter.Series, message.Chapter.Chapters, message.Chapter.ParsedChapterInfo.Quality),
+                Message = GetMessage(message.Chapter.Series, message.Chapter.Chapters, message.Chapter.ParsedWorkInfo.Quality),
                 Series = message.Chapter.Series,
-                Quality = message.Chapter.ParsedChapterInfo.Quality,
+                Quality = message.Chapter.ParsedWorkInfo.Quality,
                 Chapter = message.Chapter,
                 DownloadClientType = message.DownloadClient,
                 DownloadClientName = message.DownloadClientName,
@@ -214,15 +215,15 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(DownloadCompletedEvent message)
         {
-            var series = message.TrackedDownload.RemoteChapter.Series;
-            var chapters = message.TrackedDownload.RemoteChapter.Chapters;
-            var parsedChapterInfo = message.TrackedDownload.RemoteChapter.ParsedChapterInfo;
+            var series = message.TrackedDownload.RemoteWork.Series;
+            var chapters = message.TrackedDownload.RemoteWork.Chapters;
+            var parsedWorkInfo = message.TrackedDownload.RemoteWork.ParsedWorkInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedChapterInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedChapterInfo.Quality)
-                    : GetMessage(series, chapters, parsedChapterInfo.Quality),
+                Message = parsedWorkInfo.FullVolume
+                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedWorkInfo.Quality)
+                    : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
                 Chapters = chapters,
                 ChapterFiles = message.ChapterFiles,
@@ -231,8 +232,8 @@ namespace NzbDrone.Core.Notifications
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
                 DestinationPath = message.ChapterFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
-                ReleaseGroup = parsedChapterInfo.ReleaseGroup,
-                ReleaseQuality = parsedChapterInfo.Quality
+                ReleaseGroup = parsedWorkInfo.ReleaseGroup,
+                ReleaseQuality = parsedWorkInfo.Quality
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
@@ -260,21 +261,21 @@ namespace NzbDrone.Core.Notifications
         {
             var series = message.Series;
             var chapters = message.Chapters;
-            var parsedChapterInfo = message.ParsedChapterInfo;
+            var parsedWorkInfo = message.ParsedWorkInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedChapterInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedChapterInfo.Quality)
-                    : GetMessage(series, chapters, parsedChapterInfo.Quality),
+                Message = parsedWorkInfo.FullVolume
+                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedWorkInfo.Quality)
+                    : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
                 Chapters = chapters,
                 ChapterFiles = message.ChapterFiles,
                 SourcePath = message.SourcePath,
-                SourceTitle = parsedChapterInfo.ReleaseTitle,
+                SourceTitle = parsedWorkInfo.ReleaseTitle,
                 DestinationPath = message.ChapterFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
-                ReleaseGroup = parsedChapterInfo.ReleaseGroup,
-                ReleaseQuality = parsedChapterInfo.Quality
+                ReleaseGroup = parsedWorkInfo.ReleaseGroup,
+                ReleaseQuality = parsedWorkInfo.Quality
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
@@ -347,7 +348,7 @@ namespace NzbDrone.Core.Notifications
 
             if (series != null)
             {
-                mess = GetMessage(series, message.Chapter.Chapters, message.Chapter.ParsedChapterInfo.Quality);
+                mess = GetMessage(series, message.Chapter.Chapters, message.Chapter.ParsedWorkInfo.Quality);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -364,7 +365,7 @@ namespace NzbDrone.Core.Notifications
             {
                 Message = mess,
                 Series = series,
-                Quality = message.Chapter?.ParsedChapterInfo.Quality,
+                Quality = message.Chapter?.ParsedWorkInfo.Quality,
                 Chapter = message.Chapter,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,

@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private HistorySpecification _upgradeHistory;
 
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private Tuple<QualityModel, Language> _upgradableQuality;
         private Tuple<QualityModel, Language> _notupgradableQuality;
         private Series _fakeSeries;
@@ -62,18 +62,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 })
                 .Build();
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = _fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = _fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_not_be_upgradable_if_chapter_is_of_same_quality_as_existing()
         {
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.English);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_not_be_upgradable_if_cutoff_already_met()
         {
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailHQ, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.Spanish);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
@@ -221,7 +221,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             GivenCdhDisabled();
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.RetailHQ.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.RetailHQ, new Revision(version: 1)), Language.Spanish);
 
             GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), ChapterHistoryEventType.Grabbed);

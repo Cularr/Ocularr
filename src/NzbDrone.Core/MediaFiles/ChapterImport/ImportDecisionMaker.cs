@@ -16,9 +16,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     {
         List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series);
         List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, bool filterExistingFiles);
-        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource);
-        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles);
-        ImportDecision GetDecision(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 
     public class ImportDecisionMaker : IMakeImportDecision
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IDiskProvider _diskProvider;
         private readonly IDetectSample _detectSample;
         private readonly ITrackedDownloadService _trackedDownloadService;
-        private readonly ILocalChapterCustomFormatCalculationService _formatCalculator;
+        private readonly ILocalWorkCustomFormatCalculationService _formatCalculator;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification> specifications,
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                    IDiskProvider diskProvider,
                                    IDetectSample detectSample,
                                    ITrackedDownloadService trackedDownloadService,
-                                   ILocalChapterCustomFormatCalculationService formatCalculator,
+                                   ILocalWorkCustomFormatCalculationService formatCalculator,
                                    Logger logger)
         {
             _specifications = specifications;
@@ -61,12 +61,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return GetImportDecisions(mediaFiles, series, null, null, null, false, filterExistingFiles);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource)
         {
             return GetImportDecisions(mediaFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo, bool sceneSource, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles)
         {
             var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(mediaFiles.ToList(), series) : mediaFiles.ToList();
 
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             foreach (var file in newFiles)
             {
-                var localChapter = new LocalChapter
+                var localWork = new LocalWork
                 {
                     Series = series,
                     DownloadClientChapterInfo = downloadClientItemInfo,
@@ -92,50 +92,50 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     OtherMediaFiles = nonSampleMediaFileCount > 1
                 };
 
-                decisions.AddIfNotNull(GetDecision(localChapter, downloadClientItem, nonSampleMediaFileCount > 1));
+                decisions.AddIfNotNull(GetDecision(localWork, downloadClientItem, nonSampleMediaFileCount > 1));
             }
 
             return decisions;
         }
 
-        public ImportDecision GetDecision(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var reasons = _specifications.Select(c => EvaluateSpec(c, localChapter, downloadClientItem))
+            var reasons = _specifications.Select(c => EvaluateSpec(c, localWork, downloadClientItem))
                                          .Where(c => c != null);
 
-            return new ImportDecision(localChapter, reasons.ToArray());
+            return new ImportDecision(localWork, reasons.ToArray());
         }
 
-        private ImportDecision GetDecision(LocalChapter localChapter, DownloadClientItem downloadClientItem, bool otherFiles)
+        private ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem, bool otherFiles)
         {
             ImportDecision decision = null;
 
             try
             {
-                var fileChapterInfo = Parser.Parser.ParsePath(localChapter.Path);
+                var fileChapterInfo = Parser.Parser.ParsePath(localWork.Path);
 
-                localChapter.FileChapterInfo = fileChapterInfo;
-                localChapter.Size = _diskProvider.GetFileSize(localChapter.Path);
-                localChapter.ReleaseType = localChapter.DownloadClientChapterInfo?.ReleaseType ??
-                                           localChapter.FolderChapterInfo?.ReleaseType ??
-                                           localChapter.FileChapterInfo?.ReleaseType ??
+                localWork.FileChapterInfo = fileChapterInfo;
+                localWork.Size = _diskProvider.GetFileSize(localWork.Path);
+                localWork.ReleaseType = localWork.DownloadClientChapterInfo?.ReleaseType ??
+                                           localWork.FolderChapterInfo?.ReleaseType ??
+                                           localWork.FileChapterInfo?.ReleaseType ??
                                            ReleaseType.Unknown;
 
-                _aggregationService.Augment(localChapter, downloadClientItem);
+                _aggregationService.Augment(localWork, downloadClientItem);
 
-                if (localChapter.Chapters.Empty())
+                if (localWork.Chapters.Empty())
                 {
-                    if (IsPartialVolume(localChapter))
+                    if (IsPartialVolume(localWork))
                     {
-                        decision = new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.PartialVolume, "Partial volume packs are not supported"));
+                        decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.PartialVolume, "Partial volume packs are not supported"));
                     }
-                    else if (IsVolumeExtra(localChapter))
+                    else if (IsVolumeExtra(localWork))
                     {
-                        decision = new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.VolumeExtra, "Extras are not supported"));
+                        decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.VolumeExtra, "Extras are not supported"));
                     }
                     else
                     {
-                        decision = new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.InvalidVolumeOrChapter, "Invalid volume or chapter"));
+                        decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.InvalidVolumeOrChapter, "Invalid volume or chapter"));
                     }
                 }
                 else
@@ -144,31 +144,31 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     {
                         var trackedDownload = _trackedDownloadService.Find(downloadClientItem.DownloadId);
 
-                        if (trackedDownload?.RemoteChapter?.Release?.IndexerFlags != null)
+                        if (trackedDownload?.RemoteWork?.Release?.IndexerFlags != null)
                         {
-                            localChapter.IndexerFlags = trackedDownload.RemoteChapter.Release.IndexerFlags;
+                            localWork.IndexerFlags = trackedDownload.RemoteWork.Release.IndexerFlags;
                         }
                     }
 
-                    _formatCalculator.UpdateChapterCustomFormats(localChapter);
+                    _formatCalculator.UpdateChapterCustomFormats(localWork);
 
-                    decision = GetDecision(localChapter, downloadClientItem);
+                    decision = GetDecision(localWork, downloadClientItem);
                 }
             }
             catch (AugmentingFailedException)
             {
-                decision = new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
+                decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Couldn't import file. {0}", localChapter.Path);
+                _logger.Error(ex, "Couldn't import file. {0}", localWork.Path);
 
-                decision = new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.Error, "Unexpected error processing file"));
+                decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.Error, "Unexpected error processing file"));
             }
 
             if (decision == null)
             {
-                _logger.Error("Unable to make a decision on {0}", localChapter.Path);
+                _logger.Error("Unable to make a decision on {0}", localWork.Path);
             }
             else if (decision.Rejections.Any())
             {
@@ -182,11 +182,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return decision;
         }
 
-        private ImportRejection EvaluateSpec(IImportDecisionEngineSpecification spec, LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        private ImportRejection EvaluateSpec(IImportDecisionEngineSpecification spec, LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(localChapter, downloadClientItem);
+                var result = spec.IsSatisfiedBy(localWork, downloadClientItem);
 
                 if (!result.Accepted)
                 {
@@ -195,16 +195,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             }
             catch (Exception e)
             {
-                // e.Data.Add("report", remoteChapter.Report.ToJson());
-                // e.Data.Add("parsed", remoteChapter.ParsedChapterInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", localChapter.Path);
+                // e.Data.Add("report", remoteWork.Report.ToJson());
+                // e.Data.Add("parsed", remoteWork.ParsedWorkInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", localWork.Path);
                 return new ImportRejection(ImportRejectionReason.DecisionError, $"{spec.GetType().Name}: {e.Message}");
             }
 
             return null;
         }
 
-        private int GetNonSampleMediaFileCount(List<string> mediaFiles, Series series, ParsedChapterInfo downloadClientItemInfo, ParsedChapterInfo folderInfo)
+        private int GetNonSampleMediaFileCount(List<string> mediaFiles, Series series, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo)
         {
             var isPossibleSpecialChapter = downloadClientItemInfo?.IsPossibleSpecialChapter ?? false;
 
@@ -224,11 +224,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             });
         }
 
-        private bool IsPartialVolume(LocalChapter localChapter)
+        private bool IsPartialVolume(LocalWork localWork)
         {
-            var downloadClientChapterInfo = localChapter.DownloadClientChapterInfo;
-            var folderChapterInfo = localChapter.FolderChapterInfo;
-            var fileChapterInfo = localChapter.FileChapterInfo;
+            var downloadClientChapterInfo = localWork.DownloadClientChapterInfo;
+            var folderChapterInfo = localWork.FolderChapterInfo;
+            var fileChapterInfo = localWork.FileChapterInfo;
 
             if (downloadClientChapterInfo != null && downloadClientChapterInfo.IsPartialVolume)
             {
@@ -248,11 +248,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return false;
         }
 
-        private bool IsVolumeExtra(LocalChapter localChapter)
+        private bool IsVolumeExtra(LocalWork localWork)
         {
-            var downloadClientChapterInfo = localChapter.DownloadClientChapterInfo;
-            var folderChapterInfo = localChapter.FolderChapterInfo;
-            var fileChapterInfo = localChapter.FileChapterInfo;
+            var downloadClientChapterInfo = localWork.DownloadClientChapterInfo;
+            var folderChapterInfo = localWork.FolderChapterInfo;
+            var fileChapterInfo = localWork.FileChapterInfo;
 
             if (downloadClientChapterInfo != null && downloadClientChapterInfo.IsVolumeExtra)
             {

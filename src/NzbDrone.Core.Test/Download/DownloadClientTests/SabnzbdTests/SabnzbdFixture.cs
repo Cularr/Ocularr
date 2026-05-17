@@ -305,10 +305,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Release.Title = title;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.Title = title;
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<ISabnzbdProxy>()
                 .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), filename, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SabnzbdSettings>()), Times.Once());
@@ -319,9 +319,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -360,14 +360,14 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                     .Setup(s => s.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)SabnzbdPriority.High, It.IsAny<SabnzbdSettings>()))
                     .Returns(new SabnzbdAddResponse { Ids = new List<string> { "sonarrtest" } });
 
-            var remoteChapter = CreateRemoteChapter();
-            remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                       .All()
                                                       .With(e => e.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT))
                                                       .Build()
                                                       .ToList();
 
-            await Subject.Download(remoteChapter, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<ISabnzbdProxy>()
                   .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)SabnzbdPriority.High, It.IsAny<SabnzbdSettings>()), Times.Once());

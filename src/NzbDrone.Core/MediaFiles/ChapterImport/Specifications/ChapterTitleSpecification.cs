@@ -28,11 +28,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.ExistingFile)
+            if (localWork.ExistingFile)
             {
-                _logger.Debug("{0} is in series folder, skipping check", localChapter.Path);
+                _logger.Debug("{0} is in series folder, skipping check", localWork.Path);
                 return ImportSpecDecision.Accept();
             }
 
@@ -44,13 +44,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            if (!_buildFileNames.RequiresChapterTitle(localChapter.Series, localChapter.Chapters))
+            if (!_buildFileNames.RequiresChapterTitle(localWork.Series, localWork.Chapters))
             {
                 _logger.Debug("File name format does not require chapter title, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            var chapters = localChapter.Chapters;
+            var chapters = localWork.Chapters;
             var firstChapter = chapters.First();
             var chaptersInVolume = _chapterService.GetChaptersByVolume(firstChapter.SeriesId, firstChapter.ChapterNumber);
             var allChaptersOnTheSameDay = firstChapter.ReleaseDateUtc.HasValue && chapters.All(e =>

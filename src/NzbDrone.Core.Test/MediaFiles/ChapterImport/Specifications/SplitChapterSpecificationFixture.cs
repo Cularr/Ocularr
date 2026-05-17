@@ -14,15 +14,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     [TestFixture]
     public class SplitChapterSpecificationFixture : CoreTest<SplitChapterSpecification>
     {
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
         {
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = "/media/test.cbz",
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     SplitPart = 2,
@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_non_split_chapter()
         {
-            _localChapter.FileChapterInfo.IsSplitChapter = false;
+            _localWork.FileChapterInfo.IsSplitChapter = false;
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeTrue();
         }
@@ -51,10 +51,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_accept_when_validator_passes()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Accept());
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeTrue();
         }
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_reject_when_full_chapter_exists()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.FullChapterAvailable, "Full chapter exists"));
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(ImportRejectionReason.SplitChapterFullExists);
@@ -76,10 +76,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_reject_with_release_group_mismatch_reason()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.ReleaseGroupMismatch, "Mismatch"));
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(ImportRejectionReason.SplitChapterReleaseGroupMismatch);
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_reject_with_duplicate_part_reason()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.DuplicatePart, "Duplicate"));
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(ImportRejectionReason.SplitChapterDuplicate);
@@ -102,10 +102,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_reject_with_generic_incompatible_reason_for_unknown_validation_reason()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.NamingPatternMismatch, "Naming mismatch"));
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(ImportRejectionReason.SplitChapterIncompatible);
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_collect_existing_split_files_from_all_chapters()
         {
-            _localChapter.Chapters =
+            _localWork.Chapters =
             [
                 new Comic.Chapter { Id = 10 },
                 new Comic.Chapter { Id = 20 }
@@ -131,11 +131,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.GetSplitFilesForChapter(20))
                 .Returns(chapter20Files);
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForImport(It.IsAny<LocalChapter>(), It.IsAny<List<ChapterFile>>()))
-                .Callback<LocalChapter, List<ChapterFile>>((_, files) => filesPassedToValidator = files)
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<ChapterFile>>()))
+                .Callback<LocalWork, List<ChapterFile>>((_, files) => filesPassedToValidator = files)
                 .Returns(SplitChapterValidationResult.Accept());
 
-            var result = Subject.IsSatisfiedBy(_localChapter, null);
+            var result = Subject.IsSatisfiedBy(_localWork, null);
 
             result.Accepted.Should().BeTrue();
             filesPassedToValidator.Should().NotBeNull();

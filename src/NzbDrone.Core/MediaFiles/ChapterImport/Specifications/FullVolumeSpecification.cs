@@ -13,11 +13,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var fullVolume = (localChapter.FileChapterInfo?.FullVolume ?? false) ||
-                             (localChapter.FolderChapterInfo?.FullVolume ?? false) ||
-                             (localChapter.DownloadClientChapterInfo?.FullVolume ?? false);
+            var fullVolume = (localWork.FileChapterInfo?.FullVolume ?? false) ||
+                             (localWork.FolderChapterInfo?.FullVolume ?? false) ||
+                             (localWork.DownloadClientChapterInfo?.FullVolume ?? false);
 
             if (fullVolume)
             {

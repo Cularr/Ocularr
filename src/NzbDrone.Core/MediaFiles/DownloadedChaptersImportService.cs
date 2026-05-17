@@ -269,7 +269,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid media file, filename starts with '._'")), "Invalid media file, filename starts with '._'")
+                           new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid media file, filename starts with '._'")), "Invalid media file, filename starts with '._'")
                        };
             }
 
@@ -279,7 +279,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName },
+                    new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
                             new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {extension}")),
                         $"Caution: Found potentially dangerous file with extension: {extension}")
                 };
@@ -289,7 +289,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName },
+                    new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
                             new ImportRejection(ImportRejectionReason.ExecutableFile, $"Caution: Found executable file with extension: '{extension}'")),
                         $"Caution: Found executable file with extension: '{extension}'")
                 };
@@ -299,7 +299,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalChapter
+                    new ImportResult(new ImportDecision(new LocalWork
                             {
                                 Path = fileInfo.FullName
                             },
@@ -314,7 +314,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalChapter { Path = fileInfo.FullName },
+                           new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
                                new ImportRejection(ImportRejectionReason.UnsupportedExtension, $"Invalid video file, unsupported extension: '{extension}'")),
                                $"Invalid media file, unsupported extension: '{extension}'")
                        };
@@ -348,14 +348,14 @@ namespace NzbDrone.Core.MediaFiles
         private ImportResult FileIsLockedResult(string mediaFile)
         {
             _logger.Debug("[{0}] is currently locked by another process, skipping", mediaFile);
-            return new ImportResult(new ImportDecision(new LocalChapter { Path = mediaFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
+            return new ImportResult(new ImportDecision(new LocalWork { Path = mediaFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
         }
 
         private ImportResult UnknownSeriesResult(string message, string mediaFile = null)
         {
-            var localChapter = mediaFile == null ? null : new LocalChapter { Path = mediaFile };
+            var localWork = mediaFile == null ? null : new LocalWork { Path = mediaFile };
 
-            return new ImportResult(new ImportDecision(localChapter, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
+            return new ImportResult(new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
         }
 
         private ImportResult RejectionResult(ImportRejectionReason reason, string message)

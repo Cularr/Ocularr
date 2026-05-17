@@ -10,16 +10,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
         public int Order => 2;
         public string Name => "FolderName";
 
-        public AugmentLanguageResult AugmentLanguage(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public AugmentLanguageResult AugmentLanguage(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var languages = localChapter.FolderChapterInfo?.Languages;
+            var languages = localWork.FolderChapterInfo?.Languages;
 
             if (languages == null)
             {
                 return null;
             }
 
-            foreach (var chapter in localChapter.Chapters)
+            foreach (var chapter in localWork.Chapters)
             {
                 var chapterTitleLanguage = LanguageParser.ParseLanguages(chapter.Title);
 

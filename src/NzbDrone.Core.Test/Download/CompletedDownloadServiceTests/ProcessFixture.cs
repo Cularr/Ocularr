@@ -31,12 +31,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            var remoteChapter = BuildRemoteChapter();
+            var remoteWork = BuildRemoteWork();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteChapter = remoteChapter)
+                    .With(c => c.RemoteWork = remoteWork)
                     .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -57,12 +57,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeries("Drone.S01E01.HDTV"))
-                  .Returns(remoteChapter.Series);
+                  .Returns(remoteWork.Series);
         }
 
-        private RemoteChapter BuildRemoteChapter()
+        private RemoteWork BuildRemoteWork()
         {
-            return new RemoteChapter
+            return new RemoteWork
             {
                 Series = new Series(),
                 Chapters = new List<Chapter> { new Chapter { Id = 1 } }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeries(It.IsAny<string>()))
-                  .Returns(_trackedDownload.RemoteChapter.Series);
+                  .Returns(_trackedDownload.RemoteWork.Series);
         }
 
         private void GivenABadlyNamedDownload()
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeries("Droned S01E01"))
-                  .Returns(BuildRemoteChapter().Series);
+                  .Returns(BuildRemoteWork().Series);
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalChapter { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
+                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
                            });
 
             Subject.Check(_trackedDownload);

@@ -16,11 +16,11 @@ namespace Sonarr.Api.V5.Parse;
 public class ParseController : Controller
 {
     private readonly IParsingService _parsingService;
-    private readonly IRemoteChapterAggregationService _aggregationService;
+    private readonly IRemoteWorkAggregationService _aggregationService;
     private readonly ICustomFormatCalculationService _formatCalculator;
 
     public ParseController(IParsingService parsingService,
-                           IRemoteChapterAggregationService aggregationService,
+                           IRemoteWorkAggregationService aggregationService,
                            ICustomFormatCalculationService formatCalculator)
     {
         _parsingService = parsingService;
@@ -40,15 +40,15 @@ public class ParseController : Controller
             });
         }
 
-        var parsedChapterInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
+        var parsedWorkInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
         // Try to parse a volume title if previous parsing failed and we're not dealing with a path.
-        if (parsedChapterInfo == null && path.IsNullOrWhiteSpace())
+        if (parsedWorkInfo == null && path.IsNullOrWhiteSpace())
         {
-            parsedChapterInfo = Parser.ParseVolumeTitle(title);
+            parsedWorkInfo = Parser.ParseVolumeTitle(title);
         }
 
-        if (parsedChapterInfo == null)
+        if (parsedWorkInfo == null)
         {
             return TypedResults.Ok(new ParseResource
             {
@@ -56,24 +56,24 @@ public class ParseController : Controller
             });
         }
 
-        var remoteChapter = _parsingService.Map(parsedChapterInfo, 0);
+        var remoteWork = _parsingService.Map(parsedWorkInfo, 0);
 
-        if (remoteChapter != null)
+        if (remoteWork != null)
         {
-            _aggregationService.Augment(remoteChapter);
+            _aggregationService.Augment(remoteWork);
 
-            remoteChapter.CustomFormats = _formatCalculator.ParseCustomFormat(remoteChapter, 0);
-            remoteChapter.CustomFormatScore = remoteChapter.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteChapter.CustomFormats) ?? 0;
+            remoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(remoteWork, 0);
+            remoteWork.CustomFormatScore = remoteWork.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteWork.CustomFormats) ?? 0;
 
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedChapterInfo = remoteChapter.ParsedChapterInfo,
-                Series = remoteChapter.Series?.ToResource(),
-                Chapters = remoteChapter.Chapters.ToResource(),
-                Languages = remoteChapter.Languages,
-                CustomFormats = remoteChapter.CustomFormats?.ToResource(false),
-                CustomFormatScore = remoteChapter.CustomFormatScore
+                ParsedWorkInfo = remoteWork.ParsedWorkInfo,
+                Series = remoteWork.Series?.ToResource(),
+                Chapters = remoteWork.Chapters.ToResource(),
+                Languages = remoteWork.Languages,
+                CustomFormats = remoteWork.CustomFormats?.ToResource(false),
+                CustomFormatScore = remoteWork.CustomFormatScore
             });
         }
         else
@@ -81,7 +81,7 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedChapterInfo = parsedChapterInfo
+                ParsedWorkInfo = parsedWorkInfo
             });
         }
     }

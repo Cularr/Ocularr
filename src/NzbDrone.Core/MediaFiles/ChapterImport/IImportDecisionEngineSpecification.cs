@@ -5,6 +5,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
     public interface IImportDecisionEngineSpecification
     {
-        ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem);
+        ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 }

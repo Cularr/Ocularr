@@ -6,7 +6,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateReleaseInfo : IAggregateLocalChapter
+    public class AggregateReleaseInfo : IAggregateLocalWork
     {
         public int Order => 1;
 
@@ -17,11 +17,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             _historyService = historyService;
         }
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             if (downloadClientItem == null)
             {
-                return localChapter;
+                return localWork;
             }
 
             var grabbedHistories = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
@@ -30,12 +30,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             if (grabbedHistories.Empty())
             {
-                return localChapter;
+                return localWork;
             }
 
-            localChapter.Release = new GrabbedReleaseInfo(grabbedHistories);
+            localWork.Release = new GrabbedReleaseInfo(grabbedHistories);
 
-            return localChapter;
+            return localWork;
         }
     }
 }

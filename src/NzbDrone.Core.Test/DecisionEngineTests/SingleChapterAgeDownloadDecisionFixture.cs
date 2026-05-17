@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class SingleChapterAgeDownloadDecisionFixture : CoreTest<VolumePackOnlySpecification>
     {
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private Series _series;
         private List<Chapter> _chapters;
         private VolumeSearchCriteria _multiSearch;
@@ -43,19 +43,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _multiSearch.VolumeNumber = 1;
             _multiInfo = new ReleaseDecisionInformation(false, _multiSearch);
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)), FullVolume = true },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)), FullVolume = true },
                 Chapters = _chapters.ToList()
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
                 Chapters = new List<Chapter>()
             };
         }

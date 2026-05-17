@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
 
             _grabHistory = Builder<ChapterHistory>.CreateListOfSize(2).BuildList();
 
-            var remoteChapter = new RemoteChapter
+            var remoteWork = new RemoteWork
             {
                 Series = new Series(),
                 Chapters = new List<Chapter> { new Chapter { Id = 1 } }
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteChapter = remoteChapter)
+                    .With(c => c.RemoteWork = remoteWork)
                     .Build();
 
             Mocker.GetMock<IHistoryService>()

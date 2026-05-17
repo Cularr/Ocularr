@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     public class TorrentSeedingSpecificationFixture : TestBase<TorrentSeedingSpecification>
     {
         private Series _series;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _series = Builder<Series>.CreateNew().With(s => s.Id = 1).Build();
 
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
                 Series = _series,
                 Release = new TorrentInfo
@@ -47,27 +47,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
 
         private void GivenReleaseSeeders(int? seeders)
         {
-            (_remoteChapter.Release as TorrentInfo).Seeders = seeders;
+            (_remoteWork.Release as TorrentInfo).Seeders = seeders;
         }
 
         [Test]
         public void should_return_true_if_not_torrent()
         {
-            _remoteChapter.Release = new ReleaseInfo
+            _remoteWork.Release = new ReleaseInfo
             {
                 IndexerId = 1,
                 Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
             };
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_indexer_not_specified()
         {
-            _remoteChapter.Release.IndexerId = 0;
+            _remoteWork.Release.IndexerId = 0;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
                   .Setup(v => v.Get(It.IsAny<int>()))
                   .Callback<int>(i => { throw new ModelNotFoundException(typeof(IndexerDefinition), i); });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(null);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [TestCase(5)]
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [TestCase(0)]
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }
 }

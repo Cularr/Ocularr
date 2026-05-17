@@ -213,12 +213,12 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             };
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))
@@ -229,12 +229,12 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromData(fileContent, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))

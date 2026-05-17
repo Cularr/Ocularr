@@ -8,7 +8,7 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateQuality : IAggregateLocalChapter
+    public class AggregateQuality : IAggregateLocalWork
     {
         public int Order => 1;
 
@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             foreach (var augmentQuality in _augmentQualities)
             {
-                var augmentedQuality = augmentQuality.AugmentQuality(localChapter, downloadClientItem);
+                var augmentedQuality = augmentQuality.AugmentQuality(localWork, downloadClientItem);
                 if (augmentedQuality == null)
                 {
                     continue;
@@ -106,9 +106,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _logger.Debug("Using quality: {0}", quality);
 
-            localChapter.Quality = quality;
+            localWork.Quality = quality;
 
-            return localChapter;
+            return localWork;
         }
     }
 }

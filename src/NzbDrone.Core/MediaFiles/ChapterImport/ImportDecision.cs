@@ -7,14 +7,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
     public class ImportDecision
     {
-        public LocalChapter LocalChapter { get; private set; }
+        public LocalWork LocalWork { get; private set; }
         public IEnumerable<ImportRejection> Rejections { get; private set; }
 
         public bool Approved => Rejections.Empty();
 
-        public ImportDecision(LocalChapter localChapter, params ImportRejection[] rejections)
+        public ImportDecision(LocalWork localWork, params ImportRejection[] rejections)
         {
-            LocalChapter = localChapter;
+            LocalWork = localWork;
             Rejections = rejections.ToList();
         }
     }

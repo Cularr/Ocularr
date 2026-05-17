@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     public class ImportDecisionMakerFixture : CoreTest<ImportDecisionMaker>
     {
         private List<string> _mediaFiles;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private Series _series;
         private QualityModel _quality;
 
@@ -45,13 +45,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _fail2 = new Mock<IImportDecisionEngineSpecification>();
             _fail3 = new Mock<IImportDecisionEngineSpecification>();
 
-            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
-            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
-            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
+            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
+            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
+            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Accept());
 
-            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail1"));
-            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail2"));
-            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail3"));
+            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail1"));
+            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail2"));
+            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail3"));
 
             _series = Builder<Series>.CreateNew()
                                      .With(e => e.Path = @"C:\Test\One Piece".AsOsAgnostic())
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _quality = new QualityModel(Quality.ScanMQ);
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Series = _series,
                 Quality = _quality,
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         private void GivenAugmentationSuccess()
         {
             Mocker.GetMock<IAggregationService>()
-                  .Setup(s => s.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
-                  .Callback<LocalChapter, DownloadClientItem>((localChapter, downloadClientItem) =>
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, downloadClientItem) =>
                   {
-                      localChapter.Chapters = _localChapter.Chapters;
+                      localWork.Chapters = _localWork.Chapters;
                   });
         }
 
@@ -105,12 +105,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.GetImportDecisions(_mediaFiles, _series, downloadClientItem, null, null, false, true);
 
-            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
-            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
-            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalChapter>(), downloadClientItem), Times.Once());
+            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
+            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
+            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), downloadClientItem), Times.Once());
         }
 
         [Test]
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenSpecifications(_pass1);
 
             Mocker.GetMock<IAggregationService>()
-                  .Setup(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                   .Throws<TestException>();
 
             _mediaFiles = new List<string>
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.GetImportDecisions(_mediaFiles, _series);
 
             Mocker.GetMock<IAggregationService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
 
             ExceptionVerification.ExpectedErrors(3);
         }
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var decisions = Subject.GetImportDecisions(_mediaFiles, _series);
 
             Mocker.GetMock<IAggregationService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_mediaFiles.Count));
 
             decisions.Should().HaveCount(3);
             decisions.First().Rejections.Should().NotBeEmpty();
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_return_a_decision_when_exception_is_caught()
         {
             Mocker.GetMock<IAggregationService>()
-                  .Setup(c => c.Augment(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                   .Throws<TestException>();
 
             _mediaFiles = new List<string>

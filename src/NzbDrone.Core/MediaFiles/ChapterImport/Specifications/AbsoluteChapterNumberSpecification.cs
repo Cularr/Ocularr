@@ -19,9 +19,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.Series.Ordering != Order.Sequential)
+            if (localWork.Series.Ordering != Order.Sequential)
             {
                 _logger.Debug("Series type is not sequential, skipping check");
                 return ImportSpecDecision.Accept();
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            foreach (var chapter in localChapter.Chapters)
+            foreach (var chapter in localWork.Chapters)
             {
                 var releaseDateUtc = chapter.ReleaseDateUtc;
                 var absoluteChapterNumber = chapter.AbsoluteChapterNumber;

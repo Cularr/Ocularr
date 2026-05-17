@@ -4,41 +4,41 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateReleaseGroup : IAggregateLocalChapter
+    public class AggregateReleaseGroup : IAggregateLocalWork
     {
         public int Order => 1;
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             // Prefer ReleaseGroup from DownloadClient/Folder if they're not a volume pack
-            var releaseGroup = GetReleaseGroup(localChapter.DownloadClientChapterInfo, true);
+            var releaseGroup = GetReleaseGroup(localWork.DownloadClientChapterInfo, true);
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localChapter.FolderChapterInfo, true);
+                releaseGroup = GetReleaseGroup(localWork.FolderChapterInfo, true);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localChapter.FileChapterInfo, false);
+                releaseGroup = GetReleaseGroup(localWork.FileChapterInfo, false);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localChapter.DownloadClientChapterInfo, false);
+                releaseGroup = GetReleaseGroup(localWork.DownloadClientChapterInfo, false);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localChapter.FolderChapterInfo, false);
+                releaseGroup = GetReleaseGroup(localWork.FolderChapterInfo, false);
             }
 
-            localChapter.ReleaseGroup = releaseGroup;
+            localWork.ReleaseGroup = releaseGroup;
 
-            return localChapter;
+            return localWork;
         }
 
-        private string GetReleaseGroup(ParsedChapterInfo chapterInfo, bool skipFullVolume)
+        private string GetReleaseGroup(ParsedWorkInfo chapterInfo, bool skipFullVolume)
         {
             if (chapterInfo == null || (chapterInfo.FullVolume && skipFullVolume))
             {

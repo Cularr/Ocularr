@@ -12,14 +12,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     [TestFixture]
     public class SplitChapterGroupingServiceFixture : CoreTest<SplitChapterGroupingService>
     {
-        private LocalChapter BuildSplitChapter(int chapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        private LocalWork BuildSplitChapter(int chapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = releaseGroup,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -31,12 +31,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
         }
 
-        private LocalChapter BuildNonSplitChapter(int chapterNum)
+        private LocalWork BuildNonSplitChapter(int chapterNum)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.cbz",
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = false,
                     ChapterNumbers = [chapterNum],
@@ -45,14 +45,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
         }
 
-        private LocalChapter BuildSplitChapterWithAbsolute(int chapterNum, int absoluteChapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        private LocalWork BuildSplitChapterWithAbsolute(int chapterNum, int absoluteChapterNum, int splitPart, int? splitTotal = null, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = releaseGroup,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -65,14 +65,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
         }
 
-        private LocalChapter BuildSplitChapterWithFolderInfo(int chapterNum, int splitPart, int? splitTotal = null, string folderReleaseGroup = "FolderGroup", int volumeNum = 1, int seriesId = 1)
+        private LocalWork BuildSplitChapterWithFolderInfo(int chapterNum, int splitPart, int? splitTotal = null, string folderReleaseGroup = "FolderGroup", int volumeNum = 1, int seriesId = 1)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = folderReleaseGroup,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -81,21 +81,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                     SplitTotal = splitTotal,
                     ReleaseGroup = null
                 },
-                FolderChapterInfo = new ParsedChapterInfo
+                FolderChapterInfo = new ParsedWorkInfo
                 {
                     ReleaseGroup = folderReleaseGroup
                 }
             };
         }
 
-        private LocalChapter BuildSplitChapterWithDownloadClientInfo(int chapterNum, int splitPart, int? splitTotal = null, string downloadClientReleaseGroup = "DownloadGroup", int volumeNum = 1, int seriesId = 1)
+        private LocalWork BuildSplitChapterWithDownloadClientInfo(int chapterNum, int splitPart, int? splitTotal = null, string downloadClientReleaseGroup = "DownloadGroup", int volumeNum = 1, int seriesId = 1)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = downloadClientReleaseGroup,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -104,21 +104,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                     SplitTotal = splitTotal,
                     ReleaseGroup = null
                 },
-                DownloadClientChapterInfo = new ParsedChapterInfo
+                DownloadClientChapterInfo = new ParsedWorkInfo
                 {
                     ReleaseGroup = downloadClientReleaseGroup
                 }
             };
         }
 
-        private LocalChapter BuildSplitChapterWithNullReleaseGroup(int chapterNum, int splitPart, int? splitTotal = null, int volumeNum = 1, int seriesId = 1, string path = null)
+        private LocalWork BuildSplitChapterWithNullReleaseGroup(int chapterNum, int splitPart, int? splitTotal = null, int volumeNum = 1, int seriesId = 1, string path = null)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = path ?? $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = null,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -130,14 +130,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
         }
 
-        private LocalChapter BuildSplitChapterWithReleaseTitle(int chapterNum, int splitPart, int? splitTotal, string releaseTitle, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
+        private LocalWork BuildSplitChapterWithReleaseTitle(int chapterNum, int splitPart, int? splitTotal, string releaseTitle, string releaseGroup = "TestGroup", int volumeNum = 1, int seriesId = 1)
         {
-            return new LocalChapter
+            return new LocalWork
             {
                 Path = $"/media/chapter_{chapterNum}.{splitPart}.cbz",
                 ReleaseGroup = releaseGroup,
                 Series = new Series { Id = seriesId },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_ignore_non_split_chapters()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildNonSplitChapter(1),
                 BuildNonSplitChapter(2)
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_group_parts_by_series_volume_chapter_and_release_group()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, 3),
                 BuildSplitChapter(10, 2, 3),
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_separate_different_release_groups_into_different_groups()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, releaseGroup: "GroupA"),
                 BuildSplitChapter(10, 1, releaseGroup: "GroupB")
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_sort_parts_ascending_by_split_part()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 3, 3),
                 BuildSplitChapter(10, 1, 3),
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_backfill_expected_total_from_any_part_that_has_it()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, splitTotal: null),
                 BuildSplitChapter(10, 2, splitTotal: 3)
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_mark_group_as_complete_when_all_parts_present()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, 3),
                 BuildSplitChapter(10, 2, 3),
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_mark_group_as_incomplete_when_parts_missing()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, 3),
                 BuildSplitChapter(10, 3, 3)
@@ -258,7 +258,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_missing_part_numbers()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, 3),
                 BuildSplitChapter(10, 3, 3)
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_group_chapters_from_same_series_but_different_volumes_separately()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(1, 1, 2, volumeNum: 1),
                 BuildSplitChapter(1, 2, 2, volumeNum: 1),
@@ -372,7 +372,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_group_chapters_from_same_volume_but_different_chapters_separately()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(1, 1, 2, volumeNum: 1),
                 BuildSplitChapter(1, 2, 2, volumeNum: 1),
@@ -390,7 +390,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_group_chapters_from_different_series_separately()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(1, 1, 2, seriesId: 100),
                 BuildSplitChapter(1, 2, 2, seriesId: 100),
@@ -407,7 +407,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_empty_list_when_input_is_empty()
         {
-            var chapters = new List<LocalChapter>();
+            var chapters = new List<LocalWork>();
 
             var result = Subject.GroupSplitChapters(chapters);
 
@@ -417,7 +417,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_empty_list_when_all_chapters_are_non_split()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildNonSplitChapter(1),
                 BuildNonSplitChapter(2),
@@ -432,7 +432,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_absolute_chapter_numbers_for_grouping_when_available()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapterWithAbsolute(1, 100, 1, 2),
                 BuildSplitChapterWithAbsolute(1, 100, 2, 2),
@@ -450,7 +450,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_fall_back_to_folder_chapter_info_for_release_group()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapterWithFolderInfo(10, 1, 2, "FolderGroup"),
                 BuildSplitChapterWithFolderInfo(10, 2, 2, "FolderGroup")
@@ -466,7 +466,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_fall_back_to_download_client_chapter_info_for_release_group()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapterWithDownloadClientInfo(10, 1, 2, "DownloadGroup"),
                 BuildSplitChapterWithDownloadClientInfo(10, 2, 2, "DownloadGroup")
@@ -482,7 +482,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_treat_null_release_groups_as_matching()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapterWithNullReleaseGroup(10, 1, 2),
                 BuildSplitChapterWithNullReleaseGroup(10, 2, 2)
@@ -497,7 +497,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_determine_expected_total_from_highest_split_part_when_no_explicit_total()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, splitTotal: null),
                 BuildSplitChapter(10, 2, splitTotal: null),
@@ -514,7 +514,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_prefer_explicit_split_total_over_highest_split_part()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, splitTotal: null),
                 BuildSplitChapter(10, 2, splitTotal: 3),
@@ -598,12 +598,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_include_split_part_zero_in_groups()
         {
-            var chapterWithZeroPart = new LocalChapter
+            var chapterWithZeroPart = new LocalWork
             {
                 Path = "/media/chapter_10.0.cbz",
                 ReleaseGroup = "TestGroup",
                 Series = new Series { Id = 1 },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [10],
@@ -614,7 +614,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 }
             };
 
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 chapterWithZeroPart,
                 BuildSplitChapter(10, 1, 2),
@@ -631,7 +631,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_handle_null_expected_total_in_all_parts()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapter(10, 1, splitTotal: null),
                 BuildSplitChapter(10, 2, splitTotal: null)
@@ -648,14 +648,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_absolute_chapter_number_when_chapter_numbers_missing()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
-                new LocalChapter
+                new LocalWork
                 {
                     Path = "/media/chapter_abs_1.1.cbz",
                     ReleaseGroup = "TestGroup",
                     Series = new Series { Id = 1 },
-                    FileChapterInfo = new ParsedChapterInfo
+                    FileChapterInfo = new ParsedWorkInfo
                     {
                         IsSplitChapter = true,
                         ChapterNumbers = [],
@@ -666,12 +666,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         ReleaseGroup = "TestGroup"
                     }
                 },
-                new LocalChapter
+                new LocalWork
                 {
                     Path = "/media/chapter_abs_1.2.cbz",
                     ReleaseGroup = "TestGroup",
                     Series = new Series { Id = 1 },
-                    FileChapterInfo = new ParsedChapterInfo
+                    FileChapterInfo = new ParsedWorkInfo
                     {
                         IsSplitChapter = true,
                         ChapterNumbers = [],
@@ -693,14 +693,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_default_chapter_number_to_zero_when_no_chapter_numbers_exist()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
-                new LocalChapter
+                new LocalWork
                 {
                     Path = "/media/chapter_unknown.1.cbz",
                     ReleaseGroup = "TestGroup",
                     Series = new Series { Id = 1 },
-                    FileChapterInfo = new ParsedChapterInfo
+                    FileChapterInfo = new ParsedWorkInfo
                     {
                         IsSplitChapter = true,
                         ChapterNumbers = [],
@@ -711,12 +711,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         ReleaseGroup = "TestGroup"
                     }
                 },
-                new LocalChapter
+                new LocalWork
                 {
                     Path = "/media/chapter_unknown.2.cbz",
                     ReleaseGroup = "TestGroup",
                     Series = new Series { Id = 1 },
-                    FileChapterInfo = new ParsedChapterInfo
+                    FileChapterInfo = new ParsedWorkInfo
                     {
                         IsSplitChapter = true,
                         ChapterNumbers = [],
@@ -738,7 +738,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_extract_naming_pattern_from_release_title()
         {
-            var chapters = new List<LocalChapter>
+            var chapters = new List<LocalWork>
             {
                 BuildSplitChapterWithReleaseTitle(10, 1, 3, "Series v01 c010 Part 1 [Group]"),
                 BuildSplitChapterWithReleaseTitle(10, 2, 3, "Series v01 c010 Part 2 [Group]"),
@@ -770,18 +770,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_skip_folder_split_info_when_file_chapter_info_exists_and_is_non_split()
         {
-            var chapter = new LocalChapter
+            var chapter = new LocalWork
             {
                 Path = "/media/chapter_10.1.cbz",
                 ReleaseGroup = "TestGroup",
                 Series = new Series { Id = 1 },
-                FileChapterInfo = new ParsedChapterInfo
+                FileChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = false,
                     ChapterNumbers = [10],
                     VolumeNumber = 1
                 },
-                FolderChapterInfo = new ParsedChapterInfo
+                FolderChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [10],
@@ -792,7 +792,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 }
             };
 
-            var result = Subject.GroupSplitChapters(new List<LocalChapter> { chapter });
+            var result = Subject.GroupSplitChapters(new List<LocalWork> { chapter });
 
             result.Should().BeEmpty();
         }

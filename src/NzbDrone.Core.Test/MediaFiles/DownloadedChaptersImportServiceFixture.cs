@@ -53,14 +53,14 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .With(v => v.Status = DownloadItemStatus.Downloading)
                 .Build();
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(v => v.Series = new Series())
                 .Build();
 
             _trackedDownload = new TrackedDownload
             {
                 DownloadItem = downloadItem,
-                RemoteChapter = remoteChapter,
+                RemoteWork = remoteWork,
                 State = TrackedDownloadState.Downloading
             };
         }
@@ -74,13 +74,13 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenSuccessfulImport()
         {
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                   .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ProcessRootFolder(new DirectoryInfo(_droneFactory));
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), It.IsAny<ParsedChapterInfo>(), It.IsAny<bool>(), true),
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), It.IsAny<ParsedWorkInfo>(), It.IsAny<bool>(), true),
                     Times.Never());
 
             VerifyNoImport();
@@ -169,13 +169,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                   .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -195,13 +195,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                   .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -255,8 +255,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             result.Should().HaveCount(1);
             result.First().ImportDecision.Should().NotBeNull();
-            result.First().ImportDecision.LocalChapter.Should().NotBeNull();
-            result.First().ImportDecision.LocalChapter.Path.Should().Be(fileName);
+            result.First().ImportDecision.LocalWork.Should().NotBeNull();
+            result.First().ImportDecision.LocalWork.Path.Should().Be(fileName);
             result.First().Result.Should().Be(ImportResultType.Rejected);
         }
 
@@ -265,13 +265,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                   .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -314,15 +314,15 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(c => c.GetFiles(folderName, false))
                   .Returns(new[] { fileName });
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Subject.ProcessPath(fileName);
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), It.Is<ParsedChapterInfo>(v => v.AbsoluteChapterNumbers.First() == 9), true), Times.Once());
+                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), It.Is<ParsedWorkInfo>(v => v.AbsoluteChapterNumbers.First() == 9), true), Times.Once());
         }
 
         [Test]
@@ -338,15 +338,15 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(fileName))
                   .Returns(true);
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             var result = Subject.ProcessPath(fileName);
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true), Times.Once());
+                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true), Times.Once());
         }
 
         [Test]
@@ -373,13 +373,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var localChapter = new LocalChapter();
+            var localWork = new LocalWork();
 
             var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localChapter));
+            imported.Add(new ImportDecision(localWork));
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                   .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -411,7 +411,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteChapter.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
@@ -426,7 +426,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteChapter.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteWork.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Once());
@@ -441,7 +441,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = true;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteChapter.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteWork.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
@@ -456,7 +456,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var imported = new List<ImportDecision>();
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), null, true, true))
+                .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
                 .Returns(imported);
 
             Mocker.GetMock<IImportApprovedChapters>()
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
                 .Returns(true);
 
-            var result = Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteChapter.Series, _trackedDownload.DownloadItem);
+            var result = Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteWork.Series, _trackedDownload.DownloadItem);
 
             result.Count.Should().Be(1);
             result.First().Result.Should().Be(ImportResultType.Rejected);
@@ -494,7 +494,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IParsingService>().Setup(c => c.GetSeries("foldername")).Returns((Series)null);
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedChapterInfo>(), It.IsAny<ParsedChapterInfo>(), It.IsAny<bool>(), true),
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), It.IsAny<ParsedWorkInfo>(), It.IsAny<bool>(), true),
                     Times.Never());
 
             VerifyNoImport();

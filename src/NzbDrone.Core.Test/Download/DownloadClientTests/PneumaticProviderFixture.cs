@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         private string _pneumaticFolder;
         private string _strmFolder;
         private string _nzbPath;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
         private IIndexer _indexer;
         private DownloadClientItem _downloadClientItem;
 
@@ -40,13 +40,13 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             _nzbPath = Path.Combine(_pneumaticFolder, _title + ".nzb").AsOsAgnostic();
             _strmFolder = @"d:\unsorted tv\".AsOsAgnostic();
 
-            _remoteChapter = new RemoteChapter();
-            _remoteChapter.Release = new ReleaseInfo();
-            _remoteChapter.Release.Title = _title;
-            _remoteChapter.Release.DownloadUrl = _nzbUrl;
+            _remoteWork = new RemoteWork();
+            _remoteWork.Release = new ReleaseInfo();
+            _remoteWork.Release.Title = _title;
+            _remoteWork.Release.DownloadUrl = _nzbUrl;
 
-            _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
-            _remoteChapter.ParsedChapterInfo.FullVolume = false;
+            _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            _remoteWork.ParsedWorkInfo.FullVolume = false;
 
             _indexer = new TestIndexer(Mocker.Resolve<IHttpClient>(),
                 Mocker.Resolve<IIndexerStatusService>(),
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         [Test]
         public async Task should_download_file_if_it_doesnt_exist()
         {
-            await Subject.Download(_remoteChapter, _indexer);
+            await Subject.Download(_remoteWork, _indexer);
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.DownloadFileAsync(_nzbUrl, _nzbPath), Times.Once());
         }
@@ -85,16 +85,16 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         {
             WithFailedDownload();
 
-            Assert.ThrowsAsync<WebException>(async () => await Subject.Download(_remoteChapter, _indexer));
+            Assert.ThrowsAsync<WebException>(async () => await Subject.Download(_remoteWork, _indexer));
         }
 
         [Test]
         public void should_throw_if_full_volume_download()
         {
-            _remoteChapter.Release.Title = "30 Rock - Volume 1";
-            _remoteChapter.ParsedChapterInfo.FullVolume = true;
+            _remoteWork.Release.Title = "30 Rock - Volume 1";
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
 
-            Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteChapter, _indexer));
+            Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteWork, _indexer));
         }
 
         [Test]
@@ -108,9 +108,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         {
             var illegalTitle = "Saturday Night Live - S38E08 - Jeremy Renner/Maroon 5 [SDTV]";
             var expectedFilename = Path.Combine(_pneumaticFolder, "Saturday Night Live - S38E08 - Jeremy Renner+Maroon 5 [SDTV].nzb");
-            _remoteChapter.Release.Title = illegalTitle;
+            _remoteWork.Release.Title = illegalTitle;
 
-            await Subject.Download(_remoteChapter, _indexer);
+            await Subject.Download(_remoteWork, _indexer);
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.DownloadFileAsync(It.IsAny<string>(), expectedFilename), Times.Once());
         }

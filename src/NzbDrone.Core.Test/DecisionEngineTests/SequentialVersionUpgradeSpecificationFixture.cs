@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class SequentialVersionUpgradeSpecificationFixture : CoreTest<SequentialVersionUpgradeSpecification>
     {
         private SequentialVersionUpgradeSpecification _subject;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
         private ChapterFile _chapterFile;
 
         [SetUp]
@@ -35,15 +35,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ReleaseGroup = "DRONE2"
             };
 
-            _remoteChapter = new RemoteChapter();
-            _remoteChapter.Series = new Series { Ordering = Order.Sequential };
-            _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo
+            _remoteWork = new RemoteWork();
+            _remoteWork.Series = new Series { Ordering = Order.Sequential };
+            _remoteWork.ParsedWorkInfo = new ParsedWorkInfo
             {
                 Quality = new QualityModel(Quality.ScanMQ, new Revision(2)),
                 ReleaseGroup = "DRONE"
             };
 
-            _remoteChapter.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
                                                       .All()
                                                       .With(e => e.ChapterFile = _chapterFile)
                                                       .Build()
@@ -52,62 +52,62 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenStandardSeries()
         {
-            _remoteChapter.Series.Ordering = Order.Hierarchical;
+            _remoteWork.Series.Ordering = Order.Hierarchical;
         }
 
         private void GivenNoVersionUpgrade()
         {
-            _remoteChapter.ParsedChapterInfo.Quality.Revision = new Revision();
+            _remoteWork.ParsedWorkInfo.Quality.Revision = new Revision();
         }
 
         [Test]
         public void should_be_true_when_no_existing_file()
         {
-            _remoteChapter.Chapters.First().ChapterFileId = 0;
+            _remoteWork.Chapters.First().ChapterFileId = 0;
 
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_series_is_not_sequential()
         {
             GivenStandardSeries();
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_is_not_a_version_upgrade_for_existing_file()
         {
             GivenNoVersionUpgrade();
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_when_release_group_matches()
         {
-            _chapterFile.ReleaseGroup = _remoteChapter.ParsedChapterInfo.ReleaseGroup;
+            _chapterFile.ReleaseGroup = _remoteWork.ParsedWorkInfo.ReleaseGroup;
 
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_existing_file_doesnt_have_a_release_group()
         {
             _chapterFile.ReleaseGroup = string.Empty;
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_should_be_false_when_release_doesnt_have_a_release_group()
         {
-            _remoteChapter.ParsedChapterInfo.ReleaseGroup = string.Empty;
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = string.Empty;
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_release_group_does_not_match()
         {
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
     }
 }

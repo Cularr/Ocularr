@@ -19,9 +19,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
         public RejectionType Type => RejectionType.Permanent;
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (_sameChaptersSpecification.IsSatisfiedBy(localChapter.Chapters))
+            if (_sameChaptersSpecification.IsSatisfiedBy(localWork.Chapters))
             {
                 return ImportSpecDecision.Accept();
             }

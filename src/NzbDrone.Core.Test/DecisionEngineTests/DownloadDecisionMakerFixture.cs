@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class DownloadDecisionMakerFixture : CoreTest<DownloadDecisionMaker>
     {
         private List<ReleaseInfo> _reports;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         private Mock<IDownloadDecisionEngineSpecification> _pass1;
         private Mock<IDownloadDecisionEngineSpecification> _pass2;
@@ -45,27 +45,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _failDelayed1 = new Mock<IDownloadDecisionEngineSpecification>();
 
-            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
-            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
-            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
+            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
+            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
+            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Accept);
 
-            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail1"));
-            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail2"));
-            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail3"));
+            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail1"));
+            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail2"));
+            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.Unknown, "fail3"));
 
-            _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "failDelayed1"));
+            _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "failDelayed1"));
             _failDelayed1.SetupGet(c => c.Priority).Returns(SpecificationPriority.Disk);
 
             _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" } };
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
                 Series = new Series(),
                 Chapters = new List<Chapter> { new Chapter() }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
-                  .Returns(_remoteChapter);
+                  .Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+                  .Returns(_remoteWork);
         }
 
         private void GivenSpecifications(params Mock<IDownloadDecisionEngineSpecification>[] mocks)
@@ -80,12 +80,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            _fail1.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
-            _fail2.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
-            _fail3.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
-            _pass1.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
-            _pass2.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
-            _pass3.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _fail1.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _fail2.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _fail3.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _pass1.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _pass2.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _pass3.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenSpecifications(_pass1, _failDelayed1);
 
             Subject.GetRssDecision(_reports).ToList();
-            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
+            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Once());
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteChapter, It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteWork, It.IsAny<ReleaseDecisionInformation>()), Times.Never());
         }
 
         [Test]
@@ -157,11 +157,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
         }
 
         [Test]
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Once());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Once());
         }
 
         [Test]
@@ -183,11 +183,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var results = Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
 
             results.Should().BeEmpty();
         }
@@ -200,11 +200,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetSearchDecision(_reports, new SingleChapterSearchCriteria()).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
         }
 
         [Test]
@@ -212,13 +212,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteChapter.Series = null;
+            _remoteWork.Series = null;
 
             Subject.GetRssDecision(_reports);
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteChapter>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
         }
 
         [Test]
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1);
 
-            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
                      .Throws<TestException>();
 
             _reports = new List<ReleaseInfo>
@@ -238,7 +238,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports);
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Exactly(_reports.Count));
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Exactly(_reports.Count));
 
             ExceptionVerification.ExpectedErrors(3);
         }
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteChapter.Series = null;
+            _remoteWork.Series = null;
 
             var result = Subject.GetRssDecision(_reports);
 
@@ -277,12 +277,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
-                .Returns<ParsedChapterInfo, int, SearchCriteriaBase, Dictionary<string, string>>((p, _, _, _) =>
-                    new RemoteChapter
+                .Setup(v => v.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+                .Returns<ParsedWorkInfo, int, SearchCriteriaBase, Dictionary<string, string>>((p, _, _, _) =>
+                    new RemoteWork
                     {
                         DownloadAllowed = true,
-                        ParsedChapterInfo = p,
+                        ParsedWorkInfo = p,
                         Series = series,
                         Chapters = chapters.Where(v => v.SceneChapterNumber == p.ChapterNumbers.First()).ToList()
                     });
@@ -304,13 +304,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteChapter.Series = null;
+            _remoteWork.Series = null;
 
             var result = Subject.GetRssDecision(_reports);
 
             result.Should().HaveCount(1);
 
-            result.First().RemoteChapter.DownloadAllowed.Should().BeFalse();
+            result.First().RemoteWork.DownloadAllowed.Should().BeFalse();
         }
 
         [Test]
@@ -318,13 +318,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteChapter.Chapters = new List<Chapter>();
+            _remoteWork.Chapters = new List<Chapter>();
 
             var result = Subject.GetRssDecision(_reports);
 
             result.Should().HaveCount(1);
 
-            result.First().RemoteChapter.DownloadAllowed.Should().BeFalse();
+            result.First().RemoteWork.DownloadAllowed.Should().BeFalse();
         }
 
         [Test]
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1);
 
-            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
                      .Throws<TestException>();
 
             _reports = new List<ReleaseInfo>
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.FindBakaId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Returns(12345);
 
-            _remoteChapter.Series = null;
+            _remoteWork.Series = null;
 
             var result = Subject.GetRssDecision(_reports);
 

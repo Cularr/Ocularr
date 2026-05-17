@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private Series _series;
         private Chapter _chapter;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         private Series _otherSeries;
         private Chapter _otherChapter;
@@ -66,15 +66,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
-            _remoteChapter = Builder<RemoteChapter>.CreateNew()
+            _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Series = _series)
                                                    .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -88,15 +88,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenQueueFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(formats);
         }
 
-        private void GivenQueue(IEnumerable<RemoteChapter> remoteChapters, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
+        private void GivenQueue(IEnumerable<RemoteWork> remoteWorks, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
         {
-            var queue = remoteChapters.Select(remoteChapter => new Queue.Queue
+            var queue = remoteWorks.Select(remoteWork => new Queue.Queue
             {
-                RemoteChapter = remoteChapter,
+                RemoteWork = remoteWork,
                 TrackedDownloadState = trackedDownloadState
             });
 
@@ -109,21 +109,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_when_queue_is_empty()
         {
             GivenEmptyQueue();
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_series_doesnt_match()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _otherSeries)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -131,10 +131,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish }
@@ -143,9 +143,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Release = _releaseInfo)
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
+            GivenQueue(new List<RemoteWork> { remoteWork });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -153,10 +153,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanLQ),
                                                           Languages = new List<Language> { Language.Spanish }
@@ -165,8 +165,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -174,10 +174,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanLQ),
                                                           Languages = new List<Language> { Language.English }
@@ -186,17 +186,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_chapter_doesnt_match()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _otherChapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.RetailLQ)
                                                       })
@@ -204,27 +204,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_qualities_are_the_same_and_languages_are_the_same_with_higher_custom_format_score()
         {
-            _remoteChapter.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.HQ }) { Id = 1 } };
+            _remoteWork.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)ResolutionTier.HQ }) { Id = 1 } };
 
             var lowFormat = new List<CustomFormat> { new CustomFormat("Bad Format", new ResolutionSpecification { Value = (int)ResolutionTier.HQ }) { Id = 2 } };
 
-            CustomFormatsTestHelpers.GivenCustomFormats(_remoteChapter.CustomFormats.First(), lowFormat.First());
+            CustomFormatsTestHelpers.GivenCustomFormats(_remoteWork.CustomFormats.First(), lowFormat.First());
 
             _series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
 
             GivenQueueFormats(lowFormat);
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish },
@@ -233,17 +233,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = lowFormat)
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_when_qualities_are_the_same_and_languages_are_the_same()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.RetailLQ),
                                                           Languages = new List<Language> { Language.Spanish },
@@ -252,8 +252,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -261,10 +261,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
@@ -273,17 +273,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_matching_multi_chapter_is_in_queue()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
@@ -292,17 +292,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_chapter_has_one_chapter_in_queue()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
@@ -311,19 +311,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteChapter.Chapters.Add(_otherChapter);
+            _remoteWork.Chapters.Add(_otherChapter);
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_part_chapter_is_already_in_queue()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.English }
@@ -332,20 +332,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteChapter.Chapters.Add(_otherChapter);
+            _remoteWork.Chapters.Add(_otherChapter);
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_part_chapter_has_two_chapters_in_queue()
         {
-            var remoteChapters = Builder<RemoteChapter>.CreateListOfSize(2)
+            var remoteWorks = Builder<RemoteWork>.CreateListOfSize(2)
                                                        .All()
                                                        .With(r => r.Series = _series)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                       .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                        {
                                                            Quality =
                                                                                                 new QualityModel(
@@ -359,20 +359,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                        .With(r => r.Chapters = new List<Chapter> { _otherChapter })
                                                        .Build();
 
-            _remoteChapter.Chapters.Add(_otherChapter);
-            GivenQueue(remoteChapters);
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            _remoteWork.Chapters.Add(_otherChapter);
+            GivenQueue(remoteWorks);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_quality_in_queue_meets_cutoff()
         {
-            _series.QualityProfile.Value.Cutoff = _remoteChapter.ParsedChapterInfo.Quality.Quality.Id;
+            _series.QualityProfile.Value.Cutoff = _remoteWork.ParsedWorkInfo.Quality.Quality.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                      .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
                                                           Languages = new List<Language> { Language.Spanish }
@@ -381,18 +381,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
+            GivenQueue(new List<RemoteWork> { remoteWork });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_when_quality_are_the_same_language_is_better_and_upgrade_allowed_is_false_for_language_profile()
         {
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.English }
@@ -401,8 +401,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -411,10 +411,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
             _series.QualityProfile.Value.UpgradeAllowed = false;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.HybridHQ),
                     Languages = new List<Language> { Language.Spanish }
@@ -423,8 +423,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -432,10 +432,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
                     Languages = new List<Language> { Language.Spanish }
@@ -444,25 +444,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter }, TrackedDownloadState.FailedPending);
+            GivenQueue(new List<RemoteWork> { remoteWork }, TrackedDownloadState.FailedPending);
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
-            _remoteChapter.ParsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(2));
-            _series.QualityProfile.Value.Cutoff = _remoteChapter.ParsedChapterInfo.Quality.Quality.Id;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(2));
+            _series.QualityProfile.Value.Cutoff = _remoteWork.ParsedWorkInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
                 .With(r => r.Chapters = new List<Chapter> { _chapter })
-                .With(r => r.ParsedChapterInfo = new ParsedChapterInfo
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.ScanMQ),
                     Languages = new List<Language> { Language.English }
@@ -471,9 +471,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteChapter> { remoteChapter });
+            GivenQueue(new List<RemoteWork> { remoteWork });
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }
 }

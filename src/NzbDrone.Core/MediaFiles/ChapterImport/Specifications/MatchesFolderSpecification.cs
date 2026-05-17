@@ -20,44 +20,44 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _parsingService = parsingService;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.ExistingFile)
+            if (localWork.ExistingFile)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            var fileInfo = localChapter.FileChapterInfo;
-            var folderInfo = localChapter.FolderChapterInfo;
+            var fileInfo = localWork.FileChapterInfo;
+            var folderInfo = localWork.FolderChapterInfo;
 
             if (fileInfo != null && fileInfo.IsPossibleSceneVolumeSpecial)
             {
-                fileInfo = _parsingService.ParseSpecialChapterTitle(fileInfo, fileInfo.ReleaseTitle, localChapter.Series.BakaId);
+                fileInfo = _parsingService.ParseSpecialChapterTitle(fileInfo, fileInfo.ReleaseTitle, localWork.Series.BakaId);
             }
 
             if (folderInfo != null && folderInfo.IsPossibleSceneVolumeSpecial)
             {
-                folderInfo = _parsingService.ParseSpecialChapterTitle(folderInfo, folderInfo.ReleaseTitle, localChapter.Series.BakaId);
+                folderInfo = _parsingService.ParseSpecialChapterTitle(folderInfo, folderInfo.ReleaseTitle, localWork.Series.BakaId);
             }
 
             if (folderInfo == null)
             {
-                _logger.Debug("No folder ParsedChapterInfo, skipping check");
+                _logger.Debug("No folder ParsedWorkInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
             if (fileInfo == null)
             {
-                _logger.Debug("No file ParsedChapterInfo, skipping check");
+                _logger.Debug("No file ParsedWorkInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            var folderChapters = _parsingService.GetChapters(folderInfo, localChapter.Series, true);
-            var fileChapters = _parsingService.GetChapters(fileInfo, localChapter.Series, true);
+            var folderChapters = _parsingService.GetChapters(folderInfo, localWork.Series, true);
+            var fileChapters = _parsingService.GetChapters(fileInfo, localWork.Series, true);
 
             if (folderChapters.Empty())
             {
-                _logger.Debug("No chapter numbers in folder ParsedChapterInfo, skipping check");
+                _logger.Debug("No chapter numbers in folder ParsedWorkInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 

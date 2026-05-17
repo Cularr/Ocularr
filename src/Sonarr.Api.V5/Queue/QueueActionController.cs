@@ -31,7 +31,7 @@ namespace Sonarr.Api.V5.Queue
                 throw new NotFoundException();
             }
 
-            await _downloadService.DownloadReport(pendingRelease.RemoteChapter, null);
+            await _downloadService.DownloadReport(pendingRelease.RemoteWork, null);
 
             return TypedResults.NoContent();
         }
@@ -49,7 +49,7 @@ namespace Sonarr.Api.V5.Queue
                     throw new NotFoundException();
                 }
 
-                await _downloadService.DownloadReport(pendingRelease.RemoteChapter, null);
+                await _downloadService.DownloadReport(pendingRelease.RemoteWork, null);
             }
 
             return TypedResults.NoContent();

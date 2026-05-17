@@ -324,7 +324,7 @@ namespace Sonarr.Api.V5.Queue
         {
             if (blocklist)
             {
-                _blocklistService.Block(pendingRelease.RemoteChapter, message ?? "Pending release manually blocklisted", Request.GetSource());
+                _blocklistService.Block(pendingRelease.RemoteWork, message ?? "Pending release manually blocklisted", Request.GetSource());
             }
 
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);

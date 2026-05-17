@@ -13,14 +13,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class SplitChapterSpecificationFixture : CoreTest<SplitChapterSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter
+            _remoteWork = new RemoteWork
             {
-                ParsedChapterInfo = new ParsedChapterInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     SplitPart = 2,
@@ -39,9 +39,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_non_split_chapter()
         {
-            _remoteChapter.ParsedChapterInfo.IsSplitChapter = false;
+            _remoteWork.ParsedWorkInfo.IsSplitChapter = false;
 
-            var result = Subject.IsSatisfiedBy(_remoteChapter, new ReleaseDecisionInformation());
+            var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
 
             result.Accepted.Should().BeTrue();
         }
@@ -50,10 +50,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_when_validator_passes()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Accept());
 
-            var result = Subject.IsSatisfiedBy(_remoteChapter, new ReleaseDecisionInformation());
+            var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
 
             result.Accepted.Should().BeTrue();
         }
@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_reject_when_validator_fails()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteChapter>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.FullChapterAvailable, "Incompatible"));
 
-            var result = Subject.IsSatisfiedBy(_remoteChapter, new ReleaseDecisionInformation());
+            var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(DownloadRejectionReason.SplitChapterIncompatible);
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_collect_existing_split_files_from_all_chapters()
         {
-            _remoteChapter.Chapters =
+            _remoteWork.Chapters =
             [
                 new Comic.Chapter { Id = 10 },
                 new Comic.Chapter { Id = 20 }
@@ -91,11 +91,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Setup(s => s.GetSplitFilesForChapter(20))
                 .Returns(chapter20Files);
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteChapter>(), It.IsAny<List<ChapterFile>>()))
-                .Callback<RemoteChapter, List<ChapterFile>>((_, files) => filesPassedToValidator = files)
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
+                .Callback<RemoteWork, List<ChapterFile>>((_, files) => filesPassedToValidator = files)
                 .Returns(SplitChapterValidationResult.Accept());
 
-            var result = Subject.IsSatisfiedBy(_remoteChapter, new ReleaseDecisionInformation());
+            var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
 
             result.Accepted.Should().BeTrue();
             filesPassedToValidator.Should().NotBeNull();

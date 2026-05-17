@@ -37,13 +37,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_fallback_to_title_without_year_and_year_when_title_lookup_fails()
         {
             const string title = "Comic.2004.v01.Ch.001.Scan.HD";
-            var parsedChapterInfo = Parser.Parser.ParseTitle(title);
+            var parsedWorkInfo = Parser.Parser.ParseTitle(title);
 
             Subject.GetSeries(title);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(s => s.FindByTitle(parsedChapterInfo.SeriesTitleInfo.TitleWithoutYear,
-                                             parsedChapterInfo.SeriesTitleInfo.Year),
+                  .Verify(s => s.FindByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear,
+                                             parsedWorkInfo.SeriesTitleInfo.Year),
                       Times.Once());
         }
 

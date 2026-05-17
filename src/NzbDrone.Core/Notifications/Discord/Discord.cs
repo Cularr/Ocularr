@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordGrabFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.Chapter.ParsedChapterInfo.ReleaseGroup;
+                        discordField.Value = message.Chapter.ParsedWorkInfo.ReleaseGroup;
                         break;
                     case DiscordGrabFieldType.Size:
                         discordField.Name = "Size";
@@ -595,7 +595,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordManualInteractionFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.Chapter?.ParsedChapterInfo?.ReleaseGroup;
+                        discordField.Value = message.Chapter?.ParsedWorkInfo?.ReleaseGroup;
                         break;
                     case DiscordManualInteractionFieldType.Size:
                         discordField.Name = "Size";

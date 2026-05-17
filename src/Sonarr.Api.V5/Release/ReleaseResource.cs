@@ -10,7 +10,7 @@ namespace Sonarr.Api.V5.Release;
 
 public class ReleaseResource : RestResource
 {
-    public ParsedChapterInfoResource? ParsedInfo { get; set; }
+    public ParsedWorkInfoResource? ParsedInfo { get; set; }
     public ReleaseInfoResource? Release { get; set; }
     public ReleaseDecisionResource? Decision { get; set; }
     public ReleaseHistoryResource? History { get; set; }
@@ -33,27 +33,27 @@ public static class ReleaseResourceMapper
 {
     public static ReleaseResource ToResource(this DownloadDecision model)
     {
-        var releaseInfo = model.RemoteChapter.Release;
-        var parsedChapterInfo = model.RemoteChapter.ParsedChapterInfo;
-        var remoteChapter = model.RemoteChapter;
+        var releaseInfo = model.RemoteWork.Release;
+        var parsedWorkInfo = model.RemoteWork.ParsedWorkInfo;
+        var remoteWork = model.RemoteWork;
 
         return new ReleaseResource
         {
-            ParsedInfo = parsedChapterInfo.ToResource(),
+            ParsedInfo = parsedWorkInfo.ToResource(),
             Release = releaseInfo.ToResource(),
             Decision = new ReleaseDecisionResource(model),
 
-            Languages = remoteChapter.Languages,
-            MappedSeriesId = remoteChapter.Series?.Id,
-            MappedVolumeNumber = remoteChapter.Chapters.FirstOrDefault()?.VolumeNumber,
-            MappedChapterNumbers = remoteChapter.Chapters.Select(v => v.ChapterNumber).ToArray(),
-            MappedAbsoluteChapterNumbers = remoteChapter.Chapters.Where(v => v.AbsoluteChapterNumber.HasValue).Select(v => v.AbsoluteChapterNumber!.Value).ToArray(),
-            MappedChapterInfo = remoteChapter.Chapters.Select(v => new ReleaseChapterResource(v)),
-            ChapterRequested = remoteChapter.ChapterRequested,
-            DownloadAllowed = remoteChapter.DownloadAllowed,
-            CustomFormatScore = remoteChapter.CustomFormatScore,
-            CustomFormats = remoteChapter.CustomFormats?.ToResource(false),
-            SceneMapping = remoteChapter.SceneMapping?.ToResource(),
+            Languages = remoteWork.Languages,
+            MappedSeriesId = remoteWork.Series?.Id,
+            MappedVolumeNumber = remoteWork.Chapters.FirstOrDefault()?.VolumeNumber,
+            MappedChapterNumbers = remoteWork.Chapters.Select(v => v.ChapterNumber).ToArray(),
+            MappedAbsoluteChapterNumbers = remoteWork.Chapters.Where(v => v.AbsoluteChapterNumber.HasValue).Select(v => v.AbsoluteChapterNumber!.Value).ToArray(),
+            MappedChapterInfo = remoteWork.Chapters.Select(v => new ReleaseChapterResource(v)),
+            ChapterRequested = remoteWork.ChapterRequested,
+            DownloadAllowed = remoteWork.DownloadAllowed,
+            CustomFormatScore = remoteWork.CustomFormatScore,
+            CustomFormats = remoteWork.CustomFormats?.ToResource(false),
+            SceneMapping = remoteWork.SceneMapping?.ToResource(),
         };
     }
 

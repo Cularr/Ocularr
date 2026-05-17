@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.HistoryTests
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
-            var localChapter = new LocalChapter
+            var localWork = new LocalWork
             {
                 Series = series,
                 Chapters = chapters,
@@ -66,10 +66,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                 DownloadId = "abcd"
             };
 
-            Subject.Handle(new ChapterImportedEvent(localChapter, chapterFile, new List<DeletedChapterFile>(), true, downloadClientItem));
+            Subject.Handle(new ChapterImportedEvent(localWork, chapterFile, new List<DeletedChapterFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localChapter.Path))));
+                .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localWork.Path))));
         }
     }
 }

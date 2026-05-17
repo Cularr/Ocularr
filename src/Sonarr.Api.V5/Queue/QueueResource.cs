@@ -46,7 +46,7 @@ namespace Sonarr.Api.V5.Queue
     {
         public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeChapters)
         {
-            var customFormats = model.RemoteChapter?.CustomFormats;
+            var customFormats = model.RemoteWork?.CustomFormats;
             var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
@@ -79,7 +79,7 @@ namespace Sonarr.Api.V5.Queue
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
                 ChaptersWithFilesCount = model.Chapters?.Count(e => e.HasFile) ?? 0,
-                IsFullVolume = model.RemoteChapter?.ParsedChapterInfo?.FullVolume ?? false
+                IsFullVolume = model.RemoteWork?.ParsedWorkInfo?.FullVolume ?? false
             };
         }
 

@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                var localChapter = new LocalChapter
+                var localWork = new LocalWork
                                    {
                                        FileChapterInfo = Parser.Parser.ParsePath(possibleExtraFile),
                                        Series = series,
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Extras.Others
 
                 try
                 {
-                    _aggregationService.Augment(localChapter, null);
+                    _aggregationService.Augment(localWork, null);
                 }
                 catch (AugmentingFailedException)
                 {
@@ -62,13 +62,13 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                if (localChapter.Chapters.Empty())
+                if (localWork.Chapters.Empty())
                 {
                     _logger.Debug("Cannot find related chapters for: {0}", possibleExtraFile);
                     continue;
                 }
 
-                if (localChapter.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
+                if (localWork.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
                 {
                     _logger.Debug("Extra file: {0} does not match existing files.", possibleExtraFile);
                     continue;
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Extras.Others
                 var extraFile = new OtherExtraFile
                 {
                     SeriesId = series.Id,
-                    VolumeNumber = localChapter.VolumeNumber,
-                    ChapterFileId = localChapter.Chapters.First().ChapterFileId,
+                    VolumeNumber = localWork.VolumeNumber,
+                    ChapterFileId = localWork.Chapters.First().ChapterFileId,
                     RelativePath = series.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };

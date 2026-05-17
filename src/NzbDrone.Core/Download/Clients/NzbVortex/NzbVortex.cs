@@ -32,9 +32,9 @@ namespace NzbDrone.Core.Download.Clients.NzbVortex
             _proxy = proxy;
         }
 
-        protected override string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
-            var priority = remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
+            var priority = remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
 
             var response = _proxy.DownloadNzb(fileContent, filename, priority, Settings);
 

@@ -73,29 +73,29 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             if (!Proxy.GetConfig(Settings).DhtEnabled && !magnetLink.Contains("&tr="))
             {
                 throw new NotSupportedException("Magnet Links without trackers not supported if DHT is disabled");
             }
 
-            var setShareLimits = remoteChapter.SeedConfiguration != null && (remoteChapter.SeedConfiguration.Ratio.HasValue || remoteChapter.SeedConfiguration.SeedTime.HasValue);
+            var setShareLimits = remoteWork.SeedConfiguration != null && (remoteWork.SeedConfiguration.Ratio.HasValue || remoteWork.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
             var moveToTop = (isRecentChapter && Settings.RecentComicPriority == (int)QBittorrentPriority.First) || (!isRecentChapter && Settings.OlderComicPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 
             try
             {
-                Proxy.AddTorrentFromUrl(magnetLink, addHasSetShareLimits && setShareLimits ? remoteChapter.SeedConfiguration : null, Settings);
+                Proxy.AddTorrentFromUrl(magnetLink, addHasSetShareLimits && setShareLimits ? remoteWork.SeedConfiguration : null, Settings);
             }
             catch (DownloadClientException ex) when (ex.InnerException is HttpException httpException && httpException.Response.StatusCode is HttpStatusCode.Conflict)
             {
-                throw new DownloadClientRejectedReleaseException(remoteChapter.Release, "QBittorrent rejected the magnet link due to a conflict", ex);
+                throw new DownloadClientRejectedReleaseException(remoteWork.Release, "QBittorrent rejected the magnet link due to a conflict", ex);
             }
 
-            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddSeriesTags && remoteChapter.Series.Tags.Count > 0))
+            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddSeriesTags && remoteWork.Series.Tags.Count > 0))
             {
                 if (!WaitForTorrent(hash))
                 {
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                 {
                     try
                     {
-                        Proxy.SetTorrentSeedingConfiguration(hash.ToLower(), remoteChapter.SeedConfiguration, Settings);
+                        Proxy.SetTorrentSeedingConfiguration(hash.ToLower(), remoteWork.SeedConfiguration, Settings);
                     }
                     catch (Exception ex)
                     {
@@ -138,11 +138,11 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                     }
                 }
 
-                if (Settings.AddSeriesTags && remoteChapter.Series.Tags.Count > 0)
+                if (Settings.AddSeriesTags && remoteWork.Series.Tags.Count > 0)
                 {
                     try
                     {
-                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteChapter.Series.Tags).Select(tag => tag.Label), Settings);
+                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteWork.Series.Tags).Select(tag => tag.Label), Settings);
                     }
                     catch (Exception ex)
                     {
@@ -154,24 +154,24 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
-            var setShareLimits = remoteChapter.SeedConfiguration != null && (remoteChapter.SeedConfiguration.Ratio.HasValue || remoteChapter.SeedConfiguration.SeedTime.HasValue);
+            var setShareLimits = remoteWork.SeedConfiguration != null && (remoteWork.SeedConfiguration.Ratio.HasValue || remoteWork.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentChapter = remoteChapter.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentChapter();
             var moveToTop = (isRecentChapter && Settings.RecentComicPriority == (int)QBittorrentPriority.First) || (!isRecentChapter && Settings.OlderComicPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 
             try
             {
-                Proxy.AddTorrentFromFile(filename, fileContent, addHasSetShareLimits ? remoteChapter.SeedConfiguration : null, Settings);
+                Proxy.AddTorrentFromFile(filename, fileContent, addHasSetShareLimits ? remoteWork.SeedConfiguration : null, Settings);
             }
             catch (DownloadClientException ex) when (ex.InnerException is HttpException httpException && httpException.Response.StatusCode is HttpStatusCode.Conflict)
             {
-                throw new DownloadClientRejectedReleaseException(remoteChapter.Release, "QBittorrent rejected the torrent file due to a conflict", ex);
+                throw new DownloadClientRejectedReleaseException(remoteWork.Release, "QBittorrent rejected the torrent file due to a conflict", ex);
             }
 
-            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddSeriesTags && remoteChapter.Series.Tags.Count > 0))
+            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddSeriesTags && remoteWork.Series.Tags.Count > 0))
             {
                 if (!WaitForTorrent(hash))
                 {
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                 {
                     try
                     {
-                        Proxy.SetTorrentSeedingConfiguration(hash.ToLower(), remoteChapter.SeedConfiguration, Settings);
+                        Proxy.SetTorrentSeedingConfiguration(hash.ToLower(), remoteWork.SeedConfiguration, Settings);
                     }
                     catch (Exception ex)
                     {
@@ -214,11 +214,11 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                     }
                 }
 
-                if (Settings.AddSeriesTags && remoteChapter.Series.Tags.Count > 0)
+                if (Settings.AddSeriesTags && remoteWork.Series.Tags.Count > 0)
                 {
                     try
                     {
-                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteChapter.Series.Tags).Select(tag => tag.Label), Settings);
+                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteWork.Series.Tags).Select(tag => tag.Label), Settings);
                     }
                     catch (Exception ex)
                     {

@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private Series _series;
         private Chapter _chapter;
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
 
         private Series _otherSeries;
         private Chapter _otherChapter;
@@ -65,15 +65,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
-            _remoteChapter = Builder<RemoteChapter>.CreateNew()
+            _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Series = _series)
                                                    .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -84,11 +84,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .Returns(new List<Queue.Queue>());
         }
 
-        private void GivenPendingQueue(IEnumerable<RemoteChapter> remoteChapters)
+        private void GivenPendingQueue(IEnumerable<RemoteWork> remoteWorks)
         {
-            var queue = remoteChapters.Select(remoteChapter => new Queue.Queue
+            var queue = remoteWorks.Select(remoteWork => new Queue.Queue
             {
-                RemoteChapter = remoteChapter
+                RemoteWork = remoteWork
             });
 
             Mocker.GetMock<IPendingReleaseService>()
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -110,11 +110,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_not_pushed_release()
         {
-            _remoteChapter.ReleaseSource = ReleaseSourceType.Rss;
+            _remoteWork.ReleaseSource = ReleaseSourceType.Rss;
 
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Never);
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteChapter = new RemoteChapter
+                        RemoteWork = new RemoteWork
                         {
                             Series = _otherSeries,
                             Chapters = new List<Chapter> { _otherChapter }
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteChapter = new RemoteChapter
+                        RemoteWork = new RemoteWork
                         {
                             Series = _series,
                             Chapters = new List<Chapter> { _otherChapter }
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteChapter = new RemoteChapter
+                        RemoteWork = new RemoteWork
                         {
                             Series = _series,
                             Chapters = new List<Chapter> { _chapter }
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);

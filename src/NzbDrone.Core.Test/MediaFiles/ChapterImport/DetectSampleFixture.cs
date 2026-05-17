@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     public class DetectSampleFixture : CoreTest<DetectSample>
     {
         private Series _series;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                            .Build()
                                            .ToList();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
                 Chapters = chapters,
@@ -49,27 +49,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   .Setup(s => s.GetPageCount(It.IsAny<string>()))
                   .Returns(pages);
 
-            _localChapter.MediaInfo = Builder<ComicMediaInfoModel>.CreateNew().With(m => m.PageCount = pages).Build();
+            _localWork.MediaInfo = Builder<ComicMediaInfoModel>.CreateNew().With(m => m.PageCount = pages).Build();
         }
 
         [Test]
         public void should_return_false_if_volume_zero()
         {
-            _localChapter.Chapters[0].VolumeNumber = 0;
+            _localWork.Chapters[0].VolumeNumber = 0;
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
         public void should_return_false_for_flv()
         {
-            _localChapter.Path = @"C:\Test\some.show.v01c01.flv";
+            _localWork.Path = @"C:\Test\some.show.v01c01.flv";
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
         }
@@ -77,11 +77,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_false_for_strm()
         {
-            _localChapter.Path = @"C:\Test\some.show.v01c01.strm";
+            _localWork.Path = @"C:\Test\some.show.v01c01.strm";
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
         }
@@ -91,9 +91,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(25);
 
-            Subject.IsSample(_localChapter.Series,
-                             _localChapter.Path,
-                             _localChapter.IsSpecial);
+            Subject.IsSample(_localWork.Series,
+                             _localWork.Path,
+                             _localWork.IsSpecial);
 
             Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Once());
         }
@@ -103,9 +103,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(5);
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -113,9 +113,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(25);
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -124,9 +124,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _series.PagesPerChapter = 6;
             GivenPageCount(5);
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -135,9 +135,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _series.PagesPerChapter = 2;
             GivenPageCount(2);
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _series.PagesPerChapter = 10;
             GivenPageCount(2);
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -158,9 +158,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   .Setup(s => s.GetPageCount(It.IsAny<string>()))
                   .Returns((int?)null);
 
-            Subject.IsSample(_localChapter.Series,
-                             _localChapter.Path,
-                             _localChapter.IsSpecial).Should().Be(DetectSampleResult.Indeterminate);
+            Subject.IsSample(_localWork.Series,
+                             _localWork.Path,
+                             _localWork.IsSpecial).Should().Be(DetectSampleResult.Indeterminate);
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -170,22 +170,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(25);
             _series.Ordering = Order.Chronological;
-            _localChapter.Chapters[0].VolumeNumber = 0;
+            _localWork.Chapters[0].VolumeNumber = 0;
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
         public void should_return_false_for_sequential_special()
         {
             _series.Ordering = Order.Sequential;
-            _localChapter.Chapters[0].VolumeNumber = 0;
+            _localWork.Chapters[0].VolumeNumber = 0;
 
-            Subject.IsSample(_localChapter.Series,
-                _localChapter.Path,
-                _localChapter.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localWork.Series,
+                _localWork.Path,
+                _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -193,10 +193,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(5);
 
-            _localChapter.Series.PagesPerChapter = 30;
-            _localChapter.Chapters.First().PageCount = 30;
+            _localWork.Series.PagesPerChapter = 30;
+            _localWork.Chapters.First().PageCount = 30;
 
-            Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
 
             Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Never());
         }
@@ -206,10 +206,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(5);
 
-            _localChapter.Series.PagesPerChapter = 5;
-            _localChapter.Chapters.First().PageCount = 30;
+            _localWork.Series.PagesPerChapter = 5;
+            _localWork.Chapters.First().PageCount = 30;
 
-            Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -217,10 +217,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(5);
 
-            _localChapter.Series.PagesPerChapter = 0;
-            _localChapter.Chapters.First().PageCount = 0;
+            _localWork.Series.PagesPerChapter = 0;
+            _localWork.Chapters.First().PageCount = 0;
 
-            Subject.IsSample(_localChapter).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
         }
     }
 }

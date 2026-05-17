@@ -13,12 +13,12 @@ namespace NzbDrone.Core.Parser
     public interface IParsingService
     {
         Series GetSeries(string title);
-        RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
-        RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, Series series);
-        RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int seriesId, IEnumerable<int> chapterIds);
-        List<Chapter> GetChapters(ParsedChapterInfo parsedChapterInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
-        ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
-        ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, Series series);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> chapterIds);
+        List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
+        ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series);
     }
 
     public class ParsingService : IParsingService
@@ -44,44 +44,44 @@ namespace NzbDrone.Core.Parser
 
         public Series GetSeries(string title)
         {
-            var parsedChapterInfo = Parser.ParseTitle(title);
+            var parsedWorkInfo = Parser.ParseTitle(title);
 
-            if (parsedChapterInfo == null)
+            if (parsedWorkInfo == null)
             {
                 return _seriesService.FindByTitle(title);
             }
 
-            var bakaId = _sceneMappingService.FindBakaId(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+            var bakaId = _sceneMappingService.FindBakaId(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
 
             if (bakaId.HasValue)
             {
                 return _seriesService.FindByBakaId(bakaId.Value);
             }
 
-            var series = _seriesService.FindByTitle(parsedChapterInfo.SeriesTitle);
+            var series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
 
-            if (series == null && parsedChapterInfo.SeriesTitleInfo.AllTitles != null)
+            if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedChapterInfo);
+                series = GetSeriesByAllTitles(parsedWorkInfo);
             }
 
             if (series == null)
             {
-                series = _seriesService.FindByTitle(parsedChapterInfo.SeriesTitleInfo.TitleWithoutYear,
-                                                    parsedChapterInfo.SeriesTitleInfo.Year);
+                series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear,
+                                                    parsedWorkInfo.SeriesTitleInfo.Year);
             }
 
             return series;
         }
 
-        private Series GetSeriesByAllTitles(ParsedChapterInfo parsedChapterInfo)
+        private Series GetSeriesByAllTitles(ParsedWorkInfo parsedWorkInfo)
         {
-            var year = parsedChapterInfo.SeriesTitleInfo.Year;
+            var year = parsedWorkInfo.SeriesTitleInfo.Year;
             Series foundSeries = null;
             int? foundBakaId = null;
 
             // Match each title individually, they must all resolve to the same bakaid
-            foreach (var title in parsedChapterInfo.SeriesTitleInfo.AllTitles)
+            foreach (var title in parsedWorkInfo.SeriesTitleInfo.AllTitles)
             {
                 Series series = null;
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Parser
 
                 if (series == null)
                 {
-                    bakaId = _sceneMappingService.FindBakaId(title, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+                    bakaId = _sceneMappingService.FindBakaId(title, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
                 }
 
                 if (!bakaId.HasValue)
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Parser
 
                 if (foundBakaId.HasValue && bakaId != foundBakaId)
                 {
-                    _logger.Trace("Title {0} both matches bakaid {1} and {2}, no series selected.", parsedChapterInfo.SeriesTitle, foundBakaId, bakaId);
+                    _logger.Trace("Title {0} both matches bakaid {1} and {2}, no series selected.", parsedWorkInfo.SeriesTitle, foundBakaId, bakaId);
                     return null;
                 }
 
@@ -136,11 +136,11 @@ namespace NzbDrone.Core.Parser
             return foundSeries;
         }
 
-        private Series GetSeriesAliasTitleAndYear(ParsedChapterInfo parsedChapterInfo)
+        private Series GetSeriesAliasTitleAndYear(ParsedWorkInfo parsedWorkInfo)
         {
-            var year = parsedChapterInfo.SeriesTitleInfo.Year;
-            var titleWithoutyear = parsedChapterInfo.SeriesTitleInfo.TitleWithoutYear;
-            var bakaId = _sceneMappingService.FindBakaId(titleWithoutyear, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+            var year = parsedWorkInfo.SeriesTitleInfo.Year;
+            var titleWithoutyear = parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear;
+            var bakaId = _sceneMappingService.FindBakaId(titleWithoutyear, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
 
             if (bakaId.HasValue)
             {
@@ -155,35 +155,35 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
         {
-            return Map(parsedChapterInfo, bakaId, null, searchCriteria, externalIds);
+            return Map(parsedWorkInfo, bakaId, null, searchCriteria, externalIds);
         }
 
-        public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, Series series)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series)
         {
-            return Map(parsedChapterInfo, 0, series, null);
+            return Map(parsedWorkInfo, 0, series, null);
         }
 
-        public RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int seriesId, IEnumerable<int> chapterIds)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> chapterIds)
         {
-            return new RemoteChapter
+            return new RemoteWork
                    {
-                       ParsedChapterInfo = parsedChapterInfo,
+                       ParsedWorkInfo = parsedWorkInfo,
                        Series = _seriesService.GetSeries(seriesId),
                        Chapters = _chapterService.GetChapters(chapterIds)
                    };
         }
 
-        private RemoteChapter Map(ParsedChapterInfo parsedChapterInfo, int bakaId, Series series, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
+        private RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, Series series, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
-            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
 
-            var remoteChapter = new RemoteChapter
+            var remoteWork = new RemoteWork
             {
-                ParsedChapterInfo = parsedChapterInfo,
+                ParsedWorkInfo = parsedWorkInfo,
                 SceneMapping = sceneMapping,
-                MappedVolumeNumber = parsedChapterInfo.VolumeNumber
+                MappedVolumeNumber = parsedWorkInfo.VolumeNumber
             };
 
             // Determine if the source uses scene numbering or provider numbering
@@ -191,19 +191,19 @@ namespace NzbDrone.Core.Parser
             if (sceneMapping != null)
             {
                 if (sceneMapping.VolumeNumber.HasValue && sceneMapping.VolumeNumber.Value >= 0 &&
-                    sceneMapping.SceneVolumeNumber <= parsedChapterInfo.VolumeNumber)
+                    sceneMapping.SceneVolumeNumber <= parsedWorkInfo.VolumeNumber)
                 {
-                    remoteChapter.MappedVolumeNumber += sceneMapping.VolumeNumber.Value - sceneMapping.SceneVolumeNumber.Value;
+                    remoteWork.MappedVolumeNumber += sceneMapping.VolumeNumber.Value - sceneMapping.SceneVolumeNumber.Value;
                 }
 
-                if (parsedChapterInfo.IsVolumeTitle)
+                if (parsedWorkInfo.IsVolumeTitle)
                 {
                     var mappedVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative() ?? sceneMapping.VolumeNumber.NonNegative();
 
                     if (mappedVolumeNumber.HasValue)
                     {
                         // Assign the volume number from the mapping so we have a valid volume number
-                        remoteChapter.MappedVolumeNumber = mappedVolumeNumber.Value;
+                        remoteWork.MappedVolumeNumber = mappedVolumeNumber.Value;
                     }
                 }
 
@@ -214,71 +214,71 @@ namespace NzbDrone.Core.Parser
                 }
                 else if (sceneMapping.ProviderName == "XemService" &&
                          sceneMapping.SceneVolumeNumber.NonNegative().HasValue &&
-                         parsedChapterInfo.VolumeNumber == 1 &&
-                         sceneMapping.SceneVolumeNumber != parsedChapterInfo.VolumeNumber)
+                         parsedWorkInfo.VolumeNumber == 1 &&
+                         sceneMapping.SceneVolumeNumber != parsedWorkInfo.VolumeNumber)
                 {
-                    remoteChapter.MappedVolumeNumber = sceneMapping.SceneVolumeNumber.Value;
+                    remoteWork.MappedVolumeNumber = sceneMapping.SceneVolumeNumber.Value;
                 }
             }
 
             if (series == null)
             {
-                var seriesMatch = FindSeries(parsedChapterInfo, bakaId, sceneMapping, searchCriteria, externalIds);
+                var seriesMatch = FindSeries(parsedWorkInfo, bakaId, sceneMapping, searchCriteria, externalIds);
 
                 if (seriesMatch != null)
                 {
                     series = seriesMatch.Series;
-                    remoteChapter.SeriesMatchType = seriesMatch.MatchType;
+                    remoteWork.SeriesMatchType = seriesMatch.MatchType;
                 }
             }
 
             if (series != null)
             {
-                remoteChapter.Series = series;
+                remoteWork.Series = series;
 
-                if (remoteChapter.MappedVolumeNumber.HasValue &&
-                    ValidateParsedChapterInfo.ValidateForSeriesType(parsedChapterInfo, series))
+                if (remoteWork.MappedVolumeNumber.HasValue &&
+                    ValidateParsedWorkInfo.ValidateForSeriesType(parsedWorkInfo, series))
                 {
-                    remoteChapter.Chapters = GetChapters(parsedChapterInfo, series, remoteChapter.MappedVolumeNumber.Value, sceneSource, searchCriteria);
+                    remoteWork.Chapters = GetChapters(parsedWorkInfo, series, remoteWork.MappedVolumeNumber.Value, sceneSource, searchCriteria);
                 }
             }
 
-            remoteChapter.Languages = parsedChapterInfo.Languages;
+            remoteWork.Languages = parsedWorkInfo.Languages;
 
-            if (remoteChapter.Chapters == null)
+            if (remoteWork.Chapters == null)
             {
-                remoteChapter.Chapters = new List<Chapter>();
+                remoteWork.Chapters = new List<Chapter>();
             }
 
             if (searchCriteria != null)
             {
                 var requestedChapters = searchCriteria.Chapters.ToDictionaryIgnoreDuplicates(v => v.Id);
-                remoteChapter.ChapterRequested = remoteChapter.Chapters.Any(v => requestedChapters.ContainsKey(v.Id));
+                remoteWork.ChapterRequested = remoteWork.Chapters.Any(v => requestedChapters.ContainsKey(v.Id));
             }
 
-            return remoteChapter;
+            return remoteWork;
         }
 
-        public List<Chapter> GetChapters(ParsedChapterInfo parsedChapterInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
+        public List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
         {
             if (sceneSource)
             {
-                var remoteChapter = Map(parsedChapterInfo, 0, series, searchCriteria);
+                var remoteWork = Map(parsedWorkInfo, 0, series, searchCriteria);
 
-                return remoteChapter.Chapters;
+                return remoteWork.Chapters;
             }
 
-            if (!parsedChapterInfo.VolumeNumber.HasValue)
+            if (!parsedWorkInfo.VolumeNumber.HasValue)
             {
                 return new List<Chapter>();
             }
 
-            return GetChapters(parsedChapterInfo, series, parsedChapterInfo.VolumeNumber.Value, sceneSource, searchCriteria);
+            return GetChapters(parsedWorkInfo, series, parsedWorkInfo.VolumeNumber.Value, sceneSource, searchCriteria);
         }
 
-        private List<Chapter> GetChapters(ParsedChapterInfo parsedChapterInfo, Series series, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
-            if (parsedChapterInfo.FullVolume)
+            if (parsedWorkInfo.FullVolume)
             {
                 if (series.UseSceneNumbering && sceneSource)
                 {
@@ -294,9 +294,9 @@ namespace NzbDrone.Core.Parser
                 return _chapterService.GetChaptersByVolume(series.Id, mappedVolumeNumber);
             }
 
-            if (parsedChapterInfo.IsDaily)
+            if (parsedWorkInfo.IsDaily)
             {
-                var chapterInfo = GetDailyChapter(series, parsedChapterInfo.ReleaseDate, parsedChapterInfo.DailyPart, searchCriteria);
+                var chapterInfo = GetDailyChapter(series, parsedWorkInfo.ReleaseDate, parsedWorkInfo.DailyPart, searchCriteria);
 
                 if (chapterInfo != null)
                 {
@@ -306,14 +306,14 @@ namespace NzbDrone.Core.Parser
                 return new List<Chapter>();
             }
 
-            if (parsedChapterInfo.IsAbsoluteNumbering)
+            if (parsedWorkInfo.IsAbsoluteNumbering)
             {
-                return GetAnimeChapters(series, parsedChapterInfo, mappedVolumeNumber, sceneSource, searchCriteria);
+                return GetAnimeChapters(series, parsedWorkInfo, mappedVolumeNumber, sceneSource, searchCriteria);
             }
 
-            if (parsedChapterInfo.IsPossibleSceneVolumeSpecial)
+            if (parsedWorkInfo.IsPossibleSceneVolumeSpecial)
             {
-                var parsedSpecialChapterInfo = ParseSpecialChapterTitle(parsedChapterInfo, parsedChapterInfo.ReleaseTitle, series);
+                var parsedSpecialChapterInfo = ParseSpecialChapterTitle(parsedWorkInfo, parsedWorkInfo.ReleaseTitle, series);
 
                 if (parsedSpecialChapterInfo != null)
                 {
@@ -322,21 +322,21 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (parsedChapterInfo.Special && mappedVolumeNumber != 0)
+            if (parsedWorkInfo.Special && mappedVolumeNumber != 0)
             {
                 return new List<Chapter>();
             }
 
-            return GetStandardChapters(series, parsedChapterInfo, mappedVolumeNumber, sceneSource, searchCriteria);
+            return GetStandardChapters(series, parsedWorkInfo, mappedVolumeNumber, sceneSource, searchCriteria);
         }
 
-        public ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
+        public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
         {
             if (searchCriteria != null)
             {
                 if (bakaId != 0 && bakaId == searchCriteria.Series.BakaId)
                 {
-                    return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, searchCriteria.Series);
+                    return ParseSpecialChapterTitle(parsedWorkInfo, releaseTitle, searchCriteria.Series);
                 }
 
                 if (externalIds != null)
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.Parser
                         var link = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, name);
                         if (link != null && link.ExternalId == id)
                         {
-                            return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, searchCriteria.Series);
+                            return ParseSpecialChapterTitle(parsedWorkInfo, releaseTitle, searchCriteria.Series);
                         }
                     }
                 }
@@ -387,17 +387,17 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            return ParseSpecialChapterTitle(parsedChapterInfo, releaseTitle, series);
+            return ParseSpecialChapterTitle(parsedWorkInfo, releaseTitle, series);
         }
 
-        public ParsedChapterInfo ParseSpecialChapterTitle(ParsedChapterInfo parsedChapterInfo, string releaseTitle, Series series)
+        public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series)
         {
             // SxxE00 chapters are sometimes mapped via TheXEM, don't use chapter title parsing in that case.
-            if (parsedChapterInfo != null && parsedChapterInfo.IsPossibleSceneVolumeSpecial && series.UseSceneNumbering)
+            if (parsedWorkInfo != null && parsedWorkInfo.IsPossibleSceneVolumeSpecial && series.UseSceneNumbering)
             {
-                if (_chapterService.FindChaptersBySceneNumbering(series.Id, parsedChapterInfo.VolumeNumber.Value, 0).Any())
+                if (_chapterService.FindChaptersBySceneNumbering(series.Id, parsedWorkInfo.VolumeNumber.Value, 0).Any())
                 {
-                    return parsedChapterInfo;
+                    return parsedWorkInfo;
                 }
             }
 
@@ -407,7 +407,7 @@ namespace NzbDrone.Core.Parser
             if (chapter != null)
             {
                 // create parsed info from tv chapter
-                var info = new ParsedChapterInfo
+                var info = new ParsedWorkInfo
                 {
                     ReleaseTitle = releaseTitle,
                     SeriesTitle = series.Title,
@@ -431,7 +431,7 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        private FindSeriesResult FindSeries(ParsedChapterInfo parsedChapterInfo, int bakaId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
+        private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, int bakaId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
             Series series = null;
 
@@ -446,7 +446,7 @@ namespace NzbDrone.Core.Parser
 
                 if (series == null)
                 {
-                    _logger.Debug("No matching series {0}", parsedChapterInfo.SeriesTitle);
+                    _logger.Debug("No matching series {0}", parsedWorkInfo.SeriesTitle);
                     return null;
                 }
 
@@ -455,7 +455,7 @@ namespace NzbDrone.Core.Parser
 
             if (searchCriteria != null)
             {
-                if (searchCriteria.Series.CleanTitle == parsedChapterInfo.SeriesTitle.CleanSeriesTitle())
+                if (searchCriteria.Series.CleanTitle == parsedWorkInfo.SeriesTitle.CleanSeriesTitle())
                 {
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
                 }
@@ -463,10 +463,10 @@ namespace NzbDrone.Core.Parser
                 if (bakaId > 0 && bakaId == searchCriteria.Series.BakaId)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedChapterInfo.SeriesTitle)
+                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedWorkInfo.SeriesTitle)
                            .Property("BakaId", bakaId)
-                           .Property("ParsedChapterInfo", parsedChapterInfo)
-                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedChapterInfo.SeriesTitle)
+                           .Property("ParsedWorkInfo", parsedWorkInfo)
+                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedWorkInfo.SeriesTitle)
                            .Log();
 
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
@@ -480,9 +480,9 @@ namespace NzbDrone.Core.Parser
                         if (link != null && link.ExternalId == id)
                         {
                             _logger.ForDebugEvent()
-                                   .Message("Found matching series by {0} ID {1}, an alias may be needed for: {2}", name, id, parsedChapterInfo.SeriesTitle)
+                                   .Message("Found matching series by {0} ID {1}, an alias may be needed for: {2}", name, id, parsedWorkInfo.SeriesTitle)
                                    .Property("ExternalId", id)
-                                   .Property("ParsedChapterInfo", parsedChapterInfo)
+                                   .Property("ParsedWorkInfo", parsedWorkInfo)
                                    .Log();
 
                             return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
@@ -492,27 +492,27 @@ namespace NzbDrone.Core.Parser
             }
 
             var matchType = SeriesMatchType.Unknown;
-            series = _seriesService.FindByTitle(parsedChapterInfo.SeriesTitle);
+            series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
 
             if (series != null)
             {
                 matchType = SeriesMatchType.Title;
             }
 
-            if (series == null && parsedChapterInfo.SeriesTitleInfo.AllTitles != null)
+            if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedChapterInfo);
+                series = GetSeriesByAllTitles(parsedWorkInfo);
                 matchType = SeriesMatchType.Title;
             }
 
-            if (series == null && parsedChapterInfo.SeriesTitleInfo.Year > 0)
+            if (series == null && parsedWorkInfo.SeriesTitleInfo.Year > 0)
             {
-                series = _seriesService.FindByTitle(parsedChapterInfo.SeriesTitleInfo.TitleWithoutYear, parsedChapterInfo.SeriesTitleInfo.Year);
+                series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, parsedWorkInfo.SeriesTitleInfo.Year);
                 matchType = SeriesMatchType.Title;
 
                 if (series == null)
                 {
-                    series = GetSeriesAliasTitleAndYear(parsedChapterInfo);
+                    series = GetSeriesAliasTitleAndYear(parsedWorkInfo);
                     matchType = SeriesMatchType.Alias;
                 }
             }
@@ -524,10 +524,10 @@ namespace NzbDrone.Core.Parser
                 if (series != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedChapterInfo.SeriesTitle)
+                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedWorkInfo.SeriesTitle)
                            .Property("BakaId", bakaId)
-                           .Property("ParsedChapterInfo", parsedChapterInfo)
-                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedChapterInfo.SeriesTitle)
+                           .Property("ParsedWorkInfo", parsedWorkInfo)
+                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedWorkInfo.SeriesTitle)
                            .Log();
 
                     matchType = SeriesMatchType.Id;
@@ -547,9 +547,9 @@ namespace NzbDrone.Core.Parser
                         {
                             series = linkedSeries;
                             _logger.ForDebugEvent()
-                                   .Message("Found matching series by {0} ID {1}, an alias may be needed for: {2}", name, id, parsedChapterInfo.SeriesTitle)
+                                   .Message("Found matching series by {0} ID {1}, an alias may be needed for: {2}", name, id, parsedWorkInfo.SeriesTitle)
                                    .Property("ExternalId", id)
-                                   .Property("ParsedChapterInfo", parsedChapterInfo)
+                                   .Property("ParsedWorkInfo", parsedWorkInfo)
                                    .Log();
                             matchType = SeriesMatchType.Id;
                             break;
@@ -560,7 +560,7 @@ namespace NzbDrone.Core.Parser
 
             if (series == null)
             {
-                _logger.Debug("No matching series {0}", parsedChapterInfo.SeriesTitle);
+                _logger.Debug("No matching series {0}", parsedWorkInfo.SeriesTitle);
                 return null;
             }
 
@@ -585,17 +585,17 @@ namespace NzbDrone.Core.Parser
             return chapterInfo;
         }
 
-        private List<Chapter> GetAnimeChapters(Series series, ParsedChapterInfo parsedChapterInfo, int volumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Chapter> GetAnimeChapters(Series series, ParsedWorkInfo parsedWorkInfo, int volumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
             var result = new List<Chapter>();
 
-            var sceneVolumeNumber = _sceneMappingService.GetSceneVolumeNumber(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle);
+            var sceneVolumeNumber = _sceneMappingService.GetSceneVolumeNumber(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle);
 
-            foreach (var absoluteChapterNumber in parsedChapterInfo.AbsoluteChapterNumbers)
+            foreach (var absoluteChapterNumber in parsedWorkInfo.AbsoluteChapterNumbers)
             {
                 var chapters = new List<Chapter>();
 
-                if (parsedChapterInfo.Special)
+                if (parsedWorkInfo.Special)
                 {
                     var chapter = _chapterService.FindChapter(series.Id, 0, absoluteChapterNumber);
                     chapters.AddIfNotNull(chapter);
@@ -615,13 +615,13 @@ namespace NzbDrone.Core.Parser
                             chapters.AddIfNotNull(chapter);
                         }
                     }
-                    else if (parsedChapterInfo.VolumeNumber > 1 && parsedChapterInfo.ChapterNumbers.Empty())
+                    else if (parsedWorkInfo.VolumeNumber > 1 && parsedWorkInfo.ChapterNumbers.Empty())
                     {
-                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, parsedChapterInfo.VolumeNumber.Value, absoluteChapterNumber);
+                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, parsedWorkInfo.VolumeNumber.Value, absoluteChapterNumber);
 
                         if (chapters.Empty())
                         {
-                            var chapter = _chapterService.FindChapter(series.Id, parsedChapterInfo.VolumeNumber.Value, absoluteChapterNumber);
+                            var chapter = _chapterService.FindChapter(series.Id, parsedWorkInfo.VolumeNumber.Value, absoluteChapterNumber);
                             chapters.AddIfNotNull(chapter);
                         }
                     }
@@ -658,16 +658,16 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private List<Chapter> GetStandardChapters(Series series, ParsedChapterInfo parsedChapterInfo, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Chapter> GetStandardChapters(Series series, ParsedWorkInfo parsedWorkInfo, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
             var result = new List<Chapter>();
 
-            if (parsedChapterInfo.ChapterNumbers == null)
+            if (parsedWorkInfo.ChapterNumbers == null)
             {
                 return new List<Chapter>();
             }
 
-            foreach (var chapterNumber in parsedChapterInfo.ChapterNumbers)
+            foreach (var chapterNumber in parsedWorkInfo.ChapterNumbers)
             {
                 if (series.UseSceneNumbering && sceneSource)
                 {
@@ -675,7 +675,7 @@ namespace NzbDrone.Core.Parser
 
                     if (searchCriteria != null)
                     {
-                        chapters = searchCriteria.Chapters.Where(e => e.SceneVolumeNumber == parsedChapterInfo.VolumeNumber &&
+                        chapters = searchCriteria.Chapters.Where(e => e.SceneVolumeNumber == parsedWorkInfo.VolumeNumber &&
                                                                       e.SceneChapterNumber == chapterNumber).ToList();
                     }
 
@@ -715,7 +715,7 @@ namespace NzbDrone.Core.Parser
                 }
                 else
                 {
-                    _logger.Debug("Unable to find {0}", parsedChapterInfo);
+                    _logger.Debug("Unable to find {0}", parsedWorkInfo);
                 }
             }
 

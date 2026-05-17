@@ -8,7 +8,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
-    public class AggregateChapters : IAggregateLocalChapter
+    public class AggregateChapters : IAggregateLocalWork
     {
         public int Order => 1;
 
@@ -19,72 +19,72 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             _parsingService = parsingService;
         }
 
-        public LocalChapter Aggregate(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            localChapter.Chapters = GetChapters(localChapter);
+            localWork.Chapters = GetChapters(localWork);
 
-            return localChapter;
+            return localWork;
         }
 
-        private ParsedChapterInfo GetBestChapterInfo(LocalChapter localChapter)
+        private ParsedWorkInfo GetBestChapterInfo(LocalWork localWork)
         {
-            var parsedChapterInfo = localChapter.FileChapterInfo;
-            var downloadClientChapterInfo = localChapter.DownloadClientChapterInfo;
-            var folderChapterInfo = localChapter.FolderChapterInfo;
+            var parsedWorkInfo = localWork.FileChapterInfo;
+            var downloadClientChapterInfo = localWork.DownloadClientChapterInfo;
+            var folderChapterInfo = localWork.FolderChapterInfo;
 
-            if (!localChapter.OtherMediaFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localChapter.Path)))
+            if (!localWork.OtherMediaFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localWork.Path)))
             {
                 if (downloadClientChapterInfo != null &&
                     !downloadClientChapterInfo.FullVolume &&
-                    PreferOtherChapterInfo(parsedChapterInfo, downloadClientChapterInfo))
+                    PreferOtherChapterInfo(parsedWorkInfo, downloadClientChapterInfo))
                 {
-                    parsedChapterInfo = localChapter.DownloadClientChapterInfo;
+                    parsedWorkInfo = localWork.DownloadClientChapterInfo;
                 }
                 else if (folderChapterInfo != null &&
                          !folderChapterInfo.FullVolume &&
-                         PreferOtherChapterInfo(parsedChapterInfo, folderChapterInfo))
+                         PreferOtherChapterInfo(parsedWorkInfo, folderChapterInfo))
                 {
-                    parsedChapterInfo = localChapter.FolderChapterInfo;
+                    parsedWorkInfo = localWork.FolderChapterInfo;
                 }
             }
 
-            if (parsedChapterInfo == null)
+            if (parsedWorkInfo == null)
             {
-                parsedChapterInfo = GetSpecialChapterInfo(localChapter, parsedChapterInfo);
+                parsedWorkInfo = GetSpecialChapterInfo(localWork, parsedWorkInfo);
             }
 
-            return parsedChapterInfo;
+            return parsedWorkInfo;
         }
 
-        private ParsedChapterInfo GetSpecialChapterInfo(LocalChapter localChapter, ParsedChapterInfo parsedChapterInfo)
+        private ParsedWorkInfo GetSpecialChapterInfo(LocalWork localWork, ParsedWorkInfo parsedWorkInfo)
         {
-            var title = Path.GetFileNameWithoutExtension(localChapter.Path);
-            var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, title, localChapter.Series);
+            var title = Path.GetFileNameWithoutExtension(localWork.Path);
+            var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, title, localWork.Series);
 
             return specialChapterInfo;
         }
 
-        private List<Chapter> GetChapters(LocalChapter localChapter)
+        private List<Chapter> GetChapters(LocalWork localWork)
         {
-            var bestChapterInfoForChapters = GetBestChapterInfo(localChapter);
-            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localChapter.Path));
+            var bestChapterInfoForChapters = GetBestChapterInfo(localWork);
+            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localWork.Path));
 
             if (bestChapterInfoForChapters == null)
             {
                 return new List<Chapter>();
             }
 
-            if (ValidateParsedChapterInfo.ValidateForSeriesType(bestChapterInfoForChapters, localChapter.Series, isMediaFile))
+            if (ValidateParsedWorkInfo.ValidateForSeriesType(bestChapterInfoForChapters, localWork.Series, isMediaFile))
             {
-                var chapters = _parsingService.GetChapters(bestChapterInfoForChapters, localChapter.Series, localChapter.SceneSource);
+                var chapters = _parsingService.GetChapters(bestChapterInfoForChapters, localWork.Series, localWork.SceneSource);
 
                 if (chapters.Empty() && bestChapterInfoForChapters.IsPossibleSpecialChapter)
                 {
-                    var parsedSpecialChapterInfo = GetSpecialChapterInfo(localChapter, bestChapterInfoForChapters);
+                    var parsedSpecialChapterInfo = GetSpecialChapterInfo(localWork, bestChapterInfoForChapters);
 
                     if (parsedSpecialChapterInfo != null)
                     {
-                        chapters = _parsingService.GetChapters(parsedSpecialChapterInfo, localChapter.Series, localChapter.SceneSource);
+                        chapters = _parsingService.GetChapters(parsedSpecialChapterInfo, localWork.Series, localWork.SceneSource);
                     }
                 }
 
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             return new List<Chapter>();
         }
 
-        private bool PreferOtherChapterInfo(ParsedChapterInfo fileChapterInfo, ParsedChapterInfo otherChapterInfo)
+        private bool PreferOtherChapterInfo(ParsedWorkInfo fileChapterInfo, ParsedWorkInfo otherChapterInfo)
         {
             if (fileChapterInfo == null)
             {

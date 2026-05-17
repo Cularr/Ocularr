@@ -20,7 +20,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Temporary;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
             // Skip this check for RSS sync and interactive searches,
 
@@ -37,9 +37,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var pending = _pendingReleaseService.GetPendingQueue();
 
-            var matchingChapter = pending.Where(q => q.RemoteChapter?.Series != null &&
-                                                     q.RemoteChapter.Series.Id == subject.Series.Id &&
-                                                     q.RemoteChapter.Chapters.Select(e => e.Id).Intersect(subject.Chapters.Select(e => e.Id)).Any())
+            var matchingChapter = pending.Where(q => q.RemoteWork?.Series != null &&
+                                                     q.RemoteWork.Series.Id == subject.Series.Id &&
+                                                     q.RemoteWork.Chapters.Select(e => e.Id).Intersect(subject.Chapters.Select(e => e.Id)).Any())
                                        .ToList();
 
             if (matchingChapter.Any())

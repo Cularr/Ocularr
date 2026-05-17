@@ -345,9 +345,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
         {
             GivenSuccessfulDownload();
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            var id = await Subject.Download(remoteChapter, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -357,9 +357,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
         {
             GivenFailedDownload();
 
-            var remoteChapter = CreateRemoteChapter();
+            var remoteWork = CreateRemoteWork();
 
-            Assert.ThrowsAsync<DownloadClientRejectedReleaseException>(async () => await Subject.Download(remoteChapter, CreateIndexer()));
+            Assert.ThrowsAsync<DownloadClientRejectedReleaseException>(async () => await Subject.Download(remoteWork, CreateIndexer()));
         }
 
         [Test]

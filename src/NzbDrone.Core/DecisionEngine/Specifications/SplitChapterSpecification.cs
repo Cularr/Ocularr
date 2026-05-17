@@ -13,17 +13,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            if (!subject.ParsedChapterInfo.IsSplitChapter)
+            if (!subject.ParsedWorkInfo.IsSplitChapter)
             {
                 return DownloadSpecDecision.Accept();
             }
 
             logger.Debug("Split chapter release detected: {0} (Part {1}{2})",
                 subject.Release.Title,
-                subject.ParsedChapterInfo.SplitPart?.ToString() ?? "?",
-                subject.ParsedChapterInfo.SplitTotal.HasValue ? $"/{subject.ParsedChapterInfo.SplitTotal}" : "");
+                subject.ParsedWorkInfo.SplitPart?.ToString() ?? "?",
+                subject.ParsedWorkInfo.SplitTotal.HasValue ? $"/{subject.ParsedWorkInfo.SplitTotal}" : "");
 
             var existingSplitFiles = new List<ChapterFile>(subject.Chapters.Count * 3);
             foreach (var chapter in subject.Chapters)

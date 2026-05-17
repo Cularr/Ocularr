@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
     {
         private readonly string _simpleReleaseTitle = "Series.Title.Vol.01Ch.01.xyz-RlsGroup";
 
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private Series _series;
         [SetUp]
         public void Setup()
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
-            _localChapter = Builder<LocalChapter>.CreateNew()
+            _localWork = Builder<LocalWork>.CreateNew()
                                                  .With(l => l.DownloadClientChapterInfo = null)
                                                  .With(l => l.FolderChapterInfo = null)
                                                  .With(l => l.FileChapterInfo = null)
@@ -47,16 +47,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             var clientInfoAugmenter = new Mock<IAugmentLanguage>();
             var mediaInfoAugmenter = new Mock<IAugmentLanguage>();
 
-            fileNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            fileNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(fileNameLanguages, Confidence.Filename));
 
-            folderNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            folderNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(folderNameLanguages, Confidence.Foldername));
 
-            clientInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            clientInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(clientLanguages, Confidence.DownloadClientItem));
 
-            mediaInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalChapter>(), It.IsAny<DownloadClientItem>()))
+            mediaInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(mediaInfoLanguages, Confidence.MediaInfo));
 
             var mocks = new List<Mock<IAugmentLanguage>> { fileNameAugmenter, folderNameAugmenter, clientInfoAugmenter, mediaInfoAugmenter };
@@ -64,9 +64,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Mocker.SetConstant<IEnumerable<IAugmentLanguage>>(mocks.Select(c => c.Object));
         }
 
-        private ParsedChapterInfo GetParsedChapterInfo(List<Language> languages, string releaseTitle)
+        private ParsedWorkInfo GetParsedWorkInfo(List<Language> languages, string releaseTitle)
         {
-            return new ParsedChapterInfo
+            return new ParsedWorkInfo
             {
                 Languages = languages,
                 ReleaseTitle = releaseTitle
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_default_if_no_info_is_known()
         {
-            var result = Subject.Aggregate(_localChapter, null);
+            var result = Subject.Aggregate(_localWork, null);
 
             result.Languages.Should().Contain(_series.OriginalLanguage);
         }
@@ -84,58 +84,58 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_file_language_when_only_file_info_is_known()
         {
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 null,
                 null,
                 null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Equal(_localChapter.FileChapterInfo.Languages);
+            Subject.Aggregate(_localWork, null).Languages.Should().Equal(_localWork.FileChapterInfo.Languages);
         }
 
         [Test]
         public void should_return_folder_language_when_folder_info_is_known()
         {
-            _localChapter.FolderChapterInfo = GetParsedChapterInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localWork.FolderChapterInfo = GetParsedWorkInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
                 null,
                 null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Equal(_localChapter.FolderChapterInfo.Languages);
+            Subject.Aggregate(_localWork, null).Languages.Should().Equal(_localWork.FolderChapterInfo.Languages);
         }
 
         [Test]
         public void should_return_download_client_item_language_when_download_client_item_info_is_known()
         {
-            _localChapter.DownloadClientChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Spanish }, _simpleReleaseTitle);
-            _localChapter.FolderChapterInfo = GetParsedChapterInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localWork.DownloadClientChapterInfo = GetParsedWorkInfo(new List<Language> { Language.Spanish }, _simpleReleaseTitle);
+            _localWork.FolderChapterInfo = GetParsedWorkInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
                 new List<Language> { Language.Spanish },
                 null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Equal(_localChapter.DownloadClientChapterInfo.Languages);
+            Subject.Aggregate(_localWork, null).Languages.Should().Equal(_localWork.DownloadClientChapterInfo.Languages);
         }
 
         [Test]
         public void should_return_file_language_when_file_language_is_higher_than_others()
         {
-            _localChapter.DownloadClientChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
-            _localChapter.FolderChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localWork.DownloadClientChapterInfo = GetParsedWorkInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
+            _localWork.FolderChapterInfo = GetParsedWorkInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.Unknown },
                 new List<Language> { Language.Unknown },
                 null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Contain(_localChapter.FileChapterInfo.Languages);
+            Subject.Aggregate(_localWork, null).Languages.Should().Contain(_localWork.FileChapterInfo.Languages);
         }
 
         [Test]
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                             new List<Language> { Language.Unknown },
                             null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Equal(new List<Language> { Language.French, Language.German });
+            Subject.Aggregate(_localWork, null).Languages.Should().Equal(new List<Language> { Language.French, Language.German });
         }
 
         [Test]
@@ -157,35 +157,35 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                             new List<Language> { Language.Unknown },
                             new List<Language> { Language.Japanese, Language.English });
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Equal(new List<Language> { Language.Japanese, Language.English });
+            Subject.Aggregate(_localWork, null).Languages.Should().Equal(new List<Language> { Language.Japanese, Language.English });
         }
 
         [Test]
         public void should_return_english_if_parsed_language_is_in_chapter_title_and_release_title_contains_chapter_title()
         {
-            _localChapter.Chapters.First().Title = "The Swedish Job";
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.Swedish }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localWork.Chapters.First().Title = "The Swedish Job";
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.Swedish }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { },
                             null,
                             null,
                             null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Contain(Language.English);
+            Subject.Aggregate(_localWork, null).Languages.Should().Contain(Language.English);
         }
 
         [Test]
         public void should_return_parsed_if_parsed_language_is_not_chapter_title_and_release_title_contains_chapter_title()
         {
-            _localChapter.Chapters.First().Title = "The Swedish Job";
-            _localChapter.FileChapterInfo = GetParsedChapterInfo(new List<Language> { Language.French }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localWork.Chapters.First().Title = "The Swedish Job";
+            _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { Language.French },
                 null,
                 null,
                 null);
 
-            Subject.Aggregate(_localChapter, null).Languages.Should().Contain(_localChapter.FileChapterInfo.Languages);
+            Subject.Aggregate(_localWork, null).Languages.Should().Contain(_localWork.FileChapterInfo.Languages);
         }
     }
 }

@@ -36,17 +36,17 @@ namespace NzbDrone.Core.Test.QueueTests
                                           .With(e => e.SeriesId = series.Id)
                                           .Build();
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Series = series)
                                                    .With(r => r.Chapters = new List<Chapter>(chapters))
-                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo())
+                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo())
                                                    .Build();
 
             _trackedDownloads = Builder<TrackedDownload>.CreateListOfSize(1)
                 .All()
                 .With(v => v.IsTrackable = true)
                 .With(v => v.DownloadItem = downloadItem)
-                .With(v => v.RemoteChapter = remoteChapter)
+                .With(v => v.RemoteWork = remoteWork)
                 .Build()
                 .ToList();
         }

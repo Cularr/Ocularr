@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private MonitoredChapterSpecification _monitoredChapterSpecification;
 
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private Series _fakeSeries;
         private Chapter _firstChapter;
         private Chapter _secondChapter;
@@ -38,13 +38,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var singleChapterList = new List<Chapter> { _firstChapter };
             var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = _fakeSeries,
                 Chapters = doubleChapterList
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = _fakeSeries,
                 Chapters = singleChapterList
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_all_chapters_are_not_monitored_for_volume_pack_release()
         {
             WithSecondChapterUnmonitored();
-            _parseResultMulti.ParsedChapterInfo = new ParsedChapterInfo
+            _parseResultMulti.ParsedWorkInfo = new ParsedWorkInfo
             {
                 FullVolume = true
             };

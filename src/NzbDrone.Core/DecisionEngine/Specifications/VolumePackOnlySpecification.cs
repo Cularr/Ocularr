@@ -19,7 +19,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (subject.Release.VolumeSearchMaximumSingleChapterAge > 0)
             {
-                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedChapterInfo.FullVolume && subject.Chapters.Count >= 1)
+                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedWorkInfo.FullVolume && subject.Chapters.Count >= 1)
                 {
                     // test against chapters of the same volume in the current search, and make sure they have an air date
                     var subset = searchCriteria.Chapters.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Chapters.First().VolumeNumber).ToList();

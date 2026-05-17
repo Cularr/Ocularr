@@ -21,8 +21,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
     public class ProperSpecificationFixture : CoreTest<ProperSpecification>
     {
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private ChapterFile _firstFile;
         private ChapterFile _secondFile;
 
@@ -41,17 +41,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                             .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
                                             .Build();
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = doubleChapterList
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
                 Chapters = singleChapterList
             };
         }

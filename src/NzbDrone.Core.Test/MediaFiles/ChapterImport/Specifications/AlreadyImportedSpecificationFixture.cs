@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     {
         private Series _series;
         private Chapter _chapter;
-        private LocalChapter _localChapter;
+        private LocalWork _localWork;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                 .Build();
 
-            _localChapter = new LocalChapter
+            _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
                 Chapters = new List<Chapter> { _chapter },
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accepted_if_download_client_item_is_null()
         {
-            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _chapter.ChapterFileId = 0;
 
-            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeFalse();
         }
     }
 }

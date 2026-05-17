@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
-            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
+            var priority = (RTorrentPriority)(remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
             _proxy.AddTorrentFromUrl(magnetLink, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 
@@ -99,9 +99,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
-            var priority = (RTorrentPriority)(remoteChapter.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
+            var priority = (RTorrentPriority)(remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
             _proxy.AddTorrentFromFile(filename, fileContent, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             {
                 _logger.Debug("rTorrent didn't add the torrent within {0} seconds: {1}.", tries * retryDelay / 1000, filename);
 
-                throw new ReleaseDownloadException(remoteChapter.Release, "Downloading torrent failed");
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading torrent failed");
             }
 
             return hash;

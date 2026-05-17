@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            var allChaptersImportedInHistory = trackedDownload.RemoteChapter.Chapters.All(e =>
+            var allChaptersImportedInHistory = trackedDownload.RemoteWork.Chapters.All(e =>
             {
                 var lastHistoryItem = historyItems.FirstOrDefault(h => h.ChapterId == e.Id);
 

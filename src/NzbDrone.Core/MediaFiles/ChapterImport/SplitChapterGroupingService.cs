@@ -7,7 +7,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
     public interface ISplitChapterGroupingService
     {
-        List<SplitChapterGroup> GroupSplitChapters(List<LocalChapter> localChapters);
+        List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks);
         bool ValidateSplitGroup(SplitChapterGroup group);
     }
 
@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         public string ReleaseGroup { get; set; }
         public string NamingPattern { get; set; }
         public int? ExpectedTotal { get; set; }
-        public List<LocalChapter> Parts { get; } = [];
+        public List<LocalWork> Parts { get; } = [];
 
         public bool IsComplete => ExpectedTotal.HasValue && Parts.Count == ExpectedTotal.Value;
 
@@ -75,20 +75,20 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
     public class SplitChapterGroupingService(Logger logger) : ISplitChapterGroupingService
     {
-        public List<SplitChapterGroup> GroupSplitChapters(List<LocalChapter> localChapters)
+        public List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks)
         {
             var groups = new Dictionary<string, SplitChapterGroup>();
 
-            foreach (var localChapter in localChapters)
+            foreach (var localWork in localWorks)
             {
-                var chapterInfo = localChapter.FileChapterInfo ?? localChapter.FolderChapterInfo ?? localChapter.DownloadClientChapterInfo;
+                var chapterInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
 
                 if (chapterInfo is not { IsSplitChapter: true })
                 {
                     continue;
                 }
 
-                var groupKey = GetGroupKey(localChapter, chapterInfo);
+                var groupKey = GetGroupKey(localWork, chapterInfo);
 
                 if (!groups.TryGetValue(groupKey, out var group))
                 {
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     {
                         ChapterNumber = GetChapterNumber(chapterInfo),
                         VolumeNumber = chapterInfo.VolumeNumber,
-                        ReleaseGroup = localChapter.ReleaseGroup ?? chapterInfo.ReleaseGroup,
+                        ReleaseGroup = localWork.ReleaseGroup ?? chapterInfo.ReleaseGroup,
                         NamingPattern = ExtractNamingPattern(chapterInfo),
                         ExpectedTotal = chapterInfo.SplitTotal
                     };
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                 // Update expected total if we find it in a later part
                 group.ExpectedTotal ??= chapterInfo.SplitTotal;
-                group.Parts.Add(localChapter);
+                group.Parts.Add(localWork);
             }
 
             foreach (var group in groups.Values)
@@ -168,17 +168,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return true;
         }
 
-        private static string GetGroupKey(LocalChapter localChapter, ParsedChapterInfo chapterInfo)
+        private static string GetGroupKey(LocalWork localWork, ParsedWorkInfo chapterInfo)
         {
             var chapterNum = GetChapterNumber(chapterInfo);
             var volumeNum = chapterInfo.VolumeNumber;
-            var releaseGroup = localChapter.ReleaseGroup ?? chapterInfo.ReleaseGroup ?? "unknown";
-            var seriesId = localChapter.Series?.Id ?? 0;
+            var releaseGroup = localWork.ReleaseGroup ?? chapterInfo.ReleaseGroup ?? "unknown";
+            var seriesId = localWork.Series?.Id ?? 0;
 
             return $"{seriesId}_{volumeNum}_{chapterNum}_{releaseGroup}";
         }
 
-        private static int GetChapterNumber(ParsedChapterInfo chapterInfo)
+        private static int GetChapterNumber(ParsedWorkInfo chapterInfo)
         {
             if (chapterInfo.ChapterNumbers is { Length: > 0 })
             {
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return 0;
         }
 
-        private static string ExtractNamingPattern(ParsedChapterInfo chapterInfo)
+        private static string ExtractNamingPattern(ParsedWorkInfo chapterInfo)
         {
             var title = chapterInfo.ReleaseTitle ?? string.Empty;
             return title

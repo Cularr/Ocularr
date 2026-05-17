@@ -5,13 +5,13 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Parser
 {
-    public static class ValidateParsedChapterInfo
+    public static class ValidateParsedWorkInfo
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(ValidateParsedChapterInfo));
+        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(ValidateParsedWorkInfo));
 
-        public static bool ValidateForSeriesType(ParsedChapterInfo parsedChapterInfo, Series series, bool warnIfInvalid = true)
+        public static bool ValidateForSeriesType(ParsedWorkInfo parsedWorkInfo, Series series, bool warnIfInvalid = true)
         {
-            if (parsedChapterInfo.IsDaily && series.Ordering == Order.Hierarchical)
+            if (parsedWorkInfo.IsDaily && series.Ordering == Order.Hierarchical)
             {
                 var message = $"Found chronological-style chapter for non-chronological series: {series}";
 

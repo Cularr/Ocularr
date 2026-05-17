@@ -59,35 +59,35 @@ namespace NzbDrone.Core.Notifications.CustomScript
         public override void OnGrab(GrabMessage message)
         {
             var series = message.Series;
-            var remoteChapter = message.Chapter;
-            var releaseGroup = remoteChapter.ParsedChapterInfo.ReleaseGroup;
+            var remoteWork = message.Chapter;
+            var releaseGroup = remoteWork.ParsedWorkInfo.ReleaseGroup;
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "Grab");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_Release_ChapterCount", remoteChapter.Chapters.Count.ToString());
-            environmentVariables.Add("Sonarr_Release_VolumeNumber", remoteChapter.Chapters.First().VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_Release_ChapterNumbers", string.Join(",", remoteChapter.Chapters.Select(e => e.ChapterNumber)));
-            environmentVariables.Add("Sonarr_Release_AbsoluteChapterNumbers", string.Join(",", remoteChapter.Chapters.Select(e => e.AbsoluteChapterNumber)));
-            environmentVariables.Add("Sonarr_Release_ChapterReleaseDates", string.Join(",", remoteChapter.Chapters.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_Release_ChapterReleaseDatesUtc", string.Join(",", remoteChapter.Chapters.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_Release_ChapterTitles", string.Join("|", remoteChapter.Chapters.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_Release_ChapterOverviews", string.Join("|", remoteChapter.Chapters.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_Release_FinaleTypes", string.Join("|", remoteChapter.Chapters.Select(e => e.FinaleType)));
-            environmentVariables.Add("Sonarr_Release_Title", remoteChapter.Release.Title);
-            environmentVariables.Add("Sonarr_Release_Indexer", remoteChapter.Release.Indexer ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Size", remoteChapter.Release.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Quality", remoteChapter.ParsedChapterInfo.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_Release_QualityVersion", remoteChapter.ParsedChapterInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_Release_ChapterCount", remoteWork.Chapters.Count.ToString());
+            environmentVariables.Add("Sonarr_Release_VolumeNumber", remoteWork.Chapters.First().VolumeNumber.ToString());
+            environmentVariables.Add("Sonarr_Release_ChapterNumbers", string.Join(",", remoteWork.Chapters.Select(e => e.ChapterNumber)));
+            environmentVariables.Add("Sonarr_Release_AbsoluteChapterNumbers", string.Join(",", remoteWork.Chapters.Select(e => e.AbsoluteChapterNumber)));
+            environmentVariables.Add("Sonarr_Release_ChapterReleaseDates", string.Join(",", remoteWork.Chapters.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Sonarr_Release_ChapterReleaseDatesUtc", string.Join(",", remoteWork.Chapters.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Sonarr_Release_ChapterTitles", string.Join("|", remoteWork.Chapters.Select(e => e.Title)));
+            environmentVariables.Add("Sonarr_Release_ChapterOverviews", string.Join("|", remoteWork.Chapters.Select(e => e.Overview)));
+            environmentVariables.Add("Sonarr_Release_FinaleTypes", string.Join("|", remoteWork.Chapters.Select(e => e.FinaleType)));
+            environmentVariables.Add("Sonarr_Release_Title", remoteWork.Release.Title);
+            environmentVariables.Add("Sonarr_Release_Indexer", remoteWork.Release.Indexer ?? string.Empty);
+            environmentVariables.Add("Sonarr_Release_Size", remoteWork.Release.Size.ToString());
+            environmentVariables.Add("Sonarr_Release_Quality", remoteWork.ParsedWorkInfo.Quality.Quality.Name);
+            environmentVariables.Add("Sonarr_Release_QualityVersion", remoteWork.ParsedWorkInfo.Quality.Revision.Version.ToString());
             environmentVariables.Add("Sonarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_IndexerFlags", remoteChapter.Release.IndexerFlags.ToString());
+            environmentVariables.Add("Sonarr_Release_IndexerFlags", remoteWork.Release.IndexerFlags.ToString());
             environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientName ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_CustomFormat", string.Join("|", remoteChapter.CustomFormats));
-            environmentVariables.Add("Sonarr_Release_CustomFormatScore", remoteChapter.CustomFormatScore.ToString());
-            environmentVariables.Add("Sonarr_Release_ReleaseType", remoteChapter.ParsedChapterInfo.ReleaseType.ToString());
+            environmentVariables.Add("Sonarr_Release_CustomFormat", string.Join("|", remoteWork.CustomFormats));
+            environmentVariables.Add("Sonarr_Release_CustomFormatScore", remoteWork.CustomFormatScore.ToString());
+            environmentVariables.Add("Sonarr_Release_ReleaseType", remoteWork.ParsedWorkInfo.ReleaseType.ToString());
 
             ExecuteScript(environmentVariables);
         }

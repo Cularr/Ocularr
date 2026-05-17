@@ -20,8 +20,8 @@ namespace NzbDrone.Core.MediaFiles
     public interface IMoveChapterFiles
     {
         ChapterFile MoveChapterFile(ChapterFile chapterFile, Series series);
-        ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalChapter localChapter);
-        ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalChapter localChapter);
+        ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalWork localWork);
+        ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalWork localWork);
     }
 
     public class ChapterFileMovingService : IMoveChapterFiles
@@ -80,34 +80,34 @@ namespace NzbDrone.Core.MediaFiles
             return TransferFile(chapterFile, series, chapters, filePath, TransferMode.Move);
         }
 
-        public ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalChapter localChapter)
+        public ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localChapter.Chapters, localChapter.Series, chapterFile, Path.GetExtension(localChapter.Path), null, localChapter.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Chapters, localWork.Series, chapterFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
-            EnsureChapterFolder(chapterFile, localChapter, filePath);
+            EnsureChapterFolder(chapterFile, localWork, filePath);
 
             _logger.Debug("Moving chapter file: {0} to {1}", chapterFile.Path, filePath);
 
-            return TransferFile(chapterFile, localChapter.Series, localChapter.Chapters, filePath, TransferMode.Move, localChapter);
+            return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.Move, localWork);
         }
 
-        public ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalChapter localChapter)
+        public ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localChapter.Chapters, localChapter.Series, chapterFile, Path.GetExtension(localChapter.Path), null, localChapter.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Chapters, localWork.Series, chapterFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
-            EnsureChapterFolder(chapterFile, localChapter, filePath);
+            EnsureChapterFolder(chapterFile, localWork, filePath);
 
             if (_configService.CopyUsingHardlinks)
             {
                 _logger.Debug("Attempting to hardlink chapter file: {0} to {1}", chapterFile.Path, filePath);
-                return TransferFile(chapterFile, localChapter.Series, localChapter.Chapters, filePath, TransferMode.HardLinkOrCopy, localChapter);
+                return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.HardLinkOrCopy, localWork);
             }
 
             _logger.Debug("Copying chapter file: {0} to {1}", chapterFile.Path, filePath);
-            return TransferFile(chapterFile, localChapter.Series, localChapter.Chapters, filePath, TransferMode.Copy, localChapter);
+            return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.Copy, localWork);
         }
 
-        private ChapterFile TransferFile(ChapterFile chapterFile, Series series, List<Chapter> chapters, string destinationFilePath, TransferMode mode, LocalChapter localChapter = null)
+        private ChapterFile TransferFile(ChapterFile chapterFile, Series series, List<Chapter> chapters, string destinationFilePath, TransferMode mode, LocalWork localWork = null)
         {
             Ensure.That(chapterFile, () => chapterFile).IsNotNull();
             Ensure.That(series, () => series).IsNotNull();
@@ -127,12 +127,12 @@ namespace NzbDrone.Core.MediaFiles
 
             chapterFile.RelativePath = series.Path.GetRelativePath(destinationFilePath);
 
-            if (localChapter is not null)
+            if (localWork is not null)
             {
-                localChapter.FileNameBeforeRename = chapterFile.RelativePath;
+                localWork.FileNameBeforeRename = chapterFile.RelativePath;
             }
 
-            if (localChapter is not null && _scriptImportDecider.TryImport(chapterFilePath, destinationFilePath, localChapter, chapterFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
+            if (localWork is not null && _scriptImportDecider.TryImport(chapterFilePath, destinationFilePath, localWork, chapterFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
             {
                 if (scriptImportDecision == ScriptImportDecision.RenameRequested)
                 {
@@ -174,9 +174,9 @@ namespace NzbDrone.Core.MediaFiles
             return chapterFile;
         }
 
-        private void EnsureChapterFolder(ChapterFile chapterFile, LocalChapter localChapter, string filePath)
+        private void EnsureChapterFolder(ChapterFile chapterFile, LocalWork localWork, string filePath)
         {
-            EnsureChapterFolder(chapterFile, localChapter.Series, localChapter.VolumeNumber, filePath);
+            EnsureChapterFolder(chapterFile, localWork.Series, localWork.VolumeNumber, filePath);
         }
 
         private void EnsureChapterFolder(ChapterFile chapterFile, Series series, int volumeNumber, string filePath)

@@ -17,9 +17,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalChapter localChapter, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (localChapter.ExistingFile)
+            if (localWork.ExistingFile)
             {
                 _logger.Debug("Existing file, skipping sample check");
                 return ImportSpecDecision.Accept();
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
             try
             {
-                var sample = _detectSample.IsSample(localChapter);
+                var sample = _detectSample.IsSample(localWork);
 
                 if (sample == DetectSampleResult.Sample)
                 {

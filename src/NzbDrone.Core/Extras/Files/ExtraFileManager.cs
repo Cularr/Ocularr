@@ -21,8 +21,8 @@ namespace NzbDrone.Core.Extras.Files
         IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile);
         IEnumerable<ExtraFile> CreateAfterChapterFolder(Series series, string seriesFolder, string volumeFolder);
         IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles);
-        bool CanImportFile(LocalChapter localChapter, ChapterFile chapterFile, string path, string extension, bool readOnly);
-        IEnumerable<ExtraFile> ImportFiles(LocalChapter localChapter, ChapterFile chapterFile, List<string> files, bool isReadOnly);
+        bool CanImportFile(LocalWork localWork, ChapterFile chapterFile, string path, string extension, bool readOnly);
+        IEnumerable<ExtraFile> ImportFiles(LocalWork localWork, ChapterFile chapterFile, List<string> files, bool isReadOnly);
     }
 
     public abstract class ExtraFileManager<TExtraFile> : IManageExtraFiles
@@ -51,8 +51,8 @@ namespace NzbDrone.Core.Extras.Files
         public abstract IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile);
         public abstract IEnumerable<ExtraFile> CreateAfterChapterFolder(Series series, string seriesFolder, string volumeFolder);
         public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles);
-        public abstract bool CanImportFile(LocalChapter localChapter, ChapterFile chapterFile, string path, string extension, bool readOnly);
-        public abstract IEnumerable<ExtraFile> ImportFiles(LocalChapter localChapter, ChapterFile chapterFile, List<string> files, bool isReadOnly);
+        public abstract bool CanImportFile(LocalWork localWork, ChapterFile chapterFile, string path, string extension, bool readOnly);
+        public abstract IEnumerable<ExtraFile> ImportFiles(LocalWork localWork, ChapterFile chapterFile, List<string> files, bool isReadOnly);
 
         protected TExtraFile ImportFile(Series series, ChapterFile chapterFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
         {

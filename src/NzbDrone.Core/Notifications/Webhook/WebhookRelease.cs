@@ -13,18 +13,18 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookRelease(QualityModel quality, RemoteChapter remoteChapter)
+        public WebhookRelease(QualityModel quality, RemoteWork remoteWork)
         {
             Quality = quality.Quality.Name;
             QualityVersion = quality.Revision.Version;
-            ReleaseGroup = remoteChapter.ParsedChapterInfo.ReleaseGroup;
-            ReleaseTitle = remoteChapter.Release.Title;
-            Indexer = remoteChapter.Release.Indexer;
-            Size = remoteChapter.Release.Size;
-            CustomFormats = remoteChapter.CustomFormats?.Select(x => x.Name).ToList();
-            CustomFormatScore = remoteChapter.CustomFormatScore;
-            Languages = remoteChapter.Languages;
-            IndexerFlags = Enum.GetValues(typeof(IndexerFlags)).Cast<IndexerFlags>().Where(r => (remoteChapter.Release.IndexerFlags & r) == r).Select(r => r.ToString()).ToList();
+            ReleaseGroup = remoteWork.ParsedWorkInfo.ReleaseGroup;
+            ReleaseTitle = remoteWork.Release.Title;
+            Indexer = remoteWork.Release.Indexer;
+            Size = remoteWork.Release.Size;
+            CustomFormats = remoteWork.CustomFormats?.Select(x => x.Name).ToList();
+            CustomFormatScore = remoteWork.CustomFormatScore;
+            Languages = remoteWork.Languages;
+            IndexerFlags = Enum.GetValues(typeof(IndexerFlags)).Cast<IndexerFlags>().Where(r => (remoteWork.Release.IndexerFlags & r) == r).Select(r => r.ToString()).ToList();
         }
 
         public string Quality { get; set; }

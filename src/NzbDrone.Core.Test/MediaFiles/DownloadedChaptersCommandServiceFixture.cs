@@ -41,14 +41,14 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .With(v => v.Status = DownloadItemStatus.Downloading)
                 .Build();
 
-            var remoteChapter = Builder<RemoteChapter>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(v => v.Series = new Series())
                 .Build();
 
             _trackedDownload = new TrackedDownload
             {
                 DownloadItem = downloadItem,
-                RemoteChapter = remoteChapter,
+                RemoteWork = remoteWork,
                 State = TrackedDownloadState.Downloading
             };
         }
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedChaptersScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
-            Mocker.GetMock<IDownloadedChaptersImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteChapter.Series, _trackedDownload.DownloadItem), Times.Once());
+            Mocker.GetMock<IDownloadedChaptersImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteWork.Series, _trackedDownload.DownloadItem), Times.Once());
         }
 
         [Test]

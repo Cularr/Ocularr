@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private Chapter _chapter;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedChapterInfo _parsedChapterInfo;
-        private RemoteChapter _remoteChapter;
+        private ParsedWorkInfo _parsedWorkInfo;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
@@ -55,16 +55,16 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew().Build();
-            _parsedChapterInfo.Quality = new QualityModel(Quality.ScanMQ);
+            _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
+            _parsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ);
 
-            _remoteChapter = new RemoteChapter();
-            _remoteChapter.Chapters = new List<Chapter> { _chapter };
-            _remoteChapter.Series = _series;
-            _remoteChapter.ParsedChapterInfo = _parsedChapterInfo;
-            _remoteChapter.Release = _release;
+            _remoteWork = new RemoteWork();
+            _remoteWork.Chapters = new List<Chapter> { _chapter };
+            _remoteWork.Series = _series;
+            _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
+            _remoteWork.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteChapter, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteWork, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
@@ -79,11 +79,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { _series });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteChapter { Chapters = new List<Chapter> { _chapter } });
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
+                  .Returns(new RemoteWork { Chapters = new List<Chapter> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedChapterInfo>(), _series, true, null))
+                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _series, true, null))
                   .Returns(new List<Chapter> { _chapter });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                                    .With(h => h.SeriesId = _series.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
-                                                   .With(h => h.ParsedChapterInfo = new ParsedChapterInfo())
+                                                   .With(h => h.ParsedWorkInfo = new ParsedWorkInfo())
                                                    .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()

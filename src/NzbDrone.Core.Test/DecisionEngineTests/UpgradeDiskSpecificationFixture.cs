@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private UpgradeDiskSpecification _upgradeDisk;
 
-        private RemoteChapter _parseResultMulti;
-        private RemoteChapter _parseResultSingle;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
         private ChapterFile _firstFile;
         private ChapterFile _secondFile;
 
@@ -57,18 +57,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 })
                 .Build();
 
-            _parseResultMulti = new RemoteChapter
+            _parseResultMulti = new RemoteWork
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteChapter
+            _parseResultSingle = new RemoteWork
             {
                 Series = fakeSeries,
-                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
                 Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenNewQuality(QualityModel quality)
         {
-            _parseResultMulti.ParsedChapterInfo.Quality = quality;
-            _parseResultSingle.ParsedChapterInfo.Quality = quality;
+            _parseResultMulti.ParsedWorkInfo.Quality = quality;
+            _parseResultSingle.ParsedWorkInfo.Quality = quality;
         }
 
         private void GivenOldCustomFormats(List<CustomFormat> formats)
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_qualities_are_the_same()
         {
             _firstFile.Quality = new QualityModel(Quality.RetailHQ);
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailHQ);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.CustomFormatScore = 10;
 
             _firstFile.Quality = new QualityModel(Quality.RetailHQ, new Revision(2));
-            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RetailHQ);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.RetailHQ);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -452,14 +452,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.VolumePackUpgrade)
                   .Returns(VolumePackUpgradeType.All);
 
-            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.ParsedWorkInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
                                              new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
                                              new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHQ);
+            _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -484,7 +484,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .SetupGet(s => s.VolumePackUpgradeThreshold)
                 .Returns(90);
 
-            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.ParsedWorkInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
                                              new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
@@ -499,7 +499,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                              new Chapter { ChapterFile = null, ChapterFileId = 0 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHQ);
+            _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -521,14 +521,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.VolumePackUpgrade)
                   .Returns(VolumePackUpgradeType.Any);
 
-            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.ParsedWorkInfo.FullVolume = true;
             _parseResultMulti.Chapters = new List<Chapter>
                                          {
                                              new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
                                              new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.HybridHQ);
+            _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 

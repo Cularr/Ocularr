@@ -6,14 +6,14 @@ namespace NzbDrone.Core.Download
 {
     public class ManualInteractionRequiredEvent : IEvent
     {
-        public RemoteChapter Chapter { get; private set; }
+        public RemoteWork Chapter { get; private set; }
         public TrackedDownload TrackedDownload { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 
         public ManualInteractionRequiredEvent(TrackedDownload trackedDownload, GrabbedReleaseInfo release)
         {
             TrackedDownload = trackedDownload;
-            Chapter = trackedDownload.RemoteChapter;
+            Chapter = trackedDownload.RemoteWork;
             Release = release;
         }
     }

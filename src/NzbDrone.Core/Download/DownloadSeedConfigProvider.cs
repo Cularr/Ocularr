@@ -68,13 +68,13 @@ namespace NzbDrone.Core.Download
                 return null;
             }
 
-            ParsedChapterInfo parsedChapterInfo = null;
+            ParsedWorkInfo parsedWorkInfo = null;
             if (historyItem.Release != null)
             {
-                parsedChapterInfo = Parser.Parser.ParseTitle(historyItem.Release.Title);
+                parsedWorkInfo = Parser.Parser.ParseTitle(historyItem.Release.Title);
             }
 
-            if (parsedChapterInfo == null)
+            if (parsedWorkInfo == null)
             {
                 _logger.Debug("No parsed title in download history item for infohash {0}, unable to provide seed configuration", infoHash);
                 return null;
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Download
             return new CachedSeedConfiguration
             {
                 IndexerId = historyItem.IndexerId,
-                FullVolume = parsedChapterInfo.FullVolume
+                FullVolume = parsedWorkInfo.FullVolume
             };
         }
     }

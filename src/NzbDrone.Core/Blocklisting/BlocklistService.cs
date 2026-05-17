@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Blocklisting
         bool Blocklisted(int seriesId, ReleaseInfo release);
         bool BlocklistedTorrentHash(int seriesId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
-        void Block(RemoteChapter remoteChapter, string message, string source);
+        void Block(RemoteWork remoteWork, string message, string source);
         void Delete(int id);
         void Delete(List<int> ids);
     }
@@ -72,25 +72,25 @@ namespace NzbDrone.Core.Blocklisting
             return _blocklistRepository.GetPaged(pagingSpec);
         }
 
-        public void Block(RemoteChapter remoteChapter, string message, string source)
+        public void Block(RemoteWork remoteWork, string message, string source)
         {
             var blocklist = new Blocklist
                             {
-                                SeriesId = remoteChapter.Series.Id,
-                                ChapterIds = remoteChapter.Chapters.Select(e => e.Id).ToList(),
-                                SourceTitle =  remoteChapter.Release.Title,
-                                Quality = remoteChapter.ParsedChapterInfo.Quality,
+                                SeriesId = remoteWork.Series.Id,
+                                ChapterIds = remoteWork.Chapters.Select(e => e.Id).ToList(),
+                                SourceTitle =  remoteWork.Release.Title,
+                                Quality = remoteWork.ParsedWorkInfo.Quality,
                                 Date = DateTime.UtcNow,
-                                PublishedDate = remoteChapter.Release.PublishDate,
-                                Size = remoteChapter.Release.Size,
-                                Indexer = remoteChapter.Release.Indexer,
-                                Protocol = remoteChapter.Release.DownloadProtocol,
+                                PublishedDate = remoteWork.Release.PublishDate,
+                                Size = remoteWork.Release.Size,
+                                Indexer = remoteWork.Release.Indexer,
+                                Protocol = remoteWork.Release.DownloadProtocol,
                                 Message = message,
                                 Source = source,
-                                Languages = remoteChapter.ParsedChapterInfo.Languages
+                                Languages = remoteWork.ParsedWorkInfo.Languages
                             };
 
-            if (remoteChapter.Release is TorrentInfo torrentRelease)
+            if (remoteWork.Release is TorrentInfo torrentRelease)
             {
                 blocklist.TorrentInfoHash = torrentRelease.InfoHash;
             }

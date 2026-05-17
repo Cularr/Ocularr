@@ -10,9 +10,9 @@ namespace NzbDrone.Core.DecisionEngine
 {
     public interface ISplitChapterValidator
     {
-        SplitChapterValidationResult ValidateForDownload(RemoteChapter remoteChapter, List<ChapterFile> existingSplitFiles);
-        SplitChapterValidationResult ValidateForImport(LocalChapter localChapter, List<ChapterFile> existingSplitFiles);
-        bool ArePartsCompatible(ParsedChapterInfo newPart, ChapterFile existingPart);
+        SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<ChapterFile> existingSplitFiles);
+        SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<ChapterFile> existingSplitFiles);
+        bool ArePartsCompatible(ParsedWorkInfo newPart, ChapterFile existingPart);
     }
 
     public class SplitChapterValidationResult
@@ -43,9 +43,9 @@ namespace NzbDrone.Core.DecisionEngine
 
     public class SplitChapterValidator(Logger logger) : ISplitChapterValidator
     {
-        public SplitChapterValidationResult ValidateForDownload(RemoteChapter remoteChapter, List<ChapterFile> existingSplitFiles)
+        public SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<ChapterFile> existingSplitFiles)
         {
-            var parsedInfo = remoteChapter.ParsedChapterInfo;
+            var parsedInfo = remoteWork.ParsedWorkInfo;
 
             if (!parsedInfo.IsSplitChapter)
             {
@@ -103,9 +103,9 @@ namespace NzbDrone.Core.DecisionEngine
             return SplitChapterValidationResult.Accept();
         }
 
-        public SplitChapterValidationResult ValidateForImport(LocalChapter localChapter, List<ChapterFile> existingSplitFiles)
+        public SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<ChapterFile> existingSplitFiles)
         {
-            var parsedInfo = localChapter.FileChapterInfo ?? localChapter.FolderChapterInfo ?? localChapter.DownloadClientChapterInfo;
+            var parsedInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
 
             if (parsedInfo is not { IsSplitChapter: true })
             {
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.DecisionEngine
             return SplitChapterValidationResult.Accept();
         }
 
-        public bool ArePartsCompatible(ParsedChapterInfo newPart, ChapterFile existingPart)
+        public bool ArePartsCompatible(ParsedWorkInfo newPart, ChapterFile existingPart)
         {
             if (newPart.ReleaseGroup.IsNullOrWhiteSpace() || existingPart.ReleaseGroup.IsNullOrWhiteSpace())
             {

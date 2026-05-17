@@ -302,7 +302,7 @@ namespace NzbDrone.Core.Parser
             return firstMonday.AddDays((weekNumber - 1) * 7);
         }
 
-        public static ParsedChapterInfo ParsePath(string path)
+        public static ParsedWorkInfo ParsePath(string path)
         {
             var fileInfo = new FileInfo(path);
             var fileName = fileInfo.Name;
@@ -414,7 +414,7 @@ namespace NzbDrone.Core.Parser
             return simpleTitle;
         }
 
-        public static ParsedChapterInfo ParseTitle(string title)
+        public static ParsedWorkInfo ParseTitle(string title)
         {
             try
             {
@@ -556,7 +556,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|\{[^{}]+\}")]
         private static partial Regex AnimeVolumeReleaseMetadataRegex();
 
-        public static ParsedChapterInfo ParseVolumeTitle(string title)
+        public static ParsedWorkInfo ParseVolumeTitle(string title)
         {
             var releaseTitle = FileExtensions.RemoveFileExtension(title);
 
@@ -578,7 +578,7 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            var result = new ParsedChapterInfo
+            var result = new ParsedWorkInfo
             {
                 ReleaseTitle = releaseTitle,
                 SeriesTitle = seriesTitle,
@@ -724,7 +724,7 @@ namespace NzbDrone.Core.Parser
             return seriesTitleInfo;
         }
 
-        private static ParsedChapterInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
+        private static ParsedWorkInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
         {
             var seriesName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
             seriesName = RequestInfoRegex().Replace(seriesName, "").Trim(' ');
@@ -733,11 +733,11 @@ namespace NzbDrone.Core.Parser
 
             var lastVolumeChapterStringIndex = matchCollection[0].Groups["title"].EndIndex();
 
-            ParsedChapterInfo result;
+            ParsedWorkInfo result;
 
             if (releaseyear < 1900)
             {
-                result = new ParsedChapterInfo
+                result = new ParsedWorkInfo
                 {
                     ReleaseTitle = releaseTitle,
                     VolumeNumber = 0,
@@ -1072,7 +1072,7 @@ namespace NzbDrone.Core.Parser
                 lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, matchCollection[0].Groups["releasemonth"].EndIndex());
                 lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, matchCollection[0].Groups["releaseday"].EndIndex());
 
-                result = new ParsedChapterInfo
+                result = new ParsedWorkInfo
                 {
                     ReleaseTitle = releaseTitle,
                     VolumeNumber = 0,

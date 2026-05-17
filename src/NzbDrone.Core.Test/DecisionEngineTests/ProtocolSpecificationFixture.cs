@@ -14,15 +14,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class ProtocolSpecificationFixture : CoreTest<ProtocolSpecification>
     {
-        private RemoteChapter _remoteChapter;
+        private RemoteWork _remoteWork;
         private DelayProfile _delayProfile;
 
         [SetUp]
         public void Setup()
         {
-            _remoteChapter = new RemoteChapter();
-            _remoteChapter.Release = new ReleaseInfo();
-            _remoteChapter.Series = new Series();
+            _remoteWork = new RemoteWork();
+            _remoteWork.Release = new ReleaseInfo();
+            _remoteWork.Series = new Series();
 
             _delayProfile = new DelayProfile();
 
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenProtocol(DownloadProtocol downloadProtocol)
         {
-            _remoteChapter.Release.DownloadProtocol = downloadProtocol;
+            _remoteWork.Release.DownloadProtocol = downloadProtocol;
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Usenet);
             _delayProfile.EnableUsenet = true;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().Be(true);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().Be(true);
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Torrent);
             _delayProfile.EnableTorrent = true;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().Be(true);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().Be(true);
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Usenet);
             _delayProfile.EnableUsenet = false;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().Be(false);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().Be(false);
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Torrent);
             _delayProfile.EnableTorrent = false;
 
-            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().Be(false);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().Be(false);
         }
     }
 }
