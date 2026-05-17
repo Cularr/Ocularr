@@ -6,6 +6,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser.Model
 {
@@ -16,7 +17,7 @@ namespace NzbDrone.Core.Parser.Model
         public SceneMapping SceneMapping { get; set; }
         public int? MappedVolumeNumber { get; set; }
         public Series Series { get; set; }
-        public List<Chapter> Chapters { get; set; }
+        public List<Work> Works { get; set; }
         public bool ChapterRequested { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }
@@ -28,14 +29,14 @@ namespace NzbDrone.Core.Parser.Model
 
         public RemoteWork()
         {
-            Chapters = new List<Chapter>();
+            Works = new List<Work>();
             CustomFormats = new List<CustomFormat>();
             Languages = new List<Language>();
         }
 
-        public bool IsRecentChapter()
+        public bool IsRecentWork()
         {
-            return Chapters.Any(e => e.ReleaseDateUtc >= DateTime.UtcNow.Date.AddDays(-14));
+            return Works.Any(e => e.ReleaseDateUtc >= DateTime.UtcNow.Date.AddDays(-14));
         }
 
         public override string ToString()

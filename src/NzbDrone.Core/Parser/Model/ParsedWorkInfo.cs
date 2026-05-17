@@ -24,8 +24,8 @@ namespace NzbDrone.Core.Parser.Model
             set => VolumeNumbers = value.HasValue ? [value.Value] : [];
         }
 
-        public int[] ChapterNumbers { get; set; }
-        public int[] AbsoluteChapterNumbers { get; set; }
+        public decimal[] ChapterNumbers { get; set; }
+        public decimal[] AbsoluteChapterNumbers { get; set; }
         public string ReleaseDate { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Parser.Model
 
         public ParsedWorkInfo()
         {
-            ChapterNumbers = Array.Empty<int>();
-            AbsoluteChapterNumbers = Array.Empty<int>();
+            ChapterNumbers = Array.Empty<decimal>();
+            AbsoluteChapterNumbers = Array.Empty<decimal>();
             Languages = new List<Language>();
         }
 

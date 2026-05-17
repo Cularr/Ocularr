@@ -6,7 +6,9 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser
 {
@@ -15,31 +17,92 @@ namespace NzbDrone.Core.Parser
         Series GetSeries(string title);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series);
-        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> chapterIds);
-        List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds);
+        List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series);
         ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series);
     }
 
     public class ParsingService : IParsingService
     {
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
-        public ParsingService(IChapterService chapterService,
+        public ParsingService(IWorkService workService,
                               ISeriesService seriesService,
                               IExternalLinkService externalLinkService,
                               ISceneMappingService sceneMappingService,
                               Logger logger)
         {
-            _chapterService = chapterService;
+            _workService = workService;
             _seriesService = seriesService;
             _externalLinkService = externalLinkService;
             _sceneMappingService = sceneMappingService;
             _logger = logger;
+        }
+
+        public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series)
+        {
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            var numbers = parsedWorkInfo.ChapterNumbers.Concat(parsedWorkInfo.AbsoluteChapterNumbers).Distinct().Order().ToList();
+
+            if (numbers.Any())
+            {
+                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, numbers);
+            }
+
+            if (parsedWorkInfo.FullVolume)
+            {
+                return parsedWorkInfo.VolumeNumbers
+                    .Select(v => PickWork(seriesWorks, series, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Number == v)))
+                    .Where(w => w != null)
+                    .ToList();
+            }
+
+            return new List<Work>();
+        }
+
+        private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers)
+        {
+            var chapters = seriesWorks.Works.Where(w => w.Kind == WorkKind.Chapter && w.Number.HasValue).ToList();
+            var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
+
+            var candidates = isRange
+                ? chapters.Where(w => numbers.Contains(w.Number.Value) || (w.CountType == WorkCountType.Main && w.Number >= numbers.First() && w.Number <= numbers.Last()))
+                : chapters.Where(w => numbers.Contains(w.Number.Value));
+
+            return candidates
+                .GroupBy(w => w.Number.Value)
+                .OrderBy(g => g.Key)
+                .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
+                .ToList();
+        }
+
+        private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates)
+        {
+            var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
+
+            return candidates
+                .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
+                .OrderBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
+                .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
+                .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
+                .ThenBy(c => c.Work.Id)
+                .Select(c => c.Work)
+                .FirstOrDefault();
+        }
+
+        private static Language GetLanguage(WorkCollection collection)
+        {
+            if (collection.Language.IsNullOrWhiteSpace())
+            {
+                return Language.Unknown;
+            }
+
+            return IsoLanguages.Find(collection.Language)?.Language ?? Language.Unknown;
         }
 
         public Series GetSeries(string title)
@@ -165,13 +228,13 @@ namespace NzbDrone.Core.Parser
             return Map(parsedWorkInfo, 0, series, null);
         }
 
-        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> chapterIds)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds)
         {
             return new RemoteWork
                    {
                        ParsedWorkInfo = parsedWorkInfo,
                        Series = _seriesService.GetSeries(seriesId),
-                       Chapters = _chapterService.GetChapters(chapterIds)
+                       Works = _workService.GetWorks(workIds)
                    };
         }
 
@@ -185,41 +248,6 @@ namespace NzbDrone.Core.Parser
                 SceneMapping = sceneMapping,
                 MappedVolumeNumber = parsedWorkInfo.VolumeNumber
             };
-
-            // Determine if the source uses scene numbering or provider numbering
-            var sceneSource = true;
-            if (sceneMapping != null)
-            {
-                if (sceneMapping.VolumeNumber.HasValue && sceneMapping.VolumeNumber.Value >= 0 &&
-                    sceneMapping.SceneVolumeNumber <= parsedWorkInfo.VolumeNumber)
-                {
-                    remoteWork.MappedVolumeNumber += sceneMapping.VolumeNumber.Value - sceneMapping.SceneVolumeNumber.Value;
-                }
-
-                if (parsedWorkInfo.IsVolumeTitle)
-                {
-                    var mappedVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative() ?? sceneMapping.VolumeNumber.NonNegative();
-
-                    if (mappedVolumeNumber.HasValue)
-                    {
-                        // Assign the volume number from the mapping so we have a valid volume number
-                        remoteWork.MappedVolumeNumber = mappedVolumeNumber.Value;
-                    }
-                }
-
-                // If the title type is not Scene, use the provider's numbering
-                if (sceneMapping.TitleType != TitleType.Scene)
-                {
-                    sceneSource = false;
-                }
-                else if (sceneMapping.ProviderName == "XemService" &&
-                         sceneMapping.SceneVolumeNumber.NonNegative().HasValue &&
-                         parsedWorkInfo.VolumeNumber == 1 &&
-                         sceneMapping.SceneVolumeNumber != parsedWorkInfo.VolumeNumber)
-                {
-                    remoteWork.MappedVolumeNumber = sceneMapping.SceneVolumeNumber.Value;
-                }
-            }
 
             if (series == null)
             {
@@ -236,98 +264,21 @@ namespace NzbDrone.Core.Parser
             {
                 remoteWork.Series = series;
 
-                if (remoteWork.MappedVolumeNumber.HasValue &&
-                    ValidateParsedWorkInfo.ValidateForSeriesType(parsedWorkInfo, series))
+                if (ValidateParsedWorkInfo.ValidateForSeriesType(parsedWorkInfo, series))
                 {
-                    remoteWork.Chapters = GetChapters(parsedWorkInfo, series, remoteWork.MappedVolumeNumber.Value, sceneSource, searchCriteria);
+                    remoteWork.Works = GetWorks(parsedWorkInfo, series);
                 }
             }
 
             remoteWork.Languages = parsedWorkInfo.Languages;
 
-            if (remoteWork.Chapters == null)
-            {
-                remoteWork.Chapters = new List<Chapter>();
-            }
-
             if (searchCriteria != null)
             {
-                var requestedChapters = searchCriteria.Chapters.ToDictionaryIgnoreDuplicates(v => v.Id);
-                remoteWork.ChapterRequested = remoteWork.Chapters.Any(v => requestedChapters.ContainsKey(v.Id));
+                var requestedWorks = searchCriteria.Works.Select(w => w.Id).ToHashSet();
+                remoteWork.ChapterRequested = remoteWork.Works.Any(w => requestedWorks.Contains(w.Id));
             }
 
             return remoteWork;
-        }
-
-        public List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
-        {
-            if (sceneSource)
-            {
-                var remoteWork = Map(parsedWorkInfo, 0, series, searchCriteria);
-
-                return remoteWork.Chapters;
-            }
-
-            if (!parsedWorkInfo.VolumeNumber.HasValue)
-            {
-                return new List<Chapter>();
-            }
-
-            return GetChapters(parsedWorkInfo, series, parsedWorkInfo.VolumeNumber.Value, sceneSource, searchCriteria);
-        }
-
-        private List<Chapter> GetChapters(ParsedWorkInfo parsedWorkInfo, Series series, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
-        {
-            if (parsedWorkInfo.FullVolume)
-            {
-                if (series.UseSceneNumbering && sceneSource)
-                {
-                    var chapters = _chapterService.GetChaptersBySceneVolume(series.Id, mappedVolumeNumber);
-
-                    // If chapters were found by the scene volume number return them, otherwise fallback to look-up by volume number
-                    if (chapters.Any())
-                    {
-                        return chapters;
-                    }
-                }
-
-                return _chapterService.GetChaptersByVolume(series.Id, mappedVolumeNumber);
-            }
-
-            if (parsedWorkInfo.IsDaily)
-            {
-                var chapterInfo = GetDailyChapter(series, parsedWorkInfo.ReleaseDate, parsedWorkInfo.DailyPart, searchCriteria);
-
-                if (chapterInfo != null)
-                {
-                    return new List<Chapter> { chapterInfo };
-                }
-
-                return new List<Chapter>();
-            }
-
-            if (parsedWorkInfo.IsAbsoluteNumbering)
-            {
-                return GetAnimeChapters(series, parsedWorkInfo, mappedVolumeNumber, sceneSource, searchCriteria);
-            }
-
-            if (parsedWorkInfo.IsPossibleSceneVolumeSpecial)
-            {
-                var parsedSpecialChapterInfo = ParseSpecialChapterTitle(parsedWorkInfo, parsedWorkInfo.ReleaseTitle, series);
-
-                if (parsedSpecialChapterInfo != null)
-                {
-                    // Use the volume number and disable scene source since the volume/chapter numbers that were returned are not scene numbers
-                    return GetStandardChapters(series, parsedSpecialChapterInfo, parsedSpecialChapterInfo.VolumeNumber.Value, false, searchCriteria);
-                }
-            }
-
-            if (parsedWorkInfo.Special && mappedVolumeNumber != 0)
-            {
-                return new List<Chapter>();
-            }
-
-            return GetStandardChapters(series, parsedWorkInfo, mappedVolumeNumber, sceneSource, searchCriteria);
         }
 
         public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
@@ -392,43 +343,41 @@ namespace NzbDrone.Core.Parser
 
         public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series)
         {
-            // SxxE00 chapters are sometimes mapped via TheXEM, don't use chapter title parsing in that case.
-            if (parsedWorkInfo != null && parsedWorkInfo.IsPossibleSceneVolumeSpecial && series.UseSceneNumbering)
+            var work = _workService.FindWorkByTitle(series.Id, releaseTitle);
+
+            if (work?.Number == null)
             {
-                if (_chapterService.FindChaptersBySceneNumbering(series.Id, parsedWorkInfo.VolumeNumber.Value, 0).Any())
-                {
-                    return parsedWorkInfo;
-                }
+                return null;
             }
 
-            // find special chapter in series volume 0
-            var chapter = _chapterService.FindChapterByTitle(series.Id, 0, releaseTitle);
-
-            if (chapter != null)
+            var info = new ParsedWorkInfo
             {
-                // create parsed info from tv chapter
-                var info = new ParsedWorkInfo
-                {
-                    ReleaseTitle = releaseTitle,
-                    SeriesTitle = series.Title,
-                    SeriesTitleInfo = new SeriesTitleInfo
-                        {
-                            Title = series.Title
-                        },
-                    VolumeNumber = chapter.VolumeNumber,
-                    ChapterNumbers = [chapter.ChapterNumber],
-                    FullVolume = false,
-                    Quality = QualityParser.ParseQuality(releaseTitle),
-                    ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
-                    Languages = LanguageParser.ParseLanguages(releaseTitle),
-                    Special = true
-                };
+                ReleaseTitle = releaseTitle,
+                SeriesTitle = series.Title,
+                SeriesTitleInfo = new SeriesTitleInfo
+                    {
+                        Title = series.Title
+                    },
+                FullVolume = work.Kind == WorkKind.Volume,
+                Quality = QualityParser.ParseQuality(releaseTitle),
+                ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
+                Languages = LanguageParser.ParseLanguages(releaseTitle),
+                Special = true
+            };
 
-                _logger.Debug("Found special chapter {0} for title '{1}'", info, releaseTitle);
-                return info;
+            if (work.Kind == WorkKind.Volume)
+            {
+                info.VolumeNumbers = [(int)work.Number.Value];
+            }
+            else
+            {
+                info.VolumeNumber = work.VolumeNumber;
+                info.ChapterNumbers = [work.Number.Value];
             }
 
-            return null;
+            _logger.Debug("Found special work {0} for title '{1}'", info, releaseTitle);
+
+            return info;
         }
 
         private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, int bakaId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
@@ -565,161 +514,6 @@ namespace NzbDrone.Core.Parser
             }
 
             return new FindSeriesResult(series, matchType);
-        }
-
-        private Chapter GetDailyChapter(Series series, string releaseDate, int? part, SearchCriteriaBase searchCriteria)
-        {
-            Chapter chapterInfo = null;
-
-            if (searchCriteria != null)
-            {
-                chapterInfo = searchCriteria.Chapters.SingleOrDefault(
-                    e => e.ReleaseDate == releaseDate);
-            }
-
-            if (chapterInfo == null)
-            {
-                chapterInfo = _chapterService.FindChapter(series.Id, releaseDate, part);
-            }
-
-            return chapterInfo;
-        }
-
-        private List<Chapter> GetAnimeChapters(Series series, ParsedWorkInfo parsedWorkInfo, int volumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
-        {
-            var result = new List<Chapter>();
-
-            var sceneVolumeNumber = _sceneMappingService.GetSceneVolumeNumber(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle);
-
-            foreach (var absoluteChapterNumber in parsedWorkInfo.AbsoluteChapterNumbers)
-            {
-                var chapters = new List<Chapter>();
-
-                if (parsedWorkInfo.Special)
-                {
-                    var chapter = _chapterService.FindChapter(series.Id, 0, absoluteChapterNumber);
-                    chapters.AddIfNotNull(chapter);
-                }
-                else if (sceneSource)
-                {
-                    // Is there a reason why we excluded volume 1 from this handling before?
-                    // Might have something to do with the scene name to volume number check
-                    // If this needs to be reverted tests will need to be added
-                    if (sceneVolumeNumber.HasValue)
-                    {
-                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, sceneVolumeNumber.Value, absoluteChapterNumber);
-
-                        if (chapters.Empty())
-                        {
-                            var chapter = _chapterService.FindChapter(series.Id, sceneVolumeNumber.Value, absoluteChapterNumber);
-                            chapters.AddIfNotNull(chapter);
-                        }
-                    }
-                    else if (parsedWorkInfo.VolumeNumber > 1 && parsedWorkInfo.ChapterNumbers.Empty())
-                    {
-                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, parsedWorkInfo.VolumeNumber.Value, absoluteChapterNumber);
-
-                        if (chapters.Empty())
-                        {
-                            var chapter = _chapterService.FindChapter(series.Id, parsedWorkInfo.VolumeNumber.Value, absoluteChapterNumber);
-                            chapters.AddIfNotNull(chapter);
-                        }
-                    }
-                    else
-                    {
-                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, absoluteChapterNumber);
-
-                        // Don't allow multiple results without a scene name mapping.
-                        if (chapters.Count > 1)
-                        {
-                            chapters.Clear();
-                        }
-                    }
-                }
-
-                if (chapters.Empty())
-                {
-                    var chapter = _chapterService.FindChapter(series.Id, absoluteChapterNumber);
-                    chapters.AddIfNotNull(chapter);
-                }
-
-                foreach (var chapter in chapters)
-                {
-                    _logger.Debug("Using absolute chapter number {0} for: {1} - BAKA: {2}x{3:00}",
-                                absoluteChapterNumber,
-                                series.Title,
-                                chapter.VolumeNumber,
-                                chapter.ChapterNumber);
-
-                    result.Add(chapter);
-                }
-            }
-
-            return result;
-        }
-
-        private List<Chapter> GetStandardChapters(Series series, ParsedWorkInfo parsedWorkInfo, int mappedVolumeNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
-        {
-            var result = new List<Chapter>();
-
-            if (parsedWorkInfo.ChapterNumbers == null)
-            {
-                return new List<Chapter>();
-            }
-
-            foreach (var chapterNumber in parsedWorkInfo.ChapterNumbers)
-            {
-                if (series.UseSceneNumbering && sceneSource)
-                {
-                    var chapters = new List<Chapter>();
-
-                    if (searchCriteria != null)
-                    {
-                        chapters = searchCriteria.Chapters.Where(e => e.SceneVolumeNumber == parsedWorkInfo.VolumeNumber &&
-                                                                      e.SceneChapterNumber == chapterNumber).ToList();
-                    }
-
-                    if (!chapters.Any())
-                    {
-                        chapters = _chapterService.FindChaptersBySceneNumbering(series.Id, mappedVolumeNumber, chapterNumber);
-                    }
-
-                    if (chapters != null && chapters.Any())
-                    {
-                        _logger.Debug("Using Scene to BAKA Mapping for: {0} - Scene: {1}x{2:00} - BAKA: {3}",
-                                    series.Title,
-                                    chapters.First().SceneVolumeNumber,
-                                    chapters.First().SceneChapterNumber,
-                                    string.Join(", ", chapters.Select(e => string.Format("{0}x{1:00}", e.VolumeNumber, e.ChapterNumber))));
-
-                        result.AddRange(chapters);
-                        continue;
-                    }
-                }
-
-                Chapter chapterInfo = null;
-
-                if (searchCriteria != null)
-                {
-                    chapterInfo = searchCriteria.Chapters.SingleOrDefault(e => e.VolumeNumber == mappedVolumeNumber && e.ChapterNumber == chapterNumber);
-                }
-
-                if (chapterInfo == null)
-                {
-                    chapterInfo = _chapterService.FindChapter(series.Id, mappedVolumeNumber, chapterNumber);
-                }
-
-                if (chapterInfo != null)
-                {
-                    result.Add(chapterInfo);
-                }
-                else
-                {
-                    _logger.Debug("Unable to find {0}", parsedWorkInfo);
-                }
-            }
-
-            return result;
         }
     }
 }

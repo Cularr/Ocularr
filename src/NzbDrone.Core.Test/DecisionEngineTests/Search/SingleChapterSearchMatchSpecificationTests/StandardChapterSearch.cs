@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         {
             _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             _remoteWork.ParsedWorkInfo.VolumeNumber = 5;
-            _remoteWork.ParsedWorkInfo.ChapterNumbers = new[] { 1 };
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 1 };
             _remoteWork.MappedVolumeNumber = 5;
 
             _searchCriteria.VolumeNumber = 5;
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         [Test]
         public void should_return_false_if_full_volume_result_for_single_chapter_search()
         {
-            _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<int>();
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
 
             Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
         }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         [Test]
         public void should_return_false_if_chapter_number_does_not_match_search_criteria()
         {
-            _remoteWork.ParsedWorkInfo.ChapterNumbers = new[] { 2 };
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 2 };
 
             Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
         }

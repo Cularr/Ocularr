@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Extras.Others
                                                  .With(l => l.FileChapterInfo = new ParsedWorkInfo
                                                  {
                                                      VolumeNumber = 1,
-                                                     ChapterNumbers = new[] { 1 }
+                                                     ChapterNumbers = new decimal[] { 1 }
                                                  })
                                                  .Build();
         }

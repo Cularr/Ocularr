@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _localWork.Series, false, null))
                 .Returns<ParsedWorkInfo, Series, bool, SearchCriteriaBase>((info, series, scene, criteria) =>
-                    info.VolumeNumber == 3 && info.ChapterNumbers.SequenceEqual(new[] { 42 })
+                    info.VolumeNumber == 3 && info.ChapterNumbers.SequenceEqual(new decimal[] { 42 })
                         ? new List<Chapter> { _chapter }
                         : new List<Chapter>());
             Mocker.SetConstant<IEnumerable<IAggregateLocalWork>>(new IAggregateLocalWork[]
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
         [Test]
         public void should_preserve_explicit_filename_number_when_embedded_number_disagrees()
         {
-            _localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Test Manga", VolumeNumber = 3, ChapterNumbers = new[] { 42 } };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Test Manga", VolumeNumber = 3, ChapterNumbers = new decimal[] { 42 } };
             _mediaInfo.Number = "43";
 
             Subject.Augment(_localWork, null);

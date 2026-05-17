@@ -26,24 +26,24 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                                  .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 05.cbz".AsOsAgnostic())
                                                  .With(l => l.FileChapterInfo =
                                                      Builder<ParsedWorkInfo>.CreateNew()
-                                                                               .With(p => p.ChapterNumbers = new[] { 5 })
+                                                                               .With(p => p.ChapterNumbers = new decimal[] { 5 })
                                                                                .With(p => p.VolumeNumber = 1)
                                                                                .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .With(l => l.FolderChapterInfo =
                                                      Builder<ParsedWorkInfo>.CreateNew()
-                                                                               .With(p => p.ChapterNumbers = new[] { 1 })
+                                                                               .With(p => p.ChapterNumbers = new decimal[] { 1 })
                                                                                .With(p => p.VolumeNumber = 1)
                                                                                .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .Build();
         }
 
-        private void GivenChapters(ParsedWorkInfo parsedWorkInfo, int[] chapterNumbers)
+        private void GivenChapters(ParsedWorkInfo parsedWorkInfo, decimal[] chapterNumbers)
         {
             var volumeNumber = parsedWorkInfo.VolumeNumber.Value;
 
-            var chapters = chapterNumbers.Select(n =>
+            var chapters = chapterNumbers.Select(n => (int)n).Select(n =>
                 Builder<Chapter>.CreateNew()
                                 .With(e => e.Id = (volumeNumber * 10) + n)
                                 .With(e => e.VolumeNumber = volumeNumber)
@@ -86,11 +86,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_should_be_accepted_for_full_volume()
         {
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01\Chapter 01.cbz".AsOsAgnostic();
-            _localWork.FolderChapterInfo.ChapterNumbers = Array.Empty<int>();
+            _localWork.FolderChapterInfo.ChapterNumbers = Array.Empty<decimal>();
             _localWork.FolderChapterInfo.FullVolume = true;
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
-            GivenChapters(_localWork.FolderChapterInfo, new[] { 1, 2, 3, 4, 5 });
+            GivenChapters(_localWork.FolderChapterInfo, new decimal[] { 1, 2, 3, 4, 5 });
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_file_and_folder_have_the_same_chapter()
         {
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 1 };
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 1 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1 };
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 01.cbz".AsOsAgnostic();
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
@@ -111,8 +111,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_accepted_if_file_is_one_chapter_in_folder()
         {
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 1 };
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 1 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1 };
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 01.cbz".AsOsAgnostic();
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
@@ -124,8 +124,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_disregard_subfolder()
         {
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 5, 6 };
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 5, 6 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 05-06.cbz".AsOsAgnostic();
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
@@ -148,8 +148,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_the_same_chapters()
         {
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 5, 6 };
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 5, 6 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01C01-C02.720p.Digital\Chapter 05-06.cbz".AsOsAgnostic();
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
@@ -162,11 +162,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_rejected_if_file_and_folder_do_not_have_chapters_from_the_same_volume()
         {
             _localWork.FileChapterInfo.VolumeNumber = 2;
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 1 };
 
             _localWork.FolderChapterInfo.FullVolume = true;
             _localWork.FolderChapterInfo.VolumeNumber = 1;
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localWork.FolderChapterInfo, _localWork.FolderChapterInfo.ChapterNumbers);
@@ -180,10 +180,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_rejected_if_file_and_folder_do_not_have_chapters_from_the_same_partial_volume()
         {
             _localWork.FileChapterInfo.VolumeNumber = 2;
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 1 };
 
             _localWork.FolderChapterInfo.VolumeNumber = 1;
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localWork.FolderChapterInfo, _localWork.FolderChapterInfo.ChapterNumbers);
@@ -197,11 +197,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_accepted_if_file_and_folder_have_chapters_from_the_same_volume()
         {
             _localWork.FileChapterInfo.VolumeNumber = 1;
-            _localWork.FileChapterInfo.ChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.ChapterNumbers = new decimal[] { 1 };
 
             _localWork.FolderChapterInfo.FullVolume = true;
             _localWork.FolderChapterInfo.VolumeNumber = 1;
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
 
             GivenChapters(_localWork.FileChapterInfo, _localWork.FileChapterInfo.ChapterNumbers);
             GivenChapters(_localWork.FolderChapterInfo, _localWork.FolderChapterInfo.ChapterNumbers);
@@ -258,12 +258,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_accepted_if_file_has_absolute_chapter_number_and_folder_uses_standard()
         {
             _localWork.FileChapterInfo.VolumeNumber = 1;
-            _localWork.FileChapterInfo.AbsoluteChapterNumbers = new[] { 1 };
+            _localWork.FileChapterInfo.AbsoluteChapterNumbers = new decimal[] { 1 };
 
             _localWork.FolderChapterInfo.VolumeNumber = 1;
-            _localWork.FolderChapterInfo.ChapterNumbers = new[] { 1, 2 };
+            _localWork.FolderChapterInfo.ChapterNumbers = new decimal[] { 1, 2 };
 
-            GivenChapters(_localWork.FileChapterInfo, new[] { 1 });
+            GivenChapters(_localWork.FileChapterInfo, new decimal[] { 1 });
             GivenChapters(_localWork.FolderChapterInfo, _localWork.FolderChapterInfo.ChapterNumbers);
 
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\Chapter 001.cbz".AsOsAgnostic();
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_accepted_if_scene_volume_number_matches_but_volume_number_does_not()
         {
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01\Chapter 01.cbz".AsOsAgnostic();
-            _localWork.FolderChapterInfo.ChapterNumbers = Array.Empty<int>();
+            _localWork.FolderChapterInfo.ChapterNumbers = Array.Empty<decimal>();
             _localWork.FolderChapterInfo.FullVolume = true;
 
             var chapter = Builder<Chapter>.CreateNew()
@@ -289,7 +289,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Setup(s => s.GetChapters(_localWork.FileChapterInfo, It.IsAny<Series>(), true, null))
                 .Returns(new List<Chapter> { chapter });
 
-            GivenChapters(_localWork.FolderChapterInfo, new[] { 1, 2, 3, 4, 5 });
+            GivenChapters(_localWork.FolderChapterInfo, new decimal[] { 1, 2, 3, 4, 5 });
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }

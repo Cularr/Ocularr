@@ -9,6 +9,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser.Model
 {
@@ -21,8 +22,8 @@ namespace NzbDrone.Core.Parser.Model
         public DownloadClientItem DownloadItem { get; set; }
         public ParsedWorkInfo FolderChapterInfo { get; set; }
         public Series Series { get; set; }
-        public List<Chapter> Chapters { get; set; } = [];
-        public List<DeletedChapterFile> OldFiles { get; set; }
+        public List<Work> Works { get; set; } = [];
+        public List<DeletedWorkFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
         public IndexerFlags IndexerFlags { get; set; }
@@ -49,7 +50,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                var volumes = Chapters.Select(c => c.VolumeNumber).Distinct().ToList();
+                var volumes = Works.Select(c => c.VolumeNumber ?? 0).Distinct().ToList();
 
                 if (volumes.Empty())
                 {
@@ -87,9 +88,9 @@ namespace NzbDrone.Core.Parser.Model
             return string.Empty;
         }
 
-        public ChapterFile ToChapterFile()
+        public WorkFile ToWorkFile()
         {
-            var chapterFile = new ChapterFile
+            var workFile = new WorkFile
             {
                 DateAdded = DateTime.UtcNow,
                 SeriesId = Series.Id,
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.Parser.Model
                 MediaInfo = MediaInfo,
                 Series = Series,
                 VolumeNumber = VolumeNumber,
-                Chapters = Chapters,
+                Works = Works,
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,
                 Languages = Languages,
@@ -108,20 +109,20 @@ namespace NzbDrone.Core.Parser.Model
                 OriginalFilePath = GetOriginalFilePath()
             };
 
-            if (Series.Path.IsParentPath(chapterFile.Path))
+            if (Series.Path.IsParentPath(workFile.Path))
             {
-                chapterFile.RelativePath = Series.Path.GetRelativePath(Path.CleanFilePath());
+                workFile.RelativePath = Series.Path.GetRelativePath(Path.CleanFilePath());
             }
 
-            if (chapterFile.ReleaseType == ReleaseType.Unknown)
+            if (workFile.ReleaseType == ReleaseType.Unknown)
             {
-                chapterFile.ReleaseType = DownloadClientChapterInfo?.ReleaseType ??
+                workFile.ReleaseType = DownloadClientChapterInfo?.ReleaseType ??
                                           FolderChapterInfo?.ReleaseType ??
                                           FileChapterInfo?.ReleaseType ??
                                           ReleaseType.Unknown;
             }
 
-            return chapterFile;
+            return workFile;
         }
 
         private string GetOriginalFilePath()

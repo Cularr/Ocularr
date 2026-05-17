@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 0,
-                    ChapterNumbers = new[] { 1 }
+                    ChapterNumbers = new decimal[] { 1 }
                 },
                 MappedVolumeNumber = 0
             };
@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 1,
-                    ChapterNumbers = new[] { 1 }
+                    ChapterNumbers = new decimal[] { 1 }
                 },
                 MappedVolumeNumber = 0
             };
@@ -299,7 +299,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 1,
-                    ChapterNumbers = new[] { 1 }
+                    ChapterNumbers = new decimal[] { 1 }
                 },
                 MappedVolumeNumber = 0
             };
@@ -358,7 +358,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 1,
-                    ChapterNumbers = new[] { 1 }
+                    ChapterNumbers = new decimal[] { 1 }
                 },
                 MappedVolumeNumber = 0
             };
