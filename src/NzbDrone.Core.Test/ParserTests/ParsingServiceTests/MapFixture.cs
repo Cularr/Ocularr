@@ -11,6 +11,7 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
@@ -19,7 +20,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     public class MapFixture : TestBase<ParsingService>
     {
         private Series _series;
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
         private ParsedWorkInfo _parsedWorkInfo;
         private SingleChapterSearchCriteria _singleChapterSearchCriteria;
 
@@ -31,27 +32,33 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .With(s => s.CleanTitle = "stone")
                 .Build();
 
-            _chapters = Builder<Chapter>.CreateListOfSize(1)
+            _chapters = Builder<Work>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT))
+                                        .With(e => e.Kind = WorkKind.Chapter)
+                                        .With(e => e.Number = 1)
+                                        .With(e => e.ReleaseDate = DateTime.Today.ToString(Work.RELEASE_DATE_FORMAT))
                                         .Build()
                                         .ToList();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks { Works = _chapters });
 
             _parsedWorkInfo = new ParsedWorkInfo
             {
                 SeriesTitle = _series.Title,
                 SeriesTitleInfo = new SeriesTitleInfo(),
                 VolumeNumber = 1,
-                ChapterNumbers = new[] { 1 },
+                ChapterNumbers = new decimal[] { 1 },
                 Languages = new List<Language> { Language.English }
             };
 
             _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
                 Series = _series,
-                ChapterNumber = _chapters.First().ChapterNumber,
-                VolumeNumber = _chapters.First().VolumeNumber,
-                Chapters = _chapters
+                ChapterNumber = _chapters.First().Number.Value,
+                VolumeNumber = _chapters.First().VolumeNumber.Value,
+                Works = _chapters
             };
         }
 
@@ -164,27 +171,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.FindByBakaId(It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_use_scene_volume_number_from_xem_mapping_if_alias_matches_a_specific_volume_number()
-        {
-            _parsedWorkInfo.VolumeNumber = 1;
-
-            var sceneMapping = new SceneMapping
-            {
-                TitleType = TitleType.Scene,
-                ProviderName = "XemService",
-                SceneVolumeNumber = 2
-            };
-
-            Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(_parsedWorkInfo.SeriesTitle, _parsedWorkInfo.ReleaseTitle, _parsedWorkInfo.VolumeNumber.Value))
-                .Returns(sceneMapping);
-
-            var result = Subject.Map(_parsedWorkInfo, _series);
-
-            result.MappedVolumeNumber.Should().Be(sceneMapping.SceneVolumeNumber);
         }
 
         [Test]

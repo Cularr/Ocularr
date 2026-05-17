@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var parsedWorkInfo = new ParsedWorkInfo
             {
-                ChapterNumbers = new[] { 7 },
+                ChapterNumbers = new decimal[] { 7 },
                 VolumeNumber = 1,
                 SeriesTitle = ""
             };

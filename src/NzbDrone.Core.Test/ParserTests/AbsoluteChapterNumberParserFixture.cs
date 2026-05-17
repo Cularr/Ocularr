@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[MangaBox] Horror Tales - Issue#008 [Retail].cbz", "Horror Tales", 8, 0, 0)]
         [TestCase("Series_Title_Issue#99 [AniLibria_TV].cbz", "Series Title", 99, 0, 0)]
         [TestCase("[SubsPlease] Series Title - #200 [ScanFHD].cbz", "Series Title", 200, 0, 0)]
-        [TestCase("[Doki] Romance Story - #002.5 [ScanFHD].cbz", "Romance Story", 2, 0, 0)]
+        [TestCase("[Doki] Romance Story - #002.5 [ScanFHD].cbz", "Romance Story", 2.5, 0, 0)]
 
         [TestCase("[第42話]ワンピース", "ワンピース", 42, 0, 0)]
         [TestCase("[第1話]進撃の巨人", "進撃の巨人", 1, 0, 0)]
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("鬼滅の刃-第255話", "鬼滅の刃", 255, 0, 0)]
 
         // [TestCase("", "", 0, 0, 0)]
-        public void should_parse_absolute_numbers(string postTitle, string title, int absoluteChapterNumber, int volumeNumber, int chapterNumber)
+        public void should_parse_absolute_numbers(string postTitle, string title, decimal absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
@@ -293,8 +293,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().NotBeEmpty();
-            result.AbsoluteChapterNumbers.First().Should().Be(baseChapterNumber);
-            result.Special.Should().BeTrue();
+            result.AbsoluteChapterNumbers.First().Should().Be(baseChapterNumber + 0.5m);
+            result.Special.Should().BeFalse();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -324,8 +324,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().NotBeEmpty();
-            result.AbsoluteChapterNumbers.First().Should().Be(baseAbsoluteChapter);
-            result.Special.Should().BeTrue();
+            result.AbsoluteChapterNumbers.First().Should().Be(baseAbsoluteChapter + 0.5m);
+            result.Special.Should().BeFalse();
             result.FullVolume.Should().BeFalse();
         }
     }

@@ -8,9 +8,9 @@ using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser
 {
@@ -350,7 +350,7 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (result == null && int.TryParse(Path.GetFileNameWithoutExtension(fileName), out var number))
+            if (result == null && decimal.TryParse(Path.GetFileNameWithoutExtension(fileName), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
             {
                 Logger.Debug("Attempting to parse chapter info using directory and file names. {0}", fileInfo.Directory.Name);
                 result = ParseTitle(fileInfo.Directory.Name);
@@ -741,8 +741,8 @@ namespace NzbDrone.Core.Parser
                 {
                     ReleaseTitle = releaseTitle,
                     VolumeNumber = 0,
-                    ChapterNumbers = Array.Empty<int>(),
-                    AbsoluteChapterNumbers = Array.Empty<int>()
+                    ChapterNumbers = Array.Empty<decimal>(),
+                    AbsoluteChapterNumbers = Array.Empty<decimal>()
                 };
 
                 foreach (Match matchGroup in matchCollection)
@@ -772,27 +772,19 @@ namespace NzbDrone.Core.Parser
                                 return null;
                             }
 
-                            var truncatedFirst = (int)decimal.Truncate(first);
                             if (first >= TO_ABSOLUTE_THRESHOLD)
                             {
-                                result.AbsoluteChapterNumbers = [truncatedFirst];
+                                result.AbsoluteChapterNumbers = [ToWorkNumber(first)];
                                 result.ChapterNumbers = [];
                             }
                             else
                             {
-                                result.ChapterNumbers = [truncatedFirst];
+                                result.ChapterNumbers = [ToWorkNumber(first)];
                             }
 
-                            var fractionalPart = first - decimal.Truncate(first);
-
-                            if (IsDecimalChapterSpecial(first))
+                            if (matchGroup.Groups["special"].Success)
                             {
                                 result.Special = true;
-                            }
-                            else
-                            {
-                                result.IsSplitChapter = true;
-                                result.SplitPart = (int)(fractionalPart * 10);
                             }
 
                             lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, chapterCaptures.First().EndIndex());
@@ -800,7 +792,7 @@ namespace NzbDrone.Core.Parser
                         else
                         {
                             var count = last - first + 1;
-                            var chapterRange = Enumerable.Range((int)first, (int)count).ToArray();
+                            var chapterRange = Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
 
                             if (first >= TO_ABSOLUTE_THRESHOLD)
                             {
@@ -849,26 +841,14 @@ namespace NzbDrone.Core.Parser
                                 return null;
                             }
 
-                            result.AbsoluteChapterNumbers = new[] { (int)decimal.Truncate(first) };
-
-                            var fractionalPart = first - decimal.Truncate(first);
-
-                            if (IsDecimalChapterSpecial(first))
-                            {
-                                result.Special = true;
-                            }
-                            else
-                            {
-                                result.IsSplitChapter = true;
-                                result.SplitPart = (int)(fractionalPart * 10);
-                            }
+                            result.AbsoluteChapterNumbers = [ToWorkNumber(first)];
 
                             lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, absoluteChapterCaptures.First().EndIndex());
                         }
                         else
                         {
                             var count = last - first + 1;
-                            result.AbsoluteChapterNumbers = Enumerable.Range((int)first, (int)count).ToArray();
+                            result.AbsoluteChapterNumbers = Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
 
                             if (matchGroup.Groups["special"].Success)
                             {
@@ -909,7 +889,7 @@ namespace NzbDrone.Core.Parser
 
                     if (chapterCaptures.Count == 2 && matchCollection[0].Groups["chaptercount"].Success && chapterCaptures.Last().Value == matchCollection[0].Groups["chaptercount"].Value)
                     {
-                        result.ChapterNumbers = Array.Empty<int>();
+                        result.ChapterNumbers = Array.Empty<decimal>();
                         result.FullVolume = true;
                     }
                 }
@@ -1076,7 +1056,7 @@ namespace NzbDrone.Core.Parser
                 {
                     ReleaseTitle = releaseTitle,
                     VolumeNumber = 0,
-                    ReleaseDate = releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT),
+                    ReleaseDate = releaseDate.ToString(Work.RELEASE_DATE_FORMAT),
                 };
 
                 var partMatch = matchCollection[0].Groups["part"];
@@ -1104,10 +1084,9 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private static bool IsDecimalChapterSpecial(decimal chapterNumber)
+        private static decimal ToWorkNumber(decimal number)
         {
-            var fractionalPart = chapterNumber - decimal.Truncate(chapterNumber);
-            return fractionalPart == 0.5m || fractionalPart == 0.0m;
+            return (number * 10) % 1 == 0 ? number : decimal.Truncate(number);
         }
 
         private static bool ValidateBeforeParsing(string title)
@@ -1268,11 +1247,11 @@ namespace NzbDrone.Core.Parser
         public static partial Regex SplitChapterPartLetterRegex();
 
         // Split chapters with decimal notation and volume (Title.v01.Ch.3.2, Title_v02_Ch.25.1)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?\.?\s*)(?<chapter>\d{1,4}\.(?<splitpart>[1-46-9]))(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?\.?\s*)(?<chapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SplitChapterDecimalWithVolumeRegex();
 
         // Split chapters with decimal notation without volume (Title - c012.1, Title Chapter 12.2, Title - 012.3)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<absolutechapter>\d{1,4}\.(?<splitpart>[1-46-9]))(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<absolutechapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SplitChapterDecimalRegex();
 
         // Chapters without a title, Single (V01C05, 1x05)
@@ -1355,7 +1334,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex MultiChapterRepeatedXRegex();
 
         // Single chapters with a title followed by ".0/.5 [SP|Extra|Omake]"
-        [GeneratedRegex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]|_){1,2}[-_. ]*)?(?<chapter>\d{1,4})(?<special>\.[05][-_. ]*\[(?:SP|Extra|Omake)\]))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]|_){1,2}[-_. ]*)?(?<chapter>\d{1,4}\.[05])(?<special>[-_. ]*\[(?:SP|Extra|Omake)\]))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SingleChapterSpecialPointFiveRegex();
 
         // Single chapters with trailing info in slashes

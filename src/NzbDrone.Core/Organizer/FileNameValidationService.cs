@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Organizer
 
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
-                if (!parsedWorkInfo.AbsoluteChapterNumbers.First().Equals(sampleResult.Chapters.First().AbsoluteChapterNumber))
+                if (parsedWorkInfo.AbsoluteChapterNumbers.First() != sampleResult.Chapters.First().AbsoluteChapterNumber)
                 {
                     return validationFailure;
                 }
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Organizer
         private bool ValidateVolumeAndChapterNumbers(List<Chapter> chapters, ParsedWorkInfo parsedWorkInfo)
         {
             if (parsedWorkInfo.VolumeNumber != chapters.First().VolumeNumber ||
-                !parsedWorkInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => e.ChapterNumber).OrderBy(e => e)))
+                !parsedWorkInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => (decimal)e.ChapterNumber).OrderBy(e => e)))
             {
                 return false;
             }

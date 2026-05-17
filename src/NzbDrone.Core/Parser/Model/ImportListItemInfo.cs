@@ -9,7 +9,6 @@ namespace NzbDrone.Core.Parser.Model
     {
         public ImportListItemInfo()
         {
-            Volumes = new List<Volume>();
             ExternalLinks = new List<ExternalLink>();
         }
 
@@ -20,7 +19,6 @@ namespace NzbDrone.Core.Parser.Model
         public int BakaId { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
         public DateTime ReleaseDate { get; set; }
-        public List<Volume> Volumes { get; set; }
 
         public override string ToString()
         {

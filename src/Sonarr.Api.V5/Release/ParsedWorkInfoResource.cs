@@ -12,8 +12,8 @@ public class ParsedWorkInfoResource
     public int? VolumeNumber { get; set; }
     public string? ReleaseDate { get; set; }
     public string? SeriesTitle { get; set; }
-    public int[] ChapterNumbers { get; set; } = [];
-    public int[] AbsoluteChapterNumbers { get; set; } = [];
+    public decimal[] ChapterNumbers { get; set; } = [];
+    public decimal[] AbsoluteChapterNumbers { get; set; } = [];
     public bool IsDaily { get; set; }
     public bool IsAbsoluteNumbering { get; set; }
     public bool IsPossibleSpecialChapter { get; set; }

@@ -182,12 +182,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         {
             if (chapterInfo.ChapterNumbers is { Length: > 0 })
             {
-                return chapterInfo.ChapterNumbers[0];
+                return (int)chapterInfo.ChapterNumbers[0];
             }
 
             if (chapterInfo.AbsoluteChapterNumbers is { Length: > 0 })
             {
-                return chapterInfo.AbsoluteChapterNumbers[0];
+                return (int)chapterInfo.AbsoluteChapterNumbers[0];
             }
 
             return 0;

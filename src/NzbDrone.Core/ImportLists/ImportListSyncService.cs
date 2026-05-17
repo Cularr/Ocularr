@@ -192,14 +192,11 @@ namespace NzbDrone.Core.ImportLists
                         QualityProfileId = importList.QualityProfileId,
                         Ordering = importList.Ordering,
                         VolumeFolder = importList.VolumeFolder,
-                        Volumes = item.Volumes,
                         Tags = importList.Tags,
                         AddOptions = new AddSeriesOptions
                         {
                             SearchForMissingChapters = importList.SearchForMissingChapters,
-
-                            // If volumes are provided use them for syncing monitored status, otherwise use the list setting.
-                            Monitor = item.Volumes.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
+                            Monitor = importList.ShouldMonitor
                         }
                     });
                 }

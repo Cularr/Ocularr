@@ -2,8 +2,8 @@ using System;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.Expansive;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.ParserTests
 {
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Weekly Series Series - 2011-04-12 - Chapter Title", "Weekly Series Series", 2011, 04, 12)]
         [TestCase("2011.01.10 - Weekly Series Series - Scan 720p.cbz", "", 2011, 1, 10)]
         [TestCase("2011.03.13 - Weekly Series Series - Scan HD.cbz", "", 2011, 3, 13)]
-        [TestCase("Weekly Series Series - 2011-06-16 - Chapter Title, \"Special\" Side Story, Extra with Bonus", "Weekly Series Series", 2011, 6, 16)]
+        [TestCase("Weekly Series Series - 2011-06-16 - Work Title, \"Special\" Side Story, Extra with Bonus", "Weekly Series Series", 2011, 6, 16)]
         [TestCase("2020.Weekly.Series.Series.2012.16.02.Digital.ScanSD-C4TV", "2020 Weekly Series Series", 2012, 2, 16)]
         [TestCase("2020.Weekly.Series.Series.2012.13.02.Digital.ScanSD-C4TV", "2020 Weekly Series Series", 2012, 2, 13)]
         [TestCase("2020.Weekly.Series.Series.2011.12.02.Digital.ScanSD-C4TV", "2020 Weekly Series Series", 2011, 12, 2)]
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Work.RELEASE_DATE_FORMAT));
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Work.RELEASE_DATE_FORMAT));
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Weekly.Series.Series.{year}.{month}.{day}.Chapter.Title.Digital-MW")]
         [TestCase("Weekly Series Series - {year}-{month}-{day} - Chapter Title")]
         [TestCase("{year}.{month}.{day} - Weekly Series Series - Scan HD.cbz")]
-        [TestCase("Weekly Series Series - {year}-{month}-{day} - Chapter Title, \"Special\" Side Story, Extra with Bonus")]
+        [TestCase("Weekly Series Series - {year}-{month}-{day} - Work Title, \"Special\" Side Story, Extra with Bonus")]
         [TestCase("2020.NZ.{year}.{month}.{day}.Digital.ScanSD-C4TV")]
         public void should_not_accept_ancient_chronological_series(string title)
         {
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Weekly.Series.Series.{year}.{month}.{day}.Chapter.Title.Digital-MW")]
         [TestCase("Weekly Series Series - {year}-{month}-{day} - Chapter Title")]
         [TestCase("{year}.{month}.{day} - Weekly Series Series - Scan HD.cbz")]
-        [TestCase("Weekly Series Series - {year}-{month}-{day} - Chapter Title, \"Special\" Side Story, Extra with Bonus")]
+        [TestCase("Weekly Series Series - {year}-{month}-{day} - Work Title, \"Special\" Side Story, Extra with Bonus")]
         [TestCase("2020.NZ.{year}.{month}.{day}.Digital.ScanSD-C4TV")]
         public void should_not_accept_future_dates(string title)
         {
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Work.RELEASE_DATE_FORMAT));
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();

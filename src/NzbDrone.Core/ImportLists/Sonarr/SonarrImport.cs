@@ -4,7 +4,6 @@ using System.Linq;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
@@ -67,15 +66,6 @@ namespace NzbDrone.Core.ImportLists.Sonarr
                         BakaId = item.BakaId,
                         Title = item.Title
                     };
-
-                    if (Settings.SyncVolumeMonitoring)
-                    {
-                        info.Volumes = item.Volumes.Select(s => new Volume
-                        {
-                            VolumeNumber = s.VolumeNumber,
-                            Monitored = s.Monitored
-                        }).ToList();
-                    }
 
                     series.Add(info);
                 }
