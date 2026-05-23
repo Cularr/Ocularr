@@ -49,7 +49,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var publishDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.ReleaseDateGracePeriod;
 
-            foreach (var chapter in subject.Chapters)
+            foreach (var chapter in subject.Works)
             {
                 var releaseDate = chapter.ReleaseDateUtc;
 

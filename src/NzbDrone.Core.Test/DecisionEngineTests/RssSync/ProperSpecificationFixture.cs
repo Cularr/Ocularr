@@ -14,6 +14,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -23,19 +24,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
-        private ChapterFile _firstFile;
-        private ChapterFile _secondFile;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
-            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _firstFile = new WorkFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _secondFile = new WorkFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };
 
-            var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
-            var doubleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = _secondFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
+            var singleChapterList = new List<Work> { new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile>() } };
+            var doubleChapterList = new List<Work> { new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile> { _secondFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile>() } };
 
             var fakeSeries = Builder<Series>.CreateNew()
                                             .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
@@ -45,14 +46,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
-                Chapters = doubleChapterList
+                Works = doubleChapterList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
-                Chapters = singleChapterList
+                Works = singleChapterList
             };
         }
 
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_chapterFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_workFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.RetailLQ;
 
@@ -71,7 +72,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_first_chapterFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_first_workFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.RetailLQ;
             _secondFile.Quality.Quality = Quality.RetailLQ;
@@ -81,7 +82,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_second_chapterFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_second_workFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.RetailLQ;
             _secondFile.Quality.Quality = Quality.RetailLQ;
@@ -91,7 +92,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_chapterFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
+        public void should_return_true_when_workFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
         {
             WithFirstFileUpgradable();
 
@@ -100,7 +101,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_chapterFile_was_added_more_than_7_days_ago_but_is_for_search()
+        public void should_return_true_when_workFile_was_added_more_than_7_days_ago_but_is_for_search()
         {
             WithFirstFileUpgradable();
 
@@ -122,7 +123,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_chapterFile_was_added_today()
+        public void should_return_true_when_workFile_was_added_today()
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.DownloadPropersAndRepacks)

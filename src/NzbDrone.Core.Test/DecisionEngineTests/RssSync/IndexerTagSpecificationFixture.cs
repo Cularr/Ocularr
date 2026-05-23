@@ -11,6 +11,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -22,8 +23,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         private RemoteWork _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Series _fakeSeries;
-        private Chapter _firstChapter;
-        private Chapter _secondChapter;
+        private Work _firstChapter;
+        private Work _secondChapter;
         private ReleaseInfo _fakeRelease;
 
         [SetUp]
@@ -56,15 +57,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 IndexerId = 1
             };
 
-            _firstChapter = new Chapter { Monitored = true };
-            _secondChapter = new Chapter { Monitored = true };
+            _firstChapter = new Work { Monitored = true };
+            _secondChapter = new Work { Monitored = true };
 
-            var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
+            var doubleChapterList = new List<Work> { _firstChapter, _secondChapter };
 
             _parseResultMulti = new RemoteWork
             {
                 Series = _fakeSeries,
-                Chapters = doubleChapterList,
+                Works = doubleChapterList,
                 Release = _fakeRelease
             };
         }

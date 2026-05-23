@@ -38,7 +38,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var queue = _queueService.GetQueue();
             var matchingChapter = queue.Where(q => q.RemoteWork?.Series != null &&
                                                    q.RemoteWork.Series.Id == subject.Series.Id &&
-                                                   q.RemoteWork.Chapters.Select(e => e.Id).Intersect(subject.Chapters.Select(e => e.Id)).Any())
+                                                   q.RemoteWork.Works.Select(e => e.Id).Intersect(subject.Works.Select(e => e.Id)).Any())
                                        .ToList();
 
             foreach (var queueItem in matchingChapter)

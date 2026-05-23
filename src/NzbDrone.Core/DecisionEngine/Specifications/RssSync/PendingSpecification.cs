@@ -39,7 +39,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var matchingChapter = pending.Where(q => q.RemoteWork?.Series != null &&
                                                      q.RemoteWork.Series.Id == subject.Series.Id &&
-                                                     q.RemoteWork.Chapters.Select(e => e.Id).Intersect(subject.Chapters.Select(e => e.Id)).Any())
+                                                     q.RemoteWork.Works.Select(e => e.Id).Intersect(subject.Works.Select(e => e.Id)).Any())
                                        .ToList();
 
             if (matchingChapter.Any())

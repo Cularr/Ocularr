@@ -23,8 +23,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var criteriaChapters = information.SearchCriteria.Chapters.Select(v => v.Id).ToList();
-            var remoteWorks = remoteWork.Chapters.Select(v => v.Id).ToList();
+            var criteriaChapters = information.SearchCriteria.Works.Select(v => v.Id).ToList();
+            var remoteWorks = remoteWork.Works.Select(v => v.Id).ToList();
 
             if (!criteriaChapters.Intersect(remoteWorks).Any())
             {
@@ -32,15 +32,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
                 if (remoteWorks.Any())
                 {
-                    var chapters = remoteWork.Chapters.OrderBy(v => v.VolumeNumber).ThenBy(v => v.ChapterNumber).ToList();
+                    var chapters = remoteWork.Works.OrderBy(v => v.VolumeNumber).ThenBy(v => v.Number).ToList();
 
                     if (chapters.Count > 1)
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"Chapter wasn't requested: {chapters.First().VolumeNumber}x{chapters.First().ChapterNumber}-{chapters.Last().ChapterNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"Chapter wasn't requested: {chapters.First().VolumeNumber}x{chapters.First().Number}-{chapters.Last().Number}");
                     }
                     else
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"Chapter wasn't requested: {chapters.First().VolumeNumber}x{chapters.First().ChapterNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"Chapter wasn't requested: {chapters.First().VolumeNumber}x{chapters.First().Number}");
                     }
                 }
                 else

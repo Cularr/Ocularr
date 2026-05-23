@@ -7,6 +7,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -28,11 +29,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     ChapterNumbers = [10]
                 },
                 Release = new ReleaseInfo(),
-                Chapters = [new Comic.Chapter { Id = 1 }]
+                Works = [new Work { Id = 1 }]
             };
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetSplitFilesForChapter(It.IsAny<int>()))
+                .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
                 .Returns([]);
         }
 
@@ -50,7 +51,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_when_validator_passes()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<WorkFile>>()))
                 .Returns(SplitChapterValidationResult.Accept());
 
             var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_reject_when_validator_fails()
         {
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<WorkFile>>()))
                 .Returns(SplitChapterValidationResult.Reject(SplitChapterValidationReason.FullChapterAvailable, "Incompatible"));
 
             var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());
@@ -74,25 +75,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_collect_existing_split_files_from_all_chapters()
         {
-            _remoteWork.Chapters =
+            _remoteWork.Works =
             [
-                new Comic.Chapter { Id = 10 },
-                new Comic.Chapter { Id = 20 }
+                new Work { Id = 10 },
+                new Work { Id = 20 }
             ];
 
-            var chapter10Files = new List<ChapterFile> { new ChapterFile { Id = 100 } };
-            var chapter20Files = new List<ChapterFile> { new ChapterFile { Id = 200 } };
-            List<ChapterFile> filesPassedToValidator = null;
+            var chapter10Files = new List<WorkFile> { new WorkFile { Id = 100 } };
+            var chapter20Files = new List<WorkFile> { new WorkFile { Id = 200 } };
+            List<WorkFile> filesPassedToValidator = null;
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetSplitFilesForChapter(10))
+                .Setup(s => s.GetFilesByWork(10))
                 .Returns(chapter10Files);
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetSplitFilesForChapter(20))
+                .Setup(s => s.GetFilesByWork(20))
                 .Returns(chapter20Files);
             Mocker.GetMock<ISplitChapterValidator>()
-                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<ChapterFile>>()))
-                .Callback<RemoteWork, List<ChapterFile>>((_, files) => filesPassedToValidator = files)
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<WorkFile>>()))
+                .Callback<RemoteWork, List<WorkFile>>((_, files) => filesPassedToValidator = files)
                 .Returns(SplitChapterValidationResult.Accept());
 
             var result = Subject.IsSatisfiedBy(_remoteWork, new ReleaseDecisionInformation());

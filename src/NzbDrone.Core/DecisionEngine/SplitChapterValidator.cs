@@ -10,9 +10,9 @@ namespace NzbDrone.Core.DecisionEngine
 {
     public interface ISplitChapterValidator
     {
-        SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<ChapterFile> existingSplitFiles);
-        SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<ChapterFile> existingSplitFiles);
-        bool ArePartsCompatible(ParsedWorkInfo newPart, ChapterFile existingPart);
+        SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<WorkFile> existingSplitFiles);
+        SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<WorkFile> existingSplitFiles);
+        bool ArePartsCompatible(ParsedWorkInfo newPart, WorkFile existingPart);
     }
 
     public class SplitChapterValidationResult
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine
 
     public class SplitChapterValidator(Logger logger) : ISplitChapterValidator
     {
-        public SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<ChapterFile> existingSplitFiles)
+        public SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<WorkFile> existingSplitFiles)
         {
             var parsedInfo = remoteWork.ParsedWorkInfo;
 
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.DecisionEngine
             return SplitChapterValidationResult.Accept();
         }
 
-        public SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<ChapterFile> existingSplitFiles)
+        public SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<WorkFile> existingSplitFiles)
         {
             var parsedInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
 
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.DecisionEngine
             return SplitChapterValidationResult.Accept();
         }
 
-        public bool ArePartsCompatible(ParsedWorkInfo newPart, ChapterFile existingPart)
+        public bool ArePartsCompatible(ParsedWorkInfo newPart, WorkFile existingPart)
         {
             if (newPart.ReleaseGroup.IsNullOrWhiteSpace() || existingPart.ReleaseGroup.IsNullOrWhiteSpace())
             {

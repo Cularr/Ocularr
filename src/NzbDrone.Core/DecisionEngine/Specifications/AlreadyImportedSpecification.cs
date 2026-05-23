@@ -37,7 +37,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var chapter in subject.Chapters)
+            foreach (var chapter in subject.Works)
             {
                 if (!chapter.HasFile)
                 {
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var historyForChapter = _historyService.FindByChapterId(chapter.Id);
+                var historyForChapter = _historyService.FindByWorkId(chapter.Id);
                 var lastGrabbed = historyForChapter.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)

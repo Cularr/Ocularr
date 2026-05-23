@@ -12,6 +12,7 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -60,7 +61,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteWork = new RemoteWork
             {
                 Series = new Series(),
-                Chapters = new List<Chapter> { new Chapter() }
+                Works = new List<Work> { new Work() }
             };
 
             Mocker.GetMock<IParsingService>()
@@ -260,20 +261,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var series = Builder<Series>.CreateNew().Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(2)
+            var chapters = Builder<Work>.CreateListOfSize(2)
                 .All()
                 .With(v => v.SeriesId, series.Id)
                 .With(v => v.Series, series)
                 .With(v => v.VolumeNumber, 1)
-                .With(v => v.SceneVolumeNumber, 1)
                 .BuildList();
 
-            var criteria = new VolumeSearchCriteria { Chapters = chapters.Take(1).ToList(), VolumeNumber = 1 };
+            var criteria = new VolumeSearchCriteria { Works = chapters.Take(1).ToList(), VolumeNumber = 1 };
 
             var reports = chapters.Select(v =>
                 new ReleaseInfo()
                 {
-                    Title = string.Format("{0}.V{1:00}C{2:00}.ScanHD-ScanGroup", series.Title, v.SceneVolumeNumber, v.SceneChapterNumber)
+                    Title = string.Format("{0}.V{1:00}C{2:00}.ScanHD-ScanGroup", series.Title, v.VolumeNumber, v.Number)
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
@@ -284,7 +284,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                         DownloadAllowed = true,
                         ParsedWorkInfo = p,
                         Series = series,
-                        Chapters = chapters.Where(v => v.SceneChapterNumber == p.ChapterNumbers.First()).ToList()
+                        Works = chapters.Where(v => v.Number == p.ChapterNumbers.First()).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(new List<IDownloadDecisionEngineSpecification>
@@ -318,7 +318,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteWork.Chapters = new List<Chapter>();
+            _remoteWork.Works = new List<Work>();
 
             var result = Subject.GetRssDecision(_reports);
 

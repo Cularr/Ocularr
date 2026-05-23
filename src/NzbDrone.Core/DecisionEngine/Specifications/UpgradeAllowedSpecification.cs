@@ -2,6 +2,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -27,7 +28,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
+            foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
             {
                 if (file == null)
                 {

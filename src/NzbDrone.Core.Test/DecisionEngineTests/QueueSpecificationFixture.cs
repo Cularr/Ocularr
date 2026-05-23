@@ -16,6 +16,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -23,11 +24,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class QueueSpecificationFixture : CoreTest<QueueSpecification>
     {
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private RemoteWork _remoteWork;
 
         private Series _otherSeries;
-        private Chapter _otherChapter;
+        private Work _otherChapter;
 
         private ReleaseInfo _releaseInfo;
 
@@ -40,15 +41,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _series = Builder<Series>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
-                                     {
-                                         UpgradeAllowed = true,
-                                         Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                         FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
-                                         MinFormatScore = 0
-                                     })
+                                                                {
+                                                                    UpgradeAllowed = true,
+                                                                    Items = Qualities.QualityFixture.GetDefaultQualities(),
+                                                                    FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
+                                                                    MinFormatScore = 0
+                                                                })
                                      .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                                        .With(e => e.SeriesId = _series.Id)
                                        .Build();
 
@@ -56,11 +57,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherChapter = Builder<Chapter>.CreateNew()
+            _otherChapter = Builder<Work>.CreateNew()
                                             .With(e => e.SeriesId = _otherSeries.Id)
                                             .With(e => e.Id = 2)
                                             .With(e => e.VolumeNumber = 2)
-                                            .With(e => e.ChapterNumber = 2)
+                                            .With(e => e.Number = 2)
                                             .Build();
 
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
@@ -68,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Series = _series)
-                                                   .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                   .With(r => r.Works = new List<Work> { _chapter })
                                                    .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
@@ -117,7 +118,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _otherSeries)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
@@ -133,7 +134,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
@@ -155,7 +156,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanLQ),
@@ -176,7 +177,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanLQ),
@@ -195,7 +196,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _otherChapter })
+                                                      .With(r => r.Works = new List<Work> { _otherChapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.RetailLQ)
@@ -223,7 +224,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
@@ -242,7 +243,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.RetailLQ),
@@ -263,7 +264,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
@@ -282,7 +283,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
@@ -301,7 +302,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
@@ -311,7 +312,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteWork.Chapters.Add(_otherChapter);
+            _remoteWork.Works.Add(_otherChapter);
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
@@ -322,7 +323,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter, _otherChapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
@@ -332,7 +333,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteWork.Chapters.Add(_otherChapter);
+            _remoteWork.Works.Add(_otherChapter);
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
@@ -354,12 +355,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                        })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
-                                                       .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                       .With(r => r.Works = new List<Work> { _chapter })
                                                        .TheNext(1)
-                                                       .With(r => r.Chapters = new List<Chapter> { _otherChapter })
+                                                       .With(r => r.Works = new List<Work> { _otherChapter })
                                                        .Build();
 
-            _remoteWork.Chapters.Add(_otherChapter);
+            _remoteWork.Works.Add(_otherChapter);
             GivenQueue(remoteWorks);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
@@ -371,7 +372,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Series = _series)
-                                                      .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                      .With(r => r.Works = new List<Work> { _chapter })
                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.ScanMQ),
@@ -391,7 +392,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
@@ -413,7 +414,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.HybridHQ),
@@ -434,7 +435,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.RetailLQ),
@@ -461,7 +462,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Series = _series)
-                .With(r => r.Chapters = new List<Chapter> { _chapter })
+                .With(r => r.Works = new List<Work> { _chapter })
                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.ScanMQ),

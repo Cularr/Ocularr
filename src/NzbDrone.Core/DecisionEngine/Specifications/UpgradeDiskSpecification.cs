@@ -4,6 +4,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -34,7 +35,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (subject.ParsedWorkInfo.FullVolume)
             {
-                var totalChaptersInPack = subject.Chapters.Count;
+                var totalChaptersInPack = subject.Works.Count;
 
                 if (totalChaptersInPack == 0)
                 {
@@ -43,24 +44,24 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
 
                 // Count missing chapters as upgradable
-                var missingChaptersCount = subject.Chapters.Count(c => c.ChapterFileId == 0);
+                var missingChaptersCount = subject.Works.Count(c => c.FileState != WorkFileState.Direct);
                 var upgradedCount = missingChaptersCount;
                 _logger.Debug("{0} chapters are missing from disk and are considered upgradable.", upgradedCount);
 
                 // Filter for chapters that already exist on disk to check for quality upgrades
-                var existingChapterFiles = subject.Chapters.Where(c => c.ChapterFileId != 0)
-                                                           .Select(c => c.ChapterFile.Value)
+                var existingWorkFiles = subject.Works.Where(c => c.FileState == WorkFileState.Direct)
+                                                           .SelectMany(c => c.WorkFiles.Value)
                                                            .ToList();
 
                 // If all chapters in the pack are missing, accept it immediately.
-                if (!existingChapterFiles.Any())
+                if (!existingWorkFiles.Any())
                 {
                     _logger.Debug("All chapters in volume pack are missing, accepting.");
                     return DownloadSpecDecision.Accept();
                 }
 
                 // Check if any of the existing files can also be upgraded
-                foreach (var file in existingChapterFiles)
+                foreach (var file in existingWorkFiles)
                 {
                     _logger.Debug("Comparing file quality with report. Existing file is {0}.", file.Quality);
 
@@ -113,7 +114,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Volume pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalChaptersInPack} ({upgradablePercentage:0.##}%), Mode: {volumePackUpgrade}, Threshold: {volumePackUpgradeThreshold}%");
             }
 
-            foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
+            foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
             {
                 var decision = CheckUpgradeSpecification(file, qualityProfile, subject);
                 if (decision != null)
@@ -125,7 +126,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.ChapterFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteWork subject)
+        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.WorkFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteWork subject)
         {
             if (file == null)
             {

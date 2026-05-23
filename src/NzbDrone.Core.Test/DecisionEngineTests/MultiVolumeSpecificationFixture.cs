@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -26,10 +27,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     FullVolume = true,
                     VolumeNumbers = new[] { 1, 2, 3, 4, 5 }
                 },
-                Chapters = Builder<Chapter>.CreateListOfSize(3)
-                                           .All()
-                                           .With(s => s.SeriesId = series.Id)
-                                           .BuildList(),
+                Works = Builder<Work>.CreateListOfSize(3)
+                                     .All()
+                                     .With(s => s.SeriesId = series.Id)
+                                     .BuildList(),
                 Series = series,
                 Release = new ReleaseInfo
                 {
@@ -42,7 +43,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_not_a_multi_volume_release()
         {
             _remoteWork.ParsedWorkInfo.VolumeNumbers = new[] { 1 };
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 

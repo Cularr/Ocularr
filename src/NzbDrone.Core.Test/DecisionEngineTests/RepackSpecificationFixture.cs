@@ -3,13 +3,13 @@ using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class RepackSpecificationFixture : CoreTest<RepackSpecification>
     {
         private ParsedWorkInfo _parsedWorkInfo;
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
 
         [SetUp]
         public void Setup()
@@ -30,9 +30,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                            .With(p => p.ReleaseGroup = "Sonarr")
                                                            .Build();
 
-            _chapters = Builder<Chapter>.CreateListOfSize(1)
+            _chapters = Builder<Work>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.ChapterFileId = 0)
+                                        .With(e => e.FileState = WorkFileState.Missing)
                                         .BuildList();
         }
 
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -64,15 +64,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_a_different_quality()
         {
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.RetailLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.RetailLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -82,15 +85,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_existing_file()
         {
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -100,15 +106,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_is_a_repack_for_a_different_file()
         {
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "NotSonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "NotSonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
@@ -118,15 +127,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_release_group_for_existing_file_is_unknown()
         {
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
@@ -138,15 +150,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
             _parsedWorkInfo.ReleaseGroup = null;
 
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
@@ -160,15 +175,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotPrefer);
 
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -182,15 +200,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
@@ -204,15 +225,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotUpgrade);
 
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
-            _chapters.First().ChapterFileId = 1;
-            _chapters.First().ChapterFile = Builder<ChapterFile>.CreateNew()
-                                                                .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                                                                .With(e => e.ReleaseGroup = "Sonarr")
-                                                                .Build();
+            _chapters.First().FileState = WorkFileState.Direct;
+            _chapters.First().WorkFiles = new List<WorkFile>
+            {
+                Builder<WorkFile>.CreateNew()
+                    .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
+                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .Build()
+            };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Chapters = _chapters)
+                                                      .With(e => e.Works = _chapters)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();

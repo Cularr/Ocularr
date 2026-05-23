@@ -113,7 +113,7 @@ namespace NzbDrone.Core.DecisionEngine
                                 decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
                             }
                         }
-                        else if (remoteWork.Chapters.Empty())
+                        else if (remoteWork.Works.Empty())
                         {
                             decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownChapter, "Unable to identify correct chapter(s) using release name and scene mappings"));
                         }
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                             _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteWork.CustomFormatScore, remoteWork.CustomFormats?.ConcatToString(), report.Title);
 
-                            remoteWork.DownloadAllowed = remoteWork.Chapters.Any();
+                            remoteWork.DownloadAllowed = remoteWork.Works.Any();
                             decision = GetDecisionForReport(remoteWork, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
                         }
                     }

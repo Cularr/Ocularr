@@ -15,6 +15,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -24,11 +25,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         private readonly ReleaseDecisionInformation _information = new(false, null);
 
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private RemoteWork _remoteWork;
 
         private Series _otherSeries;
-        private Chapter _otherChapter;
+        private Work _otherChapter;
 
         private ReleaseInfo _releaseInfo;
 
@@ -39,38 +40,38 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _series = Builder<Series>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
-                                     {
-                                         UpgradeAllowed = true,
-                                         Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                         FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
-                                         MinFormatScore = 0
-                                     })
+                                                                {
+                                                                    UpgradeAllowed = true,
+                                                                    Items = Qualities.QualityFixture.GetDefaultQualities(),
+                                                                    FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
+                                                                    MinFormatScore = 0
+                                                                })
                                      .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                       .With(e => e.SeriesId = _series.Id)
-                                       .Build();
+            _chapter = Builder<Work>.CreateNew()
+                                    .With(e => e.SeriesId = _series.Id)
+                                    .Build();
 
             _otherSeries = Builder<Series>.CreateNew()
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherChapter = Builder<Chapter>.CreateNew()
+            _otherChapter = Builder<Work>.CreateNew()
                                             .With(e => e.SeriesId = _otherSeries.Id)
                                             .With(e => e.Id = 2)
                                             .With(e => e.VolumeNumber = 2)
-                                            .With(e => e.ChapterNumber = 2)
+                                            .With(e => e.Number = 2)
                                             .Build();
 
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
-                                                   .With(r => r.Series = _series)
-                                                   .With(r => r.Chapters = new List<Chapter> { _chapter })
-                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
-                                                   .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                   .Build();
+                                             .With(r => r.Series = _series)
+                                             .With(r => r.Works = new List<Work> { _chapter })
+                                             .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
+                                             .With(r => r.CustomFormats = new List<CustomFormat>())
+                                             .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
@@ -134,7 +135,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                         RemoteWork = new RemoteWork
                         {
                             Series = _otherSeries,
-                            Chapters = new List<Chapter> { _otherChapter }
+                            Works = new List<Work> { _otherChapter }
                         }
                     }
                 });
@@ -161,7 +162,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                         RemoteWork = new RemoteWork
                         {
                             Series = _series,
-                            Chapters = new List<Chapter> { _otherChapter }
+                            Works = new List<Work> { _otherChapter }
                         }
                     }
                 });
@@ -186,7 +187,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                         RemoteWork = new RemoteWork
                         {
                             Series = _series,
-                            Chapters = new List<Chapter> { _chapter }
+                            Works = new List<Work> { _chapter }
                         }
                     }
                 });

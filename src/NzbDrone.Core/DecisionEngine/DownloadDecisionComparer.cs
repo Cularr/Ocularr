@@ -120,15 +120,15 @@ namespace NzbDrone.Core.DecisionEngine
             if (x.RemoteWork.Series.Ordering == Order.Sequential &
                 y.RemoteWork.Series.Ordering == Order.Sequential)
             {
-                return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Chapters.Count);
+                return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Works.Count);
             }
 
-            return CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Chapters.Count);
+            return CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Works.Count);
         }
 
         private int CompareChapterNumber(DownloadDecision x, DownloadDecision y)
         {
-            return CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Chapters.Select(e => e.ChapterNumber).MinOrDefault());
+            return CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Works.Select(e => e.Number ?? 0).DefaultIfEmpty().Min());
         }
 
         private int ComparePeersIfTorrent(DownloadDecision x, DownloadDecision y)
@@ -218,12 +218,12 @@ namespace NzbDrone.Core.DecisionEngine
 
         private static int GetPageCount(RemoteWork remoteWork)
         {
-            if (remoteWork.Chapters.Count == 0)
+            if (remoteWork.Works.Count == 0)
             {
                 return remoteWork.Series.PagesPerChapter;
             }
 
-            return remoteWork.Chapters.Sum(chapter => chapter.PageCount > 0 ? chapter.PageCount : remoteWork.Series.PagesPerChapter);
+            return remoteWork.Works.Sum(chapter => chapter.PageCount > 0 ? chapter.PageCount.Value : remoteWork.Series.PagesPerChapter);
         }
     }
 }

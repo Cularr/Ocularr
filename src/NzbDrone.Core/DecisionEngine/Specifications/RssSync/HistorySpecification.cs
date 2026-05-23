@@ -45,10 +45,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             _logger.Debug("Performing history status check on report");
 
-            foreach (var chapter in subject.Chapters)
+            foreach (var chapter in subject.Works)
             {
                 _logger.Debug("Checking current status of chapter [{0}] in history", chapter.Id);
-                var mostRecent = _historyService.MostRecentForChapter(chapter.Id);
+                var mostRecent = _historyService.MostRecentForWork(chapter.Id);
 
                 if (mostRecent != null && mostRecent.EventType == ChapterHistoryEventType.Grabbed)
                 {

@@ -18,6 +18,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -29,8 +30,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
-        private ChapterFile _firstFile;
-        private ChapterFile _secondFile;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
@@ -40,11 +41,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _firstFile = new WorkFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _secondFile = new WorkFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
 
-            var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
-            var doubleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = _secondFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
+            var singleChapterList = new List<Work> { new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile>() } };
+            var doubleChapterList = new List<Work> { new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile> { _secondFile }, FileState = WorkFileState.Direct }, new Work { WorkFiles = new List<WorkFile>() } };
 
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
@@ -61,7 +62,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Chapters = doubleChapterList,
+                Works = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -69,12 +70,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Chapters = singleChapterList,
+                Works = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -104,7 +105,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenOldCustomFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(x => x.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))
                 .Returns(formats);
         }
 
@@ -127,14 +128,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_chapter_has_no_existing_file()
         {
-            _parseResultSingle.Chapters.ForEach(c => c.ChapterFileId = 0);
+            _parseResultSingle.Works.ForEach(c => c.FileState = WorkFileState.Missing);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_single_chapter_doesnt_exist_on_disk()
         {
-            _parseResultSingle.Chapters = new List<Chapter>();
+            _parseResultSingle.Works = new List<Work>();
 
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -186,7 +187,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_revision_downgrade_and_preferred_word_upgrade_if_propers_are_preferred()
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             _parseResultSingle.CustomFormatScore = 10;
@@ -453,10 +454,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(VolumePackUpgradeType.All);
 
             _parseResultMulti.ParsedWorkInfo.FullVolume = true;
-            _parseResultMulti.Chapters = new List<Chapter>
+            _parseResultMulti.Works = new List<Work>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 2 }
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.HybridHQ) } }, FileState = WorkFileState.Direct }
                                          };
 
             _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
@@ -485,18 +486,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Returns(90);
 
             _parseResultMulti.ParsedWorkInfo.FullVolume = true;
-            _parseResultMulti.Chapters = new List<Chapter>
+            _parseResultMulti.Works = new List<Work>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 2 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 3 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 4 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 5 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 6 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 7 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 8 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 9 },
-                                             new Chapter { ChapterFile = null, ChapterFileId = 0 }
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.HybridHQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.HybridHQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile>(), FileState = WorkFileState.Missing }
                                          };
 
             _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
@@ -522,10 +523,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(VolumePackUpgradeType.Any);
 
             _parseResultMulti.ParsedWorkInfo.FullVolume = true;
-            _parseResultMulti.Chapters = new List<Chapter>
+            _parseResultMulti.Works = new List<Work>
                                          {
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanLQ) }, ChapterFileId = 1 },
-                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.HybridHQ) }, ChapterFileId = 2 }
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.ScanLQ) } }, FileState = WorkFileState.Direct },
+                                             new Work { WorkFiles = new List<WorkFile> { new WorkFile { Quality = new QualityModel(Quality.HybridHQ) } }, FileState = WorkFileState.Direct }
                                          };
 
             _parseResultMulti.ParsedWorkInfo.Quality = new QualityModel(Quality.HybridHQ);
