@@ -12,6 +12,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -23,13 +24,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
         private Series _series;
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
 
         [SetUp]
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.ScanLQ.Id,
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     })
                                     .Build();
 
-            _chapters = Builder<Chapter>.CreateListOfSize(10)
+            _chapters = Builder<Work>.CreateListOfSize(10)
                 .All()
                 .With(s => s.VolumeNumber = 1)
                 .With(s => s.PageCount = 30)
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
-                Chapters = Builder<Chapter>.CreateListOfSize(6)
+                Works = Builder<Work>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
                                             .With(s => s.PageCount = 30)
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
-                Chapters = Builder<Chapter>.CreateListOfSize(2)
+                Works = Builder<Work>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
                                             .With(s => s.PageCount = 30)
@@ -105,11 +105,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
-                Chapters = new List<Chapter>
+                Works = new List<Work>
                                         {
-                                            Builder<Chapter>.CreateNew()
+                                            Builder<Work>.CreateNew()
                                                 .With(s => s.VolumeNumber = 1)
-                                                .With(s => s.ChapterNumber = 1)
+                                                .With(s => s.Number = 1)
                                                 .With(s => s.PageCount = 30)
                                                 .Build()
                                         }
@@ -119,8 +119,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Setup(v => v.Get(It.IsAny<Quality>()))
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
-            Mocker.GetMock<IChapterService>().Setup(
-                s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
+            Mocker.GetMock<IWorkService>().Setup(
+                s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(_chapters);
         }
 
@@ -141,8 +141,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Chapters.First().Id = 5;
-            _parseResultSingle.Chapters.First().PageCount = runtime;
+            _parseResultSingle.Works.First().Id = 5;
+            _parseResultSingle.Works.First().PageCount = runtime;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -156,8 +156,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Chapters.First().Id = _chapters.First().Id;
-            _parseResultSingle.Chapters.First().PageCount = _chapters.First().PageCount;
+            _parseResultSingle.Works.First().Id = _chapters.First().Id;
+            _parseResultSingle.Works.First().PageCount = _chapters.First().PageCount;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -171,8 +171,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Chapters.First().Id = _chapters.Last().Id;
-            _parseResultSingle.Chapters.First().PageCount = _chapters.First().PageCount;
+            _parseResultSingle.Works.First().Id = _chapters.Last().Id;
+            _parseResultSingle.Works.First().PageCount = _chapters.First().PageCount;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = runtime;
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMulti.Chapters.ForEach(e => e.PageCount = runtime);
+            _parseResultMulti.Works.ForEach(e => e.PageCount = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(expectedResult);
         }
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = runtime;
             _parseResultMultiSet.Series = _series;
             _parseResultMultiSet.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMultiSet.Chapters.ForEach(e => e.PageCount = runtime);
+            _parseResultMultiSet.Works.ForEach(e => e.PageCount = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMultiSet, new()).Accepted.Should().Be(expectedResult);
         }
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = 30;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 0;
-            _parseResultSingle.Chapters.First().PageCount = 30;
+            _parseResultSingle.Works.First().PageCount = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = 30;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 18457280000;
-            _parseResultSingle.Chapters.First().PageCount = 30;
+            _parseResultSingle.Works.First().PageCount = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.PagesPerChapter = 60;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 36857280000;
-            _parseResultSingle.Chapters.First().PageCount = 60;
+            _parseResultSingle.Works.First().PageCount = 60;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.Ordering = Order.Chronological;
             _parseResultSingle.Release.Size = 300.Megabytes();
-            _parseResultSingle.Chapters.First().PageCount = 60;
+            _parseResultSingle.Works.First().PageCount = 60;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.Ordering = Order.Chronological;
             _parseResultSingle.Release.Size = 500.Megabytes();
-            _parseResultSingle.Chapters.First().PageCount = 30;
+            _parseResultSingle.Works.First().PageCount = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -283,7 +283,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.Ordering = Order.Chronological;
             _parseResultSingle.Release.Size = 8000.Megabytes();
-            _parseResultSingle.Chapters.First().PageCount = 30;
+            _parseResultSingle.Works.First().PageCount = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -336,11 +336,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Chapters.First().Id = 5;
-            _parseResultSingle.Chapters.First().VolumeNumber = 1;
-            _parseResultSingle.Chapters.First().ChapterNumber = 2;
-            _parseResultSingle.Chapters.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
-            _parseResultSingle.Chapters.First().PageCount = 0;
+            _parseResultSingle.Works.First().Id = 5;
+            _parseResultSingle.Works.First().VolumeNumber = 1;
+            _parseResultSingle.Works.First().Number = 2;
+            _parseResultSingle.Works.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
+            _parseResultSingle.Works.First().PageCount = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
         }
@@ -392,7 +392,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Chapters.ForEach(e =>
+            _parseResultMulti.Works.ForEach(e =>
             {
                 e.VolumeNumber = 1;
                 e.ReleaseDateUtc = releaseDateUtc;
@@ -411,7 +411,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Chapters.ForEach(e =>
+            _parseResultSingle.Works.ForEach(e =>
             {
                 e.VolumeNumber = 1;
                 e.ReleaseDateUtc = releaseDateUtc;

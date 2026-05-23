@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -9,6 +10,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -17,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private SequentialVersionUpgradeSpecification _subject;
         private RemoteWork _remoteWork;
-        private ChapterFile _chapterFile;
+        private WorkFile _workFile;
 
         [SetUp]
         public void Setup()
@@ -29,7 +31,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.Resolve<UpgradableSpecification>();
             _subject = Mocker.Resolve<SequentialVersionUpgradeSpecification>();
 
-            _chapterFile = new ChapterFile
+            _workFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.ScanMQ, new Revision()),
                 ReleaseGroup = "DRONE2"
@@ -43,11 +45,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ReleaseGroup = "DRONE"
             };
 
-            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                      .All()
-                                                      .With(e => e.ChapterFile = _chapterFile)
-                                                      .Build()
-                                                      .ToList();
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(1)
+                                             .All()
+                                             .With(e => e.FileState = WorkFileState.Direct)
+                                             .With(e => e.WorkFiles = new List<WorkFile> { _workFile })
+                                             .Build()
+                                             .ToList();
         }
 
         private void GivenStandardSeries()
@@ -63,7 +66,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_when_no_existing_file()
         {
-            _remoteWork.Chapters.First().ChapterFileId = 0;
+            _remoteWork.Works.First().FileState = WorkFileState.Missing;
 
             _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -85,7 +88,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_when_release_group_matches()
         {
-            _chapterFile.ReleaseGroup = _remoteWork.ParsedWorkInfo.ReleaseGroup;
+            _workFile.ReleaseGroup = _remoteWork.ParsedWorkInfo.ReleaseGroup;
 
             _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -93,7 +96,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_when_existing_file_doesnt_have_a_release_group()
         {
-            _chapterFile.ReleaseGroup = string.Empty;
+            _workFile.ReleaseGroup = string.Empty;
             _subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 

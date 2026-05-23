@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -27,7 +28,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         {
                                             Tags = new HashSet<int>()
                                         },
-                               Chapters = Builder<Chapter>.CreateListOfSize(1)
+                               Works = Builder<Work>.CreateListOfSize(1)
                                    .All()
                                    .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                                    .Build()
@@ -64,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_is_after_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 0);
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_with_grace_period_is_after_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, -2);
@@ -87,7 +88,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_be_true_if_release_date_is_the_same_as_release_date()
         {
             var releaseDate = DateTime.UtcNow;
-            _remoteWork.Chapters.First().ReleaseDateUtc = releaseDate;
+            _remoteWork.Works.First().ReleaseDateUtc = releaseDate;
             _remoteWork.Release.PublishDate = releaseDate;
 
             GivenSettings(true, 0);
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_is_null()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = null;
+            _remoteWork.Works.First().ReleaseDateUtc = null;
 
             GivenSettings(true, -2);
 
@@ -108,14 +109,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_any_chapter_is_before_release_date()
         {
-            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                           .All()
-                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
-                                           .Build()
-                                           .ToList();
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(2)
+                                             .All()
+                                             .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
+                                             .Build()
+                                             .ToList();
 
-            _remoteWork.Chapters[0].ReleaseDateUtc = null;
-            _remoteWork.Chapters[1].ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works[0].ReleaseDateUtc = null;
+            _remoteWork.Works[1].ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
@@ -126,7 +127,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_is_before_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
@@ -137,7 +138,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_with_grace_period_is_before_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-3);
 
             GivenSettings(true, -2);
@@ -148,7 +149,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_is_after_release_date_and_grace_period_is_positive()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 2);
@@ -159,7 +160,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_with_highest_grace_period_is_before_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
@@ -184,7 +185,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_release_date()
         {
-            _remoteWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()

@@ -15,29 +15,30 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
     [TestFixture]
-    public class DeletedChapterFileSpecificationFixture : CoreTest<DeletedChapterFileSpecification>
+    public class DeletedWorkFileSpecificationFixture : CoreTest<DeletedWorkFileSpecification>
     {
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
-        private ChapterFile _firstFile;
-        private ChapterFile _secondFile;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
-            _firstFile = new ChapterFile
+            _firstFile = new WorkFile
             {
                 Id = 1,
                 RelativePath = "My.Series.V01C01.mkv",
                 Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
-            _secondFile = new ChapterFile
+            _secondFile = new WorkFile
             {
                 Id = 2,
                 RelativePath = "My.Series.V01C02.mkv",
@@ -45,11 +46,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 DateAdded = DateTime.Now
             };
 
-            var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 } };
-            var doubleChapterList = new List<Chapter>
+            var singleChapterList = new List<Work> { new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct } };
+            var doubleChapterList = new List<Work>
             {
-                new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 },
-                new Chapter { ChapterFile = _secondFile, ChapterFileId = 2 }
+                new Work { WorkFiles = new List<WorkFile> { _firstFile }, FileState = WorkFileState.Direct },
+                new Work { WorkFiles = new List<WorkFile> { _secondFile }, FileState = WorkFileState.Direct }
             };
 
             var fakeSeries = Builder<Series>.CreateNew()
@@ -61,14 +62,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
-                Chapters = doubleChapterList
+                Works = doubleChapterList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Series = fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)) },
-                Chapters = singleChapterList
+                Works = singleChapterList
             };
 
             GivenUnmonitorDeletedChapters(true);
@@ -81,9 +82,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Returns(enabled);
         }
 
-        private void WithExistingFile(ChapterFile chapterFile)
+        private void WithExistingFile(WorkFile workFile)
         {
-            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), chapterFile.RelativePath);
+            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), workFile.RelativePath);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(path))

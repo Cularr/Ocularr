@@ -23,17 +23,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var searchCriteria = information.SearchCriteria;
 
-            if (searchCriteria == null || searchCriteria.Chapters.Count == 1)
+            if (searchCriteria == null || searchCriteria.Works.Count == 1)
             {
                 return DownloadSpecDecision.Accept();
             }
 
             if (subject.Release.VolumeSearchMaximumSingleChapterAge > 0)
             {
-                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedWorkInfo.FullVolume && subject.Chapters.Count >= 1)
+                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedWorkInfo.FullVolume && subject.Works.Count >= 1)
                 {
                     // test against chapters of the same volume in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Chapters.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Chapters.First().VolumeNumber).ToList();
+                    var subset = searchCriteria.Works.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Works.First().VolumeNumber).ToList();
 
                     if (subset.Count > 0 && subset.Max(e => e.ReleaseDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.VolumeSearchMaximumSingleChapterAge)))
                     {

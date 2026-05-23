@@ -1,27 +1,27 @@
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class SameChaptersSpecification
     {
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
 
-        public SameChaptersSpecification(IChapterService chapterService)
+        public SameChaptersSpecification(IWorkService workService)
         {
-            _chapterService = chapterService;
+            _workService = workService;
         }
 
-        public bool IsSatisfiedBy(List<Chapter> chapters)
+        public bool IsSatisfiedBy(List<Work> chapters)
         {
             var chapterIds = chapters.SelectList(e => e.Id);
-            var chapterFileIds = chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFileId).Distinct();
+            var workFileIds = chapters.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value).Select(f => f.Id).Distinct();
 
-            foreach (var chapterFileId in chapterFileIds)
+            foreach (var workFileId in workFileIds)
             {
-                var chaptersInFile = _chapterService.GetChaptersByFileId(chapterFileId);
+                var chaptersInFile = _workService.GetWorksByFileId(workFileId);
 
                 if (chaptersInFile.Select(e => e.Id).Except(chapterIds).Any())
                 {

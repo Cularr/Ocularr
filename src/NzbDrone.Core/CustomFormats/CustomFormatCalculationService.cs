@@ -15,8 +15,8 @@ namespace NzbDrone.Core.CustomFormats
     public interface ICustomFormatCalculationService
     {
         List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size);
-        List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series);
-        List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile);
+        List<CustomFormat> ParseCustomFormat(WorkFile workFile, Series series);
+        List<CustomFormat> ParseCustomFormat(WorkFile workFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
         List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series);
         List<CustomFormat> ParseCustomFormat(LocalWork localWork, string fileName);
@@ -48,14 +48,14 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series)
+        public List<CustomFormat> ParseCustomFormat(WorkFile workFile, Series series)
         {
-            return ParseCustomFormat(chapterFile, series, _formatService.All());
+            return ParseCustomFormat(workFile, series, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile)
+        public List<CustomFormat> ParseCustomFormat(WorkFile workFile)
         {
-            return ParseCustomFormat(chapterFile, chapterFile.Series.Value, _formatService.All());
+            return ParseCustomFormat(workFile, workFile.Series.Value, _formatService.All());
         }
 
         public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series)
@@ -167,44 +167,44 @@ namespace NzbDrone.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(WorkFile workFile, Series series, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
-            if (chapterFile.SceneName.IsNotNullOrWhiteSpace())
+            if (workFile.SceneName.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using scene name for release title: {0}", chapterFile.SceneName);
-                releaseTitle = chapterFile.SceneName;
+                _logger.Trace("Using scene name for release title: {0}", workFile.SceneName);
+                releaseTitle = workFile.SceneName;
             }
-            else if (chapterFile.OriginalFilePath.IsNotNullOrWhiteSpace())
+            else if (workFile.OriginalFilePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(chapterFile.OriginalFilePath));
-                releaseTitle = Path.GetFileName(chapterFile.OriginalFilePath);
+                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(workFile.OriginalFilePath));
+                releaseTitle = Path.GetFileName(workFile.OriginalFilePath);
             }
-            else if (chapterFile.RelativePath.IsNotNullOrWhiteSpace())
+            else if (workFile.RelativePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(chapterFile.RelativePath));
-                releaseTitle = Path.GetFileName(chapterFile.RelativePath);
+                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(workFile.RelativePath));
+                releaseTitle = Path.GetFileName(workFile.RelativePath);
             }
 
             var chapterInfo = new ParsedWorkInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = releaseTitle,
-                Quality = chapterFile.Quality,
-                Languages = chapterFile.Languages,
-                ReleaseGroup = chapterFile.ReleaseGroup,
+                Quality = workFile.Quality,
+                Languages = workFile.Languages,
+                ReleaseGroup = workFile.ReleaseGroup,
             };
 
             var input = new CustomFormatInput
             {
                 ChapterInfo = chapterInfo,
                 Series = series,
-                Size = chapterFile.Size,
-                Languages = chapterFile.Languages,
-                IndexerFlags = chapterFile.IndexerFlags,
-                ReleaseType = chapterFile.ReleaseType,
-                Filename = Path.GetFileName(chapterFile.RelativePath),
+                Size = workFile.Size,
+                Languages = workFile.Languages,
+                IndexerFlags = workFile.IndexerFlags,
+                ReleaseType = workFile.ReleaseType,
+                Filename = Path.GetFileName(workFile.RelativePath),
             };
 
             return ParseCustomFormat(input, allCustomFormats);

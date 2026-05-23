@@ -1,18 +1,18 @@
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class AcceptableSizeSpecification : IDownloadDecisionEngineSpecification
     {
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public AcceptableSizeSpecification(IChapterService chapterService, Logger logger)
+        public AcceptableSizeSpecification(IWorkService workService, Logger logger)
         {
-            _chapterService = chapterService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -47,9 +47,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             // For each chapter use the page count of the chapter or fallback to the series average page count
-            foreach (var chapter in subject.Chapters)
+            foreach (var chapter in subject.Works)
             {
-                totalPages += chapter.PageCount > 0 ? chapter.PageCount : seriesPageCount;
+                totalPages += chapter.PageCount > 0 ? chapter.PageCount.Value : seriesPageCount;
             }
 
             // Reject if the page count is 0
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // If the parsed size is smaller than minSize we don't want it
                 if (subject.Release.Size < minSize)
                 {
-                    var pagesMessage = subject.Chapters.Count == 1 ? $"{totalPages} pages" : $"{subject.Chapters.Count} chapters totalling {totalPages} pages";
+                    var pagesMessage = subject.Works.Count == 1 ? $"{totalPages} pages" : $"{subject.Works.Count} chapters totalling {totalPages} pages";
 
                     _logger.Debug("Item: {0}, Size: {1} is smaller than minimum allowed size ({2} bytes for {3}), rejecting.", subject, subject.Release.Size, minSize, pagesMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.BelowMinimumSize, "{0} is smaller than minimum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), minSize.SizeSuffix(), pagesMessage);
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // If the parsed size is greater than maxSize we don't want it
                 if (subject.Release.Size > maxSize)
                 {
-                    var pagesMessage = subject.Chapters.Count == 1 ? $"{totalPages} pages" : $"{subject.Chapters.Count} chapters totalling {totalPages} pages";
+                    var pagesMessage = subject.Works.Count == 1 ? $"{totalPages} pages" : $"{subject.Works.Count} chapters totalling {totalPages} pages";
 
                     _logger.Debug("Item: {0}, Size: {1} is greater than maximum allowed size ({2} for {3}), rejecting", subject, subject.Release.Size, maxSize, pagesMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.AboveMaximumSize, "{0} is larger than maximum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), maxSize.SizeSuffix(), pagesMessage);

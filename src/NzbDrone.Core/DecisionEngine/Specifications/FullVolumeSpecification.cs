@@ -27,7 +27,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 _logger.Debug("Checking if all chapters in full volume release have released. {0}", subject.Release.Title);
 
-                if (subject.Chapters.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
+                if (subject.Works.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {
                     _logger.Debug("Full volume release {0} rejected. All chapters haven't released yet.", subject.Release.Title);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotReleased, "Full volume release rejected. All chapters haven't released yet.");

@@ -11,6 +11,7 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -20,7 +21,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
         private Series _series;
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
         private VolumeSearchCriteria _multiSearch;
         private ReleaseDecisionInformation _multiInfo;
 
@@ -28,18 +29,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(1).Build().ToList())
                                     .With(s => s.Ordering = Order.Hierarchical)
                                     .Build();
 
-            _chapters = new List<Chapter>();
+            _chapters = new List<Work>();
             _chapters.Add(CreateChapterStub(1, 400));
             _chapters.Add(CreateChapterStub(2, 370));
             _chapters.Add(CreateChapterStub(3, 340));
             _chapters.Add(CreateChapterStub(4, 310));
 
             _multiSearch = new VolumeSearchCriteria();
-            _multiSearch.Chapters = _chapters.ToList();
+            _multiSearch.Works = _chapters.ToList();
             _multiSearch.VolumeNumber = 1;
             _multiInfo = new ReleaseDecisionInformation(false, _multiSearch);
 
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)), FullVolume = true },
-                Chapters = _chapters.ToList()
+                Works = _chapters.ToList()
             };
 
             _parseResultSingle = new RemoteWork
@@ -56,16 +56,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 2)) },
-                Chapters = new List<Chapter>()
+                Works = new List<Work>()
             };
         }
 
-        private Chapter CreateChapterStub(int number, int age)
+        private Work CreateChapterStub(int number, int age)
         {
-            return new Chapter()
+            return new Work()
             {
                 VolumeNumber = 1,
-                ChapterNumber = number,
+                Number = number,
                 ReleaseDateUtc = DateTime.UtcNow.AddDays(-age)
             };
         }
@@ -79,8 +79,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void single_chapter_release(int chapter, int volumeSearchMaximumSingleChapterAge, bool expectedResult)
         {
             _parseResultSingle.Release.VolumeSearchMaximumSingleChapterAge = volumeSearchMaximumSingleChapterAge;
-            _parseResultSingle.Chapters.Clear();
-            _parseResultSingle.Chapters.Add(_chapters.Find(e => e.ChapterNumber == chapter));
+            _parseResultSingle.Works.Clear();
+            _parseResultSingle.Works.Add(_chapters.Find(e => e.Number == chapter));
 
             Subject.IsSatisfiedBy(_parseResultSingle, _multiInfo).Accepted.Should().Be(expectedResult);
         }

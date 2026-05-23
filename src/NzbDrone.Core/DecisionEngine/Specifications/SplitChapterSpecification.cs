@@ -25,11 +25,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 subject.ParsedWorkInfo.SplitPart?.ToString() ?? "?",
                 subject.ParsedWorkInfo.SplitTotal.HasValue ? $"/{subject.ParsedWorkInfo.SplitTotal}" : "");
 
-            var existingSplitFiles = new List<ChapterFile>(subject.Chapters.Count * 3);
-            foreach (var chapter in subject.Chapters)
+            var existingSplitFiles = new List<WorkFile>(subject.Works.Count * 3);
+
+            foreach (var chapter in subject.Works)
             {
-                var chapterFiles = mediaFileService.GetSplitFilesForChapter(chapter.Id);
-                existingSplitFiles.AddRange(chapterFiles);
+                var workFiles = mediaFileService.GetFilesByWork(chapter.Id);
+                existingSplitFiles.AddRange(workFiles);
             }
 
             var validationResult = splitChapterValidator.ValidateForDownload(subject, existingSplitFiles);

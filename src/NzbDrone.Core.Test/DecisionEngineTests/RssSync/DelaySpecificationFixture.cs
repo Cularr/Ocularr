@@ -21,6 +21,7 @@ using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -60,8 +61,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteWork.Release = new ReleaseInfo();
             _remoteWork.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList();
-            _remoteWork.Chapters.First().ChapterFileId = 0;
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(1).Build().ToList();
+            _remoteWork.Works.First().FileState = WorkFileState.Missing;
 
             Mocker.GetMock<IDelayProfileService>()
                   .Setup(s => s.BestForTags(It.IsAny<HashSet<int>>()))
@@ -74,13 +75,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private void GivenExistingFile(QualityModel quality, Language language)
         {
-            _remoteWork.Chapters.First().ChapterFileId = 1;
+            _remoteWork.Works.First().FileState = WorkFileState.Direct;
 
-            _remoteWork.Chapters.First().ChapterFile = new ChapterFile
+            _remoteWork.Works.First().FileState = WorkFileState.Direct;
+            _remoteWork.Works.First().WorkFiles = new List<WorkFile>
             {
-                Quality = quality,
-                Languages = new List<Language> { language },
-                SceneName = "Series.Title.S01E01.720p.HDTV.x264-Sonarr"
+                new WorkFile
+                {
+                    Quality = quality,
+                    Languages = new List<Language> { language },
+                    SceneName = "Series.Title.S01E01.720p.HDTV.x264-Sonarr"
+                }
             };
         }
 

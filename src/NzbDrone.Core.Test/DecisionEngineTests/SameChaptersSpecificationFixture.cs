@@ -4,30 +4,32 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
     public class SameChaptersSpecificationFixture : CoreTest<SameChaptersSpecification>
     {
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
 
         [SetUp]
         public void Setup()
         {
-            _chapters = Builder<Chapter>.CreateListOfSize(2)
+            _chapters = Builder<Work>.CreateListOfSize(2)
                                         .All()
-                                        .With(e => e.ChapterFileId = 1)
+                                        .With(e => e.FileState = WorkFileState.Direct)
+                                        .With(e => e.WorkFiles = new List<WorkFile> { new WorkFile { Id = 1 } })
                                         .BuildList();
         }
 
-        private void GivenChaptersInFile(List<Chapter> chapters)
+        private void GivenChaptersInFile(List<Work> chapters)
         {
-            Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.GetChaptersByFileId(It.IsAny<int>()))
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByFileId(It.IsAny<int>()))
                   .Returns(chapters);
         }
 
@@ -36,13 +38,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenChaptersInFile(_chapters);
 
-            Subject.IsSatisfiedBy(new List<Chapter> { _chapters.First() }).Should().BeFalse();
+            Subject.IsSatisfiedBy(new List<Work> { _chapters.First() }).Should().BeFalse();
         }
 
         [Test]
         public void should_upgrade_when_new_release_contains_more_chapters()
         {
-            GivenChaptersInFile(new List<Chapter> { _chapters.First() });
+            GivenChaptersInFile(new List<Work> { _chapters.First() });
 
             Subject.IsSatisfiedBy(_chapters).Should().BeTrue();
         }
@@ -58,16 +60,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_upgrade_when_release_contains_the_same_chapters_as_multiple_files()
         {
-            var chapters = Builder<Chapter>.CreateListOfSize(2)
-                                           .BuildList();
+            var chapters = Builder<Work>.CreateListOfSize(2)
+                                        .BuildList();
 
-            Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.GetChaptersByFileId(chapters.First().ChapterFileId))
-                  .Returns(new List<Chapter> { chapters.First() });
+            chapters.First().FileState = WorkFileState.Direct;
+            chapters.First().WorkFiles = new List<WorkFile> { new WorkFile { Id = 1 } };
+            chapters.Last().FileState = WorkFileState.Direct;
+            chapters.Last().WorkFiles = new List<WorkFile> { new WorkFile { Id = 2 } };
 
-            Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.GetChaptersByFileId(chapters.Last().ChapterFileId))
-                  .Returns(new List<Chapter> { chapters.Last() });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByFileId(1))
+                  .Returns(new List<Work> { chapters.First() });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByFileId(2))
+                  .Returns(new List<Work> { chapters.Last() });
 
             Subject.IsSatisfiedBy(chapters).Should().BeTrue();
         }

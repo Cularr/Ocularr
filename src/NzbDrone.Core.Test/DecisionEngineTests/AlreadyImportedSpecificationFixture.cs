@@ -13,6 +13,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -31,14 +32,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var singleChapterList = new List<Chapter>
+            var singleChapterList = new List<Work>
                                     {
-                                        new Chapter
+                                        new Work
                                         {
                                             Id = FIRST_CHAPTER_ID,
                                             VolumeNumber = 12,
-                                            ChapterNumber = 3,
-                                            ChapterFileId = 1
+                                            Number = 3,
+                                            FileState = WorkFileState.Direct
                                         }
                                     };
 
@@ -52,7 +53,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Series = _series,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = _hdtv720p },
-                Chapters = singleChapterList,
+                Works = singleChapterList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
             };
@@ -64,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(true);
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.FindByChapterId(It.IsAny<int>()))
+                  .Setup(s => s.FindByWorkId(It.IsAny<int>()))
                   .Returns(_history);
         }
 
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_accepted_if_chapter_does_not_have_a_file()
         {
-            _remoteWork.Chapters.First().ChapterFileId = 0;
+            _remoteWork.Works.First().FileState = WorkFileState.Missing;
 
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -8,6 +8,7 @@ using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -20,8 +21,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
         private Series _fakeSeries;
-        private Chapter _firstChapter;
-        private Chapter _secondChapter;
+        private Work _firstChapter;
+        private Work _secondChapter;
 
         [SetUp]
         public void Setup()
@@ -32,22 +33,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(c => c.Monitored = true)
                 .Build();
 
-            _firstChapter = new Chapter { Monitored = true };
-            _secondChapter = new Chapter { Monitored = true };
+            _firstChapter = new Work { Monitored = true };
+            _secondChapter = new Work { Monitored = true };
 
-            var singleChapterList = new List<Chapter> { _firstChapter };
-            var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
+            var singleChapterList = new List<Work> { _firstChapter };
+            var doubleChapterList = new List<Work> { _firstChapter, _secondChapter };
 
             _parseResultMulti = new RemoteWork
             {
                 Series = _fakeSeries,
-                Chapters = doubleChapterList
+                Works = doubleChapterList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Series = _fakeSeries,
-                Chapters = singleChapterList
+                Works = singleChapterList
             };
         }
 

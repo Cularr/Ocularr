@@ -5,6 +5,7 @@ using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
@@ -55,7 +56,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (isPreferredProtocol && preferPropersAndRepacks)
             {
-                foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
+                foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
                 {
                     var currentQuality = file.Quality;
                     var newQuality = subject.ParsedWorkInfo.Quality;
@@ -95,7 +96,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            var chapterIds = subject.Chapters.Select(e => e.Id);
+            var chapterIds = subject.Works.Select(e => e.Id);
 
             var oldest = _pendingReleaseService.OldestPendingRelease(subject.Series.Id, chapterIds.ToArray());
 

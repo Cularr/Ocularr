@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -32,7 +33,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     FullVolume = true
                 },
-                Chapters = Builder<Chapter>.CreateListOfSize(3)
+                Works = Builder<Work>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.SeriesId = show.Id)
@@ -49,7 +50,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_not_a_full_volume()
         {
             _remoteWork.ParsedWorkInfo.FullVolume = false;
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_all_chapters_will_are_released_in_the_next_24_hours()
         {
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
 
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -70,14 +71,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_one_chapter_has_not_been_released()
         {
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_an_chapter_does_not_have_an_release_date()
         {
-            _remoteWork.Chapters.Last().ReleaseDateUtc = null;
+            _remoteWork.Works.Last().ReleaseDateUtc = null;
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
 
@@ -94,7 +95,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
@@ -115,7 +116,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteWork.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }

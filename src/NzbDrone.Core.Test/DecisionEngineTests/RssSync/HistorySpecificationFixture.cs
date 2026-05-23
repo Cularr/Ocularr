@@ -18,6 +18,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -43,12 +44,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            var singleChapterList = new List<Chapter> { new Chapter { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 3 } };
-            var doubleChapterList = new List<Chapter>
+            var singleChapterList = new List<Work> { new Work { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, Number = 3 } };
+            var doubleChapterList = new List<Work>
             {
-                                                            new Chapter { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 3 },
-                                                            new Chapter { Id = SECOND_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 4 },
-                                                            new Chapter { Id = 3, VolumeNumber = 12, ChapterNumber = 5 }
+                                                            new Work { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, Number = 3 },
+                                                            new Work { Id = SECOND_CHAPTER_ID, VolumeNumber = 12, Number = 4 },
+                                                            new Work { Id = 3, VolumeNumber = 12, Number = 5 }
             };
 
             _fakeSeries = Builder<Series>.CreateNew()
@@ -66,7 +67,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Series = _fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Chapters = doubleChapterList,
+                Works = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -74,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Series = _fakeSeries,
                 ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Chapters = singleChapterList,
+                Works = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -93,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private void GivenMostRecentForChapter(int chapterId, string downloadId, Tuple<QualityModel, Language> quality, DateTime date, ChapterHistoryEventType eventType)
         {
-            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForChapter(chapterId))
+            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForWork(chapterId))
                   .Returns(new ChapterHistory { DownloadId = downloadId, Quality = quality.Item1, Date = date, EventType = eventType, Languages = new List<Language> { quality.Item2 } });
         }
 
@@ -113,7 +114,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_if_latest_history_item_is_null()
         {
-            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForChapter(It.IsAny<int>())).Returns((ChapterHistory)null);
+            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForWork(It.IsAny<int>())).Returns((ChapterHistory)null);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 

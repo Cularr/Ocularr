@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private RemoteWork _remoteWork;
         private LocalWork _localWork;
-        private List<ChapterFile> _existingFiles;
+        private List<WorkFile> _existingFiles;
 
         [SetUp]
         public void Setup()
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     ReleaseGroup = "TestGroup",
                     ChapterNumbers = [10]
                 },
-                Chapters = []
+                Works = []
             };
 
             _localWork = new LocalWork
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     ReleaseGroup = "TestGroup",
                     ChapterNumbers = [10]
                 },
-                Chapters = []
+                Works = []
             };
 
             _existingFiles = [];
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_full_chapter_already_imported_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = false });
+            _existingFiles.Add(new WorkFile { IsSplitPart = false });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_same_release_group_exists_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_different_release_group_exists_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_existing_release_group_is_null_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = null });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = null });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_duplicate_split_part_exists_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_when_download_release_group_is_null()
         {
             _remoteWork.ParsedWorkInfo.ReleaseGroup = null;
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_reject_when_split_part_is_null_for_download()
         {
             _remoteWork.ParsedWorkInfo.SplitPart = null;
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_match_release_groups_case_insensitively_for_download()
         {
             _remoteWork.ParsedWorkInfo.ReleaseGroup = "GroupA";
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -205,8 +205,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_check_all_existing_files_for_conflicts_for_download()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
-            _existingFiles.Add(new ChapterFile { IsSplitPart = false });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = false });
 
             var result = Subject.ValidateForDownload(_remoteWork, _existingFiles);
 
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_full_chapter_already_imported_for_import()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = false });
+            _existingFiles.Add(new WorkFile { IsSplitPart = false });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_different_release_group_exists_for_import()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -257,7 +257,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_reject_when_duplicate_split_part_exists_for_import()
         {
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_when_local_chapter_release_group_is_null_for_import()
         {
             _localWork.FileChapterInfo.ReleaseGroup = null;
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_reject_when_split_part_is_null_for_import()
         {
             _localWork.FileChapterInfo.SplitPart = null;
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -291,7 +291,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_match_release_groups_case_insensitively_for_import()
         {
             _localWork.FileChapterInfo.ReleaseGroup = "GroupA";
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "GROUPA" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -338,7 +338,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ChapterNumbers = [10]
             };
 
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "TestGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -352,7 +352,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _localWork.FolderChapterInfo = null;
             _localWork.DownloadClientChapterInfo = null;
 
-            _existingFiles.Add(new ChapterFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, ReleaseGroup = "OtherGroup" });
 
             var result = Subject.ValidateForImport(_localWork, _existingFiles);
 
@@ -363,7 +363,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_compatible_parts_when_new_release_group_is_null()
         {
             var newPart = new ParsedWorkInfo { ReleaseGroup = null };
-            var existingPart = new ChapterFile { ReleaseGroup = "GroupB" };
+            var existingPart = new WorkFile { ReleaseGroup = "GroupB" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
 
@@ -374,7 +374,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_compatible_parts_when_existing_release_group_is_null()
         {
             var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
-            var existingPart = new ChapterFile { ReleaseGroup = null };
+            var existingPart = new WorkFile { ReleaseGroup = null };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
 
@@ -385,7 +385,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_accept_compatible_parts_when_release_groups_match_case_insensitively()
         {
             var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
-            var existingPart = new ChapterFile { ReleaseGroup = "groupa" };
+            var existingPart = new WorkFile { ReleaseGroup = "groupa" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
 
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_reject_compatible_parts_when_release_groups_differ()
         {
             var newPart = new ParsedWorkInfo { ReleaseGroup = "GroupA" };
-            var existingPart = new ChapterFile { ReleaseGroup = "GroupB" };
+            var existingPart = new WorkFile { ReleaseGroup = "GroupB" };
 
             var result = Subject.ArePartsCompatible(newPart, existingPart);
 
