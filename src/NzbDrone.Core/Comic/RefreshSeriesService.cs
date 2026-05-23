@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
@@ -130,8 +129,6 @@ namespace NzbDrone.Core.Comic
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Volumes = UpdateVolumes(series, seriesInfo);
-
             _refreshWorkService.RefreshWorks(series, info);
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
@@ -146,37 +143,6 @@ namespace NzbDrone.Core.Comic
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
 
             return series;
-        }
-
-        private List<Volume> UpdateVolumes(Series series, Series seriesInfo)
-        {
-            var volumes = seriesInfo.Volumes.DistinctBy(s => s.VolumeNumber).ToList();
-
-            foreach (var volume in volumes)
-            {
-                var existingVolume = series.Volumes.FirstOrDefault(s => s.VolumeNumber == volume.VolumeNumber);
-
-                if (existingVolume == null)
-                {
-                    if (volume.VolumeNumber == 0)
-                    {
-                        _logger.Debug("Ignoring volume 0 for series [{0}] {1} by default", series.BakaId, series.Title);
-                        volume.Monitored = false;
-                        continue;
-                    }
-
-                    var monitorNewVolumes = series.MonitorNewItems == NewItemMonitorTypes.All;
-
-                    _logger.Debug("New volume ({0}) for series: [{1}] {2}, setting monitored to {3}", volume.VolumeNumber, series.BakaId, series.Title, monitorNewVolumes.ToString().ToLowerInvariant());
-                    volume.Monitored = monitorNewVolumes;
-                }
-                else
-                {
-                    volume.Monitored = existingVolume.Monitored;
-                }
-            }
-
-            return volumes;
         }
 
         private void RescanSeries(Series series, bool isNew, CommandTrigger trigger)
@@ -230,11 +196,11 @@ namespace NzbDrone.Core.Comic
             }
 
             _logger.Debug("Syncing file tags for series: {0}", series.Title);
-            var chapterFiles = _mediaFileService.GetFilesBySeries(series.Id);
+            var workFiles = _mediaFileService.GetFilesBySeries(series.Id);
 
-            if (chapterFiles.Any())
+            if (workFiles.Any())
             {
-                _comicTagService.SyncTags(chapterFiles);
+                _comicTagService.SyncTags(workFiles);
             }
         }
 

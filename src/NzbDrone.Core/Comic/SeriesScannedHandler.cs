@@ -4,31 +4,32 @@ using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
 {
     public class SeriesScannedHandler : IHandle<SeriesScannedEvent>,
                                         IHandle<SeriesScanSkippedEvent>
     {
-        private readonly IChapterMonitoredService _chapterMonitoredService;
+        private readonly IWorkMonitoredService _workMonitoredService;
         private readonly ISeriesService _seriesService;
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IChapterRefreshedService _chapterRefreshedService;
+        private readonly IWorkRefreshedService _workRefreshedService;
         private readonly IEventAggregator _eventAggregator;
 
         private readonly Logger _logger;
 
-        public SeriesScannedHandler(IChapterMonitoredService chapterMonitoredService,
+        public SeriesScannedHandler(IWorkMonitoredService workMonitoredService,
                                     ISeriesService seriesService,
                                     IManageCommandQueue commandQueueManager,
-                                    IChapterRefreshedService chapterRefreshedService,
+                                    IWorkRefreshedService workRefreshedService,
                                     IEventAggregator eventAggregator,
                                     Logger logger)
         {
-            _chapterMonitoredService = chapterMonitoredService;
+            _workMonitoredService = workMonitoredService;
             _seriesService = seriesService;
             _commandQueueManager = commandQueueManager;
-            _chapterRefreshedService = chapterRefreshedService;
+            _workRefreshedService = workRefreshedService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -39,12 +40,12 @@ namespace NzbDrone.Core.Comic
 
             if (addOptions == null)
             {
-                _chapterRefreshedService.Search(series);
+                _workRefreshedService.Search(series);
                 return;
             }
 
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
-            _chapterMonitoredService.SetChapterMonitoredStatus(series, addOptions);
+            _workMonitoredService.SetWorkMonitoredStatus(series, addOptions);
 
             _eventAggregator.PublishEvent(new SeriesAddCompletedEvent(series));
 

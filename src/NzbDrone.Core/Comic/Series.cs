@@ -14,7 +14,6 @@ namespace NzbDrone.Core.Comic
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
             Creators = new List<Creator>();
-            Volumes = new List<Volume>();
             Tags = new HashSet<int>();
             Publishers = new List<string>();
             OriginalLanguage = Language.English;
@@ -72,7 +71,6 @@ namespace NzbDrone.Core.Comic
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
         public Language OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }
-        public List<Volume> Volumes { get; set; }
         public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
@@ -86,7 +84,6 @@ namespace NzbDrone.Core.Comic
         {
             BakaId = otherSeries.BakaId;
 
-            Volumes = otherSeries.Volumes;
             Path = otherSeries.Path;
             QualityProfileId = otherSeries.QualityProfileId;
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.Works
@@ -19,6 +20,8 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkFileStateService _fileStateService;
+        private readonly IWorkLayoutService _layoutService;
+        private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public RefreshWorkService(IWorkRepository workRepository,
@@ -26,6 +29,8 @@ namespace NzbDrone.Core.Works
                                   IWorkCollectionRepository collectionRepository,
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkFileStateService fileStateService,
+                                  IWorkLayoutService layoutService,
+                                  IEventAggregator eventAggregator,
                                   Logger logger)
         {
             _workRepository = workRepository;
@@ -33,6 +38,8 @@ namespace NzbDrone.Core.Works
             _collectionRepository = collectionRepository;
             _memberRepository = memberRepository;
             _fileStateService = fileStateService;
+            _layoutService = layoutService;
+            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
@@ -44,15 +51,18 @@ namespace NzbDrone.Core.Works
                 return;
             }
 
-            var works = SyncWorks(series, seriesInfo.Works);
+            var works = SyncWorks(series, seriesInfo.Works, out var added, out var updated, out var removed);
             SyncCollections(series, seriesInfo.Collections, works);
-            SyncBindings(series, seriesInfo.Bindings, works);
+            var bindings = SyncBindings(series, seriesInfo.Bindings, works);
+            MonitorAddedByVolume(added, bindings, works);
             _fileStateService.Recalculate(series.Id);
+            _layoutService.Recalculate(series);
+            _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
             _logger.Debug("Finished work refresh for {0}", series);
         }
 
-        private Dictionary<Guid, Work> SyncWorks(Series series, List<Work> remoteWorks)
+        private Dictionary<Guid, Work> SyncWorks(Series series, List<Work> remoteWorks, out List<Work> added, out List<Work> updated, out List<Work> removed)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
             var monitorNew = existing.Count == 0 ? series.Monitored : series.MonitorNewItems == NewItemMonitorTypes.All;
@@ -98,6 +108,10 @@ namespace NzbDrone.Core.Works
             _workRepository.InsertMany(toInsert);
 
             _logger.Debug("Works for {0}: {1} new, {2} updated, {3} removed", series, toInsert.Count, toUpdate.Count, existing.Count);
+
+            added = toInsert;
+            updated = toUpdate;
+            removed = existing.Values.ToList();
 
             return result;
         }
@@ -158,7 +172,7 @@ namespace NzbDrone.Core.Works
             _memberRepository.InsertMany(members);
         }
 
-        private void SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works)
+        private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works)
         {
             var bindings = remoteBindings
                 .Where(b => b.ParentWorkId != b.ChildWorkId && works.ContainsKey(b.ParentWorkId) && works.ContainsKey(b.ChildWorkId))
@@ -173,6 +187,31 @@ namespace NzbDrone.Core.Works
 
             _bindingRepository.DeleteBySeriesId(series.Id);
             _bindingRepository.InsertMany(bindings);
+
+            return bindings;
+        }
+
+        private void MonitorAddedByVolume(List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)
+        {
+            var worksById = works.Values.ToDictionary(w => w.Id);
+            var changed = new List<Work>();
+
+            foreach (var work in added.Where(w => w.Kind != WorkKind.Volume))
+            {
+                var volumes = bindings.Where(b => b.ChildWorkId == work.Id)
+                    .Select(b => worksById[b.ParentWorkId])
+                    .Where(p => p.Kind == WorkKind.Volume)
+                    .ToList();
+
+                if (volumes.Any() && work.Monitored != volumes.Any(v => v.Monitored))
+                {
+                    work.Monitored = !work.Monitored;
+                    changed.Add(work);
+                }
+            }
+
+            _workRepository.SetMonitored(changed.Where(w => w.Monitored).Select(w => w.Id), true);
+            _workRepository.SetMonitored(changed.Where(w => !w.Monitored).Select(w => w.Id), false);
         }
 
         private static CollectionIdentity CollectionKey(WorkCollection collection)

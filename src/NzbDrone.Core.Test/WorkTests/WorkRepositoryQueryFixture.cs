@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+
+namespace NzbDrone.Core.Test.WorkTests
+{
+    [TestFixture]
+    public class WorkRepositoryQueryFixture : DbTest<WorkRepository, Work>
+    {
+        private const int PROFILE_ID = 1;
+
+        private Series _monitoredSeries;
+        private Series _unmonitoredSeries;
+        private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
+
+        [SetUp]
+        public void Setup()
+        {
+            _monitoredSeries = GivenSeries("monitored", true, new HashSet<int> { 10, 20 });
+            _unmonitoredSeries = GivenSeries("unmonitored", false, new HashSet<int> { 30 });
+
+            _qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
+            {
+                new QualitiesBelowCutoff(PROFILE_ID, new[] { Quality.ScanLQ.Id })
+            };
+        }
+
+        private Series GivenSeries(string slug, bool monitored, HashSet<int> tags)
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.BakaId = RandomNumber)
+                                        .With(s => s.TitleSlug = slug)
+                                        .With(s => s.Monitored = monitored)
+                                        .With(s => s.QualityProfileId = PROFILE_ID)
+                                        .With(s => s.Tags = tags)
+                                        .BuildNew();
+
+            series.Id = Db.Insert(series).Id;
+
+            return series;
+        }
+
+        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true)
+        {
+            var work = Builder<Work>.CreateNew()
+                                    .With(w => w.Id = 0)
+                                    .With(w => w.SeriesId = series.Id)
+                                    .With(w => w.ForeignWorkId = Guid.NewGuid())
+                                    .With(w => w.Kind = WorkKind.Chapter)
+                                    .With(w => w.Monitored = monitored)
+                                    .With(w => w.FileState = fileState)
+                                    .With(w => w.ReleaseDateUtc = DateTime.UtcNow.AddDays(releaseDays))
+                                    .BuildNew();
+
+            return Db.Insert(work);
+        }
+
+        private WorkFile GivenFile(Series series, Quality quality, params Work[] works)
+        {
+            var file = Mocker.Resolve<MediaFileRepository>().Insert(new WorkFile
+            {
+                SeriesId = series.Id,
+                RelativePath = Guid.NewGuid().ToString(),
+                Quality = new QualityModel(quality),
+                Languages = new List<Language> { Language.English }
+            });
+
+            foreach (var work in works)
+            {
+                Db.Insert(new WorkFileWork { WorkFileId = file.Id, WorkId = work.Id });
+            }
+
+            return file;
+        }
+
+        private static PagingSpec<Work> PagingSpec()
+        {
+            return new PagingSpec<Work>
+            {
+                Page = 1,
+                PageSize = 10,
+                SortKey = "ReleaseDateUtc",
+                SortDirection = SortDirection.Ascending
+            };
+        }
+
+        [Test]
+        public void should_get_works_by_file()
+        {
+            var first = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var second = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            GivenWork(_monitoredSeries, -5);
+
+            var file = GivenFile(_monitoredSeries, Quality.ScanLQ, first, second);
+
+            Subject.GetByWorkFileId(file.Id).Select(w => w.Id).Should().BeEquivalentTo(new[] { first.Id, second.Id });
+        }
+
+        [Test]
+        public void should_get_released_works_without_files()
+        {
+            var missing = GivenWork(_monitoredSeries, -5);
+            GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            GivenWork(_monitoredSeries, -5, WorkFileState.Indirect);
+            GivenWork(_monitoredSeries, 5);
+
+            var result = Subject.WorksWithoutFiles(PagingSpec());
+
+            result.Records.Select(w => w.Id).Should().Equal(missing.Id);
+            result.TotalRecords.Should().Be(1);
+        }
+
+        [Test]
+        public void should_filter_works_without_files_by_series_tags()
+        {
+            var tagged = GivenWork(_monitoredSeries, -5);
+            GivenWork(_unmonitoredSeries, -5);
+
+            var result = Subject.WorksWithoutFiles(PagingSpec(), new HashSet<int> { 20 });
+
+            result.Records.Select(w => w.Id).Should().Equal(tagged.Id);
+        }
+
+        [Test]
+        public void should_get_works_where_cutoff_unmet()
+        {
+            var below = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var met = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, below);
+            GivenFile(_monitoredSeries, Quality.RetailLQ, met);
+
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff);
+
+            result.Records.Select(w => w.Id).Should().Equal(below.Id);
+            result.TotalRecords.Should().Be(1);
+        }
+
+        [Test]
+        public void should_not_duplicate_cutoff_unmet_work_with_multiple_files()
+        {
+            var work = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, work);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, work);
+
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff);
+
+            result.Records.Should().ContainSingle();
+            result.TotalRecords.Should().Be(1);
+        }
+
+        [Test]
+        public void should_filter_cutoff_unmet_by_series_tags()
+        {
+            var tagged = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var untagged = GivenWork(_unmonitoredSeries, -5, WorkFileState.Direct);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, tagged);
+            GivenFile(_unmonitoredSeries, Quality.ScanLQ, untagged);
+
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, new HashSet<int> { 30 });
+
+            result.Records.Select(w => w.Id).Should().Equal(untagged.Id);
+        }
+
+        [Test]
+        public void should_get_works_between_dates()
+        {
+            var inside = GivenWork(_monitoredSeries, 1);
+            GivenWork(_monitoredSeries, 10);
+            GivenWork(_monitoredSeries, -10);
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true)
+                   .Select(w => w.Id)
+                   .Should().Equal(inside.Id);
+        }
+
+        [Test]
+        public void should_exclude_unmonitored_works_and_series_between_dates()
+        {
+            var monitored = GivenWork(_monitoredSeries, 1);
+            GivenWork(_monitoredSeries, 1, monitored: false);
+            GivenWork(_unmonitoredSeries, 1);
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), false)
+                   .Select(w => w.Id)
+                   .Should().Equal(monitored.Id);
+        }
+    }
+}

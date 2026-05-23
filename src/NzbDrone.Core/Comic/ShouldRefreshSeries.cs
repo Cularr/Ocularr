@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
 {
@@ -12,12 +12,12 @@ namespace NzbDrone.Core.Comic
 
     public class ShouldRefreshSeries : ICheckIfSeriesShouldBeRefreshed
     {
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public ShouldRefreshSeries(IChapterService chapterService, Logger logger)
+        public ShouldRefreshSeries(IWorkService workService, Logger logger)
         {
-            _chapterService = chapterService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -31,19 +31,7 @@ namespace NzbDrone.Core.Comic
                     return true;
                 }
 
-                var chapters = _chapterService.GetChapterBySeries(series.Id);
-
-                var atLeastOneReleasedChapterWithoutTitle = chapters.Any(e =>
-                    e.VolumeNumber > 0 &&
-                    e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow) &&
-                    e.Title.Equals("TBA", StringComparison.Ordinal));
-
-                if (atLeastOneReleasedChapterWithoutTitle)
-                {
-                    _logger.Trace("Series {0} with at least one released chapter with TBA title, should refresh.",
-                        series.Title);
-                    return true;
-                }
+                var works = _workService.GetWorksBySeries(series.Id);
 
                 if (series.LastInfoSync >= DateTime.UtcNow.AddHours(-6))
                 {
@@ -58,11 +46,11 @@ namespace NzbDrone.Core.Comic
                     return true;
                 }
 
-                var lastChapter = chapters.MaxBy(e => e.ReleaseDateUtc);
+                var lastWork = works.MaxBy(e => e.ReleaseDateUtc);
 
-                if (lastChapter != null && lastChapter.ReleaseDateUtc > DateTime.UtcNow.AddDays(-30))
+                if (lastWork != null && lastWork.ReleaseDateUtc > DateTime.UtcNow.AddDays(-30))
                 {
-                    _logger.Trace("Last chapter in {0} released less than 30 days ago, should refresh.", series.Title);
+                    _logger.Trace("Last work in {0} released less than 30 days ago, should refresh.", series.Title);
                     return true;
                 }
 

@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Qualities
 {
@@ -105,20 +106,20 @@ namespace NzbDrone.Core.Test.Qualities
             var profile = AddProfile("A", Quality.HybridHQ, Quality.ScanLQ, Quality.ScanMQ, Quality.RetailHQ, Quality.HybridHQ);
             var series = AddSeries("a", profile.Id);
 
-            var sdFile = InsertChapterFile(Quality.ScanLQ);
-            var hdFile = InsertChapterFile(Quality.ScanMQ);
-            var webFile = InsertChapterFile(Quality.RetailHQ);
+            var sdFile = InsertWorkFile(Quality.ScanLQ);
+            var hdFile = InsertWorkFile(Quality.ScanMQ);
+            var webFile = InsertWorkFile(Quality.RetailHQ);
 
-            AddChapter(series.Id, 1, 1, sdFile.Id);
-            AddChapter(series.Id, 1, 2, hdFile.Id);
-            AddChapter(series.Id, 1, 3, webFile.Id);
+            var sdWork = AddChapter(series.Id, 1, 1, sdFile.Id);
+            var hdWork = AddChapter(series.Id, 1, 2, hdFile.Id);
+            var webWork = AddChapter(series.Id, 1, 3, webFile.Id);
 
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
                 new(profile.Id, new[] { Quality.ScanLQ.Id, Quality.ScanMQ.Id, Quality.RetailHQ.Id })
             };
 
-            var spec = new PagingSpec<Chapter>
+            var spec = new PagingSpec<Work>
             {
                 Page = 1,
                 PageSize = 10,
@@ -126,10 +127,10 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<ChapterRepository>().ChaptersWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
+            var result = Mocker.Resolve<WorkRepository>().WorksWhereCutoffUnmet(spec, qualitiesBelowCutoff);
 
-            result.Records.Select(e => e.ChapterFileId)
-                  .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);
+            result.Records.Select(e => e.Id)
+                  .Should().Equal(sdWork.Id, hdWork.Id, webWork.Id);
         }
 
         private QualityProfile AddProfile(string name, Quality cutoff, params Quality[] qualities)
@@ -164,27 +165,33 @@ namespace NzbDrone.Core.Test.Qualities
             return series;
         }
 
-        private Chapter AddChapter(int seriesId, int volumeNumber, int chapterNumber, int chapterFileId = 0)
+        private Work AddChapter(int seriesId, int volumeNumber, int chapterNumber, int workFileId = 0)
         {
-            var chapter = new Chapter
+            var chapter = new Work
             {
                 SeriesId = seriesId,
+                ForeignWorkId = Guid.NewGuid(),
                 VolumeNumber = volumeNumber,
-                ChapterNumber = chapterNumber,
+                Number = chapterNumber,
                 Title = $"s{volumeNumber}e{chapterNumber}",
-                ChapterFileId = chapterFileId,
+                FileState = workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing,
                 Monitored = true,
                 ReleaseDateUtc = DateTime.UtcNow.AddDays(-1)
             };
 
             chapter.Id = Db.Insert(chapter).Id;
 
+            if (workFileId > 0)
+            {
+                Db.Insert(new WorkFileWork { WorkFileId = workFileId, WorkId = chapter.Id });
+            }
+
             return chapter;
         }
 
-        private ChapterFile InsertChapterFile(Quality quality)
+        private WorkFile InsertWorkFile(Quality quality)
         {
-            return Mocker.Resolve<MediaFileRepository>().Insert(new ChapterFile
+            return Mocker.Resolve<MediaFileRepository>().Insert(new WorkFile
             {
                 RelativePath = $"file-{quality.Id}",
                 Quality = new QualityModel(quality),
@@ -197,7 +204,7 @@ namespace NzbDrone.Core.Test.Qualities
             Mocker.Resolve<IHistoryRepository>().Insert(new ChapterHistory
             {
                 SeriesId = seriesId,
-                ChapterId = chapterId,
+                WorkId = chapterId,
                 SourceTitle = "test",
                 Date = DateTime.UtcNow,
                 Quality = new QualityModel(quality),

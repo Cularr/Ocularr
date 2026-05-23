@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -22,18 +21,6 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             _fakeSeries = Builder<Series>.CreateNew().Build();
             _existingSeries = Builder<Series>.CreateNew().Build();
 
-            _fakeSeries.Volumes = new List<Volume>
-            {
-                new Volume { VolumeNumber = 1, Monitored = true },
-                new Volume { VolumeNumber = 2, Monitored = true }
-            };
-
-            _existingSeries.Volumes = new List<Volume>
-            {
-                new Volume { VolumeNumber = 1, Monitored = true },
-                new Volume { VolumeNumber = 2, Monitored = true }
-            };
-
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(It.IsAny<Series>()))
                 .Returns(new AutoTaggingChanges());
@@ -51,43 +38,11 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         }
 
         [Test]
-        public void should_not_update_chapters_if_volume_hasnt_changed()
-        {
-            GivenExistingSeries();
-
-            Subject.UpdateSeries(_fakeSeries);
-
-            Mocker.GetMock<IChapterService>()
-                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
-        }
-
-        [Test]
-        public void should_update_series_when_it_changes()
-        {
-            GivenExistingSeries();
-            var volumeNumber = 1;
-            var monitored = false;
-
-            _fakeSeries.Volumes.Single(s => s.VolumeNumber == volumeNumber).Monitored = monitored;
-
-            Subject.UpdateSeries(_fakeSeries);
-
-            Mocker.GetMock<IChapterService>()
-                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, volumeNumber, monitored), Times.Once());
-
-            Mocker.GetMock<IChapterService>()
-                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
-        }
-
-        [Test]
         public void should_add_and_remove_tags()
         {
             GivenExistingSeries();
-            var volumeNumber = 1;
-            var monitored = false;
 
             _fakeSeries.Tags = new HashSet<int> { 1, 2 };
-            _fakeSeries.Volumes.Single(s => s.VolumeNumber == volumeNumber).Monitored = monitored;
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_fakeSeries))

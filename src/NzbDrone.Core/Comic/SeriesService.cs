@@ -39,21 +39,18 @@ namespace NzbDrone.Core.Comic
     {
         private readonly ISeriesRepository _seriesRepository;
         private readonly IEventAggregator _eventAggregator;
-        private readonly IChapterService _chapterService;
         private readonly IBuildSeriesPaths _seriesPathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
                              IEventAggregator eventAggregator,
-                             IChapterService chapterService,
                              IBuildSeriesPaths seriesPathBuilder,
                              IAutoTaggingService autoTaggingService,
                              Logger logger)
         {
             _seriesRepository = seriesRepository;
             _eventAggregator = eventAggregator;
-            _chapterService = chapterService;
             _seriesPathBuilder = seriesPathBuilder;
             _autoTaggingService = autoTaggingService;
             _logger = logger;
@@ -187,27 +184,9 @@ namespace NzbDrone.Core.Comic
                                  .ToList();
         }
 
-        // updateChaptersToMatchVolume is an override for ChapterMonitoredService to use so a change via Volume pass doesn't get nuked by the volumes loop.
-        // TODO: Remove when volumes are split from series (or we come up with a better way to address this)
         public Series UpdateSeries(Series series, bool updateChaptersToMatchVolume = true, bool publishUpdatedEvent = true)
         {
             var storedSeries = GetSeries(series.Id);
-
-            var chapterMonitoredChanged = false;
-
-            if (updateChaptersToMatchVolume)
-            {
-                foreach (var volume in series.Volumes)
-                {
-                    var storedVolume = storedSeries.Volumes.SingleOrDefault(s => s.VolumeNumber == volume.VolumeNumber);
-
-                    if (storedVolume != null && volume.Monitored != storedVolume.Monitored)
-                    {
-                        _chapterService.SetChapterMonitoredByVolume(series.Id, volume.VolumeNumber, volume.Monitored);
-                        chapterMonitoredChanged = true;
-                    }
-                }
-            }
 
             // Never update AddOptions when updating a series, keep it the same as the existing stored series.
             series.AddOptions = storedSeries.AddOptions;
@@ -216,7 +195,7 @@ namespace NzbDrone.Core.Comic
             var updatedSeries = _seriesRepository.Update(series);
             if (publishUpdatedEvent)
             {
-                _eventAggregator.PublishEvent(new SeriesEditedEvent(updatedSeries, storedSeries, chapterMonitoredChanged));
+                _eventAggregator.PublishEvent(new SeriesEditedEvent(updatedSeries, storedSeries));
             }
 
             return updatedSeries;
