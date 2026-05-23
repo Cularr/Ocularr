@@ -32,6 +32,29 @@ namespace NzbDrone.Core.Works
             return Works.Where(w => childIds.Contains(w.Id)).ToList();
         }
 
+        public decimal? GetVolumeNumber(Work work, int? selectedCollectionId)
+        {
+            if (work.Kind == WorkKind.Volume)
+            {
+                return work.Number;
+            }
+
+            var volumes = GetParents(work).Where(p => p.Kind == WorkKind.Volume && p.Number.HasValue).ToList();
+
+            if (selectedCollectionId.HasValue)
+            {
+                var selectedMembers = Members.Where(m => m.CollectionId == selectedCollectionId.Value).Select(m => m.WorkId).ToHashSet();
+                var selected = volumes.Where(v => selectedMembers.Contains(v.Id)).ToList();
+
+                if (selected.Any())
+                {
+                    volumes = selected;
+                }
+            }
+
+            return volumes.Min(v => v.Number);
+        }
+
         public List<Work> GetParents(Work work)
         {
             var parentIds = Bindings.Where(b => b.ChildWorkId == work.Id).Select(b => b.ParentWorkId).ToHashSet();

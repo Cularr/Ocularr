@@ -4,6 +4,7 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
@@ -20,13 +21,13 @@ namespace NzbDrone.Core.Test.TvTests
                                      .With(v => v.Status = SeriesStatusType.Ongoing)
                                      .Build();
 
-            Mocker.GetMock<IChapterService>()
-                  .Setup(s => s.GetChapterBySeries(_series.Id))
-                  .Returns(Builder<Chapter>.CreateListOfSize(2)
-                                           .All()
-                                           .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
-                                           .Build()
-                                           .ToList());
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(_series.Id))
+                  .Returns(Builder<Work>.CreateListOfSize(2)
+                                        .All()
+                                        .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
+                                        .Build()
+                                        .ToList());
         }
 
         private void GivenSeriesIsCompleted()
@@ -66,15 +67,15 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenRecentlyReleased()
         {
-            Mocker.GetMock<IChapterService>()
-                              .Setup(s => s.GetChapterBySeries(_series.Id))
-                              .Returns(Builder<Chapter>.CreateListOfSize(2)
-                                                       .TheFirst(1)
-                                                       .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-7))
-                                                       .TheLast(1)
-                                                       .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
-                                                       .Build()
-                                                       .ToList());
+            Mocker.GetMock<IWorkService>()
+                              .Setup(s => s.GetWorksBySeries(_series.Id))
+                              .Returns(Builder<Work>.CreateListOfSize(2)
+                                                    .TheFirst(1)
+                                                    .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-7))
+                                                    .TheLast(1)
+                                                    .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
+                                                    .Build()
+                                                    .ToList());
         }
 
         [Test]

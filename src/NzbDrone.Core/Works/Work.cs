@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Works
 {
     public class Work : ModelBase
     {
+        public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
+
         public Work()
         {
             Images = new List<MediaCover.MediaCover>();
@@ -18,6 +22,8 @@ namespace NzbDrone.Core.Works
         public WorkCountType CountType { get; set; }
         public decimal? Number { get; set; }
         public string NumberLabel { get; set; }
+        public int? VolumeNumber { get; set; }
+        public int? AbsoluteNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
         public string ReleaseDate { get; set; }
@@ -28,8 +34,11 @@ namespace NzbDrone.Core.Works
         public WorkFileState FileState { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public DateTime Added { get; set; }
+        public LazyLoaded<List<WorkFile>> WorkFiles { get; set; }
+        public Series Series { get; set; }
+        public string SeriesTitle => Series?.Title;
 
-        public bool HasFile => FileState != WorkFileState.Missing;
+        public bool HasFile => FileState is WorkFileState.Direct or WorkFileState.Indirect;
 
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
     }

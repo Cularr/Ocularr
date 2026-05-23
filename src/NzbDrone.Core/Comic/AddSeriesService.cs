@@ -131,9 +131,6 @@ namespace NzbDrone.Core.Comic
 
             var series = info.Series;
 
-            // If volumes were passed in on the new series use them, otherwise use the volumes from Gutter
-            newSeries.Volumes = newSeries.Volumes != null && newSeries.Volumes.Any() ? newSeries.Volumes : series.Volumes;
-
             series.ApplyChanges(newSeries);
 
             return series;

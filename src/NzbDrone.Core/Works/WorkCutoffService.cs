@@ -5,25 +5,25 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 
-namespace NzbDrone.Core.Comic
+namespace NzbDrone.Core.Works
 {
-    public interface IChapterCutoffService
+    public interface IWorkCutoffService
     {
-        PagingSpec<Chapter> ChaptersWhereCutoffUnmet(PagingSpec<Chapter> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
+        PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
     }
 
-    public class ChapterCutoffService : IChapterCutoffService
+    public class WorkCutoffService : IWorkCutoffService
     {
-        private readonly IChapterRepository _chapterRepository;
+        private readonly IWorkRepository _workRepository;
         private readonly IQualityProfileService _qualityProfileService;
 
-        public ChapterCutoffService(IChapterRepository chapterRepository, IQualityProfileService qualityProfileService)
+        public WorkCutoffService(IWorkRepository workRepository, IQualityProfileService qualityProfileService)
         {
-            _chapterRepository = chapterRepository;
+            _workRepository = workRepository;
             _qualityProfileService = qualityProfileService;
         }
 
-        public PagingSpec<Chapter> ChaptersWhereCutoffUnmet(PagingSpec<Chapter> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
         {
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>();
             var profiles = _qualityProfileService.All();
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Comic
 
             if (qualitiesBelowCutoff.Empty())
             {
-                pagingSpec.Records = new List<Chapter>();
+                pagingSpec.Records = new List<Work>();
 
                 return pagingSpec;
             }
 
-            return _chapterRepository.ChaptersWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, seriesTags, quality);
+            return _workRepository.WorksWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, seriesTags, quality);
         }
     }
 }

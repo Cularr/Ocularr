@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -24,16 +23,8 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            var volume1 = Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 1)
-                                         .Build();
-
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Ongoing)
-                                     .With(s => s.Volumes = new List<Volume>
-                                                            {
-                                                                volume1
-                                                            })
                                      .Build();
 
             Mocker.GetMock<ISeriesService>()
@@ -54,58 +45,6 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(_series.BakaId))
                   .Returns(new SeriesInfo { Series = series });
-        }
-
-        [Test]
-        public void should_monitor_new_volumes_automatically_if_monitor_new_items_is_all()
-        {
-            _series.MonitorNewItems = NewItemMonitorTypes.All;
-
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_not_monitor_new_volumes_automatically_if_monitor_new_items_is_none()
-        {
-            _series.MonitorNewItems = NewItemMonitorTypes.None;
-
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
-                .With(s => s.VolumeNumber = 2)
-                .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_not_monitor_new_special_volume_automatically()
-        {
-            var series = _series.JsonClone();
-            series.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 0)
-                                         .Build());
-
-            GivenNewSeriesInfo(series);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
@@ -179,50 +118,6 @@ namespace NzbDrone.Core.Test.TvTests
                 .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.BakaId == newSeriesInfo.BakaId), It.IsAny<bool>(), It.IsAny<bool>()));
 
             ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_not_throw_if_duplicate_volume_is_in_existing_info()
-        {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            _series.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            _series.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_filter_duplicate_volumes()
-        {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
-                                         .With(s => s.VolumeNumber = 2)
-                                         .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
-
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
-
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]

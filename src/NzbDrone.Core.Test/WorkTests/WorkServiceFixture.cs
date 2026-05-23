@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+
+namespace NzbDrone.Core.Test.WorkTests
+{
+    [TestFixture]
+    public class WorkServiceFixture : CoreTest<WorkService>
+    {
+        private Series _series;
+        private WorkFile _workFile;
+        private List<Work> _works;
+
+        [SetUp]
+        public void Setup()
+        {
+            _series = Builder<Series>.CreateNew()
+                                     .Build();
+
+            _works = Builder<Work>.CreateListOfSize(2)
+                                  .All()
+                                  .With(w => w.SeriesId = _series.Id)
+                                  .With(w => w.Monitored = true)
+                                  .Build()
+                                  .ToList();
+
+            _workFile = Builder<WorkFile>.CreateNew()
+                                         .With(f => f.SeriesId = _series.Id)
+                                         .With(f => f.Works = _works)
+                                         .Build();
+        }
+
+        private void GivenAutoUnmonitor(bool enabled)
+        {
+            Mocker.GetMock<IConfigService>()
+                  .SetupGet(s => s.AutoUnmonitorPreviouslyDownloadedChapters)
+                  .Returns(enabled);
+        }
+
+        [Test]
+        public void should_recalculate_file_state_when_file_is_deleted()
+        {
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.MissingFromDisk));
+
+            Mocker.GetMock<IWorkFileStateService>()
+                  .Verify(v => v.Recalculate(_series.Id), Times.Once());
+        }
+
+        [Test]
+        public void should_recalculate_file_state_when_file_is_added()
+        {
+            Subject.Handle(new WorkFileAddedEvent(_workFile));
+
+            Mocker.GetMock<IWorkFileStateService>()
+                  .Verify(v => v.Recalculate(_series.Id), Times.Once());
+        }
+
+        [Test]
+        public void should_unmonitor_works_of_file_if_autoUnmonitor_is_true_and_is_not_for_an_upgrade()
+        {
+            GivenAutoUnmonitor(true);
+
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.Manual));
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(_works.Select(w => w.Id))), false), Times.Once());
+        }
+
+        [Test]
+        public void should_unmonitor_missing_works_after_scan_if_autoUnmonitor_is_true()
+        {
+            GivenAutoUnmonitor(true);
+
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.MissingFromDisk));
+            Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Once());
+        }
+
+        [Test]
+        public void should_leave_monitored_if_autoUnmonitor_is_true_and_missing_work_is_replaced()
+        {
+            GivenAutoUnmonitor(true);
+
+            var newWorkFile = _workFile.JsonClone();
+            newWorkFile.Id = 123;
+            newWorkFile.Works = _works;
+
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.MissingFromDisk));
+            Subject.Handle(new WorkFileAddedEvent(newWorkFile));
+            Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Never());
+        }
+
+        [TestCase(DeleteMediaFileReason.Upgrade)]
+        [TestCase(DeleteMediaFileReason.ManualOverride)]
+        public void should_leave_monitored_if_autoUnmonitor_is_true_and_reason_is_excluded(DeleteMediaFileReason reason)
+        {
+            GivenAutoUnmonitor(true);
+
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, reason));
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_leave_monitored_if_autoUnmonitor_is_false()
+        {
+            GivenAutoUnmonitor(false);
+
+            Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.Manual));
+            Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_cascade_monitored_from_volume_to_bound_works()
+        {
+            var volume = new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume };
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(volume.Id))
+                  .Returns(volume);
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = 11 },
+                      new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = 12 },
+                      new WorkBinding { ParentWorkId = 20, ChildWorkId = 13 }
+                  });
+
+            Subject.SetWorkMonitored(volume.Id, false);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 12 })), false), Times.Once());
+        }
+
+        [Test]
+        public void should_not_cascade_monitored_from_chapter()
+        {
+            var chapter = new Work { Id = 11, SeriesId = _series.Id, Kind = WorkKind.Chapter };
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(chapter.Id))
+                  .Returns(chapter);
+
+            Subject.SetWorkMonitored(chapter.Id, true);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 11 })), true), Times.Once());
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Verify(v => v.GetBySeriesId(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_find_works_by_kind_and_decimal_number()
+        {
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<Work>
+                  {
+                      new Work { Id = 1, Kind = WorkKind.Chapter, Number = 7.5m },
+                      new Work { Id = 2, Kind = WorkKind.Chapter, Number = 7m },
+                      new Work { Id = 3, Kind = WorkKind.Volume, Number = 7.5m }
+                  });
+
+            Subject.FindWorks(_series.Id, WorkKind.Chapter, 7.5m).Select(w => w.Id).Should().Equal(1);
+        }
+    }
+}

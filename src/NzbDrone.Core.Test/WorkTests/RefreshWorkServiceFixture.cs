@@ -143,6 +143,42 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_monitor_work_added_later_to_monitored_volume()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var chapter3 = Guid.NewGuid();
+            var info = GivenInfo();
+            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
+            info.Bindings.Add(new ForeignWorkBinding(_volume1, chapter3));
+
+            Subject.RefreshWorks(_series, info);
+
+            StoredWork(chapter3).Monitored.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_monitor_work_added_later_to_unmonitored_volume()
+        {
+            _series.MonitorNewItems = NewItemMonitorTypes.All;
+
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var volume = StoredWork(_volume1);
+            volume.Monitored = false;
+            Mocker.Resolve<IWorkRepository>().Update(volume);
+
+            var chapter3 = Guid.NewGuid();
+            var info = GivenInfo();
+            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
+            info.Bindings.Add(new ForeignWorkBinding(_volume1, chapter3));
+
+            Subject.RefreshWorks(_series, info);
+
+            StoredWork(chapter3).Monitored.Should().BeFalse();
+        }
+
+        [Test]
         public void should_remove_works_and_bindings_no_longer_present()
         {
             Subject.RefreshWorks(_series, GivenInfo());
