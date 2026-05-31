@@ -57,12 +57,12 @@ namespace NzbDrone.Core.Notifications.Emby
             UpdateIfEnabled(message.Series, Created);
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             UpdateIfEnabled(series, Modified);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             if (Settings.Notify)
             {

@@ -110,7 +110,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("UseSceneNumbering").AsInt32().NotNullable()
                 .WithColumn("FirstReleased").AsDateTime().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("Volumes").AsString().Nullable()
                 .WithColumn("Creators").AsString().Nullable()
                 .WithColumn("Genres").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
@@ -135,6 +134,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("CountType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Number").AsDecimal(18, 6).Nullable()
                 .WithColumn("NumberLabel").AsString().Nullable()
+                .WithColumn("VolumeNumber").AsInt32().Nullable()
+                .WithColumn("AbsoluteNumber").AsInt32().Nullable()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("ReleaseDate").AsString().Nullable()
@@ -170,57 +171,10 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("WorkId").AsInt32().NotNullable()
                 .WithColumn("Position").AsInt32().NotNullable();
 
-            // Chapters
-            Create.TableForModel("Chapters")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
-                .WithColumn("VolumeNumber").AsInt32().NotNullable()
-                .WithColumn("ChapterNumber").AsInt32().NotNullable()
-                .WithColumn("Title").AsString().Nullable()
-                .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("ChapterFileId").AsInt32().Nullable()
-                .WithColumn("AbsoluteChapterNumber").AsInt32().Nullable()
-                .WithColumn("SceneAbsoluteChapterNumber").AsInt32().Nullable()
-                .WithColumn("SceneVolumeNumber").AsInt32().Nullable()
-                .WithColumn("SceneChapterNumber").AsInt32().Nullable()
-                .WithColumn("Monitored").AsInt32().Nullable()
-                .WithColumn("ReleaseDateUtc").AsDateTime().Nullable()
-                .WithColumn("ReleaseDate").AsString().Nullable()
-                .WithColumn("Ratings").AsString().Nullable()
-                .WithColumn("Images").AsString().Nullable()
-                .WithColumn("UnverifiedSceneNumbering").AsInt32().NotNullable()
-                .WithColumn("LastSearchTime").AsDateTime().Nullable()
-                .WithColumn("BakaId").AsInt32().Nullable()
-                .WithColumn("PageCount").AsInt32().NotNullable()
-                .WithColumn("FinaleType").AsString().Nullable();
-
-            // ChapterFiles
-            Create.TableForModel("ChapterFiles")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
-                .WithColumn("Quality").AsString().NotNullable()
-                .WithColumn("Size").AsInt64().NotNullable()
-                .WithColumn("DateAdded").AsDateTime().NotNullable()
-                .WithColumn("VolumeNumber").AsInt32().NotNullable()
-                .WithColumn("SceneName").AsString().Nullable()
-                .WithColumn("ReleaseGroup").AsString().Nullable()
-                .WithColumn("MediaInfo").AsString().Nullable()
-                .WithColumn("RelativePath").AsString().Nullable()
-                .WithColumn("OriginalFilePath").AsString().Nullable()
-                .WithColumn("Languages").AsString().NotNullable()
-                .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseHash").AsString().Nullable()
-                .WithColumn("IsSplitPart").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SplitPart").AsInt32().Nullable()
-                .WithColumn("SplitTotal").AsInt32().Nullable();
-
-            // ChapterFileChapters
-            Create.TableForModel("ChapterFileChapters")
-                .WithColumn("ChapterFileId").AsInt32().NotNullable()
-                .WithColumn("ChapterId").AsInt32().NotNullable();
-
             // WorkFiles
             Create.TableForModel("WorkFiles")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("VolumeNumber").AsInt32().Nullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Size").AsInt64().NotNullable()
                 .WithColumn("DateAdded").AsDateTime().NotNullable()
@@ -252,7 +206,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
             // History
             Create.TableForModel("History")
-                .WithColumn("ChapterId").AsInt32().NotNullable()
+                .WithColumn("WorkId").AsInt32().NotNullable()
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Date").AsDateTime().NotNullable()
@@ -395,8 +349,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OnHealthIssue").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("IncludeHealthWarnings").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("OnSeriesDelete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnChapterFileDelete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnChapterFileDeleteForUpgrade").AsInt32().NotNullable().WithDefaultValue(1)
+                .WithColumn("OnWorkFileDelete").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("OnWorkFileDeleteForUpgrade").AsInt32().NotNullable().WithDefaultValue(1)
                 .WithColumn("OnApplicationUpdate").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("OnManualInteractionRequired").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("OnSeriesAdd").AsInt32().NotNullable().WithDefaultValue(0)
@@ -429,7 +383,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RelativePath").AsString().NotNullable()
                 .WithColumn("LastUpdated").AsDateTime().NotNullable()
                 .WithColumn("VolumeNumber").AsInt32().Nullable()
-                .WithColumn("ChapterFileId").AsInt32().Nullable()
+                .WithColumn("WorkFileId").AsInt32().Nullable()
                 .WithColumn("Hash").AsString().Nullable()
                 .WithColumn("Added").AsDateTime().Nullable()
                 .WithColumn("Extension").AsString().NotNullable();
@@ -438,7 +392,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("ExtraFiles")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("VolumeNumber").AsInt32().NotNullable()
-                .WithColumn("ChapterFileId").AsInt32().NotNullable()
+                .WithColumn("WorkFileId").AsInt32().NotNullable()
                 .WithColumn("RelativePath").AsString().NotNullable()
                 .WithColumn("Extension").AsString().NotNullable()
                 .WithColumn("Added").AsDateTime().NotNullable()
@@ -523,11 +477,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
             IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
-                "CREATE INDEX \"IX_ChapterFiles_QualityId\" ON \"ChapterFiles\" (json_extract(\"Quality\", '$.quality'));");
-            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
-                "CREATE INDEX \"IX_ChapterFiles_QualityId\" ON \"ChapterFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
-
-            IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
                 "CREATE INDEX \"IX_WorkFiles_QualityId\" ON \"WorkFiles\" (json_extract(\"Quality\", '$.quality'));");
             IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
                 "CREATE INDEX \"IX_WorkFiles_QualityId\" ON \"WorkFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
@@ -537,25 +486,6 @@ namespace NzbDrone.Core.Datastore.Migration
             IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (((\"Quality\"::jsonb ->> 'quality')::int));");
             Create.Index("IX_Blocklist_SeriesId").OnTable("Blocklist").OnColumn("SeriesId");
-
-            Create.Index("IX_ChapterFileChapters_ChapterFileId").OnTable("ChapterFileChapters").OnColumn("ChapterFileId");
-            Create.Index("IX_ChapterFileChapters_ChapterId").OnTable("ChapterFileChapters").OnColumn("ChapterId");
-            Create.Index("IX_ChapterFileChapters_ChapterFileId_ChapterId").OnTable("ChapterFileChapters")
-                .OnColumn("ChapterFileId").Ascending()
-                .OnColumn("ChapterId").Ascending()
-                .WithOptions().Unique();
-
-            Create.Index("IX_ChapterFiles_SeriesId").OnTable("ChapterFiles").OnColumn("SeriesId");
-
-            Create.Index("IX_Chapters_ChapterFileId").OnTable("Chapters").OnColumn("ChapterFileId");
-            Create.Index("IX_Chapters_SeriesId").OnTable("Chapters").OnColumn("SeriesId");
-            Create.Index("IX_Chapters_SeriesId_ReleaseDate").OnTable("Chapters")
-                .OnColumn("SeriesId").Ascending()
-                .OnColumn("ReleaseDate").Ascending();
-            Create.Index("IX_Chapters_SeriesId_VolumeNumber_ChapterNumber").OnTable("Chapters")
-                .OnColumn("SeriesId").Ascending()
-                .OnColumn("VolumeNumber").Ascending()
-                .OnColumn("ChapterNumber").Ascending();
 
             Create.Index("IX_WorkFiles_SeriesId_RelativePath").OnTable("WorkFiles").OnColumn("SeriesId").Ascending().OnColumn("RelativePath").Ascending();
 
@@ -590,8 +520,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_DownloadHistory_EventType").OnTable("DownloadHistory").OnColumn("EventType");
             Create.Index("IX_DownloadHistory_SeriesId").OnTable("DownloadHistory").OnColumn("SeriesId");
 
-            Create.Index("IX_History_ChapterId_Date").OnTable("History")
-                .OnColumn("ChapterId").Ascending()
+            Create.Index("IX_History_WorkId_Date").OnTable("History")
+                .OnColumn("WorkId").Ascending()
                 .OnColumn("Date").Descending();
             Create.Index("IX_History_Date").OnTable("History").OnColumn("Date");
             Create.Index("IX_History_DownloadId_Date").OnTable("History")

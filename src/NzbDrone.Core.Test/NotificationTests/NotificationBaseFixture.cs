@@ -58,12 +58,12 @@ namespace NzbDrone.Core.Test.NotificationTests
                 TestLogger.Info("OnDownload was called");
             }
 
-            public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+            public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
             {
                 TestLogger.Info("OnRename was called");
             }
 
-            public override void OnChapterFileDelete(ChapterDeleteMessage message)
+            public override void OnWorkFileDelete(ChapterDeleteMessage message)
             {
                 TestLogger.Info("Chapter OnDelete was called");
             }
@@ -127,8 +127,8 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnUpgrade.Should().BeTrue();
             notification.SupportsOnRename.Should().BeTrue();
             notification.SupportsOnSeriesDelete.Should().BeTrue();
-            notification.SupportsOnChapterFileDelete.Should().BeTrue();
-            notification.SupportsOnChapterFileDeleteForUpgrade.Should().BeTrue();
+            notification.SupportsOnWorkFileDelete.Should().BeTrue();
+            notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeTrue();
             notification.SupportsOnHealthIssue.Should().BeTrue();
             notification.SupportsOnHealthRestored.Should().BeTrue();
             notification.SupportsOnApplicationUpdate.Should().BeTrue();
@@ -145,8 +145,8 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnUpgrade.Should().BeFalse();
             notification.SupportsOnRename.Should().BeFalse();
             notification.SupportsOnSeriesDelete.Should().BeFalse();
-            notification.SupportsOnChapterFileDelete.Should().BeFalse();
-            notification.SupportsOnChapterFileDeleteForUpgrade.Should().BeFalse();
+            notification.SupportsOnWorkFileDelete.Should().BeFalse();
+            notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeFalse();
             notification.SupportsOnHealthIssue.Should().BeFalse();
             notification.SupportsOnHealthRestored.Should().BeFalse();
             notification.SupportsOnApplicationUpdate.Should().BeFalse();

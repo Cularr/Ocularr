@@ -18,15 +18,15 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_delete_extra_files_that_dont_have_a_coresponding_series()
         {
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
-            Db.Insert(chapterFile);
+            Db.Insert(workFile);
 
             var extraFile = Builder<OtherExtraFile>.CreateNew()
-                                                    .With(m => m.ChapterFileId = chapterFile.Id)
+                                                    .With(m => m.WorkFileId = workFile.Id)
                                                     .BuildNew();
 
             Db.Insert(extraFile);
@@ -40,17 +40,17 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
 
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
             Db.Insert(series);
-            Db.Insert(chapterFile);
+            Db.Insert(workFile);
 
             var extraFile = Builder<OtherExtraFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = chapterFile.Id)
+                                                    .With(m => m.WorkFileId = workFile.Id)
                                                     .BuildNew();
 
             Db.Insert(extraFile);
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var extraFile = Builder<OtherExtraFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = 10)
+                                                    .With(m => m.WorkFileId = 10)
                                                     .BuildNew();
 
             Db.Insert(extraFile);
@@ -82,17 +82,17 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
 
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
             Db.Insert(series);
-            Db.Insert(chapterFile);
+            Db.Insert(workFile);
 
             var extraFile = Builder<OtherExtraFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = chapterFile.Id)
+                                                    .With(m => m.WorkFileId = workFile.Id)
                                                     .BuildNew();
 
             Db.Insert(extraFile);
@@ -109,9 +109,9 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Db.Insert(series);
 
             var extraFile = Builder<OtherExtraFile>.CreateNew()
-                                                 .With(m => m.SeriesId = series.Id)
-                                                 .With(m => m.ChapterFileId = 0)
-                                                 .BuildNew();
+                                                   .With(m => m.SeriesId = series.Id)
+                                                   .With(m => m.WorkFileId = 0)
+                                                   .BuildNew();
 
             Db.Insert(extraFile);
             Subject.Clean();

@@ -7,14 +7,14 @@ namespace Sonarr.Api.V5.Series;
 public class SeriesStatisticsResource
 {
     public int VolumeCount { get; set; }
-    public int ChapterFileCount { get; set; }
+    public int WorkFileCount { get; set; }
     public int ChapterCount { get; set; }
     public int TotalChapterCount { get; set; }
     public int MonitoredChapterCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<string>? ReleaseGroups { get; set; }
     public List<ReleaseType>? ReleaseTypes { get; set; }
-    public List<Quality>? ChapterFileQualities { get; set; }
+    public List<Quality>? WorkFileQualities { get; set; }
 
     public decimal PercentOfChapters
     {
@@ -25,7 +25,7 @@ public class SeriesStatisticsResource
                 return 0;
             }
 
-            return (decimal)ChapterFileCount / (decimal)ChapterCount * 100;
+            return (decimal)WorkFileCount / (decimal)ChapterCount * 100;
         }
     }
 }
@@ -37,14 +37,14 @@ public static class SeriesStatisticsResourceMapper
         return new SeriesStatisticsResource
         {
             VolumeCount = volumes?.Count(s => s.VolumeNumber > 0) ?? 0,
-            ChapterFileCount = model.ChapterFileCount,
+            WorkFileCount = model.WorkFileCount,
             ChapterCount = model.ChapterCount,
             TotalChapterCount = model.TotalChapterCount,
             MonitoredChapterCount = model.MonitoredChapterCount,
             SizeOnDisk = model.SizeOnDisk,
             ReleaseGroups = model.ReleaseGroups,
             ReleaseTypes = model.ReleaseTypes,
-            ChapterFileQualities = model.ChapterFileQualities
+            WorkFileQualities = model.WorkFileQualities
         };
     }
 }

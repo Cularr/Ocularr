@@ -7,39 +7,40 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tags;
+using NzbDrone.Core.Works;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Calendar
 {
     [V5ApiController]
-    public class CalendarController : ChapterControllerWithSignalR
+    public class CalendarController : WorkControllerWithSignalR
     {
         private readonly ITagService _tagService;
 
         public CalendarController(IBroadcastSignalRMessage signalR,
-                            IChapterService chapterService,
+                            IWorkService workService,
                             ISeriesService seriesService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator,
                             IMediaFileService mediaFileService)
-            : base(chapterService, seriesService, qualityUpgradableSpecification, formatCalculator, mediaFileService, signalR)
+            : base(workService, seriesService, qualityUpgradableSpecification, formatCalculator, mediaFileService, signalR)
         {
             _tagService = tagService;
         }
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<ChapterResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
+        public Ok<List<WorkResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var chapters = _chapterService.ChaptersBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
+            var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored);
             var allSeries = _seriesService.GetAllSeries();
             var parsedTags = new List<int>();
-            var result = new List<Chapter>();
+            var result = new List<Work>();
 
             if (tags.IsNotNullOrWhiteSpace())
             {
@@ -64,10 +65,10 @@ namespace Sonarr.Api.V5.Calendar
             }
 
             var includeSeries = includeSubresources.Contains(CalendarSubresource.Series);
-            var includeChapterFile = includeSubresources.Contains(CalendarSubresource.ChapterFile);
-            var includeChapterImages = includeSubresources.Contains(CalendarSubresource.Images);
+            var includeWorkFile = includeSubresources.Contains(CalendarSubresource.WorkFile);
+            var includeWorkImages = includeSubresources.Contains(CalendarSubresource.Images);
 
-            var resources = MapToResource(result, includeSeries, includeChapterFile, includeChapterImages);
+            var resources = MapToResource(result, includeSeries, includeWorkFile, includeWorkImages);
 
             return TypedResults.Ok(resources.OrderBy(e => e.ReleaseDateUtc).ToList());
         }

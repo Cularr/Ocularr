@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Notifications
 
         void OnGrab(GrabMessage grabMessage);
         void OnDownload(DownloadMessage message);
-        void OnRename(Series series, List<RenamedChapterFile> renamedFiles);
+        void OnRename(Series series, List<RenamedWorkFile> renamedFiles);
         void OnImportComplete(ImportCompleteMessage message);
-        void OnChapterFileDelete(ChapterDeleteMessage deleteMessage);
+        void OnWorkFileDelete(ChapterDeleteMessage deleteMessage);
         void OnSeriesAdd(SeriesAddMessage message);
         void OnSeriesDelete(SeriesDeleteMessage deleteMessage);
         void OnHealthIssue(HealthCheck.HealthCheck healthCheck);
@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Notifications
         bool SupportsOnRename { get; }
         bool SupportsOnSeriesAdd { get; }
         bool SupportsOnSeriesDelete { get; }
-        bool SupportsOnChapterFileDelete { get; }
-        bool SupportsOnChapterFileDeleteForUpgrade { get; }
+        bool SupportsOnWorkFileDelete { get; }
+        bool SupportsOnWorkFileDeleteForUpgrade { get; }
         bool SupportsOnHealthIssue { get; }
         bool SupportsOnHealthRestored { get; }
         bool SupportsOnApplicationUpdate { get; }

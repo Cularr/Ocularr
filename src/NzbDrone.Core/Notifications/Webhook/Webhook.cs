@@ -38,14 +38,14 @@ namespace NzbDrone.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             _proxy.SendWebhook(BuildOnRenamePayload(series, renamedFiles), Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnChapterFileDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnWorkFileDelete(deleteMessage), Settings);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

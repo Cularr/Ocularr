@@ -28,19 +28,19 @@ namespace NzbDrone.Core.Test.NotificationTests
             {
                 Series = _series,
 
-                ChapterFile = new ChapterFile
+                WorkFile = new WorkFile
                 {
                     RelativePath = "file1.S01E01E02.mkv"
                 },
 
-                OldFiles = new List<DeletedChapterFile>
+                OldFiles = new List<DeletedWorkFile>
                 {
-                    new DeletedChapterFile(new ChapterFile
+                    new DeletedWorkFile(new WorkFile
                     {
                         RelativePath = "file1.S01E01.mkv"
                     },
                         null),
-                    new DeletedChapterFile(new ChapterFile
+                    new DeletedWorkFile(new WorkFile
                     {
                         RelativePath = "file1.S01E02.mkv"
                     },
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             (Subject.Definition.Settings as SynologyIndexerSettings).UpdateLibrary = false;
 
-            Subject.OnRename(_series, new List<RenamedChapterFile>());
+            Subject.OnRename(_series, new List<RenamedWorkFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(_series.Path), Times.Never());
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.NotificationTests
         [Test]
         public void should_update_entire_series_folder_on_rename()
         {
-            Subject.OnRename(_series, new List<RenamedChapterFile>());
+            Subject.OnRename(_series, new List<RenamedWorkFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(@"C:\Test\".AsOsAgnostic()), Times.Once());

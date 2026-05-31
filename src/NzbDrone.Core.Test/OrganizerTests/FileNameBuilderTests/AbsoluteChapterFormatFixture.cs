@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class AbsoluteChapterFormatFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
-        private ChapterFile _chapterFile;
+        private Work _chapter;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -29,14 +30,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "Sequential Series")
                     .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -56,11 +57,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_standard_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
-            _chapter.AbsoluteChapterNumber = null;
+            _chapter.AbsoluteNumber = null;
             _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("Sequential Series V15C06");
         }
 
@@ -70,7 +71,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("Sequential Series 100 [SonarrTest]");
         }
 
@@ -80,18 +81,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("Sequential Series V15C06 [SonarrTest]");
         }
 
         [Test]
         public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
-            _chapter.AbsoluteChapterNumber = null;
+            _chapter.AbsoluteNumber = null;
             _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} - {absolute:00}";
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                 .Should().Be("Sequential Series V15C06");
         }
     }

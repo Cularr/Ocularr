@@ -12,14 +12,14 @@ namespace NzbDrone.Core.SeriesStats
         public DateTime? NextReleasing { get; set; }
         public DateTime? PreviousReleasing { get; set; }
         public DateTime? LastReleased { get; set; }
-        public int ChapterFileCount { get; set; }
+        public int WorkFileCount { get; set; }
         public int ChapterCount { get; set; }
         public int TotalChapterCount { get; set; }
         public int MonitoredChapterCount { get; set; }
         public long SizeOnDisk { get; set; }
         public List<string> ReleaseGroups { get; set; }
         public List<ReleaseType> ReleaseTypes { get; set; }
-        public List<Quality> ChapterFileQualities { get; set; }
+        public List<Quality> WorkFileQualities { get; set; }
         public List<VolumeStatistics> VolumeStatistics { get; set; }
     }
 }

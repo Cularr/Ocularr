@@ -165,9 +165,9 @@ namespace Sonarr.Api.V5.Queue
                 SortDirection.Ascending);
 
             var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeChapters = includeSubresources.Contains(QueueSubresource.Chapters);
+            var includeWorks = includeSubresources.Contains(QueueSubresource.Works);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeChapters)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeWorks)));
         }
 
         private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> seriesIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownSeriesItems)
@@ -298,13 +298,13 @@ namespace Sonarr.Api.V5.Queue
                 case "title":
                     return q => q.Title;
                 case "chapter":
-                    return q => q.Chapters.FirstOrDefault();
+                    return q => q.Works.FirstOrDefault();
                 case "chapter.releaseDateUtc":
                 case "chapters.releaseDateUtc":
-                    return q => q.Chapters.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
+                    return q => q.Works.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
                 case "chapter.title":
                 case "chapters.title":
-                    return q => q.Chapters.FirstOrDefault()?.Title ?? string.Empty;
+                    return q => q.Works.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
                     return q => q.Languages;
@@ -390,9 +390,9 @@ namespace Sonarr.Api.V5.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeChapters)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeWorks)
         {
-            return queueItem.ToResource(includeSeries, includeChapters);
+            return queueItem.ToResource(includeSeries, includeWorks);
         }
 
         [NonAction]

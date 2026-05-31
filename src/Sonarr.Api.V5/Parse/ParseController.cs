@@ -5,9 +5,9 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Parser;
-using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Parse;
@@ -70,7 +70,7 @@ public class ParseController : Controller
                 Title = title,
                 ParsedWorkInfo = remoteWork.ParsedWorkInfo,
                 Series = remoteWork.Series?.ToResource(),
-                Chapters = remoteWork.Chapters.ToResource(),
+                Works = remoteWork.Works.ToResource(),
                 Languages = remoteWork.Languages,
                 CustomFormats = remoteWork.CustomFormats?.ToResource(false),
                 CustomFormatScore = remoteWork.CustomFormatScore

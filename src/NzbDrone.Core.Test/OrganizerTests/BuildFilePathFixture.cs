@@ -6,6 +6,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.OrganizerTests
@@ -33,11 +34,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [TestCase("Attack on Titan - V00C05 - No Regrets", 0, true, "Volume {volume}", @"C:\Test\Attack on Titan\Extras\Attack on Titan - V00C05 - No Regrets.cbz")]
         public void CalculateFilePath_VolumeFolder_SingleNumber(string filename, int volumeNumber, bool useVolumeFolder, string volumeFolderFormat, string expectedPath)
         {
-            var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
+            var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
                 .With(s => s.Title = volumeNumber == 0 ? "No Regrets" : "The First Adventure")
                 .With(s => s.VolumeNumber = volumeNumber)
-                .With(s => s.ChapterNumber = 5)
+                .With(s => s.Number = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(s => s.Title = volumeNumber == 0 ? "Attack on Titan" : "One Piece")
@@ -45,14 +46,14 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.VolumeFolder = useVolumeFolder)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
-            var fakeChapterFile = Builder<ChapterFile>.CreateNew()
+            var fakeWorkFile = Builder<WorkFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.VolumeFolderFormat = volumeFolderFormat;
             _namingConfig.SpecialsFolderFormat = "Extras";
 
-            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeWorkFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
         }
 
         [Test]
@@ -62,11 +63,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var volumeNumber = 1;
             var expectedPath = @"C:\Test\The Rising of the Shield Hero\The Rising of the Shield Hero - Fluff Volume 1\V01C05 - The Rising of the Shield Hero.cbz";
 
-            var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
+            var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
                 .With(s => s.Title = "The Rising of the Shield Hero")
                 .With(s => s.VolumeNumber = volumeNumber)
-                .With(s => s.ChapterNumber = 5)
+                .With(s => s.Number = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(s => s.Title = "The Rising of the Shield Hero: Fluff")
@@ -74,13 +75,13 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.VolumeFolder = true)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
-            var fakeChapterFile = Builder<ChapterFile>.CreateNew()
+            var fakeWorkFile = Builder<WorkFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.VolumeFolderFormat = "{Series Title} Volume {volume:0}";
 
-            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeWorkFile, ".cbz").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

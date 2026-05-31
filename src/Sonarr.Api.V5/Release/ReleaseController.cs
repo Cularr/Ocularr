@@ -17,6 +17,7 @@ using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Validation;
+using NzbDrone.Core.Works;
 using Sonarr.Http;
 using Sonarr.Http.REST;
 using HttpStatusCode = System.Net.HttpStatusCode;
@@ -32,7 +33,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
     private readonly IDownloadService _downloadService;
     private readonly ISeriesService _seriesService;
-    private readonly IChapterService _chapterService;
+    private readonly IWorkService _workService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
     private readonly Logger _logger;
@@ -46,7 +47,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IPrioritizeDownloadDecision prioritizeDownloadDecision,
                          IDownloadService downloadService,
                          ISeriesService seriesService,
-                         IChapterService chapterService,
+                         IWorkService workService,
                          IParsingService parsingService,
                          IHistoryService historyService,
                          ICacheManager cacheManager,
@@ -59,7 +60,7 @@ public class ReleaseController : RestController<ReleaseResource>
         _prioritizeDownloadDecision = prioritizeDownloadDecision;
         _downloadService = downloadService;
         _seriesService = seriesService;
-        _chapterService = chapterService;
+        _workService = workService;
         _parsingService = parsingService;
         _historyService = historyService;
         _logger = logger;
@@ -103,8 +104,8 @@ public class ReleaseController : RestController<ReleaseResource>
                 var overrideInfo = release.Override;
 
                 Ensure.That(overrideInfo.SeriesId, () => release.Override.SeriesId).IsNotNull();
-                Ensure.That(overrideInfo.ChapterIds, () => overrideInfo.ChapterIds).IsNotNull();
-                Ensure.That(overrideInfo.ChapterIds, () => overrideInfo.ChapterIds).HasItems();
+                Ensure.That(overrideInfo.WorkIds, () => overrideInfo.WorkIds).IsNotNull();
+                Ensure.That(overrideInfo.WorkIds, () => overrideInfo.WorkIds).HasItems();
                 Ensure.That(overrideInfo.Quality, () => overrideInfo.Quality).IsNotNull();
                 Ensure.That(overrideInfo.Languages, () => overrideInfo.Languages).IsNotNull();
 
@@ -125,24 +126,24 @@ public class ReleaseController : RestController<ReleaseResource>
                 };
 
                 remoteWork.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
-                remoteWork.Chapters = _chapterService.GetChapters(overrideInfo.ChapterIds);
+                remoteWork.Works = _workService.GetWorks(overrideInfo.WorkIds);
                 remoteWork.ParsedWorkInfo.Quality = overrideInfo.Quality;
                 remoteWork.Languages = overrideInfo.Languages;
             }
 
             if (remoteWork.Series == null)
             {
-                if (release.SearchInfo?.ChapterId.HasValue == true)
+                if (release.SearchInfo?.WorkId.HasValue == true)
                 {
-                    var chapter = _chapterService.GetChapter(release.SearchInfo.ChapterId.Value);
+                    var chapter = _workService.GetWork(release.SearchInfo!.WorkId!.Value);
 
                     remoteWork.Series = _seriesService.GetSeries(chapter.SeriesId);
-                    remoteWork.Chapters = new List<Chapter> { chapter };
+                    remoteWork.Works = new List<Work> { chapter };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
                 {
                     var series = _seriesService.GetSeries(release.SearchInfo.SeriesId.Value);
-                    var chapters = _parsingService.GetChapters(remoteWork.ParsedWorkInfo, series, true);
+                    var chapters = _parsingService.GetWorks(remoteWork.ParsedWorkInfo, series);
 
                     if (chapters.Empty())
                     {
@@ -150,28 +151,28 @@ public class ReleaseController : RestController<ReleaseResource>
                     }
 
                     remoteWork.Series = series;
-                    remoteWork.Chapters = chapters;
+                    remoteWork.Works = chapters;
                 }
                 else
                 {
                     throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and chapters, will need to be manually provided");
                 }
             }
-            else if (remoteWork.Chapters.Empty())
+            else if (remoteWork.Works.Empty())
             {
-                var chapters = _parsingService.GetChapters(remoteWork.ParsedWorkInfo, remoteWork.Series, true);
+                var chapters = _parsingService.GetWorks(remoteWork.ParsedWorkInfo, remoteWork.Series);
 
-                if (chapters.Empty() && release.SearchInfo?.ChapterId.HasValue == true)
+                if (chapters.Empty() && release.SearchInfo?.WorkId.HasValue == true)
                 {
-                    var chapter = _chapterService.GetChapter(release.SearchInfo.ChapterId.Value);
+                    var chapter = _workService.GetWork(release.SearchInfo!.WorkId!.Value);
 
-                    chapters = new List<Chapter> { chapter };
+                    chapters = new List<Work> { chapter };
                 }
 
-                remoteWork.Chapters = chapters;
+                remoteWork.Works = chapters;
             }
 
-            if (remoteWork.Chapters.Empty())
+            if (remoteWork.Works.Empty())
             {
                 throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse chapters in the release, will need to be manually provided");
             }
@@ -193,7 +194,7 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         if (chapterId.HasValue)
         {
-            return TypedResults.Ok(await GetChapterReleases(chapterId.Value));
+            return TypedResults.Ok(await GetWorkReleases(chapterId.Value));
         }
 
         if (seriesId.HasValue && volumeNumber.HasValue)
@@ -204,13 +205,13 @@ public class ReleaseController : RestController<ReleaseResource>
         return TypedResults.Ok(await GetRss());
     }
 
-    private async Task<List<ReleaseResource>> GetChapterReleases(int chapterId)
+    private async Task<List<ReleaseResource>> GetWorkReleases(int chapterId)
     {
         try
         {
-            var decisions = await _releaseSearchService.ChapterSearch(chapterId, true, true);
+            var decisions = await _releaseSearchService.WorkSearch(chapterId, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.FindByChapterId(chapterId);
+            var history = _historyService.FindByWorkId(chapterId);
 
             return MapDecisions(prioritizedDecisions, history);
         }
@@ -229,7 +230,14 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         try
         {
-            var decisions = await _releaseSearchService.VolumeSearch(seriesId, volumeNumber, false, false, true, true);
+            var volume = _workService.GetWorksBySeries(seriesId).FirstOrDefault(w => w.Kind == WorkKind.Volume && w.Number == volumeNumber);
+
+            if (volume == null)
+            {
+                return new List<ReleaseResource>();
+            }
+
+            var decisions = await _releaseSearchService.VolumeSearch(volume.Id, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.GetByVolume(seriesId, volumeNumber, null);
 

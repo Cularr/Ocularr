@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -17,8 +18,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class ReservedDeviceNameFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter1;
-        private ChapterFile _chapterFile;
+        private Work _chapter1;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -35,14 +36,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -80,7 +81,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = title;
             _namingConfig.HierarchicalChapterFormat = "{Series.Title} - V{Volume:00}C{Chapter:00}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile).Should().Be($"{expected} - V15C06");
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile).Should().Be($"{expected} - V15C06");
         }
     }
 }

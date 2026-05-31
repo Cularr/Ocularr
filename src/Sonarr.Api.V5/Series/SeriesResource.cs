@@ -26,6 +26,8 @@ public class SeriesResource : RestResource
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<VolumeResource> Volumes { get; set; } = new();
+    public List<CollectionResource> Collections { get; set; } = new();
+    public int? SelectedCollectionId { get; set; }
     public int Year { get; set; }
     public string? Path { get; set; }
     public int QualityProfileId { get; set; }
@@ -52,7 +54,7 @@ public class SeriesResource : RestResource
     public AddSeriesOptions? AddOptions { get; set; }
     public Ratings? Ratings { get; set; }
     public SeriesStatisticsResource? Statistics { get; set; }
-    public bool? ChaptersChanged { get; set; }
+    public bool? WorksChanged { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }
@@ -72,7 +74,6 @@ public static class SeriesResourceMapper
             Publishers = model.Publishers,
             ReleaseSchedule = model.ReleaseSchedule,
             Images = model.Images.JsonClone(),
-            Volumes = model.Volumes.ToResource(includeVolumeImages),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
@@ -88,6 +89,7 @@ public static class SeriesResourceMapper
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
             Ordering = model.Ordering,
+            SelectedCollectionId = model.SelectedCollectionId,
             CleanTitle = model.CleanTitle,
             TitleSlug = model.TitleSlug,
             ContentRating = model.ContentRating,
@@ -111,7 +113,6 @@ public static class SeriesResourceMapper
             Publishers = resource.Publishers,
             ReleaseSchedule = resource.ReleaseSchedule,
             Images = resource.Images,
-            Volumes = resource.Volumes?.ToModel() ?? new List<Volume>(),
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
@@ -124,6 +125,7 @@ public static class SeriesResourceMapper
             BakaId = resource.BakaId,
             FirstReleased = resource.FirstReleased,
             Ordering = resource.Ordering,
+            SelectedCollectionId = resource.SelectedCollectionId,
             CleanTitle = resource.CleanTitle,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,

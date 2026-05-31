@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications.Discord.Payloads;
 using NzbDrone.Core.Validation;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Notifications.Discord
 {
@@ -35,7 +36,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnGrab(GrabMessage message)
         {
             var series = message.Series;
-            var chapters = message.Chapter.Chapters;
+            var chapters = message.Chapter.Works;
 
             var embed = new Embed
             {
@@ -137,7 +138,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnDownload(DownloadMessage message)
         {
             var series = message.Series;
-            var chapters = message.ChapterFile.Chapters.Value;
+            var chapters = message.WorkFile.Works.Value;
             var isUpgrade = message.OldFiles.Count > 0;
 
             var embed = new Embed
@@ -193,35 +194,33 @@ namespace NzbDrone.Core.Notifications.Discord
                     case DiscordImportFieldType.Quality:
                         discordField.Name = "Quality";
                         discordField.Inline = true;
-                        discordField.Value = message.ChapterFile.Quality.Quality.Name;
+                        discordField.Value = message.WorkFile.Quality.Quality.Name;
                         break;
                     case DiscordImportFieldType.Codecs:
                         discordField.Name = "Format";
                         discordField.Inline = true;
-                        discordField.Value = string.Format("{0} / {1}",
-                            ComicInfoFormatter.FormatContainerFormat(message.ChapterFile.MediaInfo),
-                            ComicInfoFormatter.FormatImageFormat(message.ChapterFile.MediaInfo));
+                        discordField.Value = $"{ComicInfoFormatter.FormatContainerFormat(message.WorkFile.MediaInfo)} / {ComicInfoFormatter.FormatImageFormat(message.WorkFile.MediaInfo)}";
                         break;
                     case DiscordImportFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.ChapterFile.ReleaseGroup;
+                        discordField.Value = message.WorkFile.ReleaseGroup;
                         break;
                     case DiscordImportFieldType.Size:
                         discordField.Name = "Size";
-                        discordField.Value = BytesToString(message.ChapterFile.Size);
+                        discordField.Value = BytesToString(message.WorkFile.Size);
                         discordField.Inline = true;
                         break;
                     case DiscordImportFieldType.Languages:
                         discordField.Name = "Language";
-                        discordField.Value = message.ChapterFile.MediaInfo?.LanguageISO ?? "Unknown";
+                        discordField.Value = message.WorkFile.MediaInfo?.LanguageISO ?? "Unknown";
                         break;
                     case DiscordImportFieldType.Subtitles:
                         discordField.Name = "Pages";
-                        discordField.Value = message.ChapterFile.MediaInfo?.PageCount.ToString() ?? "Unknown";
+                        discordField.Value = message.WorkFile.MediaInfo?.PageCount.ToString() ?? "Unknown";
                         break;
                     case DiscordImportFieldType.Release:
                         discordField.Name = "Release";
-                        discordField.Value = string.Format("```{0}```", message.ChapterFile.SceneName);
+                        discordField.Value = string.Format("```{0}```", message.WorkFile.SceneName);
                         break;
                     case DiscordImportFieldType.Links:
                         discordField.Name = "Links";
@@ -251,7 +250,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnImportComplete(ImportCompleteMessage message)
         {
             var series = message.Series;
-            var chapters = message.Chapters;
+            var chapters = message.Works;
 
             var embed = new Embed
             {
@@ -314,7 +313,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordImportFieldType.Size:
                         discordField.Name = "Size";
-                        discordField.Value = BytesToString(message.Release?.Size ?? message.ChapterFiles.Sum(f => f.Size));
+                        discordField.Value = BytesToString(message.Release?.Size ?? message.WorkFiles.Sum(f => f.Size));
                         discordField.Inline = true;
                         break;
                     case DiscordImportFieldType.Release:
@@ -338,7 +337,7 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
@@ -353,11 +352,11 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var series = deleteMessage.Series;
-            var chapters = deleteMessage.ChapterFile.Chapters;
-            var deletedFile = deleteMessage.ChapterFile.Path;
+            var chapters = deleteMessage.WorkFile.Works;
+            var deletedFile = deleteMessage.WorkFile.Path;
             var reason = deleteMessage.Reason;
 
             var embed = new Embed
@@ -536,7 +535,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
             var series = message.Series;
-            var chapters = message.Chapter.Chapters;
+            var chapters = message.Chapter.Works;
 
             var embed = new Embed
             {
@@ -709,7 +708,7 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Join(" / ", links);
         }
 
-        private string GetTitle(Series series, List<Chapter> chapters)
+        private string GetTitle(Series series, List<Work> chapters)
         {
             if (series == null)
             {
@@ -728,7 +727,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}".Replace("`", "\\`");
             }
 
-            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.ChapterNumber:00}"));
+            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.Number:00.##}"));
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 

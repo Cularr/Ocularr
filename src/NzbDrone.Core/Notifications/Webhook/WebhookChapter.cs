@@ -1,5 +1,5 @@
-using System;
-using NzbDrone.Core.Comic;
+﻿using System;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {
@@ -9,29 +9,25 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookChapter(Chapter chapter)
+        public WebhookChapter(Work chapter)
         {
             Id = chapter.Id;
             VolumeNumber = chapter.VolumeNumber;
-            ChapterNumber = chapter.ChapterNumber;
+            ChapterNumber = chapter.Number;
             Title = chapter.Title;
             Overview = chapter.Overview;
             ReleaseDate = chapter.ReleaseDate;
             ReleaseDateUtc = chapter.ReleaseDateUtc;
             SeriesId = chapter.SeriesId;
-            BakaId = chapter.BakaId;
-            FinaleType = chapter.FinaleType;
         }
 
         public int Id { get; set; }
-        public int ChapterNumber { get; set; }
-        public int VolumeNumber { get; set; }
+        public decimal? ChapterNumber { get; set; }
+        public int? VolumeNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
         public string ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
         public int SeriesId { get; set; }
-        public int BakaId { get; set; }
-        public string FinaleType { get; set; }
     }
 }

@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests
     public class CreatorTokenFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
-        private ChapterFile _chapterFile;
+        private Work _chapter;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -42,14 +43,14 @@ namespace NzbDrone.Core.Test.OrganizerTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                 .With(e => e.Title = "Romance Dawn")
                 .With(e => e.VolumeNumber = 1)
-                .With(e => e.ChapterNumber = 1)
-                .With(e => e.AbsoluteChapterNumber = 1)
+                .With(e => e.Number = 1)
+                .With(e => e.AbsoluteNumber = 1)
                 .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -64,7 +65,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.HierarchicalChapterFormat = format;
 
-            return Subject.BuildFileName([_chapter], _series, _chapterFile);
+            return Subject.BuildFileName([_chapter], _series, _workFile);
         }
 
         [Test]

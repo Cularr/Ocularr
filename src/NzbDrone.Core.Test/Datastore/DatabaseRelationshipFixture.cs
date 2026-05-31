@@ -4,12 +4,12 @@ using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Datastore
 {
@@ -28,43 +28,44 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [Test]
-        public void one_to_one()
+        public void work_loads_linked_files()
         {
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Quality = new QualityModel())
                 .BuildNew();
 
-            Db.Insert(chapterFile);
+            Db.Insert(workFile);
 
-            var chapter = Builder<Chapter>.CreateNew()
-                                          .With(c => c.ChapterFileId = chapterFile.Id)
-                                          .BuildNew();
+            var work = Builder<Work>.CreateNew()
+                                    .With(c => c.FileState = WorkFileState.Direct)
+                                    .BuildNew();
 
-            Db.Insert(chapter);
+            Db.Insert(work);
+            Db.Insert(new WorkFileWork { WorkFileId = workFile.Id, WorkId = work.Id });
 
-            var loadedChapterFile = Db.Single<Chapter>().ChapterFile.Value;
+            var loadedWorkFile = Db.Single<Work>().WorkFiles.Value.Single();
 
-            loadedChapterFile.Should().NotBeNull();
-            loadedChapterFile.Should().BeEquivalentTo(chapterFile,
+            loadedWorkFile.Should().NotBeNull();
+            loadedWorkFile.Should().BeEquivalentTo(workFile,
                 options => options
                     .IncludingAllRuntimeProperties()
                     .Excluding(c => c.DateAdded)
                     .Excluding(c => c.Path)
                     .Excluding(c => c.Series)
-                    .Excluding(c => c.Chapters));
+                    .Excluding(c => c.Works));
         }
 
         [Test]
-        public void one_to_one_should_not_query_db_if_foreign_key_is_zero()
+        public void should_load_no_files_for_unlinked_work()
         {
-            var chapter = Builder<Chapter>.CreateNew()
-                                          .With(c => c.ChapterFileId = 0)
-                                          .BuildNew();
+            var work = Builder<Work>.CreateNew()
+                                    .With(c => c.FileState = WorkFileState.Missing)
+                                    .BuildNew();
 
-            Db.Insert(chapter);
+            Db.Insert(work);
 
-            Db.Single<Chapter>().ChapterFile.Value.Should().BeNull();
+            Db.Single<Work>().WorkFiles.Value.Should().BeEmpty();
         }
 
         [Test]

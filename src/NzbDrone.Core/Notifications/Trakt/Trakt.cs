@@ -37,20 +37,20 @@ namespace NzbDrone.Core.Notifications.Trakt
         public override void OnDownload(DownloadMessage message)
         {
             RefreshTokenIfNecessary();
-            AddChapterToCollection(Settings, message.Series, message.ChapterFile);
+            AddChapterToCollection(Settings, message.Series, message.WorkFile);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
             RefreshTokenIfNecessary();
 
-            message.ChapterFiles.ForEach(f => AddChapterToCollection(Settings, message.Series, f));
+            message.WorkFiles.ForEach(f => AddChapterToCollection(Settings, message.Series, f));
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             RefreshTokenIfNecessary();
-            RemoveChapterFromCollection(Settings, deleteMessage.Series, deleteMessage.ChapterFile);
+            RemoveChapterFromCollection(Settings, deleteMessage.Series, deleteMessage.WorkFile);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)
@@ -163,23 +163,23 @@ namespace NzbDrone.Core.Notifications.Trakt
             }
         }
 
-        private void AddChapterToCollection(TraktSettings settings, Series series, ChapterFile chapterFile)
+        private void AddChapterToCollection(TraktSettings settings, Series series, WorkFile workFile)
         {
             var payload = new TraktCollectShowsResource
             {
                 Shows = new List<TraktCollectShow>()
             };
 
-            var traktResolution = MapResolution(chapterFile.Quality.Quality.Tier);
-            var mediaType = MapMediaType(chapterFile.Quality.Quality.Source);
+            var traktResolution = MapResolution(workFile.Quality.Quality.Tier);
+            var mediaType = MapMediaType(workFile.Quality.Quality.Source);
 
             var payloadChapters = new List<TraktChapterResource>();
 
-            foreach (var chapter in chapterFile.Chapters.Value)
+            foreach (var chapter in workFile.Works.Value)
             {
                 payloadChapters.Add(new TraktChapterResource
                 {
-                    Number = chapter.ChapterNumber,
+                    Number = (int)(chapter.Number ?? 0),
                     CollectedAt = DateTime.Now,
                     Resolution = traktResolution,
                     MediaType = mediaType
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Notifications.Trakt
             var payloadVolumes = new List<TraktVolumeResource>();
             payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = chapterFile.VolumeNumber,
+                Number = workFile.VolumeNumber ?? 0,
                 Chapters = payloadChapters
             });
 
@@ -208,7 +208,7 @@ namespace NzbDrone.Core.Notifications.Trakt
             _proxy.AddToCollection(payload, settings.AccessToken);
         }
 
-        private void RemoveChapterFromCollection(TraktSettings settings, Series series, ChapterFile chapterFile)
+        private void RemoveChapterFromCollection(TraktSettings settings, Series series, WorkFile workFile)
         {
             var payload = new TraktCollectShowsResource
             {
@@ -217,18 +217,18 @@ namespace NzbDrone.Core.Notifications.Trakt
 
             var payloadChapters = new List<TraktChapterResource>();
 
-            foreach (var chapter in chapterFile.Chapters.Value)
+            foreach (var chapter in workFile.Works.Value)
             {
                 payloadChapters.Add(new TraktChapterResource
                 {
-                    Number = chapter.ChapterNumber
+                    Number = (int)(chapter.Number ?? 0)
                 });
             }
 
             var payloadVolumes = new List<TraktVolumeResource>();
             payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = chapterFile.VolumeNumber,
+                Number = workFile.VolumeNumber ?? 0,
                 Chapters = payloadChapters
             });
 

@@ -2,16 +2,16 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
-using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.History;
 
 public class HistoryResource : RestResource
 {
-    public int ChapterId { get; set; }
+    public int WorkId { get; set; }
     public int SeriesId { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
@@ -23,7 +23,7 @@ public class HistoryResource : RestResource
     public string? DownloadId { get; set; }
     public ChapterHistoryEventType EventType { get; set; }
     public required Dictionary<string, string> Data { get; set; }
-    public ChapterResource? Chapter { get; set; }
+    public WorkResource? Work { get; set; }
     public SeriesResource? Series { get; set; }
 }
 
@@ -37,7 +37,7 @@ public static class HistoryResourceMapper
         return new HistoryResource
         {
             Id = model.Id,
-            ChapterId = model.ChapterId,
+            WorkId = model.WorkId,
             SeriesId = model.SeriesId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,

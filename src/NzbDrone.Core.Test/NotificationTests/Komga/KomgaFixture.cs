@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
                                                        .With(d => d.Series = _series)
                                                        .Build();
 
-            Subject.OnChapterFileDelete(message);
+            Subject.OnWorkFileDelete(message);
             Subject.ProcessQueue();
 
             Mocker.GetMock<IKomgaService>()

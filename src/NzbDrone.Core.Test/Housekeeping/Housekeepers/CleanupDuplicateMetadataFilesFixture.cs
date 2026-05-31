@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.ChapterMetadata)
-                                             .With(m => m.ChapterFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.ChapterMetadata)
-                                             .With(m => m.ChapterFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.ChapterImage)
-                                             .With(m => m.ChapterFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.ChapterImage)
-                                             .With(m => m.ChapterFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 

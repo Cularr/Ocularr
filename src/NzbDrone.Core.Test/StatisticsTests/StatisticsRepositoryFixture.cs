@@ -12,6 +12,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Statistics;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.StatisticsTests;
@@ -21,7 +22,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 {
     private int _nextBakaId = 1;
     private int _nextChapterNumber = 1;
-    private int _nextChapterFileNumber = 1;
+    private int _nextWorkFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
 
     private Series GivenSeries(bool monitored = true,
@@ -49,31 +50,33 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int chapterFileId = 0, int volumeNumber = 1)
+    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1)
     {
-        var chapter = Builder<Chapter>.CreateNew()
+        var chapter = Builder<Work>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
+                                      .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                      .With(e => e.Kind = WorkKind.Chapter)
                                       .With(e => e.VolumeNumber = volumeNumber)
-                                      .With(e => e.ChapterNumber = _nextChapterNumber++)
+                                      .With(e => e.Number = _nextChapterNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.ReleaseDateUtc = releaseDateUtc)
-                                      .With(e => e.ChapterFileId = chapterFileId)
+                                      .With(e => e.FileState = workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing)
                                       .BuildNew();
 
         Db.Insert(chapter);
     }
 
-    private void GivenChapterFile(int seriesId, long size, Quality quality = null)
+    private void GivenWorkFile(int seriesId, long size, Quality quality = null)
     {
-        var chapterFile = Builder<ChapterFile>.CreateNew()
+        var workFile = Builder<WorkFile>.CreateNew()
                                               .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextChapterFileNumber++}.mkv")
+                                              .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextWorkFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanMQ))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
-        Db.Insert(chapterFile);
+        Db.Insert(workFile);
     }
 
     private Tag GivenTag(string label)
@@ -120,7 +123,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.DownloadedChapterCount.Should().Be(0);
         stats.MissingChapterCount.Should().Be(0);
         stats.UnreleasedChapterCount.Should().Be(0);
-        stats.ChapterFileCount.Should().Be(0);
+        stats.WorkFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
         stats.QualityStatistics.Should().BeEmpty();
@@ -170,7 +173,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var incompleteSeries = GivenSeries();
         GivenSeries();
 
-        GivenChapter(completeSeries.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1);
+        GivenChapter(completeSeries.Id, monitored: true, releaseDateUtc: released, workFileId: 1);
         GivenChapter(completeSeries.Id, monitored: true, releaseDateUtc: unreleased);
         GivenChapter(incompleteSeries.Id, monitored: true, releaseDateUtc: released);
 
@@ -186,8 +189,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series = GivenSeries();
         var released = DateTime.UtcNow.AddDays(-5);
 
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1, volumeNumber: 0);
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1, volumeNumber: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 0);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 1);
         GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2);
 
         var stats = Subject.GetLibraryStatistics();
@@ -204,7 +207,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var unreleased = DateTime.UtcNow.AddDays(5);
 
         GivenChapter(series.Id, monitored: true, releaseDateUtc: released);
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, chapterFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1);
         GivenChapter(series.Id, monitored: false, releaseDateUtc: released);
         GivenChapter(series.Id, monitored: true, releaseDateUtc: unreleased);
         GivenChapter(series.Id, monitored: true, releaseDateUtc: null);
@@ -223,7 +226,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(5), chapterFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(5), workFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -249,7 +252,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), chapterFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), workFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -261,12 +264,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenChapterFile(series.Id, 100);
-        GivenChapterFile(series.Id, 200);
+        GivenWorkFile(series.Id, 100);
+        GivenWorkFile(series.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.ChapterFileCount.Should().Be(2);
+        stats.WorkFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -279,8 +282,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id);
         GivenSeries(qualityProfileId: profile1.Id);
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series1.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series1.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -290,14 +293,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         profile1Stats.QualityProfileId.Should().Be(profile1.Id);
         profile1Stats.Name.Should().Be(profile1.Name);
         profile1Stats.SeriesCount.Should().Be(2);
-        profile1Stats.ChapterFileCount.Should().Be(2);
+        profile1Stats.WorkFileCount.Should().Be(2);
         profile1Stats.SizeOnDisk.Should().Be(300);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.QualityProfileId.Should().Be(profile2.Id);
         profile2Stats.Name.Should().Be(profile2.Name);
         profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.ChapterFileCount.Should().Be(0);
+        profile2Stats.WorkFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
@@ -323,8 +326,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         GivenChapter(series1.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
         GivenChapter(series2.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
-        GivenChapterFile(series1.Id, 100, Quality.ScanMQ);
-        GivenChapterFile(series2.Id, 200, Quality.HybridHQ);
+        GivenWorkFile(series1.Id, 100, Quality.ScanMQ);
+        GivenWorkFile(series2.Id, 200, Quality.HybridHQ);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
@@ -333,7 +336,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.VolumeCount.Should().Be(1);
         stats.CompletedSeriesCount.Should().Be(0);
         stats.CompletedVolumeCount.Should().Be(0);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
         stats.QualityStatistics[0].Quality.Should().Be(Quality.ScanMQ);
@@ -348,8 +351,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
         var series2 = GivenSeries(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
@@ -357,12 +360,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var profile1Stats = stats.QualityProfileStatistics[0];
         profile1Stats.SeriesCount.Should().Be(1);
-        profile1Stats.ChapterFileCount.Should().Be(1);
+        profile1Stats.WorkFileCount.Should().Be(1);
         profile1Stats.SizeOnDisk.Should().Be(100);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.ChapterFileCount.Should().Be(0);
+        profile2Stats.WorkFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
@@ -377,8 +380,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, animeTag.Id });
         GivenSeries();
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -387,19 +390,19 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var animeStats = stats.TagStatistics[0];
         animeStats.Label.Should().Be("anime");
         animeStats.SeriesCount.Should().Be(1);
-        animeStats.ChapterFileCount.Should().Be(1);
+        animeStats.WorkFileCount.Should().Be(1);
         animeStats.SizeOnDisk.Should().Be(200);
 
         var hdStats = stats.TagStatistics[1];
         hdStats.Label.Should().Be("hd");
         hdStats.SeriesCount.Should().Be(2);
-        hdStats.ChapterFileCount.Should().Be(2);
+        hdStats.WorkFileCount.Should().Be(2);
         hdStats.SizeOnDisk.Should().Be(300);
 
         var unusedStats = stats.TagStatistics[2];
         unusedStats.Label.Should().Be("unused");
         unusedStats.SeriesCount.Should().Be(0);
-        unusedStats.ChapterFileCount.Should().Be(0);
+        unusedStats.WorkFileCount.Should().Be(0);
         unusedStats.SizeOnDisk.Should().Be(0);
     }
 
@@ -411,14 +414,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
         var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.TagStatistics.Should().HaveCount(1);
         stats.TagStatistics[0].SeriesCount.Should().Be(1);
-        stats.TagStatistics[0].ChapterFileCount.Should().Be(1);
+        stats.TagStatistics[0].WorkFileCount.Should().Be(1);
         stats.TagStatistics[0].SizeOnDisk.Should().Be(100);
     }
 
@@ -428,13 +431,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var monitored = GivenSeries(monitored: true);
         var unmonitored = GivenSeries(monitored: false);
 
-        GivenChapterFile(monitored.Id, 100);
-        GivenChapterFile(unmonitored.Id, 200);
+        GivenWorkFile(monitored.Id, 100);
+        GivenWorkFile(unmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
 
         stats.SeriesCount.Should().Be(1);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -447,13 +450,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(qualityProfileId: profile1.Id);
         var series2 = GivenSeries(qualityProfileId: profile2.Id);
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { QualityProfileIds = new List<int> { profile2.Id } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(200);
     }
 
@@ -463,15 +466,15 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var comic = GivenSeries(seriesType: SeriesType.Comic);
         var manga = GivenSeries(seriesType: SeriesType.Manga);
 
-        GivenChapterFile(comic.Id, 100);
-        GivenChapterFile(manga.Id, 200);
+        GivenWorkFile(comic.Id, 100);
+        GivenWorkFile(manga.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesType> { SeriesType.Comic } });
 
         stats.SeriesCount.Should().Be(1);
         stats.ComicSeriesCount.Should().Be(1);
         stats.MangaSeriesCount.Should().Be(0);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -485,13 +488,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var otherTagged = GivenSeries(tags: new HashSet<int> { otherTag.Id });
         GivenSeries();
 
-        GivenChapterFile(tagged.Id, 100);
-        GivenChapterFile(otherTagged.Id, 200);
+        GivenWorkFile(tagged.Id, 100);
+        GivenWorkFile(otherTagged.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
 
         stats.TagStatistics.Should().HaveCount(2);
@@ -508,8 +511,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(path: "/films/Show 2".AsOsAgnostic());
         GivenSeries(path: "/tv2/Show 3".AsOsAgnostic());
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -517,7 +520,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.ChapterFileCount.Should().Be(2);
+        stats.WorkFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -531,8 +534,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series2 = GivenSeries(tags: new HashSet<int> { tag2.Id });
         GivenSeries();
 
-        GivenChapterFile(series1.Id, 100);
-        GivenChapterFile(series2.Id, 200);
+        GivenWorkFile(series1.Id, 100);
+        GivenWorkFile(series2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -540,7 +543,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.ChapterFileCount.Should().Be(2);
+        stats.WorkFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -660,13 +663,13 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var taggedUnmonitored = GivenSeries(monitored: false, tags: new HashSet<int> { tag.Id });
         GivenSeries(monitored: true);
 
-        GivenChapterFile(taggedMonitored.Id, 100);
-        GivenChapterFile(taggedUnmonitored.Id, 200);
+        GivenWorkFile(taggedMonitored.Id, 100);
+        GivenWorkFile(taggedUnmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id }, Monitored = true });
 
         stats.SeriesCount.Should().Be(1);
-        stats.ChapterFileCount.Should().Be(1);
+        stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -675,9 +678,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenChapterFile(series.Id, 100, Quality.ScanMQ);
-        GivenChapterFile(series.Id, 200, Quality.ScanMQ);
-        GivenChapterFile(series.Id, 400, Quality.HybridHQ);
+        GivenWorkFile(series.Id, 100, Quality.ScanMQ);
+        GivenWorkFile(series.Id, 200, Quality.ScanMQ);
+        GivenWorkFile(series.Id, 400, Quality.HybridHQ);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -685,12 +688,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var hdtvStats = stats.QualityStatistics[0];
         hdtvStats.Quality.Should().Be(Quality.ScanMQ);
-        hdtvStats.ChapterFileCount.Should().Be(2);
+        hdtvStats.WorkFileCount.Should().Be(2);
         hdtvStats.SizeOnDisk.Should().Be(300);
 
         var blurayStats = stats.QualityStatistics[1];
         blurayStats.Quality.Should().Be(Quality.HybridHQ);
-        blurayStats.ChapterFileCount.Should().Be(1);
+        blurayStats.WorkFileCount.Should().Be(1);
         blurayStats.SizeOnDisk.Should().Be(400);
     }
 }

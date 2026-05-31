@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteOrphanedBySeries();
-            DeleteOrphanedByChapterFile();
-            DeleteWhereChapterFileIsZero();
+            DeleteOrphanedByWorkFile();
+            DeleteWhereWorkFileIsZero();
         }
 
         private void DeleteOrphanedBySeries()
@@ -30,25 +30,25 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByChapterFile()
+        private void DeleteOrphanedByWorkFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""ExtraFiles"".""Id"" FROM ""ExtraFiles""
-                                     LEFT OUTER JOIN ""ChapterFiles""
-                                     ON ""ExtraFiles"".""ChapterFileId"" = ""ChapterFiles"".""Id""
-                                     WHERE ""ExtraFiles"".""ChapterFileId"" > 0
-                                     AND ""ChapterFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""WorkFiles""
+                                     ON ""ExtraFiles"".""WorkFileId"" = ""WorkFiles"".""Id""
+                                     WHERE ""ExtraFiles"".""WorkFileId"" > 0
+                                     AND ""WorkFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereChapterFileIsZero()
+        private void DeleteWhereWorkFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""ExtraFiles""
-                                     WHERE ""ChapterFileId"" = 0)");
+                                     WHERE ""WorkFileId"" = 0)");
         }
     }
 }

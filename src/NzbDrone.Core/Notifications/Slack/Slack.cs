@@ -8,6 +8,7 @@ using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications.Slack.Payloads;
 using NzbDrone.Core.Validation;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Notifications.Slack
 {
@@ -76,7 +77,7 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Attachment>
             {
@@ -91,13 +92,13 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = GetTitle(deleteMessage.Series, deleteMessage.ChapterFile.Chapters),
+                    Title = GetTitle(deleteMessage.Series, deleteMessage.WorkFile.Works),
                 }
             };
 
@@ -264,7 +265,7 @@ namespace NzbDrone.Core.Notifications.Slack
             return payload;
         }
 
-        private string GetTitle(Series series, List<Chapter> chapters)
+        private string GetTitle(Series series, List<Work> chapters)
         {
             if (series == null)
             {
@@ -283,7 +284,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}";
             }
 
-            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.ChapterNumber:00}"));
+            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.Number:00.##}"));
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 

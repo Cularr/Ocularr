@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentValidation.Results;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Organizer
 {
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Organizer
                 return validationFailure;
             }
 
-            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedWorkInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Works, parsedWorkInfo))
             {
                 return validationFailure;
             }
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Organizer
 
             if (parsedWorkInfo.IsDaily)
             {
-                if (!parsedWorkInfo.ReleaseDate.Equals(sampleResult.Chapters.Single().ReleaseDate))
+                if (!parsedWorkInfo.ReleaseDate.Equals(sampleResult.Works.Single().ReleaseDate))
                 {
                     return validationFailure;
                 }
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedWorkInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Works, parsedWorkInfo))
             {
                 return validationFailure;
             }
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Organizer
 
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
-                if (parsedWorkInfo.AbsoluteChapterNumbers.First() != sampleResult.Chapters.First().AbsoluteChapterNumber)
+                if (parsedWorkInfo.AbsoluteChapterNumbers.First() != sampleResult.Works.First().AbsoluteNumber)
                 {
                     return validationFailure;
                 }
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedWorkInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Works, parsedWorkInfo))
             {
                 return validationFailure;
             }
@@ -98,10 +98,10 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        private bool ValidateVolumeAndChapterNumbers(List<Chapter> chapters, ParsedWorkInfo parsedWorkInfo)
+        private bool ValidateVolumeAndChapterNumbers(List<Work> chapters, ParsedWorkInfo parsedWorkInfo)
         {
             if (parsedWorkInfo.VolumeNumber != chapters.First().VolumeNumber ||
-                !parsedWorkInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => (decimal)e.ChapterNumber).OrderBy(e => e)))
+                !parsedWorkInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => (decimal)e.Number).OrderBy(e => e)))
             {
                 return false;
             }

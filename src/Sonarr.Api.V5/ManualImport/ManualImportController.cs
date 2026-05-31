@@ -65,7 +65,7 @@ public class ManualImportController : Controller
 
         foreach (var item in items)
         {
-            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.VolumeNumber, item.ChapterIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.VolumeNumber, item.WorkIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
             // Only use the processed item's languages, quality, and release group if the user hasn't specified them.
             // Languages won't be returned when reprocessing if the volume/chapter isn't filled in yet and we don't want to return no languages to the client.

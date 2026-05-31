@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class OriginalTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
-        private ChapterFile _chapterFile;
+        private Work _chapter;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -28,14 +29,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "My Series")
                     .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -55,31 +56,31 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_include_original_title_if_not_current_file_name()
         {
-            _chapterFile.SceneName = "my.manga.v15c06";
-            _chapterFile.RelativePath = "My Series - V15C06 - City Sushi";
+            _workFile.SceneName = "my.manga.v15c06";
+            _workFile.RelativePath = "My Series - V15C06 - City Sushi";
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - V15C06 - City Sushi [my.manga.v15c06]");
         }
 
         [Test]
         public void should_include_current_filename_if_not_renaming_files()
         {
-            _chapterFile.SceneName = "my.manga.v15c06";
+            _workFile.SceneName = "my.manga.v15c06";
             _namingConfig.RenameChapters = false;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("my.manga.v15c06");
         }
 
         [Test]
         public void should_include_current_filename_if_not_including_volume_and_chapter_tokens_for_standard_series()
         {
-            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
+            _workFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
             _namingConfig.HierarchicalChapterFormat = "{Original Title} {Quality Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - Vol.15 Ch.06 - City Sushi Scan MQ");
         }
 
@@ -88,10 +89,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
-            _chapterFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
+            _workFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.ChronologicalChapterFormat = "{Original Title} {Quality Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 2022-04-28 - City Sushi Scan MQ");
         }
 
@@ -99,21 +100,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_include_current_filename_if_not_including_absolute_chapter_number_token_for_sequential_series()
         {
             _series.Ordering = Order.Sequential;
-            _chapter.AbsoluteChapterNumber = 123;
-            _chapterFile.RelativePath = "My Series - 123 - City Sushi";
+            _chapter.AbsoluteNumber = 123;
+            _workFile.RelativePath = "My Series - 123 - City Sushi";
             _namingConfig.SequentialChapterFormat = "{Original Title} {Quality Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 123 - City Sushi Scan MQ");
         }
 
         [Test]
         public void should_not_include_current_filename_if_including_volume_and_chapter_tokens_for_standard_series()
         {
-            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
+            _workFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol.{volume:00} Ch.{chapter:00} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - Vol.15 Ch.06");
         }
 
@@ -122,10 +123,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
-            _chapterFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
+            _workFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Release-Date} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 2022-04-28");
         }
 
@@ -133,22 +134,22 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_include_current_filename_if_including_absolute_chapter_number_token_for_sequential_series()
         {
             _series.Ordering = Order.Sequential;
-            _chapter.AbsoluteChapterNumber = 123;
-            _chapterFile.RelativePath = "My Series - 123 - City Sushi";
+            _chapter.AbsoluteNumber = 123;
+            _workFile.RelativePath = "My Series - 123 - City Sushi";
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:00} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 123");
         }
 
         [Test]
         public void should_include_current_filename_for_new_file_if_including_volume_and_chapter_tokens_for_standard_series()
         {
-            _chapterFile.Id = 0;
-            _chapterFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
+            _workFile.Id = 0;
+            _workFile.RelativePath = "My Series - Vol.15 Ch.06 - City Sushi";
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol.{volume:00} Ch.{chapter:00} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - Vol.15 Ch.06 [My Series - Vol.15 Ch.06 - City Sushi]");
         }
 
@@ -157,11 +158,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
-            _chapterFile.Id = 0;
-            _chapterFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
+            _workFile.Id = 0;
+            _workFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.ChronologicalChapterFormat = "{Series Title} - {Release-Date} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 2022-04-28 [My Series - 2022-04-28 - City Sushi]");
         }
 
@@ -169,12 +170,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_include_current_filename_for_new_file_if_including_absolute_chapter_number_token_for_sequential_series()
         {
             _series.Ordering = Order.Sequential;
-            _chapter.AbsoluteChapterNumber = 123;
-            _chapterFile.Id = 0;
-            _chapterFile.RelativePath = "My Series - 123 - City Sushi";
+            _chapter.AbsoluteNumber = 123;
+            _workFile.Id = 0;
+            _workFile.RelativePath = "My Series - 123 - City Sushi";
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:00} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("My Series - 123 [My Series - 123 - City Sushi]");
         }
     }

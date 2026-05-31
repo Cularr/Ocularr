@@ -3,7 +3,7 @@
 namespace NzbDrone.Integration.Test.ApiTests
 {
     [TestFixture]
-    public class ChapterFileFixture : IntegrationTest
+    public class WorkFileFixture : IntegrationTest
     {
         [Test]
         public void get_all_chapterfiles()

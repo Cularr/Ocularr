@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Notifications.Join
             _proxy.SendNotification(IMPORT_COMPLETE_TITLE_BRANDED, message.Message, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             _proxy.SendNotification(CHAPTER_DELETED_TITLE_BRANDED, deleteMessage.Message, Settings);
         }

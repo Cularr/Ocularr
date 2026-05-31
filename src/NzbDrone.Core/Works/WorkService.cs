@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Works
         List<Work> GetWorksByVolume(int seriesId, int volumeNumber);
         List<Work> WorksWithFiles(int seriesId);
         SeriesWorks GetSeriesWorks(int seriesId);
+        List<WorkCollection> GetCollections(List<int> seriesIds);
+        List<WorkCollectionMember> GetCollectionMembers(List<int> seriesIds);
         List<Work> FindWorks(int seriesId, WorkKind kind, decimal number);
         Work FindWorkByTitle(int seriesId, string releaseTitle);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
@@ -113,6 +115,16 @@ namespace NzbDrone.Core.Works
                 Members = _memberRepository.GetBySeriesId(seriesId),
                 Bindings = _bindingRepository.GetBySeriesId(seriesId)
             };
+        }
+
+        public List<WorkCollection> GetCollections(List<int> seriesIds)
+        {
+            return _collectionRepository.GetBySeriesIds(seriesIds);
+        }
+
+        public List<WorkCollectionMember> GetCollectionMembers(List<int> seriesIds)
+        {
+            return _memberRepository.GetBySeriesIds(seriesIds);
         }
 
         public List<Work> FindWorks(int seriesId, WorkKind kind, decimal number)

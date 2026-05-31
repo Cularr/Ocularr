@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = remoteWork.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                Chapters = remoteWork.Works.ConvertAll(x => new WebhookChapter(x)),
                 Release = new WebhookRelease(quality, remoteWork),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookImportPayload BuildOnDownloadPayload(DownloadMessage message)
         {
-            var chapterFile = message.ChapterFile;
+            var workFile = message.WorkFile;
 
             var payload = new WebhookImportPayload
             {
@@ -61,12 +61,12 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = chapterFile.Chapters.Value.ConvertAll(x => new WebhookChapter(x)),
-                ChapterFile = new WebhookChapterFile(chapterFile)
+                Chapters = workFile.Works.Value.ConvertAll(x => new WebhookChapter(x)),
+                WorkFile = new WebhookWorkFile(workFile)
                 {
                     SourcePath = message.SourcePath
                 },
-                Release = new WebhookGrabbedRelease(message.Release, chapterFile.IndexerFlags, chapterFile.ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, workFile.IndexerFlags, workFile.ReleaseType),
                 IsUpgrade = message.OldFiles.Any(),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
@@ -76,9 +76,9 @@ namespace NzbDrone.Core.Notifications.Webhook
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookChapterFile(x.ChapterFile)
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookWorkFile(x.WorkFile)
                 {
-                    Path = Path.Combine(message.Series.Path, x.ChapterFile.RelativePath),
+                    Path = Path.Combine(message.Series.Path, x.WorkFile.RelativePath),
                     RecycleBinPath = x.RecycleBinPath
                 });
             }
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookImportCompletePayload BuildOnImportCompletePayload(ImportCompleteMessage message)
         {
-            var chapterFiles = message.ChapterFiles;
+            var workFiles = message.WorkFiles;
 
             var payload = new WebhookImportCompletePayload
             {
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = message.Chapters.ConvertAll(x => new WebhookChapter(x)),
-                ChapterFiles = chapterFiles.ConvertAll(e => new WebhookChapterFile(e)),
-                Release = new WebhookGrabbedRelease(message.Release, chapterFiles.First().IndexerFlags, chapterFiles.First().ReleaseType),
+                Chapters = message.Works.ConvertAll(x => new WebhookChapter(x)),
+                WorkFiles = workFiles.ConvertAll(e => new WebhookWorkFile(e)),
+                Release = new WebhookGrabbedRelease(message.Release, workFiles.First().IndexerFlags, workFiles.First().ReleaseType),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
@@ -109,16 +109,16 @@ namespace NzbDrone.Core.Notifications.Webhook
             return payload;
         }
 
-        protected WebhookChapterDeletePayload BuildOnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        protected WebhookChapterDeletePayload BuildOnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             return new WebhookChapterDeletePayload
             {
-                EventType = WebhookEventType.ChapterFileDelete,
+                EventType = WebhookEventType.WorkFileDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(deleteMessage.Series),
-                Chapters = deleteMessage.ChapterFile.Chapters.Value.ConvertAll(x => new WebhookChapter(x)),
-                ChapterFile = new WebhookChapterFile(deleteMessage.ChapterFile),
+                Chapters = deleteMessage.WorkFile.Works.Value.ConvertAll(x => new WebhookChapter(x)),
+                WorkFile = new WebhookWorkFile(deleteMessage.WorkFile),
                 DeleteReason = deleteMessage.Reason
             };
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedChapterFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedWorkFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(series),
-                RenamedChapterFiles = renamedFiles.ConvertAll(x => new WebhookRenamedChapterFile(x))
+                RenamedWorkFiles = renamedFiles.ConvertAll(x => new WebhookRenamedWorkFile(x))
             };
         }
 
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Chapters = remoteWork.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                Chapters = remoteWork.Works.ConvertAll(x => new WebhookChapter(x)),
                 DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
@@ -225,7 +225,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             InstanceName = _configFileProvider.InstanceName,
             ApplicationUrl = _configService.ApplicationUrl,
             Series = GetSeries(message.Series),
-            ChapterFile = new WebhookChapterFile(message.ChapterFile)
+            WorkFile = new WebhookWorkFile(message.WorkFile)
         };
 
         protected WebhookPayload BuildTestPayload()

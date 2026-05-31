@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Notifications.Webhook
     {
         public WebhookSeries Series { get; set; }
         public List<WebhookChapter> Chapters { get; set; }
-        public WebhookChapterFile ChapterFile { get; set; }
+        public WebhookWorkFile WorkFile { get; set; }
         public DeleteMediaFileReason DeleteReason { get; set; }
     }
 }

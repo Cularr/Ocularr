@@ -1,4 +1,4 @@
-using NzbDrone.Core.Comic;
+﻿using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Notifications
@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Series Series { get; set; }
-        public ChapterFile ChapterFile { get; set; }
+        public WorkFile WorkFile { get; set; }
 
         public DeleteMediaFileReason Reason { get; set; }
 

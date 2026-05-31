@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class CleanTitleWithoutYearFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
-        private ChapterFile _chapterFile;
+        private Work _chapter;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -27,14 +28,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .CreateNew()
                     .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Year = year;
             _namingConfig.HierarchicalChapterFormat = "{Series CleanTitleWithoutYear}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be(expected);
         }
 
@@ -73,7 +74,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Year = 0;
             _namingConfig.HierarchicalChapterFormat = "{Series CleanTitleWithoutYear}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
                    .Should().Be("The Alienist");
         }
     }

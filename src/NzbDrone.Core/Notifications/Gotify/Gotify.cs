@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Notifications.Gotify
             SendNotification(IMPORT_COMPLETE_TITLE, message.Message, message.Series);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage message)
+        public override void OnWorkFileDelete(ChapterDeleteMessage message)
         {
             SendNotification(CHAPTER_DELETED_TITLE, message.Message, message.Series);
         }

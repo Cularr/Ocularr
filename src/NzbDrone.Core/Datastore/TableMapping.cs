@@ -84,7 +84,6 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<ImportListItemInfo>("ImportListItems").RegisterModel()
                    .Ignore(i => i.ImportList)
-                   .Ignore(i => i.Volumes)
                    .Ignore(i => i.ExternalLinks);
 
             Mapper.Entity<NotificationDefinition>("Notifications").RegisterModel()
@@ -96,8 +95,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(i => i.SupportsOnRename)
                   .Ignore(i => i.SupportsOnSeriesAdd)
                   .Ignore(i => i.SupportsOnSeriesDelete)
-                  .Ignore(i => i.SupportsOnChapterFileDelete)
-                  .Ignore(i => i.SupportsOnChapterFileDeleteForUpgrade)
+                  .Ignore(i => i.SupportsOnWorkFileDelete)
+                  .Ignore(i => i.SupportsOnWorkFileDeleteForUpgrade)
                   .Ignore(i => i.SupportsOnHealthIssue)
                   .Ignore(i => i.SupportsOnHealthRestored)
                   .Ignore(i => i.SupportsOnApplicationUpdate)
@@ -119,15 +118,6 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(s => s.RootFolderPath)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
-            Mapper.Entity<ChapterFile>("ChapterFiles").RegisterModel()
-                  .HasOne(f => f.Series, f => f.SeriesId)
-                  .LazyLoad(x => x.Chapters,
-                            (db, parent) => GetChaptersForFile(db, parent.Id),
-                            t => t.Id > 0)
-                  .Ignore(f => f.Path);
-
-            Mapper.Entity<ChapterFileChapter>("ChapterFileChapters").RegisterModel();
-
             Mapper.Entity<WorkFile>("WorkFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
                   .LazyLoad(x => x.Works,
@@ -136,13 +126,6 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(f => f.Path);
 
             Mapper.Entity<WorkFileWork>("WorkFileWorks").RegisterModel();
-
-            Mapper.Entity<Chapter>("Chapters").RegisterModel()
-                  .Ignore(e => e.SeriesTitle)
-                  .Ignore(e => e.Series)
-                  .Ignore(e => e.HasFile)
-                  .Ignore(e => e.AbsoluteChapterNumberAdded)
-                  .HasOne(s => s.ChapterFile, s => s.ChapterFileId);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)
@@ -190,7 +173,12 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
 
             Mapper.Entity<Work>("Works").RegisterModel()
-                  .Ignore(w => w.HasFile);
+                  .Ignore(w => w.HasFile)
+                  .Ignore(w => w.Series)
+                  .Ignore(w => w.SeriesTitle)
+                  .LazyLoad(w => w.WorkFiles,
+                            (db, parent) => GetFilesForWork(db, parent.Id),
+                            w => w.Id > 0);
             Mapper.Entity<WorkBinding>("WorkBindings").RegisterModel();
             Mapper.Entity<WorkCollection>("WorkCollections").RegisterModel()
                   .Ignore(c => c.Synthetic);
@@ -269,6 +257,20 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(embeddedType, converter);
         }
 
+        private static List<WorkFile> GetFilesForWork(IDatabase db, int workId)
+        {
+            var fileIds = db.Query<WorkFileWork>(new SqlBuilder(db.DatabaseType).Where<WorkFileWork>(l => l.WorkId == workId))
+                .Select(l => l.WorkFileId)
+                .ToList();
+
+            if (fileIds.Count == 0)
+            {
+                return new List<WorkFile>();
+            }
+
+            return db.Query<WorkFile>(new SqlBuilder(db.DatabaseType).Where<WorkFile>(f => fileIds.Contains(f.Id))).ToList();
+        }
+
         private static List<Work> GetWorksForFile(IDatabase db, int workFileId)
         {
             var workIds = db.Query<WorkFileWork>(new SqlBuilder(db.DatabaseType).Where<WorkFileWork>(l => l.WorkFileId == workFileId))
@@ -281,30 +283,6 @@ namespace NzbDrone.Core.Datastore
             }
 
             return db.Query<Work>(new SqlBuilder(db.DatabaseType).Where<Work>(w => workIds.Contains(w.Id))).ToList();
-        }
-
-        private static List<Chapter> GetChaptersForFile(IDatabase db, int chapterFileId)
-        {
-            var builder = new SqlBuilder(db.DatabaseType);
-
-            var directChapters = db.Query<Chapter>(builder.Where<Chapter>(c => c.ChapterFileId == chapterFileId)).ToList();
-
-            if (directChapters.Any())
-            {
-                return directChapters;
-            }
-
-            var joinTableChapterIds = db.Query<ChapterFileChapter>(
-                new SqlBuilder(db.DatabaseType).Where<ChapterFileChapter>(cfc => cfc.ChapterFileId == chapterFileId))
-                .Select(cfc => cfc.ChapterId)
-                .ToList();
-
-            if (joinTableChapterIds.Any())
-            {
-                return db.Query<Chapter>(new SqlBuilder(db.DatabaseType).Where<Chapter>(c => joinTableChapterIds.Contains(c.Id))).ToList();
-            }
-
-            return new List<Chapter>();
         }
     }
 }

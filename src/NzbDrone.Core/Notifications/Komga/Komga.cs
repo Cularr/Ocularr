@@ -28,9 +28,9 @@ namespace NzbDrone.Core.Notifications.Komga
 
         public override void OnImportComplete(ImportCompleteMessage message) => UpdateIfEnabled(message.Series, "Scan");
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles) => UpdateIfEnabled(series, "Scan");
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles) => UpdateIfEnabled(series, "Scan");
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage) => UpdateIfEnabled(deleteMessage.Series, "Scan");
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage) => UpdateIfEnabled(deleteMessage.Series, "Scan");
 
         public override void OnSeriesAdd(SeriesAddMessage message) => UpdateIfEnabled(message.Series, "Scan");
 

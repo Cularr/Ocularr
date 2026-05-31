@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,10 +17,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class ChapterTitleCollapseFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter1;
-        private Chapter _chapter2;
-        private Chapter _chapter3;
-        private ChapterFile _chapterFile;
+        private Work _chapter1;
+        private Work _chapter2;
+        private Work _chapter3;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -36,28 +37,28 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapter2 = Builder<Chapter>.CreateNew()
+            _chapter2 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 7)
-                            .With(e => e.AbsoluteChapterNumber = 101)
+                            .With(e => e.Number = 7)
+                            .With(e => e.AbsoluteNumber = 101)
                             .Build();
 
-            _chapter3 = Builder<Chapter>.CreateNew()
+            _chapter3 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 8)
-                            .With(e => e.AbsoluteChapterNumber = 102)
+                            .With(e => e.Number = 8)
+                            .With(e => e.AbsoluteNumber = 102)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -83,7 +84,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapter1.Title = title1;
             _chapter2.Title = title2;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be(expected);
         }
 
@@ -96,7 +97,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapter1.Title = "Hello";
             _chapter2.Title = "World";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("South Park - V15C06-C07 - Hello + World");
         }
 
@@ -108,7 +109,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapter1.Title = "Part 1";
             _chapter2.Title = "Part 2";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("Part 1 + Part 2");
         }
     }

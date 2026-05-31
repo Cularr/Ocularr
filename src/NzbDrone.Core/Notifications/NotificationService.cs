@@ -14,6 +14,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Update.History.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Notifications
 {
@@ -25,12 +26,12 @@ namespace NzbDrone.Core.Notifications
           IHandle<SeriesRenamedEvent>,
           IHandle<SeriesAddCompletedEvent>,
           IHandle<SeriesDeletedEvent>,
-          IHandle<ChapterFileDeletedEvent>,
+          IHandle<WorkFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
           IHandle<UpdateInstalledEvent>,
           IHandle<ManualInteractionRequiredEvent>,
-          IHandle<ChapterFileRetaggedEvent>,
+          IHandle<WorkFileRetaggedEvent>,
           IHandleAsync<DeleteCompletedEvent>,
           IHandleAsync<DownloadsProcessedEvent>,
           IHandleAsync<RenameCompletedEvent>,
@@ -47,7 +48,7 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
-        private string GetMessage(Series series, List<Chapter> chapters, QualityModel quality)
+        private string GetMessage(Series series, List<Work> chapters, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
@@ -63,7 +64,7 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title} [{qualityString}]";
             }
 
-            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.ChapterNumber:00}"));
+            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.Number:00.##}"));
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 
@@ -136,14 +137,14 @@ namespace NzbDrone.Core.Notifications
             return text.IsNullOrWhiteSpace() ? "<missing>" : text;
         }
 
-        private string GetChapterRetagMessage(Series series, ChapterFile chapterFile, Dictionary<string, Tuple<string, string>> diff) =>
-            $"{series.Title} - {chapterFile.Path}:\n{string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}"))}";
+        private string GetChapterRetagMessage(Series series, WorkFile workFile, Dictionary<string, Tuple<string, string>> diff) =>
+            $"{series.Title} - {workFile.Path}:\n{string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}"))}";
 
         public void Handle(ChapterGrabbedEvent message)
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Chapter.Series, message.Chapter.Chapters, message.Chapter.ParsedWorkInfo.Quality),
+                Message = GetMessage(message.Chapter.Series, message.Chapter.Works, message.Chapter.ParsedWorkInfo.Quality),
                 Series = message.Chapter.Series,
                 Quality = message.Chapter.ParsedWorkInfo.Quality,
                 Chapter = message.Chapter,
@@ -181,10 +182,10 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new DownloadMessage
             {
-                Message = GetMessage(message.ChapterInfo.Series, message.ChapterInfo.Chapters, message.ChapterInfo.Quality),
+                Message = GetMessage(message.ChapterInfo.Series, message.ChapterInfo.Works, message.ChapterInfo.Quality),
                 Series = message.ChapterInfo.Series,
                 ChapterInfo = message.ChapterInfo,
-                ChapterFile = message.ImportedChapter,
+                WorkFile = message.ImportedChapter,
                 OldFiles = message.OldFiles,
                 SourcePath = message.ChapterInfo.Path,
                 DownloadClientInfo = message.DownloadClientInfo,
@@ -216,22 +217,22 @@ namespace NzbDrone.Core.Notifications
         public void Handle(DownloadCompletedEvent message)
         {
             var series = message.TrackedDownload.RemoteWork.Series;
-            var chapters = message.TrackedDownload.RemoteWork.Chapters;
+            var chapters = message.TrackedDownload.RemoteWork.Works;
             var parsedWorkInfo = message.TrackedDownload.RemoteWork.ParsedWorkInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
                 Message = parsedWorkInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedWorkInfo.Quality)
+                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber ?? 0, parsedWorkInfo.Quality)
                     : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
-                Chapters = chapters,
-                ChapterFiles = message.ChapterFiles,
+                Works = chapters,
+                WorkFiles = message.WorkFiles,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
-                DestinationPath = message.ChapterFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.WorkFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedWorkInfo.ReleaseGroup,
                 ReleaseQuality = parsedWorkInfo.Quality
             };
@@ -260,20 +261,20 @@ namespace NzbDrone.Core.Notifications
         public void Handle(UntrackedDownloadCompletedEvent message)
         {
             var series = message.Series;
-            var chapters = message.Chapters;
+            var chapters = message.Works;
             var parsedWorkInfo = message.ParsedWorkInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
                 Message = parsedWorkInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber, parsedWorkInfo.Quality)
+                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber ?? 0, parsedWorkInfo.Quality)
                     : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
-                Chapters = chapters,
-                ChapterFiles = message.ChapterFiles,
+                Works = chapters,
+                WorkFiles = message.WorkFiles,
                 SourcePath = message.SourcePath,
                 SourceTitle = parsedWorkInfo.ReleaseTitle,
-                DestinationPath = message.ChapterFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.WorkFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedWorkInfo.ReleaseGroup,
                 ReleaseQuality = parsedWorkInfo.Quality
             };
@@ -348,7 +349,7 @@ namespace NzbDrone.Core.Notifications
 
             if (series != null)
             {
-                mess = GetMessage(series, message.Chapter.Chapters, message.Chapter.ParsedWorkInfo.Quality);
+                mess = GetMessage(series, message.Chapter.Works, message.Chapter.ParsedWorkInfo.Quality);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -393,13 +394,13 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(ChapterFileRetaggedEvent message)
+        public void Handle(WorkFileRetaggedEvent message)
         {
             var retagMessage = new ChapterRetagMessage
             {
-                Message = GetChapterRetagMessage(message.Series, message.ChapterFile, message.Diff),
+                Message = GetChapterRetagMessage(message.Series, message.WorkFile, message.Diff),
                 Series = message.Series,
-                ChapterFile = message.ChapterFile,
+                WorkFile = message.WorkFile,
                 Diff = message.Diff,
                 Scrubbed = message.Scrubbed
             };
@@ -422,9 +423,9 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(ChapterFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
-            if (message.ChapterFile.Chapters.Value.Empty())
+            if (message.WorkFile.Works.Value.Empty())
             {
                 _logger.Trace("Skipping notification for deleted file without an chapter (chapter metadata was removed)");
 
@@ -432,20 +433,20 @@ namespace NzbDrone.Core.Notifications
             }
 
             var deleteMessage = new ChapterDeleteMessage();
-            deleteMessage.Message = GetMessage(message.ChapterFile.Series, message.ChapterFile.Chapters, message.ChapterFile.Quality);
-            deleteMessage.Series = message.ChapterFile.Series;
-            deleteMessage.ChapterFile = message.ChapterFile;
+            deleteMessage.Message = GetMessage(message.WorkFile.Series, message.WorkFile.Works, message.WorkFile.Quality);
+            deleteMessage.Series = message.WorkFile.Series;
+            deleteMessage.WorkFile = message.WorkFile;
             deleteMessage.Reason = message.Reason;
 
-            foreach (var notification in _notificationFactory.OnChapterFileDeleteEnabled())
+            foreach (var notification in _notificationFactory.OnWorkFileDeleteEnabled())
             {
                 try
                 {
-                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnChapterFileDeleteForUpgrade)
+                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnWorkFileDeleteForUpgrade)
                     {
-                        if (ShouldHandleSeries(notification.Definition, deleteMessage.ChapterFile.Series))
+                        if (ShouldHandleSeries(notification.Definition, deleteMessage.WorkFile.Series))
                         {
-                            notification.OnChapterFileDelete(deleteMessage);
+                            notification.OnWorkFileDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);
                         }
                     }
@@ -453,7 +454,7 @@ namespace NzbDrone.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnChapterFileDelete notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnWorkFileDelete notification to: " + notification.Definition.Name);
                 }
             }
         }

@@ -40,14 +40,14 @@ namespace NzbDrone.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             _proxy.SendNotification(BuildOnRenamePayload(series, renamedFiles), Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnChapterFileDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnWorkFileDelete(deleteMessage), Settings);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

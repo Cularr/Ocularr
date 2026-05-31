@@ -29,13 +29,13 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = Path.Combine(message.Series.Path, oldFile.ChapterFile.RelativePath);
+                    var fullPath = Path.Combine(message.Series.Path, oldFile.WorkFile.RelativePath);
 
                     _indexerProxy.DeleteFile(fullPath);
                 }
 
                 {
-                    var fullPath = Path.Combine(message.Series.Path, message.ChapterFile.RelativePath);
+                    var fullPath = Path.Combine(message.Series.Path, message.WorkFile.RelativePath);
 
                     _indexerProxy.AddFile(fullPath);
                 }
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Notifications.Synology
             }
         }
 
-        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {
@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Notifications.Synology
             }
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary)
             {
-                var fullPath = Path.Combine(deleteMessage.Series.Path, deleteMessage.ChapterFile.RelativePath);
+                var fullPath = Path.Combine(deleteMessage.Series.Path, deleteMessage.WorkFile.RelativePath);
                 _indexerProxy.DeleteFile(fullPath);
             }
         }

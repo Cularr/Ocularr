@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dapper;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.SeriesStats
 {
@@ -16,8 +16,8 @@ namespace NzbDrone.Core.SeriesStats
 
     public class SeriesStatisticsRepository : ISeriesStatisticsRepository
     {
-        private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Chapters\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-        private const string _selectChapterFilesTemplate = "SELECT /**select**/ FROM \"ChapterFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
         private readonly IMainDatabase _database;
 
@@ -30,15 +30,15 @@ namespace NzbDrone.Core.SeriesStats
         {
             var time = DateTime.UtcNow;
             return MapResults(Query(ChaptersBuilder(time), _selectChaptersTemplate),
-                Query(ChapterFilesBuilder(), _selectChapterFilesTemplate));
+                Query(WorkFilesBuilder(), _selectWorkFilesTemplate));
         }
 
         public List<VolumeStatistics> SeriesStatistics(int seriesId)
         {
             var time = DateTime.UtcNow;
 
-            return MapResults(Query(ChaptersBuilder(time).Where<Chapter>(x => x.SeriesId == seriesId), _selectChaptersTemplate),
-                Query(ChapterFilesBuilder().Where<ChapterFile>(x => x.SeriesId == seriesId), _selectChapterFilesTemplate));
+            return MapResults(Query(ChaptersBuilder(time).Where<Work>(x => x.SeriesId == seriesId), _selectChaptersTemplate),
+                Query(WorkFilesBuilder().Where<WorkFile>(x => x.SeriesId == seriesId), _selectWorkFilesTemplate));
         }
 
         private List<VolumeStatistics> MapResults(List<VolumeStatistics> chaptersResult, List<VolumeStatistics> filesResult)
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.SeriesStats
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
                 e.ReleaseGroupsString = file?.ReleaseGroupsString;
                 e.ReleaseTypesString = file?.ReleaseTypesString;
-                e.ChapterFileQualitiesString = file?.ChapterFileQualitiesString;
+                e.WorkFileQualitiesString = file?.WorkFileQualitiesString;
             });
 
             return chaptersResult;
@@ -75,22 +75,23 @@ namespace NzbDrone.Core.SeriesStats
             var falseIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "false" : "0";
 
             return new SqlBuilder(_database.DatabaseType)
-            .Select($@"""Chapters"".""SeriesId"" AS SeriesId,
-                             ""Chapters"".""VolumeNumber"",
+            .Select($@"""Works"".""SeriesId"" AS SeriesId,
+                             ""Works"".""VolumeNumber"",
                              COUNT(*) AS TotalChapterCount,
-                             SUM(CASE WHEN ""ReleaseDateUtc"" <= @currentDate OR ""ChapterFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableChapterCount,
-                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDateUtc"" <= @currentDate) OR ""ChapterFileId"" > 0 THEN 1 ELSE 0 END) AS ChapterCount,
-                             SUM(CASE WHEN ""ChapterFileId"" > 0 THEN 1 ELSE 0 END) AS ChapterFileCount,
+                             SUM(CASE WHEN ""ReleaseDateUtc"" <= @currentDate OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS AvailableChapterCount,
+                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDateUtc"" <= @currentDate) OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ChapterCount,
+                             SUM(CASE WHEN ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS WorkFileCount,
                              SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredChapterCount,
                              MIN(CASE WHEN ""ReleaseDateUtc"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS NextReleasingString,
                              MAX(CASE WHEN ""ReleaseDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS PreviousReleasingString,
                              MAX(""ReleaseDate"") AS LastReleasedString",
                 parameters)
-            .GroupBy<Chapter>(x => x.SeriesId)
-            .GroupBy<Chapter>(x => x.VolumeNumber);
+            .Where(@"(""Works"".""Kind"" = 1 OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1)))")
+            .GroupBy<Work>(x => x.SeriesId)
+            .GroupBy<Work>(x => x.VolumeNumber);
         }
 
-        private SqlBuilder ChapterFilesBuilder()
+        private SqlBuilder WorkFilesBuilder()
         {
             if (_database.DatabaseType == DatabaseType.SQLite)
             {
@@ -100,9 +101,9 @@ namespace NzbDrone.Core.SeriesStats
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
-                            GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS ChapterFileQualitiesString")
-                .GroupBy<ChapterFile>(x => x.SeriesId)
-                .GroupBy<ChapterFile>(x => x.VolumeNumber);
+                            GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS WorkFileQualitiesString")
+                .GroupBy<WorkFile>(x => x.SeriesId)
+                .GroupBy<WorkFile>(x => x.VolumeNumber);
             }
 
             return new SqlBuilder(_database.DatabaseType)
@@ -111,9 +112,9 @@ namespace NzbDrone.Core.SeriesStats
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,
-                            string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS ChapterFileQualitiesString")
-                .GroupBy<ChapterFile>(x => x.SeriesId)
-                .GroupBy<ChapterFile>(x => x.VolumeNumber);
+                            string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS WorkFileQualitiesString")
+                .GroupBy<WorkFile>(x => x.SeriesId)
+                .GroupBy<WorkFile>(x => x.VolumeNumber);
         }
     }
 }

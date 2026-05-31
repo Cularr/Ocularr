@@ -3,9 +3,9 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
-using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Queue
@@ -13,10 +13,10 @@ namespace Sonarr.Api.V5.Queue
     public class QueueResource : RestResource
     {
         public int? SeriesId { get; set; }
-        public IEnumerable<int> ChapterIds { get; set; } = [];
+        public IEnumerable<int> WorkIds { get; set; } = [];
         public List<int> VolumeNumbers { get; set; } = [];
         public SeriesResource? Series { get; set; }
-        public List<ChapterResource>? Chapters { get; set; }
+        public List<WorkResource>? Works { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel Quality { get; set; } = new(NzbDrone.Core.Qualities.Quality.Unknown);
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
@@ -44,7 +44,7 @@ namespace Sonarr.Api.V5.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeChapters)
+        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeWorks)
         {
             var customFormats = model.RemoteWork?.CustomFormats;
             var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
@@ -53,10 +53,10 @@ namespace Sonarr.Api.V5.Queue
             {
                 Id = model.Id,
                 SeriesId = model.Series?.Id,
-                ChapterIds = model.Chapters?.Select(e => e.Id).ToList() ?? [],
+                WorkIds = model.Works?.Select(e => e.Id).ToList() ?? [],
                 VolumeNumbers = model.VolumeNumber.HasValue ? [model.VolumeNumber.Value] : [],
                 Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
-                Chapters = includeChapters ? model.Chapters?.ToResource() : null,
+                Works = includeWorks ? model.Works?.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false) ?? [],
@@ -78,14 +78,14 @@ namespace Sonarr.Api.V5.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                ChaptersWithFilesCount = model.Chapters?.Count(e => e.HasFile) ?? 0,
+                ChaptersWithFilesCount = model.Works?.Count(e => e.HasFile) ?? 0,
                 IsFullVolume = model.RemoteWork?.ParsedWorkInfo?.FullVolume ?? false
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeSeries, bool includeChapter)
+        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeSeries, bool includeWorks)
         {
-            return models.Select((m) => ToResource(m, includeSeries, includeChapter)).ToList();
+            return models.Select((m) => ToResource(m, includeSeries, includeWorks)).ToList();
         }
     }
 }

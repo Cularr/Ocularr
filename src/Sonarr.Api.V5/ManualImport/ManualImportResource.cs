@@ -5,9 +5,9 @@ using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.ManualImport;
@@ -21,8 +21,8 @@ public class ManualImportResource : RestResource
     public long Size { get; set; }
     public SeriesResource? Series { get; set; }
     public int? VolumeNumber { get; set; }
-    public List<ChapterResource> Chapters { get; set; } = [];
-    public int? ChapterFileId { get; set; }
+    public List<WorkResource> Works { get; set; } = [];
+    public int? WorkFileId { get; set; }
     public string? ReleaseGroup { get; set; }
     public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
@@ -52,8 +52,8 @@ public static class ManualImportResourceMapper
             Size = model.Size,
             Series = model.Series?.ToResource(),
             VolumeNumber = model.VolumeNumber,
-            Chapters = model.Chapters?.ToResource() ?? [],
-            ChapterFileId = model.ChapterFileId,
+            Works = model.Works?.ToResource() ?? [],
+            WorkFileId = model.WorkFileId,
             ReleaseGroup = model.ReleaseGroup,
             Quality = model.Quality,
             Languages = model.Languages,

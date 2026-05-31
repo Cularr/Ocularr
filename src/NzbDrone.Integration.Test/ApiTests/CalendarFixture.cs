@@ -11,13 +11,13 @@ namespace NzbDrone.Integration.Test.ApiTests
     [TestFixture]
     public class CalendarFixture : IntegrationTest
     {
-        public ClientBase<ChapterResource> Calendar;
+        public ClientBase<WorkResource> Calendar;
 
         protected override void InitRestClients()
         {
             base.InitRestClients();
 
-            Calendar = new ClientBase<ChapterResource>(RestClient, ApiKey, "calendar");
+            Calendar = new ClientBase<WorkResource>(RestClient, ApiKey, "calendar");
         }
 
         [Test]
@@ -28,7 +28,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             var request = Calendar.BuildRequest();
             request.AddParameter("start", new DateTime(2015, 10, 1).ToString("s") + "Z");
             request.AddParameter("end", new DateTime(2015, 10, 3).ToString("s") + "Z");
-            var items = Calendar.Get<List<ChapterResource>>(request);
+            var items = Calendar.Get<List<WorkResource>>(request);
 
             items = items.Where(v => v.SeriesId == series.Id).ToList();
 
@@ -45,7 +45,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             request.AddParameter("start", new DateTime(2015, 10, 1).ToString("s") + "Z");
             request.AddParameter("end", new DateTime(2015, 10, 3).ToString("s") + "Z");
             request.AddParameter("unmonitored", "false");
-            var items = Calendar.Get<List<ChapterResource>>(request);
+            var items = Calendar.Get<List<WorkResource>>(request);
 
             items = items.Where(v => v.SeriesId == series.Id).ToList();
 
@@ -61,7 +61,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             request.AddParameter("start", new DateTime(2015, 10, 1).ToString("s") + "Z");
             request.AddParameter("end", new DateTime(2015, 10, 3).ToString("s") + "Z");
             request.AddParameter("unmonitored", "true");
-            var items = Calendar.Get<List<ChapterResource>>(request);
+            var items = Calendar.Get<List<WorkResource>>(request);
 
             items = items.Where(v => v.SeriesId == series.Id).ToList();
 

@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.Pushover
             _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             _proxy.SendNotification(CHAPTER_DELETED_TITLE, deleteMessage.Message, Settings);
         }
