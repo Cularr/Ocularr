@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Notifications
         List<INotification> OnRenameEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnSeriesAddEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnSeriesDeleteEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnChapterFileDeleteEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnChapterFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnWorkFileDeleteEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnWorkFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnHealthRestoredEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnApplicationUpdateEnabled(bool filterBlockedNotifications = true);
@@ -113,24 +113,24 @@ namespace NzbDrone.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnSeriesDelete).ToList();
         }
 
-        public List<INotification> OnChapterFileDeleteEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnWorkFileDeleteEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
-                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnChapterFileDelete)).ToList();
+                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnWorkFileDelete)).ToList();
             }
 
-            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnChapterFileDelete).ToList();
+            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnWorkFileDelete).ToList();
         }
 
-        public List<INotification> OnChapterFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnWorkFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
-                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnChapterFileDeleteForUpgrade)).ToList();
+                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnWorkFileDeleteForUpgrade)).ToList();
             }
 
-            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnChapterFileDeleteForUpgrade).ToList();
+            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnWorkFileDeleteForUpgrade).ToList();
         }
 
         public List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true)
@@ -210,8 +210,8 @@ namespace NzbDrone.Core.Notifications
             definition.SupportsOnRename = provider.SupportsOnRename;
             definition.SupportsOnSeriesAdd = provider.SupportsOnSeriesAdd;
             definition.SupportsOnSeriesDelete = provider.SupportsOnSeriesDelete;
-            definition.SupportsOnChapterFileDelete = provider.SupportsOnChapterFileDelete;
-            definition.SupportsOnChapterFileDeleteForUpgrade = provider.SupportsOnChapterFileDeleteForUpgrade;
+            definition.SupportsOnWorkFileDelete = provider.SupportsOnWorkFileDelete;
+            definition.SupportsOnWorkFileDeleteForUpgrade = provider.SupportsOnWorkFileDeleteForUpgrade;
             definition.SupportsOnHealthIssue = provider.SupportsOnHealthIssue;
             definition.SupportsOnHealthRestored = provider.SupportsOnHealthRestored;
             definition.SupportsOnApplicationUpdate = provider.SupportsOnApplicationUpdate;

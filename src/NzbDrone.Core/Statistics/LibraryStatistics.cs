@@ -29,7 +29,7 @@ public class LibraryStatistics
     public int DownloadedChapterCount { get; set; }
     public int MissingChapterCount { get; set; }
     public int UnreleasedChapterCount { get; set; }
-    public int ChapterFileCount { get; set; }
+    public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }
     public List<QualityStatistics> QualityStatistics { get; set; }

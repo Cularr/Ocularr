@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Notifications.Telegram
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var title = Settings.IncludeAppNameInTitle ? CHAPTER_DELETED_TITLE_BRANDED : CHAPTER_DELETED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;

@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.Prowl
             _prowlProxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, Settings);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             _prowlProxy.SendNotification(CHAPTER_DELETED_TITLE, deleteMessage.Message, Settings);
         }

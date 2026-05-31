@@ -21,7 +21,7 @@ using RestSharp;
 using Sonarr.Api.V3.Blocklist;
 using Sonarr.Api.V3.Config;
 using Sonarr.Api.V3.DownloadClient;
-using Sonarr.Api.V3.ChapterFiles;
+using Sonarr.Api.V3.WorkFiles;
 using Sonarr.Api.V3.Chapters;
 using Sonarr.Api.V3.History;
 using Sonarr.Api.V3.Profiles.Quality;
@@ -55,8 +55,8 @@ namespace NzbDrone.Integration.Test
         public ClientBase<RootFolderResource> RootFolders;
         public SeriesClient Series;
         public ClientBase<TagResource> Tags;
-        public ClientBase<ChapterResource> WantedMissing;
-        public ClientBase<ChapterResource> WantedCutoffUnmet;
+        public ClientBase<WorkResource> WantedMissing;
+        public ClientBase<WorkResource> WantedCutoffUnmet;
         public QueueClient Queue;
 
         private List<SignalRMessage> _signalRReceived;
@@ -120,8 +120,8 @@ namespace NzbDrone.Integration.Test
             RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
             Series = new SeriesClient(RestClient, ApiKey);
             Tags = new ClientBase<TagResource>(RestClient, ApiKey);
-            WantedMissing = new ClientBase<ChapterResource>(RestClient, ApiKey, "wanted/missing");
-            WantedCutoffUnmet = new ClientBase<ChapterResource>(RestClient, ApiKey, "wanted/cutoff");
+            WantedMissing = new ClientBase<WorkResource>(RestClient, ApiKey, "wanted/missing");
+            WantedCutoffUnmet = new ClientBase<WorkResource>(RestClient, ApiKey, "wanted/cutoff");
             Queue = new QueueClient(RestClient, ApiKey);
         }
 
@@ -295,11 +295,11 @@ namespace NzbDrone.Integration.Test
             }
         }
 
-        public ChapterFileResource EnsureChapterFile(SeriesResource series, int volume, int chapter, Quality quality)
+        public WorkFileResource EnsureWorkFile(SeriesResource series, int volume, int chapter, Quality quality)
         {
             var result = Chapters.GetChaptersInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.ChapterNumber == chapter);
 
-            if (result.ChapterFile == null)
+            if (result.WorkFile == null)
             {
                 var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", volume, chapter, quality.Name));
 
@@ -312,10 +312,10 @@ namespace NzbDrone.Integration.Test
 
                 result = Chapters.GetChaptersInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.ChapterNumber == chapter);
 
-                result.ChapterFileId.Should().NotBe(0);
+                result.WorkFileId.Should().NotBe(0);
             }
 
-            return result.ChapterFile;
+            return result.WorkFile;
         }
 
         public QualityProfileResource EnsureQualityProfileCutoff(int profileId, Quality cutoff, bool upgradeAllowed)

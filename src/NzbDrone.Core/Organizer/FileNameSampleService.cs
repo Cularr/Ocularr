@@ -5,6 +5,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Organizer
 {
@@ -26,16 +27,16 @@ namespace NzbDrone.Core.Organizer
         private static Series _hierarchicalSeries;
         private static Series _chronologicalSeries;
         private static Series _sequentialSeries;
-        private static Chapter _chapter1;
-        private static Chapter _chapter2;
-        private static Chapter _chapter3;
-        private static List<Chapter> _singleChapter;
-        private static List<Chapter> _multiChapters;
-        private static ChapterFile _singleChapterFile;
-        private static ChapterFile _multiChapterFile;
-        private static ChapterFile _chronologicalChapterFile;
-        private static ChapterFile _sequentialChapterFile;
-        private static ChapterFile _sequentialMultiChapterFile;
+        private static Work _chapter1;
+        private static Work _chapter2;
+        private static Work _chapter3;
+        private static List<Work> _singleChapter;
+        private static List<Work> _multiChapters;
+        private static WorkFile _singleWorkFile;
+        private static WorkFile _multiWorkFile;
+        private static WorkFile _chronologicalWorkFile;
+        private static WorkFile _sequentialWorkFile;
+        private static WorkFile _sequentialMultiWorkFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
@@ -85,36 +86,36 @@ namespace NzbDrone.Core.Organizer
                 ]
             };
 
-            _chapter1 = new Chapter
+            _chapter1 = new Work
             {
                 VolumeNumber = 1,
-                ChapterNumber = 1,
+                Number = 1,
                 Title = "Chapter Title (1)",
                 ReleaseDate = "2013-10-30",
-                AbsoluteChapterNumber = 1,
+                AbsoluteNumber = 1,
                 PageCount = 24
             };
 
-            _chapter2 = new Chapter
+            _chapter2 = new Work
             {
                 VolumeNumber = 1,
-                ChapterNumber = 2,
+                Number = 2,
                 Title = "Chapter Title (2)",
-                AbsoluteChapterNumber = 2,
+                AbsoluteNumber = 2,
                 PageCount = 22
             };
 
-            _chapter3 = new Chapter
+            _chapter3 = new Work
             {
                 VolumeNumber = 1,
-                ChapterNumber = 3,
+                Number = 3,
                 Title = "Chapter Title (3)",
-                AbsoluteChapterNumber = 3,
+                AbsoluteNumber = 3,
                 PageCount = 20
             };
 
-            _singleChapter = new List<Chapter> { _chapter1 };
-            _multiChapters = new List<Chapter> { _chapter1, _chapter2, _chapter3 };
+            _singleChapter = new List<Work> { _chapter1 };
+            _multiChapters = new List<Work> { _chapter1, _chapter2, _chapter3 };
 
             var mediaInfo = new ComicMediaInfoModel
             {
@@ -157,7 +158,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _singleChapterFile = new ChapterFile
+            _singleWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01.FHD.Digital.cbz",
@@ -167,7 +168,7 @@ namespace NzbDrone.Core.Organizer
                 ReleaseType = ReleaseType.SingleChapter
             };
 
-            _multiChapterFile = new ChapterFile
+            _multiWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01-C03.FHD.Digital.cbz",
@@ -177,7 +178,7 @@ namespace NzbDrone.Core.Organizer
                 ReleaseType = ReleaseType.MultiChapter
             };
 
-            _chronologicalChapterFile = new ChapterFile
+            _chronologicalWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "The.Series.Title's!.2013.10.30.FHD.Digital.cbz",
@@ -187,7 +188,7 @@ namespace NzbDrone.Core.Organizer
                 ReleaseType = ReleaseType.SingleChapter
             };
 
-            _sequentialChapterFile = new ChapterFile
+            _sequentialWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 [FHD].cbz",
@@ -197,7 +198,7 @@ namespace NzbDrone.Core.Organizer
                 ReleaseType = ReleaseType.SingleChapter
             };
 
-            _sequentialMultiChapterFile = new ChapterFile
+            _sequentialMultiWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [FHD].cbz",
@@ -212,10 +213,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleChapter, _hierarchicalSeries, _singleChapterFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _hierarchicalSeries, _singleWorkFile, nameSpec, _customFormats),
                 Series = _hierarchicalSeries,
-                Chapters = _singleChapter,
-                ChapterFile = _singleChapterFile
+                Works = _singleChapter,
+                WorkFile = _singleWorkFile
             };
 
             return result;
@@ -225,10 +226,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiChapters, _hierarchicalSeries, _multiChapterFile, nameSpec, _customFormats),
+                FileName = BuildSample(_multiChapters, _hierarchicalSeries, _multiWorkFile, nameSpec, _customFormats),
                 Series = _hierarchicalSeries,
-                Chapters = _multiChapters,
-                ChapterFile = _multiChapterFile
+                Works = _multiChapters,
+                WorkFile = _multiWorkFile
             };
 
             return result;
@@ -238,10 +239,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleChapter, _chronologicalSeries, _chronologicalChapterFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _chronologicalSeries, _chronologicalWorkFile, nameSpec, _customFormats),
                 Series = _chronologicalSeries,
-                Chapters = _singleChapter,
-                ChapterFile = _chronologicalChapterFile
+                Works = _singleChapter,
+                WorkFile = _chronologicalWorkFile
             };
 
             return result;
@@ -251,10 +252,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleChapter, _sequentialSeries, _sequentialChapterFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _sequentialSeries, _sequentialWorkFile, nameSpec, _customFormats),
                 Series = _sequentialSeries,
-                Chapters = _singleChapter,
-                ChapterFile = _sequentialChapterFile
+                Works = _singleChapter,
+                WorkFile = _sequentialWorkFile
             };
 
             return result;
@@ -264,10 +265,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiChapters, _sequentialSeries, _sequentialMultiChapterFile, nameSpec, _customFormats),
+                FileName = BuildSample(_multiChapters, _sequentialSeries, _sequentialMultiWorkFile, nameSpec, _customFormats),
                 Series = _sequentialSeries,
-                Chapters = _multiChapters,
-                ChapterFile = _sequentialMultiChapterFile
+                Works = _multiChapters,
+                WorkFile = _sequentialMultiWorkFile
             };
 
             return result;
@@ -280,7 +281,7 @@ namespace NzbDrone.Core.Organizer
 
         public string GetVolumeFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber ?? 0, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
@@ -288,11 +289,11 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, 0, nameSpec);
         }
 
-        private string BuildSample(List<Chapter> chapters, Series series, ChapterFile chapterFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Work> chapters, Series series, WorkFile workFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {
-                return _buildFileNames.BuildFileName(chapters, series, chapterFile, "", nameSpec, customFormats);
+                return _buildFileNames.BuildFileName(chapters, series, workFile, "", nameSpec, customFormats);
             }
             catch (NamingFormatException)
             {

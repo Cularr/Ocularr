@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
             var series = Builder<Series>.CreateNew()
                                         .Build();
 
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                                                    .Build();
 
             _downloadMessage = Builder<DownloadMessage>.CreateNew()
                                                        .With(d => d.Series = series)
-                                                       .With(d => d.ChapterFile = chapterFile)
-                                                       .With(d => d.OldFiles = new List<DeletedChapterFile>())
+                                                       .With(d => d.WorkFile = workFile)
+                                                       .With(d => d.OldFiles = new List<DeletedWorkFile>())
                                                        .Build();
 
             Subject.Definition = new NotificationDefinition();
@@ -41,10 +41,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
 
         private void GivenOldFiles()
         {
-            _downloadMessage.OldFiles = Builder<DeletedChapterFile>
+            _downloadMessage.OldFiles = Builder<DeletedWorkFile>
                 .CreateListOfSize(1)
                 .All()
-                .WithFactory(() => new DeletedChapterFile(Builder<ChapterFile>.CreateNew().Build(), null))
+                .WithFactory(() => new DeletedWorkFile(Builder<WorkFile>.CreateNew().Build(), null))
                 .Build()
                 .ToList();
 

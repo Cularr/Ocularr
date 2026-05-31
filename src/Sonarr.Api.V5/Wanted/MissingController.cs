@@ -6,29 +6,30 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Chapters;
+using Sonarr.Api.V5.Works;
 using Sonarr.Http;
 using Sonarr.Http.Extensions;
 
 namespace Sonarr.Api.V5.Wanted;
 
 [V5ApiController("wanted/missing")]
-public class MissingController : ChapterControllerWithSignalR
+public class MissingController : WorkControllerWithSignalR
 {
-    public MissingController(IChapterService chapterService,
+    public MissingController(IWorkService workService,
                          ISeriesService seriesService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IMediaFileService mediaFileService,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, signalRBroadcaster)
+        : base(workService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, signalRBroadcaster)
     {
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<ChapterResource>> GetMissingChapters(
+    public Ok<PagingResource<WorkResource>> GetMissingWorks(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] bool includeSpecials = true,
@@ -38,15 +39,15 @@ public class MissingController : ChapterControllerWithSignalR
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
-        var pagingResource = new PagingResource<ChapterResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<ChapterResource, Chapter>(
+        var pagingResource = new PagingResource<WorkResource>(paging);
+        var pagingSpec = pagingResource.MapToPagingSpec<WorkResource, Work>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "chapters.releaseDateUtc",
-                "chapters.lastSearchTime",
+                "works.releaseDateUtc",
+                "works.lastSearchTime",
                 "series.sortTitle"
             },
-            "chapters.releaseDateUtc",
+            "works.releaseDateUtc",
             SortDirection.Ascending);
 
         if (monitored)
@@ -76,7 +77,7 @@ public class MissingController : ChapterControllerWithSignalR
         var includeSeries = includeSubresources.Contains(MissingSubresource.Series);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _chapterService.ChaptersWithoutFiles(spec, includeSpecials, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _workService.WorksWithoutFiles(spec, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

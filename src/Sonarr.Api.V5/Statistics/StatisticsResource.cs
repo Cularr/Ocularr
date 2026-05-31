@@ -30,7 +30,7 @@ public class StatisticsResource : RestResource
     public int DownloadedChapterCount { get; set; }
     public int MissingChapterCount { get; set; }
     public int UnreleasedChapterCount { get; set; }
-    public int ChapterFileCount { get; set; }
+    public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
@@ -68,7 +68,7 @@ public static class StatisticsResourceMapper
             DownloadedChapterCount = model.DownloadedChapterCount,
             MissingChapterCount = model.MissingChapterCount,
             UnreleasedChapterCount = model.UnreleasedChapterCount,
-            ChapterFileCount = model.ChapterFileCount,
+            WorkFileCount = model.WorkFileCount,
             SizeOnDisk = model.SizeOnDisk,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),

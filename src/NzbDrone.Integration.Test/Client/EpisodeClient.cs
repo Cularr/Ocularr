@@ -4,24 +4,24 @@ using Sonarr.Api.V3.Chapters;
 
 namespace NzbDrone.Integration.Test.Client
 {
-    public class ChapterClient : ClientBase<ChapterResource>
+    public class ChapterClient : ClientBase<WorkResource>
     {
         public ChapterClient(IRestClient restClient, string apiKey)
             : base(restClient, apiKey, "chapter")
         {
         }
 
-        public List<ChapterResource> GetChaptersInSeries(int seriesId)
+        public List<WorkResource> GetChaptersInSeries(int seriesId)
         {
             var request = BuildRequest("?seriesId=" + seriesId.ToString());
-            return Get<List<ChapterResource>>(request);
+            return Get<List<WorkResource>>(request);
         }
 
-        public ChapterResource SetMonitored(ChapterResource chapter)
+        public WorkResource SetMonitored(WorkResource chapter)
         {
             var request = BuildRequest(chapter.Id.ToString());
             request.AddJsonBody(chapter);
-            return Put<ChapterResource>(request);
+            return Put<WorkResource>(request);
         }
     }
 }

@@ -7,7 +7,7 @@ public class QualityProfileStatisticsResource
     public int QualityProfileId { get; set; }
     public required string Name { get; set; }
     public int SeriesCount { get; set; }
-    public int ChapterFileCount { get; set; }
+    public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
 }
 
@@ -20,7 +20,7 @@ public static class QualityProfileStatisticsResourceMapper
             QualityProfileId = model.QualityProfileId,
             Name = model.Name,
             SeriesCount = model.SeriesCount,
-            ChapterFileCount = model.ChapterFileCount,
+            WorkFileCount = model.WorkFileCount,
             SizeOnDisk = model.SizeOnDisk
         };
     }

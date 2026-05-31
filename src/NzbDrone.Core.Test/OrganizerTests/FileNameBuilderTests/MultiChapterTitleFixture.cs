@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,9 +17,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class MultiChapterTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter1;
-        private Chapter _chapter2;
-        private ChapterFile _chapterFile;
+        private Work _chapter1;
+        private Work _chapter2;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -35,21 +36,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapter2 = Builder<Chapter>.CreateNew()
+            _chapter2 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 7)
-                            .With(e => e.AbsoluteChapterNumber = 101)
+                            .With(e => e.Number = 7)
+                            .With(e => e.AbsoluteNumber = 101)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _chapterFile.Quality.Revision.Version = 2;
+            _workFile.Quality.Revision.Version = 2;
         }
 
         [TestCase("Chapter Title (1)", "Chapter Title (2)")]
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.HierarchicalChapterFormat = "{Chapter Title} {Quality Full}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("Chapter Title Scan MQ");
         }
     }

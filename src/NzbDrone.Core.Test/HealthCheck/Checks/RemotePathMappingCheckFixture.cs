@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         public void should_return_ok_on_chapter_imported_event()
         {
             GivenFolderExists(_downloadRootPath);
-            var importEvent = new ChapterImportedEvent(new LocalWork(), new ChapterFile(), new List<DeletedChapterFile>(), true, new DownloadClientItem());
+            var importEvent = new ChapterImportedEvent(new LocalWork(), new WorkFile(), new List<DeletedWorkFile>(), true, new DownloadClientItem());
 
             Subject.Check(importEvent).ShouldBeOk();
         }

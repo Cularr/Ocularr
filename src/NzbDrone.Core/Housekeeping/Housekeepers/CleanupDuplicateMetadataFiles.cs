@@ -38,8 +38,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 2
-                                         GROUP BY ""ChapterFileId"", ""Consumer""
-                                         HAVING COUNT(""ChapterFileId"") > 1
+                                         GROUP BY ""WorkFileId"", ""Consumer""
+                                         HAVING COUNT(""WorkFileId"") > 1
                                      )");
         }
 
@@ -50,8 +50,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 5
-                                         GROUP BY ""ChapterFileId"", ""Consumer""
-                                         HAVING COUNT(""ChapterFileId"") > 1
+                                         GROUP BY ""WorkFileId"", ""Consumer""
+                                         HAVING COUNT(""WorkFileId"") > 1
                                      )");
         }
     }

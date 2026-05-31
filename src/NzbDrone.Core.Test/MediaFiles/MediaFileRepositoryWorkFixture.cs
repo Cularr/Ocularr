@@ -83,6 +83,17 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_get_files_with_their_work_ids()
+        {
+            var shared = GivenFile(1, _volume, _chapter);
+            var volumeOnly = GivenFile(2, _volume);
+
+            var files = Subject.GetFilesWithWorkIds(new List<int> { _volume.Id, _chapter.Id });
+
+            files.Select(f => (f.WorkId, f.File.Id)).Should().BeEquivalentTo(new[] { (_volume.Id, shared.Id), (_chapter.Id, shared.Id), (_volume.Id, volumeOnly.Id) });
+        }
+
+        [Test]
         public void should_load_works_of_series_files()
         {
             var file = GivenFile(1, _volume, _chapter);

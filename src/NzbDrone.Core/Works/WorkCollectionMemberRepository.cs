@@ -7,6 +7,7 @@ namespace NzbDrone.Core.Works
     public interface IWorkCollectionMemberRepository : IBasicRepository<WorkCollectionMember>
     {
         List<WorkCollectionMember> GetBySeriesId(int seriesId);
+        List<WorkCollectionMember> GetBySeriesIds(List<int> seriesIds);
         void DeleteBySeriesId(int seriesId);
     }
 
@@ -20,6 +21,11 @@ namespace NzbDrone.Core.Works
         public List<WorkCollectionMember> GetBySeriesId(int seriesId)
         {
             return Query(x => x.SeriesId == seriesId);
+        }
+
+        public List<WorkCollectionMember> GetBySeriesIds(List<int> seriesIds)
+        {
+            return Query(x => seriesIds.Contains(x.SeriesId));
         }
 
         public void DeleteBySeriesId(int seriesId)

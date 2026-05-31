@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Series Series { get; set; }
-        public ChapterFile ChapterFile { get; set; }
+        public WorkFile WorkFile { get; set; }
         public Dictionary<string, Tuple<string, string>> Diff { get; set; }
         public bool Scrubbed { get; set; }
 

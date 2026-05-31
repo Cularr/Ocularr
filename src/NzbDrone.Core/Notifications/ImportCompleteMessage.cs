@@ -4,6 +4,7 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Notifications
 {
@@ -11,8 +12,8 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Series Series { get; set; }
-        public List<Chapter> Chapters { get; set; }
-        public List<ChapterFile> ChapterFiles { get; set; }
+        public List<Work> Works { get; set; }
+        public List<WorkFile> WorkFiles { get; set; }
         public string SourcePath { get; set; }
         public string SourceTitle { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

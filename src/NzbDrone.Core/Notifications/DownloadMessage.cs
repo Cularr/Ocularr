@@ -11,8 +11,8 @@ namespace NzbDrone.Core.Notifications
         public string Message { get; set; }
         public Series Series { get; set; }
         public LocalWork ChapterInfo { get; set; }
-        public ChapterFile ChapterFile { get; set; }
-        public List<DeletedChapterFile> OldFiles { get; set; }
+        public WorkFile WorkFile { get; set; }
+        public List<DeletedWorkFile> OldFiles { get; set; }
         public string SourcePath { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; set; }

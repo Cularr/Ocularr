@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.SeriesStatsTests
 {
@@ -18,8 +19,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
     public class SeriesStatisticsFixture : DbTest<SeriesStatisticsRepository, Series>
     {
         private Series _series;
-        private Chapter _chapter;
-        private ChapterFile _chapterFile;
+        private Work _chapter;
+        private WorkFile _workFile;
 
         [SetUp]
         public void Setup()
@@ -30,23 +31,24 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             _series.Id = Db.Insert(_series).Id;
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                          .With(e => e.ChapterFileId = 0)
-                                          .With(e => e.Monitored = false)
-                                          .With(e => e.SeriesId = _series.Id)
-                                          .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(5))
-                                          .BuildNew();
+            _chapter = Builder<Work>.CreateNew()
+                                    .With(e => e.Kind = WorkKind.Chapter)
+                                    .With(e => e.FileState = WorkFileState.Missing)
+                                    .With(e => e.Monitored = false)
+                                    .With(e => e.SeriesId = _series.Id)
+                                    .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(5))
+                                    .BuildNew();
 
-            _chapterFile = Builder<ChapterFile>.CreateNew()
-                                           .With(e => e.SeriesId = _series.Id)
-                                           .With(e => e.Quality = new QualityModel(Quality.ScanMQ))
-                                           .With(e => e.Languages = new List<Language> { Language.English })
-                                           .BuildNew();
+            _workFile = Builder<WorkFile>.CreateNew()
+                                         .With(e => e.SeriesId = _series.Id)
+                                         .With(e => e.Quality = new QualityModel(Quality.ScanMQ))
+                                         .With(e => e.Languages = new List<Language> { Language.English })
+                                         .BuildNew();
         }
 
         private void GivenChapterWithFile()
         {
-            _chapter.ChapterFileId = 1;
+            _chapter.FileState = WorkFileState.Direct;
         }
 
         private void GivenOldChapter()
@@ -64,9 +66,9 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             Db.Insert(_chapter);
         }
 
-        private void GivenChapterFile()
+        private void GivenWorkFile()
         {
-            Db.Insert(_chapterFile);
+            Db.Insert(_workFile);
         }
 
         [Test]
@@ -160,12 +162,12 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         {
             GivenChapterWithFile();
             GivenChapter();
-            GivenChapterFile();
+            GivenWorkFile();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().SizeOnDisk.Should().Be(_chapterFile.Size);
+            stats.First().SizeOnDisk.Should().Be(_workFile.Size);
         }
 
         [Test]
@@ -173,19 +175,20 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         {
             GivenChapterWithFile();
             GivenChapter();
-            GivenChapterFile();
+            GivenWorkFile();
 
             var chapter2 = _chapter.JsonClone();
 
             chapter2.Id = 0;
-            chapter2.ChapterNumber += 1;
+            chapter2.ForeignWorkId = Guid.NewGuid();
+            chapter2.Number += 1;
 
             Db.Insert(chapter2);
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().SizeOnDisk.Should().Be(_chapterFile.Size);
+            stats.First().SizeOnDisk.Should().Be(_workFile.Size);
         }
     }
 }

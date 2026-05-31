@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles
         List<WorkFile> GetFilesBySeriesIds(List<int> seriesIds);
         List<WorkFile> GetFilesByWork(int workId);
         List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
+        ILookup<int, WorkFile> GetFilesGroupedByWork(List<int> workIds);
         List<WorkFile> GetFiles(IEnumerable<int> ids);
         List<WorkFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Series series);
@@ -50,6 +51,12 @@ namespace NzbDrone.Core.MediaFiles
             var works = workFile.Works?.Value ?? new List<Work>();
 
             _workFileWorkRepository.InsertMany(works.Select(w => w.Id).Distinct().Select(id => new WorkFileWork { WorkFileId = addedFile.Id, WorkId = id }).ToList());
+
+            foreach (var work in works)
+            {
+                _logger.Debug("Linking [{0}] > [{1}]", addedFile.RelativePath, work);
+            }
+
             _eventAggregator.PublishEvent(new WorkFileAddedEvent(addedFile));
             return addedFile;
         }
@@ -68,6 +75,11 @@ namespace NzbDrone.Core.MediaFiles
         {
             workFile.Works.LazyLoad();
             workFile.Path = Path.Combine(workFile.Series.Value.Path, workFile.RelativePath);
+
+            foreach (var work in workFile.Works.Value ?? new List<Work>())
+            {
+                _logger.Debug("Detaching work {0} from file.", work.Id);
+            }
 
             _workFileWorkRepository.DeleteByWorkFileId(workFile.Id);
             _mediaFileRepository.Delete(workFile);
@@ -92,6 +104,13 @@ namespace NzbDrone.Core.MediaFiles
         public List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
             return _mediaFileRepository.GetFilesByVolume(seriesId, volumeNumber);
+        }
+
+        public ILookup<int, WorkFile> GetFilesGroupedByWork(List<int> workIds)
+        {
+            var files = workIds.Any() ? _mediaFileRepository.GetFilesWithWorkIds(workIds) : new List<WorkFileAssociation>();
+
+            return files.OrderBy(f => f.File.Id).ToLookup(f => f.WorkId, f => f.File);
         }
 
         public List<WorkFile> GetFiles(IEnumerable<int> ids)

@@ -12,6 +12,7 @@ namespace NzbDrone.Core.MediaFiles
         List<WorkFile> GetFilesBySeriesIds(List<int> seriesIds);
         List<WorkFile> GetFilesByWork(int workId);
         List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
+        List<WorkFileAssociation> GetFilesWithWorkIds(List<int> workIds);
         List<WorkFile> GetFilesWithoutMediaInfo();
         List<WorkFile> GetFilesWithRelativePath(int seriesId, string relativePath);
         void DeleteForSeries(List<int> seriesIds);
@@ -47,6 +48,21 @@ namespace NzbDrone.Core.MediaFiles
         public List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
             return Query(c => c.SeriesId == seriesId && c.VolumeNumber == volumeNumber).ToList();
+        }
+
+        public List<WorkFileAssociation> GetFilesWithWorkIds(List<int> workIds)
+        {
+            var files = new List<WorkFileAssociation>();
+            var builder = Builder().Join<WorkFile, WorkFileWork>((f, l) => f.Id == l.WorkFileId)
+                                   .Where<WorkFileWork>(l => workIds.Contains(l.WorkId));
+
+            _database.QueryJoined<WorkFile, WorkFileWork>(builder, (file, link) =>
+            {
+                files.Add(new WorkFileAssociation(link.WorkId, file));
+                return file;
+            }).ToList();
+
+            return files;
         }
 
         public List<WorkFile> GetFilesWithoutMediaInfo()

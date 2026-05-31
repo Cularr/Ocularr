@@ -1,6 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Organizer
 {
@@ -8,7 +9,7 @@ namespace NzbDrone.Core.Organizer
     {
         public string FileName { get; set; }
         public Series Series { get; set; }
-        public List<Chapter> Chapters { get; set; }
-        public ChapterFile ChapterFile { get; set; }
+        public List<Work> Works { get; set; }
+        public WorkFile WorkFile { get; set; }
     }
 }

@@ -19,6 +19,7 @@ using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
+using NzbDrone.Core.Works;
 using NzbDrone.SignalR;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -29,7 +30,7 @@ namespace Sonarr.Api.V5.Series;
 [V5ApiController]
 public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Comic.Series>,
                             IHandle<ChapterImportedEvent>,
-                            IHandle<ChapterFileDeletedEvent>,
+                            IHandle<WorkFileDeletedEvent>,
                             IHandle<SeriesUpdatedEvent>,
                             IHandle<SeriesEditedEvent>,
                             IHandle<SeriesDeletedEvent>,
@@ -45,6 +46,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IManageCommandQueue _commandQueueManager;
     private readonly IRootFolderService _rootFolderService;
+    private readonly IWorkService _workService;
 
     private readonly LockByIdPool _seriesLockPool = new();
 
@@ -57,6 +59,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         IMapCoversToLocal coverMapper,
                         IManageCommandQueue commandQueueManager,
                         IRootFolderService rootFolderService,
+                        IWorkService workService,
                         RootFolderValidator rootFolderValidator,
                         MappedNetworkDriveValidator mappedNetworkDriveValidator,
                         SeriesPathValidator seriesPathValidator,
@@ -77,6 +80,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _coverMapper = coverMapper;
         _commandQueueManager = commandQueueManager;
         _rootFolderService = rootFolderService;
+        _workService = workService;
 
         SharedValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
             .IsValidPath()
@@ -127,6 +131,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             seriesResources.AddRange(_seriesService.GetAllSeries().Select(s => s.ToResource(includeVolumeImages)));
         }
 
+        PopulateVolumes(seriesResources, includeVolumeImages);
         MapCoversToLocal(seriesResources.ToArray());
         LinkSeriesStatistics(seriesResources, seriesStats.ToDictionary(x => x.SeriesId));
         PopulateAlternateTitles(seriesResources);
@@ -232,16 +237,15 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         lock (_seriesLockPool.GetLock(id))
         {
             var series = _seriesService.GetSeries(id);
-            var volume = series.Volumes.FirstOrDefault(s => s.VolumeNumber == volumeResource.VolumeNumber);
+            var volume = _workService.GetWorksBySeries(id).FirstOrDefault(w => w.Kind == WorkKind.Volume && (volumeResource.WorkId > 0 ? w.Id == volumeResource.WorkId : w.Number == volumeResource.VolumeNumber));
 
             if (volume == null)
             {
                 return TypedResults.NotFound();
             }
 
+            _workService.SetWorkMonitored(volume.Id, volumeResource.Monitored);
             volume.Monitored = volumeResource.Monitored;
-
-            _seriesService.UpdateSeries(series);
 
             BroadcastResourceChange(ModelAction.Updated, GetSeriesResource(series, false)!);
 
@@ -265,6 +269,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         }
 
         var resource = series.ToResource(includeVolumeImages);
+        PopulateVolumes(new List<SeriesResource> { resource }, includeVolumeImages);
         MapCoversToLocal(resource);
         FetchAndLinkSeriesStatistics(resource);
         PopulateAlternateTitles(resource);
@@ -316,6 +321,23 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         }
     }
 
+    private void PopulateVolumes(List<SeriesResource> resources, bool includeImages)
+    {
+        var volumes = _workService.GetWorksBySeries(resources.Select(r => r.Id).ToList())
+            .Where(w => w.Kind == WorkKind.Volume)
+            .ToLookup(w => w.SeriesId);
+
+        var seriesIds = resources.Select(r => r.Id).ToList();
+        var collections = _workService.GetCollections(seriesIds).ToLookup(c => c.SeriesId);
+        var members = _workService.GetCollectionMembers(seriesIds).ToLookup(m => m.SeriesId);
+
+        foreach (var resource in resources)
+        {
+            resource.Volumes = volumes[resource.Id].OrderBy(w => w.Number).ToResource(includeImages);
+            resource.Collections = collections[resource.Id].Select(c => c.ToResource(members[resource.Id])).ToList();
+        }
+    }
+
     private void PopulateAlternateTitles(List<SeriesResource> resources)
     {
         foreach (var resource in resources)
@@ -348,14 +370,14 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(ChapterFileDeletedEvent message)
+    public void Handle(WorkFileDeletedEvent message)
     {
         if (message.Reason == DeleteMediaFileReason.Upgrade)
         {
             return;
         }
 
-        BroadcastResourceChange(ModelAction.Updated, message.ChapterFile.SeriesId);
+        BroadcastResourceChange(ModelAction.Updated, message.WorkFile.SeriesId);
     }
 
     [NonAction]
@@ -374,7 +396,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             return;
         }
 
-        resource.ChaptersChanged = message.ChaptersChanged;
+        resource.WorksChanged = message.ChaptersChanged;
         BroadcastResourceChange(ModelAction.Updated, resource);
     }
 

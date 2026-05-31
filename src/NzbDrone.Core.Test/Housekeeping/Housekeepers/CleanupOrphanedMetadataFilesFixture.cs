@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_delete_metadata_files_that_dont_have_a_coresponding_series()
         {
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.ChapterFileId = null)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = null)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = 10)
+                                                    .With(m => m.WorkFileId = 10)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -70,17 +70,17 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
 
-            var chapterFile = Builder<ChapterFile>.CreateNew()
+            var workFile = Builder<WorkFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
             Db.Insert(series);
-            Db.Insert(chapterFile);
+            Db.Insert(workFile);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.ChapterFileId = chapterFile.Id)
+                                                    .With(m => m.WorkFileId = workFile.Id)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -97,10 +97,10 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Db.Insert(series);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                 .With(m => m.SeriesId = series.Id)
-                                                 .With(m => m.Type = MetadataType.ChapterMetadata)
-                                                 .With(m => m.ChapterFileId = 0)
-                                                 .BuildNew();
+                                                    .With(m => m.SeriesId = series.Id)
+                                                    .With(m => m.Type = MetadataType.ChapterMetadata)
+                                                    .With(m => m.WorkFileId = 0)
+                                                    .BuildNew();
 
             Db.Insert(metadataFile);
             Subject.Clean();
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
                                                     .With(m => m.Type = MetadataType.ChapterImage)
-                                                    .With(m => m.ChapterFileId = 0)
+                                                    .With(m => m.WorkFileId = 0)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);

@@ -8,6 +8,7 @@ using NzbDrone.Core.Housekeeping.Housekeepers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
@@ -15,7 +16,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
     public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, ChapterHistory>
     {
         private Series _series;
-        private Chapter _chapter;
+        private Work _work;
 
         [SetUp]
         public void Setup()
@@ -23,8 +24,8 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             _series = Builder<Series>.CreateNew()
                                      .BuildNew();
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                       .BuildNew();
+            _work = Builder<Work>.CreateNew()
+                                 .BuildNew();
         }
 
         private void GivenSeries()
@@ -32,20 +33,20 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Db.Insert(_series);
         }
 
-        private void GivenChapter()
+        private void GivenWork()
         {
-            Db.Insert(_chapter);
+            Db.Insert(_work);
         }
 
         [Test]
         public void should_delete_orphaned_items_by_series()
         {
-            GivenChapter();
+            GivenWork();
 
             var history = Builder<ChapterHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _work.Id)
                 .BuildNew();
             Db.Insert(history);
 
@@ -54,7 +55,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_orphaned_items_by_chapter()
+        public void should_delete_orphaned_items_by_work()
         {
             GivenSeries();
 
@@ -73,13 +74,13 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_not_delete_unorphaned_data_by_series()
         {
             GivenSeries();
-            GivenChapter();
+            GivenWork();
 
             var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _work.Id)
                 .TheFirst(1)
                 .With(h => h.SeriesId = _series.Id)
                 .BuildListOfNew();
@@ -92,10 +93,10 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_unorphaned_data_by_chapter()
+        public void should_not_delete_unorphaned_data_by_work()
         {
             GivenSeries();
-            GivenChapter();
+            GivenWork();
 
             var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
@@ -103,14 +104,14 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.SeriesId = _series.Id)
                 .TheFirst(1)
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _work.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.ChapterId == _chapter.Id);
+            AllStoredModels.Should().Contain(h => h.WorkId == _work.Id);
         }
     }
 }

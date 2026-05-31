@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteOrphanedBySeries();
-            DeleteOrphanedByChapterFile();
-            DeleteWhereChapterFileIsZero();
+            DeleteOrphanedByWorkFile();
+            DeleteWhereWorkFileIsZero();
         }
 
         private void DeleteOrphanedBySeries()
@@ -30,26 +30,26 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByChapterFile()
+        private void DeleteOrphanedByWorkFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                                     LEFT OUTER JOIN ""ChapterFiles""
-                                     ON ""MetadataFiles"".""ChapterFileId"" = ""ChapterFiles"".""Id""
-                                     WHERE ""MetadataFiles"".""ChapterFileId"" > 0
-                                     AND ""ChapterFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""WorkFiles""
+                                     ON ""MetadataFiles"".""WorkFileId"" = ""WorkFiles"".""Id""
+                                     WHERE ""MetadataFiles"".""WorkFileId"" > 0
+                                     AND ""WorkFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereChapterFileIsZero()
+        private void DeleteWhereWorkFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""MetadataFiles""
                                      WHERE ""Type"" IN (2, 5)
-                                     AND ""ChapterFileId"" = 0)");
+                                     AND ""WorkFileId"" = 0)");
         }
     }
 }

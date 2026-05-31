@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Tags;
+using NzbDrone.Core.Works;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Calendar;
@@ -15,13 +16,13 @@ namespace Sonarr.Api.V5.Calendar;
 [V5FeedController("calendar")]
 public class CalendarFeedController : Controller
 {
-    private readonly IChapterService _chapterService;
+    private readonly IWorkService _workService;
     private readonly ISeriesService _seriesService;
     private readonly ITagService _tagService;
 
-    public CalendarFeedController(IChapterService chapterService, ISeriesService seriesService, ITagService tagService)
+    public CalendarFeedController(IWorkService workService, ISeriesService seriesService, ITagService tagService)
     {
-        _chapterService = chapterService;
+        _workService = workService;
         _seriesService = seriesService;
         _tagService = tagService;
     }
@@ -38,7 +39,7 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var chapters = _chapterService.ChaptersBetweenDates(start, end, unmonitored, includeSpecials);
+        var chapters = _workService.WorksBetweenDates(start, end, unmonitored);
         var allSeries = _seriesService.GetAllSeries();
         var calendar = new Ical.Net.Calendar
         {
@@ -58,7 +59,7 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.ChapterNumber != 1))
+            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.Number != 1))
             {
                 continue;
             }
@@ -90,7 +91,7 @@ public class CalendarFeedController : Controller
                     occurrence.Summary = $"{series.Title} - {chapter.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{series.Title} - {chapter.VolumeNumber}x{chapter.ChapterNumber:00} - {chapter.Title}";
+                    occurrence.Summary = $"{series.Title} - {chapter.VolumeNumber}x{chapter.Number:00.##} - {chapter.Title}";
                     break;
             }
         }

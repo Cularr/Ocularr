@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,10 +17,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class MultiChapterFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter1;
-        private Chapter _chapter2;
-        private Chapter _chapter3;
-        private ChapterFile _chapterFile;
+        private Work _chapter1;
+        private Work _chapter2;
+        private Work _chapter3;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -36,28 +37,28 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapter2 = Builder<Chapter>.CreateNew()
+            _chapter2 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 7)
-                            .With(e => e.AbsoluteChapterNumber = 101)
+                            .With(e => e.Number = 7)
+                            .With(e => e.AbsoluteNumber = 101)
                             .Build();
 
-            _chapter3 = Builder<Chapter>.CreateNew()
+            _chapter3 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 8)
-                            .With(e => e.AbsoluteChapterNumber = 102)
+                            .With(e => e.Number = 8)
+                            .With(e => e.AbsoluteNumber = 102)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -70,7 +71,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _chapterFile.Quality.Revision.Version = 2;
+            _workFile.Quality.Revision.Version = 2;
         }
 
         [Test]
@@ -78,7 +79,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("South Park");
         }
 
@@ -88,7 +89,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = 0;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                 .Should().Be("South Park - V15C06-07 - City Sushi");
         }
 
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                 .Should().Be("South Park - V15C06 - V15C07 - City Sushi");
         }
 
@@ -108,7 +109,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Repeat;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                 .Should().Be("South Park - V15C06C07 - City Sushi");
         }
 
@@ -118,7 +119,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                 .Should().Be("South Park - V15C06-C07 - City Sushi");
         }
 
@@ -128,7 +129,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Ordering = Order.Sequential;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("South Park - 100-101 - City Sushi");
         }
 
@@ -139,7 +140,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                    .Should().Be("South Park - 100 - 101 - 102 - City Sushi");
         }
 
@@ -149,7 +150,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("South Park - V15C06 - V15C07 - (Scan MQ, , SonarrTest) - City Sushi");
         }
 
@@ -159,7 +160,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                 .Should().Be("South Park - V15C06-08 - City Sushi");
         }
 
@@ -170,7 +171,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                    .Should().Be("South Park - 100-102 - City Sushi");
         }
 
@@ -181,7 +182,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Repeat;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                    .Should().Be("South Park - 100-101-102 - City Sushi");
         }
 
@@ -191,7 +192,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be("South Park - V15C06 - City Sushi");
         }
 
@@ -202,7 +203,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("South Park - 100 - City Sushi");
         }
 
@@ -213,7 +214,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {volume}x{chapter:00} - [{absolute:000}] - {Chapter Title} - {Quality Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
                    .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - Scan MQ");
         }
 
@@ -223,7 +224,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                 .Should().Be("South Park - V15C06-C08 - City Sushi");
         }
 
@@ -234,7 +235,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                    .Should().Be("South Park - 100-102 - City Sushi");
         }
 
@@ -244,7 +245,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be("South Park - V15C06 - City Sushi");
         }
 
@@ -255,7 +256,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
             _namingConfig.SequentialChapterFormat = "{Series Title} - {absolute:000} - {Chapter Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("South Park - 100 - City Sushi");
         }
 
@@ -265,7 +266,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - {volume:0}x{chapter:00} - {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                 .Should().Be("South Park - 15x06-x08 - City Sushi");
         }
 
@@ -275,7 +276,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} (V{volume:00}C{chapter:00}) {Chapter Title}";
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Range;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2, _chapter3 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                 .Should().Be("South Park (V15C06-08) City Sushi");
         }
     }

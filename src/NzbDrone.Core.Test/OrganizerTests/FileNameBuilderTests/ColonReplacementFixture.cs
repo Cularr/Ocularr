@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class ColonReplacementFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter1;
-        private ChapterFile _chapterFile;
+        private Work _chapter1;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -34,14 +35,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                             .With(e => e.Title = "What Happens in Vegas")
                             .With(e => e.VolumeNumber = 1)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -57,7 +58,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title}";
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("CSI - Vegas");
         }
 
@@ -72,7 +73,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be(expected);
         }
 
@@ -87,7 +88,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be(expected);
         }
 
@@ -100,7 +101,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.ColonReplacementFormat = replacementFormat;
             _namingConfig.CustomColonReplacementFormat = customFormat;
 
-            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile)
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be(expected);
         }
     }

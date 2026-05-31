@@ -1,7 +1,7 @@
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Works;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
@@ -17,11 +17,11 @@ public class ReleaseResource : RestResource
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
     public int? MappedVolumeNumber { get; set; }
-    public int[] MappedChapterNumbers { get; set; } = [];
+    public decimal[] MappedChapterNumbers { get; set; } = [];
     public int[] MappedAbsoluteChapterNumbers { get; set; } = [];
     public int? MappedSeriesId { get; set; }
-    public IEnumerable<ReleaseChapterResource> MappedChapterInfo { get; set; } = [];
-    public bool ChapterRequested { get; set; }
+    public IEnumerable<ReleaseWorkResource> MappedWorkInfo { get; set; } = [];
+    public bool WorkRequested { get; set; }
     public bool DownloadAllowed { get; set; }
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
@@ -45,11 +45,11 @@ public static class ReleaseResourceMapper
 
             Languages = remoteWork.Languages,
             MappedSeriesId = remoteWork.Series?.Id,
-            MappedVolumeNumber = remoteWork.Chapters.FirstOrDefault()?.VolumeNumber,
-            MappedChapterNumbers = remoteWork.Chapters.Select(v => v.ChapterNumber).ToArray(),
-            MappedAbsoluteChapterNumbers = remoteWork.Chapters.Where(v => v.AbsoluteChapterNumber.HasValue).Select(v => v.AbsoluteChapterNumber!.Value).ToArray(),
-            MappedChapterInfo = remoteWork.Chapters.Select(v => new ReleaseChapterResource(v)),
-            ChapterRequested = remoteWork.ChapterRequested,
+            MappedVolumeNumber = remoteWork.Works.FirstOrDefault()?.VolumeNumber,
+            MappedChapterNumbers = remoteWork.Works.Select(v => v.Number ?? 0).ToArray(),
+            MappedAbsoluteChapterNumbers = remoteWork.Works.Where(v => v.AbsoluteNumber.HasValue).Select(v => v.AbsoluteNumber!.Value).ToArray(),
+            MappedWorkInfo = remoteWork.Works.Select(v => new ReleaseWorkResource(v)),
+            WorkRequested = remoteWork.ChapterRequested,
             DownloadAllowed = remoteWork.DownloadAllowed,
             CustomFormatScore = remoteWork.CustomFormatScore,
             CustomFormats = remoteWork.CustomFormats?.ToResource(false),
@@ -78,24 +78,24 @@ public static class ReleaseResourceMapper
     }
 }
 
-public class ReleaseChapterResource
+public class ReleaseWorkResource
 {
     public int Id { get; set; }
-    public int VolumeNumber { get; set; }
-    public int ChapterNumber { get; set; }
+    public int? VolumeNumber { get; set; }
+    public decimal? ChapterNumber { get; set; }
     public int? AbsoluteChapterNumber { get; set; }
     public string? Title { get; set; }
 
-    public ReleaseChapterResource()
+    public ReleaseWorkResource()
     {
     }
 
-    public ReleaseChapterResource(Chapter chapter)
+    public ReleaseWorkResource(Work chapter)
     {
         Id = chapter.Id;
         VolumeNumber = chapter.VolumeNumber;
-        ChapterNumber = chapter.ChapterNumber;
-        AbsoluteChapterNumber = chapter.AbsoluteChapterNumber;
+        ChapterNumber = chapter.Number;
+        AbsoluteChapterNumber = chapter.AbsoluteNumber;
         Title = chapter.Title;
     }
 }

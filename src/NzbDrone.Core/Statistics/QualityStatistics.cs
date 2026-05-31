@@ -5,6 +5,6 @@ namespace NzbDrone.Core.Statistics;
 public class QualityStatistics
 {
     public Quality Quality { get; set; }
-    public int ChapterFileCount { get; set; }
+    public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
 }

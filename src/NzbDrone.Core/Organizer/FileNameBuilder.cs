@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -14,17 +15,18 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildFileName(List<Chapter> chapters, Series series, ChapterFile chapterFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildFilePath(List<Chapter> chapters, Series series, ChapterFile chapterFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFilePath(List<Work> chapters, Series series, WorkFile workFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildVolumePath(Series series, int volumeNumber);
         string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
         string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null);
-        bool RequiresChapterTitle(Series series, List<Chapter> chapters);
+        bool RequiresChapterTitle(Series series, List<Work> chapters);
         bool RequiresAbsoluteChapterNumber();
     }
 
@@ -139,7 +141,7 @@ namespace NzbDrone.Core.Organizer
             _logger = logger;
         }
 
-        private string BuildFileName(List<Chapter> chapters, Series series, ChapterFile chapterFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        private string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
@@ -148,7 +150,7 @@ namespace NzbDrone.Core.Organizer
 
             if (!namingConfig.RenameChapters)
             {
-                return GetOriginalTitle(chapterFile, true) + extension;
+                return GetOriginalTitle(workFile, true) + extension;
             }
 
             if (namingConfig.HierarchicalChapterFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Hierarchical)
@@ -168,7 +170,7 @@ namespace NzbDrone.Core.Organizer
 
             var pattern = namingConfig.HierarchicalChapterFormat;
 
-            chapters = chapters.OrderBy(e => e.VolumeNumber).ThenBy(e => e.ChapterNumber).ToList();
+            chapters = chapters.OrderBy(e => e.VolumeNumber).ThenBy(e => e.Number).ToList();
 
             if (series.Ordering == Order.Chronological && chapters.First().VolumeNumber > 0)
             {
@@ -176,7 +178,7 @@ namespace NzbDrone.Core.Organizer
             }
 
             if (series.Ordering == Order.Sequential &&
-                (chapters.All(e => e.AbsoluteChapterNumber.HasValue) ||
+                (chapters.All(e => e.AbsoluteNumber.HasValue) ||
                 !RequiresAbsoluteChapterNumber()))
             {
                 pattern = namingConfig.SequentialChapterFormat;
@@ -195,17 +197,17 @@ namespace NzbDrone.Core.Organizer
                 splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, chapters, namingConfig);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
-                UpdateMediaInfoIfNeeded(splitPattern, chapterFile, series);
+                UpdateMediaInfoIfNeeded(splitPattern, workFile, series);
 
                 AddSeriesTokens(tokenHandlers, series);
                 AddIdTokens(tokenHandlers, series);
                 AddCreatorTokens(tokenHandlers, series);
                 AddChapterTokens(tokenHandlers, chapters);
                 AddChapterTitlePlaceholderTokens(tokenHandlers);
-                AddChapterFileTokens(tokenHandlers, chapterFile, !patternHasChapterIdentifier || chapterFile.Id == 0);
-                AddQualityTokens(tokenHandlers, series, chapterFile);
-                AddMediaInfoTokens(tokenHandlers, chapterFile);
-                AddCustomFormats(tokenHandlers, series, chapterFile, customFormats);
+                AddWorkFileTokens(tokenHandlers, workFile, !patternHasChapterIdentifier || workFile.Id == 0);
+                AddQualityTokens(tokenHandlers, series, workFile);
+                AddMediaInfoTokens(tokenHandlers, workFile);
+                AddCustomFormats(tokenHandlers, series, workFile, customFormats);
 
                 var component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
                 var maxPathSegmentLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath);
@@ -230,18 +232,18 @@ namespace NzbDrone.Core.Organizer
             return string.Join(Path.DirectorySeparatorChar.ToString(), components) + extension;
         }
 
-        public string BuildFileName(List<Chapter> chapters, Series series, ChapterFile chapterFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
-            return BuildFileName(chapters, series, chapterFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
+            return BuildFileName(chapters, series, workFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
         }
 
-        public string BuildFilePath(List<Chapter> chapters, Series series, ChapterFile chapterFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFilePath(List<Work> chapters, Series series, WorkFile workFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var volumePath = BuildVolumePath(series, chapters.First().VolumeNumber);
+            var volumePath = BuildVolumePath(series, chapters.First().VolumeNumber ?? 0);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - volumePath.GetByteCount() - 1;
-            var fileName = BuildFileName(chapters, series, chapterFile, extension, remainingPathLength, namingConfig, customFormats);
+            var fileName = BuildFileName(chapters, series, workFile, extension, remainingPathLength, namingConfig, customFormats);
 
             return Path.Combine(volumePath, fileName);
         }
@@ -405,7 +407,7 @@ namespace NzbDrone.Core.Organizer
             return name.Trim(' ', '.');
         }
 
-        public bool RequiresChapterTitle(Series series, List<Chapter> chapters)
+        public bool RequiresChapterTitle(Series series, List<Work> chapters)
         {
             var namingConfig = _namingConfigService.GetConfig();
             var pattern = namingConfig.HierarchicalChapterFormat;
@@ -420,7 +422,7 @@ namespace NzbDrone.Core.Organizer
                 pattern = namingConfig.ChronologicalChapterFormat;
             }
 
-            if (series.Ordering == Order.Sequential && chapters.All(e => e.AbsoluteChapterNumber.HasValue))
+            if (series.Ordering == Order.Sequential && chapters.All(e => e.AbsoluteNumber.HasValue))
             {
                 pattern = namingConfig.SequentialChapterFormat;
             }
@@ -511,7 +513,7 @@ namespace NzbDrone.Core.Organizer
         private static string GetOriginalCreatorsByRole(List<Creator> creators, CreatorRole role) =>
             string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.OriginalName ?? c.Name));
 
-        private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Chapter> chapters, NamingConfig namingConfig)
+        private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, NamingConfig namingConfig)
         {
             var chapterFormats = GetChapterFormat(pattern).DistinctBy(v => v.VolumeChapterPattern).ToList();
 
@@ -560,28 +562,28 @@ namespace NzbDrone.Core.Organizer
                 tokenHandlers[token] = m => volumeChapterPattern;
             }
 
-            AddVolumeTokens(tokenHandlers, chapters.First().VolumeNumber);
+            AddVolumeTokens(tokenHandlers, chapters.First().VolumeNumber ?? 0);
 
             if (chapters.Count > 1)
             {
-                tokenHandlers["{Chapter}"] = m => chapters.First().ChapterNumber.ToString(m.CustomFormat) + "-" + chapters.Last().ChapterNumber.ToString(m.CustomFormat);
+                tokenHandlers["{Chapter}"] = m => FormatWorkNumber(chapters.First().Number ?? 0, m.CustomFormat) + "-" + FormatWorkNumber(chapters.Last().Number ?? 0, m.CustomFormat);
             }
             else
             {
-                tokenHandlers["{Chapter}"] = m => chapters.First().ChapterNumber.ToString(m.CustomFormat);
+                tokenHandlers["{Chapter}"] = m => FormatWorkNumber(chapters.First().Number ?? 0, m.CustomFormat);
             }
 
             return pattern;
         }
 
-        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Chapter> chapters, NamingConfig namingConfig)
+        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Work> chapters, NamingConfig namingConfig)
         {
             var absoluteChapterFormats = GetAbsoluteFormat(pattern).DistinctBy(v => v.AbsoluteChapterPattern).ToList();
 
             var index = 1;
             foreach (var absoluteChapterFormat in absoluteChapterFormats)
             {
-                if (series.Ordering != Order.Sequential || chapters.Any(e => !e.AbsoluteChapterNumber.HasValue))
+                if (series.Ordering != Order.Sequential || chapters.Any(e => !e.AbsoluteNumber.HasValue))
                 {
                     pattern = pattern.Replace(absoluteChapterFormat.AbsoluteChapterPattern, "");
                     continue;
@@ -612,7 +614,7 @@ namespace NzbDrone.Core.Organizer
                     case MultiChapterStyle.Range:
                     case MultiChapterStyle.PrefixedRange:
                         formatPattern = "-" + absoluteChapterFormat.AbsoluteChapterPattern;
-                        var eps = new List<Chapter> { chapters.First() };
+                        var eps = new List<Work> { chapters.First() };
 
                         if (chapters.Count > 1)
                         {
@@ -642,7 +644,7 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Volume}"] = m => volumeNumber.ToString(m.CustomFormat);
         }
 
-        private void AddChapterTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Chapter> chapters)
+        private void AddChapterTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters)
         {
             var first = chapters.First();
 
@@ -664,26 +666,26 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Chapter CleanTitle}"] = m => null;
         }
 
-        private void AddChapterTitleTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Chapter> chapters, int maxLength)
+        private void AddChapterTitleTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, int maxLength)
         {
             tokenHandlers["{Chapter Title}"] = m => GetChapterTitle(GetChapterTitles(chapters), "+", maxLength, m.CustomFormat);
             tokenHandlers["{Chapter CleanTitle}"] = m => GetChapterTitle(GetChapterTitles(chapters).Select(CleanTitle).ToList(), "and", maxLength, m.CustomFormat);
         }
 
-        private void AddChapterFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, ChapterFile chapterFile, bool useCurrentFilenameAsFallback)
+        private void AddWorkFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFile workFile, bool useCurrentFilenameAsFallback)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(chapterFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(chapterFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Release Group}"] = m => chapterFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(chapterFile.ReleaseGroup, m.CustomFormat);
-            tokenHandlers["{Release Hash}"] = m => chapterFile.ReleaseHash ?? string.Empty;
-            tokenHandlers["{Release Type}"] = m => chapterFile.ReleaseType.ToString();
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(workFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(workFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Release Group}"] = m => workFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(workFile.ReleaseGroup, m.CustomFormat);
+            tokenHandlers["{Release Hash}"] = m => workFile.ReleaseHash ?? string.Empty;
+            tokenHandlers["{Release Type}"] = m => workFile.ReleaseType.ToString();
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, ChapterFile chapterFile)
+        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, WorkFile workFile)
         {
-            var qualityTitle = _qualityDefinitionService.Get(chapterFile.Quality.Quality).Title;
-            var qualityProper = GetQualityProper(series, chapterFile.Quality);
-            var qualityReal = GetQualityReal(series, chapterFile.Quality);
+            var qualityTitle = _qualityDefinitionService.Get(workFile.Quality.Quality).Title;
+            var qualityProper = GetQualityProper(series, workFile.Quality);
+            var qualityReal = GetQualityReal(series, workFile.Quality);
 
             tokenHandlers["{Quality Full}"] = m => string.Format("{0} {1} {2}", qualityTitle, qualityProper, qualityReal);
             tokenHandlers["{Quality Title}"] = m => qualityTitle;
@@ -691,11 +693,11 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Quality Real}"] = m => qualityReal;
         }
 
-        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, ChapterFile chapterFile)
+        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFile workFile)
         {
-            if (chapterFile.MediaInfo == null)
+            if (workFile.MediaInfo == null)
             {
-                _logger.Trace("Media info is unavailable for {0}", chapterFile);
+                _logger.Trace("Media info is unavailable for {0}", workFile);
 
                 tokenHandlers["{ComicInfo Container}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ImageFormat}"] = m => "Unknown";
@@ -712,13 +714,13 @@ namespace NzbDrone.Core.Organizer
                 return;
             }
 
-            var containerFormat = ComicInfoFormatter.FormatContainerFormat(chapterFile.MediaInfo);
-            var imageFormat = ComicInfoFormatter.FormatImageFormat(chapterFile.MediaInfo);
-            var colorProfile = ComicInfoFormatter.FormatColorProfile(chapterFile.MediaInfo);
-            var resolution = ComicInfoFormatter.FormatResolution(chapterFile.MediaInfo);
-            var readingDirection = ComicInfoFormatter.FormatReadingDirection(chapterFile.MediaInfo);
-            var pageCount = chapterFile.MediaInfo.PageCount.ToString();
-            var language = chapterFile.MediaInfo.LanguageISO ?? string.Empty;
+            var containerFormat = ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo);
+            var imageFormat = ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo);
+            var colorProfile = ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo);
+            var resolution = ComicInfoFormatter.FormatResolution(workFile.MediaInfo);
+            var readingDirection = ComicInfoFormatter.FormatReadingDirection(workFile.MediaInfo);
+            var pageCount = workFile.MediaInfo.PageCount.ToString();
+            var language = workFile.MediaInfo.LanguageISO ?? string.Empty;
 
             tokenHandlers["{ComicInfo Container}"] = m => containerFormat;
             tokenHandlers["{ComicInfo ImageFormat}"] = m => imageFormat;
@@ -727,18 +729,18 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{ComicInfo PageCount}"] = m => pageCount;
             tokenHandlers["{ComicInfo ReadingDirection}"] = m => readingDirection;
             tokenHandlers["{ComicInfo Language}"] = m => language;
-            tokenHandlers["{ComicInfo Publisher}"] = m => chapterFile.MediaInfo.Publisher ?? string.Empty;
-            tokenHandlers["{ComicInfo Writers}"] = m => chapterFile.MediaInfo.Writers ?? string.Empty;
-            tokenHandlers["{ComicInfo StoryArc}"] = m => chapterFile.MediaInfo.StoryArc ?? string.Empty;
-            tokenHandlers["{ComicInfo ContentRating}"] = m => chapterFile.MediaInfo.ContentRating ?? string.Empty;
+            tokenHandlers["{ComicInfo Publisher}"] = m => workFile.MediaInfo.Publisher ?? string.Empty;
+            tokenHandlers["{ComicInfo Writers}"] = m => workFile.MediaInfo.Writers ?? string.Empty;
+            tokenHandlers["{ComicInfo StoryArc}"] = m => workFile.MediaInfo.StoryArc ?? string.Empty;
+            tokenHandlers["{ComicInfo ContentRating}"] = m => workFile.MediaInfo.ContentRating ?? string.Empty;
         }
 
-        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, ChapterFile chapterFile, List<CustomFormat> customFormats = null)
+        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, WorkFile workFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
             {
-                chapterFile.Series = series;
-                customFormats = _formatCalculator.ParseCustomFormat(chapterFile, series);
+                workFile.Series = series;
+                customFormats = _formatCalculator.ParseCustomFormat(workFile, series);
             }
 
             tokenHandlers["{Custom Formats}"] = m => GetCustomFormatsToken(customFormats, m.CustomFormat);
@@ -787,14 +789,14 @@ namespace NzbDrone.Core.Organizer
             return string.Join(" ", filteredTokens);
         }
 
-        private void UpdateMediaInfoIfNeeded(string pattern, ChapterFile chapterFile, Series series)
+        private void UpdateMediaInfoIfNeeded(string pattern, WorkFile workFile, Series series)
         {
             if (series.Path.IsNullOrWhiteSpace())
             {
                 return;
             }
 
-            var schemaRevision = chapterFile.MediaInfo != null ? chapterFile.MediaInfo.SchemaRevision : 0;
+            var schemaRevision = workFile.MediaInfo != null ? workFile.MediaInfo.SchemaRevision : 0;
             var matches = TitleRegex.Matches(pattern);
 
             var shouldUpdateMediaInfo = matches.Cast<Match>()
@@ -803,7 +805,7 @@ namespace NzbDrone.Core.Organizer
 
             if (shouldUpdateMediaInfo)
             {
-                _mediaInfoUpdater.Update(chapterFile, series);
+                _mediaInfoUpdater.Update(workFile, series);
             }
         }
 
@@ -886,7 +888,7 @@ namespace NzbDrone.Core.Organizer
             return replacementText;
         }
 
-        private string FormatNumberTokens(string basePattern, string formatPattern, List<Chapter> chapters)
+        private string FormatNumberTokens(string basePattern, string formatPattern, List<Work> chapters)
         {
             var pattern = string.Empty;
 
@@ -894,13 +896,13 @@ namespace NzbDrone.Core.Organizer
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += ChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["chapter"].Value, chapters[i].ChapterNumber));
+                pattern += ChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["chapter"].Value, chapters[i].Number ?? 0));
             }
 
-            return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber);
+            return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);
         }
 
-        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Chapter> chapters)
+        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Work> chapters)
         {
             var pattern = string.Empty;
 
@@ -908,15 +910,15 @@ namespace NzbDrone.Core.Organizer
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].AbsoluteChapterNumber.Value));
+                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].AbsoluteNumber.Value));
             }
 
-            return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber);
+            return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);
         }
 
-        private string FormatRangeNumberTokens(string volumeChapterPattern, string formatPattern, List<Chapter> chapters)
+        private string FormatRangeNumberTokens(string volumeChapterPattern, string formatPattern, List<Work> chapters)
         {
-            var eps = new List<Chapter> { chapters.First() };
+            var eps = new List<Work> { chapters.First() };
 
             if (chapters.Count > 1)
             {
@@ -929,6 +931,27 @@ namespace NzbDrone.Core.Organizer
         private string ReplaceVolumeTokens(string pattern, int volumeNumber)
         {
             return VolumeRegex.Replace(pattern, match => ReplaceNumberToken(match.Groups["volume"].Value, volumeNumber));
+        }
+
+        private static string FormatWorkNumber(decimal value, string format)
+        {
+            var whole = decimal.Truncate(value);
+            var fraction = value - whole;
+            var text = ((int)whole).ToString(format.IsNullOrWhiteSpace() ? "0" : format);
+
+            if (fraction != 0)
+            {
+                text += fraction.ToString("0.##########", CultureInfo.InvariantCulture).TrimStart('0');
+            }
+
+            return text;
+        }
+
+        private string ReplaceNumberToken(string token, decimal value)
+        {
+            var split = token.Trim('{', '}').Split(':');
+
+            return FormatWorkNumber(value, split.Length == 1 ? "0" : split[1]);
         }
 
         private string ReplaceNumberToken(string token, int value)
@@ -987,7 +1010,7 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        private List<string> GetChapterTitles(List<Chapter> chapters)
+        private List<string> GetChapterTitles(List<Work> chapters)
         {
             if (chapters.Count == 1)
             {
@@ -1087,26 +1110,26 @@ namespace NzbDrone.Core.Organizer
             return string.Empty;
         }
 
-        private string GetOriginalTitle(ChapterFile chapterFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalTitle(WorkFile workFile, bool useCurrentFilenameAsFallback)
         {
-            if (chapterFile.SceneName.IsNullOrWhiteSpace())
+            if (workFile.SceneName.IsNullOrWhiteSpace())
             {
-                return CleanFileName(GetOriginalFileName(chapterFile, useCurrentFilenameAsFallback));
+                return CleanFileName(GetOriginalFileName(workFile, useCurrentFilenameAsFallback));
             }
 
-            return CleanFileName(chapterFile.SceneName);
+            return CleanFileName(workFile.SceneName);
         }
 
-        private string GetOriginalFileName(ChapterFile chapterFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalFileName(WorkFile workFile, bool useCurrentFilenameAsFallback)
         {
             if (!useCurrentFilenameAsFallback)
             {
                 return string.Empty;
             }
 
-            var path = chapterFile.RelativePath.IsNullOrWhiteSpace()
-                ? chapterFile.Path
-                : chapterFile.RelativePath;
+            var path = workFile.RelativePath.IsNullOrWhiteSpace()
+                ? workFile.Path
+                : workFile.RelativePath;
 
             if (path.IsNullOrWhiteSpace())
             {

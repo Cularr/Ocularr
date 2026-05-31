@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             CleanupOrphanedBySeries();
-            CleanupOrphanedByChapter();
+            CleanupOrphanedByWork();
         }
 
         private void CleanupOrphanedBySeries()
@@ -29,15 +29,15 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
 
-        private void CleanupOrphanedByChapter()
+        private void CleanupOrphanedByWork()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""
                                      WHERE ""Id"" IN (
                                      SELECT ""History"".""Id"" FROM ""History""
-                                     LEFT OUTER JOIN ""Chapters""
-                                     ON ""History"".""ChapterId"" = ""Chapters"".""Id""
-                                     WHERE ""Chapters"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Works""
+                                     ON ""History"".""WorkId"" = ""Works"".""Id""
+                                     WHERE ""Works"".""Id"" IS NULL)");
         }
     }
 }

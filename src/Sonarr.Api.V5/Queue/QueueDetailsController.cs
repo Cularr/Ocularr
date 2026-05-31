@@ -45,21 +45,21 @@ namespace Sonarr.Api.V5.Queue
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = queue.Concat(pending);
             var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeChapters = includeSubresources.Contains(QueueSubresource.Chapters);
+            var includeWorks = includeSubresources.Contains(QueueSubresource.Works);
 
             if (seriesId.HasValue)
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeChapters));
+                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeWorks));
             }
 
             if (chapterIds.Any())
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Chapters.Any() &&
-                                            chapterIds.IntersectBy(e => e, q.Chapters, e => e.Id, null).Any())
-                    .ToResource(includeSeries, includeChapters));
+                return TypedResults.Ok(fullQueue.Where(q => q.Works.Any() &&
+                                            chapterIds.IntersectBy(e => e, q.Works, e => e.Id, null).Any())
+                    .ToResource(includeSeries, includeWorks));
             }
 
-            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeChapters));
+            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeWorks));
         }
 
         [NonAction]

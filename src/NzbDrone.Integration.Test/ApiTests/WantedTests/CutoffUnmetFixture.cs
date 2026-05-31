@@ -14,7 +14,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
             var series = EnsureSeries(266189, "The Blacklist", true);
-            EnsureChapterFile(series, 1, 1, Quality.SDTV);
+            EnsureWorkFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDateUtc", "desc");
 
@@ -27,7 +27,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
             var series = EnsureSeries(266189, "The Blacklist", false);
-            EnsureChapterFile(series, 1, 1, Quality.SDTV);
+            EnsureWorkFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDateUtc", "desc");
 
@@ -40,7 +40,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
             var series = EnsureSeries(266189, "The Blacklist", true);
-            EnsureChapterFile(series, 1, 1, Quality.SDTV);
+            EnsureWorkFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDateUtc", "desc");
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
             var series = EnsureSeries(266189, "The Blacklist", false);
-            EnsureChapterFile(series, 1, 1, Quality.SDTV);
+            EnsureWorkFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDateUtc", "desc", "monitored", false);
 

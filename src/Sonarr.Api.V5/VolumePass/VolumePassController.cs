@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Works;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.VolumePass;
@@ -10,12 +11,14 @@ namespace Sonarr.Api.V5.VolumePass;
 public class VolumePassController : Controller
 {
     private readonly ISeriesService _seriesService;
-    private readonly IChapterMonitoredService _chapterMonitoredService;
+    private readonly IWorkMonitoredService _workMonitoredService;
+    private readonly IWorkService _workService;
 
-    public VolumePassController(ISeriesService seriesService, IChapterMonitoredService chapterMonitoredService)
+    public VolumePassController(ISeriesService seriesService, IWorkMonitoredService workMonitoredService, IWorkService workService)
     {
         _seriesService = seriesService;
-        _chapterMonitoredService = chapterMonitoredService;
+        _workMonitoredService = workMonitoredService;
+        _workService = workService;
     }
 
     [HttpPost]
@@ -35,13 +38,13 @@ public class VolumePassController : Controller
 
             if (s.Volumes.Any())
             {
-                foreach (var seriesVolume in series.Volumes)
+                foreach (var volumeWork in _workService.GetWorksBySeries(series.Id).Where(w => w.Kind == WorkKind.Volume))
                 {
-                    var volume = s.Volumes.FirstOrDefault(c => c.VolumeNumber == seriesVolume.VolumeNumber);
+                    var volume = s.Volumes.FirstOrDefault(c => c.WorkId > 0 ? c.WorkId == volumeWork.Id : c.VolumeNumber == volumeWork.Number);
 
                     if (volume != null)
                     {
-                        seriesVolume.Monitored = volume.Monitored;
+                        _workService.SetWorkMonitored(volumeWork.Id, volume.Monitored);
                     }
                 }
             }
@@ -51,7 +54,7 @@ public class VolumePassController : Controller
                 series.Monitored = false;
             }
 
-            _chapterMonitoredService.SetChapterMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _workMonitoredService.SetWorkMonitoredStatus(series, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

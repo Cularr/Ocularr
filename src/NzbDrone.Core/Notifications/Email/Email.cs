@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Notifications.Email
             SendEmail(Settings, IMPORT_COMPLETE_TITLE, body);
         }
 
-        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message} deleted.";
 

@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Notifications
         public bool OnRename { get; set; }
         public bool OnSeriesAdd { get; set; }
         public bool OnSeriesDelete { get; set; }
-        public bool OnChapterFileDelete { get; set; }
-        public bool OnChapterFileDeleteForUpgrade { get; set; }
+        public bool OnWorkFileDelete { get; set; }
+        public bool OnWorkFileDeleteForUpgrade { get; set; }
         public bool OnHealthIssue { get; set; }
         public bool IncludeHealthWarnings { get; set; }
         public bool OnHealthRestored { get; set; }
@@ -46,10 +46,10 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnSeriesDelete { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnChapterFileDelete { get; set; }
+        public bool SupportsOnWorkFileDelete { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnChapterFileDeleteForUpgrade { get; set; }
+        public bool SupportsOnWorkFileDeleteForUpgrade { get; set; }
 
         [MemberwiseEqualityIgnore]
         public bool SupportsOnHealthIssue { get; set; }
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnChapterRetag { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnSeriesAdd || OnSeriesDelete || OnChapterFileDelete || (OnChapterFileDelete && OnChapterFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnApplicationUpdate || OnManualInteractionRequired || OnChapterRetag;
+        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnSeriesAdd || OnSeriesDelete || OnWorkFileDelete || (OnWorkFileDelete && OnWorkFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnApplicationUpdate || OnManualInteractionRequired || OnChapterRetag;
 
         public bool Equals(NotificationDefinition other)
         {

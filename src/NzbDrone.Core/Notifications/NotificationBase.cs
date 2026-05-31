@@ -57,11 +57,11 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
+        public virtual void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
         {
         }
 
-        public virtual void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
+        public virtual void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
         {
         }
 
@@ -104,8 +104,8 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnImportComplete => HasConcreteImplementation("OnImportComplete");
         public bool SupportsOnSeriesAdd => HasConcreteImplementation("OnSeriesAdd");
         public bool SupportsOnSeriesDelete => HasConcreteImplementation("OnSeriesDelete");
-        public bool SupportsOnChapterFileDelete => HasConcreteImplementation("OnChapterFileDelete");
-        public bool SupportsOnChapterFileDeleteForUpgrade => SupportsOnChapterFileDelete;
+        public bool SupportsOnWorkFileDelete => HasConcreteImplementation("OnWorkFileDelete");
+        public bool SupportsOnWorkFileDeleteForUpgrade => SupportsOnWorkFileDelete;
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
         public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
         public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");

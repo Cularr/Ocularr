@@ -5,6 +5,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -12,7 +13,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class RequiresChapterTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -23,11 +24,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
             _namingConfig = NamingConfig.Default;
@@ -41,20 +42,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_return_false_when_chapter_title_is_not_part_of_the_pattern()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} Vol.{volume:00}Ch.{chapter:00}";
-            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeFalse();
+            Subject.RequiresChapterTitle(_series, new List<Work> { _chapter }).Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_renaming_chapters_is_off()
         {
             _namingConfig.RenameChapters = false;
-            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeFalse();
+            Subject.RequiresChapterTitle(_series, new List<Work> { _chapter }).Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_when_chapter_title_is_part_of_the_pattern()
         {
-            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeTrue();
+            Subject.RequiresChapterTitle(_series, new List<Work> { _chapter }).Should().BeTrue();
         }
     }
 }

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -11,7 +12,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class RequiresAbsoluteChapterNumberFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -23,11 +24,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.ChapterNumber = 6)
-                            .With(e => e.AbsoluteChapterNumber = 100)
+                            .With(e => e.Number = 6)
+                            .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
             _namingConfig = NamingConfig.Default;
