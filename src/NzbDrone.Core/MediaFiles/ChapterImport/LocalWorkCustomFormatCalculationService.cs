@@ -25,13 +25,13 @@ public class LocalWorkCustomFormatCalculationService : ILocalWorkCustomFormatCal
 
     public List<CustomFormat> ParseChapterCustomFormats(LocalWork localWork)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localWork.Chapters, localWork.Series, localWork.ToChapterFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localWork.Works, localWork.Series, localWork.ToWorkFile());
         return _formatCalculator.ParseCustomFormat(localWork, fileNameUsedForCustomFormatCalculation);
     }
 
     public void UpdateChapterCustomFormats(LocalWork localWork)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localWork.Chapters, localWork.Series, localWork.ToChapterFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localWork.Works, localWork.Series, localWork.ToWorkFile());
         localWork.CustomFormats = _formatCalculator.ParseCustomFormat(localWork, fileNameUsedForCustomFormatCalculation);
         localWork.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
         localWork.CustomFormatScore = localWork.Series.QualityProfile?.Value.CalculateCustomFormatScore(localWork.CustomFormats) ?? 0;

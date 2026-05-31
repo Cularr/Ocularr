@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -17,26 +18,34 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     [TestFixture]
     public class MatchesFolderSpecificationFixture : CoreTest<MatchesFolderSpecification>
     {
+        private SeriesWorks _seriesWorks;
         private LocalWork _localWork;
 
         [SetUp]
         public void Setup()
         {
             _localWork = Builder<LocalWork>.CreateNew()
-                                                 .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 05.cbz".AsOsAgnostic())
-                                                 .With(l => l.FileChapterInfo =
-                                                     Builder<ParsedWorkInfo>.CreateNew()
+                                           .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.V01C01.720p.Digital\Chapter 05.cbz".AsOsAgnostic())
+                                           .With(l => l.FileChapterInfo =
+                                               Builder<ParsedWorkInfo>.CreateNew()
                                                                                .With(p => p.ChapterNumbers = new decimal[] { 5 })
                                                                                .With(p => p.VolumeNumber = 1)
-                                                                               .With(p => p.FullVolume = false)
-                                                                               .Build())
-                                                 .With(l => l.FolderChapterInfo =
-                                                     Builder<ParsedWorkInfo>.CreateNew()
+                                                                         .With(p => p.FullVolume = false)
+                                                                         .Build())
+                                           .With(l => l.FolderChapterInfo =
+                                               Builder<ParsedWorkInfo>.CreateNew()
                                                                                .With(p => p.ChapterNumbers = new decimal[] { 1 })
                                                                                .With(p => p.VolumeNumber = 1)
-                                                                               .With(p => p.FullVolume = false)
-                                                                               .Build())
-                                                 .Build();
+                                                                         .With(p => p.FullVolume = false)
+                                                                         .Build())
+                                           .With(l => l.Series = new Series { Id = 1 })
+                                           .Build();
+
+            _seriesWorks = new SeriesWorks();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(_seriesWorks);
         }
 
         private void GivenChapters(ParsedWorkInfo parsedWorkInfo, decimal[] chapterNumbers)
@@ -44,16 +53,35 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             var volumeNumber = parsedWorkInfo.VolumeNumber.Value;
 
             var chapters = chapterNumbers.Select(n => (int)n).Select(n =>
-                Builder<Chapter>.CreateNew()
+                Builder<Work>.CreateNew()
                                 .With(e => e.Id = (volumeNumber * 10) + n)
                                 .With(e => e.VolumeNumber = volumeNumber)
-                                .With(e => e.ChapterNumber = n)
+                                .With(e => e.Number = n)
                                 .Build())
             .ToList();
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(parsedWorkInfo, It.IsAny<Series>(), true, null))
+                  .Setup(s => s.GetWorks(parsedWorkInfo, It.IsAny<Series>()))
                   .Returns(chapters);
+
+            _seriesWorks.Works.AddRange(chapters);
+        }
+
+        [Test]
+        public void should_be_accepted_if_file_chapter_is_bound_to_folder_volume()
+        {
+            var volume = new Work { Id = 100, Kind = WorkKind.Volume, Number = 1 };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>()))
+                  .Returns(new List<Work> { volume });
+
+            GivenChapters(_localWork.FileChapterInfo, new decimal[] { 5 });
+
+            _seriesWorks.Works.Add(volume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = 15 });
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -234,21 +262,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 }
             };
 
-            var chapters = new List<Chapter>
+            var chapters = new List<Work>
             {
-                Builder<Chapter>.CreateNew()
+                Builder<Work>.CreateNew()
                     .With(e => e.Id = 1)
                     .With(e => e.VolumeNumber = 2)
-                    .With(e => e.ChapterNumber = 1)
+                    .With(e => e.Number = 1)
                     .Build()
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetChapters(fileInfo, It.IsAny<Series>(), true, null))
+                .Setup(s => s.GetWorks(fileInfo, It.IsAny<Series>()))
                 .Returns(chapters);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetChapters(folderInfo, It.IsAny<Series>(), true, null))
+                .Setup(s => s.GetWorks(folderInfo, It.IsAny<Series>()))
                 .Returns(chapters);
 
             Subject.IsSatisfiedBy(localWork, null).Accepted.Should().BeTrue();
@@ -267,29 +295,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             GivenChapters(_localWork.FolderChapterInfo, _localWork.FolderChapterInfo.ChapterNumbers);
 
             _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01.720p.Digital\Chapter 001.cbz".AsOsAgnostic();
-
-            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_accepted_if_scene_volume_number_matches_but_volume_number_does_not()
-        {
-            _localWork.Path = @"C:\Test\Unsorted\Series.Title.V01\Chapter 01.cbz".AsOsAgnostic();
-            _localWork.FolderChapterInfo.ChapterNumbers = Array.Empty<decimal>();
-            _localWork.FolderChapterInfo.FullVolume = true;
-
-            var chapter = Builder<Chapter>.CreateNew()
-                .With(e => e.Id = (1 * 10) + 5)
-                .With(e => e.VolumeNumber = 5)
-                .With(e => e.SceneVolumeNumber = 1)
-                .With(e => e.ChapterNumber = 5)
-                .Build();
-
-            Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetChapters(_localWork.FileChapterInfo, It.IsAny<Series>(), true, null))
-                .Returns(new List<Chapter> { chapter });
-
-            GivenChapters(_localWork.FolderChapterInfo, new decimal[] { 1, 2, 3, 4, 5 });
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }

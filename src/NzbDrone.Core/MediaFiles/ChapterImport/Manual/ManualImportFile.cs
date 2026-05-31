@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         public string FolderName { get; set; }
         public int SeriesId { get; set; }
         public List<int> ChapterIds { get; set; } = [];
-        public int? ChapterFileId { get; set; }
+        public int? WorkFileId { get; set; }
         public QualityModel Quality { get; set; } = new();
         public List<Language> Languages { get; set; } = [];
         public string ReleaseGroup { get; set; }

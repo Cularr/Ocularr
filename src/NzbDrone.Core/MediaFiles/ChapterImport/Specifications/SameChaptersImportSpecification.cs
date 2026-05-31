@@ -21,7 +21,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            if (_sameChaptersSpecification.IsSatisfiedBy(localWork.Chapters))
+            if (_sameChaptersSpecification.IsSatisfiedBy(localWork.Works))
             {
                 return ImportSpecDecision.Accept();
             }

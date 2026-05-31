@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
@@ -28,16 +29,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                      .With(s => s.PagesPerChapter = 30)
                                      .Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.VolumeNumber = 1)
-                                           .Build()
-                                           .ToList();
+            var chapters = Builder<Work>.CreateListOfSize(1)
+                                        .All()
+                                        .With(e => e.VolumeNumber = 1)
+                                        .Build()
+                                        .ToList();
 
             _localWork = new LocalWork
             {
                 Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
-                Chapters = chapters,
+                Works = chapters,
                 Series = _series,
                 Quality = new QualityModel(Quality.ScanMQ),
             };
@@ -55,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_return_false_if_volume_zero()
         {
-            _localWork.Chapters[0].VolumeNumber = 0;
+            _localWork.Works[0].VolumeNumber = 0;
 
             Subject.IsSample(_localWork.Series,
                 _localWork.Path,
@@ -170,7 +171,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             GivenPageCount(25);
             _series.Ordering = Order.Chronological;
-            _localWork.Chapters[0].VolumeNumber = 0;
+            _localWork.Works[0].VolumeNumber = 0;
 
             Subject.IsSample(_localWork.Series,
                 _localWork.Path,
@@ -181,7 +182,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_return_false_for_sequential_special()
         {
             _series.Ordering = Order.Sequential;
-            _localWork.Chapters[0].VolumeNumber = 0;
+            _localWork.Works[0].VolumeNumber = 0;
 
             Subject.IsSample(_localWork.Series,
                 _localWork.Path,
@@ -194,7 +195,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenPageCount(5);
 
             _localWork.Series.PagesPerChapter = 30;
-            _localWork.Chapters.First().PageCount = 30;
+            _localWork.Works.First().PageCount = 30;
 
             Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
 
@@ -207,7 +208,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenPageCount(5);
 
             _localWork.Series.PagesPerChapter = 5;
-            _localWork.Chapters.First().PageCount = 30;
+            _localWork.Works.First().PageCount = 30;
 
             Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
         }
@@ -218,7 +219,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenPageCount(5);
 
             _localWork.Series.PagesPerChapter = 0;
-            _localWork.Chapters.First().PageCount = 0;
+            _localWork.Works.First().PageCount = 0;
 
             Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
         }

@@ -6,21 +6,22 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
     public class ComicTagServiceFixture : CoreTest<ComicTagService>
     {
-        private ChapterFile _file;
+        private WorkFile _file;
 
         [SetUp]
         public void Setup()
         {
-            _file = new ChapterFile
+            _file = new WorkFile
             {
                 Series = new Series { Title = "Test Manga", OriginalLanguage = Language.Japanese },
-                Chapters = new List<Chapter> { new Chapter { ChapterNumber = 1 } },
+                Works = new List<Work> { new Work { Number = 1 } },
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
             };

@@ -14,6 +14,7 @@ namespace NzbDrone.Core.MediaFiles
     public class WorkFile : ModelBase
     {
         public int SeriesId { get; set; }
+        public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
         public long Size { get; set; }

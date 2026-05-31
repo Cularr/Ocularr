@@ -19,7 +19,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 return null;
             }
 
-            foreach (var chapter in localWork.Chapters)
+            foreach (var chapter in localWork.Works)
             {
                 var chapterTitleLanguage = LanguageParser.ParseLanguages(chapter.Title);
 

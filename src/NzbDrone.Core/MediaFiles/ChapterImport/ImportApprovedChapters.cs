@@ -23,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
     public class ImportApprovedChapters : IImportApprovedChapters
     {
-        private readonly IUpgradeMediaFiles _chapterFileUpgrader;
+        private readonly IUpgradeMediaFiles _workFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
         private readonly IExtraService _extraService;
         private readonly IExistingExtraFiles _existingExtraFiles;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IComicTagService _comicTagService;
         private readonly Logger _logger;
 
-        public ImportApprovedChapters(IUpgradeMediaFiles chapterFileUpgrader,
+        public ImportApprovedChapters(IUpgradeMediaFiles workFileUpgrader,
                                       IMediaFileService mediaFileService,
                                       IExtraService extraService,
                                       IExistingExtraFiles existingExtraFiles,
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       IComicTagService comicTagService,
                                       Logger logger)
         {
-            _chapterFileUpgrader = chapterFileUpgrader;
+            _workFileUpgrader = workFileUpgrader;
             _mediaFileService = mediaFileService;
             _extraService = extraService;
             _existingExtraFiles = existingExtraFiles;
@@ -98,32 +98,32 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 qualifiedImports = qualifiedImports.Where(d => !rejectedByGrouping.Contains(d.LocalWork.Path)).ToList();
             }
 
-            foreach (var importDecision in qualifiedImports.OrderBy(e => e.LocalWork.Chapters.Select(chapter => chapter.ChapterNumber).MinOrDefault())
+            foreach (var importDecision in qualifiedImports.OrderBy(e => e.LocalWork.Works.Select(chapter => chapter.Number ?? 0).DefaultIfEmpty().Min())
                                                            .ThenByDescending(e => e.LocalWork.Size)
                                                            .ThenBy(e => e.LocalWork.FileChapterInfo?.SplitPart ?? e.LocalWork.FolderChapterInfo?.SplitPart ?? 0))
             {
                 var localWork = importDecision.LocalWork;
-                var oldFiles = new List<DeletedChapterFile>();
+                var oldFiles = new List<DeletedWorkFile>();
 
                 try
                 {
                     // check if already imported
-                    if (importResults.SelectMany(r => r.ImportDecision.LocalWork.Chapters)
+                    if (importResults.SelectMany(r => r.ImportDecision.LocalWork.Works)
                                          .Select(e => e.Id)
-                                         .Intersect(localWork.Chapters.Select(e => e.Id))
+                                         .Intersect(localWork.Works.Select(e => e.Id))
                                          .Any())
                     {
                         importResults.Add(new ImportResult(importDecision, "Chapter has already been imported"));
                         continue;
                     }
 
-                    var chapterFile = localWork.ToChapterFile();
-                    chapterFile.Size = _diskProvider.GetFileSize(localWork.Path);
+                    var workFile = localWork.ToWorkFile();
+                    workFile.Size = _diskProvider.GetFileSize(localWork.Path);
 
                     var splitChapterInfo = localWork.DownloadClientChapterInfo ?? localWork.FolderChapterInfo ?? localWork.FileChapterInfo;
-                    chapterFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;
-                    chapterFile.SplitPart = splitChapterInfo?.SplitPart;
-                    chapterFile.SplitTotal = splitChapterInfo?.SplitTotal;
+                    workFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;
+                    workFile.SplitPart = splitChapterInfo?.SplitPart;
+                    workFile.SplitTotal = splitChapterInfo?.SplitTotal;
 
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
                     {
@@ -133,14 +133,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {
-                            chapterFile.IndexerFlags = flags;
+                            workFile.IndexerFlags = flags;
                         }
 
                         // Prefer the release type from the grabbed history
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("releaseType"), true, out ReleaseType releaseType) &&
                             releaseType != ReleaseType.Unknown)
                         {
-                            chapterFile.ReleaseType = releaseType;
+                            workFile.ReleaseType = releaseType;
                         }
                     }
 
@@ -167,16 +167,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                             if (outputDirectory.IsParentPath(localWork.Path))
                             {
-                                chapterFile.OriginalFilePath = outputDirectory.GetRelativePath(localWork.Path);
+                                workFile.OriginalFilePath = outputDirectory.GetRelativePath(localWork.Path);
                             }
                         }
 
-                        oldFiles = _chapterFileUpgrader.UpgradeChapterFile(chapterFile, localWork, copyOnly).OldFiles;
+                        oldFiles = _workFileUpgrader.UpgradeWorkFile(workFile, localWork, copyOnly).OldFiles;
                     }
                     else
                     {
                         // Delete existing files from the DB mapped to this path
-                        var previousFiles = _mediaFileService.GetFilesWithRelativePath(localWork.Series.Id, chapterFile.RelativePath);
+                        var previousFiles = _mediaFileService.GetFilesWithRelativePath(localWork.Series.Id, workFile.RelativePath);
 
                         foreach (var previousFile in previousFiles)
                         {
@@ -184,8 +184,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                         }
                     }
 
-                    chapterFile = _mediaFileService.Add(chapterFile);
-                    importResults.Add(new ImportResult(importDecision, chapterFile));
+                    workFile = _mediaFileService.Add(workFile);
+                    importResults.Add(new ImportResult(importDecision, workFile));
 
                     if (newDownload)
                     {
@@ -193,27 +193,27 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                         {
                             _existingExtraFiles.ImportExtraFiles(localWork.Series, localWork.PossibleExtraFiles, localWork.FileNameBeforeRename);
 
-                            if (localWork.FileNameBeforeRename != chapterFile.RelativePath)
+                            if (localWork.FileNameBeforeRename != workFile.RelativePath)
                             {
-                                _extraService.MoveFilesAfterRename(localWork.Series, chapterFile);
+                                _extraService.MoveFilesAfterRename(localWork.Series, workFile);
                             }
                         }
 
                         if (!localWork.ScriptImported || localWork.ShouldImportExtras)
                         {
-                            _extraService.ImportChapter(localWork, chapterFile, copyOnly);
+                            _extraService.ImportChapter(localWork, workFile, copyOnly);
                         }
                     }
 
-                    _eventAggregator.PublishEvent(new ChapterImportedEvent(localWork, chapterFile, oldFiles, newDownload, downloadClientItem));
+                    _eventAggregator.PublishEvent(new ChapterImportedEvent(localWork, workFile, oldFiles, newDownload, downloadClientItem));
 
                     try
                     {
-                        _comicTagService.WriteTags(chapterFile, newDownload);
+                        _comicTagService.WriteTags(workFile, newDownload);
                     }
                     catch (Exception ex)
                     {
-                        _logger.Warn(ex, "Failed to write metadata tags for {0}", chapterFile.Path);
+                        _logger.Warn(ex, "Failed to write metadata tags for {0}", workFile.Path);
                     }
                 }
                 catch (RootFolderNotFoundException e)

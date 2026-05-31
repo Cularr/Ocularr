@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
         public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            localWork.Chapters = GetChapters(localWork);
+            localWork.Works = GetChapters(localWork);
 
             return localWork;
         }
@@ -64,19 +64,19 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             return specialChapterInfo;
         }
 
-        private List<Chapter> GetChapters(LocalWork localWork)
+        private List<Work> GetChapters(LocalWork localWork)
         {
             var bestChapterInfoForChapters = GetBestChapterInfo(localWork);
             var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localWork.Path));
 
             if (bestChapterInfoForChapters == null)
             {
-                return new List<Chapter>();
+                return new List<Work>();
             }
 
             if (ValidateParsedWorkInfo.ValidateForSeriesType(bestChapterInfoForChapters, localWork.Series, isMediaFile))
             {
-                var chapters = _parsingService.GetChapters(bestChapterInfoForChapters, localWork.Series, localWork.SceneSource);
+                var chapters = _parsingService.GetWorks(bestChapterInfoForChapters, localWork.Series);
 
                 if (chapters.Empty() && bestChapterInfoForChapters.IsPossibleSpecialChapter)
                 {
@@ -84,14 +84,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
                     if (parsedSpecialChapterInfo != null)
                     {
-                        chapters = _parsingService.GetChapters(parsedSpecialChapterInfo, localWork.Series, localWork.SceneSource);
+                        chapters = _parsingService.GetWorks(parsedSpecialChapterInfo, localWork.Series);
                     }
                 }
 
                 return chapters;
             }
 
-            return new List<Chapter>();
+            return new List<Work>();
         }
 
         private bool PreferOtherChapterInfo(ParsedWorkInfo fileChapterInfo, ParsedWorkInfo otherChapterInfo)

@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Extras.Others
 {
@@ -62,13 +63,15 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                if (localWork.Chapters.Empty())
+                if (localWork.Works.Empty())
                 {
                     _logger.Debug("Cannot find related chapters for: {0}", possibleExtraFile);
                     continue;
                 }
 
-                if (localWork.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
+                var workFiles = localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value).DistinctBy(f => f.Id).ToList();
+
+                if (workFiles.Count > 1)
                 {
                     _logger.Debug("Extra file: {0} does not match existing files.", possibleExtraFile);
                     continue;
@@ -78,7 +81,7 @@ namespace NzbDrone.Core.Extras.Others
                 {
                     SeriesId = series.Id,
                     VolumeNumber = localWork.VolumeNumber,
-                    ChapterFileId = localWork.Chapters.First().ChapterFileId,
+                    WorkFileId = workFiles.FirstOrDefault()?.Id ?? 0,
                     RelativePath = series.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };

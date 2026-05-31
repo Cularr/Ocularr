@@ -145,7 +145,7 @@ namespace NzbDrone.Core.MediaFiles
             // Update existing files that have a different file size
 
             var fileInfoStopwatch = Stopwatch.StartNew();
-            var filesToUpdate = new List<ChapterFile>();
+            var filesToUpdate = new List<WorkFile>();
 
             foreach (var file in seriesFiles)
             {

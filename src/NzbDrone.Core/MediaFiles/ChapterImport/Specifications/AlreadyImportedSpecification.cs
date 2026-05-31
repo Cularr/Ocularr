@@ -30,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            foreach (var chapter in localWork.Chapters)
+            foreach (var chapter in localWork.Works)
             {
                 if (!chapter.HasFile)
                 {
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                     continue;
                 }
 
-                var chapterHistory = _historyService.FindByChapterId(chapter.Id);
+                var chapterHistory = _historyService.FindByWorkId(chapter.Id);
                 var lastImported = chapterHistory.FirstOrDefault(h =>
                     h.DownloadId == downloadClientItem.DownloadId &&
                     h.EventType == ChapterHistoryEventType.DownloadFolderImported);

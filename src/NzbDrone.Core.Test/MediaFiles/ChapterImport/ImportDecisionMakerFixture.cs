@@ -14,6 +14,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Series = _series,
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
-                Chapters = new List<Chapter> { new Chapter() },
+                Works = new List<Work> { new Work() },
                 Path = @"C:\Test\Unsorted\One Piece V03C115 ScanHD Spanish - DCP .cbz"
             };
 
@@ -92,7 +93,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                   .Callback<LocalWork, DownloadClientItem>((localWork, downloadClientItem) =>
                   {
-                      localWork.Chapters = _localWork.Chapters;
+                      localWork.Works = _localWork.Works;
                   });
         }
 

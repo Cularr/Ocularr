@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
@@ -13,11 +13,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
     {
         private readonly Logger _logger;
         private readonly IParsingService _parsingService;
+        private readonly IWorkService _workService;
 
-        public MatchesFolderSpecification(IParsingService parsingService, Logger logger)
+        public MatchesFolderSpecification(IParsingService parsingService, IWorkService workService, Logger logger)
         {
             _logger = logger;
             _parsingService = parsingService;
+            _workService = workService;
         }
 
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
@@ -52,8 +54,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var folderChapters = _parsingService.GetChapters(folderInfo, localWork.Series, true);
-            var fileChapters = _parsingService.GetChapters(fileInfo, localWork.Series, true);
+            var folderChapters = _parsingService.GetWorks(folderInfo, localWork.Series);
+            var fileChapters = _parsingService.GetWorks(fileInfo, localWork.Series);
 
             if (folderChapters.Empty())
             {
@@ -61,7 +63,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var unexpected = fileChapters.Where(e => folderChapters.All(o => o.Id != e.Id)).ToList();
+            var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
+            var expected = folderChapters
+                .SelectMany(w => seriesWorks.GetChildren(w).Append(w))
+                .Select(w => w.Id)
+                .ToHashSet();
+
+            var unexpected = fileChapters.Where(e => !expected.Contains(e.Id)).ToList();
 
             if (unexpected.Any())
             {
@@ -78,9 +86,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             return ImportSpecDecision.Accept();
         }
 
-        private string FormatChapter(List<Chapter> chapters)
+        private string FormatChapter(List<Work> chapters)
         {
-            return string.Join(", ", chapters.Select(e => $"{e.VolumeNumber}x{e.ChapterNumber:00}"));
+            return string.Join(", ", chapters.Select(e => $"{e.VolumeNumber}x{e.Number:00.##}"));
         }
     }
 }

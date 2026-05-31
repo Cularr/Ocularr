@@ -6,18 +6,19 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 {
     public class PlexMetadata : MetadataBase<PlexMetadataSettings>
     {
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IExternalLinkService _externalLinkService;
 
-        public PlexMetadata(IChapterService chapterService, IMediaFileService mediaFileService, IExternalLinkService externalLinkService)
+        public PlexMetadata(IWorkService workService, IMediaFileService mediaFileService, IExternalLinkService externalLinkService)
         {
-            _chapterService = chapterService;
+            _workService = workService;
             _mediaFileService = mediaFileService;
             _externalLinkService = externalLinkService;
         }
@@ -65,27 +66,26 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 
             if (Settings.ChapterMappings)
             {
-                var chapters = _chapterService.GetChapterBySeries(series.Id);
-                var chapterFiles = _mediaFileService.GetFilesBySeries(series.Id);
+                var workFiles = _mediaFileService.GetFilesBySeries(series.Id);
 
-                foreach (var chapterFile in chapterFiles)
+                foreach (var workFile in workFiles)
                 {
-                    var chaptersInFile = chapters.Where(e => e.ChapterFileId == chapterFile.Id);
-                    var chapterFormat = $"S{chapterFile.VolumeNumber:00}{string.Join("-", chaptersInFile.Select(e => $"E{e.ChapterNumber:00}"))}";
+                    var chaptersInFile = workFile.Works.Value;
+                    var chapterFormat = $"S{workFile.VolumeNumber:00}{string.Join("-", chaptersInFile.Select(e => $"E{e.Number:00.##}"))}";
 
-                    if (chapterFile.VolumeNumber == 0)
+                    if (workFile.VolumeNumber == 0)
                     {
-                        chapterFormat = $"SP{chaptersInFile.First().ChapterNumber:00}";
+                        chapterFormat = $"SP{chaptersInFile.First().Number:00.##}";
                     }
 
-                    content.AppendLine($"Chapter: {chapterFormat}: {chapterFile.RelativePath}");
+                    content.AppendLine($"Chapter: {chapterFormat}: {workFile.RelativePath}");
                 }
             }
 
             return new MetadataFileResult(".plexmatch", content.ToString());
         }
 
-        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
+        public override MetadataFileResult ChapterMetadata(Series series, WorkFile workFile)
         {
             return null;
         }
@@ -95,12 +95,12 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
+        public override List<ImageFileResult> VolumeImages(Series series, Work volume)
         {
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
+        public override List<ImageFileResult> ChapterImages(Series series, WorkFile workFile)
         {
             return new List<ImageFileResult>();
         }

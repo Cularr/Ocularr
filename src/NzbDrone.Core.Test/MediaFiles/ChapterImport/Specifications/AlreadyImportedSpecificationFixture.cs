@@ -11,6 +11,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -19,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private LocalWork _localWork;
         private DownloadClientItem _downloadClientItem;
 
@@ -31,15 +32,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                      .With(s => s.Path = @"C:\Test\Series\30 Rock".AsOsAgnostic())
                                      .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
+            _chapter = Builder<Work>.CreateNew()
                 .With(e => e.VolumeNumber = 1)
+                .With(e => e.FileState = WorkFileState.Direct)
                 .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                 .Build();
 
             _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
-                Chapters = new List<Chapter> { _chapter },
+                Works = new List<Work> { _chapter },
                 Series = _series
             };
 
@@ -50,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         private void GivenHistory(List<ChapterHistory> history)
         {
             Mocker.GetMock<IHistoryService>()
-                .Setup(s => s.FindByChapterId(It.IsAny<int>()))
+                .Setup(s => s.FindByWorkId(It.IsAny<int>()))
                 .Returns(history);
         }
 
@@ -63,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_if_chapter_does_not_have_file()
         {
-            _chapter.ChapterFileId = 0;
+            _chapter.FileState = WorkFileState.Missing;
 
             Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
         }
@@ -73,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             var history = Builder<ChapterHistory>.CreateListOfSize(1)
                 .All()
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _chapter.Id)
                 .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .Build()
                 .ToList();
@@ -88,7 +90,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             var history = Builder<ChapterHistory>.CreateListOfSize(3)
                 .All()
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _chapter.Id)
                 .TheFirst(1)
                 .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow)
@@ -111,7 +113,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
-                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.WorkId = _chapter.Id)
                 .TheFirst(1)
                 .With(h => h.EventType = ChapterHistoryEventType.DownloadFolderImported)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-1))

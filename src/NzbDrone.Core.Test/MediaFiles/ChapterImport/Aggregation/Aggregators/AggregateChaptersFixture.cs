@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
@@ -29,8 +30,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                              };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _series, It.IsAny<bool>(), null))
-                  .Returns(Builder<Chapter>.CreateListOfSize(1).BuildList());
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _series))
+                  .Returns(Builder<Work>.CreateListOfSize(1).BuildList());
 
             Mocker.SetConstant(augmenters.Select(c => c.Object));
         }
@@ -51,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(fileChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(fileChapterInfo, _series), Times.Once());
         }
 
         [Test]
@@ -71,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(fileChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(fileChapterInfo, _series), Times.Once());
         }
 
         [Test]
@@ -90,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(fileChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(fileChapterInfo, _series), Times.Once());
         }
 
         [Test]
@@ -109,7 +110,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(folderChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(folderChapterInfo, _series), Times.Once());
         }
 
         [Test]
@@ -128,7 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(fileChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(fileChapterInfo, _series), Times.Once());
         }
 
         [Test]
@@ -145,8 +146,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(fileChapterInfo, _series, It.IsAny<bool>(), null))
-                  .Returns(new List<Chapter>());
+                  .Setup(s => s.GetWorks(fileChapterInfo, _series))
+                  .Returns(new List<Work>());
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.ParseSpecialChapterTitle(fileChapterInfo, It.IsAny<string>(), _series))
@@ -155,7 +156,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetChapters(specialChapterInfo, _series, localWork.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetWorks(specialChapterInfo, _series), Times.Once());
         }
     }
 }

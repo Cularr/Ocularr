@@ -15,15 +15,16 @@ using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
+namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
 {
     [TestFixture]
-    public class MoveChapterFileFixture : CoreTest<ChapterFileMovingService>
+    public class MoveWorkFileFixture : CoreTest<WorkFileMovingService>
     {
         private Series _series;
-        private ChapterFile _chapterFile;
+        private WorkFile _workFile;
         private LocalWork _localWork;
 
         [SetUp]
@@ -33,18 +34,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
                                      .With(s => s.Path = @"C:\Test\Series\Series".AsOsAgnostic())
                                      .Build();
 
-            _chapterFile = Builder<ChapterFile>.CreateNew()
-                                               .With(f => f.Path = null)
-                                               .With(f => f.RelativePath = @"Volume 1\File.pdf")
-                                               .Build();
+            _workFile = Builder<WorkFile>.CreateNew()
+                                         .With(f => f.Path = null)
+                                         .With(f => f.RelativePath = @"Volume 1\File.pdf")
+                                         .Build();
 
             _localWork = Builder<LocalWork>.CreateNew()
-                                                 .With(l => l.Series = _series)
-                                                 .With(l => l.Chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList())
-                                                 .Build();
+                                           .With(l => l.Series = _series)
+                                           .With(l => l.Works = Builder<Work>.CreateListOfSize(1).Build().ToList())
+                                           .Build();
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildFilePath(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
                   .Returns(@"C:\Test\Series\Series\Volume 01\File Name.pdf".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<UnauthorizedAccessException>();
 
-            Subject.MoveChapterFile(_chapterFile, _localWork);
+            Subject.MoveWorkFile(_workFile, _localWork);
         }
 
         [Test]
@@ -87,13 +88,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<InvalidOperationException>();
 
-            Subject.MoveChapterFile(_chapterFile, _localWork);
+            Subject.MoveWorkFile(_workFile, _localWork);
         }
 
         [Test]
         public void should_notify_on_series_folder_creation()
         {
-            Subject.MoveChapterFile(_chapterFile, _localWork);
+            Subject.MoveWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<ChapterFolderCreatedEvent>(It.Is<ChapterFolderCreatedEvent>(p =>
@@ -104,7 +105,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
         [Test]
         public void should_notify_on_volume_folder_creation()
         {
-            Subject.MoveChapterFile(_chapterFile, _localWork);
+            Subject.MoveWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<ChapterFolderCreatedEvent>(It.Is<ChapterFolderCreatedEvent>(p =>
@@ -119,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterFileMovingServiceTests
                   .Setup(s => s.FolderExists(_series.Path))
                   .Returns(true);
 
-            Subject.MoveChapterFile(_chapterFile, _localWork);
+            Subject.MoveWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<ChapterFolderCreatedEvent>(It.Is<ChapterFolderCreatedEvent>(p =>

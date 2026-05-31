@@ -5,7 +5,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
@@ -13,6 +12,7 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
@@ -21,13 +21,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
     public class AggregationServiceFixture : CoreTest<AggregationService>
     {
         private LocalWork _localWork;
-        private Chapter _chapter;
+        private Work _chapter;
         private ComicMediaInfoModel _mediaInfo;
 
         [SetUp]
         public void Setup()
         {
-            _chapter = new Chapter { Id = 123, SeriesId = 1, VolumeNumber = 3, ChapterNumber = 42 };
+            _chapter = new Work { Id = 123, SeriesId = 1, VolumeNumber = 3, Number = 42 };
             _localWork = new LocalWork
             {
                 Path = @"C:\Test\Manga\opaque.cbz".AsOsAgnostic(),
@@ -36,11 +36,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
             _mediaInfo = new ComicMediaInfoModel { Series = "Test Manga", Volume = 3, Number = "42" };
             Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.GetComicInfo(_localWork.Path)).Returns(_mediaInfo);
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _localWork.Series, false, null))
-                .Returns<ParsedWorkInfo, Series, bool, SearchCriteriaBase>((info, series, scene, criteria) =>
+                .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _localWork.Series))
+                .Returns<ParsedWorkInfo, Series>((info, series) =>
                     info.VolumeNumber == 3 && info.ChapterNumbers.SequenceEqual(new decimal[] { 42 })
-                        ? new List<Chapter> { _chapter }
-                        : new List<Chapter>());
+                        ? new List<Work> { _chapter }
+                        : new List<Work>());
             Mocker.SetConstant<IEnumerable<IAggregateLocalWork>>(new IAggregateLocalWork[]
             {
                 new AggregateChapters(Mocker.GetMock<IParsingService>().Object),
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
 
             augment.Should().NotThrow();
             Mocker.GetMock<IComicFileInfoReader>().Verify(s => s.GetComicInfo(_localWork.Path), Times.Once());
-            _localWork.Chapters.Should().Equal(_chapter);
+            _localWork.Works.Should().Equal(_chapter);
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
 
             Subject.Augment(_localWork, null);
 
-            _localWork.Chapters.Should().Equal(_chapter);
+            _localWork.Works.Should().Equal(_chapter);
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
 
             Subject.Augment(_localWork, null);
 
-            _localWork.Chapters.Should().Equal(_chapter);
+            _localWork.Works.Should().Equal(_chapter);
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(42);
         }
     }

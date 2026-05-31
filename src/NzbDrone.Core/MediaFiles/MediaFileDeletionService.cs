@@ -20,13 +20,13 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteChapterFile(Series series, ChapterFile chapterFile);
+        void DeleteWorkFile(Series series, WorkFile workFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
                                             IExecute<DeleteSeriesFilesCommand>,
                                             IHandleAsync<SeriesDeletedEvent>,
-                                            IHandle<ChapterFileDeletedEvent>
+                                            IHandle<WorkFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
@@ -59,9 +59,9 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void DeleteChapterFile(Series series, ChapterFile chapterFile)
+        public void DeleteWorkFile(Series series, WorkFile workFile)
         {
-            var fullPath = Path.Combine(series.Path, chapterFile.RelativePath);
+            var fullPath = Path.Combine(series.Path, workFile.RelativePath);
             var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Delete the chapter file from the database to clean it up even if the file was already deleted
-            _mediaFileService.Delete(chapterFile, DeleteMediaFileReason.Manual);
+            _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
 
             _eventAggregator.PublishEvent(new DeleteCompletedEvent());
         }
@@ -139,9 +139,9 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-                    foreach (var chapterFile in mediaFiles)
+                    foreach (var workFile in mediaFiles)
                     {
-                        var fullPath = Path.Combine(series.Path, chapterFile.RelativePath);
+                        var fullPath = Path.Combine(series.Path, workFile.RelativePath);
 
                         if (_diskProvider.FileExists(fullPath))
                         {
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.MediaFiles
                                 continue;
                             }
 
-                            _mediaFileService.Delete(chapterFile, DeleteMediaFileReason.Manual);
+                            _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
                         }
                     }
 
@@ -213,16 +213,16 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
-        public void Handle(ChapterFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (!_configService.DeleteEmptyFolders || message.Reason == DeleteMediaFileReason.MissingFromDisk)
             {
                 return;
             }
 
-            var series = message.ChapterFile.Series.Value;
+            var series = message.WorkFile.Series.Value;
             var seriesPath = series.Path;
-            var folder = message.ChapterFile.Path.GetParentPath();
+            var folder = message.WorkFile.Path.GetParentPath();
 
             while (seriesPath.IsParentPath(folder))
             {

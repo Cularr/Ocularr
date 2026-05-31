@@ -11,7 +11,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, ChapterFile>
+    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, WorkFile>
     {
         private Series _series1;
         private Series _series2;
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void get_files_by_series()
         {
-            var files = Builder<ChapterFile>.CreateListOfSize(10)
+            var files = Builder<WorkFile>.CreateListOfSize(10)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_delete_files_by_seriesId()
         {
-            var items = Builder<ChapterFile>.CreateListOfSize(5)
+            var items = Builder<WorkFile>.CreateListOfSize(5)
                 .TheFirst(1)
                 .With(c => c.SeriesId = _series2.Id)
                 .TheRest()

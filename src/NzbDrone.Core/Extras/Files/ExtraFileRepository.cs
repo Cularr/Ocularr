@@ -10,10 +10,10 @@ namespace NzbDrone.Core.Extras.Files
     {
         void DeleteForSeriesIds(List<int> seriesIds);
         void DeleteForVolume(int seriesId, int volumeNumber);
-        void DeleteForChapterFile(int chapterFileId);
+        void DeleteForWorkFile(int workFileId);
         List<TExtraFile> GetFilesBySeries(int seriesId);
         List<TExtraFile> GetFilesByVolume(int seriesId, int volumeNumber);
-        List<TExtraFile> GetFilesByChapterFile(int chapterFileId);
+        List<TExtraFile> GetFilesByWorkFile(int workFileId);
         TExtraFile FindByPath(int seriesId, string path);
     }
 
@@ -35,9 +35,9 @@ namespace NzbDrone.Core.Extras.Files
             Delete(c => c.SeriesId == seriesId && c.VolumeNumber == volumeNumber);
         }
 
-        public void DeleteForChapterFile(int chapterFileId)
+        public void DeleteForWorkFile(int workFileId)
         {
-            Delete(c => c.ChapterFileId == chapterFileId);
+            Delete(c => c.WorkFileId == workFileId);
         }
 
         public List<TExtraFile> GetFilesBySeries(int seriesId)
@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Extras.Files
             return Query(c => c.SeriesId == seriesId && c.VolumeNumber == volumeNumber);
         }
 
-        public List<TExtraFile> GetFilesByChapterFile(int chapterFileId)
+        public List<TExtraFile> GetFilesByWorkFile(int workFileId)
         {
-            return Query(c => c.ChapterFileId == chapterFileId);
+            return Query(c => c.WorkFileId == workFileId);
         }
 
         public TExtraFile FindByPath(int seriesId, string path)

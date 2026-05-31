@@ -7,6 +7,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
@@ -23,16 +24,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                      .With(s => s.Ordering = Order.Hierarchical)
                                      .Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.VolumeNumber = 1)
-                                           .Build()
-                                           .ToList();
+            var chapters = Builder<Work>.CreateListOfSize(1)
+                                        .All()
+                                        .With(e => e.VolumeNumber = 1)
+                                        .Build()
+                                        .ToList();
 
             _localWork = new LocalWork
             {
                 Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
-                Chapters = chapters,
+                Works = chapters,
                 Series = _series,
                 Quality = new QualityModel(Quality.ScanMQ)
             };

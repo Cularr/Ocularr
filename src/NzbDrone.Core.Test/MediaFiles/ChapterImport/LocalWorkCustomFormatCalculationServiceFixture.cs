@@ -14,6 +14,7 @@ using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
@@ -53,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Series = _series,
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
-                Chapters = new List<Chapter> { new Chapter() },
+                Works = new List<Work> { new Work() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
             };
 
@@ -72,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.ParseChapterCustomFormats(_localWork).Should().BeEquivalentTo([_englishCustomFormat]);
@@ -84,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.UpdateChapterCustomFormats(_localWork);

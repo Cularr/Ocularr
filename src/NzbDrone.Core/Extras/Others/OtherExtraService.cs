@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Extras.Others
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<ChapterFile> chapterFiles)
+        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<WorkFile> workFiles)
         {
             return Enumerable.Empty<ExtraFile>();
         }
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Extras.Others
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile)
+        public override IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, WorkFile workFile)
         {
             return Enumerable.Empty<ExtraFile>();
         }
@@ -62,18 +62,18 @@ namespace NzbDrone.Core.Extras.Others
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<WorkFile> workFiles)
         {
             var extraFiles = _otherExtraFileService.GetFilesBySeries(series.Id);
             var movedFiles = new List<OtherExtraFile>();
 
-            foreach (var chapterFile in chapterFiles)
+            foreach (var workFile in workFiles)
             {
-                var extraFilesForChapterFile = extraFiles.Where(m => m.ChapterFileId == chapterFile.Id).ToList();
+                var extraFilesForWorkFile = extraFiles.Where(m => m.WorkFileId == workFile.Id).ToList();
 
-                foreach (var extraFile in extraFilesForChapterFile)
+                foreach (var extraFile in extraFilesForWorkFile)
                 {
-                    movedFiles.AddIfNotNull(MoveFile(series, chapterFile, extraFile));
+                    movedFiles.AddIfNotNull(MoveFile(series, workFile, extraFile));
                 }
             }
 
@@ -82,15 +82,15 @@ namespace NzbDrone.Core.Extras.Others
             return movedFiles;
         }
 
-        public override bool CanImportFile(LocalWork localWork, ChapterFile chapterFile, string path, string extension, bool readOnly)
+        public override bool CanImportFile(LocalWork localWork, WorkFile workFile, string path, string extension, bool readOnly)
         {
             return true;
         }
 
-        public override IEnumerable<ExtraFile> ImportFiles(LocalWork localWork, ChapterFile chapterFile, List<string> files, bool isReadOnly)
+        public override IEnumerable<ExtraFile> ImportFiles(LocalWork localWork, WorkFile workFile, List<string> files, bool isReadOnly)
         {
             var importedFiles = new List<ExtraFile>();
-            var filteredFiles = files.Where(f => CanImportFile(localWork, chapterFile, f, Path.GetExtension(f), isReadOnly)).ToList();
+            var filteredFiles = files.Where(f => CanImportFile(localWork, workFile, f, Path.GetExtension(f), isReadOnly)).ToList();
             var sourcePath = localWork.Path;
             var sourceFolder = _diskProvider.GetParentFolder(sourcePath);
             var sourceFileName = Path.GetFileNameWithoutExtension(sourcePath);
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Extras.Others
                 try
                 {
                     var suffix = GetSuffix(copy, matchingFiles.Count > 1);
-                    var extraFile = ImportFile(localWork.Series, chapterFile, file, isReadOnly, Path.GetExtension(file), suffix);
+                    var extraFile = ImportFile(localWork.Series, workFile, file, isReadOnly, Path.GetExtension(file), suffix);
                     _mediaFileAttributeService.SetFilePermissions(file);
                     _otherExtraFileService.Upsert(extraFile);
                     importedFiles.Add(extraFile);

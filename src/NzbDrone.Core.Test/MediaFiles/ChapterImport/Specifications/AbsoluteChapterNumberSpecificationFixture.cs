@@ -8,6 +8,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -26,17 +27,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                      .With(s => s.Path = @"C:\Test\Series\30 Rock".AsOsAgnostic())
                                      .Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
-                                           .Build()
-                                           .ToList();
+            var chapters = Builder<Work>.CreateListOfSize(1)
+                                        .All()
+                                        .With(e => e.VolumeNumber = 1)
+                                        .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
+                                        .Build()
+                                        .ToList();
 
             _localWork = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
-                Chapters = chapters,
+                Works = chapters,
                 Series = _series
             };
 
@@ -48,7 +49,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_when_absolute_chapter_number_is_null()
         {
-            _localWork.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Works.First().AbsoluteNumber = null;
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
@@ -56,8 +57,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_when_did_not_air_recently_but_absolute_chapter_number_is_null()
         {
-            _localWork.Chapters.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
-            _localWork.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Works.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
+            _localWork.Works.First().AbsoluteNumber = null;
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_when_absolute_chapter_number_is_not_required()
         {
-            _localWork.Chapters.First().AbsoluteChapterNumber = null;
+            _localWork.Works.First().AbsoluteNumber = null;
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.RequiresAbsoluteChapterNumber())

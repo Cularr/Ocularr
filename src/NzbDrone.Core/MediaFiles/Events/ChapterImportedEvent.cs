@@ -8,13 +8,13 @@ namespace NzbDrone.Core.MediaFiles.Events
     public class ChapterImportedEvent : IEvent
     {
         public LocalWork ChapterInfo { get; private set; }
-        public ChapterFile ImportedChapter { get; private set; }
-        public List<DeletedChapterFile> OldFiles { get; private set; }
+        public WorkFile ImportedChapter { get; private set; }
+        public List<DeletedWorkFile> OldFiles { get; private set; }
         public bool NewDownload { get; private set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; private set; }
 
-        public ChapterImportedEvent(LocalWork chapterInfo, ChapterFile importedChapter, List<DeletedChapterFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
+        public ChapterImportedEvent(LocalWork chapterInfo, WorkFile importedChapter, List<DeletedWorkFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
         {
             ChapterInfo = chapterInfo;
             ImportedChapter = importedChapter;

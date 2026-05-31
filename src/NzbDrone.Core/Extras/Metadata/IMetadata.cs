@@ -3,18 +3,19 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.ThingiProvider;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Extras.Metadata
 {
     public interface IMetadata : IProvider
     {
-        string GetFilenameAfterMove(Series series, ChapterFile chapterFile, MetadataFile metadataFile);
+        string GetFilenameAfterMove(Series series, WorkFile workFile, MetadataFile metadataFile);
         MetadataFile FindMetadataFile(Series series, string path);
         MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason);
-        MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile);
+        MetadataFileResult ChapterMetadata(Series series, WorkFile workFile);
         List<ImageFileResult> SeriesImages(Series series);
-        List<ImageFileResult> VolumeImages(Series series, Volume volume);
-        List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile);
+        List<ImageFileResult> VolumeImages(Series series, Work volume);
+        List<ImageFileResult> ChapterImages(Series series, WorkFile workFile);
     }
 
     public enum SeriesMetadataReason

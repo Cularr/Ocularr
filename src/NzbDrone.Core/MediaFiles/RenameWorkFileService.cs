@@ -12,52 +12,53 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IRenameChapterFileService
+    public interface IRenameWorkFileService
     {
-        List<RenameChapterFilePreview> GetRenamePreviews(int seriesId);
-        List<RenameChapterFilePreview> GetRenamePreviews(int seriesId, int volumeNumber);
-        List<RenameChapterFilePreview> GetRenamePreviews(List<int> seriesIds);
+        List<RenameWorkFilePreview> GetRenamePreviews(int seriesId);
+        List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeNumber);
+        List<RenameWorkFilePreview> GetRenamePreviews(List<int> seriesIds);
     }
 
-    public class RenameChapterFileService : IRenameChapterFileService,
+    public class RenameWorkFileService : IRenameWorkFileService,
                                             IExecute<RenameFilesCommand>,
                                             IExecute<RenameSeriesCommand>
     {
         private readonly ISeriesService _seriesService;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMoveChapterFiles _chapterFileMover;
+        private readonly IMoveWorkFiles _workFileMover;
         private readonly IEventAggregator _eventAggregator;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public RenameChapterFileService(ISeriesService seriesService,
+        public RenameWorkFileService(ISeriesService seriesService,
                                         IMediaFileService mediaFileService,
-                                        IMoveChapterFiles chapterFileMover,
+                                        IMoveWorkFiles workFileMover,
                                         IEventAggregator eventAggregator,
-                                        IChapterService chapterService,
+                                        IWorkService workService,
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
                                         Logger logger)
         {
             _seriesService = seriesService;
             _mediaFileService = mediaFileService;
-            _chapterFileMover = chapterFileMover;
+            _workFileMover = workFileMover;
             _eventAggregator = eventAggregator;
-            _chapterService = chapterService;
+            _workService = workService;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
             _logger = logger;
         }
 
-        public List<RenameChapterFilePreview> GetRenamePreviews(int seriesId)
+        public List<RenameWorkFilePreview> GetRenamePreviews(int seriesId)
         {
             var series = _seriesService.GetSeries(seriesId);
-            var chapters = _chapterService.GetChapterBySeries(seriesId);
+            var chapters = _workService.GetWorksBySeries(seriesId);
             var files = _mediaFileService.GetFilesBySeries(seriesId);
 
             return GetPreviews(series, chapters, files)
@@ -66,20 +67,20 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        public List<RenameChapterFilePreview> GetRenamePreviews(int seriesId, int volumeNumber)
+        public List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeNumber)
         {
             var series = _seriesService.GetSeries(seriesId);
-            var chapters = _chapterService.GetChaptersByVolume(seriesId, volumeNumber);
+            var chapters = _workService.GetWorksByVolume(seriesId, volumeNumber);
             var files = _mediaFileService.GetFilesByVolume(seriesId, volumeNumber);
 
             return GetPreviews(series, chapters, files)
                 .OrderByDescending(e => e.ChapterNumbers.First()).ToList();
         }
 
-        public List<RenameChapterFilePreview> GetRenamePreviews(List<int> seriesIds)
+        public List<RenameWorkFilePreview> GetRenamePreviews(List<int> seriesIds)
         {
             var seriesList = _seriesService.GetSeries(seriesIds);
-            var chaptersList = _chapterService.GetChaptersBySeries(seriesIds).ToLookup(e => e.SeriesId);
+            var chaptersList = _workService.GetWorksBySeries(seriesIds).ToLookup(e => e.SeriesId);
             var filesList = _mediaFileService.GetFilesBySeriesIds(seriesIds).ToLookup(f => f.SeriesId);
 
             return seriesList.SelectMany(series =>
@@ -95,31 +96,32 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        private IEnumerable<RenameChapterFilePreview> GetPreviews(Series series, List<Chapter> chapters, List<ChapterFile> files)
+        private IEnumerable<RenameWorkFilePreview> GetPreviews(Series series, List<Work> chapters, List<WorkFile> files)
         {
             foreach (var f in files)
             {
                 var file = f;
-                var chaptersInFile = chapters.Where(e => e.ChapterFileId == file.Id).ToList();
-                var chapterFilePath = Path.Combine(series.Path, file.RelativePath);
+                var workIdsInFile = file.Works.Value.Select(w => w.Id).ToHashSet();
+                var chaptersInFile = chapters.Where(e => workIdsInFile.Contains(e.Id)).ToList();
+                var workFilePath = Path.Combine(series.Path, file.RelativePath);
 
                 if (!chaptersInFile.Any())
                 {
-                    _logger.Warn("File ({0}) is not linked to any chapters", chapterFilePath);
+                    _logger.Warn("File ({0}) is not linked to any chapters", workFilePath);
                     continue;
                 }
 
                 var volumeNumber = chaptersInFile.First().VolumeNumber;
-                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, Path.GetExtension(chapterFilePath));
+                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, Path.GetExtension(workFilePath));
 
-                if (!chapterFilePath.PathEquals(newPath, StringComparison.Ordinal))
+                if (!workFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {
-                    yield return new RenameChapterFilePreview
+                    yield return new RenameWorkFilePreview
                     {
                         SeriesId = series.Id,
                         VolumeNumber = volumeNumber,
-                        ChapterNumbers = chaptersInFile.Select(e => e.ChapterNumber).ToList(),
-                        ChapterFileId = file.Id,
+                        ChapterNumbers = chaptersInFile.Select(e => e.Number ?? 0).ToList(),
+                        WorkFileId = file.Id,
                         ExistingPath = file.RelativePath,
                         NewPath = series.Path.GetRelativePath(newPath)
                     };
@@ -127,32 +129,32 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private List<RenamedChapterFile> RenameFiles(List<ChapterFile> chapterFiles, Series series)
+        private List<RenamedWorkFile> RenameFiles(List<WorkFile> workFiles, Series series)
         {
-            var renamed = new List<RenamedChapterFile>();
+            var renamed = new List<RenamedWorkFile>();
 
-            foreach (var chapterFile in chapterFiles)
+            foreach (var workFile in workFiles)
             {
-                var previousRelativePath = chapterFile.RelativePath;
-                var previousPath = Path.Combine(series.Path, chapterFile.RelativePath);
+                var previousRelativePath = workFile.RelativePath;
+                var previousPath = Path.Combine(series.Path, workFile.RelativePath);
 
                 try
                 {
-                    _logger.Debug("Renaming chapter file: {0}", chapterFile);
-                    _chapterFileMover.MoveChapterFile(chapterFile, series);
+                    _logger.Debug("Renaming chapter file: {0}", workFile);
+                    _workFileMover.MoveWorkFile(workFile, series);
 
-                    _mediaFileService.Update(chapterFile);
+                    _mediaFileService.Update(workFile);
 
-                    renamed.Add(new RenamedChapterFile
+                    renamed.Add(new RenamedWorkFile
                                 {
-                                    ChapterFile = chapterFile,
+                                    WorkFile = workFile,
                                     PreviousRelativePath = previousRelativePath,
                                     PreviousPath = previousPath
                                 });
 
-                    _logger.Debug("Renamed chapter file: {0}", chapterFile);
+                    _logger.Debug("Renamed chapter file: {0}", workFile);
 
-                    _eventAggregator.PublishEvent(new ChapterFileRenamedEvent(series, chapterFile, previousPath));
+                    _eventAggregator.PublishEvent(new WorkFileRenamedEvent(series, workFile, previousPath));
                 }
                 catch (FileAlreadyExistsException ex)
                 {
@@ -181,10 +183,10 @@ namespace NzbDrone.Core.MediaFiles
         public void Execute(RenameFilesCommand message)
         {
             var series = _seriesService.GetSeries(message.SeriesId);
-            var chapterFiles = _mediaFileService.Get(message.Files);
+            var workFiles = _mediaFileService.Get(message.Files);
 
-            _logger.ProgressInfo("Renaming {0} files for {1}", chapterFiles.Count, series.Title);
-            var renamedFiles = RenameFiles(chapterFiles, series);
+            _logger.ProgressInfo("Renaming {0} files for {1}", workFiles.Count, series.Title);
+            var renamedFiles = RenameFiles(workFiles, series);
             _logger.ProgressInfo("{0} selected chapter files renamed for {1}", renamedFiles.Count, series.Title);
 
             _eventAggregator.PublishEvent(new RenameCompletedEvent());
@@ -197,9 +199,9 @@ namespace NzbDrone.Core.MediaFiles
 
             foreach (var series in seriesToRename)
             {
-                var chapterFiles = _mediaFileService.GetFilesBySeries(series.Id);
+                var workFiles = _mediaFileService.GetFilesBySeries(series.Id);
                 _logger.ProgressInfo("Renaming all files in series: {0}", series.Title);
-                var renamedFiles = RenameFiles(chapterFiles, series);
+                var renamedFiles = RenameFiles(workFiles, series);
                 _logger.ProgressInfo("{0} chapter files renamed for {1}", renamedFiles.Count, series.Title);
             }
 

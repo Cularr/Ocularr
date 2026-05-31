@@ -24,11 +24,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 chapterInfo.SplitPart?.ToString() ?? "?",
                 chapterInfo.SplitTotal.HasValue ? $"/{chapterInfo.SplitTotal}" : "");
 
-            var existingSplitFiles = new List<ChapterFile>(localWork.Chapters.Count * 3);
-            foreach (var chapter in localWork.Chapters)
+            var existingSplitFiles = new List<WorkFile>(localWork.Works.Count * 3);
+
+            foreach (var chapter in localWork.Works)
             {
-                var chapterFiles = mediaFileService.GetSplitFilesForChapter(chapter.Id);
-                existingSplitFiles.AddRange(chapterFiles);
+                var workFiles = mediaFileService.GetFilesByWork(chapter.Id);
+                existingSplitFiles.AddRange(workFiles);
             }
 
             var validationResult = splitChapterValidator.ValidateForImport(localWork, existingSplitFiles);

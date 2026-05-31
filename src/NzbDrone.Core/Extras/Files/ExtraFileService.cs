@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Extras.Files
         where TExtraFile : ExtraFile, new()
     {
         List<TExtraFile> GetFilesBySeries(int seriesId);
-        List<TExtraFile> GetFilesByChapterFile(int chapterFileId);
+        List<TExtraFile> GetFilesByWorkFile(int workFileId);
         TExtraFile FindByPath(int seriesId, string path);
         void Upsert(TExtraFile extraFile);
         void Upsert(List<TExtraFile> extraFiles);
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Extras.Files
 
     public abstract class ExtraFileService<TExtraFile> : IExtraFileService<TExtraFile>,
                                                          IHandleAsync<SeriesDeletedEvent>,
-                                                         IHandle<ChapterFileDeletedEvent>
+                                                         IHandle<WorkFileDeletedEvent>
         where TExtraFile : ExtraFile, new()
     {
         private readonly IExtraFileRepository<TExtraFile> _repository;
@@ -54,9 +54,9 @@ namespace NzbDrone.Core.Extras.Files
             return _repository.GetFilesBySeries(seriesId);
         }
 
-        public List<TExtraFile> GetFilesByChapterFile(int chapterFileId)
+        public List<TExtraFile> GetFilesByWorkFile(int workFileId)
         {
-            return _repository.GetFilesByChapterFile(chapterFileId);
+            return _repository.GetFilesByWorkFile(workFileId);
         }
 
         public TExtraFile FindByPath(int seriesId, string path)
@@ -101,9 +101,9 @@ namespace NzbDrone.Core.Extras.Files
             _repository.DeleteForSeriesIds(message.Series.Select(m => m.Id).ToList());
         }
 
-        public void Handle(ChapterFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
-            var chapterFile = message.ChapterFile;
+            var workFile = message.WorkFile;
 
             if (message.Reason == DeleteMediaFileReason.NoLinkedChapters)
             {
@@ -111,9 +111,9 @@ namespace NzbDrone.Core.Extras.Files
             }
             else
             {
-                var series = _seriesService.GetSeries(message.ChapterFile.SeriesId);
+                var series = _seriesService.GetSeries(message.WorkFile.SeriesId);
 
-                foreach (var extra in _repository.GetFilesByChapterFile(chapterFile.Id))
+                foreach (var extra in _repository.GetFilesByWorkFile(workFile.Id))
                 {
                     var path = Path.Combine(series.Path, extra.RelativePath);
 
@@ -126,8 +126,8 @@ namespace NzbDrone.Core.Extras.Files
                 }
             }
 
-            _logger.Debug("Deleting Extra from database for chapter file: {0}", chapterFile);
-            _repository.DeleteForChapterFile(chapterFile.Id);
+            _logger.Debug("Deleting Extra from database for chapter file: {0}", workFile);
+            _repository.DeleteForWorkFile(workFile.Id);
         }
     }
 }

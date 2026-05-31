@@ -3,7 +3,7 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.MediaFiles.Commands
 {
-    public class RetagChapterFilesCommand : Command
+    public class RetagWorkFilesCommand : Command
     {
         public int SeriesId { get; set; }
         public List<int> Files { get; set; }
@@ -11,11 +11,11 @@ namespace NzbDrone.Core.MediaFiles.Commands
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;
 
-        public RetagChapterFilesCommand()
+        public RetagWorkFilesCommand()
         {
         }
 
-        public RetagChapterFilesCommand(int seriesId, List<int> files)
+        public RetagWorkFilesCommand(int seriesId, List<int> files)
         {
             SeriesId = seriesId;
             Files = files;
