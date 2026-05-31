@@ -1,29 +1,30 @@
+using System.Collections.Generic;
 using System.Linq;
 using NLog;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download
 {
     public class RedownloadFailedDownloadService : IHandle<DownloadFailedEvent>
     {
         private readonly IConfigService _configService;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
         public RedownloadFailedDownloadService(IConfigService configService,
-                                               IChapterService chapterService,
+                                               IWorkService workService,
                                                IManageCommandQueue commandQueueManager,
                                                Logger logger)
         {
             _configService = configService;
-            _chapterService = chapterService;
+            _workService = workService;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
@@ -58,17 +59,17 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var volumeNumber = _chapterService.GetChapter(message.ChapterIds.First()).VolumeNumber;
-            var chaptersInVolume = _chapterService.GetChaptersByVolume(message.SeriesId, volumeNumber);
+            var volumeNumber = _workService.GetWork(message.ChapterIds.First()).VolumeNumber;
+            var chaptersInVolume = volumeNumber.HasValue ? _workService.GetWorksByVolume(message.SeriesId, volumeNumber.Value) : new List<Work>();
 
-            if (message.ChapterIds.Count == chaptersInVolume.Count)
+            if (volumeNumber.HasValue && message.ChapterIds.Count == chaptersInVolume.Count)
             {
                 _logger.Debug("Failed download was entire volume, searching again");
 
                 _commandQueueManager.Push(new VolumeSearchCommand
                 {
                     SeriesId = message.SeriesId,
-                    VolumeNumber = volumeNumber
+                    VolumeNumber = volumeNumber.Value
                 });
 
                 return;

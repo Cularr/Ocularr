@@ -221,8 +221,8 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
 
         private bool ToBeQueuedFirst(RemoteWork remoteWork)
         {
-            if ((remoteWork.IsRecentChapter() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
-                (!remoteWork.IsRecentChapter() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
+            if ((remoteWork.IsRecentWork() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
+                (!remoteWork.IsRecentWork() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
             {
                 return true;
             }

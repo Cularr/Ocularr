@@ -14,6 +14,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download
 {
@@ -33,7 +34,7 @@ namespace NzbDrone.Core.Download
         private readonly IParsingService _parsingService;
         private readonly ISeriesService _seriesService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IRejectedImportService _rejectedImportService;
         private readonly Logger _logger;
@@ -45,7 +46,7 @@ namespace NzbDrone.Core.Download
                                         IParsingService parsingService,
                                         ISeriesService seriesService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
-                                        IChapterService chapterService,
+                                        IWorkService workService,
                                         IMediaFileService mediaFileService,
                                         IRejectedImportService rejectedImportService,
                                         Logger logger)
@@ -57,7 +58,7 @@ namespace NzbDrone.Core.Download
             _parsingService = parsingService;
             _seriesService = seriesService;
             _trackedDownloadAlreadyImported = trackedDownloadAlreadyImported;
-            _chapterService = chapterService;
+            _workService = workService;
             _mediaFileService = mediaFileService;
             _rejectedImportService = rejectedImportService;
             _logger = logger;
@@ -212,9 +213,9 @@ namespace NzbDrone.Core.Download
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
             var allChaptersImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .SelectMany(c => c.ImportDecision.LocalWork.Chapters)
+                                                   .SelectMany(c => c.ImportDecision.LocalWork.Works)
                                                    .Count() >= Math.Max(1,
-                                          trackedDownload.RemoteWork.Chapters.Count);
+                                          trackedDownload.RemoteWork.Works.Count);
 
             var historyItems = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId)
                 .OrderByDescending(h => h.Date)
@@ -230,7 +231,7 @@ namespace NzbDrone.Core.Download
 
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
                     trackedDownload.RemoteWork.Series.Id,
-                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.ChapterFile).ToList(),
+                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.WorkFile).ToList(),
                     releaseInfo));
 
                 return true;
@@ -269,8 +270,8 @@ namespace NzbDrone.Core.Download
                            .Log();
                 }
 
-                var chapters = _chapterService.GetChapters(trackedDownload.RemoteWork.Chapters.Select(e => e.Id));
-                var files = _mediaFileService.GetFiles(chapters.Select(e => e.ChapterFileId).Where(i => i > 0).Distinct());
+                var chapters = _workService.GetWorks(trackedDownload.RemoteWork.Works.Select(e => e.Id));
+                var files = chapters.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value).DistinctBy(f => f.Id).ToList();
 
                 trackedDownload.State = TrackedDownloadState.Imported;
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork.Series.Id, files, releaseInfo));

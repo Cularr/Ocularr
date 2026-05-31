@@ -15,6 +15,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.TrackedDownloads
 {
@@ -32,7 +33,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                      DownloadId = "35238",
                      SourceTitle = "Comic Series Vol.01",
                      SeriesId = 5,
-                     ChapterId = 4
+                     WorkId = 4
                 }
                 });
         }
@@ -45,7 +46,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -82,7 +83,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
-            trackedDownload.RemoteWork.Chapters.First().Id.Should().Be(4);
+            trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
             trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(1);
         }
@@ -95,7 +96,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 DownloadId = "35238",
                 SourceTitle = "Comic Series Vol.01",
                 SeriesId = 5,
-                ChapterId = 4,
+                WorkId = 4,
                 EventType = ChapterHistoryEventType.Grabbed,
             };
             chapterHistory.Data.Add("indexer", "MyIndexer (Prowlarr)");
@@ -122,7 +123,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -167,7 +168,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -186,7 +187,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                      DownloadId = "35238",
                      SourceTitle = "Comic Series Special",
                      SeriesId = 5,
-                     ChapterId = 4
+                     WorkId = 4
                 }
                 });
 
@@ -222,7 +223,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
-            trackedDownload.RemoteWork.Chapters.First().Id.Should().Be(4);
+            trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(0);
             trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(0);
         }
@@ -235,7 +236,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -279,7 +280,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new ChapterInfoRefreshedEvent(remoteWork.Series, new List<Chapter>(), new List<Chapter>(), remoteWork.Chapters));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Series, new List<Work>(), new List<Work>(), remoteWork.Works));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -294,7 +295,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -338,7 +339,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new ChapterInfoRefreshedEvent(remoteWork.Series, new List<Chapter>(), new List<Chapter>(), remoteWork.Chapters));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Series, new List<Work>(), new List<Work>(), remoteWork.Works));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -353,7 +354,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Chapters = new List<Chapter> { new Chapter { Id = 4 } },
+                Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -422,7 +423,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series { Id = 5 },
-                Chapters = [new Chapter { Id = 4 }],
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo
                 {
                     SeriesTitle = "TV Series",
@@ -488,7 +489,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series { Id = 5 },
-                Chapters = [new Chapter { Id = 4 }],
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo
                 {
                     SeriesTitle = "TV Series",
@@ -525,7 +526,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
-            trackedDownload.RemoteWork.Chapters.First().Id.Should().Be(4);
+            trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
             trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(1);
         }

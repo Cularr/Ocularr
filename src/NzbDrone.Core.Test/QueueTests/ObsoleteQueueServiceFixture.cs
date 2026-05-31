@@ -10,6 +10,7 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.QueueTests
 {
@@ -31,16 +32,16 @@ namespace NzbDrone.Core.Test.QueueTests
             var series = Builder<Series>.CreateNew()
                                         .Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(3)
-                                          .All()
-                                          .With(e => e.SeriesId = series.Id)
-                                          .Build();
+            var chapters = Builder<Work>.CreateListOfSize(3)
+                                        .All()
+                                        .With(e => e.SeriesId = series.Id)
+                                        .Build();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                   .With(r => r.Series = series)
-                                                   .With(r => r.Chapters = new List<Chapter>(chapters))
-                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo())
-                                                   .Build();
+                                                .With(r => r.Series = series)
+                                                .With(r => r.Works = new List<Work>(chapters))
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo())
+                                                .Build();
 
             _trackedDownloads = Builder<TrackedDownload>.CreateListOfSize(1)
                 .All()

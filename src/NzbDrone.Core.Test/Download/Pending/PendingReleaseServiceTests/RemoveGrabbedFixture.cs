@@ -14,6 +14,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 {
@@ -22,7 +23,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     {
         private DownloadDecision _temporarilyRejected;
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private QualityProfile _profile;
         private ReleaseInfo _release;
         private ParsedWorkInfo _parsedWorkInfo;
@@ -35,8 +36,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                       .Build();
+            _chapter = Builder<Work>.CreateNew()
+                                    .Build();
 
             _profile = new QualityProfile
             {
@@ -55,12 +56,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
-                                                           .With(h => h.Quality = new QualityModel(Quality.ScanMQ))
-                                                           .With(h => h.ReleaseDate = null)
-                                                           .Build();
+                                                     .With(h => h.Quality = new QualityModel(Quality.ScanMQ))
+                                                     .With(h => h.ReleaseDate = null)
+                                                     .Build();
 
             _remoteWork = new RemoteWork();
-            _remoteWork.Chapters = new List<Chapter> { _chapter };
+            _remoteWork.Works = new List<Work> { _chapter };
             _remoteWork.Series = _series;
             _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
             _remoteWork.Release = _release;
@@ -87,11 +88,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteWork { Chapters = new List<Chapter> { _chapter } });
+                  .Returns(new RemoteWork { Works = new List<Work> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _series, true, null))
-                  .Returns(new List<Chapter> { _chapter });
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _series))
+                  .Returns(new List<Work> { _chapter });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -104,11 +105,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             parsedWorkInfo.Quality = quality;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
-                                                   .All()
-                                                   .With(h => h.SeriesId = _series.Id)
-                                                   .With(h => h.Release = _release.JsonClone())
-                                                   .With(h => h.ParsedWorkInfo = parsedWorkInfo)
-                                                   .Build();
+                                                      .All()
+                                                      .With(h => h.SeriesId = _series.Id)
+                                                      .With(h => h.Release = _release.JsonClone())
+                                                      .With(h => h.ParsedWorkInfo = parsedWorkInfo)
+                                                      .Build();
 
             _heldReleases.AddRange(heldReleases);
         }

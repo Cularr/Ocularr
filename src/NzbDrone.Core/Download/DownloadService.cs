@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Download
         private async Task DownloadReport(RemoteWork remoteWork, IDownloadClient downloadClient)
         {
             Ensure.That(remoteWork.Series, () => remoteWork.Series).IsNotNull();
-            Ensure.That(remoteWork.Chapters, () => remoteWork.Chapters).HasItems();
+            Ensure.That(remoteWork.Works, () => remoteWork.Works).HasItems();
 
             var downloadTitle = remoteWork.Release.Title;
 

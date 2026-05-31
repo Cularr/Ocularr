@@ -4,6 +4,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.History
 {
@@ -21,12 +22,12 @@ namespace NzbDrone.Core.History
             Data = new Dictionary<string, string>();
         }
 
-        public int ChapterId { get; set; }
+        public int WorkId { get; set; }
         public int SeriesId { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
-        public Chapter Chapter { get; set; }
+        public Work Work { get; set; }
         public Series Series { get; set; }
         public ChapterHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
@@ -41,8 +42,8 @@ namespace NzbDrone.Core.History
         SeriesFolderImported = 2,
         DownloadFolderImported = 3,
         DownloadFailed = 4,
-        ChapterFileDeleted = 5,
-        ChapterFileRenamed = 6,
+        WorkFileDeleted = 5,
+        WorkFileRenamed = 6,
         DownloadIgnored = 7
     }
 }

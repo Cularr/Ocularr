@@ -16,6 +16,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
@@ -31,22 +32,22 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
                 .Returns<List<DownloadDecision>>(v => v);
         }
 
-        private Chapter GetChapter(int id)
+        private Work GetChapter(int id)
         {
-            return Builder<Chapter>.CreateNew()
+            return Builder<Work>.CreateNew()
                             .With(e => e.Id = id)
-                            .With(e => e.ChapterNumber = id)
+                            .With(e => e.Number = id)
                             .Build();
         }
 
-        private RemoteWork GetRemoteWork(List<Chapter> chapters, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
+        private RemoteWork GetRemoteWork(List<Work> chapters, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
         {
             var remoteWork = new RemoteWork();
             remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             remoteWork.ParsedWorkInfo.Quality = quality;
 
-            remoteWork.Chapters = new List<Chapter>();
-            remoteWork.Chapters.AddRange(chapters);
+            remoteWork.Works = new List<Work>();
+            remoteWork.Works.AddRange(chapters);
 
             remoteWork.Release = new ReleaseInfo();
             remoteWork.Release.DownloadProtocol = downloadProtocol;
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_download_report_if_chapter_was_not_already_downloaded()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_only_download_chapter_once()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -90,11 +91,11 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_download_if_any_chapter_was_already_downloaded()
         {
             var remoteWork1 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(1) },
+                                                    new List<Work> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var remoteWork2 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(1), GetChapter(2) },
+                                                    new List<Work> { GetChapter(1), GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -108,7 +109,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_return_downloaded_reports()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -123,11 +124,11 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_return_all_downloaded_reports()
         {
             var remoteWork1 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(1) },
+                                                    new List<Work> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var remoteWork2 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(2) },
+                                                    new List<Work> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -143,15 +144,15 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_only_return_downloaded_reports()
         {
             var remoteWork1 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(1) },
+                                                    new List<Work> { GetChapter(1) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var remoteWork2 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(2) },
+                                                    new List<Work> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var remoteWork3 = GetRemoteWork(
-                                                    new List<Chapter> { GetChapter(2) },
+                                                    new List<Work> { GetChapter(2) },
                                                     new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -167,7 +168,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_add_to_downloaded_list_when_download_fails()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -195,7 +196,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_grab_if_pending()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -208,7 +209,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_add_to_pending_if_chapter_was_grabbed()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -222,7 +223,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_add_to_pending_even_if_already_added_to_pending()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -236,7 +237,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_add_to_failed_if_already_failed_for_that_protocol()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();
@@ -253,7 +254,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_add_to_failed_if_failed_for_a_different_protocol()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Usenet);
             var remoteWork2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ), DownloadProtocol.Torrent);
 
@@ -272,7 +273,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
-            var chapters = new List<Chapter> { GetChapter(1) };
+            var chapters = new List<Work> { GetChapter(1) };
             var remoteWork = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
 
             var decisions = new List<DownloadDecision>();

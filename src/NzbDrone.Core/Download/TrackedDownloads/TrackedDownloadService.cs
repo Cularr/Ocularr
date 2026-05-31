@@ -13,6 +13,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download.TrackedDownloads
 {
@@ -28,7 +29,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
     public class TrackedDownloadService : ITrackedDownloadService,
                                           IHandle<ChapterGrabbedEvent>,
-                                          IHandle<ChapterInfoRefreshedEvent>,
+                                          IHandle<WorkInfoRefreshedEvent>,
                                           IHandle<SeriesAddedEvent>,
                                           IHandle<SeriesEditedEvent>,
                                           IHandle<SeriesBulkEditedEvent>,
@@ -153,7 +154,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                     if (parsedWorkInfo == null ||
                         trackedDownload.RemoteWork?.Series == null ||
-                        trackedDownload.RemoteWork.Chapters.Empty())
+                        trackedDownload.RemoteWork.Works.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special.
                         // Resolve bakaId and externalIds from history series to improve match accuracy.
@@ -183,7 +184,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                             trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
                                 firstHistoryItem.SeriesId,
                                 historyItems.Where(v => v.EventType == ChapterHistoryEventType.Grabbed)
-                                    .Select(h => h.ChapterId).Distinct());
+                                    .Select(h => h.WorkId).Distinct());
                         }
                     }
 
@@ -312,15 +313,15 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(ChapterInfoRefreshedEvent message)
+        public void Handle(WorkInfoRefreshedEvent message)
         {
             var needsToUpdate = false;
 
             foreach (var chapter in message.Removed)
             {
                 var cachedItems = _cache.Values.Where(t =>
-                                            t.RemoteWork?.Chapters != null &&
-                                            t.RemoteWork.Chapters.Any(e => e.Id == chapter.Id))
+                                            t.RemoteWork?.Works != null &&
+                                            t.RemoteWork.Works.Any(e => e.Id == chapter.Id))
                                         .ToList();
 
                 if (cachedItems.Any())

@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Blocklisting
             var blocklist = new Blocklist
                             {
                                 SeriesId = remoteWork.Series.Id,
-                                ChapterIds = remoteWork.Chapters.Select(e => e.Id).ToList(),
+                                ChapterIds = remoteWork.Works.Select(e => e.Id).ToList(),
                                 SourceTitle =  remoteWork.Release.Title,
                                 Quality = remoteWork.ParsedWorkInfo.Quality,
                                 Date = DateTime.UtcNow,

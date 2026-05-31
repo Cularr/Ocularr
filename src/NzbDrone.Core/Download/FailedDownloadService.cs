@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Download
             {
                 if (history.EventType == ChapterHistoryEventType.Grabbed)
                 {
-                    PublishDownloadFailedEvent(history, new List<int> { history.ChapterId }, message, source, skipRedownload: skipRedownload);
+                    PublishDownloadFailedEvent(history, new List<int> { history.WorkId }, message, source, skipRedownload: skipRedownload);
                     return;
                 }
 
@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Download
 
         private List<int> GetChapterIds(List<ChapterHistory> historyItems)
         {
-            return historyItems.Select(h => h.ChapterId).Distinct().ToList();
+            return historyItems.Select(h => h.WorkId).Distinct().ToList();
         }
 
         private List<ChapterHistory> GetGrabbedHistory(string downloadId)

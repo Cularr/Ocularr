@@ -10,6 +10,7 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 {
@@ -17,15 +18,15 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemovePendingFixture : CoreTest<PendingReleaseService>
     {
         private List<PendingRelease> _pending;
-        private Chapter _chapter;
+        private Work _chapter;
 
         [SetUp]
         public void Setup()
         {
             _pending = new List<PendingRelease>();
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                       .Build();
+            _chapter = Builder<Work>.CreateNew()
+                                    .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()
                  .Setup(s => s.AllBySeriesId(It.IsAny<int>()))
@@ -45,11 +46,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteWork { Chapters = new List<Chapter> { _chapter } });
+                  .Returns(new RemoteWork { Works = new List<Work> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null))
-                  .Returns(new List<Chapter> { _chapter });
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()))
+                  .Returns(new List<Work> { _chapter });
         }
 
         private void AddPending(int id, int volumeNumber, int[] chapters)

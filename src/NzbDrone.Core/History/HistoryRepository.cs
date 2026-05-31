@@ -5,18 +5,19 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.History
 {
     public interface IHistoryRepository : IBasicRepository<ChapterHistory>
     {
-        ChapterHistory MostRecentForChapter(int chapterId);
-        List<ChapterHistory> FindByChapterId(int chapterId);
+        ChapterHistory MostRecentForWork(int workId);
+        List<ChapterHistory> FindByWorkId(int workId);
         ChapterHistory MostRecentForDownloadId(string downloadId);
         List<ChapterHistory> FindByDownloadId(string downloadId);
         List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
         List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByChapter(int chapterId, ChapterHistoryEventType? eventType);
+        List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType);
         List<ChapterHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
         void DeleteForSeries(List<int> seriesIds);
         List<ChapterHistory> Since(DateTime date, ChapterHistoryEventType? eventType);
@@ -30,14 +31,14 @@ namespace NzbDrone.Core.History
         {
         }
 
-        public ChapterHistory MostRecentForChapter(int chapterId)
+        public ChapterHistory MostRecentForWork(int workId)
         {
-            return Query(h => h.ChapterId == chapterId).MaxBy(h => h.Date);
+            return Query(h => h.WorkId == workId).MaxBy(h => h.Date);
         }
 
-        public List<ChapterHistory> FindByChapterId(int chapterId)
+        public List<ChapterHistory> FindByWorkId(int workId)
         {
-            return Query(h => h.ChapterId == chapterId)
+            return Query(h => h.WorkId == workId)
                         .OrderByDescending(h => h.Date)
                         .ToList();
         }
@@ -55,7 +56,7 @@ namespace NzbDrone.Core.History
         public List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType)
         {
             var builder = Builder().Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                                   .Join<ChapterHistory, Chapter>((h, a) => h.ChapterId == a.Id)
+                                   .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
                                    .Where<ChapterHistory>(h => h.SeriesId == seriesId);
 
             if (eventType.HasValue)
@@ -69,30 +70,30 @@ namespace NzbDrone.Core.History
         public List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<ChapterHistory, Chapter>((h, a) => h.ChapterId == a.Id)
+                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
                 .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Where<ChapterHistory>(h => h.SeriesId == seriesId && h.Chapter.VolumeNumber == volumeNumber);
+                .Where<ChapterHistory>(h => h.SeriesId == seriesId && h.Work.VolumeNumber == volumeNumber);
 
             if (eventType.HasValue)
             {
                 builder.Where<ChapterHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<ChapterHistory, Chapter>(
+            return _database.QueryJoined<ChapterHistory, Work>(
                 builder,
                 (history, chapter) =>
                 {
-                    history.Chapter = chapter;
+                    history.Work = chapter;
                     return history;
                 }).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<ChapterHistory> GetByChapter(int chapterId, ChapterHistoryEventType? eventType)
+        public List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType)
         {
             var builder = Builder()
                 .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Chapter>((h, a) => h.ChapterId == a.Id)
-                .Where<ChapterHistory>(h => h.ChapterId == chapterId);
+                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Where<ChapterHistory>(h => h.WorkId == workId);
 
             if (eventType.HasValue)
             {
@@ -122,7 +123,7 @@ namespace NzbDrone.Core.History
         {
             var builder = Builder()
                 .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Chapter>((h, a) => h.ChapterId == a.Id)
+                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
                 .Where<ChapterHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
@@ -130,10 +131,10 @@ namespace NzbDrone.Core.History
                 builder.Where<ChapterHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<ChapterHistory, Series, Chapter>(builder, (history, series, chapter) =>
+            return _database.QueryJoined<ChapterHistory, Series, Work>(builder, (history, series, chapter) =>
             {
                 history.Series = series;
-                history.Chapter = chapter;
+                history.Work = chapter;
                 return history;
             }).OrderBy(h => h.Date).ToList();
         }
@@ -155,7 +156,7 @@ namespace NzbDrone.Core.History
         {
             var builder = Builder()
                 .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Chapter>((h, a) => h.ChapterId == a.Id);
+                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id);
 
             if (joinQualityRanks)
             {
@@ -183,10 +184,10 @@ namespace NzbDrone.Core.History
         }
 
         protected override IEnumerable<ChapterHistory> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<ChapterHistory, Series, Chapter>(builder, (history, series, chapter) =>
+            _database.QueryJoined<ChapterHistory, Series, Work>(builder, (history, series, chapter) =>
             {
                 history.Series = series;
-                history.Chapter = chapter;
+                history.Work = chapter;
                 return history;
             });
 

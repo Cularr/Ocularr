@@ -30,17 +30,17 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            var allChaptersImportedInHistory = trackedDownload.RemoteWork.Chapters.All(e =>
+            var allChaptersImportedInHistory = trackedDownload.RemoteWork.Works.All(e =>
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.ChapterId == e.Id);
+                var lastHistoryItem = historyItems.FirstOrDefault(h => h.WorkId == e.Id);
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace("No history for chapter: V{0:00}C{1:00} [{2}]", e.VolumeNumber, e.ChapterNumber, e.Id);
+                    _logger.Trace("No history for chapter: V{0:00}C{1:00} [{2}]", e.VolumeNumber, e.Number, e.Id);
                     return false;
                 }
 
-                _logger.Trace("Last event for chapter: V{0:00}C{1:00} [{2}] is: {3}", e.VolumeNumber, e.ChapterNumber, e.Id, lastHistoryItem.EventType);
+                _logger.Trace("Last event for chapter: V{0:00}C{1:00} [{2}] is: {3}", e.VolumeNumber, e.Number, e.Id, lastHistoryItem.EventType);
 
                 return lastHistoryItem.EventType == ChapterHistoryEventType.DownloadFolderImported;
             });

@@ -11,6 +11,7 @@ using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Clients.FreeboxDownload;
 using NzbDrone.Core.Download.Clients.FreeboxDownload.Responses;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
 {
@@ -219,12 +220,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
 
             var remoteWork = CreateRemoteWork();
 
-            var chapter = new Comic.Chapter()
+            var chapter = new Work()
             {
                 ReleaseDateUtc = DateTime.UtcNow.Date.AddDays(-ageDay)
             };
 
-            remoteWork.Chapters.Add(chapter);
+            remoteWork.Works.Add(chapter);
 
             await Subject.Download(remoteWork, CreateIndexer());
 

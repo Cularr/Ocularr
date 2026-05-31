@@ -11,6 +11,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
@@ -35,7 +36,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
             var remoteWork = new RemoteWork
             {
                 Series = new Series(),
-                Chapters = new List<Chapter> { new Chapter { Id = 1 } }
+                Works = new List<Work> { new Work { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()

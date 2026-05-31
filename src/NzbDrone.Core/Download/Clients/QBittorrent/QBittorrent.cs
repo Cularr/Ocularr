@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
             var setShareLimits = remoteWork.SeedConfiguration != null && (remoteWork.SeedConfiguration.Ratio.HasValue || remoteWork.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
             var moveToTop = (isRecentChapter && Settings.RecentComicPriority == (int)QBittorrentPriority.First) || (!isRecentChapter && Settings.OlderComicPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
         {
             var setShareLimits = remoteWork.SeedConfiguration != null && (remoteWork.SeedConfiguration.Ratio.HasValue || remoteWork.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
             var moveToTop = (isRecentChapter && Settings.RecentComicPriority == (int)QBittorrentPriority.First) || (!isRecentChapter && Settings.OlderComicPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 

@@ -18,6 +18,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RemotePathMappings;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.IndexerTests;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.DownloadClientTests
 {
@@ -58,7 +59,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             remoteWork.ParsedWorkInfo.FullVolume = false;
 
-            remoteWork.Chapters = new List<Chapter>();
+            remoteWork.Works = new List<Work>();
 
             remoteWork.Series = new Series();
 
