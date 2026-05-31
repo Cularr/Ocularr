@@ -28,12 +28,12 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     var query = queryBase.Clone();
 
                     query.BakaInfo.Volume = chapter.VolumeNumber;
-                    query.BakaInfo.Chapter = chapter.ChapterNumber;
+                    query.BakaInfo.Chapter = (int?)chapter.Number;
                 }
             }
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Chapters.Select(e => e.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Works.Select(e => e.VolumeNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Chapters.Select(e => e.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Works.Select(e => e.VolumeNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -122,12 +122,12 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     var query = queryBase.Clone();
 
                     query.BakaInfo.Volume = chapter.VolumeNumber;
-                    query.BakaInfo.Chapter = chapter.ChapterNumber;
+                    query.BakaInfo.Chapter = (int?)chapter.Number;
 
                     pageableRequests.Add(GetRequest(query));
                 }

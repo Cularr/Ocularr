@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -12,6 +12,7 @@ using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.IndexerSearchTests
 {
@@ -19,6 +20,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class SeriesSearchServiceFixture : CoreTest<SeriesSearchService>
     {
         private Series _series;
+        private SeriesWorks _seriesWorks;
 
         [SetUp]
         public void Setup()
@@ -27,16 +29,25 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             {
                 Id = 1,
                 Title = "Title",
-                Volumes = new List<Volume>(),
                 QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
             };
+
+            _seriesWorks = new SeriesWorks();
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns(_series);
 
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(_series.Id))
+                  .Returns(_seriesWorks);
+
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(_series.Id, It.IsAny<int>(), false, false, true, false))
+                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .ReturnsAsync(new List<DownloadDecision>());
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<IProcessDownloadDecisions>()
@@ -44,36 +55,55 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .ReturnsAsync(new ProcessedDecisions(new List<DownloadDecision>(), new List<DownloadDecision>(), new List<DownloadDecision>()));
         }
 
+        private Work GivenWork(int id, WorkKind kind, decimal number, bool monitored)
+        {
+            var work = new Work
+            {
+                Id = id,
+                SeriesId = _series.Id,
+                Kind = kind,
+                Number = number,
+                Monitored = monitored,
+                ReleaseDateUtc = DateTime.UtcNow.AddDays(-7)
+            };
+
+            _seriesWorks.Works.Add(work);
+
+            return work;
+        }
+
+        private void GivenBinding(Work parent, Work child)
+        {
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = parent.Id, ChildWorkId = child.Id });
+        }
+
         [Test]
         public void should_only_include_monitored_volumes()
         {
-            _series.Volumes = new List<Volume>
-                              {
-                                  new Volume { VolumeNumber = 0, Monitored = false },
-                                  new Volume { VolumeNumber = 1, Monitored = true }
-                              };
+            GivenWork(1, WorkKind.Volume, 1, false);
+            var monitored = GivenWork(2, WorkKind.Volume, 2, true);
 
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(_series.Id, It.IsAny<int>(), false, true, true, false), Times.Exactly(_series.Volumes.Count(s => s.Monitored)));
+                .Verify(v => v.VolumeSearch(It.IsAny<int>(), false, true, true, false), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.VolumeSearch(monitored.Id, false, true, true, false), Times.Once());
         }
 
         [Test]
         public void should_only_search_missing_if_profile_does_not_allow_upgrades()
         {
-            _series.Volumes = new List<Volume>
-            {
-                new Volume { VolumeNumber = 0, Monitored = false },
-                new Volume { VolumeNumber = 1, Monitored = true }
-            };
+            GivenWork(1, WorkKind.Volume, 1, false);
+            GivenWork(2, WorkKind.Volume, 2, true);
 
             _series.QualityProfile.Value.UpgradeAllowed = false;
 
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(_series.Id, It.IsAny<int>(), true, true, true, false), Times.Exactly(_series.Volumes.Count(s => s.Monitored)));
+                .Verify(v => v.VolumeSearch(It.IsAny<int>(), true, true, true, false), Times.Once());
         }
 
         [Test]
@@ -81,21 +111,48 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             var volumeOrder = new List<int>();
 
-            _series.Volumes = new List<Volume>
-                              {
-                                  new Volume { VolumeNumber = 3, Monitored = true },
-                                  new Volume { VolumeNumber = 1, Monitored = true },
-                                  new Volume { VolumeNumber = 2, Monitored = true }
-                              };
+            GivenWork(3, WorkKind.Volume, 3, true);
+            GivenWork(1, WorkKind.Volume, 1, true);
+            GivenWork(2, WorkKind.Volume, 2, true);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(_series.Id, It.IsAny<int>(), false, true, true, false))
+                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), false, true, true, false))
                   .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, int, bool, bool, bool, bool>((seriesId, volumeNumber, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => volumeOrder.Add(volumeNumber));
+                  .Callback<int, bool, bool, bool, bool>((volumeWorkId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => volumeOrder.Add(volumeWorkId));
 
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
-            volumeOrder.First().Should().Be(_series.Volumes.OrderBy(s => s.VolumeNumber).First().VolumeNumber);
+            volumeOrder.Should().Equal(1, 2, 3);
+        }
+
+        [Test]
+        public void should_search_unbound_monitored_chapters_individually()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 1, true);
+            var bound = GivenWork(2, WorkKind.Chapter, 1, true);
+            var unbound = GivenWork(3, WorkKind.Chapter, 2, true);
+            GivenWork(4, WorkKind.Chapter, 3, false);
+            GivenBinding(volume, bound);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), true, false), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(unbound, true, false), Times.Once());
+        }
+
+        [Test]
+        public void should_not_search_chapters_with_files()
+        {
+            var chapter = GivenWork(1, WorkKind.Chapter, 1, true);
+            chapter.FileState = WorkFileState.Direct;
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
     }
 }

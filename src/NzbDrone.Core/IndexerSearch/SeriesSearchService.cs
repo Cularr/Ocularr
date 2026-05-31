@@ -6,25 +6,26 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.IndexerSearch
 {
     public class SeriesSearchService : IExecute<SeriesSearchCommand>
     {
         private readonly ISeriesService _seriesService;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
         private readonly Logger _logger;
 
         public SeriesSearchService(ISeriesService seriesService,
-                                   IChapterService chapterService,
+                                   IWorkService workService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
                                    Logger logger)
         {
             _seriesService = seriesService;
-            _chapterService = chapterService;
+            _workService = workService;
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
             _logger = logger;
@@ -37,38 +38,32 @@ namespace NzbDrone.Core.IndexerSearch
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var profile = series.QualityProfile.Value;
 
-            if (series.Volumes.None(s => s.Monitored))
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            var monitoredVolumes = seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Monitored).OrderBy(w => w.Number).ToList();
+            var coveredByVolumes = monitoredVolumes.SelectMany(seriesWorks.GetChildren).Select(w => w.Id).ToHashSet();
+
+            foreach (var volume in monitoredVolumes)
             {
-                _logger.Debug("No volumes of {0} are monitored, searching for all monitored chapters", series.Title);
-
-                var chapters = _chapterService.GetChapterBySeries(series.Id)
-                    .Where(e => e.Monitored &&
-                                !e.HasFile &&
-                                e.ReleaseDateUtc.HasValue &&
-                                e.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
-                    .ToList();
-
-                foreach (var chapter in chapters)
-                {
-                    var decisions = _releaseSearchService.ChapterSearch(chapter, userInvokedSearch, false).GetAwaiter().GetResult();
-                    var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
-                    downloadedCount += processDecisions.Grabbed.Count;
-                }
+                var decisions = _releaseSearchService.VolumeSearch(volume.Id, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
+                downloadedCount += processDecisions.Grabbed.Count;
             }
-            else
-            {
-                foreach (var volume in series.Volumes.OrderBy(s => s.VolumeNumber))
-                {
-                    if (!volume.Monitored)
-                    {
-                        _logger.Debug("Volume {0} of {1} is not monitored, skipping search", volume.VolumeNumber, series.Title);
-                        continue;
-                    }
 
-                    var decisions = _releaseSearchService.VolumeSearch(message.SeriesId, volume.VolumeNumber, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
-                    var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
-                    downloadedCount += processDecisions.Grabbed.Count;
-                }
+            var chapters = seriesWorks.Works
+                .Where(w => w.Kind != WorkKind.Volume &&
+                            w.Monitored &&
+                            !w.HasFile &&
+                            !coveredByVolumes.Contains(w.Id) &&
+                            w.ReleaseDateUtc.HasValue &&
+                            w.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
+                .OrderBy(w => w.Number)
+                .ToList();
+
+            foreach (var chapter in chapters)
+            {
+                var decisions = _releaseSearchService.WorkSearch(chapter, userInvokedSearch, false).GetAwaiter().GetResult();
+                var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
+                downloadedCount += processDecisions.Grabbed.Count;
             }
 
             _logger.ProgressInfo("Series search completed. {0} reports downloaded.", downloadedCount);

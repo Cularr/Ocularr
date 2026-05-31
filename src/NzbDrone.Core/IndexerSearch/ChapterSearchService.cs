@@ -11,6 +11,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Queue;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.IndexerSearch
 {
@@ -20,77 +21,79 @@ namespace NzbDrone.Core.IndexerSearch
     {
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
-        private readonly IChapterService _chapterService;
-        private readonly IChapterCutoffService _chapterCutoffService;
+        private readonly IWorkService _workService;
+        private readonly IWorkCutoffService _workCutoffService;
+        private readonly ISeriesService _seriesService;
         private readonly IQueueService _queueService;
         private readonly Logger _logger;
 
         public ChapterSearchService(ISearchForReleases releaseSearchService,
                                     IProcessDownloadDecisions processDownloadDecisions,
-                                    IChapterService chapterService,
-                                    IChapterCutoffService chapterCutoffService,
+                                    IWorkService workService,
+                                    IWorkCutoffService workCutoffService,
+                                    ISeriesService seriesService,
                                     IQueueService queueService,
                                     Logger logger)
         {
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
-            _chapterService = chapterService;
-            _chapterCutoffService = chapterCutoffService;
+            _workService = workService;
+            _workCutoffService = workCutoffService;
+            _seriesService = seriesService;
             _queueService = queueService;
             _logger = logger;
         }
 
-        private async Task SearchForBulkChapters(List<Chapter> chapters, bool monitoredOnly, bool userInvokedSearch)
+        private async Task SearchForBulkChapters(List<Work> works, bool monitoredOnly, bool userInvokedSearch)
         {
-            _logger.ProgressInfo("Performing search for {0} chapters", chapters.Count);
+            _logger.ProgressInfo("Performing search for {0} works", works.Count);
             var downloadedCount = 0;
             var groups = new List<ChapterSearchGroup>();
 
-            foreach (var series in chapters.GroupBy(e => e.SeriesId))
+            foreach (var seriesGroup in works.GroupBy(e => e.SeriesId))
             {
-                foreach (var volume in series.Select(e => e).GroupBy(e => e.VolumeNumber))
+                var series = _seriesService.GetSeries(seriesGroup.Key);
+                var seriesWorks = _workService.GetSeriesWorks(seriesGroup.Key);
+
+                foreach (var volumeGroup in seriesGroup.GroupBy(w => GetVolume(seriesWorks, w, series.SelectedCollectionId)))
                 {
                     groups.Add(new ChapterSearchGroup
                     {
-                        SeriesId = series.Key,
-                        VolumeNumber = volume.Key,
-                        Chapters = volume.ToList()
+                        SeriesId = seriesGroup.Key,
+                        Volume = volumeGroup.Key,
+                        Works = volumeGroup.ToList()
                     });
                 }
             }
 
-            foreach (var group in groups.OrderBy(g => g.Chapters.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
+            foreach (var group in groups.OrderBy(g => g.Works.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
             {
-                List<DownloadDecision> decisions;
+                var decisions = new List<DownloadDecision>();
 
-                var seriesId = group.SeriesId;
-                var volumeNumber = group.VolumeNumber;
-                var groupChapters = group.Chapters;
-
-                if (groupChapters.Count > 1)
+                if (group.Volume != null && group.Works.Count > 1)
                 {
                     try
                     {
-                        decisions = await _releaseSearchService.VolumeSearch(seriesId, volumeNumber, groupChapters, monitoredOnly, userInvokedSearch, false);
+                        decisions = await _releaseSearchService.VolumeSearch(group.Volume.Id, false, monitoredOnly, userInvokedSearch, false);
                     }
                     catch (Exception ex)
                     {
-                        _logger.Error(ex, "Unable to search for chapters in volume {0} of [{1}]", volumeNumber, seriesId);
+                        _logger.Error(ex, "Unable to search for volume {0} of [{1}]", group.Volume, group.SeriesId);
                         continue;
                     }
                 }
                 else
                 {
-                    var chapter = groupChapters.First();
-
-                    try
+                    foreach (var work in group.Works)
                     {
-                        decisions = await _releaseSearchService.ChapterSearch(chapter, userInvokedSearch, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error(ex, "Unable to search for chapter: [{0}]", chapter);
-                        continue;
+                        try
+                        {
+                            decisions.AddRange(await _releaseSearchService.WorkSearch(work, userInvokedSearch, false));
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Error(ex, "Unable to search for work: [{0}]", work);
+                        }
                     }
                 }
 
@@ -99,7 +102,21 @@ namespace NzbDrone.Core.IndexerSearch
                 downloadedCount += processed.Grabbed.Count;
             }
 
-            _logger.ProgressInfo("Completed search for {0} chapters. {1} reports downloaded.", chapters.Count, downloadedCount);
+            _logger.ProgressInfo("Completed search for {0} works. {1} reports downloaded.", works.Count, downloadedCount);
+        }
+
+        private static Work GetVolume(SeriesWorks seriesWorks, Work work, int? selectedCollectionId)
+        {
+            if (work.Kind == WorkKind.Volume)
+            {
+                return work;
+            }
+
+            var number = seriesWorks.GetVolumeNumber(work, selectedCollectionId);
+
+            return number.HasValue
+                ? seriesWorks.GetParents(work).FirstOrDefault(p => p.Kind == WorkKind.Volume && p.Number == number)
+                : null;
         }
 
         private bool IsMonitored(bool chapterMonitored, bool seriesMonitored)
@@ -109,9 +126,9 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(ChapterSearchCommand message)
         {
-            foreach (var chapterId in message.ChapterIds)
+            foreach (var workId in message.ChapterIds)
             {
-                var decisions = _releaseSearchService.ChapterSearch(chapterId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+                var decisions = _releaseSearchService.WorkSearch(workId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
                 _logger.ProgressInfo("Chapter search completed. {0} reports downloaded.", processed.Grabbed.Count);
@@ -121,11 +138,11 @@ namespace NzbDrone.Core.IndexerSearch
         public void Execute(MissingChapterSearchCommand message)
         {
             var monitored = message.Monitored;
-            List<Chapter> chapters;
+            List<Work> chapters;
 
             if (message.SeriesId.HasValue)
             {
-                chapters = _chapterService.GetChapterBySeries(message.SeriesId.Value)
+                chapters = _workService.GetWorksBySeries(message.SeriesId.Value)
                                           .Where(e => e.Monitored == monitored &&
                                                  !e.HasFile &&
                                                  e.ReleaseDateUtc.HasValue &&
@@ -134,7 +151,7 @@ namespace NzbDrone.Core.IndexerSearch
             }
             else
             {
-                var pagingSpec = new PagingSpec<Chapter>
+                var pagingSpec = new PagingSpec<Work>
                                  {
                                      Page = 1,
                                      PageSize = 1000000,
@@ -166,7 +183,7 @@ namespace NzbDrone.Core.IndexerSearch
                     pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
                 }
 
-                chapters = _chapterService.ChaptersWithoutFiles(pagingSpec, true, message.SeriesTags).Records.ToList();
+                chapters = _workService.WorksWithoutFiles(pagingSpec, message.SeriesTags).Records.ToList();
             }
 
             var queue = GetQueuedChapterIds();
@@ -179,7 +196,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var monitored = message.Monitored;
 
-            var pagingSpec = new PagingSpec<Chapter>
+            var pagingSpec = new PagingSpec<Work>
                              {
                                  Page = 1,
                                  PageSize = 100000,
@@ -217,7 +234,7 @@ namespace NzbDrone.Core.IndexerSearch
                 pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
             }
 
-            var chapters = _chapterCutoffService.ChaptersWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
+            var chapters = _workCutoffService.WorksWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
             var queue = GetQueuedChapterIds();
             var cutoffUnmet = chapters.Where(e => !queue.Contains(e.Id)).ToList();
 
@@ -227,8 +244,8 @@ namespace NzbDrone.Core.IndexerSearch
         private List<int> GetQueuedChapterIds()
         {
             return _queueService.GetQueue()
-                .Where(q => q.Chapters.Any())
-                .SelectMany(q => q.Chapters.Select(e => e.Id))
+                .Where(q => q.Works.Any())
+                .SelectMany(q => q.Works.Select(e => e.Id))
                 .ToList();
         }
     }

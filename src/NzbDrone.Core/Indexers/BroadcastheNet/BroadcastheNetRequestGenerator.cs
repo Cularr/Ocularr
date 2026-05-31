@@ -46,14 +46,14 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     parameters = parameters.Clone();
 
                     parameters.Category = "Chapter";
-                    parameters.Name = chapter.ChapterNumber is > 0 and < 100
-                        ? $"S{chapter.VolumeNumber:00}%E%{chapter.ChapterNumber:00}%"
-                        : $"S{chapter.VolumeNumber:00}%E{chapter.ChapterNumber:00}%";
+                    parameters.Name = chapter.Number is > 0 and < 100
+                        ? $"S{chapter.VolumeNumber:00.##}%E%{chapter.Number:00.##}%"
+                        : $"S{chapter.VolumeNumber:00.##}%E{chapter.Number:00.##}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Chapters.Select(v => v.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Works.Select(v => v.VolumeNumber).Distinct())
                 {
                     parameters.Category = "Volume";
                     parameters.Name = $"Volume {volumeNumber}%";
@@ -102,12 +102,12 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                 pageableRequests.AddTier();
 
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     parameters = parameters.Clone();
 
                     parameters.Category = "Chapter";
-                    parameters.Name = $"S{chapter.VolumeNumber:00}E{chapter.ChapterNumber:00}";
+                    parameters.Name = $"S{chapter.VolumeNumber:00.##}E{chapter.Number:00.##}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -130,12 +130,12 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                 pageableRequests.AddTier();
 
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     parameters = parameters.Clone();
 
                     parameters.Category = "Chapter";
-                    parameters.Name = $"S{chapter.VolumeNumber:00}E{chapter.ChapterNumber:00}";
+                    parameters.Name = $"S{chapter.VolumeNumber:00.##}E{chapter.Number:00.##}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -151,19 +151,19 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var chapter in searchCriteria.Chapters)
+                foreach (var chapter in searchCriteria.Works)
                 {
                     parameters = parameters.Clone();
 
                     parameters.Category = "Chapter";
-                    parameters.Name = chapter.ChapterNumber is > 0 and < 100
-                        ? $"S{chapter.VolumeNumber:00}E%{chapter.ChapterNumber:00}"
-                        : $"S{chapter.VolumeNumber:00}E{chapter.ChapterNumber:00}";
+                    parameters.Name = chapter.Number is > 0 and < 100
+                        ? $"S{chapter.VolumeNumber:00.##}E%{chapter.Number:00.##}"
+                        : $"S{chapter.VolumeNumber:00.##}E{chapter.Number:00.##}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
 
-                foreach (var volumeNumber in searchCriteria.Chapters.Select(v => v.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Works.Select(v => v.VolumeNumber).Distinct())
                 {
                     parameters = parameters.Clone();
 
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Chapters.Select(v => v.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Works.Select(v => v.VolumeNumber).Distinct())
                 {
                     parameters.Category = "Volume";
                     parameters.Name = $"Volume {volumeNumber}%";
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                var chapterQueryTitle = searchCriteria.Chapters.Where(e => !string.IsNullOrWhiteSpace(e.Title))
+                var chapterQueryTitle = searchCriteria.Works.Where(e => !string.IsNullOrWhiteSpace(e.Title))
                     .Select(e => SearchCriteriaBase.GetCleanSceneTitle(e.Title))
                     .ToArray();
 
