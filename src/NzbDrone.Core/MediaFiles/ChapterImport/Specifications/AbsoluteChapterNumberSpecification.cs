@@ -33,10 +33,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            foreach (var chapter in localWork.Chapters)
+            foreach (var chapter in localWork.Works)
             {
                 var releaseDateUtc = chapter.ReleaseDateUtc;
-                var absoluteChapterNumber = chapter.AbsoluteChapterNumber;
+                var absoluteChapterNumber = chapter.AbsoluteNumber;
 
                 if (releaseDateUtc.HasValue && releaseDateUtc.Value.Before(DateTime.UtcNow.AddDays(-1)))
                 {

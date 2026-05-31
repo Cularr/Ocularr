@@ -11,41 +11,42 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IUpdateChapterFileService
+    public interface IUpdateWorkFileService
     {
-        void ChangeFileDateForFile(ChapterFile chapterFile, Series series, List<Chapter> chapters);
+        void ChangeFileDateForFile(WorkFile workFile, Series series, List<Work> chapters);
     }
 
-    public class UpdateChapterFileService : IUpdateChapterFileService,
+    public class UpdateWorkFileService : IUpdateWorkFileService,
                                             IHandle<SeriesScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
-        private readonly IChapterService _chapterService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
-        public UpdateChapterFileService(IDiskProvider diskProvider,
+        public UpdateWorkFileService(IDiskProvider diskProvider,
                                         IConfigService configService,
-                                        IChapterService chapterService,
+                                        IMediaFileService mediaFileService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
-            _chapterService = chapterService;
+            _mediaFileService = mediaFileService;
             _logger = logger;
         }
 
-        public void ChangeFileDateForFile(ChapterFile chapterFile, Series series, List<Chapter> chapters)
+        public void ChangeFileDateForFile(WorkFile workFile, Series series, List<Work> chapters)
         {
-            ChangeFileDate(chapterFile, series, chapters);
+            ChangeFileDate(workFile, series, chapters);
         }
 
-        private bool ChangeFileDate(ChapterFile chapterFile, Series series, List<Chapter> chapters)
+        private bool ChangeFileDate(WorkFile workFile, Series series, List<Work> chapters)
         {
-            var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
+            var workFilePath = Path.Combine(series.Path, workFile.RelativePath);
             var releaseDateUtc = chapters.First().ReleaseDateUtc;
 
             if (!releaseDateUtc.HasValue)
@@ -56,12 +57,12 @@ namespace NzbDrone.Core.MediaFiles
             return _configService.FileDate switch
             {
                 FileDateType.LocalReleaseDate =>
-                    ChangeFileDateToLocalDate(chapterFilePath, releaseDateUtc.Value.ToLocalTime()),
+                    ChangeFileDateToLocalDate(workFilePath, releaseDateUtc.Value.ToLocalTime()),
 
                 // Intentionally pass UTC as local per user preference
                 FileDateType.UtcReleaseDate =>
                     ChangeFileDateToLocalDate(
-                        chapterFilePath,
+                        workFilePath,
                         DateTime.SpecifyKind(releaseDateUtc.Value, DateTimeKind.Local)),
 
                 _ => false,
@@ -107,27 +108,20 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
-            var chapters = _chapterService.ChaptersWithFiles(message.Series.Id);
+            var workFiles = _mediaFileService.GetFilesBySeries(message.Series.Id);
+            var updated = new List<WorkFile>();
 
-            var chapterFiles = new List<ChapterFile>();
-            var updated = new List<ChapterFile>();
-
-            foreach (var group in chapters.GroupBy(e => e.ChapterFileId))
+            foreach (var workFile in workFiles)
             {
-                var chaptersInFile = group.Select(e => e).ToList();
-                var chapterFile = chaptersInFile.First().ChapterFile;
-
-                chapterFiles.Add(chapterFile);
-
-                if (ChangeFileDate(chapterFile, message.Series, chaptersInFile))
+                if (ChangeFileDate(workFile, message.Series, workFile.Works.Value))
                 {
-                    updated.Add(chapterFile);
+                    updated.Add(workFile);
                 }
             }
 
             if (updated.Any())
             {
-                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, chapterFiles.Count, message.Series.Title);
+                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, workFiles.Count, message.Series.Title);
             }
             else
             {

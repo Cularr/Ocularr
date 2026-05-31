@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<ChapterFile>());
+                .Returns(new List<WorkFile>());
 
             Subject.FilterExistingFiles(files, _series).Should().BeEquivalentTo(files);
         }
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(files.Select(f => new ChapterFile { RelativePath = Path.GetFileName(f) }).ToList());
+                .Returns(files.Select(f => new WorkFile { RelativePath = Path.GetFileName(f) }).ToList());
 
             Subject.FilterExistingFiles(files, _series).Should().BeEmpty();
         }
@@ -72,9 +72,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<ChapterFile>
+                .Returns(new List<WorkFile>
                 {
-                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
+                    new WorkFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
@@ -95,9 +95,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<ChapterFile>
+                .Returns(new List<WorkFile>
                 {
-                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
+                    new WorkFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<ChapterFile>
+                .Returns(new List<WorkFile>
                 {
-                    new ChapterFile { RelativePath = "file2.cbr".AsOsAgnostic() }
+                    new WorkFile { RelativePath = "file2.cbr".AsOsAgnostic() }
                 });
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(3);
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
 
             Mocker.GetMock<IMediaFileRepository>()
                 .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<ChapterFile>());
+                .Returns(new List<WorkFile>());
 
             Subject.FilterExistingFiles(files, _series).Should().HaveCount(1);
             Subject.FilterExistingFiles(files, _series).Should().NotContain(files.First().ToLower());

@@ -3,16 +3,16 @@ using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.MediaFiles.Events
 {
-    public class ChapterFileRenamedEvent : IEvent
+    public class WorkFileRenamedEvent : IEvent
     {
         public Series Series { get; private set; }
-        public ChapterFile ChapterFile { get; private set; }
+        public WorkFile WorkFile { get; private set; }
         public string OriginalPath { get; private set; }
 
-        public ChapterFileRenamedEvent(Series series, ChapterFile chapterFile, string originalPath)
+        public WorkFileRenamedEvent(Series series, WorkFile workFile, string originalPath)
         {
             Series = series;
-            ChapterFile = chapterFile;
+            WorkFile = workFile;
             OriginalPath = originalPath;
         }
     }

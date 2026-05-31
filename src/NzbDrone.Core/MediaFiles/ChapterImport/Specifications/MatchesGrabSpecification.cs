@@ -2,18 +2,20 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
     public class MatchesGrabSpecification : IImportDecisionEngineSpecification
     {
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public MatchesGrabSpecification(Logger logger)
+        public MatchesGrabSpecification(IWorkService workService, Logger logger)
         {
+            _workService = workService;
             _logger = logger;
         }
 
@@ -31,7 +33,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var unexpected = localWork.Chapters.Where(e => releaseInfo.ChapterIds.All(o => o != e.Id)).ToList();
+            var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
+            var expected = seriesWorks.Works
+                .Where(w => releaseInfo.ChapterIds.Contains(w.Id))
+                .SelectMany(w => seriesWorks.GetChildren(w).Append(w))
+                .Select(w => w.Id)
+                .Concat(releaseInfo.ChapterIds)
+                .ToHashSet();
+
+            var unexpected = localWork.Works.Where(e => !expected.Contains(e.Id)).ToList();
 
             if (unexpected.Any())
             {
@@ -48,9 +58,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             return ImportSpecDecision.Accept();
         }
 
-        private string FormatChapter(List<Chapter> chapters)
+        private string FormatChapter(List<Work> chapters)
         {
-            return string.Join(", ", chapters.Select(e => $"{e.VolumeNumber}x{e.ChapterNumber:00}"));
+            return string.Join(", ", chapters.Select(e => $"{e.VolumeNumber}x{e.Number:00.##}"));
         }
     }
 }

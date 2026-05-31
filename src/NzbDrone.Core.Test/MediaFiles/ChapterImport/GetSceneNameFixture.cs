@@ -11,6 +11,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
@@ -30,13 +31,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                         .With(s => s.Path = @"C:\Test\Comic\Series Title".AsOsAgnostic())
                                         .Build();
 
-            var chapter = Builder<Chapter>.CreateNew()
-                                          .Build();
+            var chapter = Builder<Work>.CreateNew()
+                                       .Build();
 
             _localWork = new LocalWork
             {
                 Series = series,
-                Chapters = new List<Chapter> { chapter },
+                Works = new List<Work> { chapter },
                 Path = Path.Combine(series.Path, "Series Title - V02C23 - Chapter Title.cbz"),
                 Quality = new QualityModel(Quality.HybridMQ),
                 ReleaseGroup = "DRONE"
@@ -47,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(new List<ChapterFile>());
+                  .Returns(new List<WorkFile>());
         }
 
         [Test]

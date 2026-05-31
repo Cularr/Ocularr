@@ -57,9 +57,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var expectedPages = 0;
 
-            foreach (var chapter in localWork.Chapters)
+            foreach (var chapter in localWork.Works)
             {
-                expectedPages += chapter.PageCount > 0 ? chapter.PageCount : localWork.Series.PagesPerChapter;
+                expectedPages += chapter.PageCount > 0 ? chapter.PageCount.Value : localWork.Series.PagesPerChapter;
             }
 
             if (localWork.MediaInfo == null)

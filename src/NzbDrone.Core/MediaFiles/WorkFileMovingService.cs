@@ -14,20 +14,21 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IMoveChapterFiles
+    public interface IMoveWorkFiles
     {
-        ChapterFile MoveChapterFile(ChapterFile chapterFile, Series series);
-        ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalWork localWork);
-        ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalWork localWork);
+        WorkFile MoveWorkFile(WorkFile workFile, Series series);
+        WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork);
+        WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork);
     }
 
-    public class ChapterFileMovingService : IMoveChapterFiles
+    public class WorkFileMovingService : IMoveWorkFiles
     {
-        private readonly IChapterService _chapterService;
-        private readonly IUpdateChapterFileService _updateChapterFileService;
+        private readonly IWorkService _workService;
+        private readonly IUpdateWorkFileService _updateWorkFileService;
         private readonly IBuildFileNames _buildFileNames;
         private readonly IDiskTransferService _diskTransferService;
         private readonly IDiskProvider _diskProvider;
@@ -38,8 +39,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public ChapterFileMovingService(IChapterService chapterService,
-                                IUpdateChapterFileService updateChapterFileService,
+        public WorkFileMovingService(IWorkService workService,
+                                IUpdateWorkFileService updateWorkFileService,
                                 IBuildFileNames buildFileNames,
                                 IDiskTransferService diskTransferService,
                                 IDiskProvider diskProvider,
@@ -50,8 +51,8 @@ namespace NzbDrone.Core.MediaFiles
                                 IConfigService configService,
                                 Logger logger)
         {
-            _chapterService = chapterService;
-            _updateChapterFileService = updateChapterFileService;
+            _workService = workService;
+            _updateWorkFileService = updateWorkFileService;
             _buildFileNames = buildFileNames;
             _diskTransferService = diskTransferService;
             _diskProvider = diskProvider;
@@ -63,82 +64,82 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public ChapterFile MoveChapterFile(ChapterFile chapterFile, Series series)
+        public WorkFile MoveWorkFile(WorkFile workFile, Series series)
         {
-            var chapters = _chapterService.GetChaptersByFileId(chapterFile.Id);
-            return MoveChapterFile(chapterFile, series, chapters);
+            var chapters = _workService.GetWorksByFileId(workFile.Id);
+            return MoveWorkFile(workFile, series, chapters);
         }
 
-        private ChapterFile MoveChapterFile(ChapterFile chapterFile, Series series, List<Chapter> chapters)
+        private WorkFile MoveWorkFile(WorkFile workFile, Series series, List<Work> chapters)
         {
-            var filePath = _buildFileNames.BuildFilePath(chapters, series, chapterFile, Path.GetExtension(chapterFile.RelativePath));
+            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, Path.GetExtension(workFile.RelativePath));
 
-            EnsureChapterFolder(chapterFile, series, chapters.Select(v => v.VolumeNumber).First(), filePath);
+            EnsureChapterFolder(workFile, series, chapters.Select(v => v.VolumeNumber ?? 0).First(), filePath);
 
-            _logger.Debug("Renaming chapter file: {0} to {1}", chapterFile, filePath);
+            _logger.Debug("Renaming chapter file: {0} to {1}", workFile, filePath);
 
-            return TransferFile(chapterFile, series, chapters, filePath, TransferMode.Move);
+            return TransferFile(workFile, series, chapters, filePath, TransferMode.Move);
         }
 
-        public ChapterFile MoveChapterFile(ChapterFile chapterFile, LocalWork localWork)
+        public WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Chapters, localWork.Series, chapterFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
-            EnsureChapterFolder(chapterFile, localWork, filePath);
+            EnsureChapterFolder(workFile, localWork, filePath);
 
-            _logger.Debug("Moving chapter file: {0} to {1}", chapterFile.Path, filePath);
+            _logger.Debug("Moving chapter file: {0} to {1}", workFile.Path, filePath);
 
-            return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.Move, localWork);
+            return TransferFile(workFile, localWork.Series, localWork.Works, filePath, TransferMode.Move, localWork);
         }
 
-        public ChapterFile CopyChapterFile(ChapterFile chapterFile, LocalWork localWork)
+        public WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Chapters, localWork.Series, chapterFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
-            EnsureChapterFolder(chapterFile, localWork, filePath);
+            EnsureChapterFolder(workFile, localWork, filePath);
 
             if (_configService.CopyUsingHardlinks)
             {
-                _logger.Debug("Attempting to hardlink chapter file: {0} to {1}", chapterFile.Path, filePath);
-                return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.HardLinkOrCopy, localWork);
+                _logger.Debug("Attempting to hardlink chapter file: {0} to {1}", workFile.Path, filePath);
+                return TransferFile(workFile, localWork.Series, localWork.Works, filePath, TransferMode.HardLinkOrCopy, localWork);
             }
 
-            _logger.Debug("Copying chapter file: {0} to {1}", chapterFile.Path, filePath);
-            return TransferFile(chapterFile, localWork.Series, localWork.Chapters, filePath, TransferMode.Copy, localWork);
+            _logger.Debug("Copying chapter file: {0} to {1}", workFile.Path, filePath);
+            return TransferFile(workFile, localWork.Series, localWork.Works, filePath, TransferMode.Copy, localWork);
         }
 
-        private ChapterFile TransferFile(ChapterFile chapterFile, Series series, List<Chapter> chapters, string destinationFilePath, TransferMode mode, LocalWork localWork = null)
+        private WorkFile TransferFile(WorkFile workFile, Series series, List<Work> chapters, string destinationFilePath, TransferMode mode, LocalWork localWork = null)
         {
-            Ensure.That(chapterFile, () => chapterFile).IsNotNull();
+            Ensure.That(workFile, () => workFile).IsNotNull();
             Ensure.That(series, () => series).IsNotNull();
             Ensure.That(destinationFilePath, () => destinationFilePath).IsValidPath(PathValidationType.CurrentOs);
 
-            var chapterFilePath = chapterFile.Path ?? Path.Combine(series.Path, chapterFile.RelativePath);
+            var workFilePath = workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath);
 
-            if (!_diskProvider.FileExists(chapterFilePath))
+            if (!_diskProvider.FileExists(workFilePath))
             {
-                throw new FileNotFoundException("Chapter file path does not exist", chapterFilePath);
+                throw new FileNotFoundException("Chapter file path does not exist", workFilePath);
             }
 
-            if (chapterFilePath == destinationFilePath)
+            if (workFilePath == destinationFilePath)
             {
-                throw new SameFilenameException("File not moved, source and destination are the same", chapterFilePath);
+                throw new SameFilenameException("File not moved, source and destination are the same", workFilePath);
             }
 
-            chapterFile.RelativePath = series.Path.GetRelativePath(destinationFilePath);
+            workFile.RelativePath = series.Path.GetRelativePath(destinationFilePath);
 
             if (localWork is not null)
             {
-                localWork.FileNameBeforeRename = chapterFile.RelativePath;
+                localWork.FileNameBeforeRename = workFile.RelativePath;
             }
 
-            if (localWork is not null && _scriptImportDecider.TryImport(chapterFilePath, destinationFilePath, localWork, chapterFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
+            if (localWork is not null && _scriptImportDecider.TryImport(workFilePath, destinationFilePath, localWork, workFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
             {
                 if (scriptImportDecision == ScriptImportDecision.RenameRequested)
                 {
                     try
                     {
-                        MoveChapterFile(chapterFile, series, chapterFile.Chapters);
+                        MoveWorkFile(workFile, series, workFile.Works);
                     }
                     catch (SameFilenameException)
                     {
@@ -148,20 +149,20 @@ namespace NzbDrone.Core.MediaFiles
             }
             else
             {
-                _diskTransferService.TransferFile(chapterFilePath, destinationFilePath, mode);
+                _diskTransferService.TransferFile(workFilePath, destinationFilePath, mode);
             }
 
-            _updateChapterFileService.ChangeFileDateForFile(chapterFile, series, chapters);
+            _updateWorkFileService.ChangeFileDateForFile(workFile, series, chapters);
 
             try
             {
-                _mediaFileAttributeService.SetFolderLastWriteTime(series.Path, chapterFile.DateAdded);
+                _mediaFileAttributeService.SetFolderLastWriteTime(series.Path, workFile.DateAdded);
 
                 if (series.VolumeFolder)
                 {
                     var volumeFolder = Path.GetDirectoryName(destinationFilePath);
 
-                    _mediaFileAttributeService.SetFolderLastWriteTime(volumeFolder, chapterFile.DateAdded);
+                    _mediaFileAttributeService.SetFolderLastWriteTime(volumeFolder, workFile.DateAdded);
                 }
             }
             catch (Exception ex)
@@ -171,15 +172,15 @@ namespace NzbDrone.Core.MediaFiles
 
             _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
 
-            return chapterFile;
+            return workFile;
         }
 
-        private void EnsureChapterFolder(ChapterFile chapterFile, LocalWork localWork, string filePath)
+        private void EnsureChapterFolder(WorkFile workFile, LocalWork localWork, string filePath)
         {
-            EnsureChapterFolder(chapterFile, localWork.Series, localWork.VolumeNumber, filePath);
+            EnsureChapterFolder(workFile, localWork.Series, localWork.VolumeNumber, filePath);
         }
 
-        private void EnsureChapterFolder(ChapterFile chapterFile, Series series, int volumeNumber, string filePath)
+        private void EnsureChapterFolder(WorkFile workFile, Series series, int volumeNumber, string filePath)
         {
             var chapterFolder = Path.GetDirectoryName(filePath);
             var volumeFolder = _buildFileNames.BuildVolumePath(series, volumeNumber);
@@ -197,7 +198,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var changed = false;
-            var newEvent = new ChapterFolderCreatedEvent(series, chapterFile);
+            var newEvent = new ChapterFolderCreatedEvent(series, workFile);
 
             if (!_diskProvider.FolderExists(seriesFolder))
             {

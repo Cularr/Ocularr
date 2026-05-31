@@ -7,88 +7,99 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileService
     {
-        ChapterFile Add(ChapterFile chapterFile);
-        void Update(ChapterFile chapterFile);
-        void Update(List<ChapterFile> chapterFiles);
-        void Delete(ChapterFile chapterFile, DeleteMediaFileReason reason);
-        List<ChapterFile> GetFilesBySeries(int seriesId);
-        List<ChapterFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<ChapterFile> GetFilesByVolume(int seriesId, int volumeNumber);
-        List<ChapterFile> GetFiles(IEnumerable<int> ids);
-        List<ChapterFile> GetFilesWithoutMediaInfo();
+        WorkFile Add(WorkFile workFile);
+        void Update(WorkFile workFile);
+        void Update(List<WorkFile> workFiles);
+        void Delete(WorkFile workFile, DeleteMediaFileReason reason);
+        List<WorkFile> GetFilesBySeries(int seriesId);
+        List<WorkFile> GetFilesBySeriesIds(List<int> seriesIds);
+        List<WorkFile> GetFilesByWork(int workId);
+        List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
+        List<WorkFile> GetFiles(IEnumerable<int> ids);
+        List<WorkFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Series series);
-        ChapterFile Get(int id);
-        List<ChapterFile> Get(IEnumerable<int> ids);
-        List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath);
-        List<ChapterFile> GetSplitFilesForChapter(int chapterId);
+        WorkFile Get(int id);
+        List<WorkFile> Get(IEnumerable<int> ids);
+        List<WorkFile> GetFilesWithRelativePath(int seriesId, string relativePath);
     }
 
     public class MediaFileService : IMediaFileService, IHandleAsync<SeriesDeletedEvent>
     {
         private readonly IEventAggregator _eventAggregator;
         private readonly IMediaFileRepository _mediaFileRepository;
+        private readonly IWorkFileWorkRepository _workFileWorkRepository;
         private readonly Logger _logger;
 
-        public MediaFileService(IMediaFileRepository mediaFileRepository, IEventAggregator eventAggregator, Logger logger)
+        public MediaFileService(IMediaFileRepository mediaFileRepository, IWorkFileWorkRepository workFileWorkRepository, IEventAggregator eventAggregator, Logger logger)
         {
             _mediaFileRepository = mediaFileRepository;
+            _workFileWorkRepository = workFileWorkRepository;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        public ChapterFile Add(ChapterFile chapterFile)
+        public WorkFile Add(WorkFile workFile)
         {
-            var addedFile = _mediaFileRepository.Insert(chapterFile);
-            _eventAggregator.PublishEvent(new ChapterFileAddedEvent(addedFile));
+            var addedFile = _mediaFileRepository.Insert(workFile);
+            var works = workFile.Works?.Value ?? new List<Work>();
+
+            _workFileWorkRepository.InsertMany(works.Select(w => w.Id).Distinct().Select(id => new WorkFileWork { WorkFileId = addedFile.Id, WorkId = id }).ToList());
+            _eventAggregator.PublishEvent(new WorkFileAddedEvent(addedFile));
             return addedFile;
         }
 
-        public void Update(ChapterFile chapterFile)
+        public void Update(WorkFile workFile)
         {
-            _mediaFileRepository.Update(chapterFile);
+            _mediaFileRepository.Update(workFile);
         }
 
-        public void Update(List<ChapterFile> chapterFiles)
+        public void Update(List<WorkFile> workFiles)
         {
-            _mediaFileRepository.UpdateMany(chapterFiles);
+            _mediaFileRepository.UpdateMany(workFiles);
         }
 
-        public void Delete(ChapterFile chapterFile, DeleteMediaFileReason reason)
+        public void Delete(WorkFile workFile, DeleteMediaFileReason reason)
         {
-            // Little hack so we have the chapters and series attached for the event consumers
-            chapterFile.Chapters.LazyLoad();
-            chapterFile.Path = Path.Combine(chapterFile.Series.Value.Path, chapterFile.RelativePath);
+            workFile.Works.LazyLoad();
+            workFile.Path = Path.Combine(workFile.Series.Value.Path, workFile.RelativePath);
 
-            _mediaFileRepository.Delete(chapterFile);
-            _eventAggregator.PublishEvent(new ChapterFileDeletedEvent(chapterFile, reason));
+            _workFileWorkRepository.DeleteByWorkFileId(workFile.Id);
+            _mediaFileRepository.Delete(workFile);
+            _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
         }
 
-        public List<ChapterFile> GetFilesBySeries(int seriesId)
+        public List<WorkFile> GetFilesBySeries(int seriesId)
         {
             return _mediaFileRepository.GetFilesBySeries(seriesId);
         }
 
-        public List<ChapterFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<WorkFile> GetFilesBySeriesIds(List<int> seriesIds)
         {
             return _mediaFileRepository.GetFilesBySeriesIds(seriesIds);
         }
 
-        public List<ChapterFile> GetFilesByVolume(int seriesId, int volumeNumber)
+        public List<WorkFile> GetFilesByWork(int workId)
+        {
+            return _mediaFileRepository.GetFilesByWork(workId);
+        }
+
+        public List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
             return _mediaFileRepository.GetFilesByVolume(seriesId, volumeNumber);
         }
 
-        public List<ChapterFile> GetFiles(IEnumerable<int> ids)
+        public List<WorkFile> GetFiles(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<ChapterFile> GetFilesWithoutMediaInfo()
+        public List<WorkFile> GetFilesWithoutMediaInfo()
         {
             return _mediaFileRepository.GetFilesWithoutMediaInfo();
         }
@@ -100,32 +111,29 @@ namespace NzbDrone.Core.MediaFiles
             return FilterExistingFiles(files, seriesFiles, series);
         }
 
-        public ChapterFile Get(int id)
+        public WorkFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
         }
 
-        public List<ChapterFile> Get(IEnumerable<int> ids)
+        public List<WorkFile> Get(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<WorkFile> GetFilesWithRelativePath(int seriesId, string relativePath)
         {
             return _mediaFileRepository.GetFilesWithRelativePath(seriesId, relativePath);
         }
 
-        public List<ChapterFile> GetSplitFilesForChapter(int chapterId)
-        {
-            return _mediaFileRepository.GetSplitFilesForChapter(chapterId);
-        }
-
         public void HandleAsync(SeriesDeletedEvent message)
         {
+            _workFileWorkRepository.DeleteByWorkFileIds(_mediaFileRepository.GetFilesBySeriesIds(message.Series.Select(s => s.Id).ToList()).Select(f => f.Id).ToList());
+
             _mediaFileRepository.DeleteForSeries(message.Series.Select(s => s.Id).ToList());
         }
 
-        public static List<string> FilterExistingFiles(List<string> files, List<ChapterFile> seriesFiles, Series series)
+        public static List<string> FilterExistingFiles(List<string> files, List<WorkFile> seriesFiles, Series series)
         {
             var seriesFilePaths = seriesFiles.Select(f => Path.Combine(series.Path, f.RelativePath)).ToList();
 

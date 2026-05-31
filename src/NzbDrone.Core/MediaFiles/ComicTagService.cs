@@ -14,20 +14,21 @@ using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
     public interface IComicTagService
     {
-        ComicInfoModel GetChapterMetadata(ChapterFile chapterFile);
-        void WriteTags(ChapterFile chapterFile, bool newDownload, bool force = false);
-        void SyncTags(List<ChapterFile> chapterFiles);
-        List<RetagChapterFilePreview> GetRetagPreviewsBySeries(int seriesId);
+        ComicInfoModel GetChapterMetadata(WorkFile workFile);
+        void WriteTags(WorkFile workFile, bool newDownload, bool force = false);
+        void SyncTags(List<WorkFile> workFiles);
+        List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId);
         bool CanWriteToFile(string path);
     }
 
     public class ComicTagService : IComicTagService,
-                                   IExecute<RetagChapterFilesCommand>,
+                                   IExecute<RetagWorkFilesCommand>,
                                    IExecute<RetagSeriesCommand>
     {
         private readonly IComicArchiveService _comicArchiveService;
@@ -61,28 +62,28 @@ namespace NzbDrone.Core.MediaFiles
 
         public bool CanWriteToFile(string path) => _comicArchiveService.CanWrite(path);
 
-        public ComicInfoModel GetChapterMetadata(ChapterFile chapterFile)
+        public ComicInfoModel GetChapterMetadata(WorkFile workFile)
         {
-            var series = chapterFile.Series?.Value ?? _seriesService.GetSeries(chapterFile.SeriesId);
+            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
 
             if (series == null)
             {
-                _logger.Debug("Series not found for chapter file {0}", chapterFile.Id);
+                _logger.Debug("Series not found for chapter file {0}", workFile.Id);
                 return null;
             }
 
-            var orderedChapters = chapterFile.Chapters?.Value?.OrderBy(c => c.ChapterNumber).ToList();
+            var orderedChapters = workFile.Works?.Value?.OrderBy(c => c.Number).ToList();
             var firstChapter = orderedChapters?.FirstOrDefault();
 
             var creators = BuildCreatorLists(series);
             ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
-            BuildChapterNumberAndTitle(chapterFile, orderedChapters, firstChapter, out var number, out var title, out var count);
+            BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, out var number, out var title, out var count);
 
             return new ComicInfoModel
             {
                 Series = series.Title,
                 Number = number,
-                Volume = chapterFile.VolumeNumber > 0 ? chapterFile.VolumeNumber : null,
+                Volume = workFile.VolumeNumber > 0 ? workFile.VolumeNumber : null,
                 Title = title,
                 Summary = firstChapter?.Overview ?? series.Overview,
                 Year = year,
@@ -98,18 +99,18 @@ namespace NzbDrone.Core.MediaFiles
                 Translator = creators.Translator,
                 Publisher = series.Publishers?.FirstOrDefault(),
                 Genre = series.Genres?.Any() == true ? string.Join(",", series.Genres) : null,
-                LanguageISO = GetLanguageIsoCode(series.OriginalLanguage) ?? chapterFile.MediaInfo?.LanguageISO,
-                PageCount = chapterFile.MediaInfo?.PageCount ?? 0,
-                BlackAndWhite = chapterFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
-                Manga = chapterFile.MediaInfo?.IsRightToLeft == true ? "YesAndRightToLeft" : null,
+                LanguageISO = GetLanguageIsoCode(series.OriginalLanguage) ?? workFile.MediaInfo?.LanguageISO,
+                PageCount = workFile.MediaInfo?.PageCount ?? 0,
+                BlackAndWhite = workFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
+                Manga = workFile.MediaInfo?.IsRightToLeft == true ? "YesAndRightToLeft" : null,
                 AgeRating = series.ContentRating,
-                StoryArc = chapterFile.MediaInfo?.StoryArc,
+                StoryArc = workFile.MediaInfo?.StoryArc,
                 Count = count,
-                ScanInformation = chapterFile.MediaInfo?.ScanInformation,
+                ScanInformation = workFile.MediaInfo?.ScanInformation,
             };
         }
 
-        public void WriteTags(ChapterFile chapterFile, bool newDownload, bool force = false)
+        public void WriteTags(WorkFile workFile, bool newDownload, bool force = false)
         {
             if (!force)
             {
@@ -122,14 +123,14 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var path = chapterFile.Path;
+            var path = workFile.Path;
 
             if (!ValidateWritePath(path))
             {
                 return;
             }
 
-            var newTags = GetChapterMetadata(chapterFile);
+            var newTags = GetChapterMetadata(workFile);
 
             if (newTags == null)
             {
@@ -144,7 +145,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (!diff.Any() && !force)
             {
-                _logger.Debug("No tag changes for {0}", chapterFile);
+                _logger.Debug("No tag changes for {0}", workFile);
                 return;
             }
 
@@ -156,15 +157,15 @@ namespace NzbDrone.Core.MediaFiles
 
                 WriteFormats(path, format, targetTags, scrub, archiveState);
 
-                chapterFile.Size = _diskProvider.GetFileSize(path);
+                workFile.Size = _diskProvider.GetFileSize(path);
 
-                if (chapterFile.Id > 0)
+                if (workFile.Id > 0)
                 {
-                    _mediaFileService.Update(chapterFile);
+                    _mediaFileService.Update(workFile);
                 }
 
-                var series = chapterFile.Series?.Value ?? _seriesService.GetSeries(chapterFile.SeriesId);
-                _eventAggregator.PublishEvent(new ChapterFileRetaggedEvent(series, chapterFile, diff, scrub));
+                var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(series, workFile, diff, scrub));
             }
             catch (Exception ex)
             {
@@ -172,25 +173,25 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void SyncTags(List<ChapterFile> chapterFiles)
+        public void SyncTags(List<WorkFile> workFiles)
         {
             if (_configService.WriteComicTags != WriteComicTagsType.Sync)
             {
                 return;
             }
 
-            _logger.Debug("Syncing comic tags for {0} files", chapterFiles.Count);
+            _logger.Debug("Syncing comic tags for {0} files", workFiles.Count);
 
-            foreach (var chapterFile in chapterFiles)
+            foreach (var workFile in workFiles)
             {
-                WriteTags(chapterFile, false);
+                WriteTags(workFile, false);
             }
         }
 
-        public List<RetagChapterFilePreview> GetRetagPreviewsBySeries(int seriesId)
+        public List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId)
         {
             var files = _mediaFileService.GetFilesBySeries(seriesId);
-            var previews = new List<RetagChapterFilePreview>();
+            var previews = new List<RetagWorkFilePreview>();
 
             foreach (var file in files.OrderBy(x => x.VolumeNumber).ThenBy(x => x.RelativePath))
             {
@@ -212,12 +213,12 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (diff.Any())
                 {
-                    previews.Add(new RetagChapterFilePreview
+                    previews.Add(new RetagWorkFilePreview
                     {
                         SeriesId = file.SeriesId,
                         VolumeNumber = file.VolumeNumber,
-                        ChapterNumbers = file.Chapters?.Value?.Select(c => c.ChapterNumber).ToList() ?? [],
-                        ChapterFileId = file.Id,
+                        ChapterNumbers = file.Works?.Value?.Select(c => c.Number ?? 0).ToList() ?? [],
+                        WorkFileId = file.Id,
                         Path = file.Path,
                         Changes = diff
                     });
@@ -227,7 +228,7 @@ namespace NzbDrone.Core.MediaFiles
             return previews;
         }
 
-        public void Execute(RetagChapterFilesCommand message)
+        public void Execute(RetagWorkFilesCommand message)
         {
             var series = _seriesService.GetSeries(message.SeriesId);
             var files = _mediaFileService.Get(message.Files);
@@ -567,7 +568,7 @@ namespace NzbDrone.Core.MediaFiles
             return result;
         }
 
-        private static void ParseReleaseDate(Chapter firstChapter, Series series, out int? year, out int? month, out int? day)
+        private static void ParseReleaseDate(Work firstChapter, Series series, out int? year, out int? month, out int? day)
         {
             year = null;
             month = null;
@@ -585,7 +586,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static void BuildChapterNumberAndTitle(ChapterFile chapterFile, List<Chapter> orderedChapters, Chapter firstChapter, out string chapterNumber, out string chapterTitle, out int? count)
+        private static void BuildChapterNumberAndTitle(WorkFile workFile, List<Work> orderedChapters, Work firstChapter, out string chapterNumber, out string chapterTitle, out int? count)
         {
             chapterNumber = null;
             chapterTitle = null;
@@ -593,22 +594,22 @@ namespace NzbDrone.Core.MediaFiles
 
             if (orderedChapters != null && orderedChapters.Count > 1)
             {
-                var first = orderedChapters.First().ChapterNumber;
-                var last = orderedChapters.Last().ChapterNumber;
+                var first = orderedChapters.First().Number;
+                var last = orderedChapters.Last().Number;
                 chapterNumber = $"{first}-{last}";
                 chapterTitle = $"Chapters {first}-{last}";
                 count = orderedChapters.Count;
             }
             else if (firstChapter != null)
             {
-                chapterNumber = firstChapter.ChapterNumber.ToString();
+                chapterNumber = firstChapter.Number.ToString();
                 chapterTitle = firstChapter.Title;
 
-                if (chapterFile.IsSplitPart && chapterFile.SplitPart > 0)
+                if (workFile.IsSplitPart && workFile.SplitPart > 0)
                 {
                     chapterTitle = string.IsNullOrWhiteSpace(chapterTitle)
-                        ? $"Chapter {chapterNumber} (Part {chapterFile.SplitPart} of {chapterFile.SplitTotal})"
-                        : $"{chapterTitle} (Part {chapterFile.SplitPart} of {chapterFile.SplitTotal})";
+                        ? $"Chapter {chapterNumber} (Part {workFile.SplitPart} of {workFile.SplitTotal})"
+                        : $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})";
                 }
             }
         }

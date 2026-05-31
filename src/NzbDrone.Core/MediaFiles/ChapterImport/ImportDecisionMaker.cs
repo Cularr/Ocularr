@@ -123,7 +123,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                 _aggregationService.Augment(localWork, downloadClientItem);
 
-                if (localWork.Chapters.Empty())
+                if (localWork.Works.Empty())
                 {
                     if (IsPartialVolume(localWork))
                     {

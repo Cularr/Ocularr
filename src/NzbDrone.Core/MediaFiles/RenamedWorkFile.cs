@@ -1,8 +1,8 @@
 ﻿namespace NzbDrone.Core.MediaFiles
 {
-    public class RenamedChapterFile
+    public class RenamedWorkFile
     {
-        public ChapterFile ChapterFile { get; set; }
+        public WorkFile WorkFile { get; set; }
         public string PreviousPath { get; set; }
         public string PreviousRelativePath { get; set; }
     }

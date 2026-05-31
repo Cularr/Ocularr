@@ -13,6 +13,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 {
@@ -35,18 +36,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
         public override string Name => "WDTV";
 
-        public override string GetFilenameAfterMove(Series series, ChapterFile chapterFile, MetadataFile metadataFile)
+        public override string GetFilenameAfterMove(Series series, WorkFile workFile, MetadataFile metadataFile)
         {
-            var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
+            var workFilePath = Path.Combine(series.Path, workFile.RelativePath);
 
             if (metadataFile.Type == MetadataType.ChapterImage)
             {
-                return GetChapterImageFilename(chapterFilePath);
+                return GetChapterImageFilename(workFilePath);
             }
 
             if (metadataFile.Type == MetadataType.ChapterMetadata)
             {
-                return GetChapterMetadataFilename(chapterFilePath);
+                return GetChapterMetadataFilename(workFilePath);
             }
 
             _logger.Debug("Unknown chapter file metadata: {0}", metadataFile.RelativePath);
@@ -119,17 +120,17 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             return null;
         }
 
-        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
+        public override MetadataFileResult ChapterMetadata(Series series, WorkFile workFile)
         {
             if (!Settings.ChapterMetadata)
             {
                 return null;
             }
 
-            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
+            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, workFile.RelativePath));
 
             var xmlResult = string.Empty;
-            foreach (var chapter in chapterFile.Chapters.Value)
+            foreach (var chapter in workFile.Works.Value)
             {
                 var sb = new StringBuilder();
                 var xws = new XmlWriterSettings();
@@ -142,11 +143,11 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
                     var details = new XElement("details");
                     details.Add(new XElement("id", series.Id));
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, chapter.VolumeNumber, chapter.ChapterNumber, chapter.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, chapter.VolumeNumber, chapter.Number, chapter.Title)));
                     details.Add(new XElement("series_name", series.Title));
                     details.Add(new XElement("chapter_name", chapter.Title));
-                    details.Add(new XElement("volume_number", chapter.VolumeNumber.ToString("00")));
-                    details.Add(new XElement("chapter_number", chapter.ChapterNumber.ToString("00")));
+                    details.Add(new XElement("volume_number", (chapter.VolumeNumber ?? 0).ToString("00")));
+                    details.Add(new XElement("chapter_number", (chapter.Number ?? 0).ToString("00.##")));
                     details.Add(new XElement("firstreleased", chapter.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
                     details.Add(new XElement("actor", string.Join(" / ", series.Creators.ConvertAll(c => c.Name)))); // Note: Keeping MetadataServices for now, even if not usefull.
@@ -164,7 +165,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 }
             }
 
-            var filename = GetChapterMetadataFilename(chapterFile.RelativePath);
+            var filename = GetChapterMetadataFilename(workFile.RelativePath);
 
             return new MetadataFileResult(filename, xmlResult.Trim(Environment.NewLine.ToCharArray()));
         }
@@ -193,7 +194,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                    };
         }
 
-        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
+        public override List<ImageFileResult> VolumeImages(Series series, Work volume)
         {
             if (!Settings.VolumeImages)
             {
@@ -203,7 +204,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             var volumeFolders = GetVolumeFolders(series);
 
             // Work out the path to this volume - if we don't have a matching path then skip this volume.
-            if (!volumeFolders.TryGetValue(volume.VolumeNumber, out var volumeFolder))
+            if (!volumeFolders.TryGetValue(volume.VolumeNumber ?? 0, out var volumeFolder))
             {
                 _logger.Trace("Failed to find volume folder for series {0}, volume {1}.", series.Title, volume.VolumeNumber);
                 return new List<ImageFileResult>();
@@ -222,14 +223,14 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
         }
 
-        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
+        public override List<ImageFileResult> ChapterImages(Series series, WorkFile workFile)
         {
             if (!Settings.ChapterImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var screenshot = chapterFile.Chapters.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
+            var screenshot = workFile.Works.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
             if (screenshot == null)
             {
@@ -237,17 +238,17 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 return new List<ImageFileResult>();
             }
 
-            return new List<ImageFileResult> { new ImageFileResult(GetChapterImageFilename(chapterFile.RelativePath), screenshot.RemoteUrl) };
+            return new List<ImageFileResult> { new ImageFileResult(GetChapterImageFilename(workFile.RelativePath), screenshot.RemoteUrl) };
         }
 
-        private string GetChapterMetadataFilename(string chapterFilePath)
+        private string GetChapterMetadataFilename(string workFilePath)
         {
-            return Path.ChangeExtension(chapterFilePath, "xml");
+            return Path.ChangeExtension(workFilePath, "xml");
         }
 
-        private string GetChapterImageFilename(string chapterFilePath)
+        private string GetChapterImageFilename(string workFilePath)
         {
-            return Path.ChangeExtension(chapterFilePath, "metathumb");
+            return Path.ChangeExtension(workFilePath, "metathumb");
         }
 
         private Dictionary<int, string> GetVolumeFolders(Series series)

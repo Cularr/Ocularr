@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
@@ -9,6 +10,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -16,37 +18,45 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     [TestFixture]
     public class MatchesGrabSpecificationFixture : CoreTest<MatchesGrabSpecification>
     {
-        private Chapter _chapter1;
-        private Chapter _chapter2;
-        private Chapter _chapter3;
+        private Work _chapter1;
+        private Work _chapter2;
+        private Work _chapter3;
         private LocalWork _localWork;
         private DownloadClientItem _downloadClientItem;
+        private SeriesWorks _seriesWorks;
 
         [SetUp]
         public void Setup()
         {
-            _chapter1 = Builder<Chapter>.CreateNew()
+            _chapter1 = Builder<Work>.CreateNew()
                 .With(e => e.Id = 1)
                 .Build();
 
-            _chapter2 = Builder<Chapter>.CreateNew()
+            _chapter2 = Builder<Work>.CreateNew()
                 .With(e => e.Id = 2)
                 .Build();
 
-            _chapter3 = Builder<Chapter>.CreateNew()
+            _chapter3 = Builder<Work>.CreateNew()
                 .With(e => e.Id = 3)
                 .Build();
 
             _localWork = Builder<LocalWork>.CreateNew()
                                                  .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
-                                                 .With(l => l.Chapters = new List<Chapter> { _chapter1 })
+                                                 .With(l => l.Works = new List<Work> { _chapter1 })
                                                  .With(l => l.Release = null)
+                                                 .With(l => l.Series = new Series { Id = 1 })
                                                  .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
+
+            _seriesWorks = new SeriesWorks { Works = new List<Work> { _chapter1, _chapter2, _chapter3 } };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(_seriesWorks);
         }
 
-        private void GivenHistoryForChapters(params Chapter[] chapters)
+        private void GivenHistoryForChapters(params Work[] chapters)
         {
             if (chapters.Empty())
             {
@@ -60,7 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             for (var i = 0; i < grabbedHistories.Count; i++)
             {
-                grabbedHistories[i].ChapterId = chapters[i].Id;
+                grabbedHistories[i].WorkId = chapters[i].Id;
             }
 
             _localWork.Release = new GrabbedReleaseInfo(grabbedHistories);
@@ -116,6 +126,30 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         public void should_be_rejected_if_file_chapter_is_not_in_multi_chapter_grabbed_release_info()
         {
             GivenHistoryForChapters(_chapter2, _chapter3);
+
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_be_accepted_if_chapter_is_bound_to_grabbed_volume()
+        {
+            var volume = new Work { Id = 10, Kind = WorkKind.Volume };
+            _seriesWorks.Works.Add(volume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _chapter1.Id });
+
+            GivenHistoryForChapters(volume);
+
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_be_rejected_if_chapter_is_bound_to_other_volume()
+        {
+            var volume = new Work { Id = 10, Kind = WorkKind.Volume };
+            _seriesWorks.Works.Add(volume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _chapter2.Id });
+
+            GivenHistoryForChapters(volume);
 
             Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeFalse();
         }

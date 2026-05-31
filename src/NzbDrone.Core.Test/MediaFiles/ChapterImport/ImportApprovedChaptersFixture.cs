@@ -18,6 +18,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
@@ -43,8 +44,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                         .With(s => s.Path = @"C:\Test\Comic\30 Rock".AsOsAgnostic())
                                         .Build();
 
-            var chapters = Builder<Chapter>.CreateListOfSize(5)
-                                           .Build();
+            var chapters = Builder<Work>.CreateListOfSize(5)
+                                        .Build();
 
             _rejectedDecisions.Add(new ImportDecision(new LocalWork(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
             _rejectedDecisions.Add(new ImportDecision(new LocalWork(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
@@ -57,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                            new LocalWork
                                            {
                                                Series = series,
-                                               Chapters = new List<Chapter> { chapter },
+                                               Works = new List<Work> { chapter },
                                                Path = Path.Combine(series.Path, "30 Rock - V01S01 - Pilot.pdf"),
                                                Quality = new QualityModel(Quality.HybridMQ),
                                                ReleaseGroup = "DRONE",
@@ -66,8 +67,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             }
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Setup(s => s.UpgradeChapterFile(It.IsAny<ChapterFile>(), It.IsAny<LocalWork>(), It.IsAny<bool>()))
-                  .Returns(new ChapterFileMoveResult());
+                  .Setup(s => s.UpgradeWorkFile(It.IsAny<WorkFile>(), It.IsAny<LocalWork>(), It.IsAny<bool>()))
+                  .Returns(new WorkFileMoveResult());
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(x => x.FindByDownloadId(It.IsAny<string>()))
@@ -89,7 +90,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(new List<ChapterFile>());
+                  .Returns(new List<WorkFile>());
         }
 
         [Test]
@@ -97,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             Subject.Import(_rejectedDecisions, false).Where(i => i.Result == ImportResultType.Imported).Should().BeEmpty();
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<ChapterFile>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
         }
 
         [Test]
@@ -143,7 +144,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false),
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().LocalWork, false),
                           Times.Once());
         }
 
@@ -164,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, false);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false),
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().LocalWork, false),
                           Times.Never());
         }
 
@@ -180,7 +181,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 new LocalWork
                 {
                     Series = fileDecision.LocalWork.Series,
-                    Chapters = new List<Chapter> { fileDecision.LocalWork.Chapters.First() },
+                    Works = new List<Work> { fileDecision.LocalWork.Works.First() },
                     Path = @"C:\Test\Series\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.HybridMQ),
                     Size = 80.Megabytes()
@@ -207,7 +208,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, true), Times.Once());
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().LocalWork, true), Times.Once());
         }
 
         [Test]
@@ -220,7 +221,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem, ImportMode.Move);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.IsAny<ChapterFile>(), _approvedDecisions.First().LocalWork, false), Times.Once());
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().LocalWork, false), Times.Once());
         }
 
         [Test]
@@ -234,7 +235,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == fileName)));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == fileName)));
         }
 
         [Test]
@@ -248,7 +249,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -262,7 +263,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -277,7 +278,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.cbr".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.cbr".AsOsAgnostic())));
         }
 
         [Test]
@@ -294,7 +295,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -311,7 +312,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -328,7 +329,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, null);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}.epub")));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}.epub")));
         }
 
         [Test]
@@ -344,7 +345,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -352,12 +353,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(Builder<ChapterFile>.CreateListOfSize(1).BuildList());
+                  .Returns(Builder<WorkFile>.CreateListOfSize(1).BuildList());
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, false);
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Delete(It.IsAny<ChapterFile>(), DeleteMediaFileReason.ManualOverride), Times.Once());
+                  .Verify(v => v.Delete(It.IsAny<WorkFile>(), DeleteMediaFileReason.ManualOverride), Times.Once());
         }
 
         [Test]
@@ -373,7 +374,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.OriginalFilePath == $"{name}\\subfolder\\{name}.epub".AsOsAgnostic())));
         }
 
         [Test]
@@ -385,7 +386,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeChapterFile(It.Is<ChapterFile>(e => e.SceneName == firstDecision.LocalWork.SceneName), _approvedDecisions.First().LocalWork, false),
+                  .Verify(v => v.UpgradeWorkFile(It.Is<WorkFile>(e => e.SceneName == firstDecision.LocalWork.SceneName), _approvedDecisions.First().LocalWork, false),
                       Times.Once());
         }
 
@@ -410,7 +411,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             results.Single().Result.Should().Be(ImportResultType.Skipped);
             results.Single().Errors.Should().Contain("Incomplete split chapter group — not all parts are present");
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<ChapterFile>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -444,16 +445,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             };
             splitPart2.LocalWork.ReleaseGroup = "DRONE";
 
-            splitPart1.LocalWork.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
-            splitPart2.LocalWork.Chapters = [new Chapter { Id = 1001, ChapterNumber = 1 }];
+            splitPart1.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+            splitPart2.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
 
             var results = Subject.Import(new List<ImportDecision> { splitPart1, splitPart2 }, false);
 
             results.Should().HaveCount(2);
             results.Should().OnlyContain(r => r.Result == ImportResultType.Imported);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<ChapterFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Once());
         }
     }
 }

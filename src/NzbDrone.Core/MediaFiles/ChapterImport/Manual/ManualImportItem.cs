@@ -4,6 +4,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 {
@@ -16,8 +17,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         public long Size { get; set; }
         public Series Series { get; set; }
         public int? VolumeNumber { get; set; }
-        public List<Chapter> Chapters { get; set; }
-        public int? ChapterFileId { get; set; }
+        public List<Work> Works { get; set; }
+        public int? WorkFileId { get; set; }
         public QualityModel Quality { get; set; } = new();
         public List<Language> Languages { get; set; } = new();
         public string ReleaseGroup { get; set; }

@@ -2,11 +2,11 @@ using System;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
@@ -14,17 +14,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
     {
         private readonly IConfigService _configService;
         private readonly IBuildFileNames _buildFileNames;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public ChapterTitleSpecification(IConfigService configService,
                                          IBuildFileNames buildFileNames,
-                                         IChapterService chapterService,
+                                         IWorkService workService,
                                          Logger logger)
         {
             _configService = configService;
             _buildFileNames = buildFileNames;
-            _chapterService = chapterService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -44,15 +44,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            if (!_buildFileNames.RequiresChapterTitle(localWork.Series, localWork.Chapters))
+            if (!_buildFileNames.RequiresChapterTitle(localWork.Series, localWork.Works))
             {
                 _logger.Debug("File name format does not require chapter title, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            var chapters = localWork.Chapters;
+            var chapters = localWork.Works;
             var firstChapter = chapters.First();
-            var chaptersInVolume = _chapterService.GetChaptersByVolume(firstChapter.SeriesId, firstChapter.ChapterNumber);
+            var chaptersInVolume = firstChapter.VolumeNumber.HasValue ? _workService.GetWorksByVolume(firstChapter.SeriesId, firstChapter.VolumeNumber.Value) : chapters;
             var allChaptersOnTheSameDay = firstChapter.ReleaseDateUtc.HasValue && chapters.All(e =>
                                               !e.ReleaseDateUtc.HasValue ||
                                               e.ReleaseDateUtc.Value == firstChapter.ReleaseDateUtc.Value);

@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Language;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
@@ -24,20 +25,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [SetUp]
         public void Setup()
         {
-            var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .BuildList();
+            var chapters = Builder<Work>.CreateListOfSize(1)
+                                        .BuildList();
 
             _series = Builder<Series>.CreateNew()
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
             _localWork = Builder<LocalWork>.CreateNew()
-                                                 .With(l => l.DownloadClientChapterInfo = null)
-                                                 .With(l => l.FolderChapterInfo = null)
-                                                 .With(l => l.FileChapterInfo = null)
-                                                 .With(l => l.Chapters = chapters)
-                                                 .With(l => l.Series = _series)
-                                                 .Build();
+                                           .With(l => l.DownloadClientChapterInfo = null)
+                                           .With(l => l.FolderChapterInfo = null)
+                                           .With(l => l.FileChapterInfo = null)
+                                           .With(l => l.Works = chapters)
+                                           .With(l => l.Series = _series)
+                                           .Build();
         }
 
         private void GivenAugmenters(List<Language> fileNameLanguages, List<Language> folderNameLanguages, List<Language> clientLanguages, List<Language> mediaInfoLanguages)
@@ -163,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_english_if_parsed_language_is_in_chapter_title_and_release_title_contains_chapter_title()
         {
-            _localWork.Chapters.First().Title = "The Swedish Job";
+            _localWork.Works.First().Title = "The Swedish Job";
             _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.Swedish }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { },
@@ -177,7 +178,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_return_parsed_if_parsed_language_is_not_chapter_title_and_release_title_contains_chapter_title()
         {
-            _localWork.Chapters.First().Title = "The Swedish Job";
+            _localWork.Works.First().Title = "The Swedish Job";
             _localWork.FileChapterInfo = GetParsedWorkInfo(new List<Language> { Language.French }, "Series.Title.Vol.01Ch.01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { Language.French },

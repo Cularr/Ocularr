@@ -17,6 +17,7 @@ using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tags;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 {
@@ -50,18 +51,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
         public override string Name => "Kodi (XBMC) / Emby";
 
-        public override string GetFilenameAfterMove(Series series, ChapterFile chapterFile, MetadataFile metadataFile)
+        public override string GetFilenameAfterMove(Series series, WorkFile workFile, MetadataFile metadataFile)
         {
-            var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
+            var workFilePath = Path.Combine(series.Path, workFile.RelativePath);
 
             if (metadataFile.Type == MetadataType.ChapterImage)
             {
-                return GetChapterImageFilename(chapterFilePath);
+                return GetChapterImageFilename(workFilePath);
             }
 
             if (metadataFile.Type == MetadataType.ChapterMetadata)
             {
-                return GetChapterMetadataFilename(chapterFilePath);
+                return GetChapterMetadataFilename(workFilePath);
             }
 
             _logger.Debug("Unknown chapter file metadata: {0}", metadataFile.RelativePath);
@@ -281,16 +282,16 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return xmlResult.IsNullOrWhiteSpace() ? null : new MetadataFileResult("tvshow.nfo", xmlResult);
         }
 
-        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
+        public override MetadataFileResult ChapterMetadata(Series series, WorkFile workFile)
         {
             if (!Settings.ChapterMetadata)
             {
                 return null;
             }
 
-            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
+            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, workFile.RelativePath));
 
-            var watched = GetExistingWatchedStatus(series, chapterFile.RelativePath);
+            var watched = GetExistingWatchedStatus(series, workFile.RelativePath);
 
             var xws = new XmlWriterSettings
             {
@@ -304,18 +305,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
             xw.WriteProcessingInstruction("xml", "version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"");
 
-            foreach (var chapter in chapterFile.Chapters.Value)
+            foreach (var chapter in workFile.Works.Value)
             {
                 var image = chapter.Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
                 var details = new XElement("chapterdetails");
                 details.Add(new XElement("title", chapter.Title));
                 details.Add(new XElement("volume", chapter.VolumeNumber));
-                details.Add(new XElement("chapter", chapter.ChapterNumber));
+                details.Add(new XElement("chapter", chapter.Number));
                 details.Add(new XElement("released", chapter.ReleaseDate));
                 details.Add(new XElement("plot", chapter.Overview));
 
-                var bakaId = new XElement("uniqueid", chapter.BakaId);
+                var bakaId = new XElement("uniqueid", chapter.ForeignWorkId);
                 bakaId.SetAttributeValue("type", "baka");
                 bakaId.SetAttributeValue("default", true);
                 details.Add(bakaId);
@@ -335,79 +336,74 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 details.Add(new XElement("watched", watched));
 
-                if (chapter.Ratings != null && chapter.Ratings.Votes > 0)
-                {
-                    details.Add(new XElement("rating", chapter.Ratings.Value));
-                }
-
-                if (chapterFile.MediaInfo != null)
+                if (workFile.MediaInfo != null)
                 {
                     var fileInfo = new XElement("fileinfo");
                     var streamDetails = new XElement("streamdetails");
 
                     // Comic-specific metadata
                     var comicInfo = new XElement("comic");
-                    comicInfo.Add(new XElement("container", ComicInfoFormatter.FormatContainerFormat(chapterFile.MediaInfo)));
-                    comicInfo.Add(new XElement("imageformat", ComicInfoFormatter.FormatImageFormat(chapterFile.MediaInfo)));
-                    comicInfo.Add(new XElement("pagecount", chapterFile.MediaInfo.PageCount));
-                    comicInfo.Add(new XElement("width", chapterFile.MediaInfo.ImageWidth));
-                    comicInfo.Add(new XElement("height", chapterFile.MediaInfo.ImageHeight));
-                    comicInfo.Add(new XElement("colorprofile", ComicInfoFormatter.FormatColorProfile(chapterFile.MediaInfo)));
-                    comicInfo.Add(new XElement("readingdirection", ComicInfoFormatter.FormatReadingDirection(chapterFile.MediaInfo)));
+                    comicInfo.Add(new XElement("container", ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo)));
+                    comicInfo.Add(new XElement("imageformat", ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo)));
+                    comicInfo.Add(new XElement("pagecount", workFile.MediaInfo.PageCount));
+                    comicInfo.Add(new XElement("width", workFile.MediaInfo.ImageWidth));
+                    comicInfo.Add(new XElement("height", workFile.MediaInfo.ImageHeight));
+                    comicInfo.Add(new XElement("colorprofile", ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo)));
+                    comicInfo.Add(new XElement("readingdirection", ComicInfoFormatter.FormatReadingDirection(workFile.MediaInfo)));
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.LanguageISO))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.LanguageISO))
                     {
-                        comicInfo.Add(new XElement("language", chapterFile.MediaInfo.LanguageISO));
+                        comicInfo.Add(new XElement("language", workFile.MediaInfo.LanguageISO));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Publisher))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Publisher))
                     {
-                        comicInfo.Add(new XElement("publisher", chapterFile.MediaInfo.Publisher));
+                        comicInfo.Add(new XElement("publisher", workFile.MediaInfo.Publisher));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Writers))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Writers))
                     {
-                        comicInfo.Add(new XElement("writer", chapterFile.MediaInfo.Writers));
+                        comicInfo.Add(new XElement("writer", workFile.MediaInfo.Writers));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Colorists))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Colorists))
                     {
-                        comicInfo.Add(new XElement("colorist", chapterFile.MediaInfo.Colorists));
+                        comicInfo.Add(new XElement("colorist", workFile.MediaInfo.Colorists));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Pencillers))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Pencillers))
                     {
-                        comicInfo.Add(new XElement("penciller", chapterFile.MediaInfo.Pencillers));
+                        comicInfo.Add(new XElement("penciller", workFile.MediaInfo.Pencillers));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Inkers))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Inkers))
                     {
-                        comicInfo.Add(new XElement("inker", chapterFile.MediaInfo.Inkers));
+                        comicInfo.Add(new XElement("inker", workFile.MediaInfo.Inkers));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Letterers))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Letterers))
                     {
-                        comicInfo.Add(new XElement("letterer", chapterFile.MediaInfo.Letterers));
+                        comicInfo.Add(new XElement("letterer", workFile.MediaInfo.Letterers));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.CoverArtists))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.CoverArtists))
                     {
-                        comicInfo.Add(new XElement("coverartist", chapterFile.MediaInfo.CoverArtists));
+                        comicInfo.Add(new XElement("coverartist", workFile.MediaInfo.CoverArtists));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.Translators))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.Translators))
                     {
-                        comicInfo.Add(new XElement("translator", chapterFile.MediaInfo.Translators));
+                        comicInfo.Add(new XElement("translator", workFile.MediaInfo.Translators));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.ContentRating))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.ContentRating))
                     {
-                        comicInfo.Add(new XElement("contentrating", chapterFile.MediaInfo.ContentRating));
+                        comicInfo.Add(new XElement("contentrating", workFile.MediaInfo.ContentRating));
                     }
 
-                    if (!string.IsNullOrWhiteSpace(chapterFile.MediaInfo.StoryArc))
+                    if (!string.IsNullOrWhiteSpace(workFile.MediaInfo.StoryArc))
                     {
-                        comicInfo.Add(new XElement("storyarc", chapterFile.MediaInfo.StoryArc));
+                        comicInfo.Add(new XElement("storyarc", workFile.MediaInfo.StoryArc));
                     }
 
                     streamDetails.Add(comicInfo);
@@ -425,7 +421,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             xw.Flush();
             var xmlResult = sw.ToString();
 
-            return new MetadataFileResult(GetChapterMetadataFilename(chapterFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
+            return new MetadataFileResult(GetChapterMetadataFilename(workFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
         }
 
         public override List<ImageFileResult> SeriesImages(Series series)
@@ -438,7 +434,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return ProcessSeriesImages(series).ToList();
         }
 
-        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
+        public override List<ImageFileResult> VolumeImages(Series series, Work volume)
         {
             if (!Settings.VolumeImages)
             {
@@ -448,7 +444,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return ProcessVolumeImages(series, volume).ToList();
         }
 
-        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
+        public override List<ImageFileResult> ChapterImages(Series series, WorkFile workFile)
         {
             if (!Settings.ChapterImages)
             {
@@ -457,7 +453,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
             try
             {
-                var firstChapter = chapterFile.Chapters.Value.FirstOrDefault();
+                var firstChapter = workFile.Works.Value.FirstOrDefault();
 
                 if (firstChapter == null)
                 {
@@ -475,12 +471,12 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 return new List<ImageFileResult>
                    {
-                       new ImageFileResult(GetChapterImageFilename(chapterFile.RelativePath), screenshot.RemoteUrl)
+                       new ImageFileResult(GetChapterImageFilename(workFile.RelativePath), screenshot.RemoteUrl)
                    };
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Unable to process chapter image for file: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
+                _logger.Error(ex, "Unable to process chapter image for file: {0}", Path.Combine(series.Path, workFile.RelativePath));
 
                 return new List<ImageFileResult>();
             }
@@ -497,7 +493,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             }
         }
 
-        private IEnumerable<ImageFileResult> ProcessVolumeImages(Series series, Volume volume)
+        private IEnumerable<ImageFileResult> ProcessVolumeImages(Series series, Work volume)
         {
             foreach (var image in volume.Images)
             {
@@ -512,19 +508,19 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             }
         }
 
-        private string GetChapterMetadataFilename(string chapterFilePath)
+        private string GetChapterMetadataFilename(string workFilePath)
         {
-            return Path.ChangeExtension(chapterFilePath, "nfo");
+            return Path.ChangeExtension(workFilePath, "nfo");
         }
 
-        private string GetChapterImageFilename(string chapterFilePath)
+        private string GetChapterImageFilename(string workFilePath)
         {
-            return Path.ChangeExtension(chapterFilePath, "").Trim('.') + "-thumb.jpg";
+            return Path.ChangeExtension(workFilePath, "").Trim('.') + "-thumb.jpg";
         }
 
-        private bool GetExistingWatchedStatus(Series series, string chapterFilePath)
+        private bool GetExistingWatchedStatus(Series series, string workFilePath)
         {
-            var fullPath = Path.Combine(series.Path, GetChapterMetadataFilename(chapterFilePath));
+            var fullPath = Path.Combine(series.Path, GetChapterMetadataFilename(workFilePath));
 
             if (!_diskProvider.FileExists(fullPath))
             {

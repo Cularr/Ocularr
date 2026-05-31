@@ -7,7 +7,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     public class ImportResult
     {
         public ImportDecision ImportDecision { get; private set; }
-        public ChapterFile ChapterFile { get; private set; }
+        public WorkFile WorkFile { get; private set; }
         public List<string> Errors { get; private set; }
 
         public ImportResultType Result
@@ -36,12 +36,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             Errors = errors.ToList();
         }
 
-        public ImportResult(ImportDecision importDecision, ChapterFile chapterFile)
+        public ImportResult(ImportDecision importDecision, WorkFile workFile)
         {
             Ensure.That(importDecision, () => importDecision).IsNotNull();
 
             ImportDecision = importDecision;
-            ChapterFile = chapterFile;
+            WorkFile = workFile;
             Errors = new List<string>();
         }
     }

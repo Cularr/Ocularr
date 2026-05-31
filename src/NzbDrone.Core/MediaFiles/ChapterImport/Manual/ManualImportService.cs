@@ -17,6 +17,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 {
@@ -34,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         private readonly IDiskScanService _diskScanService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly ISeriesService _seriesService;
-        private readonly IChapterService _chapterService;
+        private readonly IWorkService _workService;
         private readonly IImportApprovedChapters _importApprovedChapters;
         private readonly IAggregationService _aggregationService;
         private readonly ITrackedDownloadService _trackedDownloadService;
@@ -50,7 +51,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                                    IDiskScanService diskScanService,
                                    IMakeImportDecision importDecisionMaker,
                                    ISeriesService seriesService,
-                                   IChapterService chapterService,
+                                   IWorkService workService,
                                    IAggregationService aggregationService,
                                    IImportApprovedChapters importApprovedChapters,
                                    ITrackedDownloadService trackedDownloadService,
@@ -66,7 +67,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _diskScanService = diskScanService;
             _importDecisionMaker = importDecisionMaker;
             _seriesService = seriesService;
-            _chapterService = chapterService;
+            _workService = workService;
             _aggregationService = aggregationService;
             _importApprovedChapters = importApprovedChapters;
             _trackedDownloadService = trackedDownloadService;
@@ -83,9 +84,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
             var seriesFiles = volumeNumber.HasValue ? _mediaFileService.GetFilesByVolume(seriesId, volumeNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
-            var chapters = _chapterService.GetChapterBySeries(series.Id);
+            var chapters = _workService.GetWorksBySeries(series.Id);
 
-            var items = seriesFiles.Select(chapterFile => MapItem(chapterFile, series, directoryInfo.Name, chapters)).ToList();
+            var items = seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
 
             if (!volumeNumber.HasValue)
             {
@@ -101,7 +102,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                         Name = Path.GetFileNameWithoutExtension(file),
                         Series = series,
                         VolumeNumber = null,
-                        Chapters = new List<Chapter>(),
+                        Works = new List<Work>(),
                         ReleaseGroup = string.Empty,
                         Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
@@ -157,7 +158,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             if (chapterIds.Any())
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
-                var chapters = _chapterService.GetChapters(chapterIds);
+                var chapters = _workService.GetWorks(chapterIds);
                 var finalReleaseGroup = releaseGroup.IsNullOrWhiteSpace()
                     ? Parser.ReleaseGroupParser.ParseReleaseGroup(path)
                     : releaseGroup;
@@ -169,7 +170,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var localWork = new LocalWork();
                 localWork.Series = series;
-                localWork.Chapters = chapters;
+                localWork.Works = chapters;
                 localWork.FileChapterInfo = Parser.Parser.ParsePath(path);
                 localWork.DownloadClientChapterInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
                 localWork.DownloadItem = downloadClientItem;
@@ -190,7 +191,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 // Reapply the user-chosen values.
                 localWork.Series = series;
-                localWork.Chapters = chapters;
+                localWork.Works = chapters;
                 localWork.ReleaseGroup = finalReleaseGroup;
                 localWork.Quality = finalQuality;
                 localWork.Languages = finalLanguages;
@@ -210,7 +211,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var localWork = new LocalWork
                 {
                     Series = series,
-                    Chapters = new List<Chapter>(),
+                    Works = new List<Work>(),
                     FileChapterInfo = Parser.Parser.ParsePath(path),
                     DownloadClientChapterInfo = downloadClientItem == null
                         ? null
@@ -421,9 +422,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Name = Path.GetFileNameWithoutExtension(decision.LocalWork.Path);
             item.DownloadId = downloadId;
 
-            if (decision.LocalWork.Chapters.Any() && decision.LocalWork.Chapters.Select(c => c.VolumeNumber).Distinct().Count() == 1)
+            if (decision.LocalWork.Works.Any() && decision.LocalWork.Works.Select(c => c.VolumeNumber).Distinct().Count() == 1)
             {
-                var volumes = decision.LocalWork.Chapters.Select(c => c.VolumeNumber).Distinct().ToList();
+                var volumes = decision.LocalWork.Works.Select(c => c.VolumeNumber).Distinct().ToList();
 
                 if (volumes.Empty())
                 {
@@ -436,7 +437,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 else
                 {
                     item.VolumeNumber = decision.LocalWork.VolumeNumber;
-                    item.Chapters = decision.LocalWork.Chapters;
+                    item.Works = decision.LocalWork.Works;
                 }
             }
 
@@ -462,26 +463,26 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             return item;
         }
 
-        private ManualImportItem MapItem(ChapterFile chapterFile, Series series, string folderName, List<Chapter> chapters)
+        private ManualImportItem MapItem(WorkFile workFile, Series series, string folderName, List<Work> chapters)
         {
             var item = new ManualImportItem();
 
-            item.Path = Path.Combine(series.Path, chapterFile.RelativePath);
+            item.Path = Path.Combine(series.Path, workFile.RelativePath);
             item.FolderName = folderName;
-            item.RelativePath = chapterFile.RelativePath;
-            item.Name = Path.GetFileNameWithoutExtension(chapterFile.Path);
+            item.RelativePath = workFile.RelativePath;
+            item.Name = Path.GetFileNameWithoutExtension(workFile.Path);
             item.Series = series;
-            item.VolumeNumber = chapterFile.VolumeNumber;
-            item.Chapters = chapters.Where(e => e.ChapterFileId == chapterFile.Id).ToList();
-            item.ReleaseGroup = chapterFile.ReleaseGroup;
-            item.Quality = chapterFile.Quality;
-            item.Languages = chapterFile.Languages;
-            item.IndexerFlags = (int)chapterFile.IndexerFlags;
-            item.ReleaseType = chapterFile.ReleaseType;
+            item.VolumeNumber = workFile.VolumeNumber;
+            item.Works = workFile.Works.Value;
+            item.ReleaseGroup = workFile.ReleaseGroup;
+            item.Quality = workFile.Quality;
+            item.Languages = workFile.Languages;
+            item.IndexerFlags = (int)workFile.IndexerFlags;
+            item.ReleaseType = workFile.ReleaseType;
             item.Size = _diskProvider.GetFileSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
-            item.ChapterFileId = chapterFile.Id;
-            item.CustomFormats = _formatCalculator.ParseCustomFormat(chapterFile, series);
+            item.WorkFileId = workFile.Id;
+            item.CustomFormats = _formatCalculator.ParseCustomFormat(workFile, series);
 
             return item;
         }
@@ -500,7 +501,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var file = message.Files[i];
                 var series = _seriesService.GetSeries(file.SeriesId);
-                var chapters = _chapterService.GetChapters(file.ChapterIds);
+                var chapters = _workService.GetWorks(file.ChapterIds);
                 var fileChapterInfo = Parser.Parser.ParsePath(file.Path) ?? new ParsedWorkInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 
@@ -509,7 +510,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var localWork = new LocalWork
                 {
                     ExistingFile = existingFile,
-                    Chapters = chapters,
+                    Works = chapters,
                     FileChapterInfo = fileChapterInfo,
                     Path = file.Path,
                     ReleaseGroup = file.ReleaseGroup,
@@ -539,7 +540,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 // Apply the user-chosen values.
                 localWork.Series = series;
-                localWork.Chapters = chapters;
+                localWork.Works = chapters;
                 localWork.ReleaseGroup = file.ReleaseGroup;
                 localWork.Quality = file.Quality;
                 localWork.IndexerFlags = (IndexerFlags)file.IndexerFlags;
@@ -586,17 +587,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
             if (untrackedImports.Any())
             {
-                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.ChapterFile.SeriesId, i.ChapterFile.VolumeNumber }))
+                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.WorkFile.SeriesId, i.WorkFile.VolumeNumber }))
                 {
                     var localWorks = groupedUntrackedImport.Select(u => u.ImportDecision.LocalWork).ToList();
-                    var chapterFiles = groupedUntrackedImport.Select(u => u.ChapterFile).ToList();
+                    var workFiles = groupedUntrackedImport.Select(u => u.WorkFile).ToList();
                     var localWork = localWorks.First();
                     var series = localWork.Series;
                     var sourcePath = localWorks.Select(l => l.Path).ToList().GetLongestCommonPath();
-                    var chapters = localWorks.SelectMany(l => l.Chapters).ToList();
+                    var chapters = localWorks.SelectMany(l => l.Works).ToList();
                     var parsedWorkInfo = localWork.FolderChapterInfo ?? localWork.FileChapterInfo;
 
-                    _eventAggregator.PublishEvent(new UntrackedDownloadCompletedEvent(series, chapters, chapterFiles, parsedWorkInfo, sourcePath));
+                    _eventAggregator.PublishEvent(new UntrackedDownloadCompletedEvent(series, chapters, workFiles, parsedWorkInfo, sourcePath));
                 }
             }
 
@@ -621,15 +622,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     .ToList();
 
                 var allChaptersImported = importedResults
-                                                                .SelectMany(c => c.ImportDecision.LocalWork.Chapters).Count() >=
-                                                                    Math.Max(1, trackedDownload.RemoteWork?.Chapters?.Count ?? 1);
+                                                                .SelectMany(c => c.ImportDecision.LocalWork.Works).Count() >=
+                                                                    Math.Max(1, trackedDownload.RemoteWork?.Works?.Count ?? 1);
 
                 if (allChaptersImported)
                 {
-                    var chapterFiles = importedResults.Select(i => i.ChapterFile).ToList();
+                    var workFiles = importedResults.Select(i => i.WorkFile).ToList();
 
                     trackedDownload.State = TrackedDownloadState.Imported;
-                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries.Id, chapterFiles, importedResults.First().ImportDecision.LocalWork.Release));
+                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries.Id, workFiles, importedResults.First().ImportDecision.LocalWork.Release));
                 }
             }
         }

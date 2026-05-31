@@ -13,7 +13,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class WorkFileRepositoryFixture : DbTest<WorkFileRepository, WorkFile>
+    public class MediaFileRepositoryWorkFixture : DbTest<MediaFileRepository, WorkFile>
     {
         private Work _volume;
         private Work _chapter;
@@ -80,6 +80,19 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenFile(2);
 
             Subject.GetFilesBySeries(1).Should().ContainSingle();
+        }
+
+        [Test]
+        public void should_load_works_of_series_files()
+        {
+            var file = GivenFile(1, _volume, _chapter);
+            GivenFile(1);
+
+            var files = Subject.GetFilesBySeries(1);
+
+            files.Should().OnlyContain(f => f.Works.IsLoaded);
+            files.Single(f => f.Id == file.Id).Works.Value.Select(w => w.Id).Should().BeEquivalentTo(new[] { _volume.Id, _chapter.Id });
+            files.Single(f => f.Id != file.Id).Works.Value.Should().BeEmpty();
         }
     }
 }

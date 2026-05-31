@@ -5,42 +5,42 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpgradeMediaFiles
     {
-        ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalWork localWork, bool copyOnly = false);
+        WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false);
     }
 
     public class UpgradeMediaFileService : IUpgradeMediaFiles
     {
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMoveChapterFiles _chapterFileMover;
+        private readonly IMoveWorkFiles _workFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
-                                       IMoveChapterFiles chapterFileMover,
+                                       IMoveWorkFiles workFileMover,
                                        IDiskProvider diskProvider,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _chapterFileMover = chapterFileMover;
+            _workFileMover = workFileMover;
             _diskProvider = diskProvider;
             _logger = logger;
         }
 
-        public ChapterFileMoveResult UpgradeChapterFile(ChapterFile chapterFile, LocalWork localWork, bool copyOnly = false)
+        public WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false)
         {
-            var moveFileResult = new ChapterFileMoveResult();
-            var existingFiles = localWork.Chapters
-                                            .Where(e => e.ChapterFileId > 0)
-                                            .Select(e => e.ChapterFile.Value)
-                                            .Where(e => e != null)
+            var moveFileResult = new WorkFileMoveResult();
+            var existingFiles = localWork.Works
+                                            .Where(e => e.FileState == WorkFileState.Direct)
+                                            .SelectMany(e => e.WorkFiles.Value)
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
@@ -55,21 +55,21 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var existingFile in existingFiles)
             {
                 var file = existingFile.First();
-                var chapterFilePath = Path.Combine(localWork.Series.Path, file.RelativePath);
-                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(chapterFilePath));
+                var workFilePath = Path.Combine(localWork.Series.Path, file.RelativePath);
+                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(workFilePath));
                 string recycleBinPath = null;
 
-                if (_diskProvider.FileExists(chapterFilePath))
+                if (_diskProvider.FileExists(workFilePath))
                 {
                     _logger.Debug("Removing existing chapter file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteFile(chapterFilePath, subfolder);
+                    recycleBinPath = _recycleBinProvider.DeleteFile(workFilePath, subfolder);
                 }
                 else
                 {
-                    _logger.Warn("Existing chapter file missing from disk: {0}", chapterFilePath);
+                    _logger.Warn("Existing chapter file missing from disk: {0}", workFilePath);
                 }
 
-                moveFileResult.OldFiles.Add(new DeletedChapterFile(file, recycleBinPath));
+                moveFileResult.OldFiles.Add(new DeletedWorkFile(file, recycleBinPath));
                 _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
             }
 
@@ -77,11 +77,11 @@ namespace NzbDrone.Core.MediaFiles
 
             if (copyOnly)
             {
-                moveFileResult.ChapterFile = _chapterFileMover.CopyChapterFile(chapterFile, localWork);
+                moveFileResult.WorkFile = _workFileMover.CopyWorkFile(workFile, localWork);
             }
             else
             {
-                moveFileResult.ChapterFile = _chapterFileMover.MoveChapterFile(chapterFile, localWork);
+                moveFileResult.WorkFile = _workFileMover.MoveWorkFile(workFile, localWork);
             }
 
             return moveFileResult;

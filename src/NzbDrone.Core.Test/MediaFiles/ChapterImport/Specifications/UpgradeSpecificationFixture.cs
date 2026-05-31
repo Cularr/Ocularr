@@ -17,6 +17,7 @@ using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
@@ -47,192 +48,212 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         }
 
         [Test]
-        public void should_return_true_if_no_existing_chapterFile()
+        public void should_return_true_if_no_existing_workFile()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 0)
-                                                     .With(e => e.ChapterFile = null)
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Missing)
+                                            .With(e => e.WorkFiles = new List<WorkFile>())
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_no_existing_chapterFile_for_multi_chapters()
+        public void should_return_true_if_no_existing_workFile_for_multi_chapters()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 0)
-                                                     .With(e => e.ChapterFile = null)
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Missing)
+                                            .With(e => e.WorkFiles = new List<WorkFile>())
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_upgrade_for_existing_chapterFile()
+        public void should_return_true_if_upgrade_for_existing_workFile()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.Spanish }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1)),
+                                                    Languages = new List<Language> { Language.Spanish }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_language_upgrade_for_existing_chapterFile_and_quality_is_same()
+        public void should_return_true_if_language_upgrade_for_existing_workFile_and_quality_is_same()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
+                                                    Languages = new List<Language> { Language.English }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_language_upgrade_for_existing_chapterFile_and_quality_is_worse()
+        public void should_return_false_if_language_upgrade_for_existing_workFile_and_quality_is_worse()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
+                                                    Languages = new List<Language> { Language.English }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_upgrade_for_existing_chapterFile_for_multi_chapters()
+        public void should_return_true_if_upgrade_for_existing_workFile_for_multi_chapters()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_language_upgrade_for_existing_chapterFile_for_multi_chapters_and_quality_is_same()
+        public void should_return_true_if_language_upgrade_for_existing_workFile_for_multi_chapters_and_quality_is_same()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
+                                                    Languages = new List<Language> { Language.English }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_language_upgrade_for_existing_chapterFile_for_multi_chapters_and_quality_is_worse()
+        public void should_return_false_if_language_upgrade_for_existing_workFile_for_multi_chapters_and_quality_is_worse()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
+                                                    Languages = new List<Language> { Language.English }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_not_an_upgrade_for_existing_chapterFile()
+        public void should_return_false_if_not_an_upgrade_for_existing_workFile()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_not_an_upgrade_for_existing_chapterFile_for_multi_chapters()
+        public void should_return_false_if_not_an_upgrade_for_existing_workFile_for_multi_chapters()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_not_an_upgrade_for_one_existing_chapterFile_for_multi_chapter()
+        public void should_return_false_if_not_an_upgrade_for_one_existing_workFile_for_multi_chapter()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .TheFirst(1)
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1))
-                                                                                }))
-                                                     .TheNext(1)
-                                                     .With(e => e.ChapterFileId = 2)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                                                new ChapterFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .TheFirst(1)
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanLQ, new Revision(version: 1))
+                                                }
+                                            })
+                                            .TheNext(1)
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridMQ, new Revision(version: 1))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
@@ -244,17 +265,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2)),
-                                                             Languages = new List<Language> { Language.Spanish }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2)),
+                                                    Languages = new List<Language> { Language.Spanish }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
@@ -267,7 +290,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             Mocker.GetMock<ICustomFormatCalculationService>()
@@ -276,17 +299,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork.Quality = new QualityModel(Quality.HybridUHQ);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HybridHQ),
-                                                             Languages = new List<Language> { Language.French }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ),
+                                                    Languages = new List<Language> { Language.French }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             _localWork.FileChapterInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
 
@@ -301,7 +326,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             Mocker.GetMock<ICustomFormatCalculationService>()
@@ -310,17 +335,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HybridHQ),
-                                                             Languages = new List<Language> { Language.English }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             _localWork.FileChapterInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
 
@@ -334,16 +361,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2))
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
@@ -357,16 +386,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2))
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 2))
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
@@ -379,7 +410,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             Mocker.GetMock<ICustomFormatCalculationService>()
@@ -388,16 +419,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HybridHQ)
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ)
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             _localWork.FileChapterInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
 
@@ -412,7 +445,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             Mocker.GetMock<ICustomFormatCalculationService>()
@@ -421,16 +454,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(
-                                                         new ChapterFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HybridHQ)
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile
+                                                {
+                                                    Quality = new QualityModel(Quality.HybridHQ)
+                                                }
+                                            })
+                                            .Build()
+                                            .ToList();
 
             _localWork.FileChapterInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
 
@@ -440,12 +475,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_if_chapter_file_is_null()
         {
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ChapterFileId = 1)
-                                                     .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(null))
-                                                     .Build()
-                                                     .ToList();
+            _localWork.Works = Builder<Work>.CreateListOfSize(2)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>())
+                                            .Build()
+                                            .ToList();
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
@@ -453,14 +488,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_if_upgrade_to_custom_format_score()
         {
-            var chapterFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            var workFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
 
-            var chapterFile = new ChapterFile
+            var workFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.HybridHQ)
             };
 
-            _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
+            _series.QualityProfile.Value.FormatItems = workFileCustomFormats.Select(c => new ProfileFormatItem
             {
                 Format = c,
                 Score = 10
@@ -472,17 +507,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(chapterFile))
-                .Returns(chapterFileCustomFormats);
+                .Setup(s => s.ParseCustomFormat(workFile))
+                .Returns(workFileCustomFormats);
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
             _localWork.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localWork.CustomFormatScore = 20;
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
                 .All()
-                .With(e => e.ChapterFileId = 1)
-                .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(chapterFile))
+                .With(e => e.FileState = WorkFileState.Direct)
+                .With(e => e.WorkFiles = new List<WorkFile> { workFile })
                 .Build()
                 .ToList();
 
@@ -492,14 +527,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_if_not_upgrade_to_custom_format_score_but_is_upgrade_to_quality()
         {
-            var chapterFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            var workFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
 
-            var chapterFile = new ChapterFile
+            var workFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.HybridMQ)
             };
 
-            _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
+            _series.QualityProfile.Value.FormatItems = workFileCustomFormats.Select(c => new ProfileFormatItem
             {
                 Format = c,
                 Score = 50
@@ -511,17 +546,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(chapterFile))
-                .Returns(chapterFileCustomFormats);
+                .Setup(s => s.ParseCustomFormat(workFile))
+                .Returns(workFileCustomFormats);
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
             _localWork.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localWork.CustomFormatScore = 20;
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
                 .All()
-                .With(e => e.ChapterFileId = 1)
-                .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(chapterFile))
+                .With(e => e.FileState = WorkFileState.Direct)
+                .With(e => e.WorkFiles = new List<WorkFile> { workFile })
                 .Build()
                 .ToList();
 
@@ -531,14 +566,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_false_if_not_upgrade_to_custom_format_score()
         {
-            var chapterFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            var workFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
 
-            var chapterFile = new ChapterFile
+            var workFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.HybridHQ)
             };
 
-            _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
+            _series.QualityProfile.Value.FormatItems = workFileCustomFormats.Select(c => new ProfileFormatItem
             {
                 Format = c,
                 Score = 50
@@ -550,17 +585,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(chapterFile))
-                .Returns(chapterFileCustomFormats);
+                .Setup(s => s.ParseCustomFormat(workFile))
+                .Returns(workFileCustomFormats);
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
             _localWork.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localWork.CustomFormatScore = 20;
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
                 .All()
-                .With(e => e.ChapterFileId = 1)
-                .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(chapterFile))
+                .With(e => e.FileState = WorkFileState.Direct)
+                .With(e => e.WorkFiles = new List<WorkFile> { workFile })
                 .Build()
                 .ToList();
 
@@ -570,14 +605,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_false_and_a_specific_reason_if_not_upgrade_to_custom_format_score_after_local_file_rename_but_was_before()
         {
-            var chapterFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            var workFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
 
-            var chapterFile = new ChapterFile
+            var workFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.HybridHQ)
             };
 
-            _series.QualityProfile.Value.FormatItems = chapterFileCustomFormats.Select(c => new ProfileFormatItem
+            _series.QualityProfile.Value.FormatItems = workFileCustomFormats.Select(c => new ProfileFormatItem
                 {
                     Format = c,
                     Score = 50
@@ -589,8 +624,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Returns(ProperDownloadTypes.DoNotPrefer);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(chapterFile))
-                .Returns(chapterFileCustomFormats);
+                .Setup(s => s.ParseCustomFormat(workFile))
+                .Returns(workFileCustomFormats);
 
             _localWork.Quality = new QualityModel(Quality.HybridHQ);
             _localWork.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
@@ -598,10 +633,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             _localWork.OriginalFileNameCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localWork.OriginalFileNameCustomFormatScore = 60;
 
-            _localWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
                 .All()
-                .With(e => e.ChapterFileId = 1)
-                .With(e => e.ChapterFile = new LazyLoaded<ChapterFile>(chapterFile))
+                .With(e => e.FileState = WorkFileState.Direct)
+                .With(e => e.WorkFiles = new List<WorkFile> { workFile })
                 .Build()
                 .ToList();
 

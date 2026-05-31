@@ -12,10 +12,10 @@ using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
-    public class RenameChapterFileServiceFixture : CoreTest<RenameChapterFileService>
+    public class RenameWorkFileServiceFixture : CoreTest<RenameWorkFileService>
     {
         private Series _series;
-        private List<ChapterFile> _chapterFiles;
+        private List<WorkFile> _workFiles;
 
         [SetUp]
         public void Setup()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
-            _chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
+            _workFiles = Builder<WorkFile>.CreateListOfSize(2)
                                                 .All()
                                                 .With(e => e.SeriesId = _series.Id)
                                                 .With(e => e.VolumeNumber = 1)
@@ -35,30 +35,30 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(_series);
         }
 
-        private void GivenNoChapterFiles()
+        private void GivenNoWorkFiles()
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<ChapterFile>());
+                  .Returns(new List<WorkFile>());
         }
 
-        private void GivenChapterFiles()
+        private void GivenWorkFiles()
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
-                  .Returns(_chapterFiles);
+                  .Returns(_workFiles);
         }
 
         private void GivenMovedFiles()
         {
-            Mocker.GetMock<IMoveChapterFiles>()
-                  .Setup(s => s.MoveChapterFile(It.IsAny<ChapterFile>(), _series));
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), _series));
         }
 
         [Test]
         public void should_not_publish_event_if_no_files_to_rename()
         {
-            GivenNoChapterFiles();
+            GivenNoWorkFiles();
 
             Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
 
@@ -69,10 +69,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_publish_event_if_no_files_are_renamed()
         {
-            GivenChapterFiles();
+            GivenWorkFiles();
 
-            Mocker.GetMock<IMoveChapterFiles>()
-                  .Setup(s => s.MoveChapterFile(It.IsAny<ChapterFile>(), It.IsAny<Series>()))
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), It.IsAny<Series>()))
                   .Throws(new SameFilenameException("Same file name", "Filename"));
 
             Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_publish_event_if_files_are_renamed()
         {
-            GivenChapterFiles();
+            GivenWorkFiles();
             GivenMovedFiles();
 
             Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
@@ -96,19 +96,19 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_update_moved_files()
         {
-            GivenChapterFiles();
+            GivenWorkFiles();
             GivenMovedFiles();
 
             Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(2));
+                  .Verify(v => v.Update(It.IsAny<WorkFile>()), Times.Exactly(2));
         }
 
         [Test]
         public void should_get_chapterfiles_by_ids_only()
         {
-            GivenChapterFiles();
+            GivenWorkFiles();
             GivenMovedFiles();
 
             var files = new List<int> { 1 };

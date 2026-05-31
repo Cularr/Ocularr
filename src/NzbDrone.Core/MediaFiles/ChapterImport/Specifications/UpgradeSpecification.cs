@@ -6,6 +6,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
@@ -30,35 +31,27 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var qualityProfile = localWork.Series.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var chapter in localWork.Chapters.Where(e => e.ChapterFileId > 0))
+            foreach (var workFile in localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value))
             {
-                var chapterFile = chapter.ChapterFile.Value;
-
-                if (chapterFile == null)
-                {
-                    _logger.Trace("Unable to get chapter file details from the DB. ChapterId: {0} ChapterFileId: {1}", chapter.Id, chapter.ChapterFileId);
-                    continue;
-                }
-
-                var qualityCompare = qualityComparer.Compare(localWork.Quality.Quality, chapterFile.Quality.Quality);
+                var qualityCompare = qualityComparer.Compare(localWork.Quality.Quality, workFile.Quality.Quality);
 
                 if (qualityCompare < 0)
                 {
-                    _logger.Debug("This file isn't a quality upgrade for all chapters. Existing quality: {0}. New Quality {1}. Skipping {2}", chapterFile.Quality.Quality, localWork.Quality.Quality, localWork.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing chapter file(s). Existing quality: {0}. New Quality {1}.", chapterFile.Quality.Quality, localWork.Quality.Quality);
+                    _logger.Debug("This file isn't a quality upgrade for all chapters. Existing quality: {0}. New Quality {1}. Skipping {2}", workFile.Quality.Quality, localWork.Quality.Quality, localWork.Path);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing chapter file(s). Existing quality: {0}. New Quality {1}.", workFile.Quality.Quality, localWork.Quality.Quality);
                 }
 
                 // Same quality, propers/repacks are preferred and it is not a revision update. Reject revision downgrade.
 
                 if (qualityCompare == 0 &&
                     downloadPropersAndRepacks != ProperDownloadTypes.DoNotPrefer &&
-                    localWork.Quality.Revision.CompareTo(chapterFile.Quality.Revision) < 0)
+                    localWork.Quality.Revision.CompareTo(workFile.Quality.Revision) < 0)
                 {
                     _logger.Debug("This file isn't a quality revision upgrade for all chapters. Skipping {0}", localWork.Path);
                     return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing chapter file(s)");
                 }
 
-                var currentFormats = _formatService.ParseCustomFormat(chapterFile);
+                var currentFormats = _formatService.ParseCustomFormat(workFile);
                 var currentFormatScore = qualityProfile.CalculateCustomFormatScore(currentFormats);
                 var newFormats = localWork.CustomFormats;
                 var newFormatScore = localWork.CustomFormatScore;
