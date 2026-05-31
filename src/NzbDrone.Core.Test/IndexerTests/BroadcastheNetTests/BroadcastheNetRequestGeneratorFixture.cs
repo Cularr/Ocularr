@@ -7,6 +7,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.BroadcastheNet;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 {
@@ -36,8 +37,8 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SceneTitles = new List<string> { "Series Title" },
                 VolumeNumber = volumeNumber,
                 ChapterNumber = chapterNumbers.First(),
-                Chapters = chapterNumbers
-                    .Select(e => new Chapter { VolumeNumber = volumeNumber, ChapterNumber = e })
+                Works = chapterNumbers
+                    .Select(e => new Work { VolumeNumber = volumeNumber, Number = e })
                     .ToList()
             };
         }
@@ -113,7 +114,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
                 VolumeNumber = 1,
-                Chapters = new List<Chapter> { new Chapter { VolumeNumber = 1, ChapterNumber = 99 } }
+                Works = new List<Work> { new Work { VolumeNumber = 1, Number = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -138,7 +139,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 VolumeNumber = 1,
                 ChapterNumber = chapterNumber,
                 AbsoluteChapterNumber = chapterNumber,
-                Chapters = new List<Chapter> { new Chapter { VolumeNumber = 1, ChapterNumber = chapterNumber } }
+                Works = new List<Work> { new Work { VolumeNumber = 1, Number = chapterNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
