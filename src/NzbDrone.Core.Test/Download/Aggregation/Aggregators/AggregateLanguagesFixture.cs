@@ -11,6 +11,7 @@ using NzbDrone.Core.Indexers.TorrentRss;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
 {
@@ -24,19 +25,19 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [SetUp]
         public void Setup()
         {
-            var chapters = Builder<Chapter>.CreateListOfSize(1)
-                                           .BuildList();
+            var chapters = Builder<Work>.CreateListOfSize(1)
+                                        .BuildList();
 
             _series = Builder<Series>.CreateNew()
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
-                                                 .With(l => l.ParsedWorkInfo = null)
-                                                 .With(l => l.Chapters = chapters)
-                                                 .With(l => l.Series = _series)
-                                                 .With(l => l.Release = new ReleaseInfo())
-                                                 .Build();
+                                             .With(l => l.ParsedWorkInfo = null)
+                                             .With(l => l.Works = chapters)
+                                             .With(l => l.Series = _series)
+                                             .With(l => l.Release = new ReleaseInfo())
+                                             .Build();
         }
 
         private ParsedWorkInfo GetParsedWorkInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
@@ -267,7 +268,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.xyz-RlsGroup";
 
-            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.Works.First().Title = "Jimmy The Greek";
             _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteWork).Languages.Should().Equal(_series.OriginalLanguage);
@@ -279,7 +280,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.French.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.French.xyz-RlsGroup";
 
-            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.Works.First().Title = "Jimmy The Greek";
             _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.French);
@@ -291,7 +292,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.xyz-RlsGroup";
             var releaseTokens = ".xyz-RlsGroup";
 
-            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.Works.First().Title = "Jimmy The Greek";
             _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Greek);
@@ -303,7 +304,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.V01C01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.Greek.xyz-RlsGroup";
 
-            _remoteWork.Chapters.First().Title = "Jimmy The Greek";
+            _remoteWork.Works.First().Title = "Jimmy The Greek";
             _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Greek);

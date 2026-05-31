@@ -10,14 +10,14 @@ namespace NzbDrone.Core.Download
     {
         public TrackedDownload TrackedDownload { get; private set; }
         public int SeriesId { get; private set; }
-        public List<ChapterFile> ChapterFiles { get; private set; }
+        public List<WorkFile> WorkFiles { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 
-        public DownloadCompletedEvent(TrackedDownload trackedDownload, int seriesId, List<ChapterFile> chapterFiles, GrabbedReleaseInfo release)
+        public DownloadCompletedEvent(TrackedDownload trackedDownload, int seriesId, List<WorkFile> workFiles, GrabbedReleaseInfo release)
         {
             TrackedDownload = trackedDownload;
             SeriesId = seriesId;
-            ChapterFiles = chapterFiles;
+            WorkFiles = workFiles;
             Release = release;
         }
     }

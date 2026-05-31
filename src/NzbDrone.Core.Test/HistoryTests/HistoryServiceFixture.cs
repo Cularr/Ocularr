@@ -15,6 +15,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.HistoryTests
 {
@@ -43,30 +44,30 @@ namespace NzbDrone.Core.Test.HistoryTests
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
             var series = Builder<Series>.CreateNew().Build();
-            var chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList();
-            var chapterFile = Builder<ChapterFile>.CreateNew()
-                                                  .With(f => f.SceneName = null)
-                                                  .Build();
+            var chapters = Builder<Work>.CreateListOfSize(1).Build().ToList();
+            var workFile = Builder<WorkFile>.CreateNew()
+                                            .With(f => f.SceneName = null)
+                                            .Build();
 
             var localWork = new LocalWork
             {
                 Series = series,
-                Chapters = chapters,
+                Works = chapters,
                 Path = @"C:\Test\Unsorted\Series.v01c01.mkv"
             };
 
             var downloadClientItem = new DownloadClientItem
-            {
-                DownloadClientInfo = new DownloadClientItemClientInfo
-                {
-                    Protocol = DownloadProtocol.Usenet,
-                    Id = 1,
-                    Name = "sab"
-                },
-                DownloadId = "abcd"
-            };
+                                     {
+                                         DownloadClientInfo = new DownloadClientItemClientInfo
+                                         {
+                                             Protocol = DownloadProtocol.Usenet,
+                                             Id = 1,
+                                             Name = "sab"
+                                         },
+                                         DownloadId = "abcd"
+                                     };
 
-            Subject.Handle(new ChapterImportedEvent(localWork, chapterFile, new List<DeletedChapterFile>(), true, downloadClientItem));
+            Subject.Handle(new ChapterImportedEvent(localWork, workFile, new List<DeletedWorkFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localWork.Path))));

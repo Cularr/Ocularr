@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             return new RemoteWork
             {
                 Series = new Series(),
-                Chapters = new List<Chapter> { new Chapter { Id = 1 } }
+                Works = new List<Work> { new Work { Id = 1 } }
             };
         }
 

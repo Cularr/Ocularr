@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 
         protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
-            var priority = (RTorrentPriority)(remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
+            var priority = (RTorrentPriority)(remoteWork.IsRecentWork() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
             _proxy.AddTorrentFromUrl(magnetLink, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 
         protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
-            var priority = (RTorrentPriority)(remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
+            var priority = (RTorrentPriority)(remoteWork.IsRecentWork() ? Settings.RecentComicPriority : Settings.OlderComicPriority);
 
             _proxy.AddTorrentFromFile(filename, fileContent, Settings.ComicCategory, priority, Settings.ComicDirectory, Settings);
 

@@ -2,30 +2,30 @@ using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.TrackedDownloads
 {
     [TestFixture]
     public class TrackedDownloadAlreadyImportedFixture : CoreTest<TrackedDownloadAlreadyImported>
     {
-        private List<Chapter> _chapters;
+        private List<Work> _chapters;
         private TrackedDownload _trackedDownload;
         private List<ChapterHistory> _historyItems;
 
         [SetUp]
         public void Setup()
         {
-            _chapters = new List<Chapter>();
+            _chapters = new List<Work>();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Chapters = _chapters)
-                                                      .Build();
+                                                .With(r => r.Works = _chapters)
+                                                .Build();
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew()
                                                          .Build();
@@ -40,17 +40,17 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
         public void GivenChapters(int count)
         {
-            _chapters.AddRange(Builder<Chapter>.CreateListOfSize(count)
-                                               .BuildList());
+            _chapters.AddRange(Builder<Work>.CreateListOfSize(count)
+                                            .BuildList());
         }
 
-        public void GivenHistoryForChapter(Chapter chapter, params ChapterHistoryEventType[] eventTypes)
+        public void GivenHistoryForChapter(Work chapter, params ChapterHistoryEventType[] eventTypes)
         {
             foreach (var eventType in eventTypes)
             {
                 _historyItems.Add(
                     Builder<ChapterHistory>.CreateNew()
-                                            .With(h => h.ChapterId = chapter.Id)
+                                            .With(h => h.WorkId = chapter.Id)
                                             .With(h => h.EventType = eventType)
                                             .Build());
             }

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Crypto;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 #pragma warning disable CS0612
 namespace NzbDrone.Core.Queue
@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteWork?.Chapters != null && trackedDownload.RemoteWork.Chapters.Any())
+            if (trackedDownload.RemoteWork?.Works != null && trackedDownload.RemoteWork.Works.Any())
             {
-                foreach (var chapter in trackedDownload.RemoteWork.Chapters)
+                foreach (var chapter in trackedDownload.RemoteWork.Works)
                 {
                     yield return MapQueueItem(trackedDownload, chapter);
                 }
@@ -58,12 +58,12 @@ namespace NzbDrone.Core.Queue
             }
         }
 
-        private Queue MapQueueItem(TrackedDownload trackedDownload, Chapter chapter)
+        private Queue MapQueueItem(TrackedDownload trackedDownload, Work chapter)
         {
             var queue = new Queue
             {
                 Series = trackedDownload.RemoteWork?.Series,
-                Chapter = chapter,
+                Works = chapter == null ? new List<Work>() : new List<Work> { chapter },
                 Languages = trackedDownload.RemoteWork?.Languages ?? new List<Language> { Language.Unknown },
                 Quality = trackedDownload.RemoteWork?.ParsedWorkInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = Parser.Parser.RemoveFileExtension(trackedDownload.DownloadItem.Title),

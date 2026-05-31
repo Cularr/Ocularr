@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
                 _proxy.SetTorrentLabel(hash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)UTorrentPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)UTorrentPriority.First))
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
                 _proxy.SetTorrentLabel(hash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)UTorrentPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)UTorrentPriority.First))

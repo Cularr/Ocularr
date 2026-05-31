@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
         protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
             var category = Settings.ComicCategory;
-            var priority = remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
+            var priority = remoteWork.IsRecentWork() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
             var addpaused = Settings.AddPaused;
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, addpaused, Settings);
 

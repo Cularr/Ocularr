@@ -15,6 +15,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 {
@@ -23,7 +24,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     {
         private DownloadDecision _temporarilyRejected;
         private Series _series;
-        private Chapter _chapter;
+        private Work _chapter;
         private QualityProfile _profile;
         private ReleaseInfo _release;
         private ParsedWorkInfo _parsedWorkInfo;
@@ -36,8 +37,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
-            _chapter = Builder<Chapter>.CreateNew()
-                                       .Build();
+            _chapter = Builder<Work>.CreateNew()
+                                    .Build();
 
             _profile = new QualityProfile
             {
@@ -61,7 +62,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                 .Build();
 
             _remoteWork = new RemoteWork();
-            _remoteWork.Chapters = new List<Chapter> { _chapter };
+            _remoteWork.Works = new List<Work> { _chapter };
             _remoteWork.Series = _series;
             _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
             _remoteWork.Release = _release;
@@ -87,8 +88,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { _series });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetChapters(It.IsAny<ParsedWorkInfo>(), _series, true, null))
-                  .Returns(new List<Chapter> { _chapter });
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _series))
+                  .Returns(new List<Work> { _chapter });
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), _series))
@@ -106,13 +107,13 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             release.PublishDate = publishDate;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
-                                                   .All()
-                                                   .With(h => h.SeriesId = _series.Id)
-                                                   .With(h => h.Title = title)
-                                                   .With(h => h.Release = release)
-                                                   .With(h => h.Reason = reason)
-                                                   .With(h => h.ParsedWorkInfo = _parsedWorkInfo)
-                                                   .Build();
+                                                      .All()
+                                                      .With(h => h.SeriesId = _series.Id)
+                                                      .With(h => h.Title = title)
+                                                      .With(h => h.Release = release)
+                                                      .With(h => h.Reason = reason)
+                                                      .With(h => h.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .Build();
 
             _heldReleases.AddRange(heldReleases);
         }

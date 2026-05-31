@@ -17,13 +17,13 @@ namespace NzbDrone.Core.History
     public interface IHistoryService
     {
         PagingSpec<ChapterHistory> Paged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities);
-        ChapterHistory MostRecentForChapter(int chapterId);
-        List<ChapterHistory> FindByChapterId(int chapterId);
+        ChapterHistory MostRecentForWork(int workId);
+        List<ChapterHistory> FindByWorkId(int workId);
         ChapterHistory MostRecentForDownloadId(string downloadId);
         ChapterHistory Get(int historyId);
         List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
         List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByChapter(int chapterId, ChapterHistoryEventType? eventType);
+        List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType);
         List<ChapterHistory> Find(string downloadId, ChapterHistoryEventType eventType);
         List<ChapterHistory> FindByDownloadId(string downloadId);
         string FindDownloadId(ChapterImportedEvent trackedDownload);
@@ -34,8 +34,8 @@ namespace NzbDrone.Core.History
                                   IHandle<ChapterGrabbedEvent>,
                                   IHandle<ChapterImportedEvent>,
                                   IHandle<DownloadFailedEvent>,
-                                  IHandle<ChapterFileDeletedEvent>,
-                                  IHandle<ChapterFileRenamedEvent>,
+                                  IHandle<WorkFileDeletedEvent>,
+                                  IHandle<WorkFileRenamedEvent>,
                                   IHandle<SeriesDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
@@ -53,14 +53,14 @@ namespace NzbDrone.Core.History
             return _historyRepository.GetPaged(pagingSpec, languages, qualities);
         }
 
-        public ChapterHistory MostRecentForChapter(int chapterId)
+        public ChapterHistory MostRecentForWork(int workId)
         {
-            return _historyRepository.MostRecentForChapter(chapterId);
+            return _historyRepository.MostRecentForWork(workId);
         }
 
-        public List<ChapterHistory> FindByChapterId(int chapterId)
+        public List<ChapterHistory> FindByWorkId(int workId)
         {
-            return _historyRepository.FindByChapterId(chapterId);
+            return _historyRepository.FindByWorkId(workId);
         }
 
         public ChapterHistory MostRecentForDownloadId(string downloadId)
@@ -83,9 +83,9 @@ namespace NzbDrone.Core.History
             return _historyRepository.GetByVolume(seriesId, volumeNumber, eventType);
         }
 
-        public List<ChapterHistory> GetByChapter(int chapterId, ChapterHistoryEventType? eventType)
+        public List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType)
         {
-            return _historyRepository.GetByChapter(chapterId, eventType);
+            return _historyRepository.GetByWork(workId, eventType);
         }
 
         public List<ChapterHistory> Find(string downloadId, ChapterHistoryEventType eventType)
@@ -102,11 +102,11 @@ namespace NzbDrone.Core.History
         {
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedChapter.Path);
 
-            var chapterIds = trackedDownload.ChapterInfo.Chapters.Select(c => c.Id).ToList();
+            var chapterIds = trackedDownload.ChapterInfo.Works.Select(c => c.Id).ToList();
             var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ChapterInfo.Series.Id, trackedDownload.ImportedChapter.Quality);
 
             // Find download related items for these chapters
-            var chaptersHistory = allHistory.Where(h => chapterIds.Contains(h.ChapterId)).ToList();
+            var chaptersHistory = allHistory.Where(h => chapterIds.Contains(h.WorkId)).ToList();
 
             var processedDownloadId = chaptersHistory
                 .Where(c => c.EventType != ChapterHistoryEventType.Grabbed && c.DownloadId != null)
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.History
 
             if (stillDownloading.Any())
             {
-                foreach (var matchingHistory in trackedDownload.ChapterInfo.Chapters.Select(e => stillDownloading.Where(c => c.ChapterId == e.Id).ToList()))
+                foreach (var matchingHistory in trackedDownload.ChapterInfo.Works.Select(e => stillDownloading.Where(c => c.WorkId == e.Id).ToList()))
                 {
                     if (matchingHistory.Count != 1)
                     {
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.History
 
         public void Handle(ChapterGrabbedEvent message)
         {
-            foreach (var chapter in message.Chapter.Chapters)
+            foreach (var chapter in message.Chapter.Works)
             {
                 var history = new ChapterHistory
                 {
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.History
                     Quality = message.Chapter.ParsedWorkInfo.Quality,
                     SourceTitle = message.Chapter.Release.Title,
                     SeriesId = chapter.SeriesId,
-                    ChapterId = chapter.Id,
+                    WorkId = chapter.Id,
                     DownloadId = message.DownloadId,
                     Languages = message.Chapter.Languages,
                 };
@@ -205,7 +205,7 @@ namespace NzbDrone.Core.History
                 downloadId = FindDownloadId(message);
             }
 
-            foreach (var chapter in message.ChapterInfo.Chapters)
+            foreach (var chapter in message.ChapterInfo.Works)
             {
                 var history = new ChapterHistory
                 {
@@ -214,7 +214,7 @@ namespace NzbDrone.Core.History
                     Quality = message.ChapterInfo.Quality,
                     SourceTitle = message.ImportedChapter.SceneName ?? Path.GetFileNameWithoutExtension(message.ChapterInfo.Path),
                     SeriesId = message.ImportedChapter.SeriesId,
-                    ChapterId = chapter.Id,
+                    WorkId = chapter.Id,
                     DownloadId = downloadId,
                     Languages = message.ChapterInfo.Languages
                 };
@@ -236,7 +236,7 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadFailedEvent message)
         {
-            foreach (var chapterId in message.ChapterIds)
+            foreach (var workId in message.ChapterIds)
             {
                 var history = new ChapterHistory
                 {
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.History
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     SeriesId = message.SeriesId,
-                    ChapterId = chapterId,
+                    WorkId = workId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.History
             }
         }
 
-        public void Handle(ChapterFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.NoLinkedChapters)
             {
@@ -275,57 +275,57 @@ namespace NzbDrone.Core.History
                 return;
             }
 
-            foreach (var chapter in message.ChapterFile.Chapters.Value)
+            foreach (var chapter in message.WorkFile.Works.Value)
             {
                 var history = new ChapterHistory
                 {
-                    EventType = ChapterHistoryEventType.ChapterFileDeleted,
+                    EventType = ChapterHistoryEventType.WorkFileDeleted,
                     Date = DateTime.UtcNow,
-                    Quality = message.ChapterFile.Quality,
-                    SourceTitle = message.ChapterFile.Path,
-                    SeriesId = message.ChapterFile.SeriesId,
-                    ChapterId = chapter.Id,
-                    Languages = message.ChapterFile.Languages
+                    Quality = message.WorkFile.Quality,
+                    SourceTitle = message.WorkFile.Path,
+                    SeriesId = message.WorkFile.SeriesId,
+                    WorkId = chapter.Id,
+                    Languages = message.WorkFile.Languages
                 };
 
                 history.Data.Add("Reason", message.Reason.ToString());
-                history.Data.Add("ReleaseGroup", message.ChapterFile.ReleaseGroup);
-                history.Data.Add("Size", message.ChapterFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.ChapterFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ChapterFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
+                history.Data.Add("Size", message.WorkFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.WorkFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
         }
 
-        public void Handle(ChapterFileRenamedEvent message)
+        public void Handle(WorkFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
             var sourceRelativePath = message.Series.Path.GetRelativePath(message.OriginalPath);
-            var path = Path.Combine(message.Series.Path, message.ChapterFile.RelativePath);
-            var relativePath = message.ChapterFile.RelativePath;
+            var path = Path.Combine(message.Series.Path, message.WorkFile.RelativePath);
+            var relativePath = message.WorkFile.RelativePath;
 
-            foreach (var chapter in message.ChapterFile.Chapters.Value)
+            foreach (var chapter in message.WorkFile.Works.Value)
             {
                 var history = new ChapterHistory
                 {
-                    EventType = ChapterHistoryEventType.ChapterFileRenamed,
+                    EventType = ChapterHistoryEventType.WorkFileRenamed,
                     Date = DateTime.UtcNow,
-                    Quality = message.ChapterFile.Quality,
+                    Quality = message.WorkFile.Quality,
                     SourceTitle = message.OriginalPath,
-                    SeriesId = message.ChapterFile.SeriesId,
-                    ChapterId = chapter.Id,
-                    Languages = message.ChapterFile.Languages
+                    SeriesId = message.WorkFile.SeriesId,
+                    WorkId = chapter.Id,
+                    Languages = message.WorkFile.Languages
                 };
 
                 history.Data.Add("SourcePath", sourcePath);
                 history.Data.Add("SourceRelativePath", sourceRelativePath);
                 history.Data.Add("Path", path);
                 history.Data.Add("RelativePath", relativePath);
-                history.Data.Add("ReleaseGroup", message.ChapterFile.ReleaseGroup);
-                history.Data.Add("Size", message.ChapterFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.ChapterFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ChapterFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
+                history.Data.Add("Size", message.WorkFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.WorkFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -335,7 +335,7 @@ namespace NzbDrone.Core.History
         {
             var historyToAdd = new List<ChapterHistory>();
 
-            foreach (var chapterId in message.ChapterIds)
+            foreach (var workId in message.ChapterIds)
             {
                 var history = new ChapterHistory
                 {
@@ -344,7 +344,7 @@ namespace NzbDrone.Core.History
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     SeriesId = message.SeriesId,
-                    ChapterId = chapterId,
+                    WorkId = workId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };

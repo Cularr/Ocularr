@@ -7,12 +7,12 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Sabnzbd;
 using NzbDrone.Core.Download.Clients.Sabnzbd.Responses;
 using NzbDrone.Core.RemotePathMappings;
 using NzbDrone.Core.Validation;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
@@ -361,11 +361,11 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                     .Returns(new SabnzbdAddResponse { Ids = new List<string> { "sonarrtest" } });
 
             var remoteWork = CreateRemoteWork();
-            remoteWork.Chapters = Builder<Chapter>.CreateListOfSize(1)
-                                                      .All()
-                                                      .With(e => e.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT))
-                                                      .Build()
-                                                      .ToList();
+            remoteWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.ReleaseDate = DateTime.Today.ToString(Work.RELEASE_DATE_FORMAT))
+                                            .Build()
+                                            .ToList();
 
             await Subject.Download(remoteWork, CreateIndexer());
 

@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Download
                 return false;
             }
 
-            var chapters = trackedDownload.RemoteWork.Chapters;
+            var chapters = trackedDownload.RemoteWork.Works;
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
                                       {

@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 _proxy.SetTorrentLabel(actualHash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)DelugePriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)DelugePriority.First))
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 _proxy.SetTorrentLabel(actualHash, Settings.ComicCategory, Settings);
             }
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)DelugePriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)DelugePriority.First))

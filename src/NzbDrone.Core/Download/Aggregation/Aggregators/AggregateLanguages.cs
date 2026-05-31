@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             else
             {
                 // Exclude any languages that are part of the chapter title, if the chapter title is in the release tokens (falls back to release title)
-                foreach (var chapter in remoteWork.Chapters)
+                foreach (var chapter in remoteWork.Works)
                 {
                     var chapterTitleLanguage = LanguageParser.ParseLanguages(chapter.Title);
 

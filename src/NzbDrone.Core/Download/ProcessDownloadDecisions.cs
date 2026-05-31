@@ -161,14 +161,14 @@ namespace NzbDrone.Core.Download
         internal bool IsQualifiedReport(DownloadDecision decision)
         {
             // Process both approved and temporarily rejected
-            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Chapters.Any();
+            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Works.Any();
         }
 
         private bool IsChapterProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var chapterIds = report.RemoteWork.Chapters.Select(e => e.Id).ToList();
+            var chapterIds = report.RemoteWork.Works.Select(e => e.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteWork.Chapters)
+            return decisions.SelectMany(r => r.RemoteWork.Works)
                             .Select(e => e.Id)
                             .ToList()
                             .Intersect(chapterIds)

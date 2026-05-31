@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Download.Clients.NzbVortex
 
         protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
-            var priority = remoteWork.IsRecentChapter() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
+            var priority = remoteWork.IsRecentWork() ? Settings.RecentComicPriority : Settings.OlderComicPriority;
 
             var response = _proxy.DownloadNzb(fileContent, filename, priority, Settings);
 

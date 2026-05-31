@@ -7,6 +7,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Queue
 {
@@ -16,10 +17,7 @@ namespace NzbDrone.Core.Queue
 
         public int? VolumeNumber { get; set; }
 
-        [Obsolete]
-        public Chapter Chapter { get; set; }
-
-        public List<Chapter> Chapters { get; set; }
+        public List<Work> Works { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }

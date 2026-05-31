@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             _proxy.AddTorrentFromUrl(magnetLink, GetDownloadDirectory(), Settings);
             _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))
@@ -234,7 +234,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             _proxy.AddTorrentFromData(fileContent, GetDownloadDirectory(), Settings);
             _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentChapter = remoteWork.IsRecentChapter();
+            var isRecentChapter = remoteWork.IsRecentWork();
 
             if ((isRecentChapter && Settings.RecentComicPriority == (int)TransmissionPriority.First) ||
                 (!isRecentChapter && Settings.OlderComicPriority == (int)TransmissionPriority.First))

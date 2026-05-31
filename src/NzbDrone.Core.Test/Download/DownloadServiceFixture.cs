@@ -14,6 +14,7 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Download
 {
@@ -36,7 +37,7 @@ namespace NzbDrone.Core.Test.Download
                 .Setup(v => v.GetDownloadClient(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<HashSet<int>>()))
                 .Returns<DownloadProtocol, int, bool, HashSet<int>>((v, i, f, t) => _downloadClients.FirstOrDefault(d => d.Protocol == v));
 
-            var chapters = Builder<Chapter>.CreateListOfSize(2)
+            var chapters = Builder<Work>.CreateListOfSize(2)
                 .TheFirst(1).With(s => s.Id = 12)
                 .TheNext(1).With(s => s.Id = 99)
                 .All().With(s => s.SeriesId = 5)
@@ -48,10 +49,10 @@ namespace NzbDrone.Core.Test.Download
                 .Build();
 
             _parseResult = Builder<RemoteWork>.CreateNew()
-                   .With(c => c.Series = Builder<Series>.CreateNew().Build())
-                   .With(c => c.Release = releaseInfo)
-                   .With(c => c.Chapters = chapters)
-                   .Build();
+                                              .With(c => c.Series = Builder<Series>.CreateNew().Build())
+                                              .With(c => c.Release = releaseInfo)
+                                              .With(c => c.Works = chapters)
+                                              .Build();
         }
 
         private Mock<IDownloadClient> WithUsenetClient()
