@@ -86,7 +86,7 @@ namespace NzbDrone.Core.SeriesStats
                              MAX(CASE WHEN ""ReleaseDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS PreviousReleasingString,
                              MAX(""ReleaseDate"") AS LastReleasedString",
                 parameters)
-            .Where(@"(""Works"".""Kind"" = 1 OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1)))")
+            .Where(WorkAxisSql.Condition(_database.DatabaseType))
             .GroupBy<Work>(x => x.SeriesId)
             .GroupBy<Work>(x => x.VolumeNumber);
         }

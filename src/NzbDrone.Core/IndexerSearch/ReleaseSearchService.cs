@@ -261,7 +261,8 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Series = series;
-            spec.SceneTitles = _sceneMapping.GetSceneNames(series.BakaId, new List<int>(), new List<int>());
+            var volumeNumbers = works.Where(w => w.VolumeNumber.HasValue).Select(w => w.VolumeNumber.Value).Distinct().ToList();
+            spec.SceneTitles = _sceneMapping.GetSceneNames(series.BakaId, volumeNumbers, volumeNumbers);
             spec.Works = works;
             spec.MonitoredChaptersOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;

@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         {
             var details = Subject.GetSeriesInfo(27419);
 
-            details.Series.TitleSlug.Should().Be("dothack-link");
+            details.Series.TitleSlug.Should().Be("hack-Link");
         }
 
         private void ValidateSeries(Series series)

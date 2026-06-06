@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Commands;
+using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
@@ -107,6 +108,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_update_if_baka_id_changed()
         {
+            var oldBakaId = _series.BakaId;
             var newSeriesInfo = _series.JsonClone();
             newSeriesInfo.BakaId = _series.BakaId + 1;
 
@@ -117,7 +119,25 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<ISeriesService>()
                 .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.BakaId == newSeriesInfo.BakaId), It.IsAny<bool>(), It.IsAny<bool>()));
 
+            Mocker.GetMock<ISceneMappingService>()
+                .Verify(v => v.UpdateMappings(oldBakaId, It.Is<List<SceneMapping>>(l => l.Count == 0)), Times.Once());
+
             ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_store_alternate_titles_of_series()
+        {
+            var titles = new List<SceneMapping> { new SceneMapping { Title = "Shingeki no Kyojin" } };
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
+                  .Returns(new SeriesInfo { Series = _series.JsonClone(), AlternateTitles = titles });
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<ISceneMappingService>()
+                .Verify(v => v.UpdateMappings(_series.BakaId, titles), Times.Once());
         }
 
         [Test]

@@ -221,6 +221,22 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         }
 
         [Test]
+        public void should_return_series_wide_alternate_titles_except_native()
+        {
+            var mappings = new List<SceneMapping>
+            {
+                new SceneMapping { Title = "Shingeki no Kyojin", ParseTerm = "shingekinokyojin", SearchTerm = "Shingeki no Kyojin", BakaId = 100, TitleType = TitleType.Romanized },
+                new SceneMapping { Title = "Attack on Titan", ParseTerm = "attackontitan", SearchTerm = "Attack on Titan", BakaId = 100, TitleType = TitleType.Alternative },
+                new SceneMapping { Title = "Kyojin", ParseTerm = "kyojin", SearchTerm = "Kyojin", BakaId = 100, TitleType = TitleType.Native }
+            };
+
+            Mocker.GetMock<ISceneMappingRepository>().Setup(c => c.All()).Returns(mappings);
+
+            var names = Subject.GetSceneNames(100, new List<int>(), new List<int>());
+            names.Should().BeEquivalentTo("Shingeki no Kyojin", "Attack on Titan");
+        }
+
+        [Test]
         public void should_return_alternate_title_for_volume()
         {
             var mappings = new List<SceneMapping>
@@ -392,6 +408,43 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
                 Subject.GetSceneNames(sceneMapping.BakaId, _fakeMappings.Select(m => m.VolumeNumber.Value).Distinct().ToList(), new List<int>()).Should().Contain(sceneMapping.SearchTerm);
                 Subject.FindBakaId(sceneMapping.ParseTerm, null, sceneMapping.SceneVolumeNumber ?? -1).Should().Be(sceneMapping.BakaId);
             }
+        }
+
+        [Test]
+        public void should_replace_alternate_titles_of_series()
+        {
+            var existing = new List<SceneMapping>
+            {
+                new SceneMapping { Id = 1, BakaId = 10, Title = "Old", ProviderName = "Gutter" },
+                new SceneMapping { Id = 2, BakaId = 20, Title = "Other", ProviderName = "Gutter" }
+            };
+
+            Mocker.GetMock<ISceneMappingRepository>()
+                  .Setup(s => s.GetAllByType("Gutter"))
+                  .Returns(existing);
+
+            var titles = new List<SceneMapping>
+            {
+                new SceneMapping { Title = "Shingeki no Kyojin", TitleType = TitleType.Romanized },
+                new SceneMapping { Title = "" }
+            };
+
+            Subject.UpdateMappings(10, titles);
+
+            Mocker.GetMock<ISceneMappingRepository>()
+                  .Verify(v => v.DeleteMany(It.Is<List<SceneMapping>>(l => l.Single().Id == 1)), Times.Once());
+
+            Mocker.GetMock<ISceneMappingRepository>()
+                  .Verify(v => v.InsertMany(It.Is<IList<SceneMapping>>(l => IsStoredTitle(l))), Times.Once());
+        }
+
+        private static bool IsStoredTitle(IList<SceneMapping> mappings)
+        {
+            return mappings.Count == 1 &&
+                   mappings[0].BakaId == 10 &&
+                   mappings[0].ParseTerm == "shingekinokyojin" &&
+                   mappings[0].SearchTerm == "Shingeki no Kyojin" &&
+                   mappings[0].ProviderName == "Gutter";
         }
     }
 }

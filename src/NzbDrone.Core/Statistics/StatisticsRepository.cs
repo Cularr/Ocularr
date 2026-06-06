@@ -18,7 +18,6 @@ public interface IStatisticsRepository
 public class StatisticsRepository : IStatisticsRepository
 {
     private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Series\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _axisWorksCondition = @"(""Works"".""Kind"" = 1 OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1)))";
     private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
@@ -268,7 +267,7 @@ public class StatisticsRepository : IStatisticsRepository
             .Select($@"SUM(CASE WHEN (""Works"".""Monitored"" = {trueIndicator} AND ""Works"".""ReleaseDateUtc"" <= @currentDate) OR ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""ChapterCount"",
                          SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""WorkFileCount""",
                 parameters)
-            .Where(_axisWorksCondition);
+            .Where(WorkAxisSql.Condition(_database.DatabaseType));
     }
 
     private SqlBuilder CompletedSeriesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
@@ -364,7 +363,7 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedChapterCount",
                 parameters)
             .Join<Work, Series>((e, s) => e.SeriesId == s.Id)
-            .Where(_axisWorksCondition);
+            .Where(WorkAxisSql.Condition(_database.DatabaseType));
 
         if (seriesFilter != null)
         {

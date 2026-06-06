@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.Languages;
 
@@ -28,6 +29,11 @@ namespace NzbDrone.Core.Parser
 
         public static List<Language> ParseLanguages(string title)
         {
+            if (title.IsNullOrWhiteSpace())
+            {
+                return new List<Language> { Language.Unknown };
+            }
+
             foreach (var regex in CleanSeriesTitleRegex)
             {
                 if (regex.TryReplace(ref title))

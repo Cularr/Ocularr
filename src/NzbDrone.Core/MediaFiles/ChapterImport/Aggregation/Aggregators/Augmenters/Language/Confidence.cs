@@ -3,6 +3,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
     public enum Confidence
     {
         Default,
+        Collection,
         Filename,
         Foldername,
         DownloadClientItem,

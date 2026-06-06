@@ -39,7 +39,8 @@ namespace NzbDrone.Core.IndexerSearch
             var profile = series.QualityProfile.Value;
 
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
-            var monitoredVolumes = seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Monitored).OrderBy(w => w.Number).ToList();
+            var editionWorks = seriesWorks.Works.Where(w => w.InEdition).ToList();
+            var monitoredVolumes = editionWorks.Where(w => w.Kind == WorkKind.Volume && w.Monitored).OrderBy(w => w.Number).ToList();
             var coveredByVolumes = monitoredVolumes.SelectMany(seriesWorks.GetChildren).Select(w => w.Id).ToHashSet();
 
             foreach (var volume in monitoredVolumes)
@@ -49,7 +50,7 @@ namespace NzbDrone.Core.IndexerSearch
                 downloadedCount += processDecisions.Grabbed.Count;
             }
 
-            var chapters = seriesWorks.Works
+            var chapters = editionWorks
                 .Where(w => w.Kind != WorkKind.Volume &&
                             w.Monitored &&
                             !w.HasFile &&

@@ -17,6 +17,7 @@ namespace Sonarr.Api.V5.Works
         public string? NumberLabel { get; set; }
         public int? VolumeNumber { get; set; }
         public int? AbsoluteNumber { get; set; }
+        public bool InEdition { get; set; }
         public string? Title { get; set; }
         public string? ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
@@ -60,6 +61,7 @@ namespace Sonarr.Api.V5.Works
                 NumberLabel = model.NumberLabel,
                 VolumeNumber = model.VolumeNumber,
                 AbsoluteNumber = model.AbsoluteNumber,
+                InEdition = model.InEdition,
                 Title = model.Title,
                 ReleaseDate = model.ReleaseDate,
                 ReleaseDateUtc = model.ReleaseDateUtc,

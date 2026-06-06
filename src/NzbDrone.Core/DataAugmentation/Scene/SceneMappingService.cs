@@ -19,6 +19,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         List<SceneMapping> FindByBakaId(int bakaId);
         SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
         int? GetSceneVolumeNumber(string seriesTitle, string releaseTitle);
+        void UpdateMappings(int bakaId, List<SceneMapping> mappings);
     }
 
     public class SceneMappingService : ISceneMappingService,
@@ -61,7 +62,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
             var names = mappings.Where(n => volumeNumbers.Contains(n.VolumeNumber ?? -1) ||
                                             sceneVolumeNumbers.Contains(n.SceneVolumeNumber ?? -1) ||
-                                            ((n.VolumeNumber ?? -1) == -1 && (n.SceneVolumeNumber ?? -1) == -1 && n.TitleType == TitleType.Scene))
+                                            ((n.VolumeNumber ?? -1) == -1 && (n.SceneVolumeNumber ?? -1) == -1 && n.TitleType != TitleType.Native))
                                 .Where(n => IsEnglish(n.SearchTerm))
                                 .Select(n => n.SearchTerm)
                                 .Distinct(StringComparer.InvariantCultureIgnoreCase)
@@ -128,6 +129,29 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         public int? GetSceneVolumeNumber(string seriesTitle, string releaseTitle)
         {
             return FindSceneMapping(seriesTitle, releaseTitle, -1)?.SceneVolumeNumber;
+        }
+
+        public void UpdateMappings(int bakaId, List<SceneMapping> mappings)
+        {
+            var providerName = "Gutter";
+            var existing = _repository.GetAllByType(providerName).Where(m => m.BakaId == bakaId).ToList();
+            var valid = mappings.Where(m => m.Title.IsNotNullOrWhiteSpace()).ToList();
+
+            for (var i = 0; i < valid.Count; i++)
+            {
+                valid[i].BakaId = bakaId;
+                valid[i].MappingId = $"gutter-{bakaId}-{i}";
+                valid[i].SearchTerm ??= valid[i].Title;
+                valid[i].ParseTerm = valid[i].Title.CleanSeriesTitle();
+                valid[i].ProviderName = providerName;
+            }
+
+            _repository.DeleteMany(existing);
+            _repository.InsertMany(valid);
+
+            RefreshCache();
+
+            _eventAggregator.PublishEvent(new SceneMappingsUpdatedEvent());
         }
 
         private void UpdateMappings()

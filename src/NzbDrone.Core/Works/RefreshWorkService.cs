@@ -2,9 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Parser;
+using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Works
 {
@@ -21,6 +26,7 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkFileStateService _fileStateService;
         private readonly IWorkLayoutService _layoutService;
+        private readonly IQualityProfileService _qualityProfileService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -30,6 +36,7 @@ namespace NzbDrone.Core.Works
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkFileStateService fileStateService,
                                   IWorkLayoutService layoutService,
+                                  IQualityProfileService qualityProfileService,
                                   IEventAggregator eventAggregator,
                                   Logger logger)
         {
@@ -39,6 +46,7 @@ namespace NzbDrone.Core.Works
             _memberRepository = memberRepository;
             _fileStateService = fileStateService;
             _layoutService = layoutService;
+            _qualityProfileService = qualityProfileService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -170,6 +178,45 @@ namespace NzbDrone.Core.Works
 
             _memberRepository.DeleteBySeriesId(series.Id);
             _memberRepository.InsertMany(members);
+
+            if (!series.SelectedCollectionId.HasValue)
+            {
+                series.SelectedCollectionId = SelectDefaultCollection(series, _collectionRepository.GetBySeriesId(series.Id), members)?.Id;
+            }
+        }
+
+        private WorkCollection SelectDefaultCollection(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members)
+        {
+            var sizes = members.GroupBy(m => m.CollectionId).ToDictionary(g => g.Key, g => g.Count());
+            var bySize = collections.OrderByDescending(c => sizes.GetValueOrDefault(c.Id)).ThenBy(c => c.Id).ToList();
+            var preferred = PreferredLanguages(series);
+
+            Language CollectionLanguage(WorkCollection collection) =>
+                collection.Language.IsNullOrWhiteSpace() ? null : IsoLanguages.Find(collection.Language)?.Language;
+
+            return preferred.Append(Language.English)
+                       .Select(language => bySize.FirstOrDefault(c => CollectionLanguage(c) == language))
+                       .FirstOrDefault(c => c != null)
+                   ?? bySize.FirstOrDefault();
+        }
+
+        private List<Language> PreferredLanguages(Series series)
+        {
+            var profile = _qualityProfileService.Exists(series.QualityProfileId) ? _qualityProfileService.Get(series.QualityProfileId) : null;
+
+            if (profile?.FormatItems == null)
+            {
+                return new List<Language>();
+            }
+
+            return profile.FormatItems
+                .Where(i => i.Score > 0 && i.Format?.Specifications != null)
+                .OrderByDescending(i => i.Score)
+                .SelectMany(i => i.Format.Specifications.OfType<LanguageSpecification>().Where(spec => !spec.Negate && !spec.ExceptLanguage))
+                .Select(spec => spec.Value == Language.Original.Id ? series.OriginalLanguage : Language.FindById(spec.Value))
+                .Where(l => l != null && l != Language.Unknown)
+                .Distinct()
+                .ToList();
         }
 
         private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works)

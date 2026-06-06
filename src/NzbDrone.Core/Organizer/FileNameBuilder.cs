@@ -1053,22 +1053,24 @@ namespace NzbDrone.Core.Organizer
 
         private List<string> GetChapterTitles(List<Work> chapters)
         {
+            string TrimmedTitle(Work chapter) => (chapter.Title ?? string.Empty).TrimEnd(ChapterTitleTrimCharacters);
+
             if (chapters.Count == 1)
             {
                 return new List<string>
                        {
-                           chapters.First().Title.TrimEnd(ChapterTitleTrimCharacters)
+                           TrimmedTitle(chapters.First())
                        };
             }
 
-            var titles = chapters.Select(c => c.Title.TrimEnd(ChapterTitleTrimCharacters))
+            var titles = chapters.Select(TrimmedTitle)
                                  .Select(CleanupChapterTitle)
                                  .Distinct()
                                  .ToList();
 
             if (titles.All(t => t.IsNullOrWhiteSpace()))
             {
-                titles = chapters.Select(c => c.Title.TrimEnd(ChapterTitleTrimCharacters))
+                titles = chapters.Select(TrimmedTitle)
                                  .Distinct()
                                  .ToList();
             }

@@ -8,6 +8,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     [JsonSerializable(typeof(SearchResponse))]
     [JsonSerializable(typeof(AlternativeTitleResource))]
     [JsonSerializable(typeof(CreatorResource))]
+    [JsonSerializable(typeof(PublisherResource))]
     [JsonSerializable(typeof(ExternalLinkResource))]
     [JsonSerializable(typeof(RatingResource))]
     [JsonSerializable(typeof(ImageResource))]

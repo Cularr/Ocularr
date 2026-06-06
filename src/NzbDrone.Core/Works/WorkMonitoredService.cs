@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Works
         private static HashSet<Work> GetMonitoredWorks(SeriesWorks seriesWorks, MonitorTypes monitor)
         {
             var works = seriesWorks.Works;
-            var regular = works.Where(w => w.CountType != WorkCountType.Extra).ToList();
+            var regular = works.Where(w => w.InEdition && w.CountType != WorkCountType.Extra).ToList();
             var volumes = regular.Where(w => w.Kind == WorkKind.Volume && w.Number.HasValue).OrderBy(w => w.Number).ToList();
 
             IEnumerable<Work> WithChildren(Work volume) => volume == null ? Array.Empty<Work>() : seriesWorks.GetChildren(volume).Where(w => w.CountType != WorkCountType.Extra).Append(volume);
@@ -93,9 +93,9 @@ namespace NzbDrone.Core.Works
 #pragma warning restore CS0612
                     return WithChildren(volumes.LastOrDefault()).ToHashSet();
                 case MonitorTypes.MonitorSpecials:
-                    return works.Where(w => w.Monitored || w.CountType == WorkCountType.Extra).ToHashSet();
+                    return works.Where(w => w.Monitored || (w.InEdition && w.CountType == WorkCountType.Extra)).ToHashSet();
                 case MonitorTypes.UnmonitorSpecials:
-                    return works.Where(w => w.Monitored && w.CountType != WorkCountType.Extra).ToHashSet();
+                    return works.Where(w => w.Monitored && (!w.InEdition || w.CountType != WorkCountType.Extra)).ToHashSet();
                 default:
                     return works.Where(w => w.Monitored).ToHashSet();
             }
@@ -103,12 +103,12 @@ namespace NzbDrone.Core.Works
 
         private static void SetLegacyMonitoredStatus(List<Work> works, MonitoringOptions monitoringOptions)
         {
-            foreach (var work in works.Where(w => w.HasFile))
+            foreach (var work in works.Where(w => w.InEdition && w.HasFile))
             {
                 work.Monitored = !monitoringOptions.IgnoreChaptersWithFiles;
             }
 
-            foreach (var work in works.Where(w => !w.HasFile && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
+            foreach (var work in works.Where(w => w.InEdition && !w.HasFile && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
             {
                 work.Monitored = !monitoringOptions.IgnoreChaptersWithoutFiles;
             }

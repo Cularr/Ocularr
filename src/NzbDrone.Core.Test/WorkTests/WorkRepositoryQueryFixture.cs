@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.WorkTests
             return series;
         }
 
-        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true)
+        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true, bool inEdition = true)
         {
             var work = Builder<Work>.CreateNew()
                                     .With(w => w.Id = 0)
@@ -58,6 +58,7 @@ namespace NzbDrone.Core.Test.WorkTests
                                     .With(w => w.ForeignWorkId = Guid.NewGuid())
                                     .With(w => w.Kind = WorkKind.Chapter)
                                     .With(w => w.Monitored = monitored)
+                                    .With(w => w.InEdition = inEdition)
                                     .With(w => w.FileState = fileState)
                                     .With(w => w.ReleaseDateUtc = DateTime.UtcNow.AddDays(releaseDays))
                                     .BuildNew();
@@ -118,6 +119,26 @@ namespace NzbDrone.Core.Test.WorkTests
 
             result.Records.Select(w => w.Id).Should().Equal(missing.Id);
             result.TotalRecords.Should().Be(1);
+        }
+
+        [Test]
+        public void should_not_get_missing_works_outside_edition()
+        {
+            var missing = GivenWork(_monitoredSeries, -5);
+            GivenWork(_monitoredSeries, -5, inEdition: false);
+
+            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(missing.Id);
+        }
+
+        [Test]
+        public void should_not_get_cutoff_unmet_works_outside_edition()
+        {
+            var below = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var other = GivenWork(_monitoredSeries, -5, WorkFileState.Direct, inEdition: false);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, below);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, other);
+
+            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff).Records.Select(w => w.Id).Should().Equal(below.Id);
         }
 
         [Test]
@@ -193,6 +214,16 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), false)
                    .Select(w => w.Id)
                    .Should().Equal(monitored.Id);
+        }
+
+        [Test]
+        public void should_not_get_works_outside_edition_between_dates()
+        {
+            var inEdition = GivenWork(_monitoredSeries, 1);
+            GivenWork(_monitoredSeries, 1, inEdition: false);
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true)
+                   .Select(w => w.Id).Should().Equal(inEdition.Id);
         }
     }
 }

@@ -8,6 +8,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
@@ -275,6 +276,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             series.Genres = gutterSeries.Tags ?? new List<string>();
             series.Creators = gutterSeries.Creators?.Select(MapCreator).ToList() ?? new List<Creator>();
+            series.Publishers = gutterSeries.Publishers?.Select(p => p.Name).Where(n => n.IsNotNullOrWhiteSpace()).Distinct().ToList() ?? new List<string>();
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.Monitored = true;
 
@@ -309,6 +311,18 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             {
                 Series = MapSeries(resource)
             };
+
+            info.AlternateTitles = (resource.AlternativeTitles ?? new List<AlternativeTitleResource>())
+                .Select(t => new SceneMapping
+                {
+                    Title = t.Title,
+                    SearchTerm = t.Title,
+                    VolumeNumber = t.VolumeNumber,
+                    SceneVolumeNumber = t.SceneVolumeNumber,
+                    Comment = t.Comment,
+                    TitleType = (TitleType)t.TitleType
+                })
+                .ToList();
 
             var collections = resource.Collections ?? new List<WorkCollectionResource>();
             var kinds = collections

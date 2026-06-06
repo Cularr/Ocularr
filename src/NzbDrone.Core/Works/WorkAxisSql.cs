@@ -1,0 +1,14 @@
+using NzbDrone.Core.Datastore;
+
+namespace NzbDrone.Core.Works
+{
+    public static class WorkAxisSql
+    {
+        public static string Condition(DatabaseType databaseType)
+        {
+            var trueIndicator = databaseType == DatabaseType.PostgreSQL ? "true" : "1";
+
+            return $@"(""Works"".""InEdition"" = {trueIndicator} AND (""Works"".""Kind"" = 1 OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1 AND ""AxisChapters"".""InEdition"" = {trueIndicator}))))";
+        }
+    }
+}

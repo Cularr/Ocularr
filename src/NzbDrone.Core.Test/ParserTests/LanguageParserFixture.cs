@@ -32,6 +32,13 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.Unknown);
         }
 
+        [TestCase(null)]
+        [TestCase("")]
+        public void should_parse_unknown_language_without_title(string title)
+        {
+            LanguageParser.ParseLanguages(title).Should().Equal(Language.Unknown);
+        }
+
         [TestCase("Yen.Press.-.Victoria.Of.Many.Faces.Vol.03.Series.2026.Retail.Comic.eBook-BitBook")]
         [TestCase("Yen.Press.-.Solo.Leveling.Vol.14.Comic.Side.Stories.1.2025.Retail.Comic.eBook-BitBook")]
         [TestCase("Yen.Press.-.When.I.Became.A.Commoner.They.Broke.Off.Our.Engagement.Vol.06.2026.Retail.Comic.eBook-BitBook")]
