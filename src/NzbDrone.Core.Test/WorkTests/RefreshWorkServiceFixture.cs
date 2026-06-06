@@ -5,7 +5,11 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Profiles;
+using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -21,6 +25,9 @@ namespace NzbDrone.Core.Test.WorkTests
         private Guid _chapter2;
         private Guid _volumeCollection;
         private Guid _chapterCollection;
+        private Guid _jaEdition;
+        private Guid _enEdition;
+        private Guid _deEdition;
 
         [SetUp]
         public void Setup()
@@ -42,6 +49,9 @@ namespace NzbDrone.Core.Test.WorkTests
             _chapter2 = Guid.NewGuid();
             _volumeCollection = Guid.NewGuid();
             _chapterCollection = Guid.NewGuid();
+            _jaEdition = Guid.NewGuid();
+            _enEdition = Guid.NewGuid();
+            _deEdition = Guid.NewGuid();
         }
 
         private static Work ForeignWork(Guid id, WorkKind kind, decimal? number)
@@ -235,7 +245,88 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Subject.RefreshWorks(_series, info);
 
-            _series.SelectedCollectionId.Should().BeNull();
+            _series.SelectedCollectionId.Should().Be(Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id).Single().Id);
+        }
+
+        private void GivenPreferredLanguage(Language language, int score)
+        {
+            var format = new CustomFormat("Language", new LanguageSpecification { Value = language.Id });
+
+            var profile = new QualityProfile
+            {
+                Id = _series.QualityProfileId,
+                FormatItems = new List<ProfileFormatItem> { new ProfileFormatItem { Format = format, Score = score } }
+            };
+
+            Mocker.GetMock<IQualityProfileService>()
+                  .Setup(s => s.Exists(_series.QualityProfileId))
+                  .Returns(true);
+
+            Mocker.GetMock<IQualityProfileService>()
+                  .Setup(s => s.Get(_series.QualityProfileId))
+                  .Returns(profile);
+        }
+
+        private SeriesInfo GivenEditions()
+        {
+            var info = GivenInfo();
+            info.Collections = new List<ForeignWorkCollection>
+            {
+                new ForeignWorkCollection(new WorkCollection { ForeignCollectionId = _jaEdition, Kind = WorkKind.Chapter, Language = "ja" }, new List<Guid> { _chapter1, _chapter2 }),
+                new ForeignWorkCollection(new WorkCollection { ForeignCollectionId = _enEdition, Kind = WorkKind.Chapter, Language = "en" }, new List<Guid> { _chapter1 }),
+                new ForeignWorkCollection(new WorkCollection { ForeignCollectionId = _deEdition, Kind = WorkKind.Chapter, Language = "de" }, new List<Guid> { _chapter2 })
+            };
+
+            return info;
+        }
+
+        private string SelectedLanguage()
+        {
+            return Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id).Single(c => c.Id == _series.SelectedCollectionId).Language;
+        }
+
+        [Test]
+        public void should_select_collection_in_preferred_language()
+        {
+            GivenPreferredLanguage(Language.German, 10);
+
+            Subject.RefreshWorks(_series, GivenEditions());
+
+            SelectedLanguage().Should().Be("de");
+        }
+
+        [Test]
+        public void should_select_english_collection_without_preferred_language()
+        {
+            GivenPreferredLanguage(Language.German, -10);
+
+            Subject.RefreshWorks(_series, GivenEditions());
+
+            SelectedLanguage().Should().Be("en");
+        }
+
+        [Test]
+        public void should_select_largest_collection_without_language_match()
+        {
+            var info = GivenEditions();
+            info.Collections.RemoveAll(c => c.Collection.Language == "en");
+
+            Subject.RefreshWorks(_series, info);
+
+            SelectedLanguage().Should().Be("ja");
+        }
+
+        [Test]
+        public void should_keep_selected_collection_on_refresh()
+        {
+            Subject.RefreshWorks(_series, GivenEditions());
+
+            var german = Mocker.Resolve<IWorkCollectionRepository>().GetBySeriesId(_series.Id).Single(c => c.Language == "de");
+            _series.SelectedCollectionId = german.Id;
+
+            Subject.RefreshWorks(_series, GivenEditions());
+
+            _series.SelectedCollectionId.Should().Be(german.Id);
         }
 
         [Test]

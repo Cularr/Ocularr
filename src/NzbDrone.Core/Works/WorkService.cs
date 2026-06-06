@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Works
 
         public void UpdateLayout(List<Work> works)
         {
-            _workRepository.SetFields(works, w => w.VolumeNumber, w => w.AbsoluteNumber);
+            _workRepository.SetFields(works, w => w.VolumeNumber, w => w.AbsoluteNumber, w => w.InEdition);
         }
 
         public void SetMonitored(IEnumerable<int> workIds, bool monitored)

@@ -25,10 +25,26 @@ namespace NzbDrone.Core.Works
 
         public void Recalculate(Series series)
         {
+            Layout(series);
+        }
+
+        public void Handle(SeriesEditedEvent message)
+        {
+            if (message.Series.SelectedCollectionId == message.OldSeries.SelectedCollectionId)
+            {
+                return;
+            }
+
+            Layout(message.Series);
+        }
+
+        private void Layout(Series series)
+        {
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var positions = series.SelectedCollectionId.HasValue
                 ? seriesWorks.Members.Where(m => m.CollectionId == series.SelectedCollectionId.Value).ToDictionary(m => m.WorkId, m => m.Position)
                 : new Dictionary<int, int>();
+            var editionIds = seriesWorks.GetEditionIds(series.SelectedCollectionId);
 
             var ordered = seriesWorks.Works
                 .GroupBy(w => w.Kind)
@@ -40,28 +56,22 @@ namespace NzbDrone.Core.Works
             {
                 var volumeNumber = (int?)seriesWorks.GetVolumeNumber(o.Work, series.SelectedCollectionId);
                 var absoluteNumber = positions.TryGetValue(o.Work.Id, out var position) ? position : o.Position;
+                var inEdition = editionIds.Contains(o.Work.Id);
 
-                if (o.Work.VolumeNumber == volumeNumber && o.Work.AbsoluteNumber == absoluteNumber)
+                if (o.Work.VolumeNumber == volumeNumber && o.Work.AbsoluteNumber == absoluteNumber && o.Work.InEdition == inEdition)
                 {
                     return false;
                 }
 
                 o.Work.VolumeNumber = volumeNumber;
                 o.Work.AbsoluteNumber = absoluteNumber;
+                o.Work.InEdition = inEdition;
                 return true;
             }).Select(o => o.Work).ToList();
 
             _workService.UpdateLayout(changed);
 
             _logger.Debug("Updated layout of {0} works for {1}", changed.Count, series);
-        }
-
-        public void Handle(SeriesEditedEvent message)
-        {
-            if (message.Series.SelectedCollectionId != message.OldSeries.SelectedCollectionId)
-            {
-                Recalculate(message.Series);
-            }
         }
 
         private sealed record WorkPosition(Work Work, int Position);

@@ -154,6 +154,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_build_name_for_works_without_title()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - {Chapter Title}";
+            _chapter1.Title = null;
+            var untitled = new Work { Kind = WorkKind.Chapter, Number = 2 };
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                   .Should().StartWith("One Piece");
+
+            Subject.BuildFileName(new List<Work> { _chapter1, untitled }, _series, _workFile)
+                   .Should().StartWith("One Piece");
+        }
+
+        [Test]
         public void should_replace_chapter_title_if_pattern_has_random_casing()
         {
             _namingConfig.HierarchicalChapterFormat = "{ChApTeR-TitLe}";

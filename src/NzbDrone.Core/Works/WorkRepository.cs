@@ -76,7 +76,8 @@ namespace NzbDrone.Core.Works
 
         public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
         {
-            var builder = Builder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate);
+            var builder = Builder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
+                .Where<Work>(w => w.InEdition == true);
 
             if (!includeUnmonitored)
             {
@@ -104,6 +105,7 @@ namespace NzbDrone.Core.Works
             var builder = Builder()
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing)
+                .Where<Work>(w => w.InEdition == true)
                 .Where($"\"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}'");
 
             if (seriesTags is { Count: > 0 })
@@ -120,6 +122,7 @@ namespace NzbDrone.Core.Works
                 .Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                 .Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
                 .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
+                .Where<Work>(w => w.InEdition == true)
                 .Where(string.Format("({0})", BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
 
             if (seriesTags is { Count: > 0 })

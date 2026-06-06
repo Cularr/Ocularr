@@ -154,5 +154,28 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
+
+        [Test]
+        public void should_only_search_works_in_edition()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 1, true);
+            var chapter = GivenWork(2, WorkKind.Chapter, 1, true);
+            GivenWork(3, WorkKind.Volume, 1, true).InEdition = false;
+            GivenWork(4, WorkKind.Chapter, 2, true).InEdition = false;
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.VolumeSearch(volume.Id, false, true, true, false), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+        }
     }
 }

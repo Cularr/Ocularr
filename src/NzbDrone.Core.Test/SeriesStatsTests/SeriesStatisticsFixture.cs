@@ -147,6 +147,29 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_use_edition_volumes_when_chapters_are_outside_edition()
+        {
+            GivenChapterWithFile();
+            _chapter.InEdition = false;
+            GivenChapter();
+
+            var volume = Builder<Work>.CreateNew()
+                                      .With(e => e.Kind = WorkKind.Volume)
+                                      .With(e => e.FileState = WorkFileState.Missing)
+                                      .With(e => e.Monitored = false)
+                                      .With(e => e.InEdition = true)
+                                      .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                      .With(e => e.SeriesId = _series.Id)
+                                      .BuildNew();
+            Db.Insert(volume);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().ChapterCount.Should().Be(0);
+        }
+
+        [Test]
         public void should_have_size_on_disk_of_zero_when_no_chapter_file()
         {
             GivenChapter();

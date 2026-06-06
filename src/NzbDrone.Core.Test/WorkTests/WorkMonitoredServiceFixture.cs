@@ -214,5 +214,70 @@ namespace NzbDrone.Core.Test.WorkTests
             _chapter2.Monitored.Should().BeFalse();
             _chapter3.Monitored.Should().BeTrue();
         }
+
+        private List<Work> GivenOtherEdition()
+        {
+            var volume = GivenWork(7, WorkKind.Volume, 0, -200);
+            var chapter = GivenWork(8, WorkKind.Chapter, 1, -200);
+            var extra = GivenWork(9, WorkKind.Chapter, 0.5m, -200);
+            var other = new List<Work> { volume, chapter, extra };
+
+            chapter.FileState = WorkFileState.Direct;
+            extra.CountType = WorkCountType.Extra;
+            other.ForEach(w =>
+            {
+                w.InEdition = false;
+                w.Monitored = false;
+            });
+
+            _seriesWorks.Works.AddRange(other);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+
+            return other;
+        }
+
+        [TestCase(MonitorTypes.All)]
+        [TestCase(MonitorTypes.Existing)]
+        [TestCase(MonitorTypes.MonitorSpecials)]
+        public void should_not_monitor_works_outside_edition(MonitorTypes monitor)
+        {
+            var other = GivenOtherEdition();
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = monitor });
+
+            other.Should().OnlyContain(w => !w.Monitored);
+        }
+
+        [Test]
+        public void should_pick_first_volume_of_edition()
+        {
+            GivenOtherEdition();
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.FirstVolume });
+
+            Monitored().Should().BeEquivalentTo(new[] { _volume1, _chapter1, _chapter2 });
+        }
+
+        [Test]
+        public void should_not_monitor_works_outside_edition_for_legacy_options()
+        {
+            var other = GivenOtherEdition();
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions());
+
+            other.Should().OnlyContain(w => !w.Monitored);
+        }
+
+        [Test]
+        public void should_keep_hand_monitored_extra_outside_edition_for_unmonitor_specials()
+        {
+            var extra = GivenOtherEdition().Single(w => w.CountType == WorkCountType.Extra);
+            extra.Monitored = true;
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.UnmonitorSpecials });
+
+            extra.Monitored.Should().BeTrue();
+            _extra.Monitored.Should().BeFalse();
+        }
     }
 }

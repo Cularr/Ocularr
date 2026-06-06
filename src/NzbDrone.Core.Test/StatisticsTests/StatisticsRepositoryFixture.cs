@@ -50,7 +50,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1)
+    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1, bool inEdition = true)
     {
         var chapter = Builder<Work>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
@@ -59,6 +59,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
                                       .With(e => e.VolumeNumber = volumeNumber)
                                       .With(e => e.Number = _nextChapterNumber++)
                                       .With(e => e.Monitored = monitored)
+                                      .With(e => e.InEdition = inEdition)
                                       .With(e => e.ReleaseDateUtc = releaseDateUtc)
                                       .With(e => e.FileState = workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing)
                                       .BuildNew();
@@ -219,6 +220,21 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.DownloadedChapterCount.Should().Be(1);
         stats.MissingChapterCount.Should().Be(1);
         stats.UnreleasedChapterCount.Should().Be(2);
+    }
+
+    [Test]
+    public void should_not_count_chapters_outside_edition()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, inEdition: false);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.TotalChapterCount.Should().Be(1);
+        stats.MissingChapterCount.Should().Be(1);
     }
 
     [Test]

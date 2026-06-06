@@ -26,7 +26,6 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("Slam Dunk", "Slam Dunk")]
         [TestCase("Yotsuba&!", "Yotsuba&!")]
         [TestCase("よつばと！", "Yotsuba&!")]
-        [TestCase("よつばと！", "The Apothecary Diaries")]
         [TestCase("薬屋のひとりごと", "The Apothecary Diaries")]
         [TestCase("Die Tagebücher der Apothekerin", "The Apothecary Diaries")]
         [TestCase("Spice & Wolf", "Spice & Wolf")]
@@ -98,7 +97,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("bakaid: 99999999999999999999")]
         [TestCase("bakaid: 0")]
         [TestCase("bakaid: -12")]
-        [TestCase("bakaid:289578")]
+        [TestCase("bakaid:999999999")]
         [TestCase("adjalkwdjkalwdjklawjdlKAJD")]
         public void no_search_result(string term)
         {

@@ -13,6 +13,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Name,
         List<string> Roles);
 
+    public record PublisherResource(
+        string Name,
+        string Type,
+        string Note);
+
     public record ExternalLinkResource(
         string Name,
         string ExternalId,
@@ -35,6 +40,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<string> Tags,
         List<AlternativeTitleResource> AlternativeTitles,
         List<CreatorResource> Creators,
+        List<PublisherResource> Publishers,
         List<ImageResource> Images,
         List<ExternalLinkResource> ExternalLinks,
         List<WorkResource> Works,

@@ -30,6 +30,14 @@ namespace NzbDrone.Core.Works
             return works.SelectMany(w => GetChildren(w).Append(w)).Select(w => w.Id).ToHashSet();
         }
 
+        public HashSet<int> GetEditionIds(int? selectedCollectionId)
+        {
+            var memberIds = Members.Where(m => m.CollectionId == selectedCollectionId).Select(m => m.WorkId).ToHashSet();
+            var members = Works.Where(w => memberIds.Contains(w.Id)).ToList();
+
+            return members.Any() ? GetCoveredIds(members) : Works.Select(w => w.Id).ToHashSet();
+        }
+
         public bool Covers(HashSet<int> coveredIds, Work work)
         {
             return coveredIds.Contains(work.Id) || (GetChildren(work).Any() && GetChildren(work).All(c => coveredIds.Contains(c.Id)));

@@ -137,6 +137,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("NumberLabel").AsString().Nullable()
                 .WithColumn("VolumeNumber").AsInt32().Nullable()
                 .WithColumn("AbsoluteNumber").AsInt32().Nullable()
+                .WithColumn("InEdition").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("ReleaseDate").AsString().Nullable()
