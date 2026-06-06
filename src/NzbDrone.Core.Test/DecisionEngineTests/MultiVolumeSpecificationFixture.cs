@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -50,6 +51,33 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_is_a_multi_volume_release()
         {
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_true_if_every_volume_matched_a_volume_work()
+        {
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(5)
+                                            .All()
+                                            .With(w => w.Kind = WorkKind.Volume)
+                                            .BuildList();
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_if_release_matched_an_omnibus()
+        {
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 1 } };
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_if_release_matched_no_works()
+        {
+            _remoteWork.Works = new List<Work>();
+
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }

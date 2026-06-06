@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Organizer
         private readonly IUpdateComicInfo _mediaInfoUpdater;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IExternalLinkService _externalLinkService;
+        private readonly IWorkService _workService;
         private readonly ICached<ChapterFormat[]> _chapterFormatCache;
         private readonly ICached<AbsoluteChapterFormat[]> _absoluteChapterFormatCache;
         private readonly ICached<bool> _requiresChapterTitleCache;
@@ -126,6 +127,7 @@ namespace NzbDrone.Core.Organizer
                                IUpdateComicInfo mediaInfoUpdater,
                                ICustomFormatCalculationService formatCalculator,
                                IExternalLinkService externalLinkService,
+                               IWorkService workService,
                                Logger logger)
         {
             _namingConfigService = namingConfigService;
@@ -133,6 +135,7 @@ namespace NzbDrone.Core.Organizer
             _mediaInfoUpdater = mediaInfoUpdater;
             _formatCalculator = formatCalculator;
             _externalLinkService = externalLinkService;
+            _workService = workService;
             _chapterFormatCache = cacheManager.GetCache<ChapterFormat[]>(GetType(), "chapterFormat");
             _absoluteChapterFormatCache = cacheManager.GetCache<AbsoluteChapterFormat[]>(GetType(), "absoluteChapterFormat");
             _requiresChapterTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresChapterTitle");
@@ -152,6 +155,8 @@ namespace NzbDrone.Core.Organizer
             {
                 return GetOriginalTitle(workFile, true) + extension;
             }
+
+            chapters = ExpandVolumes(chapters, series);
 
             if (namingConfig.HierarchicalChapterFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Hierarchical)
             {
@@ -230,6 +235,42 @@ namespace NzbDrone.Core.Organizer
             }
 
             return string.Join(Path.DirectorySeparatorChar.ToString(), components) + extension;
+        }
+
+        private List<Work> ExpandVolumes(List<Work> works, Series series)
+        {
+            var seriesWorks = works.Any(w => w.Kind == WorkKind.Volume) ? _workService.GetSeriesWorks(series.Id) : null;
+
+            if (seriesWorks == null)
+            {
+                return works;
+            }
+
+            return works.SelectMany(work =>
+            {
+                var children = work.Kind == WorkKind.Volume ? seriesWorks.GetChildren(work) : new List<Work>();
+
+                if (children.Empty())
+                {
+                    return new List<Work> { work };
+                }
+
+                return children.Select(child => new Work
+                {
+                    Id = child.Id,
+                    SeriesId = child.SeriesId,
+                    Kind = child.Kind,
+                    CountType = child.CountType,
+                    Number = child.Number,
+                    NumberLabel = child.NumberLabel,
+                    VolumeNumber = work.VolumeNumber,
+                    AbsoluteNumber = child.AbsoluteNumber,
+                    Title = child.Title,
+                    ReleaseDate = child.ReleaseDate,
+                    ReleaseDateUtc = child.ReleaseDateUtc,
+                    PageCount = child.PageCount
+                });
+            }).ToList();
         }
 
         public string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)

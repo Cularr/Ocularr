@@ -1,6 +1,8 @@
+using System.Linq;
 using NLog;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
@@ -18,6 +20,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var fullVolume = (localWork.FileChapterInfo?.FullVolume ?? false) ||
                              (localWork.FolderChapterInfo?.FullVolume ?? false) ||
                              (localWork.DownloadClientChapterInfo?.FullVolume ?? false);
+
+            if (fullVolume && localWork.Works.Any() && localWork.Works.All(w => w.Kind == WorkKind.Volume))
+            {
+                _logger.Debug("File matched volume works, accepting full volume file");
+                return ImportSpecDecision.Accept();
+            }
 
             if (fullVolume)
             {

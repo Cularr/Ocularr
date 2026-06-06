@@ -3,6 +3,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.History;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download.TrackedDownloads
 {
@@ -13,10 +14,12 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
     public class TrackedDownloadAlreadyImported : ITrackedDownloadAlreadyImported
     {
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public TrackedDownloadAlreadyImported(Logger logger)
+        public TrackedDownloadAlreadyImported(IWorkService workService, Logger logger)
         {
+            _workService = workService;
             _logger = logger;
         }
 
@@ -30,20 +33,21 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            var allChaptersImportedInHistory = trackedDownload.RemoteWork.Works.All(e =>
+            var importedIds = historyItems.GroupBy(h => h.WorkId)
+                                          .Where(g => g.First().EventType == ChapterHistoryEventType.DownloadFolderImported)
+                                          .Select(g => g.Key)
+                                          .ToHashSet();
+
+            if (importedIds.Empty())
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.WorkId == e.Id);
+                _logger.Trace("No imported history for {0}", trackedDownload.DownloadItem.Title);
+                return false;
+            }
 
-                if (lastHistoryItem == null)
-                {
-                    _logger.Trace("No history for chapter: V{0:00}C{1:00} [{2}]", e.VolumeNumber, e.Number, e.Id);
-                    return false;
-                }
-
-                _logger.Trace("Last event for chapter: V{0:00}C{1:00} [{2}] is: {3}", e.VolumeNumber, e.Number, e.Id, lastHistoryItem.EventType);
-
-                return lastHistoryItem.EventType == ChapterHistoryEventType.DownloadFolderImported;
-            });
+            var expectedWorks = trackedDownload.RemoteWork.Works;
+            var seriesWorks = expectedWorks.Any() ? _workService.GetSeriesWorks(expectedWorks.First().SeriesId) : new SeriesWorks();
+            importedIds.UnionWith(seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => importedIds.Contains(w.Id))));
+            var allChaptersImportedInHistory = expectedWorks.All(w => seriesWorks.Covers(importedIds, w));
 
             _logger.Trace("All chapters for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allChaptersImportedInHistory);
 

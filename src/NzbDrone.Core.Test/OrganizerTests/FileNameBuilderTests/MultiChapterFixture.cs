@@ -279,5 +279,46 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
                 .Should().Be("South Park (V15C06-08) City Sushi");
         }
+
+        [Test]
+        public void should_name_volume_file_by_its_bound_chapters()
+        {
+            var volume = new Work { Id = 50, Kind = WorkKind.Volume, Number = 3, VolumeNumber = 3 };
+            _chapter1.Id = 1;
+            _chapter2.Id = 2;
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(_series.Id))
+                  .Returns(new SeriesWorks
+                  {
+                      Works = new List<Work> { volume, _chapter1, _chapter2 },
+                      Bindings = new List<WorkBinding>
+                      {
+                          new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _chapter1.Id },
+                          new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _chapter2.Id }
+                      }
+                  });
+
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
+            _namingConfig.MultiChapterStyle = MultiChapterStyle.Extend;
+
+            Subject.BuildFileName(new List<Work> { volume }, _series, _workFile)
+                   .Should().Be("South Park - V03C06-07 - City Sushi");
+        }
+
+        [Test]
+        public void should_name_volume_without_bound_chapters_by_itself()
+        {
+            var volume = new Work { Id = 50, Kind = WorkKind.Volume, Number = 3, VolumeNumber = 3, Title = "Volume Three" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(_series.Id))
+                  .Returns(new SeriesWorks { Works = new List<Work> { volume } });
+
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00} - {Chapter Title}";
+
+            Subject.BuildFileName(new List<Work> { volume }, _series, _workFile)
+                   .Should().Be("South Park - V03 - Volume Three");
+        }
     }
 }

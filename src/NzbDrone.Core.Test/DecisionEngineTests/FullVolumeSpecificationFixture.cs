@@ -22,6 +22,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
                   .Returns(new List<ReleaseProfile>());
@@ -34,10 +36,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     FullVolume = true
                 },
                 Works = Builder<Work>.CreateListOfSize(3)
-                                           .All()
-                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-8))
-                                           .With(s => s.SeriesId = show.Id)
-                                           .BuildList(),
+                                     .All()
+                                     .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-8))
+                                     .With(e => e.FileState = WorkFileState.Missing)
+                                     .With(s => s.SeriesId = show.Id)
+                                     .BuildList(),
                 Series = show,
                 Release = new ReleaseInfo
                 {
@@ -117,6 +120,32 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   });
 
             _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_if_a_chapter_bound_to_the_volume_has_not_been_released()
+        {
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, ReleaseDateUtc = DateTime.UtcNow.AddDays(-8) };
+            var released = new Work { Id = 2, Kind = WorkKind.Chapter, ReleaseDateUtc = DateTime.UtcNow.AddDays(-8) };
+            var upcoming = new Work { Id = 3, Kind = WorkKind.Chapter, ReleaseDateUtc = DateTime.UtcNow.AddDays(2) };
+
+            var seriesWorks = new SeriesWorks
+            {
+                Works = new List<Work> { volume, released, upcoming },
+                Bindings = new List<WorkBinding>
+                {
+                    new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = released.Id },
+                    new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = upcoming.Id }
+                }
+            };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work>()));
+
+            _remoteWork.Works = new List<Work> { volume };
+
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
     }

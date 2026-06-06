@@ -30,6 +30,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             Mocker.Resolve<UpgradableSpecification>();
 
             _firstFile = new WorkFile { Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)), DateAdded = DateTime.Now };

@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
@@ -14,14 +13,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
     {
         private readonly IConfigService _configService;
         private readonly ICustomFormatCalculationService _formatService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public UpgradeSpecification(IConfigService configService,
                                     ICustomFormatCalculationService formatService,
+                                    IWorkService workService,
                                     Logger logger)
         {
             _configService = configService;
             _formatService = formatService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -31,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var qualityProfile = localWork.Series.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var workFile in localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value))
+            foreach (var workFile in _workService.GetCoverage(localWork.Works).AllFiles)
             {
                 var qualityCompare = qualityComparer.Compare(localWork.Quality.Quality, workFile.Quality.Quality);
 

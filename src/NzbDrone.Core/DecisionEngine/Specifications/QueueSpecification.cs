@@ -6,6 +6,7 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -15,18 +16,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         private readonly UpgradableSpecification _upgradableSpecification;
         private readonly ICustomFormatCalculationService _formatService;
         private readonly IConfigService _configService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public QueueSpecification(IQueueService queueService,
                                   UpgradableSpecification upgradableSpecification,
                                   ICustomFormatCalculationService formatService,
                                   IConfigService configService,
+                                  IWorkService workService,
                                   Logger logger)
         {
             _queueService = queueService;
             _upgradableSpecification = upgradableSpecification;
             _formatService = formatService;
             _configService = configService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -35,11 +39,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            var queue = _queueService.GetQueue();
-            var matchingChapter = queue.Where(q => q.RemoteWork?.Series != null &&
-                                                   q.RemoteWork.Series.Id == subject.Series.Id &&
-                                                   q.RemoteWork.Works.Select(e => e.Id).Intersect(subject.Works.Select(e => e.Id)).Any())
-                                       .ToList();
+            var sameSeries = _queueService.GetQueue()
+                                          .Where(q => q.RemoteWork?.Series != null && q.RemoteWork.Series.Id == subject.Series.Id)
+                                          .ToList();
+            var seriesWorks = sameSeries.Any() ? _workService.GetSeriesWorks(subject.Series.Id) : null;
+            var matchingChapter = sameSeries.Where(q => seriesWorks.Overlaps(q.RemoteWork.Works, subject.Works))
+                                            .ToList();
 
             foreach (var queueItem in matchingChapter)
             {

@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
@@ -13,12 +12,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     {
         private readonly UpgradableSpecification _upgradableSpecification;
         private readonly IConfigService _configService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public SequentialVersionUpgradeSpecification(UpgradableSpecification upgradableSpecification, IConfigService configService, Logger logger)
+        public SequentialVersionUpgradeSpecification(UpgradableSpecification upgradableSpecification, IConfigService configService, IWorkService workService, Logger logger)
         {
             _upgradableSpecification = upgradableSpecification;
             _configService = configService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -42,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
+            foreach (var file in _workService.GetCoverage(subject.Works).AllFiles)
             {
                 if (file == null)
                 {

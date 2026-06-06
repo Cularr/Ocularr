@@ -25,6 +25,33 @@ namespace NzbDrone.Core.Works
             return Collections.Where(c => collectionIds.Contains(c.Id)).ToList();
         }
 
+        public HashSet<int> GetCoveredIds(IEnumerable<Work> works)
+        {
+            return works.SelectMany(w => GetChildren(w).Append(w)).Select(w => w.Id).ToHashSet();
+        }
+
+        public bool Covers(HashSet<int> coveredIds, Work work)
+        {
+            return coveredIds.Contains(work.Id) || (GetChildren(work).Any() && GetChildren(work).All(c => coveredIds.Contains(c.Id)));
+        }
+
+        public bool CoversAll(IEnumerable<Work> covering, IEnumerable<Work> expected)
+        {
+            var coveredIds = GetCoveredIds(covering);
+
+            return expected.All(w => Covers(coveredIds, w));
+        }
+
+        public bool Overlaps(IEnumerable<Work> first, IEnumerable<Work> second)
+        {
+            return GetCoveredIds(first).Overlaps(GetCoveredIds(second));
+        }
+
+        public HashSet<int> GetRelatedIds(IEnumerable<Work> works)
+        {
+            return works.SelectMany(w => GetChildren(w).Concat(GetParents(w)).Append(w)).Select(w => w.Id).ToHashSet();
+        }
+
         public List<Work> GetChildren(Work work)
         {
             var childIds = Bindings.Where(b => b.ParentWorkId == work.Id).Select(b => b.ChildWorkId).ToHashSet();

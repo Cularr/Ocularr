@@ -153,5 +153,23 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeFalse();
         }
+
+        [Test]
+        public void should_be_accepted_if_volume_file_is_covered_by_grabbed_omnibus()
+        {
+            var omnibus = new Work { Id = 20, Kind = WorkKind.Volume };
+            var volume = new Work { Id = 21, Kind = WorkKind.Volume };
+            _seriesWorks.Works.Add(omnibus);
+            _seriesWorks.Works.Add(volume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = omnibus.Id, ChildWorkId = _chapter1.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = omnibus.Id, ChildWorkId = _chapter2.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _chapter1.Id });
+
+            _localWork.Works = new List<Work> { volume };
+
+            GivenHistoryForChapters(omnibus);
+
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeTrue();
+        }
     }
 }

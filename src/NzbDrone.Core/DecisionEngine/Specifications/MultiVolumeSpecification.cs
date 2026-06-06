@@ -1,5 +1,7 @@
-﻿using NLog;
+﻿using System.Linq;
+using NLog;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -15,16 +17,20 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        // TODO: Could be favourable to allow multi-volume releases.
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            if (subject.ParsedWorkInfo.IsMultiVolume)
+            if (subject.ParsedWorkInfo.IsMultiVolume && !MatchedVolumes(subject))
             {
-                _logger.Debug("Multi-volume release {0} rejected. Not supported", subject.Release.Title);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.MultiVolume, "Multi-volume releases are not supported");
+                _logger.Debug("Multi-volume release {0} rejected. Not every volume matched a volume work", subject.Release.Title);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.MultiVolume, "Not every volume of the multi-volume release matched a volume");
             }
 
             return DownloadSpecDecision.Accept();
+        }
+
+        private static bool MatchedVolumes(RemoteWork subject)
+        {
+            return subject.Works.Any() && subject.Works.All(w => w.Kind == WorkKind.Volume);
         }
     }
 }

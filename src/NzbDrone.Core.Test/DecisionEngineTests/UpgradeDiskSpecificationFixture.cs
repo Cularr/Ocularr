@@ -36,6 +36,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             Mocker.Resolve<UpgradableSpecification>();
             _upgradeDisk = Mocker.Resolve<UpgradeDiskSpecification>();
 
@@ -534,6 +536,88 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
             result.Accepted.Should().BeTrue();
+        }
+
+        private RemoteWork GivenVolumeReleaseOverChapterFiles(Quality release, params Quality[] chapterQualities)
+        {
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = WorkFileState.Indirect, WorkFiles = new List<WorkFile>() };
+            var seriesWorks = new SeriesWorks { Works = new List<Work> { volume } };
+            var fileWorks = new Dictionary<WorkFile, List<Work>>();
+
+            for (var i = 0; i < chapterQualities.Length; i++)
+            {
+                var file = new WorkFile { Id = 100 + i, Quality = new QualityModel(chapterQualities[i]), Languages = new List<Language> { Language.English } };
+                var chapter = new Work { Id = 10 + i, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { file } };
+
+                seriesWorks.Works.Add(chapter);
+                seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+                fileWorks[file] = new List<Work> { chapter };
+            }
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f]));
+
+            Mocker.GetMock<IConfigService>()
+                  .SetupGet(s => s.VolumePackUpgrade)
+                  .Returns(VolumePackUpgradeType.All);
+
+            return new RemoteWork
+            {
+                Series = _parseResultMulti.Series,
+                ParsedWorkInfo = new ParsedWorkInfo { FullVolume = true, Quality = new QualityModel(release), Languages = new List<Language> { Language.English } },
+                Works = new List<Work> { volume },
+                CustomFormats = new List<CustomFormat>()
+            };
+        }
+
+        [Test]
+        public void should_not_upgrade_chapter_files_with_worse_volume_pack()
+        {
+            var remoteWork = GivenVolumeReleaseOverChapterFiles(Quality.ScanLQ, Quality.RetailLQ, Quality.RetailLQ);
+
+            _upgradeDisk.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_upgrade_chapter_files_with_better_volume_pack()
+        {
+            var remoteWork = GivenVolumeReleaseOverChapterFiles(Quality.RetailLQ, Quality.ScanLQ, Quality.ScanLQ);
+
+            _upgradeDisk.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_upgrade_when_only_some_chapters_of_volume_pack_are_upgradable()
+        {
+            var remoteWork = GivenVolumeReleaseOverChapterFiles(Quality.RetailLQ, Quality.ScanLQ, Quality.HybridHQ);
+
+            _upgradeDisk.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_use_file_upgrade_reason_for_single_volume_release()
+        {
+            var file = new WorkFile { Id = 100, Quality = new QualityModel(Quality.DigitalLQ), Languages = new List<Language> { Language.English } };
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { file } };
+            var seriesWorks = new SeriesWorks { Works = new List<Work> { volume } };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { volume }));
+
+            var remoteWork = new RemoteWork
+            {
+                Series = _parseResultMulti.Series,
+                ParsedWorkInfo = new ParsedWorkInfo { FullVolume = true, Quality = new QualityModel(Quality.DigitalLQ), Languages = new List<Language> { Language.English } },
+                Works = new List<Work> { volume },
+                CustomFormats = new List<CustomFormat>()
+            };
+
+            var result = _upgradeDisk.IsSatisfiedBy(remoteWork, new());
+
+            result.Accepted.Should().BeFalse();
+            result.Message.Should().NotContain("Volume pack");
         }
     }
 }

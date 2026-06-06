@@ -35,6 +35,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             _profile = Builder<QualityProfile>.CreateNew()
                                        .Build();
 

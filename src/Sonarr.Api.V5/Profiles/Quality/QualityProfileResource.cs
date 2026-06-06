@@ -9,6 +9,7 @@ public class QualityProfileResource : RestResource
 {
     public string? Name { get; set; }
     public bool UpgradeAllowed { get; set; }
+    public bool PartialUpgradeAllowed { get; set; }
     public int Cutoff { get; set; }
     public List<QualityProfileQualityItemResource> Items { get; set; } = [];
     public int MinFormatScore { get; set; }
@@ -44,6 +45,7 @@ public static class ProfileResourceMapper
             Id = model.Id,
             Name = model.Name,
             UpgradeAllowed = model.UpgradeAllowed,
+            PartialUpgradeAllowed = model.PartialUpgradeAllowed,
             Cutoff = model.Cutoff,
             Items = model.Items.ConvertAll(ToResource),
             MinFormatScore = model.MinFormatScore,
@@ -85,6 +87,7 @@ public static class ProfileResourceMapper
             Id = resource.Id,
             Name = resource.Name,
             UpgradeAllowed = resource.UpgradeAllowed,
+            PartialUpgradeAllowed = resource.PartialUpgradeAllowed,
             Cutoff = resource.Cutoff,
             Items = resource.Items.ConvertAll(ToModel),
             MinFormatScore = resource.MinFormatScore,

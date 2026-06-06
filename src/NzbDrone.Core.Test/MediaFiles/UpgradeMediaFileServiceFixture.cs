@@ -10,6 +10,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -24,10 +25,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             _localWork = new LocalWork();
             _localWork.Series = new Series
             {
-                Path = @"C:\Test\Series\Series".AsOsAgnostic()
+                Path = @"C:\Test\Series\Series".AsOsAgnostic(),
+                QualityProfile = new QualityProfile()
             };
 
             _workFile = Builder<WorkFile>
@@ -223,6 +227,78 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<WorkFile>(), It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        private (Work Volume, Work Chapter, WorkFile VolumeFile, WorkFile ChapterFile) GivenVolumeWithChapterFile(bool volumeHeld)
+        {
+            var volumeFile = new WorkFile { Id = 10, RelativePath = @"Volume 01olume.cbz" };
+            var chapterFile = new WorkFile { Id = 11, RelativePath = @"Volume 01\chapter.cbz" };
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = volumeHeld ? WorkFileState.Direct : WorkFileState.Indirect, WorkFiles = volumeHeld ? new List<WorkFile> { volumeFile } : new List<WorkFile>() };
+            var chapter = new Work { Id = 2, Kind = WorkKind.Chapter, FileState = volumeHeld ? WorkFileState.Indirect : WorkFileState.Direct, WorkFiles = volumeHeld ? new List<WorkFile>() : new List<WorkFile> { chapterFile } };
+            var other = new Work { Id = 3, Kind = WorkKind.Chapter, FileState = volumeHeld ? WorkFileState.Indirect : WorkFileState.Missing, WorkFiles = new List<WorkFile>() };
+
+            var seriesWorks = new SeriesWorks
+            {
+                Works = new List<Work> { volume, chapter, other },
+                Bindings = new List<WorkBinding>
+                {
+                    new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id },
+                    new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = other.Id }
+                }
+            };
+
+            var fileWorks = new Dictionary<int, List<Work>>
+            {
+                { volumeFile.Id, new List<Work> { volume } },
+                { chapterFile.Id, new List<Work> { chapter } }
+            };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f.Id]));
+
+            return (volume, chapter, volumeFile, chapterFile);
+        }
+
+        [Test]
+        public void should_delete_chapter_files_covered_by_imported_volume()
+        {
+            var (volume, _, _, chapterFile) = GivenVolumeWithChapterFile(false);
+            _localWork.Works = new List<Work> { volume };
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(chapterFile, DeleteMediaFileReason.Upgrade), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_held_volume_when_importing_chapter()
+        {
+            var (_, chapter, volumeFile, _) = GivenVolumeWithChapterFile(true);
+            _localWork.Works = new List<Work> { chapter };
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(volumeFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_multi_chapter_file_when_partial_upgrade_is_allowed()
+        {
+            var sharedFile = new WorkFile { Id = 30, RelativePath = @"Volume 01\shared.cbz" };
+            var chapter = new Work { Id = 31, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { sharedFile } };
+            var other = new Work { Id = 32, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { sharedFile } };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, null, f => new List<Work> { chapter, other }));
+
+            _localWork.Series.QualityProfile.Value.PartialUpgradeAllowed = true;
+            _localWork.Works = new List<Work> { chapter };
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(sharedFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }
     }
 }

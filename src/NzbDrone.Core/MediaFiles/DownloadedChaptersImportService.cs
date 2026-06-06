@@ -203,16 +203,6 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            if (downloadClientItemInfo is { IsMultiVolume: true })
-            {
-                _logger.Debug("Download client item is marked as multi-volume, not processing automatically to avoid importing incorrect files");
-
-                return new List<ImportResult>
-                {
-                    RejectionResult(ImportRejectionReason.MultiVolume, "Multi-volume download, unable to import automatically")
-                };
-            }
-
             var decisions = _importDecisionMaker.GetImportDecisions(mediaFiles.ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
             var importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
 

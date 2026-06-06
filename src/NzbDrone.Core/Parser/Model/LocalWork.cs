@@ -57,12 +57,7 @@ namespace NzbDrone.Core.Parser.Model
                     throw new InvalidVolumeException("Expected one volume, but found none");
                 }
 
-                if (volumes.Count > 1)
-                {
-                    throw new InvalidVolumeException("Expected one volume, but found {0} ({1})", volumes.Count, string.Join(", ", volumes));
-                }
-
-                return volumes.Single();
+                return volumes.Min();
             }
         }
 

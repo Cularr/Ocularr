@@ -14,16 +14,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         private readonly IPendingReleaseService _pendingReleaseService;
         private readonly IDelayProfileService _delayProfileService;
         private readonly IConfigService _configService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public DelaySpecification(IPendingReleaseService pendingReleaseService,
                                   IDelayProfileService delayProfileService,
                                   IConfigService configService,
+                                  IWorkService workService,
                                   Logger logger)
         {
             _pendingReleaseService = pendingReleaseService;
             _delayProfileService = delayProfileService;
             _configService = configService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -56,7 +59,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (isPreferredProtocol && preferPropersAndRepacks)
             {
-                foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
+                foreach (var file in _workService.GetCoverage(subject.Works).AllFiles)
                 {
                     var currentQuality = file.Quality;
                     var newQuality = subject.ParsedWorkInfo.Quality;

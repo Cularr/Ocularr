@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download
 {
@@ -22,16 +24,19 @@ namespace NzbDrone.Core.Download
         private readonly IDownloadService _downloadService;
         private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
         private readonly IPendingReleaseService _pendingReleaseService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public ProcessDownloadDecisions(IDownloadService downloadService,
                                         IPrioritizeDownloadDecision prioritizeDownloadDecision,
                                         IPendingReleaseService pendingReleaseService,
+                                        IWorkService workService,
                                         Logger logger)
         {
             _downloadService = downloadService;
             _prioritizeDownloadDecision = prioritizeDownloadDecision;
             _pendingReleaseService = pendingReleaseService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -166,13 +171,16 @@ namespace NzbDrone.Core.Download
 
         private bool IsChapterProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var chapterIds = report.RemoteWork.Works.Select(e => e.Id).ToList();
+            var sameSeries = decisions.Where(d => d.RemoteWork.Series.Id == report.RemoteWork.Series.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteWork.Works)
-                            .Select(e => e.Id)
-                            .ToList()
-                            .Intersect(chapterIds)
-                            .Any();
+            if (sameSeries.Empty())
+            {
+                return false;
+            }
+
+            var seriesWorks = _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
+
+            return sameSeries.Any(d => seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
         }
 
         private void PreparePending(List<Tuple<DownloadDecision, PendingReleaseReason>> queue, List<DownloadDecision> grabbed, List<DownloadDecision> pending, DownloadDecision report, PendingReleaseReason reason)

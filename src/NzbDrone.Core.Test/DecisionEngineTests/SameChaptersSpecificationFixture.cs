@@ -24,6 +24,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         .With(e => e.FileState = WorkFileState.Direct)
                                         .With(e => e.WorkFiles = new List<WorkFile> { new WorkFile { Id = 1 } })
                                         .BuildList();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, null, f => Mocker.Resolve<IWorkService>().GetWorksByFileId(f.Id)));
         }
 
         private void GivenChaptersInFile(List<Work> chapters)
