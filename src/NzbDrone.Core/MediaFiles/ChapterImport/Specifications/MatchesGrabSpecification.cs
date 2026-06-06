@@ -34,14 +34,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             }
 
             var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
-            var expected = seriesWorks.Works
-                .Where(w => releaseInfo.ChapterIds.Contains(w.Id))
-                .SelectMany(w => seriesWorks.GetChildren(w).Append(w))
-                .Select(w => w.Id)
-                .Concat(releaseInfo.ChapterIds)
-                .ToHashSet();
+            var expected = seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => releaseInfo.ChapterIds.Contains(w.Id)));
+            expected.UnionWith(releaseInfo.ChapterIds);
 
-            var unexpected = localWork.Works.Where(e => !expected.Contains(e.Id)).ToList();
+            var unexpected = localWork.Works.Where(e => !seriesWorks.Covers(expected, e)).ToList();
 
             if (unexpected.Any())
             {

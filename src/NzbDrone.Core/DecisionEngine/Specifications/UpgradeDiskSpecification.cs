@@ -13,16 +13,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         private readonly UpgradableSpecification _upgradableSpecification;
         private readonly IConfigService _configService;
         private readonly ICustomFormatCalculationService _formatService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public UpgradeDiskSpecification(UpgradableSpecification upgradableSpecification,
                                         IConfigService configService,
                                         ICustomFormatCalculationService formatService,
+                                        IWorkService workService,
                                         Logger logger)
         {
             _configService = configService;
             _upgradableSpecification = upgradableSpecification;
             _formatService = formatService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -33,56 +36,31 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            if (subject.ParsedWorkInfo.FullVolume)
-            {
-                var totalChaptersInPack = subject.Works.Count;
+            var coverage = _workService.GetCoverage(subject.Works);
 
-                if (totalChaptersInPack == 0)
-                {
-                    // Should not happen, but good to guard against it.
-                    return DownloadSpecDecision.Accept();
-                }
+            if (subject.ParsedWorkInfo.FullVolume && coverage.Units.Count > 1)
+            {
+                var totalChaptersInPack = coverage.Units.Count;
 
                 // Count missing chapters as upgradable
-                var missingChaptersCount = subject.Works.Count(c => c.FileState != WorkFileState.Direct);
+                var missingChaptersCount = coverage.Units.Count(u => u.Files.Count == 0);
                 var upgradedCount = missingChaptersCount;
                 _logger.Debug("{0} chapters are missing from disk and are considered upgradable.", upgradedCount);
 
                 // Filter for chapters that already exist on disk to check for quality upgrades
-                var existingWorkFiles = subject.Works.Where(c => c.FileState == WorkFileState.Direct)
-                                                           .SelectMany(c => c.WorkFiles.Value)
-                                                           .ToList();
+                var existingChapters = coverage.Units.Where(u => u.Files.Any()).ToList();
 
                 // If all chapters in the pack are missing, accept it immediately.
-                if (!existingWorkFiles.Any())
+                if (!existingChapters.Any())
                 {
                     _logger.Debug("All chapters in volume pack are missing, accepting.");
                     return DownloadSpecDecision.Accept();
                 }
 
-                // Check if any of the existing files can also be upgraded
-                foreach (var file in existingWorkFiles)
+                // Check if any of the existing chapters can also be upgraded
+                foreach (var chapter in existingChapters)
                 {
-                    _logger.Debug("Comparing file quality with report. Existing file is {0}.", file.Quality);
-
-                    if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
-                            file.Quality,
-                            _formatService.ParseCustomFormat(file),
-                            subject.ParsedWorkInfo.Quality))
-                    {
-                        _logger.Debug("Cutoff already met for existing file, not an upgrade.");
-                        continue;
-                    }
-
-                    var customFormats = _formatService.ParseCustomFormat(file);
-
-                    var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
-                        file.Quality,
-                        customFormats,
-                        subject.ParsedWorkInfo.Quality,
-                        subject.CustomFormats);
-
-                    if (upgradeableRejectReason == UpgradeableRejectReason.None)
+                    if (chapter.Files.All(file => IsFileUpgradable(file, qualityProfile, subject)))
                     {
                         _logger.Debug("Existing chapter is upgradable.");
                         upgradedCount++;
@@ -114,7 +92,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Volume pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalChaptersInPack} ({upgradablePercentage:0.##}%), Mode: {volumePackUpgrade}, Threshold: {volumePackUpgradeThreshold}%");
             }
 
-            foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
+            foreach (var file in coverage.AllFiles)
             {
                 var decision = CheckUpgradeSpecification(file, qualityProfile, subject);
                 if (decision != null)
@@ -124,6 +102,30 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             return DownloadSpecDecision.Accept();
+        }
+
+        private bool IsFileUpgradable(WorkFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteWork subject)
+        {
+            _logger.Debug("Comparing file quality with report. Existing file is {0}.", file.Quality);
+
+            var customFormats = _formatService.ParseCustomFormat(file);
+
+            if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
+                    file.Quality,
+                    customFormats,
+                    subject.ParsedWorkInfo.Quality))
+            {
+                _logger.Debug("Cutoff already met for existing file, not an upgrade.");
+                return false;
+            }
+
+            var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
+                file.Quality,
+                customFormats,
+                subject.ParsedWorkInfo.Quality,
+                subject.CustomFormats);
+
+            return upgradeableRejectReason == UpgradeableRejectReason.None;
         }
 
         private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.WorkFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteWork subject)

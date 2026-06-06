@@ -1,6 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
@@ -21,6 +22,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
             _chapters = new List<Work>();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()

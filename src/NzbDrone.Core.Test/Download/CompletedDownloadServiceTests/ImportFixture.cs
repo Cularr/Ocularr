@@ -30,6 +30,14 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns(new WorkCoverage());
+
             _chapter1 = new Work { Id = 1, VolumeNumber = 1, Number = 1 };
             _chapter2 = new Work { Id = 2, VolumeNumber = 1, Number = 2 };
             _chapter3 = new Work { Id = 2, VolumeNumber = 1, Number = 3 };
@@ -268,6 +276,40 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Subject.Import(_trackedDownload);
 
             AssertImported();
+        }
+
+        [Test]
+        public void should_not_mark_volume_as_imported_if_only_one_chapter_was_imported()
+        {
+            var volume = new Work { Id = 10, Kind = WorkKind.Volume };
+            var chapter1 = new Work { Id = 1 };
+            var chapter2 = new Work { Id = 2 };
+            _trackedDownload.RemoteWork.Works = new List<Work> { volume };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks
+                  {
+                      Works = new List<Work> { volume, chapter1, chapter2 },
+                      Bindings = new List<WorkBinding>
+                      {
+                          new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter1.Id },
+                          new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter2.Id }
+                      }
+                  });
+
+            Mocker.GetMock<IDownloadedChaptersImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(new List<ImportResult>
+                           {
+                               new ImportResult(
+                                   new ImportDecision(
+                                       new LocalWork { Path = @"C:\TestPath\Comic c001.cbz", Works = new List<Work> { chapter1 } }))
+                           });
+
+            Subject.Import(_trackedDownload);
+
+            _trackedDownload.State.Should().NotBe(TrackedDownloadState.Imported);
         }
 
         [Test]

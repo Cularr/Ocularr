@@ -138,5 +138,65 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetWorks(Volume(1, Language.Japanese), _series).Should().BeEmpty();
         }
+
+        private void Bind(Work parent, params Work[] children)
+        {
+            foreach (var child in children)
+            {
+                _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = parent.Id, ChildWorkId = child.Id });
+            }
+        }
+
+        private static ParsedWorkInfo Volumes(params int[] numbers)
+        {
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = numbers, FullVolume = true, Languages = new List<Language> { Language.Unknown } };
+        }
+
+        [Test]
+        public void should_match_every_volume_of_a_range()
+        {
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
+
+        [Test]
+        public void should_match_omnibus_covering_the_range()
+        {
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+            var omnibus = GivenWork(omnibusCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(volume2, chapter2);
+            Bind(omnibus, chapter1, chapter2);
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(omnibus);
+        }
+
+        [Test]
+        public void should_match_nothing_when_range_is_not_fully_known()
+        {
+            GivenWork(_enVolumes, 1);
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_match_omnibus_when_a_volume_has_no_chapters()
+        {
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_enChapters, 1);
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+            var omnibus = GivenWork(omnibusCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(omnibus, chapter1);
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
     }
 }

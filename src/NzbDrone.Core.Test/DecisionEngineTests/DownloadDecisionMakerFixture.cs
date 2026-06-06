@@ -270,6 +270,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var criteria = new VolumeSearchCriteria { Works = chapters.Take(1).ToList(), VolumeNumber = 1 };
 
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(series.Id))
+                  .Returns(new SeriesWorks { Works = chapters });
+
             var reports = chapters.Select(v =>
                 new ReleaseInfo()
                 {

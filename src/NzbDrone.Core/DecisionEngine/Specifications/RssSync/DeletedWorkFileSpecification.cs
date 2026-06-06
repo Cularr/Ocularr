@@ -14,12 +14,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public DeletedWorkFileSpecification(IDiskProvider diskProvider, IConfigService configService, Logger logger)
+        public DeletedWorkFileSpecification(IDiskProvider diskProvider, IConfigService configService, IWorkService workService, Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -39,9 +41,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var missingWorkFiles = subject.Works
-                                             .Where(v => v.FileState == WorkFileState.Direct)
-                                             .SelectMany(v => v.WorkFiles.Value)
+            var missingWorkFiles = _workService.GetCoverage(subject.Works).AllFiles
                                              .DistinctBy(v => v.Id)
                                              .Where(v => IsWorkFileMissing(subject.Series, v))
                                              .ToArray();

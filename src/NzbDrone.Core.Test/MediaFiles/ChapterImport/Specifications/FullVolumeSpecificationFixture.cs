@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -5,6 +6,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -25,7 +27,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 FileChapterInfo = new ParsedWorkInfo
                 {
                     FullVolume = false
-                }
+                },
+                Works = new List<Work>()
             };
         }
 
@@ -47,6 +50,37 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_return_true_when_file_does_not_contain_the_full_volume()
         {
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_when_full_volume_file_matched_volume_work()
+        {
+            _localWork.FileChapterInfo.FullVolume = true;
+            _localWork.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 1 } };
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_when_full_volume_file_matched_chapter_works()
+        {
+            _localWork.FileChapterInfo.FullVolume = true;
+            _localWork.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 1 } };
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_true_when_single_file_spans_multiple_volumes()
+        {
+            _localWork.FileChapterInfo.FullVolume = true;
+            _localWork.Works = new List<Work>
+            {
+                new Work { Kind = WorkKind.Volume, Number = 1 },
+                new Work { Kind = WorkKind.Volume, Number = 2 }
+            };
+
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
     }

@@ -22,6 +22,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             Mocker.Resolve<UpgradableSpecification>();
 
             _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()

@@ -31,6 +31,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             _firstFile = new WorkFile
             {
                 Id = 1,

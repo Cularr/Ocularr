@@ -33,6 +33,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
             _series = Builder<Series>.CreateNew()
                                      .Build();
 

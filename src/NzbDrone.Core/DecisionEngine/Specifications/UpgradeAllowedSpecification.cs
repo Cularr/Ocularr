@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Parser.Model;
@@ -10,14 +9,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     {
         private readonly UpgradableSpecification _upgradableSpecification;
         private readonly ICustomFormatCalculationService _formatService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public UpgradeAllowedSpecification(UpgradableSpecification upgradableSpecification,
                                            ICustomFormatCalculationService formatService,
+                                           IWorkService workService,
                                            Logger logger)
         {
             _upgradableSpecification = upgradableSpecification;
             _formatService = formatService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -28,7 +30,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            foreach (var file in subject.Works.Where(c => c.FileState == WorkFileState.Direct).SelectMany(c => c.WorkFiles.Value))
+            foreach (var file in _workService.GetCoverage(subject.Works).AllFiles)
             {
                 if (file == null)
                 {

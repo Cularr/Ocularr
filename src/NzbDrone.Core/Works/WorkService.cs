@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Works
         List<WorkCollectionMember> GetCollectionMembers(List<int> seriesIds);
         List<Work> FindWorks(int seriesId, WorkKind kind, decimal number);
         Work FindWorkByTitle(int seriesId, string releaseTitle);
+        WorkCoverage GetCoverage(List<Work> works);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
@@ -130,6 +131,14 @@ namespace NzbDrone.Core.Works
         public List<Work> FindWorks(int seriesId, WorkKind kind, decimal number)
         {
             return _workRepository.GetBySeriesId(seriesId).Where(w => w.Kind == kind && w.Number == number).ToList();
+        }
+
+        public WorkCoverage GetCoverage(List<Work> works)
+        {
+            var needsGraph = works.Any(w => w.Kind == WorkKind.Volume || w.FileState != WorkFileState.Missing);
+            var seriesWorks = needsGraph ? GetSeriesWorks(works.First().SeriesId) : null;
+
+            return WorkCoverage.Build(works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id));
         }
 
         public Work FindWorkByTitle(int seriesId, string releaseTitle)

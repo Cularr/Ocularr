@@ -40,6 +40,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Cutoff").AsInt32().NotNullable()
                 .WithColumn("Items").AsString().NotNullable()
                 .WithColumn("UpgradeAllowed").AsInt32().Nullable()
+                .WithColumn("PartialUpgradeAllowed").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("FormatItems").AsString().NotNullable().WithDefaultValue("[]")
                 .WithColumn("MinFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("CutoffFormatScore").AsInt32().NotNullable().WithDefaultValue(0)

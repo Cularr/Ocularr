@@ -27,6 +27,10 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [SetUp]
         public void SetUp()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                 .Setup(v => v.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
                 .Returns<List<DownloadDecision>>(v => v);

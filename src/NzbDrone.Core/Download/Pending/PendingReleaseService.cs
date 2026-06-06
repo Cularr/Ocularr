@@ -62,6 +62,7 @@ namespace NzbDrone.Core.Download.Pending
         private readonly IDownloadClientFactory _downloadClientFactory;
         private readonly IIndexerFactory _indexerFactory;
         private readonly IEventAggregator _eventAggregator;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         private List<PendingRelease> _pendingReleases = new();
@@ -78,6 +79,7 @@ namespace NzbDrone.Core.Download.Pending
                                     IDownloadClientFactory downloadClientFactory,
                                     IIndexerFactory indexerFactory,
                                     IEventAggregator eventAggregator,
+                                    IWorkService workService,
                                     Logger logger)
         {
             _indexerStatusService = indexerStatusService;
@@ -92,6 +94,7 @@ namespace NzbDrone.Core.Download.Pending
             _downloadClientFactory = downloadClientFactory;
             _indexerFactory = indexerFactory;
             _eventAggregator = eventAggregator;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -555,12 +558,15 @@ namespace NzbDrone.Core.Download.Pending
         private void RemoveGrabbed(RemoteWork remoteWork)
         {
             var pendingReleases = GetPendingReleases(remoteWork.Series.Id);
-            var chapterIds = remoteWork.Works.Select(e => e.Id);
 
-            var existingReports = pendingReleases.Where(r => r.RemoteWork.Works.Select(e => e.Id)
-                                                             .Intersect(chapterIds)
-                                                             .Any())
-                                                             .ToList();
+            if (pendingReleases.Empty())
+            {
+                return;
+            }
+
+            var seriesWorks = _workService.GetSeriesWorks(remoteWork.Series.Id);
+            var existingReports = pendingReleases.Where(r => seriesWorks.Overlaps(r.RemoteWork.Works, remoteWork.Works))
+                                                 .ToList();
 
             if (existingReports.Empty())
             {

@@ -19,7 +19,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            if (_sameChaptersSpecification.IsSatisfiedBy(subject.Works))
+            if (subject.Series.QualityProfile.Value.PartialUpgradeAllowed || _sameChaptersSpecification.IsSatisfiedBy(subject.Works))
             {
                 return DownloadSpecDecision.Accept();
             }

@@ -212,10 +212,13 @@ namespace NzbDrone.Core.Download
 
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
-            var allChaptersImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .SelectMany(c => c.ImportDecision.LocalWork.Works)
-                                                   .Count() >= Math.Max(1,
-                                          trackedDownload.RemoteWork.Works.Count);
+            var importedWorks = importResults.Where(c => c.Result == ImportResultType.Imported)
+                                             .SelectMany(c => c.ImportDecision.LocalWork.Works)
+                                             .ToList();
+            var expectedWorks = trackedDownload.RemoteWork.Works;
+            var allChaptersImported = importedWorks.Any() && expectedWorks.Any()
+                ? _workService.GetSeriesWorks(trackedDownload.RemoteWork.Series.Id).CoversAll(importedWorks, expectedWorks)
+                : importedWorks.Count >= Math.Max(1, expectedWorks.Count);
 
             var historyItems = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId)
                 .OrderByDescending(h => h.Date)
@@ -271,7 +274,7 @@ namespace NzbDrone.Core.Download
                 }
 
                 var chapters = _workService.GetWorks(trackedDownload.RemoteWork.Works.Select(e => e.Id));
-                var files = chapters.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value).DistinctBy(f => f.Id).ToList();
+                var files = _workService.GetCoverage(chapters).Files.DistinctBy(f => f.Id).ToList();
 
                 trackedDownload.State = TrackedDownloadState.Imported;
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork.Series.Id, files, releaseInfo));

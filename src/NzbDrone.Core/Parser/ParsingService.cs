@@ -56,13 +56,43 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.FullVolume)
             {
-                return parsedWorkInfo.VolumeNumbers
+                var volumes = parsedWorkInfo.VolumeNumbers
                     .Select(v => PickWork(seriesWorks, series, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Number == v)))
                     .Where(w => w != null)
                     .ToList();
+
+                var omnibus = GetOmnibus(seriesWorks, series, parsedWorkInfo, volumes);
+
+                if (omnibus != null)
+                {
+                    return omnibus;
+                }
+
+                return volumes.Count == parsedWorkInfo.VolumeNumbers.Length ? volumes : new List<Work>();
             }
 
             return new List<Work>();
+        }
+
+        private List<Work> GetOmnibus(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> volumes)
+        {
+            if (volumes.Count < 2 || volumes.Count != parsedWorkInfo.VolumeNumbers.Length)
+            {
+                return null;
+            }
+
+            if (volumes.Any(v => seriesWorks.GetChildren(v).Empty()))
+            {
+                return null;
+            }
+
+            var chapterIds = volumes.SelectMany(seriesWorks.GetChildren).Select(w => w.Id).ToHashSet();
+
+            var omnibus = PickWork(seriesWorks, series, parsedWorkInfo, seriesWorks.Works
+                .Where(w => w.Kind == WorkKind.Volume && !volumes.Contains(w))
+                .Where(w => seriesWorks.GetChildren(w).Select(c => c.Id).ToHashSet().SetEquals(chapterIds)));
+
+            return omnibus == null ? null : new List<Work> { omnibus };
         }
 
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers)
@@ -276,6 +306,12 @@ namespace NzbDrone.Core.Parser
             {
                 var requestedWorks = searchCriteria.Works.Select(w => w.Id).ToHashSet();
                 remoteWork.ChapterRequested = remoteWork.Works.Any(w => requestedWorks.Contains(w.Id));
+
+                if (!remoteWork.ChapterRequested && remoteWork.Series != null && remoteWork.Works.Any())
+                {
+                    var seriesWorks = _workService.GetSeriesWorks(remoteWork.Series.Id);
+                    remoteWork.ChapterRequested = seriesWorks.GetCoveredIds(remoteWork.Works).Overlaps(seriesWorks.GetCoveredIds(searchCriteria.Works));
+                }
             }
 
             return remoteWork;

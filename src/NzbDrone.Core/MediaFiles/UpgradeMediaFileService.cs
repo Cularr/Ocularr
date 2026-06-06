@@ -20,27 +20,35 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMoveWorkFiles _workFileMover;
         private readonly IDiskProvider _diskProvider;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
                                        IMoveWorkFiles workFileMover,
                                        IDiskProvider diskProvider,
+                                       IWorkService workService,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
             _workFileMover = workFileMover;
             _diskProvider = diskProvider;
+            _workService = workService;
             _logger = logger;
         }
 
         public WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false)
         {
             var moveFileResult = new WorkFileMoveResult();
-            var existingFiles = localWork.Works
-                                            .Where(e => e.FileState == WorkFileState.Direct)
-                                            .SelectMany(e => e.WorkFiles.Value)
+            var coveredFiles = _workService.GetCoverage(localWork.Works).Files;
+
+            if (!localWork.Series.QualityProfile.Value.PartialUpgradeAllowed)
+            {
+                coveredFiles = coveredFiles.Concat(localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value)).ToList();
+            }
+
+            var existingFiles = coveredFiles
                                             .GroupBy(e => e.Id)
                                             .ToList();
 

@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.History
 {
@@ -40,11 +41,13 @@ namespace NzbDrone.Core.History
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public HistoryService(IHistoryRepository historyRepository, Logger logger)
+        public HistoryService(IHistoryRepository historyRepository, IWorkService workService, Logger logger)
         {
             _historyRepository = historyRepository;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -102,7 +105,8 @@ namespace NzbDrone.Core.History
         {
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedChapter.Path);
 
-            var chapterIds = trackedDownload.ChapterInfo.Works.Select(c => c.Id).ToList();
+            var seriesWorks = _workService.GetSeriesWorks(trackedDownload.ChapterInfo.Series.Id);
+            var chapterIds = seriesWorks.GetRelatedIds(trackedDownload.ChapterInfo.Works);
             var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ChapterInfo.Series.Id, trackedDownload.ImportedChapter.Quality);
 
             // Find download related items for these chapters
@@ -118,14 +122,14 @@ namespace NzbDrone.Core.History
 
             if (stillDownloading.Any())
             {
-                foreach (var matchingHistory in trackedDownload.ChapterInfo.Works.Select(e => stillDownloading.Where(c => c.WorkId == e.Id).ToList()))
+                foreach (var matchingHistory in trackedDownload.ChapterInfo.Works.Select(e => stillDownloading.Where(c => seriesWorks.GetRelatedIds(new[] { e }).Contains(c.WorkId)).Select(c => c.DownloadId).Distinct().ToList()))
                 {
                     if (matchingHistory.Count != 1)
                     {
                         return null;
                     }
 
-                    var newDownloadId = matchingHistory.Single().DownloadId;
+                    var newDownloadId = matchingHistory.Single();
 
                     if (downloadId == null || downloadId == newDownloadId)
                     {

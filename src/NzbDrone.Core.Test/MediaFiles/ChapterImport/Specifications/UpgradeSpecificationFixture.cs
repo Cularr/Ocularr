@@ -30,6 +30,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
+            GivenOwnFileCoverage();
+
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Hierarchical)
                                      .With(e => e.QualityProfile = new QualityProfile

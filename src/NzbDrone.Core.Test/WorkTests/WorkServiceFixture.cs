@@ -31,6 +31,7 @@ namespace NzbDrone.Core.Test.WorkTests
                                   .All()
                                   .With(w => w.SeriesId = _series.Id)
                                   .With(w => w.Monitored = true)
+                                  .With(w => w.FileState = WorkFileState.Missing)
                                   .Build()
                                   .ToList();
 
@@ -184,6 +185,37 @@ namespace NzbDrone.Core.Test.WorkTests
                   });
 
             Subject.FindWorks(_series.Id, WorkKind.Chapter, 7.5m).Select(w => w.Id).Should().Equal(1);
+        }
+
+        [Test]
+        public void should_not_load_graph_for_coverage_of_plain_chapters()
+        {
+            _works.ForEach(w => w.Kind = WorkKind.Chapter);
+
+            Subject.GetCoverage(_works).Units.Should().HaveCount(2);
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Verify(v => v.GetBySeriesId(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_load_graph_for_coverage_of_volume()
+        {
+            var volume = new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume };
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<Work> { volume, _works[0], _works[1] });
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _works[0].Id },
+                      new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = _works[1].Id }
+                  });
+
+            Subject.GetCoverage(new List<Work> { volume }).Units.Select(u => u.Work.Id).Should().BeEquivalentTo(_works.Select(w => w.Id));
         }
     }
 }
