@@ -76,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles
                 throw new NzbDroneClientException(HttpStatusCode.Conflict, "Series' root folder ({0}) is empty.", rootFolder);
             }
 
-            if (_diskProvider.FolderExists(series.Path) && _diskProvider.FileExists(fullPath))
+            if (_diskProvider.FolderExists(series.Path) && _diskProvider.MediaExists(fullPath))
             {
                 _logger.Info("Deleting chapter file: {0}", fullPath);
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 try
                 {
-                    _recycleBinProvider.DeleteFile(fullPath, subfolder);
+                    _recycleBinProvider.DeleteMedia(fullPath, subfolder);
                 }
                 catch (Exception e)
                 {
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         var fullPath = Path.Combine(series.Path, workFile.RelativePath);
 
-                        if (_diskProvider.FileExists(fullPath))
+                        if (_diskProvider.MediaExists(fullPath))
                         {
                             _logger.Info("Deleting chapter file: {0}", fullPath);
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.MediaFiles
 
                             try
                             {
-                                _recycleBinProvider.DeleteFile(fullPath, subfolder);
+                                _recycleBinProvider.DeleteMedia(fullPath, subfolder);
                             }
                             catch (Exception e)
                             {

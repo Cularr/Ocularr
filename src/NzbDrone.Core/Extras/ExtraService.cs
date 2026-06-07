@@ -73,8 +73,9 @@ namespace NzbDrone.Core.Extras
                                                                      .Insert(0, "."))
                                                                      .ToList();
 
-            var sourceFolder = _diskProvider.GetParentFolder(localWork.Path);
-            var files = _diskProvider.GetFiles(sourceFolder, folderSearchOption);
+            var files = _diskProvider.FolderExists(localWork.Path)
+                ? _diskProvider.GetExtraFiles(localWork.Path)
+                : _diskProvider.GetFiles(_diskProvider.GetParentFolder(localWork.Path), folderSearchOption);
             var managedFiles = _extraFileManagers.Select((i) => new List<string>()).ToArray();
 
             foreach (var file in files)

@@ -94,6 +94,7 @@ namespace NzbDrone.Core.Extras.Others
             var sourcePath = localWork.Path;
             var sourceFolder = _diskProvider.GetParentFolder(sourcePath);
             var sourceFileName = Path.GetFileNameWithoutExtension(sourcePath);
+            var fromComicFolder = _diskProvider.FolderExists(sourcePath);
             var matchingFiles = new List<string>();
             var hasNfo = false;
 
@@ -110,6 +111,12 @@ namespace NzbDrone.Core.Extras.Others
                         }
 
                         hasNfo = true;
+                    }
+
+                    if (fromComicFolder)
+                    {
+                        matchingFiles.Add(file);
+                        continue;
                     }
 
                     // Filename match

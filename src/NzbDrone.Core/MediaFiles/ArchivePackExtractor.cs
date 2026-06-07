@@ -1,0 +1,308 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NLog;
+using NzbDrone.Common.Disk;
+using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Extensions;
+using SharpCompress.Archives;
+using SharpCompress.Common;
+
+namespace NzbDrone.Core.MediaFiles
+{
+    public interface IArchivePackExtractor
+    {
+        bool IsPack(string path);
+        ArchivePackExtraction Extract(string path);
+        void Cleanup(ArchivePackExtraction extraction);
+    }
+
+    public class ArchivePackExtraction
+    {
+        public string PackPath { get; set; }
+        public string StagingFolder { get; set; }
+        public List<string> Files { get; set; } = new();
+        public string Error { get; set; }
+        public bool Success => Error == null;
+    }
+
+    public class ArchivePackLimits
+    {
+        public long MaxTotalBytes { get; set; } = 50L * 1024 * 1024 * 1024;
+        public int MaxEntries { get; set; } = 10_000;
+        public long MinFreeSpaceBytes { get; set; } = 100L * 1024 * 1024;
+    }
+
+    public class ArchivePackExtractor : IArchivePackExtractor
+    {
+        public const string StagingRoot = "ocularr_unpack";
+        private const int MaxPackImages = 2;
+
+        private readonly IDiskProvider _diskProvider;
+        private readonly IAppFolderInfo _appFolderInfo;
+        private readonly Logger _logger;
+
+        public ArchivePackExtractor(IDiskProvider diskProvider, IAppFolderInfo appFolderInfo, Logger logger)
+        {
+            _diskProvider = diskProvider;
+            _appFolderInfo = appFolderInfo;
+            _logger = logger;
+        }
+
+        public ArchivePackLimits Limits { get; set; } = new();
+
+        public bool IsPack(string path)
+        {
+            try
+            {
+                if (!_diskProvider.FileExists(path) || !ComicContainerInspector.IsArchive(path))
+                {
+                    return false;
+                }
+
+                using var archive = ArchiveFactory.Open(path);
+                var entries = 0;
+                var pages = 0;
+                var media = 0;
+
+                foreach (var entry in archive.Entries)
+                {
+                    if (++entries > Limits.MaxEntries)
+                    {
+                        return false;
+                    }
+
+                    if (entry.IsDirectory || entry.Key == null)
+                    {
+                        continue;
+                    }
+
+                    var name = EntryName(entry.Key);
+
+                    if (ComicFolder.IsPage(name) && ++pages > MaxPackImages)
+                    {
+                        return false;
+                    }
+
+                    if (IsMediaEntry(name))
+                    {
+                        media++;
+                    }
+                }
+
+                return media > 0 && (pages == 0 || media > 1);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger.Debug(ex, "Unable to inspect archive {0}", path);
+                return false;
+            }
+        }
+
+        public ArchivePackExtraction Extract(string path)
+        {
+            var extraction = new ArchivePackExtraction
+            {
+                PackPath = path,
+                StagingFolder = Path.Combine(_appFolderInfo.TempFolder, StagingRoot, Guid.NewGuid().ToString("N"))
+            };
+
+            try
+            {
+                _diskProvider.CreateFolder(extraction.StagingFolder);
+                ExtractEntries(path, extraction);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                extraction.Error = ex is InvalidDataException ? ex.Message : $"Unable to unpack archive: {ex.Message}";
+            }
+
+            if (!extraction.Success)
+            {
+                _logger.Warn("Unable to unpack {0}: {1}", path, extraction.Error);
+                Cleanup(extraction);
+                extraction.Files.Clear();
+            }
+
+            return extraction;
+        }
+
+        public void Cleanup(ArchivePackExtraction extraction)
+        {
+            try
+            {
+                if (_diskProvider.FolderExists(extraction.StagingFolder))
+                {
+                    _diskProvider.DeleteFolder(extraction.StagingFolder, true);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Warn(ex, "Unable to remove unpack folder {0}", extraction.StagingFolder);
+            }
+        }
+
+        private void ExtractEntries(string path, ArchivePackExtraction extraction)
+        {
+            var freeSpace = _diskProvider.GetAvailableSpace(extraction.StagingFolder);
+            var state = new ExtractionState
+            {
+                Root = Path.GetFullPath(extraction.StagingFolder) + Path.DirectorySeparatorChar,
+                MaxBytes = freeSpace.HasValue ? Math.Min(Limits.MaxTotalBytes, freeSpace.Value - Limits.MinFreeSpaceBytes) : Limits.MaxTotalBytes
+            };
+
+            if (state.MaxBytes <= 0)
+            {
+                throw new InvalidDataException("Not enough free space to unpack archive");
+            }
+
+            using var archive = ArchiveFactory.Open(path);
+
+            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+            {
+                using var reader = archive.ExtractAllEntries();
+
+                while (reader.MoveToNextEntry())
+                {
+                    ExtractEntry(path, reader.Entry, reader.OpenEntryStream, extraction, state);
+                }
+            }
+            else
+            {
+                foreach (var entry in archive.Entries)
+                {
+                    ExtractEntry(path, entry, entry.OpenEntryStream, extraction, state);
+                }
+            }
+
+            if (extraction.Files.Count == 0)
+            {
+                throw new InvalidDataException("Archive contains no comic files");
+            }
+        }
+
+        private void ExtractEntry(string path, IEntry entry, Func<Stream> open, ArchivePackExtraction extraction, ExtractionState state)
+        {
+            if (++state.Entries > Limits.MaxEntries)
+            {
+                throw new InvalidDataException($"Archive has more than {Limits.MaxEntries} entries");
+            }
+
+            if (entry.IsEncrypted)
+            {
+                throw new InvalidDataException("Archive is encrypted");
+            }
+
+            var target = GetTargetPath(state.Root, entry.Key);
+
+            if (!entry.LinkTarget.IsNullOrWhiteSpace() || IsUnixLink(entry.Attrib))
+            {
+                throw new InvalidDataException($"Archive entry '{entry.Key}' is a link");
+            }
+
+            if (entry.IsDirectory)
+            {
+                return;
+            }
+
+            var size = Math.Max(entry.Size, 0);
+
+            if (size > state.MaxBytes - state.Declared)
+            {
+                throw new InvalidDataException($"Archive unpacks to more than {state.MaxBytes} bytes");
+            }
+
+            state.Declared += size;
+
+            if (!IsMediaEntry(target))
+            {
+                _logger.Debug("Skipping non comic entry {0} in {1}", entry.Key, path);
+                return;
+            }
+
+            _diskProvider.EnsureFolder(Path.GetDirectoryName(target));
+
+            using (var input = open())
+            using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                state.Written = Copy(input, output, state.Written, state.MaxBytes);
+            }
+
+            extraction.Files.Add(target);
+        }
+
+        private static long Copy(Stream input, Stream output, long written, long maxBytes)
+        {
+            var buffer = new byte[81920];
+            int read;
+
+            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                written += read;
+
+                if (written > maxBytes)
+                {
+                    throw new InvalidDataException($"Archive unpacks to more than {maxBytes} bytes");
+                }
+
+                output.Write(buffer, 0, read);
+            }
+
+            return written;
+        }
+
+        private static string GetTargetPath(string root, string key)
+        {
+            if (key.IsNullOrWhiteSpace())
+            {
+                throw new InvalidDataException("Archive entry has no name");
+            }
+
+            var segments = key.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            if (key.StartsWith('/') || key.StartsWith('\\') || segments.Length == 0 ||
+                segments.Any(s => s is "." or ".." || s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || s.Contains(':') || s.Any(char.IsControl) || s.Trim(' ', '.').Length == 0))
+            {
+                throw new InvalidDataException($"Archive entry '{key}' has an unsafe path");
+            }
+
+            var target = Path.GetFullPath(Path.Combine(root, Path.Combine(segments)));
+
+            if (!target.StartsWith(root, StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"Archive entry '{key}' has an unsafe path");
+            }
+
+            return target;
+        }
+
+        private static bool IsUnixLink(int? attrib)
+        {
+            return attrib.HasValue && ((attrib.Value >> 16) & 0xF000) == 0xA000;
+        }
+
+        private static string EntryName(string key)
+        {
+            return key.Replace('\\', '/').Split('/').Last();
+        }
+
+        private static bool IsMediaEntry(string name)
+        {
+            var extension = Path.GetExtension(name);
+
+            return MediaFileExtensions.Extensions.Contains(extension) &&
+                   !FileExtensions.DangerousExtensions.Contains(extension) &&
+                   !FileExtensions.ExecutableExtensions.Contains(extension);
+        }
+
+        private class ExtractionState
+        {
+            public string Root { get; set; }
+            public long MaxBytes { get; set; }
+            public int Entries { get; set; }
+            public long Written { get; set; }
+            public long Declared { get; set; }
+        }
+    }
+}

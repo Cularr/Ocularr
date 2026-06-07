@@ -81,5 +81,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
+
+        [Test]
+        public void should_reject_comic_folder_that_is_itself_being_unpacked()
+        {
+            PosixOnly();
+
+            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock v01".AsOsAgnostic();
+
+            Mocker.GetMock<IDiskProvider>()
+                .Setup(s => s.FolderExists(_localWork.Path))
+                .Returns(true);
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
+        }
     }
 }

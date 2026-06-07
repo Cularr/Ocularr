@@ -112,10 +112,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             try
             {
-                var fileChapterInfo = Parser.Parser.ParsePath(localWork.Path);
+                var fileChapterInfo = _diskProvider.ParsePath(localWork.Path);
 
                 localWork.FileChapterInfo = fileChapterInfo;
-                localWork.Size = _diskProvider.GetFileSize(localWork.Path);
+                localWork.Size = _diskProvider.GetMediaSize(localWork.Path);
                 localWork.ReleaseType = localWork.DownloadClientChapterInfo?.ReleaseType ??
                                            localWork.FolderChapterInfo?.ReleaseType ??
                                            localWork.FileChapterInfo?.ReleaseType ??

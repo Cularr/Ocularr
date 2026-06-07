@@ -67,10 +67,10 @@ namespace NzbDrone.Core.MediaFiles
                 var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(workFilePath));
                 string recycleBinPath = null;
 
-                if (_diskProvider.FileExists(workFilePath))
+                if (_diskProvider.MediaExists(workFilePath))
                 {
                     _logger.Debug("Removing existing chapter file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteFile(workFilePath, subfolder);
+                    recycleBinPath = _recycleBinProvider.DeleteMedia(workFilePath, subfolder);
                 }
                 else
                 {

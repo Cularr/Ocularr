@@ -14,9 +14,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public static (int Width, int Height, string Format, ComicColorProfile Color) Read(Stream source, long maxBytes = MaxImageBytes)
         {
-            using var buffer = new MemoryStream();
-            CopyLimited(source, buffer, maxBytes);
-            buffer.Position = 0;
+            using var buffer = LimitedRead.ToMemory(source, maxBytes, "Image");
             try
             {
                 var info = Image.Identify(buffer);
@@ -45,25 +43,6 @@ namespace NzbDrone.Core.MediaFiles
                 using var thumbnail = avif.ThumbnailImage(256, height: 256);
                 using var image = Image.Load<Rgba32>(thumbnail.WriteToBuffer(".png"));
                 return (width, height, "AVIF", GetColor(image));
-            }
-        }
-
-        private static void CopyLimited(Stream source, Stream destination, long maxBytes)
-        {
-            var buffer = new byte[81920];
-            long total = 0;
-            int read;
-
-            while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                total += read;
-
-                if (total > maxBytes)
-                {
-                    throw new InvalidDataException($"Image exceeds maximum allowed size of {maxBytes} bytes");
-                }
-
-                destination.Write(buffer, 0, read);
             }
         }
 

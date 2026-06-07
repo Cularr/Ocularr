@@ -106,7 +106,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                         ReleaseGroup = string.Empty,
                         Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
-                        Size = _diskProvider.GetFileSize(file),
+                        Size = _diskProvider.GetMediaSize(file),
                         Rejections = Enumerable.Empty<ImportRejection>()
                     }));
             }
@@ -128,15 +128,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 path = trackedDownload.ImportItem.OutputPath.FullPath;
             }
 
-            if (!_diskProvider.FolderExists(path))
+            if (!_diskProvider.FolderExists(path) || _diskProvider.IsComicFolder(path))
             {
-                if (!_diskProvider.FileExists(path))
+                if (!_diskProvider.MediaExists(path))
                 {
                     return new List<ManualImportItem>();
                 }
 
                 var rootFolder = Path.GetDirectoryName(path);
-                return new List<ManualImportItem> { ProcessFile(rootFolder, rootFolder, path, downloadId) };
+                var series = seriesId.HasValue && _diskProvider.FolderExists(path) ? _seriesService.GetSeries(seriesId.Value) : null;
+
+                return new List<ManualImportItem> { ProcessFile(rootFolder, rootFolder, path, downloadId, series) };
             }
 
             return ProcessFolder(path, path, downloadId, seriesId, filterExistingFiles);
@@ -171,13 +173,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var localWork = new LocalWork();
                 localWork.Series = series;
                 localWork.Works = chapters;
-                localWork.FileChapterInfo = Parser.Parser.ParsePath(path);
+                localWork.FileChapterInfo = _diskProvider.ParsePath(path);
                 localWork.DownloadClientChapterInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
                 localWork.DownloadItem = downloadClientItem;
                 localWork.Path = path;
                 localWork.SceneSource = SceneSource(series, rootFolder);
                 localWork.ExistingFile = series.Path.IsParentPath(path);
-                localWork.Size = _diskProvider.GetFileSize(path);
+                localWork.Size = _diskProvider.GetMediaSize(path);
                 localWork.ReleaseGroup = finalReleaseGroup;
                 localWork.Languages = finalLanguages;
                 localWork.Quality = finalQuality;
@@ -212,7 +214,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 {
                     Series = series,
                     Works = new List<Work>(),
-                    FileChapterInfo = Parser.Parser.ParsePath(path),
+                    FileChapterInfo = _diskProvider.ParsePath(path),
                     DownloadClientChapterInfo = downloadClientItem == null
                         ? null
                         : Parser.Parser.ParseTitle(downloadClientItem.Title),
@@ -220,7 +222,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     Path = path,
                     SceneSource = SceneSource(series, rootFolder),
                     ExistingFile = series.Path.IsParentPath(path),
-                    Size = _diskProvider.GetFileSize(path),
+                    Size = _diskProvider.GetMediaSize(path),
                     ReleaseGroup = releaseGroup.IsNullOrWhiteSpace() ? Parser.ReleaseGroupParser.ParseReleaseGroup(path) : releaseGroup,
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
@@ -284,9 +286,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 }
 
                 var subfolders = _diskScanService.FilterPaths(rootFolder, _diskProvider.GetDirectories(baseFolder));
+                var comicFolders = subfolders.Where(_diskProvider.IsComicFolder).ToList();
 
-                var processedFiles = files.Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
-                var processedFolders = subfolders.SelectMany(subfolder => ProcessFolder(rootFolder, subfolder, downloadId, null, filterExistingFiles));
+                var processedFiles = files.Concat(comicFolders).Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
+                var processedFolders = subfolders.Except(comicFolders).SelectMany(subfolder => ProcessFolder(rootFolder, subfolder, downloadId, null, filterExistingFiles));
 
                 return processedFiles.Concat(processedFolders).Where(i => i != null).ToList();
             }
@@ -338,7 +341,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     localWork.ReleaseGroup = Parser.ReleaseGroupParser.ParseReleaseGroup(file);
                     localWork.Quality = QualityParser.ParseQuality(file);
                     localWork.Languages = LanguageParser.ParseLanguages(file);
-                    localWork.Size = _diskProvider.GetFileSize(file);
+                    localWork.Size = _diskProvider.GetMediaSize(file);
 
                     return MapItem(new ImportDecision(localWork,
                         new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")),
@@ -372,7 +375,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 Path = file,
                 RelativePath = rootFolder.GetRelativePath(file),
                 Name = Path.GetFileNameWithoutExtension(file),
-                Size = _diskProvider.GetFileSize(file),
+                Size = _diskProvider.GetMediaSize(file),
                 Rejections = new List<ImportRejection>()
             };
         }
@@ -387,7 +390,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 localWork.Path = file;
                 localWork.Quality = new QualityModel(Quality.Unknown);
                 localWork.Languages = new List<Language> { Language.Unknown };
-                localWork.Size = _diskProvider.GetFileSize(file);
+                localWork.Size = _diskProvider.GetMediaSize(file);
 
                 items.Add(MapItem(new ImportDecision(localWork), rootFolder, null, null));
             }
@@ -444,7 +447,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.ReleaseGroup = decision.LocalWork.ReleaseGroup;
             item.Quality = decision.LocalWork.Quality;
             item.Languages = decision.LocalWork.Languages;
-            item.Size = _diskProvider.GetFileSize(decision.LocalWork.Path);
+            item.Size = _diskProvider.GetMediaSize(decision.LocalWork.Path);
             item.Rejections = decision.Rejections;
             item.IndexerFlags = (int)decision.LocalWork.IndexerFlags;
             item.ReleaseType = decision.LocalWork.ReleaseType;
@@ -479,7 +482,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Languages = workFile.Languages;
             item.IndexerFlags = (int)workFile.IndexerFlags;
             item.ReleaseType = workFile.ReleaseType;
-            item.Size = _diskProvider.GetFileSize(item.Path);
+            item.Size = _diskProvider.GetMediaSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.WorkFileId = workFile.Id;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(workFile, series);
@@ -502,7 +505,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var file = message.Files[i];
                 var series = _seriesService.GetSeries(file.SeriesId);
                 var chapters = _workService.GetWorks(file.ChapterIds);
-                var fileChapterInfo = Parser.Parser.ParsePath(file.Path) ?? new ParsedWorkInfo();
+                var fileChapterInfo = _diskProvider.ParsePath(file.Path) ?? new ParsedWorkInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 
                 TrackedDownload trackedDownload = null;

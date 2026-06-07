@@ -31,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedChapters _importApprovedChapters;
         private readonly IDetectSample _detectSample;
+        private readonly IArchivePackExtractor _archivePackExtractor;
         private readonly IRuntimeInfo _runtimeInfo;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.MediaFiles
                                                IMakeImportDecision importDecisionMaker,
                                                IImportApprovedChapters importApprovedChapters,
                                                IDetectSample detectSample,
+                                               IArchivePackExtractor archivePackExtractor,
                                                IRuntimeInfo runtimeInfo,
                                                IConfigService configService,
                                                Logger logger)
@@ -53,6 +55,7 @@ namespace NzbDrone.Core.MediaFiles
             _importDecisionMaker = importDecisionMaker;
             _importApprovedChapters = importApprovedChapters;
             _detectSample = detectSample;
+            _archivePackExtractor = archivePackExtractor;
             _runtimeInfo = runtimeInfo;
             _configService = configService;
             _logger = logger;
@@ -186,14 +189,16 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
-            var mediaFiles = _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName));
+            var mediaFiles = _diskProvider.IsComicFolder(directoryInfo.FullName)
+                ? new List<string> { directoryInfo.FullName }
+                : _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName));
             var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
 
             if (downloadClientItem == null)
             {
                 foreach (var mediaFile in mediaFiles)
                 {
-                    if (_diskProvider.IsFileLocked(mediaFile))
+                    if (_diskProvider.IsMediaLocked(mediaFile))
                     {
                         return new List<ImportResult>
                                {
@@ -203,8 +208,21 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var decisions = _importDecisionMaker.GetImportDecisions(mediaFiles.ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
-            var importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
+            var extractions = new List<ArchivePackExtraction>();
+            List<ImportResult> importResults;
+
+            try
+            {
+                var unpacked = UnpackPacks(mediaFiles, extractions);
+                var decisions = _importDecisionMaker.GetImportDecisions(unpacked, series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
+                importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
+                DeleteImportedPacks(extractions, importResults, importMode, downloadClientItem);
+                importResults.AddRange(extractions.Where(e => !e.Success).Select(UnpackFailedResult));
+            }
+            finally
+            {
+                extractions.ForEach(_archivePackExtractor.Cleanup);
+            }
 
             if (importMode == ImportMode.Auto)
             {
@@ -322,9 +340,76 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
-            var decisions = _importDecisionMaker.GetImportDecisions(new List<string>() { fileInfo.FullName }, series, downloadClientItem, downloadClientItemInfo, null, true);
+            var extractions = new List<ArchivePackExtraction>();
 
-            return _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
+            try
+            {
+                var unpacked = UnpackPacks(new[] { fileInfo.FullName }, extractions);
+                var decisions = _importDecisionMaker.GetImportDecisions(unpacked, series, downloadClientItem, downloadClientItemInfo, null, true);
+                var importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
+                DeleteImportedPacks(extractions, importResults, importMode, downloadClientItem);
+                importResults.AddRange(extractions.Where(e => !e.Success).Select(UnpackFailedResult));
+
+                return importResults;
+            }
+            finally
+            {
+                extractions.ForEach(_archivePackExtractor.Cleanup);
+            }
+        }
+
+        private List<string> UnpackPacks(IEnumerable<string> mediaFiles, List<ArchivePackExtraction> extractions)
+        {
+            var files = new List<string>();
+
+            foreach (var mediaFile in mediaFiles)
+            {
+                if (!_archivePackExtractor.IsPack(mediaFile))
+                {
+                    files.Add(mediaFile);
+                    continue;
+                }
+
+                _logger.Debug("Unpacking archive pack {0}", mediaFile);
+
+                var extraction = _archivePackExtractor.Extract(mediaFile);
+                extraction.Files = _diskScanService.FilterPaths(extraction.StagingFolder, extraction.Files).ToList();
+                extractions.Add(extraction);
+                files.AddRange(extraction.Files);
+            }
+
+            return files;
+        }
+
+        private void DeleteImportedPacks(List<ArchivePackExtraction> extractions, List<ImportResult> importResults, ImportMode importMode, DownloadClientItem downloadClientItem)
+        {
+            var move = importMode == ImportMode.Move || (importMode == ImportMode.Auto && (downloadClientItem == null || downloadClientItem.CanMoveFiles));
+
+            if (!move)
+            {
+                return;
+            }
+
+            var imported = importResults.Where(r => r.Result == ImportResultType.Imported)
+                                        .Select(r => r.ImportDecision.LocalWork.Path)
+                                        .ToHashSet();
+
+            foreach (var extraction in extractions.Where(e => e.Success && e.Files.Any() && e.Files.All(imported.Contains)))
+            {
+                try
+                {
+                    _diskProvider.DeleteFile(extraction.PackPath);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    _logger.Warn(ex, "Unable to delete imported pack {0}", extraction.PackPath);
+                }
+            }
+        }
+
+        private static ImportResult UnpackFailedResult(ArchivePackExtraction extraction)
+        {
+            return new ImportResult(new ImportDecision(new LocalWork { Path = extraction.PackPath }, new ImportRejection(ImportRejectionReason.UnpackFailed, extraction.Error)), extraction.Error);
         }
 
         private string GetCleanedUpFolderName(string folder)

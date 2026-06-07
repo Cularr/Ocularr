@@ -112,7 +112,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var volumeNumber = chaptersInFile.First().VolumeNumber;
-                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, Path.GetExtension(workFilePath));
+                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, ComicContainerInspector.GetExtension(workFilePath));
 
                 if (!workFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {

@@ -37,11 +37,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif"
-        };
-
         private static readonly HashSet<string> IgnoredEntryPatterns = new(StringComparer.OrdinalIgnoreCase)
         {
             "__macosx", ".ds_store", "thumbs.db", "desktop.ini"
@@ -70,6 +65,13 @@ namespace NzbDrone.Core.MediaFiles
 
         public ComicInfoModel ExtractComicInfo(string archivePath)
         {
+            if (_diskProvider.FolderExists(archivePath))
+            {
+                using var folderXml = ReadFolderXml(archivePath, "ComicInfo.xml") ?? ReadFolderXml(archivePath, "Comicbook.xml");
+
+                return folderXml == null ? null : _comicInfoXmlParser.Parse(folderXml);
+            }
+
             try
             {
                 using var archive = OpenArchive(archivePath);
@@ -99,6 +101,13 @@ namespace NzbDrone.Core.MediaFiles
 
         public MetronInfoModel ExtractMetronInfo(string archivePath)
         {
+            if (_diskProvider.FolderExists(archivePath))
+            {
+                using var folderXml = ReadFolderXml(archivePath, "MetronInfo.xml");
+
+                return folderXml == null ? null : _metronInfoXmlParser.Parse(folderXml);
+            }
+
             try
             {
                 using var archive = OpenArchive(archivePath);
@@ -286,7 +295,17 @@ namespace NzbDrone.Core.MediaFiles
 
         public bool CanWrite(string archivePath)
         {
-            if (string.IsNullOrWhiteSpace(archivePath) || !_diskProvider.FileExists(archivePath))
+            if (archivePath.IsNullOrWhiteSpace())
+            {
+                return false;
+            }
+
+            if (_diskProvider.FolderExists(archivePath))
+            {
+                return true;
+            }
+
+            if (!_diskProvider.FileExists(archivePath))
             {
                 return false;
             }
@@ -344,6 +363,12 @@ namespace NzbDrone.Core.MediaFiles
         {
             ValidateEntryName(entryName);
 
+            if (_diskProvider.FolderExists(archivePath))
+            {
+                WriteFolderXml(archivePath, entryName, xmlContent);
+                return;
+            }
+
             if (!_diskProvider.FileExists(archivePath))
             {
                 throw new FileNotFoundException($"Archive not found: {archivePath}");
@@ -376,37 +401,71 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
+        private MemoryStream ReadFolderXml(string folder, string fileName)
+        {
+            var path = FindFolderFile(folder, fileName);
+
+            if (path == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                using var stream = _diskProvider.OpenReadStream(path);
+
+                return LimitedRead.ToMemory(stream, MaxXmlEntryBytes, path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Warn(ex, "Failed to read {0}", path);
+                return null;
+            }
+        }
+
+        private void WriteFolderXml(string folder, string fileName, string xmlContent)
+        {
+            var target = Path.Combine(folder, fileName);
+            var partial = target + ".partial";
+
+            _logger.Debug("Writing {0} to comic folder: {1}", fileName, folder);
+
+            try
+            {
+                _diskProvider.WriteAllText(partial, xmlContent);
+                _diskProvider.MoveFile(partial, target, true);
+
+                foreach (var duplicate in _diskProvider.GetFiles(folder, false).Where(f => Path.GetFileName(f).Equals(fileName, StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(f).Equals(fileName, StringComparison.Ordinal)))
+                {
+                    _diskProvider.DeleteFile(duplicate);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Failed to write {0} to comic folder: {1}", fileName, folder);
+
+                if (_diskProvider.FileExists(partial))
+                {
+                    _diskProvider.DeleteFile(partial);
+                }
+
+                throw;
+            }
+        }
+
+        private string FindFolderFile(string folder, string fileName)
+        {
+            return _diskProvider.GetFiles(folder, false)
+                                .Where(f => Path.GetFileName(f).Equals(fileName, StringComparison.OrdinalIgnoreCase))
+                                .OrderBy(f => Path.GetFileName(f).Equals(fileName, StringComparison.Ordinal) ? 0 : 1)
+                                .FirstOrDefault();
+        }
+
         private static MemoryStream ReadEntryLimited(IArchiveEntry entry, long maxBytes)
         {
             using var entryStream = entry.OpenEntryStream();
-            var ms = new MemoryStream();
-            var buffer = new byte[8192];
-            long totalRead = 0;
 
-            while (true)
-            {
-                var bytesRead = entryStream.Read(buffer, 0, buffer.Length);
-
-                if (bytesRead == 0)
-                {
-                    break;
-                }
-
-                totalRead += bytesRead;
-
-                if (totalRead > maxBytes)
-                {
-                    ms.Dispose();
-                    throw new InvalidDataException(
-                        $"Archive entry '{entry.Key}' exceeds maximum allowed size of {maxBytes / 1024} KB (read {totalRead / 1024} KB). " +
-                        "This may indicate a corrupt or malicious archive.");
-                }
-
-                ms.Write(buffer, 0, bytesRead);
-            }
-
-            ms.Position = 0;
-            return ms;
+            return LimitedRead.ToMemory(entryStream, maxBytes, entry.Key);
         }
 
         private static IArchiveEntry FindEntry(IArchive archive, string fileName)
@@ -490,7 +549,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var extension = Path.GetExtension(fileName);
-            return ImageExtensions.Contains(extension);
+            return MediaFileExtensions.ImageExtensions.Contains(extension);
         }
     }
 }

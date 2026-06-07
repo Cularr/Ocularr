@@ -118,7 +118,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     }
 
                     var workFile = localWork.ToWorkFile();
-                    workFile.Size = _diskProvider.GetFileSize(localWork.Path);
+                    workFile.Size = _diskProvider.GetMediaSize(localWork.Path);
 
                     var splitChapterInfo = localWork.DownloadClientChapterInfo ?? localWork.FolderChapterInfo ?? localWork.FileChapterInfo;
                     workFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;

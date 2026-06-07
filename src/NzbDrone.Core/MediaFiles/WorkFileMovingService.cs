@@ -72,7 +72,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private WorkFile MoveWorkFile(WorkFile workFile, Series series, List<Work> chapters)
         {
-            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, Path.GetExtension(workFile.RelativePath));
+            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, ComicContainerInspector.GetExtension(Path.Combine(series.Path, workFile.RelativePath)));
 
             EnsureChapterFolder(workFile, series, chapters.Select(v => v.VolumeNumber ?? 0).First(), filePath);
 
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, ComicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
             EnsureChapterFolder(workFile, localWork, filePath);
 
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, Path.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, ComicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
             EnsureChapterFolder(workFile, localWork, filePath);
 
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.MediaFiles
 
             var workFilePath = workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath);
 
-            if (!_diskProvider.FileExists(workFilePath))
+            if (!_diskProvider.MediaExists(workFilePath))
             {
                 throw new FileNotFoundException("Chapter file path does not exist", workFilePath);
             }
@@ -147,6 +147,10 @@ namespace NzbDrone.Core.MediaFiles
                     }
                 }
             }
+            else if (_diskProvider.FolderExists(workFilePath))
+            {
+                TransferComicFolder(workFilePath, destinationFilePath, mode, localWork == null);
+            }
             else
             {
                 _diskTransferService.TransferFile(workFilePath, destinationFilePath, mode);
@@ -170,9 +174,89 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn(ex, "Unable to set last write time");
             }
 
-            _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
+            if (_diskProvider.FolderExists(destinationFilePath))
+            {
+                _mediaFileAttributeService.SetFolderPermissions(destinationFilePath);
+                _diskProvider.GetContentFiles(destinationFilePath).ForEach(_mediaFileAttributeService.SetFilePermissions);
+            }
+            else
+            {
+                _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
+            }
 
             return workFile;
+        }
+
+        private void TransferComicFolder(string sourceFolder, string destinationFolder, TransferMode mode, bool wholeFolder)
+        {
+            var caseOnlyRename = wholeFolder &&
+                                 sourceFolder.PathEquals(destinationFolder, StringComparison.OrdinalIgnoreCase) &&
+                                 !_diskProvider.GetDirectories(Path.GetDirectoryName(destinationFolder)).Any(d => d.Equals(destinationFolder, StringComparison.Ordinal));
+
+            if (!caseOnlyRename && (_diskProvider.FolderExists(destinationFolder) || _diskProvider.FileExists(destinationFolder)))
+            {
+                throw new DestinationAlreadyExistsException($"Destination already exists [{destinationFolder}]");
+            }
+
+            if (wholeFolder)
+            {
+                _diskTransferService.TransferFolder(sourceFolder, destinationFolder, mode);
+                return;
+            }
+
+            _diskProvider.CreateFolder(destinationFolder);
+
+            try
+            {
+                foreach (var file in _diskProvider.GetContentFiles(sourceFolder))
+                {
+                    var destination = Path.Combine(destinationFolder, sourceFolder.GetRelativePath(file));
+                    var subfolder = Path.GetDirectoryName(destination);
+
+                    if (!subfolder.PathEquals(destinationFolder))
+                    {
+                        _diskProvider.CreateFolder(subfolder);
+                    }
+
+                    _diskTransferService.TransferFile(file, destination, mode);
+                }
+            }
+            catch
+            {
+                RollbackComicFolder(sourceFolder, destinationFolder, mode);
+                throw;
+            }
+
+            if (mode == TransferMode.Move && _diskProvider.GetFiles(sourceFolder, true).Empty())
+            {
+                _diskProvider.DeleteFolder(sourceFolder, true);
+            }
+        }
+
+        private void RollbackComicFolder(string sourceFolder, string destinationFolder, TransferMode mode)
+        {
+            try
+            {
+                string SourceOf(string file) => Path.Combine(sourceFolder, destinationFolder.GetRelativePath(file));
+
+                if (mode == TransferMode.Move)
+                {
+                    foreach (var file in _diskProvider.GetFiles(destinationFolder, true).Where(f => !_diskProvider.FileExists(SourceOf(f))))
+                    {
+                        _diskProvider.CreateFolder(Path.GetDirectoryName(SourceOf(file)));
+                        _diskTransferService.TransferFile(file, SourceOf(file), TransferMode.Move);
+                    }
+                }
+
+                if (_diskProvider.GetFiles(destinationFolder, true).All(f => _diskProvider.FileExists(SourceOf(f))))
+                {
+                    _diskProvider.DeleteFolder(destinationFolder, true);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Unable to roll back partial transfer to {0}", destinationFolder);
+            }
         }
 
         private void EnsureChapterFolder(WorkFile workFile, LocalWork localWork, string filePath)

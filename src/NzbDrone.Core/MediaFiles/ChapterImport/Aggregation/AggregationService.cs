@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -39,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
 
         public LocalWork Augment(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localWork.Path));
+            var isMediaFile = _diskProvider.IsMediaPath(localWork.Path);
 
             if (localWork.DownloadClientChapterInfo == null &&
                 localWork.FolderChapterInfo == null &&
@@ -51,7 +50,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
                 }
             }
 
-            localWork.Size = _diskProvider.GetFileSize(localWork.Path);
+            localWork.Size = _diskProvider.GetMediaSize(localWork.Path);
             localWork.SceneName = localWork.SceneSource ? SceneNameCalculator.GetSceneName(localWork) : null;
 
             if (isMediaFile && (!localWork.ExistingFile || _configService.EnableMediaInfo))
