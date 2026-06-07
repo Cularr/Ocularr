@@ -64,6 +64,23 @@ namespace NzbDrone.Core.Test.ParserTests
         // Russian native volume markers (Том = volume)
         [TestCase("Ван Пис Том 108", "Ван Пис", 108)]
         [TestCase("Наруто Тома 72", "Наруто", 72)]
+        [TestCase("Yen.Press.-.Solo.Leveling.Vol.13.Comic.2025.Retail.Comic.eBook-BitBook", "Solo Leveling", 13)]
+        [TestCase("Dark.Horse-Berserk.Vol.39.2018.Hybrid.Comic.eBook-BitBook", "Berserk", 39)]
+        [TestCase("Digital.Manga.Inc.-.Aria.The.Scarlet.Ammo.Vol.01.2014.Retail.Comic.EPUB.eBook-BitBook", "Aria The Scarlet Ammo", 1)]
+        [TestCase("X-Men.Vol.01.2020.Retail.Comic.eBook-BitBook", "X-Men", 1)]
+        [TestCase("VIZ.Media.Chainsaw.Man.Vol.05.2021.HYBRiD.MANGA.eBook-PNLS", "Chainsaw Man", 5)]
+        [TestCase("VIZ.Media.-.Chainsaw.Man.Vol.21.2026.HYBRID.MANGA.eBook-21A1", "Chainsaw Man", 21)]
+        [TestCase("Kodansha.USA.Attack.on.Titan.Vol.01.2012.Retail.MANGA.eBook-XYZ", "Attack on Titan", 1)]
+        [TestCase("Marvel.Zombies.Vol.01.2006.Retail.Comic.eBook-BitBook", "Marvel Zombies", 1)]
+        [TestCase("DC.Comics.Bombshells.Vol.01.2016.Retail.Comic.eBook-BitBook", "DC Comics Bombshells", 1)]
+        [TestCase("Marvel.Comics.Presents.Vol.01.2019.Retail.Comic.eBook-BitBook", "Marvel Comics Presents", 1)]
+        [TestCase("Dark.Horse.Presents.Vol.01.2012.Retail.Comic.eBook-BitBook", "Dark Horse Presents", 1)]
+        [TestCase("The.Amazing.Spider-Man.Vol.01.2020.Retail.Comic.eBook-BitBook", "The Amazing Spider-Man", 1)]
+        [TestCase("Spider.Man-Deadpool.Vol.01.2020.Retail.Comic.eBook-BitBook", "Spider Man-Deadpool", 1)]
+        [TestCase("Berserk_v41__2022___Digital___XRA-Empire_", "Berserk", 41)]
+        [TestCase("Solo Leveling v12 (2025) (Digital) (LuCaZ) (cbz)", "Solo Leveling", 12)]
+        [TestCase("13DL.APP-Tensei Ecchi Mao v01.rar", "Tensei Ecchi Mao", 1)]
+        [TestCase("DLRAW.APP_Itsuka Otogibanashi ni Naru Made v01.rar", "Itsuka Otogibanashi ni Naru Made", 1)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -134,6 +151,15 @@ namespace NzbDrone.Core.Test.ParserTests
         // Japanese native multi-volume markers (第XX-YY巻 = volume XX-YY)
         [TestCase("ワンピース 第1-10巻", "ワンピース", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })]
         [TestCase("進撃の巨人 第1~34巻", "進撃の巨人", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34 })]
+        [TestCase("[Group] Series T01-03 (Digital)", "Series", new[] { 1, 2, 3 })]
+        [TestCase("[Unpaid Ferryman] Solo Leveling v01-11 (2021-2025) (Digital) (LuCaZ)", "Solo Leveling", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 })]
+        [TestCase("Batman - The Jiro Kuwata Batmanga v01-03 (2014-2016) (Digital) (danke-Empire)", "Batman - The Jiro Kuwata Batmanga", new[] { 1, 2, 3 })]
+        [TestCase("Manga-Zip.APP-Taichi Kun Ni Ezuke Saretemasu vol 01-07.rar", "Taichi Kun Ni Ezuke Saretemasu", new[] { 1, 2, 3, 4, 5, 6, 7 })]
+        [TestCase("Solo Leveling v01, v12 (Digital) (LuCaZ)", "Solo Leveling", new[] { 1, 12 })]
+        [TestCase("[Group] Berserk Vol 1, 3, 5 (Digital)", "Berserk", new[] { 1, 3, 5 })]
+        [TestCase("One Piece (v01-v05,v46,v64-66) (2003-2006) (Digital) (AnHeroGold-Empire)", "One Piece", new[] { 1, 2, 3, 4, 5, 46, 64, 65, 66 })]
+        [TestCase("Berserk v01-03, v05 (Digital)", "Berserk", new[] { 1, 2, 3, 5 })]
+        [TestCase("Berserk v01-03, 300dpi (Scan)", "Berserk", new[] { 1, 2, 3 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -160,6 +186,21 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = Parser.Parser.ParseTitle("Volume 3");
             result.Should().BeNull();
+        }
+
+        [TestCase("Solo Leveling (2021-2026) (Digital) (1r0n)")]
+        [TestCase("Solo Leveling {2021-2023} {Digital} {Tapas} {4str0}")]
+        public void should_not_parse_publication_year_range_as_chapter(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Should().BeNull();
+        }
+
+        [Test]
+        public void should_not_read_chapter_range_after_volume_as_volumes()
+        {
+            var result = Parser.Parser.ParseTitle("Series v01 (01-04) (Digital)");
+
+            result.VolumeNumbers.Should().Equal(1);
         }
     }
 }

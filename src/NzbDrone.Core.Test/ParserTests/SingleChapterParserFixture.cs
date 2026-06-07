@@ -9,6 +9,10 @@ namespace NzbDrone.Core.Test.ParserTests
     public class SingleChapterParserFixture : CoreTest
     {
         [TestCase("Sakamoto.Days.v02.Ch.015.Retail.HD-danke-Empire", "Sakamoto Days", 2, 15)]
+        [TestCase("Series Title 01 Ch 05", "Series Title", 1, 5)]
+        [TestCase("Series Title 01.Ch.05", "Series Title", 1, 5)]
+        [TestCase("Series Title 01_C05", "Series Title", 1, 5)]
+        [TestCase("Series Title 01 - C05", "Series Title", 1, 5)]
         [TestCase("Dandadan.v04.Ch.003.Retail.FHD-RARBG", "Dandadan", 4, 3)]
         [TestCase("Series.and.a.Title.v01.Ch.003.Scan.HD-DIMENSION", "Series and a Title", 1, 3)]
         [TestCase("Series.and.a.Title.v01.Ch.013.Scan.HD-DIMENSION", "Series and a Title", 1, 13)]
