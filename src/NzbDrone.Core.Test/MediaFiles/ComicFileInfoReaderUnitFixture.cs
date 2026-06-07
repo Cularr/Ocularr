@@ -176,13 +176,13 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Series.Should().Be("Metron Test Series");
             result.Title.Should().Be("Opening Story");
             result.Number.Should().Be("7");
-            result.Volume.Should().Be(2);
+            result.Volume.Should().Be(1);
             result.PageCount.Should().Be(18);
             result.Publisher.Should().Be("Stellar Comics");
             result.LanguageISO.Should().Be("en");
             result.ContentRating.Should().Be("Mature 17+");
             result.StoryArc.Should().Be("Civil War, Aftermath");
-            result.IsRightToLeft.Should().BeTrue();
+            result.IsRightToLeft.Should().BeFalse();
             result.Writers.Should().Be("John Writer");
             result.Pencillers.Should().Be("Jane Artist");
             result.Inkers.Should().Be("Bob Inker");
@@ -622,7 +622,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_populate_volume_from_metron_info()
+        public void should_not_use_series_volume_as_manga_volume()
         {
             var metronInfo = new MetronInfoModel
             {
@@ -637,7 +637,49 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.GetComicInfo(ArchivePath);
 
-            result.Volume.Should().Be(3);
+            result.Volume.Should().BeNull();
+            result.Number.Should().Be("1");
+        }
+
+        [TestCase("4", 4)]
+        [TestCase("3-5", 3)]
+        public void should_populate_volume_from_metron_manga_volume(string mangaVolume, int volume)
+        {
+            var metronInfo = new MetronInfoModel
+            {
+                Number = "12",
+                MangaVolume = mangaVolume,
+                Series = new MetronInfoSeries { Name = "Test" }
+            };
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { MetronInfo = metronInfo });
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.Volume.Should().Be(volume);
+            result.Number.Should().Be("12");
+        }
+
+        [TestCase(MetronSeriesFormat.GraphicNovel)]
+        [TestCase(MetronSeriesFormat.TradePaperback)]
+        public void should_keep_number_of_collected_edition_as_number(string format)
+        {
+            var metronInfo = new MetronInfoModel
+            {
+                Number = "2",
+                Series = new MetronInfoSeries { Name = "Test", Format = format }
+            };
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { MetronInfo = metronInfo });
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.Volume.Should().BeNull();
+            result.Number.Should().Be("2");
         }
 
         [Test]

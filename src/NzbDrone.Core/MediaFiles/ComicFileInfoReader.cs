@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
-using MimeDetective;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
@@ -29,7 +27,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMetronInfoXmlParser _metronInfoXmlParser;
         private readonly IMetronInfoMapper _metronInfoMapper;
         private readonly Logger _logger;
-        private static readonly IContentInspector _contentInspector;
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
@@ -62,18 +59,6 @@ namespace NzbDrone.Core.MediaFiles
         {
             "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "tiff", "tif"
         };
-
-        static ComicFileInfoReader()
-        {
-            var definitions = EbookDefinitions.All()
-                .Concat(MimeDetective.Definitions.DefaultDefinitions.All())
-                .ToImmutableArray();
-
-            _contentInspector = new ContentInspectorBuilder
-            {
-                Definitions = definitions
-            }.Build();
-        }
 
         public ComicFileInfoReader(
             IDiskProvider diskProvider,
@@ -259,7 +244,8 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                using var document = PdfDocument.Open(filename);
+                using var pdfStream = File.OpenRead(filename);
+                using var document = PdfDocument.Open(pdfStream);
                 model.PageCount = document.NumberOfPages;
 
                 var info = document.Information;
@@ -649,10 +635,10 @@ namespace NzbDrone.Core.MediaFiles
             model.PageCount = info.PageCount;
             model.LanguageISO = info.Series?.Language;
             model.Publisher = info.Publisher?.Name;
+
             if (info.Series != null)
             {
                 model.Series = info.Series.Name;
-                model.Volume = info.Series.Volume;
 
                 if (info.Series.Format.IsNotNullOrWhiteSpace())
                 {
@@ -660,6 +646,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
+            model.Volume = info.MangaVolumeNumber;
             model.Number = info.Number;
 
             if (info.Stories?.Count > 0)
@@ -779,11 +766,6 @@ namespace NzbDrone.Core.MediaFiles
                 model.CoverArtists = coverArtists.Count > 0 ? string.Join(", ", coverArtists) : null;
                 model.Translators = translators.Count > 0 ? string.Join(", ", translators) : null;
             }
-
-            if (!string.IsNullOrWhiteSpace(info.MangaVolume))
-            {
-                model.IsRightToLeft = true;
-            }
         }
 
         private static QualitySource DetermineQualitySourceFromMetronFormat(string format) => format switch
@@ -848,10 +830,10 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                var match = _contentInspector.Inspect(filename).ByMimeType().FirstOrDefault();
-                if (match != null)
+                var mimeType = ComicContainerInspector.GetMimeType(filename);
+                if (mimeType != null)
                 {
-                    return match.MimeType switch
+                    return mimeType switch
                     {
                         // Custom ebook definitions (from EbookDefinitions.cs)
                         "application/epub+zip" => "epub",

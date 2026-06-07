@@ -26,8 +26,10 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public MetronInfoPublisher Publisher { get; set; }
         public MetronInfoSeries Series { get; set; }
         public string MangaVolume { get; set; }
+        public int? MangaVolumeNumber => int.TryParse(MangaVolume?.Split('-')[0].Trim(), out var volume) ? volume : null;
         public string CollectionTitle { get; set; }
         public string Number { get; set; }
+        public string AlternativeNumber { get; set; }
         public List<MetronInfoStory> Stories { get; set; }
         public string Summary { get; set; }
         public string Notes { get; set; }
@@ -46,6 +48,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public string ISBN { get; set; }
         public string UPC { get; set; }
         public MetronAgeRating AgeRating { get; set; }
+        public MetronInfoCommunityRating CommunityRating { get; set; }
         public List<MetronInfoUrl> Urls { get; set; }
         public List<MetronInfoCredit> Credits { get; set; }
         public DateTime? LastModified { get; set; }
@@ -121,6 +124,12 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
     {
         public string Country { get; set; }
         public decimal Value { get; set; }
+    }
+
+    public class MetronInfoCommunityRating
+    {
+        public decimal AverageRating { get; set; }
+        public int? RatingCount { get; set; }
     }
 
     public class MetronInfoUrl

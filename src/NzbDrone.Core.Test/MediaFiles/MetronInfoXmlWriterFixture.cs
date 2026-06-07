@@ -45,13 +45,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var model = new MetronInfoModel
             {
-                Ids = [new MetronInfoId { Source = "metron", Value = "12345", IsPrimary = true }]
+                Ids = [new MetronInfoId { Source = MetronInformationSource.Metron, Value = "12345", IsPrimary = true }]
             };
 
             var xml = Subject.Write(model);
 
             xml.Should().Contain("12345");
-            xml.Should().Contain("metron");
+            xml.Should().Contain("source=\"Metron\"");
             xml.Should().Contain("primary=\"true\""); // Or.Contain("primary='true'");
         }
 
@@ -161,6 +161,98 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             xml.Should().Contain("Superhero");
             xml.Should().Contain("Aliens");
+        }
+
+        [Test]
+        public void should_always_write_required_series()
+        {
+            var xml = Subject.Write(new MetronInfoModel());
+
+            xml.Should().Contain("<Series>");
+            xml.Should().Contain("<Name></Name>");
+        }
+
+        [Test]
+        public void should_write_alternative_number_and_community_rating()
+        {
+            var model = new MetronInfoModel
+            {
+                AlternativeNumber = "783",
+                CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m, RatingCount = 1250 }
+            };
+
+            var xml = Subject.Write(model);
+
+            xml.Should().Contain("<AlternativeNumber>783</AlternativeNumber>");
+            xml.Should().Contain("<AverageRating>4.5</AverageRating>");
+            xml.Should().Contain("<RatingCount>1250</RatingCount>");
+        }
+
+        [Test]
+        public void should_omit_values_outside_schema()
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "Test", Language = "pt-BR", IssueCount = 0, VolumeCount = 0, Volume = -1, Format = "Web Comic" },
+                Ids = [new MetronInfoId { Source = "Unknown Source", Value = "1" }],
+                Prices = [new MetronInfoPrice { Country = "usa", Value = 1m }],
+                Arcs = [new MetronInfoArc { Name = "Arc", Number = 0 }],
+                CommunityRating = new MetronInfoCommunityRating { AverageRating = 6m }
+            };
+
+            var xml = Subject.Write(model);
+
+            xml.Should().NotContain("lang=");
+            xml.Should().NotContain("Format");
+            xml.Should().NotContain("IssueCount");
+            xml.Should().NotContain("VolumeCount");
+            xml.Should().NotContain("<Volume>");
+            xml.Should().NotContain("<IDS");
+            xml.Should().NotContain("<Prices");
+            xml.Should().NotContain("<Number>0</Number>");
+            xml.Should().NotContain("CommunityRating");
+        }
+
+        [Test]
+        public void should_write_single_primary()
+        {
+            var model = new MetronInfoModel
+            {
+                Ids =
+                [
+                    new MetronInfoId { Source = MetronInformationSource.Metron, Value = "1", IsPrimary = true },
+                    new MetronInfoId { Source = MetronInformationSource.ComicVine, Value = "2", IsPrimary = true }
+                ],
+                Urls =
+                [
+                    new MetronInfoUrl { Url = "https://a", IsPrimary = true },
+                    new MetronInfoUrl { Url = "https://b", IsPrimary = true }
+                ]
+            };
+
+            var xml = Subject.Write(model);
+
+            xml.Split("primary=\"true\"").Length.Should().Be(3);
+        }
+
+        [Test]
+        public void should_write_unknown_role_as_other()
+        {
+            var model = new MetronInfoModel
+            {
+                Credits =
+                [
+                    new MetronInfoCredit
+                    {
+                        Creator = new MetronInfoResource { Value = "Someone" },
+                        Roles = [new MetronInfoRole { Name = "Mangaka" }]
+                    }
+                ]
+            };
+
+            var xml = Subject.Write(model);
+
+            xml.Should().Contain("<Role>Other</Role>");
         }
     }
 }

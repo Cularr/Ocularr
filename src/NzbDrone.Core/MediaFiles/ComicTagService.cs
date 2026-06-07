@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -33,9 +35,11 @@ namespace NzbDrone.Core.MediaFiles
     {
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IMetronInfoMapper _metronInfoMapper;
+        private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly IConfigService _configService;
         private readonly ISeriesService _seriesService;
         private readonly IMediaFileService _mediaFileService;
+        private readonly IWorkService _workService;
         private readonly IDiskProvider _diskProvider;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -43,18 +47,22 @@ namespace NzbDrone.Core.MediaFiles
         public ComicTagService(
             IComicArchiveService comicArchiveService,
             IMetronInfoMapper metronInfoMapper,
+            IMetronInfoXmlWriter metronInfoXmlWriter,
             IConfigService configService,
             ISeriesService seriesService,
             IMediaFileService mediaFileService,
+            IWorkService workService,
             IDiskProvider diskProvider,
             IEventAggregator eventAggregator,
             Logger logger)
         {
             _comicArchiveService = comicArchiveService;
             _metronInfoMapper = metronInfoMapper;
+            _metronInfoXmlWriter = metronInfoXmlWriter;
             _configService = configService;
             _seriesService = seriesService;
             _mediaFileService = mediaFileService;
+            _workService = workService;
             _diskProvider = diskProvider;
             _eventAggregator = eventAggregator;
             _logger = logger;
@@ -77,7 +85,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var creators = BuildCreatorLists(series);
             ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
-            BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, out var number, out var title, out var count);
+            BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, out var number, out var title);
+            var seriesWorks = new Lazy<SeriesWorks>(() => _workService.GetSeriesWorks(series.Id));
 
             return new ComicInfoModel
             {
@@ -99,13 +108,13 @@ namespace NzbDrone.Core.MediaFiles
                 Translator = creators.Translator,
                 Publisher = series.Publishers?.FirstOrDefault(),
                 Genre = series.Genres?.Any() == true ? string.Join(",", series.Genres) : null,
-                LanguageISO = GetLanguageIsoCode(series.OriginalLanguage) ?? workFile.MediaInfo?.LanguageISO,
+                LanguageISO = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage),
                 PageCount = workFile.MediaInfo?.PageCount ?? 0,
                 BlackAndWhite = workFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
                 Manga = workFile.MediaInfo?.IsRightToLeft == true ? "YesAndRightToLeft" : null,
                 AgeRating = series.ContentRating,
                 StoryArc = workFile.MediaInfo?.StoryArc,
-                Count = count,
+                Count = GetEditionCount(firstChapter, series, seriesWorks),
                 ScanInformation = workFile.MediaInfo?.ScanInformation,
             };
         }
@@ -123,7 +132,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var path = workFile.Path;
+            var path = GetPath(workFile);
 
             if (!ValidateWritePath(path))
             {
@@ -142,8 +151,19 @@ namespace NzbDrone.Core.MediaFiles
             var existing = archiveState.ComicInfo ?? new ComicInfoModel();
             var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags);
             var diff = ComicInfoDiff.Diff(existing, targetTags);
+            var format = _configService.WriteComicTagsFormat;
+            var writeComicInfo = format == WriteComicTagsFormat.ExistingOnly
+                ? archiveState.HasComicInfo
+                : format is WriteComicTagsFormat.ComicInfo or WriteComicTagsFormat.Both;
+            var writeMetronInfo = format == WriteComicTagsFormat.ExistingOnly
+                ? archiveState.HasMetronInfo
+                : format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
+            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, scrub, archiveState.MetronInfo, force) : null;
 
-            if (!diff.Any() && !force)
+            writeComicInfo &= force || diff.Any();
+            writeMetronInfo = targetMetronInfo != null;
+
+            if (!writeComicInfo && !writeMetronInfo)
             {
                 _logger.Debug("No tag changes for {0}", workFile);
                 return;
@@ -151,11 +171,17 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                var format = _configService.WriteComicTagsFormat;
-
                 _logger.Debug("Writing metadata for {0} (format: {1}, {2} changes)", path, format, diff.Count);
 
-                WriteFormats(path, format, targetTags, scrub, archiveState);
+                if (writeComicInfo)
+                {
+                    _comicArchiveService.WriteComicInfo(path, targetTags);
+                }
+
+                if (writeMetronInfo)
+                {
+                    WriteMetronInfo(path, targetMetronInfo);
+                }
 
                 workFile.Size = _diskProvider.GetFileSize(path);
 
@@ -195,7 +221,9 @@ namespace NzbDrone.Core.MediaFiles
 
             foreach (var file in files.OrderBy(x => x.VolumeNumber).ThenBy(x => x.RelativePath))
             {
-                if (!ValidateWritePath(file.Path))
+                var path = GetPath(file);
+
+                if (!ValidateWritePath(path))
                 {
                     continue;
                 }
@@ -207,7 +235,7 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var existing = ReadExistingComicInfo(file.Path) ?? new ComicInfoModel();
+                var existing = ReadExistingComicInfo(path) ?? new ComicInfoModel();
                 var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags);
                 var diff = ComicInfoDiff.Diff(existing, targetTags);
 
@@ -219,7 +247,7 @@ namespace NzbDrone.Core.MediaFiles
                         VolumeNumber = file.VolumeNumber,
                         ChapterNumbers = file.Works?.Value?.Select(c => c.Number ?? 0).ToList() ?? [],
                         WorkFileId = file.Id,
-                        Path = file.Path,
+                        Path = path,
                         Changes = diff
                     });
                 }
@@ -261,6 +289,18 @@ namespace NzbDrone.Core.MediaFiles
 
                 _logger.ProgressInfo("All chapter files re-tagged for {0}", series.Title);
             }
+        }
+
+        private string GetPath(WorkFile workFile)
+        {
+            if (workFile.RelativePath.IsNullOrWhiteSpace())
+            {
+                return workFile.Path;
+            }
+
+            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+
+            return Path.Combine(series.Path, workFile.RelativePath);
         }
 
         private bool ValidateWritePath(string path)
@@ -324,42 +364,33 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void WriteFormats(string path, WriteComicTagsFormat format, ComicInfoModel targetTags, bool scrub, ArchiveReadState archiveState)
-        {
-            var writeComicInfo = format is WriteComicTagsFormat.ComicInfo or WriteComicTagsFormat.Both;
-            var writeMetronInfo = format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
-
-            if (format == WriteComicTagsFormat.ExistingOnly)
-            {
-                writeComicInfo = archiveState.HasComicInfo;
-                writeMetronInfo = archiveState.HasMetronInfo;
-            }
-
-            if (writeComicInfo)
-            {
-                _comicArchiveService.WriteComicInfo(path, targetTags);
-            }
-
-            if (writeMetronInfo)
-            {
-                WriteMetronInfo(path, targetTags, scrub, archiveState.MetronInfo);
-            }
-        }
-
-        private void WriteMetronInfo(string path, ComicInfoModel targetComicInfo, bool scrub, MetronInfoModel existingMetronInfo)
+        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
             {
-                var converted = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo);
+                var existingXml = existingMetronInfo == null ? null : _metronInfoXmlWriter.Write(existingMetronInfo);
+                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo);
 
-                if (scrub || existingMetronInfo == null)
+                if (target != null && !scrub && existingMetronInfo != null)
                 {
-                    _comicArchiveService.WriteMetronInfo(path, converted);
-                    return;
+                    MergeMetronInfo(existingMetronInfo, target);
+                    target = existingMetronInfo;
                 }
 
-                MergeMetronInfo(existingMetronInfo, converted);
-                _comicArchiveService.WriteMetronInfo(path, existingMetronInfo);
+                return target != null && (force || _metronInfoXmlWriter.Write(target) != existingXml) ? target : null;
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to build MetronInfo.xml for {0}", path);
+                return null;
+            }
+        }
+
+        private void WriteMetronInfo(string path, MetronInfoModel metronInfo)
+        {
+            try
+            {
+                _comicArchiveService.WriteMetronInfo(path, metronInfo);
             }
             catch (Exception ex)
             {
@@ -372,7 +403,7 @@ namespace NzbDrone.Core.MediaFiles
             return new ComicInfoModel
             {
                 Series = Merge(existing.Series, server.Series),
-                Number = Merge(existing.Number, server.Number),
+                Number = server.Number,
                 Volume = server.Volume ?? existing.Volume,
                 Title = Merge(existing.Title, server.Title),
                 Summary = Merge(existing.Summary, server.Summary),
@@ -447,6 +478,7 @@ namespace NzbDrone.Core.MediaFiles
                     existing.Series.Name = Merge(existing.Series.Name, incoming.Series.Name);
                     existing.Series.Format = Merge(existing.Series.Format, incoming.Series.Format);
                     existing.Series.Language = Merge(existing.Series.Language, incoming.Series.Language);
+                    existing.Series.IssueCount = incoming.Series.IssueCount ?? existing.Series.IssueCount;
 
                     if (incoming.Series.Volume.HasValue)
                     {
@@ -455,8 +487,20 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            existing.Number = Merge(existing.Number, incoming.Number);
+            existing.Number = incoming.Number;
             existing.MangaVolume = Merge(existing.MangaVolume, incoming.MangaVolume);
+            existing.AlternativeNumber = Merge(existing.AlternativeNumber, incoming.AlternativeNumber);
+
+            if (incoming.CommunityRating != null)
+            {
+                incoming.CommunityRating.RatingCount ??= existing.CommunityRating?.AverageRating == incoming.CommunityRating.AverageRating
+                    ? existing.CommunityRating.RatingCount
+                    : null;
+                existing.CommunityRating = incoming.CommunityRating;
+            }
+
+            existing.ISBN = Merge(existing.ISBN, incoming.ISBN);
+            existing.UPC = Merge(existing.UPC, incoming.UPC);
             existing.Summary = Merge(existing.Summary, incoming.Summary);
             existing.Notes = Merge(existing.Notes, incoming.Notes);
 
@@ -586,32 +630,77 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static void BuildChapterNumberAndTitle(WorkFile workFile, List<Work> orderedChapters, Work firstChapter, out string chapterNumber, out string chapterTitle, out int? count)
+        private static void BuildChapterNumberAndTitle(WorkFile workFile, List<Work> orderedChapters, Work firstChapter, out string chapterNumber, out string chapterTitle)
         {
             chapterNumber = null;
             chapterTitle = null;
-            count = null;
+
+            var isVolumeFile = orderedChapters != null && orderedChapters.Count > 0 && orderedChapters.All(w => w.Kind == WorkKind.Volume);
+            var kindName = isVolumeFile ? "Volume" : "Chapter";
 
             if (orderedChapters != null && orderedChapters.Count > 1)
             {
                 var first = orderedChapters.First().Number;
                 var last = orderedChapters.Last().Number;
-                chapterNumber = $"{first}-{last}";
-                chapterTitle = $"Chapters {first}-{last}";
-                count = orderedChapters.Count;
+                chapterNumber = isVolumeFile ? null : $"{first}-{last}";
+                chapterTitle = $"{kindName}s {first}-{last}";
             }
             else if (firstChapter != null)
             {
-                chapterNumber = firstChapter.Number.ToString();
-                chapterTitle = firstChapter.Title;
+                var number = firstChapter.NumberLabel ?? firstChapter.Number?.ToString("0.##", CultureInfo.InvariantCulture);
+
+                chapterNumber = isVolumeFile ? null : firstChapter.Number.ToString();
+                chapterTitle = firstChapter.Title.IsNotNullOrWhiteSpace() ? firstChapter.Title : $"{kindName} {number}";
 
                 if (workFile.IsSplitPart && workFile.SplitPart > 0)
                 {
-                    chapterTitle = string.IsNullOrWhiteSpace(chapterTitle)
-                        ? $"Chapter {chapterNumber} (Part {workFile.SplitPart} of {workFile.SplitTotal})"
-                        : $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})";
+                    chapterTitle = $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})";
                 }
             }
+        }
+
+        private static string GetFileLanguage(WorkFile workFile)
+        {
+            var parsed = workFile.Languages?
+                .Where(l => l != null && l != Language.Unknown && l != Language.Original)
+                .Select(GetLanguageIsoCode)
+                .FirstOrDefault(code => code != null);
+
+            if (parsed != null)
+            {
+                return parsed;
+            }
+
+            var embedded = workFile.MediaInfo?.LanguageISO;
+
+            return embedded.IsNullOrWhiteSpace() ? null : embedded;
+        }
+
+        private static string GetEditionLanguage(List<Work> works, Series series, Lazy<SeriesWorks> seriesWorks)
+        {
+            if (works == null || works.All(w => w.Id <= 0))
+            {
+                return null;
+            }
+
+            return works.SelectMany(seriesWorks.Value.GetCollections)
+                .Where(c => !string.IsNullOrWhiteSpace(c.Language))
+                .OrderByDescending(c => c.Id == series.SelectedCollectionId)
+                .ThenBy(c => c.Id)
+                .Select(c => c.Language)
+                .FirstOrDefault();
+        }
+
+        private static int? GetEditionCount(Work work, Series series, Lazy<SeriesWorks> seriesWorks)
+        {
+            if (work == null || series.Status is not (SeriesStatusType.Completed or SeriesStatusType.Cancelled))
+            {
+                return null;
+            }
+
+            var count = seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
+
+            return count > 0 ? count : null;
         }
 
         private static string GetLanguageIsoCode(Language language)

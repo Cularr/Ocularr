@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using NzbDrone.Common.Extensions;
@@ -18,6 +20,20 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
     public class MetronInfoXmlWriter : IMetronInfoXmlWriter
     {
         private static readonly XNamespace Xsi = "http://www.w3.org/2001/XMLSchema-instance";
+        private static readonly Regex LanguageCode = new("^[a-z]{2}$", RegexOptions.Compiled);
+        private static readonly Regex CountryCode = new("^[A-Z]{2}$", RegexOptions.Compiled);
+
+        private static readonly HashSet<string> Sources = typeof(MetronInformationSource).GetFields()
+            .Select(f => (string)f.GetValue(null))
+            .ToHashSet();
+
+        private static readonly HashSet<string> Formats = typeof(MetronSeriesFormat).GetFields()
+            .Select(f => (string)f.GetValue(null))
+            .ToHashSet();
+
+        private static readonly HashSet<string> Roles = typeof(MetronRoleValues).GetFields()
+            .Select(f => (string)f.GetValue(null))
+            .ToHashSet();
 
         public string Write(MetronInfoModel model)
         {
@@ -62,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 new XAttribute(XNamespace.Xmlns + "xsi", Xsi),
                 new XAttribute(Xsi + "noNamespaceSchemaLocation", "MetronInfo.xsd"));
 
-            if (model.Ids?.Count > 0)
+            if (model.Ids?.Any(i => Sources.Contains(i.Source)) == true)
             {
                 root.Add(CreateIdsElement(model));
             }
@@ -72,14 +88,12 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 root.Add(CreatePublisherElement(model.Publisher));
             }
 
-            if (model.Series != null)
-            {
-                root.Add(CreateSeriesElement(model.Series));
-            }
+            root.Add(CreateSeriesElement(model.Series ?? new MetronInfoSeries()));
 
             AddElementIfNotEmpty(root, "MangaVolume", model.MangaVolume);
             AddElementIfNotEmpty(root, "CollectionTitle", model.CollectionTitle);
             AddElementIfNotEmpty(root, "Number", model.Number);
+            AddElementIfNotEmpty(root, "AlternativeNumber", model.AlternativeNumber);
 
             if (model.Stories?.Count > 0)
             {
@@ -89,7 +103,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             AddElementIfNotEmpty(root, "Summary", model.Summary);
             AddElementIfNotEmpty(root, "Notes", model.Notes);
 
-            if (model.Prices?.Count > 0)
+            if (model.Prices?.Any(p => p.Country != null && CountryCode.IsMatch(p.Country)) == true)
             {
                 root.Add(CreatePricesElement(model));
             }
@@ -159,6 +173,18 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 root.Add(new XElement("AgeRating", FormatAgeRating(model.AgeRating)));
             }
 
+            if (model.CommunityRating is { AverageRating: >= 0 and <= 5 } rating)
+            {
+                var ratingElement = new XElement("CommunityRating", new XElement("AverageRating", rating.AverageRating.ToString(CultureInfo.InvariantCulture)));
+
+                if (rating.RatingCount > 0)
+                {
+                    ratingElement.Add(new XElement("RatingCount", rating.RatingCount.Value));
+                }
+
+                root.Add(ratingElement);
+            }
+
             if (model.Urls?.Count > 0)
             {
                 root.Add(CreateUrlsElement(model));
@@ -180,13 +206,15 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         private XElement CreateIdsElement(MetronInfoModel model)
         {
             var idsElement = new XElement("IDS");
+            var ids = model.Ids.Where(i => Sources.Contains(i.Source)).ToList();
+            var primary = ids.FirstOrDefault(i => i.IsPrimary);
 
-            foreach (var id in model.Ids)
+            foreach (var id in ids)
             {
                 var idElement = new XElement("ID", id.Value);
                 idElement.SetAttributeValue("source", id.Source);
 
-                if (id.IsPrimary)
+                if (id == primary)
                 {
                     idElement.SetAttributeValue("primary", "true");
                 }
@@ -232,33 +260,36 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 element.SetAttributeValue("id", series.Id);
             }
 
-            if (!string.IsNullOrWhiteSpace(series.Language))
+            if (series.Language != null && LanguageCode.IsMatch(series.Language))
             {
                 element.SetAttributeValue("lang", series.Language);
             }
 
-            element.Add(new XElement("Name", series.Name));
+            element.Add(new XElement("Name", series.Name ?? string.Empty));
 
             AddElementIfNotEmpty(element, "SortName", series.SortName);
 
-            if (series.Volume.HasValue)
+            if (series.Volume >= 0)
             {
                 element.Add(new XElement("Volume", series.Volume.Value));
             }
 
-            AddElementIfNotEmpty(element, "Format", series.Format);
+            if (series.Format != null && Formats.Contains(series.Format))
+            {
+                element.Add(new XElement("Format", series.Format));
+            }
 
-            if (series.StartYear.HasValue)
+            if (series.StartYear is >= 1000 and <= 9999)
             {
                 element.Add(new XElement("StartYear", series.StartYear.Value));
             }
 
-            if (series.IssueCount.HasValue)
+            if (series.IssueCount > 0)
             {
                 element.Add(new XElement("IssueCount", series.IssueCount.Value));
             }
 
-            if (series.VolumeCount.HasValue)
+            if (series.VolumeCount > 0)
             {
                 element.Add(new XElement("VolumeCount", series.VolumeCount.Value));
             }
@@ -276,7 +307,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                         altNameElement.SetAttributeValue("id", altName.Id);
                     }
 
-                    if (!string.IsNullOrWhiteSpace(altName.Language) && altName.Language != "en")
+                    if (altName.Language != null && altName.Language != "en" && LanguageCode.IsMatch(altName.Language))
                     {
                         altNameElement.SetAttributeValue("lang", altName.Language);
                     }
@@ -313,7 +344,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         {
             var element = new XElement("Prices");
 
-            foreach (var price in model.Prices)
+            foreach (var price in model.Prices.Where(p => p.Country != null && CountryCode.IsMatch(p.Country)))
             {
                 var priceElement = new XElement("Price", price.Value.ToString(CultureInfo.InvariantCulture));
                 priceElement.SetAttributeValue("country", price.Country);
@@ -357,7 +388,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
                 arcElement.Add(new XElement("Name", arc.Name));
 
-                if (arc.Number.HasValue)
+                if (arc.Number > 0)
                 {
                     arcElement.Add(new XElement("Number", arc.Number.Value));
                 }
@@ -414,12 +445,13 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         private XElement CreateUrlsElement(MetronInfoModel model)
         {
             var element = new XElement("URLs");
+            var primary = model.Urls.FirstOrDefault(u => u.IsPrimary);
 
             foreach (var url in model.Urls)
             {
                 var urlElement = new XElement("URL", url.Url);
 
-                if (url.IsPrimary)
+                if (url == primary)
                 {
                     urlElement.SetAttributeValue("primary", "true");
                 }
@@ -453,7 +485,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
                     foreach (var role in credit.Roles)
                     {
-                        var roleElement = new XElement("Role", role.Name);
+                        var roleElement = new XElement("Role", Roles.Contains(role.Name) ? role.Name : MetronRoleValues.Other);
 
                         if (role.Id.IsNotNullOrWhiteSpace())
                         {

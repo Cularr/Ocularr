@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <MetronInfo>
+  <Series>
+    <Name>Rating Test</Name>
+  </Series>
   <AgeRating>Adult</AgeRating>
 </MetronInfo>

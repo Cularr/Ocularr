@@ -28,10 +28,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.Parse(xml);
 
             result.Ids.Should().HaveCount(2);
-            result.Ids[0].Source.Should().Be("metron");
+            result.Ids[0].Source.Should().Be(MetronInformationSource.Metron);
             result.Ids[0].Value.Should().Be("12345");
             result.Ids[0].IsPrimary.Should().BeTrue();
-            result.Ids[1].Source.Should().Be("comicvine");
+            result.Ids[1].Source.Should().Be(MetronInformationSource.ComicVine);
             result.Ids[1].Value.Should().Be("67890");
             result.Ids[1].IsPrimary.Should().BeFalse();
         }
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Series = new MetronInfoSeries { Name = "Test Series", Language = "en", Volume = 2 },
                 Publisher = new MetronInfoPublisher { Name = "Test Publisher" },
                 AgeRating = MetronAgeRating.Teen,
-                Ids = [new MetronInfoId { Source = "metron", Value = "99999", IsPrimary = true }],
+                Ids = [new MetronInfoId { Source = MetronInformationSource.Metron, Value = "99999", IsPrimary = true }],
                 Genres = [new MetronInfoResource { Value = "Action" }],
                 Tags = [new MetronInfoResource { Value = "Robots" }],
                 Arcs = [new MetronInfoArc { Name = "Test Arc", Number = 1 }],
@@ -219,6 +219,30 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Tags.Should().HaveCount(1);
             result.Arcs.Should().HaveCount(1);
             result.Credits.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_parse_alternative_number_and_community_rating()
+        {
+            var xml = "<MetronInfo><Series><Name>Captain</Name></Series><Number>13</Number><AlternativeNumber>783</AlternativeNumber>" +
+                      "<CommunityRating><AverageRating>4.5</AverageRating><RatingCount>1250</RatingCount></CommunityRating></MetronInfo>";
+
+            var result = Subject.Parse(xml);
+
+            result.Number.Should().Be("13");
+            result.AlternativeNumber.Should().Be("783");
+            result.CommunityRating.AverageRating.Should().Be(4.5m);
+            result.CommunityRating.RatingCount.Should().Be(1250);
+        }
+
+        [Test]
+        public void should_ignore_community_rating_outside_range()
+        {
+            var xml = "<MetronInfo><Series><Name>Captain</Name></Series><CommunityRating><AverageRating>7</AverageRating></CommunityRating></MetronInfo>";
+
+            var result = Subject.Parse(xml);
+
+            result.CommunityRating.Should().BeNull();
         }
     }
 }
