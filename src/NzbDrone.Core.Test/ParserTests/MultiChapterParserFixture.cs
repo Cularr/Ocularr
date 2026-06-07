@@ -70,11 +70,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Blue Lock v03 Ch.018-026 (2024) (Digital) (danke-Empire)", "Blue Lock", 3, new[] { 18, 19, 20, 21, 22, 23, 24, 25, 26 })]
         [TestCase("[Unpaid Ferryman] Gamaran Shura v01 Ch.001-005 (2022) (Digital)", "Gamaran Shura", 1, new[] { 1, 2, 3, 4, 5 })]
         [TestCase("[sandoe41] Monster Musume Vol.01 Ch.001-004 (Digital)", "Monster Musume", 1, new[] { 1, 2, 3, 4 })]
-        [TestCase("Yen.Press.-.Solo.Leveling.v14.Ch.001-003.2025.Retail.Comic.eBook-BitBook", "Yen Press - Solo Leveling", 14, new[] { 1, 2, 3 })]
+        [TestCase("Yen.Press.-.Solo.Leveling.v14.Ch.001-003.2025.Retail.Comic.eBook-BitBook", "Solo Leveling", 14, new[] { 1, 2, 3 })]
         [TestCase("Capes_v01_Ch_004-006__2026___Digital___Zone-Empire_", "Capes", 1, new[] { 4, 5, 6 })]
 
         // Korean native markers
         [TestCase("원피스 108권 1-7화", "원피스", 108, new[] { 1, 2, 3, 4, 5, 6, 7 })]
+        [TestCase("Series Title 01 Ch 05-06", "Series Title", 1, new[] { 5, 6 })]
         public void should_parse_multiple_chapters(string postTitle, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

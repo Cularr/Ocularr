@@ -9,6 +9,12 @@ internal static class ParserCommon
     internal static readonly RegexReplace[] PreSubstitutionRegex =
     [
 
+        // Raw manga sites prefix their domain, remove it
+        new RegexReplace(@"^(?:www\.)?(?:13DL|DLRAW|Manga-?Zip|RawDevArt|Rawkuma|Manga1001|KLManga|SenManga)\.(?:app|info|net|com|org|me|to|io)[-_](?=[a-z])", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        // Scene comic and manga eBooks prefix the publisher, remove it
+        new RegexReplace(@"^(?:[a-z0-9&'!]+(?:\.[a-z0-9&'!]+)*\.-\.|(?:Dark\.Horse(?:\.Manga)?|Yen\.Press|Viz(?:\.Media)?|Kodansha(?:\.USA|\.Comics)?|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?|Vertical(?:\.Comics)?|Tokyopop|Digital\.Manga(?:\.Inc)?|Dynamite(?:\.Entertainment)?|IDW(?:\.Publishing)?|Image(?:\.Comics)?|DC(?:\.Comics)?|Marvel(?:\.Comics)?|Boom(?:\.Studios)?|Titan(?:\.Comics)?|Oni\.Press|Fantagraphics|Andrews\.Mcmeel)-|(?:Viz\.Media|Kodansha\.(?:USA|Comics)|Yen\.Press|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?)\.)(?<title>.+\.(?:Comic|Manga)\.(?:[a-z0-9]+\.)?eBook-[a-z0-9]+)$", "${title}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
         // Chinese releases with website prefix, Chinese title, chapter range
         new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[第?(?<chapter>\d{1,4}(?:-\d{1,4})?)话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume}C${chapter} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 

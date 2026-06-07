@@ -46,6 +46,9 @@ namespace NzbDrone.Core.Parser
             AnimeSubGroupTitleVolumeBracketsRegex(),
             AnimeSubGroupTitleTrailing3DigitSubtitleRegex(),
             AnimeSubGroupTitleTrailingNumberAbsoluteRegex(),
+            VolumeRangeListRegex(),
+            CommaVolumeListRegex(),
+            SubGroupMultiVolumePackRegex(),
             AnimeSubGroupTitleFullVolumeRegex(),
             JapaneseMangaSubGroupChapterRangeRegex(),
             JapaneseMangaSubGroupSingleChapterRegex(),
@@ -144,7 +147,6 @@ namespace NzbDrone.Core.Parser
             ChaptersReleaseDateDMYRegex(),
             AnimeTitleAbsoluteC195Regex(),
             DailyChaptersShortMonthRegex(),
-            Naming1103113Regex(),
             DutchFlemishRegex(),
             ChaptersSingleDigitRegex(),
             ITunesVolumeRegex(),
@@ -153,6 +155,7 @@ namespace NzbDrone.Core.Parser
             MiniSeriesPartWordRegex(),
             AnimeRangeEpRegex(),
             AnimeTitleAbsoluteE66Regex(),
+            ChapterPrefixAbsoluteRegex(),
             AnimeTitleChapterAbsoluteRegex(),
             AnimeRange1to10Regex(),
             AnimeTitleChapitreAbsoluteRegex(),
@@ -439,6 +442,11 @@ namespace NzbDrone.Core.Parser
 
                 releaseTitle = releaseTitle.Replace("【", "[").Replace("】", "]");
 
+                if (!releaseTitle.Contains(' ') && releaseTitle.Contains("__"))
+                {
+                    releaseTitle = UnderscoresRegex().Replace(releaseTitle, " ").Trim();
+                }
+
                 foreach (var replace in ParserCommon.PreSubstitutionRegex)
                 {
                     if (replace.TryReplace(ref releaseTitle))
@@ -454,6 +462,8 @@ namespace NzbDrone.Core.Parser
                 simpleTitle = ParserCommon.WebsitePrefixRegex.Replace(simpleTitle);
                 simpleTitle = ParserCommon.WebsitePostfixRegex.Replace(simpleTitle);
                 simpleTitle = ParserCommon.CleanTorrentSuffixRegex.Replace(simpleTitle);
+                simpleTitle = YearRangeRegex().Replace(simpleTitle, string.Empty);
+                simpleTitle = BracketedRangeRegex().Replace(simpleTitle, m => VolumeMarkerRegex().IsMatch(simpleTitle[..m.Index]) ? m.Value : $" {m.Groups["range"].Value} ");
 
                 simpleTitle = CleanQualityBracketsRegex().Replace(simpleTitle, m =>
                 {
@@ -464,6 +474,8 @@ namespace NzbDrone.Core.Parser
 
                     return m.Value;
                 });
+
+                simpleTitle = EmptyBracketsRegex().Replace(simpleTitle, string.Empty);
 
                 var sixDigitReleaseDateMatch = SixDigitReleaseDateRegex().Match(simpleTitle);
                 if (sixDigitReleaseDateMatch.Success)
@@ -921,6 +933,19 @@ namespace NzbDrone.Core.Parser
 
                 var volumes = new List<int>();
 
+                foreach (Capture itemCapture in matchCollection[0].Groups["volumeitem"].Captures)
+                {
+                    var bounds = itemCapture.Value.Split('-').Select(v => int.TryParse(v.TrimStart('v', 'V'), out var number) ? number : -1).ToArray();
+
+                    if (bounds.Any(b => b < 0))
+                    {
+                        continue;
+                    }
+
+                    volumes.AddRange(Enumerable.Range(bounds[0], Math.Max(1, bounds[^1] - bounds[0] + 1)));
+                    lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, itemCapture.EndIndex());
+                }
+
                 foreach (Capture volumeCapture in matchCollection[0].Groups["volume"].Captures)
                 {
                     if (int.TryParse(volumeCapture.Value, out var parsedVolume))
@@ -933,7 +958,7 @@ namespace NzbDrone.Core.Parser
 
                 var distinctVolumes = volumes.Distinct().OrderBy(s => s).ToArray();
 
-                if (distinctVolumes.Length is 1 or > 2)
+                if (distinctVolumes.Length is 1 or > 2 || matchCollection[0].Groups["list"].Success)
                 {
                     result.VolumeNumbers = distinctVolumes;
                 }
@@ -1301,8 +1326,17 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>[^-]+?)(?:(?<![-_. ]|\b[0]\d+) - )(?:[-_. ]?(?<absolutechapter>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex AnimeSubGroupTitleTrailingNumberAbsoluteRegex();
 
+        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+V(?:ol(?:ume)?)?\.?[_. ]?(?<volume>(?<!\d)\d{1,3})(?:[_. ]*(?<list>,)[_. ]*(?:V(?:ol(?:ume)?)?\.?[_. ]?)?(?<volume>\d{1,3})(?!\d))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex CommaVolumeListRegex();
+
+        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+\(?V(?:ol(?:ume)?)?\.?[_. ]?(?<volumeitem>(?<![0-9])[0-9]{1,3}(?:-V?[0-9]{1,3})?)(?:[_. ]*(?<list>,)[_. ]*(?:V(?:ol(?:ume)?)?\.?[_. ]?)?(?<volumeitem>[0-9]{1,3}(?:-V?[0-9]{1,3})?)(?![0-9a-z]))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex VolumeRangeListRegex();
+
+        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)\.?[_. ]?(?<volume>(?<!\d)\d{1,3})[-~](?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)?\.?(?<volume>\d{1,3})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SubGroupMultiVolumePackRegex();
+
         // Anime - [SubGroup] Title with trailing number V## (Full volume)
-        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]?(?<volume>(?<!\d+)\d{1,3}(?![cx]?\d+))(?![-_. ]*C(?:h(?:ap(?:ter)?)?)?[-_. ]?\d).+?(?:$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]?(?<volume>(?<!\d+)\d{1,3}(?![cx]?\d+))(?![-~]\d)(?![-_. ]*C(?:h(?:ap(?:ter)?)?)?[-_. ]?\d).+?(?:$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex AnimeSubGroupTitleFullVolumeRegex();
 
         // Anime - [SubGroup] Title with trailing number Absolute Chapter Number (3 digit)
@@ -1398,7 +1432,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex ChaptersChineseEnglishTitleRegex();
 
         // Chapters with a title, Single chapters (V01C05, V01.Ch.05, 1x05, etc) & Multi-chapter (V01C05-06, V01C05C06)
-        [GeneratedRegex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)(?:\d{1,3})(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]){1,2}[-_. ]*(?<chapter>\d{2,4}(?!\d+))(?:(?:\-|C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]|_){1,2}[-_. ]*(?<chapter>\d{2,4}(?!\d+)))*)(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?(?<volume>(?<!\d+)(?:\d{1,3})(?!\d+))[-_. ]*|(?<volume>(?<!\d+)0\d{1,2}(?!\d+))[-_. ]*|(?<volume>(?<!\d+)(?:\d{1,3})(?!\d+)))(?:C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]){1,2}[-_. ]*(?<chapter>\d{2,4}(?!\d+))(?:(?:\-|C(?:h(?:ap(?:ter)?)?)?|x|\W[cx]|_){1,2}[-_. ]*(?<chapter>\d{2,4}(?!\d+)))*)(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChaptersTitleSingleMultiRegex();
 
         // Chapters with year prefix, Single (Y2016C05, 2016.C05, etc) - treats 4-digit as year metadata, chapter as absolute
@@ -1468,6 +1502,9 @@ namespace NzbDrone.Core.Parser
         // Comic - Issue/# number (supports ranges like #1-5, #Issue10, Issue#1, Issue 1, i.42)
         [GeneratedRegex(@"(?:.*(?:""|^))(?<title>.+?)[-_. ]+(?:Issues?[-_. ]*#[-_. ]*|#[-_. ]*(?:Issues?[-_. ]*)?|Issues?[-_. ]*|i[-_. ]*)(?<absolutechapter>(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))(?:[-~](?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ComicIssueNumberRegex();
+
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+-)?[-_. ]+(?:Ch(?:ap(?:ter)?)?\.?[-_. ]?|c\.?)(?<absolutechapter>(?<!\d)\d{1,4}(?:\.\d{1,2})?)(?=[-_. ]*(?:$|[(\[]|-[-_. ]|\.[a-z0-9]{2,4}$))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ChapterPrefixAbsoluteRegex();
 
         // Comic - Vol only release
         [GeneratedRegex(@"(?:.*(?:""|^))(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?![-_. ]*(?:C(?:h(?:apter)?)?|#|\d))[-_. ]*(?<extras>EXTRAS|SUBPACK)?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -1642,7 +1679,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex SpanishTrackerRegex();
 
         // Supports 103/113 naming
-        [GeneratedRegex(@"^(?<title>.+?)?(?:(?:[_.-](?<![()\[!]))+(?<volume>(?<!\d+)[1-9])(?<chapter>[1-9][0-9]|[0][1-9])(?![a-z]|\d+))+(?:[_.]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)?(?<!(?<![a-z0-9])c(?:h(?:ap(?:ter)?)?)?)(?:(?:[_.-](?<![()\[!]))+(?<volume>(?<!\d+)[1-9])(?<chapter>[1-9][0-9]|[0][1-9])(?![a-z]|\d+))+(?:[_.]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex Naming103113Regex();
 
         // 4 digit chapter number - Chapters without a title (absolute chapter, volume optional)
@@ -1688,10 +1725,6 @@ namespace NzbDrone.Core.Parser
         // Daily chapters that use short month format
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<releaseday>[1-2]\d|3[01]|[1-9])(?:th|st|rd)[-_. ](?<shortreleasemonth>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[-_. ](?<releaseyear>19[4-9]\d|20\d\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex DailyChaptersShortMonthRegex();
-
-        // Supports 1103/1113 naming
-        [GeneratedRegex(@"^(?<title>.+?)?(?:(?:[-_. ](?<![()\[!]))*(?<!\d{1,2}-)(?<volume>(?<![\d()\[]|[cx])(?!19|20)\d{2})(?<chapter>(?<![cx])(?:[1-9][0-9]|0[1-9])(?![pi\d)\]]|\W\d+|\W(?:C(?:h(?:ap(?:ter)?)?)?\.?|x)\d+)))+([-_. ]+|$)(?!\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        public static partial Regex Naming1103113Regex();
 
         // Dutch/Flemish release titles
         [GeneratedRegex(@"^(?<title>.+?)[-_. ](?:V(?:ol)?\.(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_ ]?afl\.)(?<chapter>\d{1,3}(?!\d+))(?:(?:[-]|[-_ ]en[-_ ])(?<chapter>\d{1,3}(?!\d+)))*))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -1907,8 +1940,23 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"((?:\b|_)(?<!^)([aà](?!$)|an|the|and|or|of)(?!$)(?:\b|_))|\W|_", RegexOptions.IgnoreCase)]
         public static partial Regex NormalizeRegex();
 
+        [GeneratedRegex(@"[\(\[{]\s*(?:19|20)\d{2}\s*[-~]\s*(?:19|20)\d{2}\s*[\)\]}]")]
+        private static partial Regex YearRangeRegex();
+
+        [GeneratedRegex(@"\((?<range>(?:(?:Ch(?:apter)?|Vol(?:ume)?)\.?\s*)?\d{1,4}\s*-\s*\d{1,4})\)|\[(?<range>(?:Ch(?:apter)?|Vol(?:ume)?)\.?\s*\d{1,4}\s*-\s*\d{1,4})\]", RegexOptions.IgnoreCase)]
+        private static partial Regex BracketedRangeRegex();
+
+        [GeneratedRegex(@"[\(\[{]\s*[\)\]}]")]
+        private static partial Regex EmptyBracketsRegex();
+
+        [GeneratedRegex("_+")]
+        private static partial Regex UnderscoresRegex();
+
+        [GeneratedRegex(@"(?<![a-z])(?:V(?:ol(?:ume)?)?|T(?:ome)?)\.?[-_. ]?\d|巻|권|卷|册|เล่ม|Том", RegexOptions.IgnoreCase)]
+        private static partial Regex VolumeMarkerRegex();
+
         // Simple title - removes quality/resolution info
-        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|(?:x[\W_]?26[456]|(?<![a-z0-9])h[\W_]?26[456])|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?(b(?![a-z0-9])|bit)|(?:WebRip|Scan|Retail|Hybrid|Digital|Master)[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector)?|(?:CAM|SD|HD|FHD|UHD|Vector)[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master)?)\s*?", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|(?:x[\W_]?26[456]|(?<![a-z0-9])h[\W_]?26[456])|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?(b(?![a-z0-9])|bit)|(?<![a-z])(?:WebRip|Scan|Retail|Hybrid|Digital|Master)(?:[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector|ELQ|LQ|MQ|HQ|UHQ))?(?![a-z])|(?<![a-z])(?:CAM|SD|HD|FHD|UHD|Vector)(?:[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master))?(?![a-z]))\s*?", RegexOptions.IgnoreCase)]
         public static partial Regex SimpleTitleRegex();
     }
 }

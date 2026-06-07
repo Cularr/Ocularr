@@ -38,6 +38,16 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Underwater-FFF] Series Title - 01 (ScanHD) [27AAA0A0]", "Series Title", 1, 0, 0)]
         [TestCase("[S-T-D] Series Title! - 06 (1280x720) [59B3F2EA].cbz", "Series Title!", 6, 0, 0)]
         [TestCase("Series Title - 010 (ScanHD) [27AAA0A0].cbz", "Series Title", 10, 0, 0)]
+        [TestCase("The Eminence in Shadow c001", "The Eminence in Shadow", 1, 0, 0)]
+        [TestCase("The Eminence in Shadow c001.cbz", "The Eminence in Shadow", 1, 0, 0)]
+        [TestCase("The Eminence in Shadow Ch. 001", "The Eminence in Shadow", 1, 0, 0)]
+        [TestCase("The Eminence in Shadow - Chapter 001", "The Eminence in Shadow", 1, 0, 0)]
+        [TestCase("Kaiju No. 8 - Chapter 129 (Digital) (MangaRead) (English)", "Kaiju No  8", 129, 0, 0)]
+        [TestCase("Kaiju No. 8 Ch. 129", "Kaiju No  8", 129, 0, 0)]
+        [TestCase("Mob Psycho 100 - Chapter 012 (Digital) (MangaRead) (English)", "Mob Psycho 100", 12, 0, 0)]
+        [TestCase("Nano Machine c.332", "Nano Machine", 332, 0, 0)]
+        [TestCase("Nano Machine - c.332", "Nano Machine", 332, 0, 0)]
+        [TestCase("Nano_Machine_c.332", "Nano Machine", 332, 0, 0)]
         [TestCase("Initial_Series_Title - 01 Retail - Central Sequential", "Initial Series Title", 1, 0, 0)]
         [TestCase("Initial_Series_Title_-_01(Retail)_-_(Central_Sequential)[5AF6F1E4].cbz", "Initial Series Title", 1, 0, 0)]
         [TestCase("Initial_Series_Title_-_02(Retail)_-_(Central_Sequential)[0CA65F00].cbz", "Initial Series Title", 2, 0, 0)]
@@ -168,6 +178,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("進撃の巨人 第1話", "進撃の巨人", 1, 0, 0)]
         [TestCase("NARUTO_第100話", "NARUTO", 100, 0, 0)]
         [TestCase("鬼滅の刃-第255話", "鬼滅の刃", 255, 0, 0)]
+        [TestCase("One Piece 1194", "One Piece", 1194, 0, 0)]
+        [TestCase("One Piece 1190 (Digital)", "One Piece", 1190, 0, 0)]
+        [TestCase("Solo Leveling 179 (2022) (Digital) (LuCaZ)", "Solo Leveling", 179, 0, 0)]
+        [TestCase("The Scanlated Series 012", "The Scanlated Series", 12, 0, 0)]
 
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_absolute_numbers(string postTitle, string title, decimal absoluteChapterNumber, int volumeNumber, int chapterNumber)
@@ -257,6 +271,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("ワンピース + 第1-5話", "ワンピース", 1, 5)]
         [TestCase("進撃の巨人 + 第10~20話", "進撃の巨人", 10, 20)]
         [TestCase("NARUTO_+_第50-55話", "NARUTO", 50, 55)]
+        [TestCase("Batman and the Justice League (01-04) (Dc-Teshirogi) (2017) [Digital-2100] [Manga FR]", "Batman and the Justice League", 1, 4)]
+        [TestCase("Solo Leveling [Digital] [Chapter 00-139]", "Solo Leveling", 0, 139)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
