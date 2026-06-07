@@ -183,7 +183,7 @@ namespace NzbDrone.Core.MediaFiles
                     WriteMetronInfo(path, targetMetronInfo);
                 }
 
-                workFile.Size = _diskProvider.GetFileSize(path);
+                workFile.Size = _diskProvider.GetMediaSize(path);
 
                 if (workFile.Id > 0)
                 {
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            if (!_diskProvider.FileExists(path))
+            if (!_diskProvider.MediaExists(path))
             {
                 _logger.Warn("Chapter file not found: {0}", path);
                 return false;

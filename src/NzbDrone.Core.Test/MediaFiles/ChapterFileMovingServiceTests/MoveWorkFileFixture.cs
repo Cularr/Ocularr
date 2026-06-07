@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
@@ -7,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -126,6 +128,147 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
                   .Verify(s => s.PublishEvent<ChapterFolderCreatedEvent>(It.Is<ChapterFolderCreatedEvent>(p =>
                       p.SeriesFolder.IsNotNullOrWhiteSpace())),
                       Times.Never());
+        }
+
+        private string GivenComicFolder(string source)
+        {
+            var destination = @"C:\Test\Series\Series\Volume 01\File Name.cbf".AsOsAgnostic();
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Returns(destination);
+
+            Mocker.GetMock<IImportScript>()
+                  .Setup(s => s.TryImport(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LocalWork>(), It.IsAny<WorkFile>(), It.IsAny<TransferMode>()))
+                  .Returns(ScriptImportDecision.DeferMove);
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(source)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(destination)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(source)).Returns(true);
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(source, true))
+                  .Returns(new[] { Path.Combine(source, "001.jpg"), Path.Combine(source, "002.jpg"), Path.Combine(source, "ComicInfo.xml"), Path.Combine(source, "credits.txt") });
+
+            return destination;
+        }
+
+        [Test]
+        public void should_hardlink_pages_of_comic_folder_individually()
+        {
+            var source = @"C:\Test\Downloads\Series c001".AsOsAgnostic();
+            var destination = GivenComicFolder(source);
+            _workFile.Path = source;
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.CopyUsingHardlinks).Returns(true);
+
+            Subject.CopyWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.CreateFolder(destination), Times.Once());
+
+            foreach (var name in new[] { "001.jpg", "002.jpg", "ComicInfo.xml" })
+            {
+                Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(Path.Combine(source, name), Path.Combine(destination, name), TransferMode.HardLinkOrCopy, false), Times.Once());
+            }
+
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(Path.Combine(source, "credits.txt"), It.IsAny<string>(), It.IsAny<TransferMode>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_roll_back_comic_folder_when_transfer_fails()
+        {
+            var source = @"C:\Test\Downloads\Series c001".AsOsAgnostic();
+            var destination = GivenComicFolder(source);
+            _workFile.Path = source;
+
+            Mocker.GetMock<IDiskTransferService>()
+                  .Setup(s => s.TransferFile(Path.Combine(source, "002.jpg"), It.IsAny<string>(), TransferMode.Move, false))
+                  .Throws(new IOException("disk full"));
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(destination, It.IsAny<bool>()))
+                  .Returns(new[] { Path.Combine(destination, "001.jpg"), Path.Combine(destination, "002.jpg") });
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(Path.Combine(source, "001.jpg"))).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(Path.Combine(source, "002.jpg"))).Returns(false);
+
+            Assert.Throws<IOException>(() => Subject.MoveWorkFile(_workFile, _localWork));
+
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(Path.Combine(destination, "001.jpg"), Path.Combine(source, "001.jpg"), TransferMode.Move, false), Times.Once());
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(Path.Combine(destination, "002.jpg"), Path.Combine(source, "002.jpg"), TransferMode.Move, false), Times.Once());
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFolder(destination, true), Times.Never());
+            ExceptionVerification.ExpectedErrors(0);
+        }
+
+        [Test]
+        public void should_move_whole_comic_folder_when_renaming()
+        {
+            var source = Path.Combine(_series.Path, "Volume 1", "Series c001");
+            var destination = GivenComicFolder(source);
+            _workFile.RelativePath = _series.Path.GetRelativePath(source);
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+
+            Subject.MoveWorkFile(_workFile, _series);
+
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFolder(source, destination, TransferMode.Move), Times.Once());
+        }
+
+        [Test]
+        public void should_not_merge_into_other_comic_folder_differing_only_in_case()
+        {
+            var source = @"C:\Test\Series\Series\Volume 01\File Name.cbf".AsOsAgnostic();
+            GivenComicFolder(source);
+            var other = Path.Combine(Path.GetDirectoryName(source), Path.GetFileName(source).ToUpperInvariant());
+            _workFile.RelativePath = _series.Path.GetRelativePath(source);
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Returns(other);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(other)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(other)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(Path.GetDirectoryName(other))).Returns(new[] { source, other });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+
+            Assert.Throws<DestinationAlreadyExistsException>(() => Subject.MoveWorkFile(_workFile, _series));
+
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TransferMode>()), Times.Never());
+        }
+
+        [Test]
+        public void should_allow_case_only_rename_of_comic_folder()
+        {
+            var source = @"C:\Test\Series\Series\Volume 01\File Name.cbf".AsOsAgnostic();
+            GivenComicFolder(source);
+            var renamed = Path.Combine(Path.GetDirectoryName(source), Path.GetFileName(source).ToUpperInvariant());
+            _workFile.RelativePath = _series.Path.GetRelativePath(source);
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Returns(renamed);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(renamed)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(renamed)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(Path.GetDirectoryName(renamed))).Returns(new[] { source });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+
+            Subject.MoveWorkFile(_workFile, _series);
+
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFolder(source, renamed, TransferMode.Move), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_subfolders_of_comic_folder_when_importing()
+        {
+            var source = @"C:\Test\Downloads\Vol 01".AsOsAgnostic();
+            var destination = GivenComicFolder(source);
+            _workFile.Path = source;
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(source, true))
+                  .Returns(new[] { Path.Combine(source, "ComicInfo.xml"), Path.Combine(source, "Chapter 1", "001.jpg") });
+
+            Subject.CopyWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.CreateFolder(Path.Combine(destination, "Chapter 1")), Times.Once());
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(Path.Combine(source, "Chapter 1", "001.jpg"), Path.Combine(destination, "Chapter 1", "001.jpg"), It.IsAny<TransferMode>(), false), Times.Once());
         }
     }
 }

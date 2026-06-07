@@ -16,6 +16,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         void DeleteFolder(string path);
         string DeleteFile(string path, string subfolder = "");
+        string DeleteMedia(string path, string subfolder = "");
         void Empty();
         void Cleanup();
     }
@@ -65,6 +66,57 @@ namespace NzbDrone.Core.MediaFiles
 
                 _logger.Debug("Folder has been moved to the recycling bin: {0}", destination);
             }
+        }
+
+        public string DeleteMedia(string path, string subfolder = "")
+        {
+            return _diskProvider.FolderExists(path) ? DeleteMediaFolder(path, subfolder) : DeleteFile(path, subfolder);
+        }
+
+        private string DeleteMediaFolder(string path, string subfolder)
+        {
+            var recyclingBin = _configService.RecycleBin;
+
+            if (string.IsNullOrWhiteSpace(recyclingBin))
+            {
+                _logger.Info("Recycling Bin has not been configured, deleting permanently. {0}", path);
+                _diskProvider.DeleteFolder(path, true);
+
+                return null;
+            }
+
+            var name = new DirectoryInfo(path).Name;
+            var destinationFolder = Path.Combine(recyclingBin, subfolder);
+            var destination = Path.Combine(destinationFolder, name);
+
+            _diskProvider.CreateFolder(destinationFolder);
+
+            for (var index = 2; _diskProvider.FolderExists(destination) || _diskProvider.FileExists(destination); index++)
+            {
+                destination = Path.Combine(destinationFolder, $"{Path.GetFileNameWithoutExtension(name)}_{index}{Path.GetExtension(name)}");
+            }
+
+            try
+            {
+                _logger.Debug("Moving '{0}' to '{1}'", path, destination);
+                _diskTransferService.TransferFolder(path, destination, TransferMode.Move);
+            }
+            catch (IOException e)
+            {
+                _logger.Error(e, "Unable to move '{0}' to the recycling bin: '{1}'", path, destination);
+                throw new RecycleBinException($"Unable to move '{path}' to the recycling bin: '{destination}'", e);
+            }
+
+            _diskProvider.FolderSetLastWriteTime(destination, DateTime.UtcNow);
+
+            foreach (var file in _diskProvider.GetFiles(destination, true))
+            {
+                SetLastWriteTime(file, DateTime.UtcNow);
+            }
+
+            _logger.Debug("Folder has been moved to the recycling bin: {0}", destination);
+
+            return destination;
         }
 
         public string DeleteFile(string path, string subfolder = "")

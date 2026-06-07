@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
@@ -480,6 +481,203 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             Mocker.GetMock<IEventAggregator>()
                 .Verify(v => v.PublishEvent(It.Is<SeriesScannedEvent>(c => c.Series != null && c.PossibleExtraFiles.Count == 0)), Times.Once());
+        }
+
+        [Test]
+        public void should_scan_comic_folders_as_media()
+        {
+            GivenSeriesFolder();
+
+            var comicFolder = Path.Combine(_series.Path, "Volume 1", "Series c001");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(comicFolder, "001.jpg"),
+                Path.Combine(comicFolder, "002.png"),
+                Path.Combine(comicFolder, "ComicInfo.xml"),
+                Path.Combine(comicFolder, "credits.txt"),
+                Path.Combine(comicFolder, "bonus", "sketch.jpg"),
+                Path.Combine(_series.Path, "Volume 1", "Series c002.cbz"),
+                Path.Combine(_series.Path, "Volume 1", "cover.jpg"),
+                Path.Combine(_series.Path, "poster.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.OrderBy(p => p).SequenceEqual(new[] { Path.Combine(_series.Path, "Volume 1", "Series c002.cbz"), comicFolder }.OrderBy(p => p))), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_not_offer_comic_folder_contents_as_extra_files()
+        {
+            var comicFolder = Path.Combine(_series.Path, "Series c001");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(comicFolder, "001.jpg"),
+                Path.Combine(comicFolder, "credits.txt"),
+                Path.Combine(_series.Path, "Series c001.nfo")
+            });
+
+            Subject.GetNonMediaFiles(_series.Path).Should().Equal(Path.Combine(_series.Path, "Series c001.nfo"));
+        }
+
+        [Test]
+        public void should_not_treat_folder_with_comics_below_as_comic_folder()
+        {
+            GivenSeriesFolder();
+
+            var chapter = Path.Combine(_series.Path, "Volume 1", "Chapters", "Series c001.cbz");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(_series.Path, "Volume 1", "cover.jpg"),
+                chapter
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_prefer_named_comic_folders_over_parent_with_cover()
+        {
+            GivenSeriesFolder();
+
+            var chapter = Path.Combine(_series.Path, "Volume 01", "Series c001.cbf");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(_series.Path, "Volume 01", "cover.jpg"),
+                Path.Combine(chapter, "001.jpg"),
+                Path.Combine(chapter, "002.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_unnamed_subfolder_as_part_of_comic_folder()
+        {
+            GivenSeriesFolder();
+
+            var comic = Path.Combine(_series.Path, "Series c001");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(comic, "001.jpg"),
+                Path.Combine(comic, "bonus", "sketch.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { comic })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_named_comic_folder_with_archive_extra()
+        {
+            GivenSeriesFolder();
+
+            var chapter = Path.Combine(_series.Path, "Series c001.cbf");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(chapter, "001.jpg"),
+                Path.Combine(chapter, "extras", "bonus.cbz")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_not_treat_parent_of_named_comic_folder_as_comic()
+        {
+            GivenSeriesFolder();
+
+            var chapter = Path.Combine(_series.Path, "Volume 01", "Series c001.cbf");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(_series.Path, "Volume 01", "cover.jpg"),
+                Path.Combine(chapter, "pages", "001.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_treat_metadata_folder_with_chapter_subfolders_as_one_comic()
+        {
+            GivenSeriesFolder();
+
+            var volume = Path.Combine(_series.Path, "Vol 01");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(volume, "ComicInfo.xml"),
+                Path.Combine(volume, "cover.jpg"),
+                Path.Combine(volume, "Chapter 1", "001.jpg"),
+                Path.Combine(volume, "Chapter 2", "001.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { volume })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_prefer_metadata_folder_over_parent_with_cover()
+        {
+            GivenSeriesFolder();
+
+            var main = Path.Combine(_series.Path, "Vol 01", "Main");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(_series.Path, "Vol 01", "cover.jpg"),
+                Path.Combine(main, "MetronInfo.xml"),
+                Path.Combine(main, "001.jpg")
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { main })), _series, false), Times.Once());
+        }
+
+        [Test]
+        public void should_not_treat_metadata_folder_with_comic_files_as_comic_folder()
+        {
+            GivenSeriesFolder();
+
+            var chapter = Path.Combine(_series.Path, "Volume 01", "Series c001.cbz");
+
+            GivenFiles(new List<string>
+            {
+                Path.Combine(_series.Path, "Volume 01", "ComicInfo.xml"),
+                Path.Combine(_series.Path, "Volume 01", "cover.jpg"),
+                chapter
+            });
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
         }
     }
 }

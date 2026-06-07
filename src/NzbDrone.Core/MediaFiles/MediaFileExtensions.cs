@@ -8,6 +8,11 @@ namespace NzbDrone.Core.MediaFiles
     {
         private static readonly Dictionary<string, Quality> _fileExtensions;
 
+        private static readonly HashSet<string> _imageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif", ".jxl"
+        };
+
         static MediaFileExtensions()
         {
             _fileExtensions = new Dictionary<string, Quality>(StringComparer.OrdinalIgnoreCase)
@@ -37,6 +42,8 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         public static HashSet<string> Extensions => new HashSet<string>(_fileExtensions.Keys, StringComparer.OrdinalIgnoreCase);
+
+        public static HashSet<string> ImageExtensions => new HashSet<string>(_imageExtensions, StringComparer.OrdinalIgnoreCase);
 
         public static Quality GetQualityForExtension(string extension)
         {

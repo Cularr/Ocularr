@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }

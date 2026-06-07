@@ -55,11 +55,6 @@ namespace NzbDrone.Core.MediaFiles
             "mobi", "azw", "azw3"
         };
 
-        private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "tiff", "tif"
-        };
-
         public ComicFileInfoReader(
             IDiskProvider diskProvider,
             IComicArchiveService comicArchiveService,
@@ -220,7 +215,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var imageFiles = _diskProvider.GetFiles(folderPath, true)
-                .Where(f => ImageExtensions.Contains(Path.GetExtension(f).TrimStart('.').ToLowerInvariant()))
+                .Where(ComicFolder.IsPage)
                 .ToList();
 
             model.PageCount = imageFiles.Count;

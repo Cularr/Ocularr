@@ -54,19 +54,24 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            return _configService.FileDate switch
+            DateTime? localDate = _configService.FileDate switch
             {
-                FileDateType.LocalReleaseDate =>
-                    ChangeFileDateToLocalDate(workFilePath, releaseDateUtc.Value.ToLocalTime()),
+                FileDateType.LocalReleaseDate => releaseDateUtc.Value.ToLocalTime(),
 
                 // Intentionally pass UTC as local per user preference
-                FileDateType.UtcReleaseDate =>
-                    ChangeFileDateToLocalDate(
-                        workFilePath,
-                        DateTime.SpecifyKind(releaseDateUtc.Value, DateTimeKind.Local)),
+                FileDateType.UtcReleaseDate => DateTime.SpecifyKind(releaseDateUtc.Value, DateTimeKind.Local),
 
-                _ => false,
+                _ => null,
             };
+
+            if (!localDate.HasValue)
+            {
+                return false;
+            }
+
+            var paths = _diskProvider.FolderExists(workFilePath) ? _diskProvider.GetContentFiles(workFilePath) : new List<string> { workFilePath };
+
+            return paths.Select(path => ChangeFileDateToLocalDate(path, localDate.Value)).ToList().Any(changed => changed);
         }
 
         private bool ChangeFileDateToLocalDate(string filePath, DateTime localDate)

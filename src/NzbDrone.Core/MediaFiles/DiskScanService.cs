@@ -150,7 +150,7 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var file in seriesFiles)
             {
                 var path = Path.Combine(series.Path, file.RelativePath);
-                var fileSize = _diskProvider.GetFileSize(path);
+                var fileSize = _diskProvider.GetMediaSize(path);
 
                 if (file.Size == fileSize)
                 {
@@ -204,12 +204,15 @@ namespace NzbDrone.Core.MediaFiles
             _logger.Debug("Scanning '{0}' for media files", path);
 
             var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
+            var comicFolders = ComicFolder.FindComicFolders(path, filesOnDisk);
 
             var mediaFileList = filesOnDisk.Where(file => MediaFileExtensions.Extensions.Contains(Path.GetExtension(file)))
+                                           .Where(file => !ComicFolder.IsInComicFolder(file, comicFolders))
+                                           .Concat(comicFolders)
                                            .ToList();
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} media files were found in {1}", mediaFileList.Count, path);
+            _logger.Debug("{0} media files and {1} comic folders were found in {2}", mediaFileList.Count - comicFolders.Count, comicFolders.Count, path);
 
             return mediaFileList.ToArray();
         }
@@ -219,8 +222,10 @@ namespace NzbDrone.Core.MediaFiles
             _logger.Debug("Scanning '{0}' for non-media files", path);
 
             var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
+            var comicFolders = ComicFolder.FindComicFolders(path, filesOnDisk);
 
             var mediaFileList = filesOnDisk.Where(file => !MediaFileExtensions.Extensions.Contains(Path.GetExtension(file)))
+                                           .Where(file => !ComicFolder.IsInComicFolder(file, comicFolders))
                                            .ToList();
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
