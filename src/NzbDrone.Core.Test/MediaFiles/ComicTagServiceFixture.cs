@@ -1,10 +1,16 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -65,6 +71,245 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.GetChapterMetadata(_file);
 
             result.LanguageISO.Should().Be("ja");
+        }
+
+        private void GivenEditions(params WorkCollection[] collections)
+        {
+            _file.Series.Value.Id = 1;
+            _file.Works.Value[0].Id = 10;
+            _file.Languages = new List<Language> { Language.Unknown };
+            _file.MediaInfo.LanguageISO = null;
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(1))
+                  .Returns(new SeriesWorks
+                  {
+                      Works = _file.Works.Value.ToList(),
+                      Collections = collections.ToList(),
+                      Members = collections.Select(c => new WorkCollectionMember { CollectionId = c.Id, WorkId = 10 }).ToList()
+                  });
+        }
+
+        private void GivenEditionWorks(SeriesStatusType status, params Work[] works)
+        {
+            _file.Series.Value.Id = 1;
+            _file.Series.Value.Status = status;
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(1))
+                  .Returns(new SeriesWorks { Works = works.ToList() });
+        }
+
+        [Test]
+        public void should_write_edition_chapter_total_as_count_for_completed_series()
+        {
+            _file.Works.Value[0].Kind = WorkKind.Chapter;
+
+            GivenEditionWorks(SeriesStatusType.Completed,
+                new Work { Id = 1, Kind = WorkKind.Chapter },
+                new Work { Id = 2, Kind = WorkKind.Chapter },
+                new Work { Id = 3, Kind = WorkKind.Chapter, CountType = WorkCountType.Extra },
+                new Work { Id = 4, Kind = WorkKind.Chapter, InEdition = false },
+                new Work { Id = 5, Kind = WorkKind.Volume });
+
+            Subject.GetChapterMetadata(_file).Count.Should().Be(2);
+        }
+
+        [Test]
+        public void should_write_edition_volume_total_as_count_for_volume_file()
+        {
+            _file.Works.Value[0].Kind = WorkKind.Volume;
+
+            GivenEditionWorks(SeriesStatusType.Cancelled,
+                new Work { Id = 1, Kind = WorkKind.Chapter },
+                new Work { Id = 5, Kind = WorkKind.Volume },
+                new Work { Id = 6, Kind = WorkKind.Volume, InEdition = false });
+
+            Subject.GetChapterMetadata(_file).Count.Should().Be(1);
+        }
+
+        [Test]
+        public void should_not_write_count_for_ongoing_series()
+        {
+            _file.Works.Value[0].Kind = WorkKind.Chapter;
+
+            GivenEditionWorks(SeriesStatusType.Ongoing, new Work { Id = 1, Kind = WorkKind.Chapter });
+
+            Subject.GetChapterMetadata(_file).Count.Should().BeNull();
+        }
+
+        [Test]
+        public void should_use_edition_language_when_file_language_is_unknown()
+        {
+            GivenEditions(new WorkCollection { Id = 5, Language = "de" });
+
+            Subject.GetChapterMetadata(_file).LanguageISO.Should().Be("de");
+        }
+
+        [Test]
+        public void should_prefer_selected_edition_language()
+        {
+            GivenEditions(new WorkCollection { Id = 5, Language = "de" }, new WorkCollection { Id = 6, Language = "fr" });
+            _file.Series.Value.SelectedCollectionId = 6;
+
+            Subject.GetChapterMetadata(_file).LanguageISO.Should().Be("fr");
+        }
+
+        [Test]
+        public void should_fall_back_to_series_language_without_edition_language()
+        {
+            GivenEditions(new WorkCollection { Id = 5 });
+
+            Subject.GetChapterMetadata(_file).LanguageISO.Should().Be("ja");
+        }
+
+        private void GivenWritableFile(WriteComicTagsFormat format, MetronInfoModel existingMetronInfo)
+        {
+            _file.Path = "/library/Test Manga/Chapter 1.cbz";
+
+            Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(format);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(Subject.GetChapterMetadata(_file));
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(existingMetronInfo);
+
+            Mocker.GetMock<IMetronInfoMapper>()
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
+                  .Returns(() => new MetronInfoModel { Number = "1" });
+        }
+
+        [Test]
+        public void should_write_missing_metron_info_when_comic_info_is_current()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.IsAny<MetronInfoModel>()), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(It.IsAny<string>(), It.IsAny<ComicInfoModel>()), Times.Never());
+        }
+
+        [Test]
+        public void should_rewrite_stale_metron_info_when_comic_info_is_current()
+        {
+            GivenWritableFile(WriteComicTagsFormat.MetronInfo, new MetronInfoModel { Number = "2" });
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.Number == "1")), Times.Once());
+        }
+
+        [Test]
+        public void should_not_write_when_both_formats_are_current()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(It.IsAny<string>(), It.IsAny<MetronInfoModel>()), Times.Never());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(It.IsAny<string>(), It.IsAny<ComicInfoModel>()), Times.Never());
+        }
+
+        [Test]
+        public void should_resolve_path_from_series_when_retagging_stored_file()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            var path = _file.Path;
+            _file.Path = null;
+            _file.Series.Value.Path = Path.GetDirectoryName(path);
+            _file.RelativePath = Path.GetFileName(path);
+
+            Subject.WriteTags(_file, false, force: true);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(path, It.IsAny<ComicInfoModel>()), Times.Once());
+        }
+
+        [Test]
+        public void should_write_tags_to_library_file_after_import_move()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            var libraryPath = _file.Path;
+            _file.Path = "/downloads/complete/Test Manga v01/Test Manga v01.cbz";
+            _file.Series.Value.Path = Path.GetDirectoryName(libraryPath);
+            _file.RelativePath = Path.GetFileName(libraryPath);
+
+            Subject.WriteTags(_file, true, force: true);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(libraryPath, It.IsAny<ComicInfoModel>()), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(_file.Path, It.IsAny<ComicInfoModel>()), Times.Never());
+        }
+
+        [Test]
+        public void should_tag_volume_file_with_volume_and_fallback_title()
+        {
+            _file.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 5 } };
+            _file.VolumeNumber = 5;
+
+            var result = Subject.GetChapterMetadata(_file);
+
+            result.Volume.Should().Be(5);
+            result.Number.Should().BeNull();
+            result.Title.Should().Be("Volume 5");
+        }
+
+        [Test]
+        public void should_tag_untitled_chapter_with_fallback_title()
+        {
+            _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 7.5m } };
+
+            var result = Subject.GetChapterMetadata(_file);
+
+            result.Number.Should().Be("7.5");
+            result.Title.Should().Be("Chapter 7.5");
+        }
+
+        [Test]
+        public void should_write_volume_as_metron_manga_volume()
+        {
+            var metron = new MetronInfoMapper().ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5, Number = "12" });
+
+            metron.MangaVolume.Should().Be("5");
+            metron.Series.Volume.Should().BeNull();
+            metron.Number.Should().Be("12");
+        }
+
+        [Test]
+        public void should_clear_stale_number_when_retagging_volume_file()
+        {
+            _file.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 6 } };
+            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "6" });
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(new ComicInfoModel { Number = "6" });
+            Mocker.GetMock<IMetronInfoMapper>()
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
+                  .Returns<ComicInfoModel>(c => new MetronInfoMapper().ConvertFromComicInfo(c));
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(_file.Path, It.Is<ComicInfoModel>(c => c.Number == null)), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.Number == null)), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_existing_manga_volume_and_rating_count_when_merging_metron_info()
+        {
+            var existing = new MetronInfoModel
+            {
+                Number = "2",
+                MangaVolume = "3",
+                CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m, RatingCount = 1250 }
+            };
+
+            GivenWritableFile(WriteComicTagsFormat.MetronInfo, existing);
+            Mocker.GetMock<IMetronInfoMapper>()
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
+                  .Returns(() => new MetronInfoModel { Number = "1", CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m } });
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.MangaVolume == "3" && m.CommunityRating.RatingCount == 1250)), Times.Once());
         }
     }
 }

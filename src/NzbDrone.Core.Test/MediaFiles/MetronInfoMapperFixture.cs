@@ -1,0 +1,70 @@
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MetronInfo;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.MediaFiles
+{
+    [TestFixture]
+    public class MetronInfoMapperFixture : CoreTest<MetronInfoMapper>
+    {
+        [TestCase("ja", "ja")]
+        [TestCase("pt-BR", "pt")]
+        [TestCase("jpn", "ja")]
+        [TestCase("sw", "sw")]
+        [TestCase("fr-CA", "fr")]
+        [TestCase("english", null)]
+        [TestCase(null, null)]
+        public void should_write_two_letter_series_language(string languageIso, string expected)
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", LanguageISO = languageIso });
+
+            result.Series.Language.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_map_volume_to_manga_volume_and_not_series_volume()
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5 });
+
+            result.MangaVolume.Should().Be("5");
+            result.Series.Volume.Should().BeNull();
+        }
+
+        [Test]
+        public void should_map_count_alternate_number_and_rating()
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Count = 74, AlternateNumber = 783, CommunityRating = 4.5m });
+
+            result.Series.IssueCount.Should().Be(74);
+            result.AlternativeNumber.Should().Be("783");
+            result.CommunityRating.AverageRating.Should().Be(4.5m);
+        }
+
+        [TestCase("012345678905", null, "012345678905")]
+        [TestCase("9781234567897", "9781234567897", null)]
+        public void should_split_gtin_into_isbn_or_upc(string gtin, string isbn, string upc)
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", GTIN = gtin });
+
+            result.ISBN.Should().Be(isbn);
+            result.UPC.Should().Be(upc);
+        }
+
+        [Test]
+        public void should_map_v1_1_elements_back_to_comic_info()
+        {
+            var result = Subject.ConvertToComicInfo(new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "Test", Language = "ja" },
+                AlternativeNumber = "783",
+                CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m }
+            });
+
+            result.LanguageISO.Should().Be("ja");
+            result.AlternateNumber.Should().Be(783);
+            result.CommunityRating.Should().Be(4.5m);
+        }
+    }
+}

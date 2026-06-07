@@ -29,6 +29,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
         private void AugmentFromMediaInfo(ParsedWorkInfo chapterInfo, ComicMediaInfoModel mediaInfo)
         {
+            var parsedAsVolume = chapterInfo.VolumeNumbers.Length > 0 && (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0);
+
             if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Series.IsNullOrWhiteSpace())
             {
                 chapterInfo.SeriesTitle = mediaInfo.Series;
@@ -43,7 +45,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 chapterInfo.VolumeNumber = mediaInfo.Volume.Value;
             }
 
-            if ((chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
+            if (!parsedAsVolume &&
+                (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
                 !mediaInfo.Number.IsNullOrWhiteSpace())
             {
                 if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number))

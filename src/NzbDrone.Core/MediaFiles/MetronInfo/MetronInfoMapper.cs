@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MediaFiles.MetronInfo
 {
@@ -25,15 +27,20 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 Series = new MetronInfoSeries
                 {
                     Name = comicInfo.Series,
-                    Volume = comicInfo.Volume,
-                    Format = MapComicInfoFormat(comicInfo.Format)
+                    Language = GetLanguageCode(comicInfo.LanguageISO),
+                    Format = MapComicInfoFormat(comicInfo.Format),
+                    IssueCount = comicInfo.Count > 0 ? comicInfo.Count : null
                 },
+                MangaVolume = comicInfo.Volume?.ToString(CultureInfo.InvariantCulture),
                 Number = comicInfo.Number,
+                AlternativeNumber = comicInfo.AlternateNumber?.ToString(CultureInfo.InvariantCulture),
                 Summary = comicInfo.Summary,
                 Notes = comicInfo.Notes,
                 PageCount = comicInfo.PageCount,
-                ISBN = comicInfo.GTIN,
-                AgeRating = MapComicInfoAgeRating(comicInfo.AgeRating)
+                ISBN = IsUpc(comicInfo.GTIN) ? null : comicInfo.GTIN,
+                UPC = IsUpc(comicInfo.GTIN) ? comicInfo.GTIN : null,
+                AgeRating = MapComicInfoAgeRating(comicInfo.AgeRating),
+                CommunityRating = comicInfo.CommunityRating is >= 0 and <= 5 ? new MetronInfoCommunityRating { AverageRating = comicInfo.CommunityRating.Value } : null
             };
 
             if (comicInfo.Publisher.IsNotNullOrWhiteSpace())
@@ -130,9 +137,11 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             var model = new ComicInfoModel
             {
                 Series = metronInfo.Series?.Name,
-                Volume = metronInfo.Series?.Volume,
+                Volume = metronInfo.MangaVolumeNumber,
                 Count = metronInfo.Series?.IssueCount,
                 Number = metronInfo.Number,
+                AlternateNumber = int.TryParse(metronInfo.AlternativeNumber, NumberStyles.Integer, CultureInfo.InvariantCulture, out var alternateNumber) ? alternateNumber : null,
+                CommunityRating = metronInfo.CommunityRating?.AverageRating,
                 Summary = metronInfo.Summary,
                 Notes = metronInfo.Notes,
                 PageCount = metronInfo.PageCount,
@@ -387,6 +396,24 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             comicInfo.CoverArtist = coverArtists.Count > 0 ? string.Join(", ", coverArtists) : null;
             comicInfo.Editor = editors.Count > 0 ? string.Join(", ", editors) : null;
             comicInfo.Translator = translators.Count > 0 ? string.Join(", ", translators) : null;
+        }
+
+        private static string GetLanguageCode(string isoCode)
+        {
+            if (isoCode.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            var code = isoCode.Trim();
+            var prefix = code.Split('-', '_')[0].ToLowerInvariant();
+
+            return IsoLanguages.Find(code)?.TwoLetterCode ?? (prefix.Length == 2 && prefix.All(char.IsAsciiLetterLower) ? prefix : null);
+        }
+
+        private static bool IsUpc(string gtin)
+        {
+            return gtin?.Length == 12 && gtin.All(char.IsAsciiDigit);
         }
 
         private MetronAgeRating MapComicInfoAgeRating(string rating)

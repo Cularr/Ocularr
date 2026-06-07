@@ -28,7 +28,6 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicArchiveService : IComicArchiveService
     {
         private const long MaxXmlEntryBytes = 256 * 1024;
-        private const long MaxImageEntryBytes = 150 * 1024 * 1024;
         private const int MaxImageEntryCount = 10_000;
 
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
@@ -37,11 +36,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
-
-        private static readonly HashSet<string> WritableExtensions = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ".cbz", ".zip"
-        };
 
         private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -261,7 +255,7 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
-                return ReadEntryLimited(entry, MaxImageEntryBytes);
+                return ReadEntryLimited(entry, ComicImageReader.MaxImageBytes);
             }
             catch (Exception ex)
             {
@@ -292,16 +286,22 @@ namespace NzbDrone.Core.MediaFiles
 
         public bool CanWrite(string archivePath)
         {
-            if (string.IsNullOrWhiteSpace(archivePath))
+            if (string.IsNullOrWhiteSpace(archivePath) || !_diskProvider.FileExists(archivePath))
             {
                 return false;
             }
 
-            var extension = Path.GetExtension(archivePath);
-
-            if (!WritableExtensions.Contains(extension))
+            try
             {
-                _logger.Debug("Archive format {0} does not support metadata writing. Convert to CBZ: {1}", extension, archivePath);
+                if (!ComicContainerInspector.IsZip(archivePath))
+                {
+                    _logger.Debug("Archive is not a zip container and does not support metadata writing: {0}", archivePath);
+                    return false;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Warn(ex, "Unable to inspect archive: {0}", archivePath);
                 return false;
             }
 
@@ -355,14 +355,11 @@ namespace NzbDrone.Core.MediaFiles
             {
                 using var zipArchive = ZipFile.Open(archivePath, ZipArchiveMode.Update);
 
-                var existingEntry = zipArchive.Entries
-                    .FirstOrDefault(e => string.Equals(e.FullName, entryName, StringComparison.OrdinalIgnoreCase) ||
-                                         string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase));
+                var existingEntries = zipArchive.Entries
+                    .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
 
-                if (existingEntry != null)
-                {
-                    existingEntry.Delete();
-                }
+                existingEntries.ForEach(e => e.Delete());
 
                 var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
 

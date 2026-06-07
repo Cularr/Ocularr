@@ -82,6 +82,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 MangaVolume = GetStringValue(root, "MangaVolume"),
                 CollectionTitle = GetStringValue(root, "CollectionTitle"),
                 Number = GetStringValue(root, "Number"),
+                AlternativeNumber = GetStringValue(root, "AlternativeNumber"),
                 Stories = ParseStories(root.Element("Stories")),
                 Summary = GetStringValue(root, "Summary"),
                 Notes = GetStringValue(root, "Notes"),
@@ -100,6 +101,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 ISBN = GetGtinValue(root, "ISBN"),
                 UPC = GetGtinValue(root, "UPC"),
                 AgeRating = ParseAgeRating(GetStringValue(root, "AgeRating")),
+                CommunityRating = ParseCommunityRating(root.Element("CommunityRating")),
                 Urls = ParseUrls(root.Element("URLs")),
                 Credits = ParseCredits(root.Element("Credits")),
                 LastModified = GetDateTimeValue(root, "LastModified")
@@ -145,7 +147,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             return new MetronInfoPublisher
             {
                 Id = GetAttributeValue(publisherElement, "id"),
-                Name = GetNameValue(publisherElement),
+                Name = GetStringValue(publisherElement, "Name"),
                 Imprint = imprintElement != null
                     ? new MetronInfoResource
                     {
@@ -167,7 +169,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             {
                 Id = GetAttributeValue(seriesElement, "id"),
                 Language = GetAttributeValue(seriesElement, "lang") ?? "en",
-                Name = GetNameValue(seriesElement),
+                Name = GetStringValue(seriesElement, "Name"),
                 SortName = GetStringValue(seriesElement, "SortName"),
                 Volume = GetIntValue(seriesElement, "Volume"),
                 Format = GetStringValue(seriesElement, "Format"),
@@ -302,7 +304,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 var arc = new MetronInfoArc
                 {
                     Id = GetAttributeValue(arcElement, "id"),
-                    Name = GetNameValue(arcElement),
+                    Name = GetStringValue(arcElement, "Name"),
                     Number = GetIntValue(arcElement, "Number")
                 };
 
@@ -329,7 +331,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 var universe = new MetronInfoUniverse
                 {
                     Id = GetAttributeValue(universeElement, "id"),
-                    Name = GetNameValue(universeElement),
+                    Name = GetStringValue(universeElement, "Name"),
                     Designation = GetStringValue(universeElement, "Designation")
                 };
 
@@ -431,6 +433,22 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             return roles;
         }
 
+        private static MetronInfoCommunityRating ParseCommunityRating(XElement ratingElement)
+        {
+            var average = ratingElement == null ? null : GetStringValue(ratingElement, "AverageRating");
+
+            if (!decimal.TryParse(average, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) || value < 0 || value > 5)
+            {
+                return null;
+            }
+
+            return new MetronInfoCommunityRating
+            {
+                AverageRating = value,
+                RatingCount = GetIntValue(ratingElement, "RatingCount")
+            };
+        }
+
         private MetronAgeRating ParseAgeRating(string value)
         {
             if (value.IsNullOrWhiteSpace())
@@ -467,11 +485,6 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             var element = parent.Element(elementName);
             var value = element?.Value?.Trim();
             return value.IsNullOrWhiteSpace() ? null : value;
-        }
-
-        private static string GetNameValue(XElement parent)
-        {
-            return GetStringValue(parent, "Name") ?? GetStringValue(parent, "n");
         }
 
         private static int? GetIntValue(XElement parent, string elementName)

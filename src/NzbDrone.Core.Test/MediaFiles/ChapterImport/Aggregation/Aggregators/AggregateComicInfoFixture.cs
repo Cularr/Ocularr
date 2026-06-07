@@ -392,5 +392,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _localWork.Languages.Should().Equal(Language.Unknown);
         }
+
+        [Test]
+        public void should_not_read_embedded_number_as_chapter_of_volume_release()
+        {
+            _localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Test Manga", VolumeNumbers = new[] { 2 } };
+            _mediaInfo.Number = "2";
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
+            _localWork.FileChapterInfo.VolumeNumber.Should().Be(2);
+        }
     }
 }
