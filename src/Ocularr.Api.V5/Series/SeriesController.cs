@@ -15,6 +15,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Validation;
@@ -112,6 +113,11 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         SharedValidator.RuleFor(s => s.QualityProfileId).Cascade(CascadeMode.Stop)
             .ValidId()
             .SetValidator(qualityProfileExistsValidator);
+
+        SharedValidator.RuleFor(s => s.Language).Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(l => IsoLanguages.Get(l!) != null)
+            .WithMessage("Invalid Language value");
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.BakaId).GreaterThan(0).SetValidator(seriesExistsValidator);
