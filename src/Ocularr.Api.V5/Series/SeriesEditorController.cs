@@ -16,13 +16,15 @@ public class SeriesEditorController : Controller
     private readonly ISeriesService _seriesService;
     private readonly IManageCommandQueue _commandQueueManager;
     private readonly SeriesEditorValidator _seriesEditorValidator;
+    private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly IExternalLinkService _externalLinkService;
 
-    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, IExternalLinkService externalLinkService)
+    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, IExternalLinkService externalLinkService)
     {
         _seriesService = seriesService;
         _commandQueueManager = commandQueueManager;
         _seriesEditorValidator = seriesEditorValidator;
+        _seriesTranslationService = seriesTranslationService;
         _externalLinkService = externalLinkService;
     }
 
@@ -33,6 +35,7 @@ public class SeriesEditorController : Controller
     {
         var seriesToUpdate = _seriesService.GetSeries(resource.SeriesIds);
         var seriesToMove = new List<BulkMoveSeries>();
+        var seriesToRefresh = new List<int>();
 
         foreach (var series in seriesToUpdate)
         {
@@ -53,6 +56,11 @@ public class SeriesEditorController : Controller
 
             if (resource.Ordering.HasValue)
             {
+                if (series.Ordering != resource.Ordering.Value)
+                {
+                    seriesToRefresh.Add(series.Id);
+                }
+
                 series.Ordering = resource.Ordering.Value;
             }
 
@@ -69,6 +77,16 @@ public class SeriesEditorController : Controller
                     SeriesId = series.Id,
                     SourcePath = series.Path
                 });
+            }
+
+            if (resource.Language != null)
+            {
+                if (series.Language != resource.Language)
+                {
+                    seriesToRefresh.Add(series.Id);
+                }
+
+                series.Language = resource.Language;
             }
 
             if (resource.Tags != null)
@@ -109,6 +127,12 @@ public class SeriesEditorController : Controller
 
         var updatedSeries = _seriesService.UpdateSeries(seriesToUpdate, !resource.MoveFiles).ToResource();
 
+        if (seriesToRefresh.Any())
+        {
+            _commandQueueManager.Push(new RefreshSeriesCommand(seriesToRefresh.Distinct().ToList(), false));
+        }
+
+        updatedSeries.PopulateTranslations(_seriesTranslationService.GetTranslations());
         updatedSeries.ForEach(s => s.PopulateExternalLinks(_externalLinkService));
 
         return TypedResults.Ok(updatedSeries);

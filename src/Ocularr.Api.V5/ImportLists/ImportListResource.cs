@@ -1,5 +1,6 @@
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists;
+using NzbDrone.Core.Languages;
 using Ocularr.Api.V5.Provider;
 
 namespace Ocularr.Api.V5.ImportLists;
@@ -13,6 +14,7 @@ public class ImportListResource : ProviderResource<ImportListResource>
     public string? RootFolderPath { get; set; }
     public int QualityProfileId { get; set; }
     public Order Ordering { get; set; }
+    public Language? Language { get; set; }
     public bool VolumeFolder { get; set; }
     public ImportListType ListType { get; set; }
     public int ListOrder { get; set; }
@@ -33,6 +35,7 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         resource.RootFolderPath = definition.RootFolderPath;
         resource.QualityProfileId = definition.QualityProfileId;
         resource.Ordering = definition.Ordering;
+        resource.Language = definition.Language;
         resource.VolumeFolder = definition.VolumeFolder;
         resource.ListType = definition.ListType;
         resource.ListOrder = (int)definition.ListType;
@@ -53,6 +56,7 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         definition.RootFolderPath = resource.RootFolderPath;
         definition.QualityProfileId = resource.QualityProfileId;
         definition.Ordering = resource.Ordering;
+        definition.Language = resource.Language ?? Language.English;
         definition.VolumeFolder = resource.VolumeFolder;
         definition.ListType = resource.ListType;
         definition.MinRefreshInterval = resource.MinRefreshInterval;

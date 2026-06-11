@@ -1,4 +1,5 @@
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
 
 namespace Ocularr.Api.V5.Series;
 
@@ -9,6 +10,7 @@ public class SeriesEditorResource
     public NewItemMonitorTypes? MonitorNewItems { get; set; }
     public int? QualityProfileId { get; set; }
     public Order? Ordering { get; set; }
+    public Language? Language { get; set; }
     public bool? VolumeFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];
