@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Indexers.Torznab
             {
                 if (c.Categories.Empty() && c.MangaCategories.Empty())
                 {
-                    context.AddFailure("Either 'Categories' or 'Anime Categories' must be provided");
+                    context.AddFailure("Either 'Categories' or 'Manga Categories' must be provided");
                 }
             });
 
@@ -49,6 +49,7 @@ namespace NzbDrone.Core.Indexers.Torznab
 
         public TorznabSettings()
         {
+            MangaCategories = [7000];
             MinimumSeeders = IndexerDefaults.MINIMUM_SEEDERS;
         }
 

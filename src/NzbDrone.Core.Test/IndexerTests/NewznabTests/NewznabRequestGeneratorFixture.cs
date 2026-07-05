@@ -128,6 +128,28 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
+        public void should_use_manga_categories_for_manga_volume_search()
+        {
+            _volumeSearchCriteria.Series.SeriesType = SeriesType.Manga;
+
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
+
+            results.GetAllTiers().Select(r => r.First().Url.FullUri)
+                   .Should().OnlyContain(u => u.Contains("&cat=3,4&"));
+        }
+
+        [Test]
+        public void should_use_standard_categories_for_comic_volume_search()
+        {
+            _volumeSearchCriteria.Series.SeriesType = SeriesType.Comic;
+
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
+
+            results.GetAllTiers().Select(r => r.First().Url.FullUri)
+                   .Should().OnlyContain(u => u.Contains("&cat=1,2&"));
+        }
+
+        [Test]
         public void should_use_mode_search_for_sequential()
         {
             var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
@@ -231,6 +253,19 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages.Should().ContainSingle();
             pages.Should().Contain(p => p.Contains("q=Monkey%20Island") && !p.Contains("volume="));
+        }
+
+        [Test]
+        public void should_use_text_volume_search_when_standard_format_search_is_disabled()
+        {
+            Subject.Settings.SequentialFormatSearch = false;
+
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
+
+            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
+
+            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island%20v03"));
+            pages.Should().NotContain(p => p.Contains("volume="));
         }
 
         [Test]
@@ -477,12 +512,69 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_not_allow_volume_search_if_volume_param_is_not_allowed()
+        public void should_use_text_volume_search_if_volume_param_is_not_allowed()
         {
             _capabilities.SupportedComicSearchParameters = new[] { "q", "bakaId" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
-            results.GetTier(0).Should().HaveCount(0);
+
+            var tier0 = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
+            var tier1 = results.GetTier(1).Select(t => t.First().Url.FullUri).ToList();
+
+            tier0.Should().HaveCount(2);
+            tier0[0].Should().Contain("?t=search&").And.Contain("q=Monkey%20Island%20v01");
+            tier0[1].Should().Contain("q=Monkey%20Island%20vol%2001");
+            tier1.Should().ContainSingle().Which.Should().EndWith("q=Monkey%20Island");
+        }
+
+        [Test]
+        public void should_use_text_volume_search_for_generic_tv_search_caps()
+        {
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "season", "ep" };
+            _sequentialVolumeSearchCriteria.Series.SeriesType = SeriesType.Manhwa;
+
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
+
+            var tier0 = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
+
+            tier0.Should().Contain(p => p.Contains("?t=search&cat=3,4&") && p.Contains("q=Monkey%20Island%20v03"));
+            tier0.Should().Contain(p => p.Contains("q=Monkey%20Island%20vol%2003"));
+            results.GetTier(1).Single().First().Url.FullUri.Should().EndWith("q=Monkey%20Island");
+        }
+
+        [Test]
+        public void should_use_text_chapter_search_for_generic_tv_search_caps()
+        {
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "season", "ep" };
+            _singleChapterSearchCriteria.ChapterNumber = 12;
+
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
+
+            var urls = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
+
+            urls.Should().HaveCount(2);
+            urls[0].Should().Contain("?t=search&").And.EndWith("q=Monkey%20Island%2012");
+            urls[1].Should().EndWith("q=Monkey%20Island%20012");
+        }
+
+        [Test]
+        public void should_use_search_mode_for_feed_on_generic_indexers()
+        {
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "season", "ep" };
+
+            var page = Subject.GetRecentRequests().GetAllTiers().Single().First();
+
+            page.Url.FullUri.Should().Contain("?t=search&cat=1,2,3,4&");
+        }
+
+        [Test]
+        public void should_use_general_categories_for_manga_when_no_manga_categories_set()
+        {
+            Subject.Settings.MangaCategories = [];
+
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
+
+            results.GetTier(0).First().First().Url.FullUri.Should().Contain("&cat=1,2&");
         }
     }
 }
