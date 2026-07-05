@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -23,9 +24,14 @@ namespace NzbDrone.Core.Indexers.Nyaa
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
+            foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
             {
-                foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
+                if (searchCriteria.ChapterNumber > 0)
+                {
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+{searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
+                }
+
+                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
                 {
                     pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.ChapterNumber:00}"));
                 }
@@ -38,12 +44,14 @@ namespace NzbDrone.Core.Indexers.Nyaa
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0)
+            if (searchCriteria.VolumeNumber > 0)
             {
                 foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}"));
+                    AddVolumeRequests(pageableRequests, searchTitle, searchCriteria.VolumeNumber);
                 }
+
+                AddTitleTier(pageableRequests, searchCriteria.SceneTitles);
             }
 
             return pageableRequests;
@@ -97,10 +105,15 @@ namespace NzbDrone.Core.Indexers.Nyaa
                     // A volume title alias already identifies the volume, no need to add a volume number.
                     pageableRequests.Add(GetPagedRequests(searchTitle));
                 }
-                else if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0)
+                else if (searchCriteria.VolumeNumber > 0)
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}"));
+                    AddVolumeRequests(pageableRequests, searchTitle, searchCriteria.VolumeNumber);
                 }
+            }
+
+            if (searchCriteria.VolumeNumber > 0)
+            {
+                AddTitleTier(pageableRequests, searchCriteria.SceneTitles.Except(searchCriteria.VolumeSceneTitles, StringComparer.InvariantCultureIgnoreCase));
             }
 
             return pageableRequests;
@@ -116,6 +129,22 @@ namespace NzbDrone.Core.Indexers.Nyaa
             }
 
             return pageableRequests;
+        }
+
+        private void AddVolumeRequests(IndexerPageableRequestChain pageableRequests, string searchTitle, int volumeNumber)
+        {
+            pageableRequests.Add(GetPagedRequests($"{searchTitle}+v{volumeNumber:00}"));
+            pageableRequests.Add(GetPagedRequests($"{searchTitle}+vol+{volumeNumber:00}"));
+        }
+
+        private void AddTitleTier(IndexerPageableRequestChain pageableRequests, IEnumerable<string> titles)
+        {
+            pageableRequests.AddTier();
+
+            foreach (var searchTitle in titles.Select(PrepareQuery))
+            {
+                pageableRequests.Add(GetPagedRequests(searchTitle));
+            }
         }
 
         private IEnumerable<IndexerRequest> GetPagedRequests(string term)

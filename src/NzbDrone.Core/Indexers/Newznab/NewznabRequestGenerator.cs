@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -190,13 +191,13 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-            if (capabilities.SupportedComicSearchParameters != null)
+            if (SupportsVolumeSearch)
             {
                 pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories.Concat(Settings.MangaCategories), "tvsearch", ""));
             }
             else if (capabilities.SupportedSearchParameters != null)
             {
-                pageableRequests.Add(GetPagedRequests(MaxPages, Settings.MangaCategories, "search", ""));
+                pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories.Concat(Settings.MangaCategories), "search", ""));
             }
 
             return pageableRequests;
@@ -208,7 +209,10 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsChapterSearch)
             {
-                _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no Standard series search possible: {0}", Definition.Name);
+                if (SupportsSearch && searchCriteria.ChapterNumber > 0)
+                {
+                    AddTextRequests(pageableRequests, GetSearchCategories(searchCriteria), GetQueryTitles(searchCriteria), GetChapterSuffixes(searchCriteria.ChapterNumber));
+                }
 
                 return pageableRequests;
             }
@@ -257,7 +261,10 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsVolumeSearch)
             {
-                _logger.Debug("Indexer capabilities lacking volume query parameter, no Standard series search possible: {0}", Definition.Name);
+                if (SupportsSearch && searchCriteria.VolumeNumber > 0)
+                {
+                    AddTextVolumeRequests(pageableRequests, GetSearchCategories(searchCriteria), GetQueryTitles(searchCriteria), searchCriteria.VolumeNumber);
+                }
 
                 return pageableRequests;
             }
@@ -272,7 +279,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddComicIdPageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
             }
@@ -280,7 +287,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
             }
@@ -290,7 +297,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
             }
@@ -319,7 +326,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddComicIdPageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.ReleaseDate:yyyy}&ep={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
             }
@@ -327,7 +334,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.ReleaseDate:yyyy}&ep={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
             }
@@ -337,7 +344,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.ReleaseDate:yyyy}&ep={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
             }
@@ -366,7 +373,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddComicIdPageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.Year}");
             }
@@ -374,7 +381,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.Year}");
             }
@@ -384,7 +391,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (searchCriteria.SearchMode == SearchMode.Default)
             {
                 AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
+                    GetSearchCategories(searchCriteria),
                     searchCriteria,
                     $"&volume={searchCriteria.Year}");
             }
@@ -460,6 +467,8 @@ namespace NzbDrone.Core.Indexers.Newznab
                     $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
             }
 
+            var numberedTitles = new List<string>();
+
             foreach (var queryTitle in queryTitles)
             {
                 if (volumeQueryTitles.Contains(queryTitle, StringComparer.InvariantCultureIgnoreCase))
@@ -470,13 +479,22 @@ namespace NzbDrone.Core.Indexers.Newznab
                         "search",
                         $"&q={NewsnabifyTitle(queryTitle)}"));
                 }
-                else if (Settings.SequentialFormatSearch)
+                else if (Settings.SequentialFormatSearch && SupportsVolumeSearch)
                 {
                     pageableRequests.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
                         $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}"));
                 }
+                else
+                {
+                    numberedTitles.Add(queryTitle);
+                }
+            }
+
+            if (numberedTitles.Any())
+            {
+                AddTextVolumeRequests(pageableRequests, categories, numberedTitles, searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;
@@ -581,7 +599,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 foreach (var searchTerm in searchCriteria.SceneTitles)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
+                        categories,
                         "tvsearch",
                         $"&title={Uri.EscapeDataString(searchTerm)}{parameters}"));
                 }
@@ -592,7 +610,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 foreach (var queryTitle in queryTitles)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
+                        categories,
                         "tvsearch",
                         $"&q={NewsnabifyTitle(queryTitle)}{parameters}"));
                 }
@@ -647,9 +665,44 @@ namespace NzbDrone.Core.Indexers.Newznab
             // Manga, Manhwa, Manhua, Doujinshi → MangaCategories (manga-family indexer bucket).
             // Comic, OneShot, Unknown → general Categories.
             var seriesType = searchCriteria.Series?.SeriesType ?? SeriesType.Unknown;
-            return seriesType is SeriesType.Manga or SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Doujinshi
+            return seriesType is SeriesType.Manga or SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Doujinshi && Settings.MangaCategories.Any()
                 ? Settings.MangaCategories.ToList()
                 : Settings.Categories.ToList();
+        }
+
+        private List<string> GetQueryTitles(SearchCriteriaBase searchCriteria)
+        {
+            return TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+        }
+
+        private static string[] GetChapterSuffixes(decimal chapterNumber)
+        {
+            var number = chapterNumber.ToString("0.##", CultureInfo.InvariantCulture);
+            var padded = chapterNumber.ToString("000.##", CultureInfo.InvariantCulture);
+
+            return number == padded ? [number] : [number, padded];
+        }
+
+        private void AddTextVolumeRequests(IndexerPageableRequestChain chain, IList<int> categories, IList<string> queryTitles, int volumeNumber)
+        {
+            AddTextRequests(chain, categories, queryTitles, [$"v{volumeNumber:00}", $"vol {volumeNumber:00}"]);
+
+            chain.AddTier();
+            AddTextRequests(chain, categories, queryTitles, [string.Empty]);
+        }
+
+        private void AddTextRequests(IndexerPageableRequestChain chain, IList<int> categories, IEnumerable<string> queryTitles, IEnumerable<string> suffixes)
+        {
+            foreach (var queryTitle in queryTitles)
+            {
+                foreach (var suffix in suffixes)
+                {
+                    chain.Add(GetPagedRequests(MaxPages,
+                        categories,
+                        "search",
+                        $"&q={NewsnabifyTitle($"{queryTitle} {suffix}".Trim())}"));
+                }
+            }
         }
     }
 }

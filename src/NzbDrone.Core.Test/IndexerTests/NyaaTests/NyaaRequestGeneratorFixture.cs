@@ -44,24 +44,31 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
-        public void should_not_search_volume()
+        public void should_default_to_literature_category()
         {
-            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
-
-            results.GetAllTiers().Should().HaveCount(0);
+            new NyaaSettings().AdditionalParameters.Should().Contain("c=3_0");
         }
 
         [Test]
-        public void should_search_volume()
+        public void should_search_volume_by_short_and_long_volume_prefix()
         {
-            Subject.Settings.SequentialFormatSearch = true;
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
-            results.GetAllTiers().Should().HaveCount(1);
+            var urls = results.GetTier(0).Select(r => r.Single().Url.FullUri).ToList();
 
-            var page = results.GetAllTiers().First().First();
+            urls.Should().HaveCount(2);
+            urls[0].Should().Contain("term=Naruto+Shippuuden+v01");
+            urls[1].Should().Contain("term=Naruto+Shippuuden+vol+01");
+        }
 
-            page.Url.FullUri.Should().Contain("term=Naruto+Shippuuden+s01");
+        [Test]
+        public void should_search_chapter_by_number()
+        {
+            var criteria = new SingleChapterSearchCriteria { SceneTitles = ["Solo Leveling"], VolumeNumber = 0, ChapterNumber = 179 };
+
+            var results = Subject.GetSearchRequests(criteria);
+
+            results.GetAllTiers().SelectMany(t => t).Single().Url.FullUri.Should().Contain("term=Solo+Leveling+179");
         }
 
         [Test]
@@ -93,14 +100,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_by_standard_volume_number()
         {
-            Subject.Settings.SequentialFormatSearch = true;
             var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
-            results.GetAllTiers().Should().HaveCount(1);
+            var urls = results.GetTier(0).Select(r => r.Single().Url.FullUri).ToList();
 
-            var page = results.GetAllTiers().First().First();
-
-            page.Url.FullUri.Should().Contain("term=Naruto+Shippuuden+s03");
+            urls.Should().HaveCount(2);
+            urls[0].Should().Contain("term=Naruto+Shippuuden+v03");
+            urls[1].Should().Contain("term=Naruto+Shippuuden+vol+03");
         }
 
         [Test]
@@ -113,7 +119,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             results.GetTier(0).Should().HaveCount(1);
             results.GetTier(0).First().First().Url.FullUri.Should().Contain("term=Naruto+Shippuuden");
-            results.GetTier(0).First().First().Url.FullUri.Should().NotContain("s03");
+            results.GetTier(0).First().First().Url.FullUri.Should().NotContain("03");
         }
 
         [Test]
@@ -126,7 +132,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             results.GetTier(0).Should().HaveCount(1);
             results.GetTier(0).First().First().Url.FullUri.Should().Contain("term=Naruto+Shippuuden");
-            results.GetTier(0).First().First().Url.FullUri.Should().NotContain("s03");
+            results.GetTier(0).First().First().Url.FullUri.Should().NotContain("03");
         }
 
         [Test]
@@ -140,9 +146,19 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             var pages = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
 
-            pages.Should().HaveCount(2);
-            pages.Should().Contain(p => p.Contains("term=Naruto+s03"));
-            pages.Should().Contain(p => p.Contains("term=Naruto+Shippuuden") && !p.Contains("s03"));
+            pages.Should().HaveCount(3);
+            pages.Should().Contain(p => p.Contains("term=Naruto+v03"));
+            pages.Should().Contain(p => p.Contains("term=Naruto+vol+03"));
+            pages.Should().Contain(p => p.Contains("term=Naruto+Shippuuden") && !p.Contains("03"));
+        }
+
+        [Test]
+        public void should_fall_back_to_title_search_for_volume_packs()
+        {
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
+
+            results.Tiers.Should().Be(2);
+            results.GetTier(1).Single().Single().Url.FullUri.Should().EndWith("term=Naruto+Shippuuden");
         }
     }
 }
