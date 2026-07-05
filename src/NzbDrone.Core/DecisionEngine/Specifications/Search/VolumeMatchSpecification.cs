@@ -1,3 +1,4 @@
+using System.Linq;
 using NLog;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -35,7 +36,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
             var volumeNumber = remoteWork.ParsedWorkInfo.VolumeNumber ?? remoteWork.MappedVolumeNumber;
 
-            if (singleChapterSpec.VolumeNumber != volumeNumber)
+            if (remoteWork.ParsedWorkInfo.IsMultiVolume
+                ? !remoteWork.ParsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber)
+                : singleChapterSpec.VolumeNumber != volumeNumber)
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");
