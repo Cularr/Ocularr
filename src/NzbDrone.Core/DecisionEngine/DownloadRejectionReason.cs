@@ -78,5 +78,6 @@ public enum DownloadRejectionReason
     DiskCustomFormatScoreIncrement,
     DiskUpgradesNotAllowed,
     DiskNotUpgrade,
-    BeforeReleaseDate
+    BeforeReleaseDate,
+    NotComic
 }
