@@ -59,6 +59,17 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("BypassIfAboveCustomFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("MinimumCustomFormatScore").AsInt32().Nullable();
 
+            Insert.IntoTable("DelayProfiles").Row(new
+            {
+                EnableUsenet = 1,
+                EnableTorrent = 1,
+                PreferredProtocol = 1,
+                UsenetDelay = 0,
+                TorrentDelay = 0,
+                Order = int.MaxValue,
+                Tags = "[]"
+            });
+
             // ReleaseProfiles
             Create.TableForModel("ReleaseProfiles")
                 .WithColumn("Required").AsString().Nullable()
