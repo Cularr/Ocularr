@@ -4,7 +4,6 @@ namespace NzbDrone.Core.Download
     {
         Sabnzbd = 0,
         Blackhole = 1,
-        Pneumatic = 2,
         Nzbget = 3
     }
 }

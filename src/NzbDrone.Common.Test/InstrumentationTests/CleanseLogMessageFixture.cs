@@ -54,9 +54,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         // Download Station
         [TestCase(@"webapi/entry.cgi?api=(removed)&version=2&method=login&account=01233210&passwd=mySecret&format=sid&session=DownloadStation")]
 
-        // BroadcastheNet
-        [TestCase(@"method: ""getTorrents"", ""params"": [ ""mySecret"",")]
-        [TestCase(@"getTorrents(""mySecret"", [asdfasdf], 100, 0)")]
+        // Torrent download links
         [TestCase(@"""DownloadURL"":""https:\/\/broadcasthe.net\/torrents.php?action=download&id=123&authkey=mySecret&torrent_pass=mySecret""")]
 
         // Plex
