@@ -29,6 +29,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
             _series = Builder<Series>.CreateNew()
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {

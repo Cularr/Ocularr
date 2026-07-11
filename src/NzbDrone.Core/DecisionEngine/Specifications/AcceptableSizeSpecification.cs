@@ -37,22 +37,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var seriesPageCount = subject.Series.PagesPerChapter;
-            var totalPages = 0;
+            var totalPages = _workService.GetSeriesWorks(subject.Series.Id).GetExpectedPageCount(subject.Works, subject.Series.PagesPerChapter);
 
-            if (seriesPageCount == 0)
-            {
-                _logger.Debug("Series average pages per chapter is not set, defaulting to 30 pages per chapter");
-                seriesPageCount = 30;
-            }
-
-            // For each chapter use the page count of the chapter or fallback to the series average page count
-            foreach (var chapter in subject.Works)
-            {
-                totalPages += chapter.PageCount > 0 ? chapter.PageCount.Value : seriesPageCount;
-            }
-
-            // Reject if the page count is 0
             if (totalPages == 0)
             {
                 _logger.Debug("Page count of all chapters is 0, unable to validate size until it is available, rejecting");

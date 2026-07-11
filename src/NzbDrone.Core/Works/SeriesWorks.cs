@@ -5,6 +5,8 @@ namespace NzbDrone.Core.Works
 {
     public class SeriesWorks
     {
+        public const int DefaultPagesPerChapter = 30;
+
         public SeriesWorks()
         {
             Works = new List<Work>();
@@ -58,6 +60,15 @@ namespace NzbDrone.Core.Works
         public HashSet<int> GetRelatedIds(IEnumerable<Work> works)
         {
             return works.SelectMany(w => GetChildren(w).Concat(GetParents(w)).Append(w)).Select(w => w.Id).ToHashSet();
+        }
+
+        public int GetExpectedPageCount(IEnumerable<Work> works, int pagesPerChapter)
+        {
+            var perChapter = pagesPerChapter > 0 ? pagesPerChapter : DefaultPagesPerChapter;
+
+            int PagesOf(Work work) => work.PageCount > 0 ? work.PageCount.Value : perChapter;
+
+            return works.Sum(w => w.PageCount > 0 || !GetChildren(w).Any() ? PagesOf(w) : GetChildren(w).Sum(PagesOf));
         }
 
         public List<Work> GetChildren(Work work)
