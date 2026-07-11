@@ -8,6 +8,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine
 {
@@ -15,14 +16,16 @@ namespace NzbDrone.Core.DecisionEngine
     {
         private readonly IConfigService _configService;
         private readonly IDelayProfileService _delayProfileService;
+        private readonly SeriesWorks _seriesWorks;
 
         public delegate int CompareDelegate(DownloadDecision x, DownloadDecision y);
         public delegate int CompareDelegate<TSubject, TValue>(DownloadDecision x, DownloadDecision y);
 
-        public DownloadDecisionComparer(IConfigService configService, IDelayProfileService delayProfileService)
+        public DownloadDecisionComparer(IConfigService configService, IDelayProfileService delayProfileService, SeriesWorks seriesWorks = null)
         {
             _configService = configService;
             _delayProfileService = delayProfileService;
+            _seriesWorks = seriesWorks ?? new SeriesWorks();
         }
 
         public int Compare(DownloadDecision x, DownloadDecision y)
@@ -205,25 +208,22 @@ namespace NzbDrone.Core.DecisionEngine
                     var preferredReleaseSize = pageCount * preferredSize.Value.Megabytes();
 
                     // Calculate closest to the preferred size
-                    return Math.Abs((remoteWork.Release.Size - preferredReleaseSize).Round(200.Megabytes())) * (-1);
+                    return Math.Abs((remoteWork.Release.Size - preferredReleaseSize).Round(10.Megabytes())) * (-1);
                 }
                 else
                 {
-                    return remoteWork.Release.Size.Round(200.Megabytes());
+                    return remoteWork.Release.Size.Round(10.Megabytes());
                 }
             });
 
             return sizeCompare;
         }
 
-        private static int GetPageCount(RemoteWork remoteWork)
+        private int GetPageCount(RemoteWork remoteWork)
         {
-            if (remoteWork.Works.Count == 0)
-            {
-                return remoteWork.Series.PagesPerChapter;
-            }
-
-            return remoteWork.Works.Sum(chapter => chapter.PageCount > 0 ? chapter.PageCount.Value : remoteWork.Series.PagesPerChapter);
+            return remoteWork.Works.Count == 0
+                ? remoteWork.Series.PagesPerChapter
+                : _seriesWorks.GetExpectedPageCount(remoteWork.Works, remoteWork.Series.PagesPerChapter);
         }
     }
 }

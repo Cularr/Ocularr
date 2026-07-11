@@ -199,6 +199,28 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_estimate_volume_pages_from_its_chapters()
+        {
+            _chapter1.PageCount = 20;
+
+            _seriesWorks.GetExpectedPageCount(new[] { _volumeA }, 25).Should().Be(45);
+        }
+
+        [Test]
+        public void should_prefer_volume_page_count_when_known()
+        {
+            _volumeA.PageCount = 180;
+
+            _seriesWorks.GetExpectedPageCount(new[] { _volumeA }, 25).Should().Be(180);
+        }
+
+        [Test]
+        public void should_default_pages_per_chapter_when_unknown()
+        {
+            _seriesWorks.GetExpectedPageCount(new[] { _chapter3 }, 0).Should().Be(SeriesWorks.DefaultPagesPerChapter);
+        }
+
+        [Test]
         public void should_not_cover_volume_with_one_of_its_chapters()
         {
             _seriesWorks.CoversAll(new[] { _chapter1 }, new[] { _volumeA }).Should().BeFalse();

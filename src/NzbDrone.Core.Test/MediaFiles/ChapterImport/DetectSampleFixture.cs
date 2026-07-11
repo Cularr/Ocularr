@@ -24,6 +24,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Hierarchical)
                                      .With(s => s.PagesPerChapter = 30)

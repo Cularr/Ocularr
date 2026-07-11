@@ -495,7 +495,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             remoteWork1.Release.Size = 200.Megabytes();
 
             remoteWork2.Release.PublishDate = DateTime.UtcNow.AddDays(-150);
-            remoteWork2.Release.Size = 250.Megabytes();
+            remoteWork2.Release.Size = 204.Megabytes();
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteWork1));

@@ -1,7 +1,9 @@
 using System.IO;
+using System.Linq;
 using NLog;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
@@ -11,16 +13,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         DetectSampleResult IsSample(LocalWork localWork);
     }
 
-    // Sample detection for comic chapters, uses page count thresholds
-    // When page count is 0 or unavailable, import is NOT blocked (permissive for sparse metadata)
     public class DetectSample : IDetectSample
     {
         private readonly IComicFileInfoReader _comicFileInfoReader;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public DetectSample(IComicFileInfoReader comicFileInfoReader, Logger logger)
+        public DetectSample(IComicFileInfoReader comicFileInfoReader, IWorkService workService, Logger logger)
         {
             _comicFileInfoReader = comicFileInfoReader;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -41,7 +43,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 return DetectSampleResult.Indeterminate;
             }
 
-            var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : 30;
+            var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : SeriesWorks.DefaultPagesPerChapter;
 
             return IsSample(path, pageCount.Value, expectedPages);
         }
@@ -55,24 +57,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 return extensionResult;
             }
 
-            var expectedPages = 0;
-
-            foreach (var chapter in localWork.Works)
-            {
-                expectedPages += chapter.PageCount > 0 ? chapter.PageCount.Value : localWork.Series.PagesPerChapter;
-            }
-
             if (localWork.MediaInfo == null)
             {
                 _logger.Error("Failed to get page count from the file, make sure the file is a valid comic archive");
                 return DetectSampleResult.Indeterminate;
             }
 
-            if (expectedPages == 0)
-            {
-                _logger.Debug("Series page count is 0, defaulting to 30 pages");
-                expectedPages = 30;
-            }
+            var expectedPages = localWork.Works.Any()
+                ? _workService.GetSeriesWorks(localWork.Series.Id).GetExpectedPageCount(localWork.Works, localWork.Series.PagesPerChapter)
+                : SeriesWorks.DefaultPagesPerChapter;
 
             return IsSample(localWork.Path, localWork.MediaInfo.PageCount, expectedPages);
         }
