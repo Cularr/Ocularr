@@ -24,8 +24,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             result.Width.Should().Be(16);
             result.Height.Should().Be(24);
-            result.Format.Should().Be("AVIF");
-            result.Color.Should().Be(color);
+            result.ImageFormat.Should().Be("AVIF");
+            result.ColorProfile.Should().Be(color);
         }
 
         [TestCase(90, 90, 90, ComicColorProfile.Grayscale)]
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = ComicImageReader.Read(stream);
 
-            result.Color.Should().Be(color);
+            result.ColorProfile.Should().Be(color);
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             result.Width.Should().Be(30000);
             result.Height.Should().Be(30000);
-            result.Color.Should().Be(ComicColorProfile.Unknown);
+            result.ColorProfile.Should().Be(ComicColorProfile.Unknown);
         }
 
         [Test]

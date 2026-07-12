@@ -9,5 +9,8 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public int Height { get; set; }
         public long FileSize { get; set; }
         public ComicColorProfile ColorProfile { get; set; }
+        public bool IsCover { get; set; }
+        public byte[] TopEdge { get; set; }
+        public byte[] BottomEdge { get; set; }
     }
 }

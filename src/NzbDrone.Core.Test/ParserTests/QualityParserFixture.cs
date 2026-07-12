@@ -465,12 +465,12 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
-        [TestCase("[ScanGroup] Series Title Vol.05 (1200x1800) [Scan]", false)]
-        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (1200x1800) [スキャン]", false)]
-        [TestCase("[스캔팀] 원피스 Vol.108 (1200x1800) [스캔]", false)]
-        [TestCase("[สแกนไทย] วันพีซ Vol.108 (1200x1800) [สแกน]", false)]
-        [TestCase("[扫描组] 咒术回战 Vol.29 (1200x1800) [扫描]", false)]
-        [TestCase("[ScanGroup] Series Title Ch.001 (3840x2160) [Scan]", false)]
+        [TestCase("[ScanGroup] Series Title Vol.05 (1100x1650) [Scan]", false)]
+        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (1100x1650) [スキャン]", false)]
+        [TestCase("[스캔팀] 원피스 Vol.108 (1100x1650) [스캔]", false)]
+        [TestCase("[สแกนไทย] วันพีซ Vol.108 (1100x1650) [สแกน]", false)]
+        [TestCase("[扫描组] 咒术回战 Vol.29 (1100x1650) [扫描]", false)]
+        [TestCase("[ScanGroup] Series Title Ch.001 (2560x1440) [Scan]", false)]
         public void should_parse_scan_mq_from_wxh_height_measured(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
@@ -508,16 +508,16 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.CamELQ, proper);
         }
 
-        [TestCase("[WebGroup] 신의 탑 Ch.600 (800x5000) [WebRip]", false)]
-        [TestCase("[SeriesDex] Tower of God Ch.600 (800x5000) [WebRip]", false)]
-        [TestCase("[ทีมแปล] Manhwa Title Ch.001 (800x4000) [เว็บริป]", false)]
+        [TestCase("[WebGroup] 신의 탑 Ch.600 (720x5000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Tower of God Ch.600 (720x5000) [WebRip]", false)]
+        [TestCase("[ทีมแปล] Manhwa Title Ch.001 (720x4000) [เว็บริป]", false)]
         public void should_parse_webrip_lq_from_webtoon_strip(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
-        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (1200x4000) [WebRip]", false)]
-        [TestCase("[SeriesDex] Solo Leveling Ch.200 (1200x4000) [WebRip]", false)]
+        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (800x4000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Solo Leveling Ch.200 (800x4000) [WebRip]", false)]
         public void should_parse_webrip_mq_from_webtoon_strip(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);

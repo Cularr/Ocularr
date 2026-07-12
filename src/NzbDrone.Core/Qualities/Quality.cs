@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Qualities
@@ -152,12 +151,12 @@ namespace NzbDrone.Core.Qualities
                 new QualityDefinition(Quality.RetailLQ)      { Weight = 23, MinSize = 0.02, MaxSize = 5, PreferredSize = 0.3, GroupName = "Retail" },
                 new QualityDefinition(Quality.HybridLQ)      { Weight = 24, MinSize = 0.02, MaxSize = 5, PreferredSize = 0.3, GroupName = "Hybrid" },
                 new QualityDefinition(Quality.DigitalLQ)     { Weight = 25, MinSize = 0.02, MaxSize = 5, PreferredSize = 0.3, GroupName = "Digital" },
-                new QualityDefinition(Quality.CamMQ)         { Weight = 30, MinSize = 0.04, MaxSize = 5, PreferredSize = 0.4, GroupName = "Camera" },
-                new QualityDefinition(Quality.WebRipMQ)      { Weight = 31, MinSize = 0.04, MaxSize = 5, PreferredSize = 0.4, GroupName = "WebRip" },
-                new QualityDefinition(Quality.ScanMQ)        { Weight = 32, MinSize = 0.05, MaxSize = 8, PreferredSize = 0.6, GroupName = "Scan" },
-                new QualityDefinition(Quality.RetailMQ)      { Weight = 33, MinSize = 0.05, MaxSize = 8, PreferredSize = 0.6, GroupName = "Retail" },
-                new QualityDefinition(Quality.HybridMQ)      { Weight = 34, MinSize = 0.05, MaxSize = 8, PreferredSize = 0.6, GroupName = "Hybrid" },
-                new QualityDefinition(Quality.DigitalMQ)     { Weight = 35, MinSize = 0.05, MaxSize = 8, PreferredSize = 0.6, GroupName = "Digital" },
+                new QualityDefinition(Quality.CamMQ)         { Weight = 30, MinSize = 0.03, MaxSize = 5, PreferredSize = 0.4, GroupName = "Camera" },
+                new QualityDefinition(Quality.WebRipMQ)      { Weight = 31, MinSize = 0.03, MaxSize = 5, PreferredSize = 0.4, GroupName = "WebRip" },
+                new QualityDefinition(Quality.ScanMQ)        { Weight = 32, MinSize = 0.03, MaxSize = 8, PreferredSize = 0.6, GroupName = "Scan" },
+                new QualityDefinition(Quality.RetailMQ)      { Weight = 33, MinSize = 0.03, MaxSize = 8, PreferredSize = 0.6, GroupName = "Retail" },
+                new QualityDefinition(Quality.HybridMQ)      { Weight = 34, MinSize = 0.03, MaxSize = 8, PreferredSize = 0.6, GroupName = "Hybrid" },
+                new QualityDefinition(Quality.DigitalMQ)     { Weight = 35, MinSize = 0.03, MaxSize = 8, PreferredSize = 0.6, GroupName = "Digital" },
                 new QualityDefinition(Quality.WebRipHQ)      { Weight = 41, MinSize = 0.08, MaxSize = 10, PreferredSize = 0.8, GroupName = "WebRip" },
                 new QualityDefinition(Quality.ScanHQ)        { Weight = 42, MinSize = 0.1, MaxSize = 12, PreferredSize = 1.2, GroupName = "Scan" },
                 new QualityDefinition(Quality.RetailHQ)      { Weight = 43, MinSize = 0.1, MaxSize = 12, PreferredSize = 1.2, GroupName = "Retail" },
@@ -177,18 +176,18 @@ namespace NzbDrone.Core.Qualities
         {
             public const int ELQ_Max = 799;    // < 800px
             public const int LQ_Max = 1399;    // 800 - 1399px
-            public const int MQ_Max = 2199;    // 1400 - 2199px
-            public const int HQ_Max = 3199;    // 2200 - 3199px
+            public const int MQ_Max = 1799;    // 1400 - 1799px
+            public const int HQ_Max = 3199;    // 1800 - 3199px
             public const int UHQ_Max = 7499;   // 3200 - 7499px
         }
 
         public static class WidthThresholds
         {
             public const int ELQ_Max = 599;    // < 600px
-            public const int LQ_Max = 1099;    // 600 - 1099px
-            public const int MQ_Max = 1699;    // 1100 - 1699px
-            public const int HQ_Max = 2499;    // 1700 - 2499px
-            public const int UHQ_Max = 4999;   // 2500-4999px
+            public const int LQ_Max = 739;     // 600 - 739px
+            public const int MQ_Max = 1049;    // 740 - 1049px
+            public const int HQ_Max = 1999;    // 1050 - 1999px
+            public const int UHQ_Max = 4999;   // 2000 - 4999px
         }
 
         public static ResolutionTier GetTierFromHeight(int pixelHeight) => pixelHeight switch
@@ -232,19 +231,6 @@ namespace NzbDrone.Core.Qualities
             ResolutionTier.Vector => new DimensionRange(0, 0),
             _ => new DimensionRange(0, 9999)
         };
-
-        public static bool ShouldMeasureAgainstHeight(Series series, int height, int width)
-        {
-            // TODO: Replace with explicit ReadingDirection/Format field once MangaBaka exposes
-            // it in the API. Webtoon (vertical scroll) format will then be a Format marker.
-            // Webtoon/vertical-strip pages have extreme height:width ratios (typically > 3:1).
-            if (width > 0 && height > 0 && height > width * 3)
-            {
-                return false;
-            }
-
-            return true;
-        }
 
         public static readonly List<Quality> All;
 

@@ -12,7 +12,9 @@ namespace NzbDrone.Core.MediaFiles
         public const long MaxImageBytes = 150 * 1024 * 1024;
         public const long MaxImagePixels = 100_000_000;
 
-        public static (int Width, int Height, string Format, ComicColorProfile Color) Read(Stream source, long maxBytes = MaxImageBytes)
+        private const int ThumbnailWidth = 256;
+
+        public static ComicPageSampleModel Read(Stream source, long maxBytes = MaxImageBytes)
         {
             using var buffer = LimitedRead.ToMemory(source, maxBytes, "Image");
             try
@@ -22,12 +24,12 @@ namespace NzbDrone.Core.MediaFiles
 
                 if ((long)info.Width * info.Height > MaxImagePixels)
                 {
-                    return (info.Width, info.Height, format, ComicColorProfile.Unknown);
+                    return new ComicPageSampleModel { Width = info.Width, Height = info.Height, ImageFormat = format, ColorProfile = ComicColorProfile.Unknown };
                 }
 
                 buffer.Position = 0;
-                using var image = Image.Load<Rgba32>(new DecoderOptions { MaxFrames = 1, TargetSize = new Size(256, 256) }, buffer);
-                return (info.Width, info.Height, format, GetColor(image));
+                using var image = Image.Load<Rgba32>(new DecoderOptions { MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer);
+                return CreateSample(info.Width, info.Height, format, image);
             }
             catch (UnknownImageFormatException)
             {
@@ -37,13 +39,45 @@ namespace NzbDrone.Core.MediaFiles
 
                 if ((long)width * height > MaxImagePixels)
                 {
-                    return (width, height, "AVIF", ComicColorProfile.Unknown);
+                    return new ComicPageSampleModel { Width = width, Height = height, ImageFormat = "AVIF", ColorProfile = ComicColorProfile.Unknown };
                 }
 
-                using var thumbnail = avif.ThumbnailImage(256, height: 256);
+                var size = GetThumbnailSize(width, height);
+                using var thumbnail = avif.ThumbnailImage(size.Width, height: size.Height);
                 using var image = Image.Load<Rgba32>(thumbnail.WriteToBuffer(".png"));
-                return (width, height, "AVIF", GetColor(image));
+                return CreateSample(width, height, "AVIF", image);
             }
+        }
+
+        private static Size GetThumbnailSize(int width, int height)
+        {
+            return width <= ThumbnailWidth ? new Size(width, height) : new Size(ThumbnailWidth, Math.Max(1, (int)((long)height * ThumbnailWidth / width)));
+        }
+
+        private static ComicPageSampleModel CreateSample(int width, int height, string format, Image<Rgba32> image)
+        {
+            return new ComicPageSampleModel
+            {
+                Width = width,
+                Height = height,
+                ImageFormat = format,
+                ColorProfile = GetColor(image),
+                TopEdge = GetEdge(image, 0),
+                BottomEdge = GetEdge(image, image.Height - 1)
+            };
+        }
+
+        private static byte[] GetEdge(Image<Rgba32> image, int y)
+        {
+            var edge = new byte[ComicPageLayout.EdgeSamples];
+
+            for (var i = 0; i < edge.Length; i++)
+            {
+                var pixel = image[i * image.Width / edge.Length, y];
+                edge[i] = (byte)(((pixel.R * 299) + (pixel.G * 587) + (pixel.B * 114)) / 1000);
+            }
+
+            return edge;
         }
 
         private static ComicColorProfile GetColor(Image<Rgba32> image)

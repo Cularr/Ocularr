@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
@@ -19,7 +20,7 @@ namespace NzbDrone.Core.MediaFiles
         int? GetPageCount(string filename);
     }
 
-    public class ComicFileInfoReader : IComicFileInfoReader
+    public partial class ComicFileInfoReader : IComicFileInfoReader
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
@@ -30,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
+        private const int MaxSampleAnchors = 32;
         private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
         private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
@@ -296,8 +298,8 @@ namespace NzbDrone.Core.MediaFiles
                 var readingOrder = epub.GetReadingOrder();
                 model.PageCount = readingOrder?.Count ?? 0;
 
-                var imageRefs = epub.Content?.Images?.Local;
-                if (imageRefs?.Count > 0)
+                var imageRefs = GetEpubImagesInReadingOrder(epub.Content?.Images?.Local, readingOrder);
+                if (imageRefs.Count > 0)
                 {
                     SampleEpubImages(imageRefs, model);
                 }
@@ -363,37 +365,59 @@ namespace NzbDrone.Core.MediaFiles
             return model;
         }
 
-        private static List<int> GetSampleIndices(int count, bool zeroBased)
+        private static List<int> GetSampleIndices(int count, int anchors)
         {
-            var offset = zeroBased ? 0 : 1;
-            var indices = new List<int> { offset };
-
-            for (var i = 100; i < count; i += 100)
+            if (count < 4)
             {
-                indices.Add(i + offset);
+                return Enumerable.Range(0, count).ToList();
             }
 
-            if (count >= 2)
+            var lastAnchor = count - 3;
+            anchors = Math.Min(lastAnchor, anchors);
+            var indices = new SortedSet<int>();
+
+            for (var i = 0; i < anchors; i++)
             {
-                var mid = (count / 2) + offset;
-                var last = (count - 1) + offset;
-
-                if (!indices.Contains(mid))
-                {
-                    indices.Add(mid);
-                }
-
-                if (!indices.Contains(last))
-                {
-                    indices.Add(last);
-                }
+                var anchor = 1 + (anchors == 1 ? 0 : i * (lastAnchor - 1) / (anchors - 1));
+                indices.Add(anchor);
+                indices.Add(anchor + 1);
             }
 
-            indices.Sort();
-            return indices;
+            return indices.ToList();
         }
 
-        private static void ProcessSamples(List<SampleData> samples, ComicMediaInfoModel model)
+        private List<ComicPageSampleModel> CollectSamples(string source, int count, Func<int, ComicPageSampleModel> read)
+        {
+            var samples = new List<ComicPageSampleModel>();
+            var visited = new HashSet<int>();
+
+            for (var anchors = Math.Clamp(count / 10, 8, 16); ; anchors *= 2)
+            {
+                foreach (var idx in GetSampleIndices(count, Math.Min(anchors, MaxSampleAnchors)).Where(visited.Add))
+                {
+                    try
+                    {
+                        var sample = read(idx);
+                        if (sample != null)
+                        {
+                            sample.PageIndex = idx;
+                            samples.Add(sample);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Debug(ex, "Failed to sample {0} image {1}", source, idx);
+                    }
+                }
+
+                if (anchors >= MaxSampleAnchors || anchors >= count - 3 || !ComicPageLayout.NeedsMoreSeams(samples))
+                {
+                    return samples;
+                }
+            }
+        }
+
+        private static void ProcessSamples(List<ComicPageSampleModel> samples, ComicMediaInfoModel model)
         {
             if (samples.Count == 0)
             {
@@ -407,13 +431,14 @@ namespace NzbDrone.Core.MediaFiles
                 story = samples;
             }
 
-            var winningTier = story.GroupBy(s => Quality.ShouldMeasureAgainstHeight(null, s.Height, s.Width)
-                    ? Quality.GetTierFromHeight(s.Height) : Quality.GetTierFromWidth(s.Width))
+            model.IsWebtoon = ComicPageLayout.IsWebtoon(story);
+
+            var winningTier = story.GroupBy(s => ComicPageLayout.GetTier(s.Height, s.Width, model.IsWebtoon))
                 .OrderByDescending(g => g.Count()).First();
             var dim = winningTier.OrderBy(s => (long)s.Width * s.Height).ElementAt(winningTier.Count() / 2);
             model.ImageWidth = dim.Width;
             model.ImageHeight = dim.Height;
-            model.ImageFormat = story.GroupBy(s => s.Format).OrderByDescending(g => g.Count()).First().Key;
+            model.ImageFormat = story.GroupBy(s => s.ImageFormat).OrderByDescending(g => g.Count()).First().Key;
             if (model.ColorProfile != ComicColorProfile.Grayscale)
             {
                 model.ColorProfile = story.Count(s => s.ColorProfile == ComicColorProfile.Grayscale) > story.Count / 2
@@ -423,52 +448,25 @@ namespace NzbDrone.Core.MediaFiles
 
         private void SamplePdfImages(PdfDocument document, ComicMediaInfoModel model)
         {
-            var pageCount = document.NumberOfPages;
-            var sampleIndices = GetSampleIndices(pageCount, false);
-            var samples = new List<SampleData>();
-
-            foreach (var pageNum in sampleIndices)
+            var samples = CollectSamples("PDF", document.NumberOfPages, idx =>
             {
-                if (pageNum > pageCount)
+                var images = document.GetPage(idx + 1).GetImages().ToList();
+                if (images.Count == 0)
                 {
-                    continue;
+                    return null;
                 }
 
-                try
+                var largest = images.MaxBy(i => i.WidthInSamples * i.HeightInSamples);
+                var bpp = largest.BitsPerComponent * (largest.IsImageMask ? 1 : GetPdfColorComponents(largest));
+
+                return new ComicPageSampleModel
                 {
-                    var page = document.GetPage(pageNum);
-                    var images = page.GetImages().ToList();
-
-                    if (images.Count > 0)
-                    {
-                        var largest = images[0];
-                        var maxArea = largest.WidthInSamples * largest.HeightInSamples;
-
-                        for (var j = 1; j < images.Count; j++)
-                        {
-                            var area = images[j].WidthInSamples * images[j].HeightInSamples;
-                            if (area > maxArea)
-                            {
-                                maxArea = area;
-                                largest = images[j];
-                            }
-                        }
-
-                        var bpp = largest.BitsPerComponent * (largest.IsImageMask ? 1 : GetPdfColorComponents(largest));
-                        samples.Add(new SampleData
-                        {
-                            Width = largest.WidthInSamples,
-                            Height = largest.HeightInSamples,
-                            Format = "PDF",
-                            ColorProfile = GetColorProfile(bpp)
-                        });
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.Debug(ex, "Failed to sample PDF page {0}", pageNum);
-                }
-            }
+                    Width = largest.WidthInSamples,
+                    Height = largest.HeightInSamples,
+                    ImageFormat = "PDF",
+                    ColorProfile = GetColorProfile(bpp)
+                };
+            });
 
             if (samples.Count > 0)
             {
@@ -486,93 +484,30 @@ namespace NzbDrone.Core.MediaFiles
         private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
             var entries = _comicArchiveService.GetImageEntries(archivePath);
-            if (entries.Count == 0)
+            var samples = CollectSamples("archive", entries.Count, idx =>
             {
-                return;
-            }
-
-            var sampleIndices = GetSampleIndices(entries.Count, true);
-            var samples = new List<SampleData>();
-            var visited = new HashSet<int>();
-            void Sample(int idx)
-            {
-                if (!visited.Add(idx))
+                using var stream = _comicArchiveService.GetEntryStream(archivePath, entries[idx]);
+                if (stream == null)
                 {
-                    return;
+                    return null;
                 }
 
-                try
-                {
-                    using var stream = _comicArchiveService.GetEntryStream(archivePath, entries[idx]);
-                    if (stream == null)
-                    {
-                        return;
-                    }
-
-                    var sample = ReadSample(stream);
-                    var page = pages?.FirstOrDefault(p => p.Image == idx);
-                    sample.IsCover = page != null
-                        ? page.Type is ComicPageType.FrontCover or ComicPageType.BackCover or ComicPageType.InnerCover
-                        : (pages == null || pages.Count == 0) && entries.Count >= 4 && (idx == 0 || idx == entries.Count - 1);
-                    samples.Add(sample);
-                }
-                catch (Exception ex)
-                {
-                    _logger.Debug(ex, "Failed to sample archive image {0}", entries[idx]);
-                }
-            }
-
-            foreach (var idx in sampleIndices)
-            {
-                Sample(idx);
-            }
-
-            if (samples.Select(s => (s.Width, s.Height, s.Format, s.ColorProfile)).Distinct().Count() > 1 || samples.All(s => s.IsCover))
-            {
-                var additional = Math.Min(entries.Count, 9);
-                for (var i = 0; i < additional; i++)
-                {
-                    Sample(i * (entries.Count - 1) / Math.Max(1, additional - 1));
-                }
-            }
+                var sample = ComicImageReader.Read(stream);
+                sample.IsCover = pages?.Any(p => p.Image == idx && p.Type is ComicPageType.FrontCover or ComicPageType.BackCover or ComicPageType.InnerCover) == true;
+                return sample;
+            });
 
             ProcessSamples(samples, model);
         }
 
-        private static SampleData ReadSample(Stream stream)
-        {
-            var image = ComicImageReader.Read(stream);
-            return new SampleData { Width = image.Width, Height = image.Height, Format = image.Format, ColorProfile = image.Color };
-        }
-
         private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)
         {
-            if (imageFiles.Count == 0)
-            {
-                return;
-            }
-
             imageFiles.Sort(StringComparer.OrdinalIgnoreCase);
-            var sampleIndices = GetSampleIndices(imageFiles.Count, true);
-            var samples = new List<SampleData>();
-
-            foreach (var idx in sampleIndices)
+            var samples = CollectSamples("folder", imageFiles.Count, idx =>
             {
-                if (idx >= imageFiles.Count)
-                {
-                    continue;
-                }
-
-                try
-                {
-                    using var stream = File.OpenRead(imageFiles[idx]);
-                    samples.Add(ReadSample(stream));
-                }
-                catch (Exception ex)
-                {
-                    _logger.Debug(ex, "Failed to sample folder image {0}", imageFiles[idx]);
-                }
-            }
+                using var stream = File.OpenRead(imageFiles[idx]);
+                return ComicImageReader.Read(stream);
+            });
 
             ProcessSamples(samples, model);
         }
@@ -900,63 +835,75 @@ namespace NzbDrone.Core.MediaFiles
 
             model.PageCount = images.Count;
 
-            // Sample indices: first, every 100th, middle, last
-            var sampleIndices = GetSampleIndices(images.Count, true);
-            var samples = new List<SampleData>();
-
-            foreach (var idx in sampleIndices)
+            var samples = CollectSamples("MOBI", images.Count, idx =>
             {
-                if (idx >= images.Count)
-                {
-                    continue;
-                }
-
-                try
-                {
-                    using var imageStream = metadata.OpenImageStream(idx);
-                    if (imageStream == null)
-                    {
-                        continue;
-                    }
-
-                    samples.Add(ReadSample(imageStream));
-                }
-                catch (Exception ex)
-                {
-                    _logger.Debug(ex, "Failed to sample MOBI image index {0}", idx);
-                }
-            }
+                using var imageStream = metadata.OpenImageStream(idx);
+                return imageStream == null ? null : ComicImageReader.Read(imageStream);
+            });
 
             ProcessSamples(samples, model);
         }
 
+        private static List<EpubLocalByteContentFileRef> GetEpubImagesInReadingOrder(IReadOnlyList<EpubLocalByteContentFileRef> images, List<EpubLocalTextContentFileRef> readingOrder)
+        {
+            if (images == null || images.Count == 0)
+            {
+                return [];
+            }
+
+            var byPath = images.GroupBy(i => i.FilePath, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var ordered = new List<EpubLocalByteContentFileRef>();
+
+            foreach (var document in readingOrder ?? [])
+            {
+                var folder = document.FilePath.Contains('/') ? document.FilePath[..document.FilePath.LastIndexOf('/')] : string.Empty;
+
+                foreach (Match match in EpubImageSourceRegex().Matches(document.ReadContent() ?? string.Empty))
+                {
+                    var source = Uri.UnescapeDataString(match.Groups["src"].Value.Split('#', '?')[0]);
+                    if (byPath.TryGetValue(ResolveEpubPath(folder, source), out var image) && !ordered.Contains(image))
+                    {
+                        ordered.Add(image);
+                    }
+                }
+            }
+
+            ordered.AddRange(images.Except(ordered));
+            return ordered;
+        }
+
+        private static string ResolveEpubPath(string folder, string source)
+        {
+            var parts = new List<string>();
+
+            foreach (var part in (source.StartsWith('/') ? source : folder + "/" + source).Split('/'))
+            {
+                if (part == "..")
+                {
+                    if (parts.Count > 0)
+                    {
+                        parts.RemoveAt(parts.Count - 1);
+                    }
+                }
+                else if (part.Length > 0 && part != ".")
+                {
+                    parts.Add(part);
+                }
+            }
+
+            return string.Join('/', parts);
+        }
+
+        [GeneratedRegex(@"<(?:img|image)\b[^>]*?\s(?:src|xlink:href|href)\s*=\s*[""'](?<src>[^""']+)[""']", RegexOptions.IgnoreCase)]
+        private static partial Regex EpubImageSourceRegex();
+
         private void SampleEpubImages(IReadOnlyList<EpubLocalByteContentFileRef> imageRefs, ComicMediaInfoModel model)
         {
-            if (imageRefs.Count == 0)
+            var samples = CollectSamples("EPUB", imageRefs.Count, idx =>
             {
-                return;
-            }
-
-            var sampleIndices = GetSampleIndices(imageRefs.Count, true);
-            var samples = new List<SampleData>();
-
-            foreach (var idx in sampleIndices)
-            {
-                if (idx >= imageRefs.Count)
-                {
-                    continue;
-                }
-
-                try
-                {
-                    using var stream = imageRefs[idx].GetContentStream();
-                    samples.Add(ReadSample(stream));
-                }
-                catch (Exception ex)
-                {
-                    _logger.Debug(ex, "Failed to sample EPUB image index {0}", idx);
-                }
-            }
+                using var stream = imageRefs[idx].GetContentStream();
+                return ComicImageReader.Read(stream);
+            });
 
             ProcessSamples(samples, model);
         }
@@ -980,15 +927,6 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn(ex, "Failed to check file size for {0}", path);
                 return false;
             }
-        }
-
-        private struct SampleData
-        {
-            public int Width;
-            public int Height;
-            public string Format;
-            public ComicColorProfile ColorProfile;
-            public bool IsCover;
         }
     }
 }

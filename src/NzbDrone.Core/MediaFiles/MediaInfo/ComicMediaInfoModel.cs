@@ -25,6 +25,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public string StoryArc { get; set; }
         public string ScanInformation { get; set; }
         public bool IsRightToLeft { get; set; }
+        public bool IsWebtoon { get; set; }
 
         public string Series { get; set; }
         public int? Volume { get; set; }
