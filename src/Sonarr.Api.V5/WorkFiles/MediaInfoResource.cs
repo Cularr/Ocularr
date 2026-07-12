@@ -23,6 +23,7 @@ namespace Sonarr.Api.V5.WorkFiles
         public string? StoryArc { get; set; }
         public string? ScanInformation { get; set; }
         public bool IsRightToLeft { get; set; }
+        public bool IsWebtoon { get; set; }
         public string? ReadingDirection { get; set; }
 
         public string? Writers { get; set; }
@@ -65,6 +66,7 @@ namespace Sonarr.Api.V5.WorkFiles
                 StoryArc = model.StoryArc,
                 ScanInformation = model.ScanInformation,
                 IsRightToLeft = model.IsRightToLeft,
+                IsWebtoon = model.IsWebtoon,
                 ReadingDirection = ComicInfoFormatter.FormatReadingDirection(model),
 
                 // Creators

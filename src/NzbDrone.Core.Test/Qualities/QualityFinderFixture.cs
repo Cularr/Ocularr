@@ -7,8 +7,8 @@ namespace NzbDrone.Core.Test.Qualities
     [TestFixture]
     public class QualityFinderFixture
     {
-        [TestCase(QualitySource.WebRip, 1000, 800)]
-        [TestCase(QualitySource.Unknown, 1000, 800)]
+        [TestCase(QualitySource.WebRip, 1000, 700)]
+        [TestCase(QualitySource.Unknown, 1000, 700)]
         public void should_return_WebRipLQ(QualitySource source, int height, int width)
         {
             // Test height-based logic
@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.Qualities
             QualityFinder.FindBySourceAndResolution(source, widthTier).Should().Be(Quality.WebRipLQ);
         }
 
-        [TestCase(QualitySource.WebRip, 1600, 1400)]
-        [TestCase(QualitySource.Unknown, 1600, 1400)]
+        [TestCase(QualitySource.WebRip, 1600, 900)]
+        [TestCase(QualitySource.Unknown, 1600, 900)]
         public void should_return_WebRipMD(QualitySource source, int height, int width)
         {
             // Test height-based logic
@@ -33,8 +33,8 @@ namespace NzbDrone.Core.Test.Qualities
             QualityFinder.FindBySourceAndResolution(source, widthTier).Should().Be(Quality.WebRipMQ);
         }
 
-        [TestCase(QualitySource.WebRip, 2400, 2000)]
-        [TestCase(QualitySource.Unknown, 2400, 2000)]
+        [TestCase(QualitySource.WebRip, 2400, 1500)]
+        [TestCase(QualitySource.Unknown, 2400, 1500)]
         public void should_return_WebRipHQ(QualitySource source, int height, int width)
         {
             // Test height-based logic

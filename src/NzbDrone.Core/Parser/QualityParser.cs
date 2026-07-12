@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser
@@ -285,12 +286,7 @@ namespace NzbDrone.Core.Parser
                 var width = int.Parse(wxhMatch.Groups["width"].Value);
                 var height = int.Parse(wxhMatch.Groups["height"].Value);
 
-                if (Quality.ShouldMeasureAgainstHeight(null, height, width))
-                {
-                    return Quality.GetTierFromHeight(height);
-                }
-
-                return Quality.GetTierFromWidth(width);
+                return ComicPageLayout.GetTier(height, width, false);
             }
 
             var match = ResolutionRegex().Match(name);

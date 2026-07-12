@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
@@ -9,6 +11,8 @@ using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -880,6 +884,175 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.ImageWidth.Should().Be(640);
             result.ImageHeight.Should().Be(960);
             result.ImageFormat.Should().BeEquivalentTo("Jpeg");
+        }
+
+        [Test]
+        public void should_detect_webtoon_when_art_continues_across_pages()
+        {
+            GivenArchivePages(SliceStrip(800, 1500, 1650, 1800, 2000, 1450, 1700, 2100, 1550, 1900, 1600, 1750, 1500));
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.IsWebtoon.Should().BeTrue();
+            ComicPageLayout.GetTier(result.ImageHeight, result.ImageWidth, result.IsWebtoon).Should().Be(ResolutionTier.MQ);
+        }
+
+        [Test]
+        public void should_detect_webtoon_when_first_and_last_pages_differ()
+        {
+            var pages = SliceStrip(800, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200);
+            pages[0] = CreateColorJpegBytes(1600, 2400);
+            pages[^1] = CreateColorJpegBytes(1000, 600);
+            GivenArchivePages(pages);
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.IsWebtoon.Should().BeTrue();
+            result.ImageWidth.Should().Be(800);
+        }
+
+        [Test]
+        public void should_detect_webtoon_when_pages_are_long_strips()
+        {
+            GivenArchivePages(SliceStrip(720, 9000, 9000, 9000));
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.IsWebtoon.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_detect_webtoon_for_separate_manga_pages()
+        {
+            GivenArchivePages(Enumerable.Range(0, 40).Select(i => CreatePageBytes(1500, 2250, i % 2 == 0)).ToArray());
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.IsWebtoon.Should().BeFalse();
+            ComicPageLayout.GetTier(result.ImageHeight, result.ImageWidth, result.IsWebtoon).Should().Be(ResolutionTier.HQ);
+        }
+
+        [Test]
+        public void should_not_detect_webtoon_for_manga_with_spreads()
+        {
+            GivenArchivePages(Enumerable.Range(0, 40).Select(i => CreatePageBytes(i % 5 == 0 ? 3000 : 1500, 2250, i % 2 == 0)).ToArray());
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.IsWebtoon.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_sample_epub_images_in_reading_order()
+        {
+            var pages = SliceStrip(800, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200);
+            var path = Path.Combine(TempFolder, "strip.epub");
+
+            using (var epub = ZipFile.Open(path, ZipArchiveMode.Create))
+            {
+                var spine = string.Concat(pages.Select((_, i) => $"<itemref idref=\"p{i}\"/>"));
+                var manifest = string.Concat(pages.Select((_, i) => $"<item id=\"p{i}\" href=\"text/p{i}.xhtml\" media-type=\"application/xhtml+xml\"/>")) +
+                               string.Concat(pages.Select((_, i) => $"<item id=\"i{i}\" href=\"images/i{i}.png\" media-type=\"image/png\"/>").Reverse());
+
+                WriteEntry(epub, "mimetype", "application/epub+zip", CompressionLevel.NoCompression);
+                WriteEntry(epub, "META-INF/container.xml", "<?xml version=\"1.0\"?><container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>");
+                WriteEntry(epub, "OEBPS/content.opf", $"<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">strip</dc:identifier><dc:title>Strip</dc:title><dc:language>en</dc:language></metadata><manifest><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>{manifest}</manifest><spine>{spine}</spine></package>");
+
+                WriteEntry(epub, "OEBPS/nav.xhtml", "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\"><head><title>Nav</title></head><body><nav epub:type=\"toc\"><ol><li><a href=\"text/p0.xhtml\">Start</a></li></ol></nav></body></html>");
+
+                for (var i = 0; i < pages.Length; i++)
+                {
+                    WriteEntry(epub, $"OEBPS/text/p{i}.xhtml", $"<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>{i}</title></head><body><img src=\"../images/i{i}.png\"/></body></html>");
+                    using var stream = epub.CreateEntry($"OEBPS/images/i{i}.png").Open();
+                    stream.Write(pages[i]);
+                }
+            }
+
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
+
+            var result = Subject.GetComicInfo(path);
+
+            result.IsWebtoon.Should().BeTrue();
+        }
+
+        private static void WriteEntry(ZipArchive archive, string name, string content, CompressionLevel level = CompressionLevel.Optimal)
+        {
+            using var writer = new StreamWriter(archive.CreateEntry(name, level).Open());
+            writer.Write(content);
+        }
+
+        private void GivenArchivePages(params byte[][] pages)
+        {
+            var comicInfo = new ComicInfoModel { Series = "Test" };
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { ComicInfo = comicInfo });
+
+            var entries = pages.Select((_, i) => $"page{i:000}.png").ToList();
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.GetImageEntries(ArchivePath))
+                .Returns(entries);
+
+            for (var i = 0; i < pages.Length; i++)
+            {
+                var bytes = pages[i];
+                Mocker.GetMock<IComicArchiveService>()
+                    .Setup(s => s.GetEntryStream(ArchivePath, entries[i]))
+                    .Returns(() => new MemoryStream(bytes));
+            }
+        }
+
+        private static byte[][] SliceStrip(int width, params int[] heights)
+        {
+            using var strip = new Image<Rgb24>(width, heights.Sum());
+            strip.ProcessPixelRows(accessor =>
+            {
+                for (var y = 0; y < accessor.Height; y++)
+                {
+                    var row = accessor.GetRowSpan(y);
+
+                    for (var x = 0; x < row.Length; x++)
+                    {
+                        var shade = (byte)(x * 255 / width);
+                        row[x] = new Rgb24(shade, shade, (byte)((y / 8) % 256));
+                    }
+                }
+            });
+
+            var top = 0;
+            return heights.Select(height =>
+            {
+                using var page = strip.Clone(c => c.Crop(new Rectangle(0, top, width, height)));
+                top += height;
+                using var ms = new MemoryStream();
+                page.SaveAsPng(ms);
+                return ms.ToArray();
+            }).ToArray();
+        }
+
+        private static byte[] CreatePageBytes(int width, int height, bool mirrored)
+        {
+            using var image = new Image<Rgb24>(width, height);
+            image.ProcessPixelRows(accessor =>
+            {
+                for (var y = 0; y < accessor.Height; y++)
+                {
+                    var row = accessor.GetRowSpan(y);
+
+                    for (var x = 0; x < row.Length; x++)
+                    {
+                        var shade = (byte)(x * 255 / width);
+                        row[x] = new Rgb24(mirrored ? (byte)(255 - shade) : shade, 0, 0);
+                    }
+                }
+            });
+
+            using var ms = new MemoryStream();
+            image.SaveAsPng(ms);
+            return ms.ToArray();
         }
 
         [Test]
