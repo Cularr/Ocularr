@@ -88,7 +88,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
             var items = seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
 
-            if (!volumeNumber.HasValue)
+            if (!volumeNumber.HasValue && directoryInfo.Exists)
             {
                 var mediaFiles = _diskScanService.FilterPaths(series.Path, _diskScanService.GetMediaFiles(series.Path)).ToList();
                 var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, seriesFiles, series);
