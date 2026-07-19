@@ -415,7 +415,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Series_Path", series.Path);
             environmentVariables.Add("Sonarr_Series_BakaId", series.BakaId.ToString());
 
-            foreach (var link in _externalLinkService.GetBySeriesId(series.Id))
+            foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {
                 environmentVariables.Add($"Sonarr_Series_{link.Name}Id", link.ExternalId);
             }

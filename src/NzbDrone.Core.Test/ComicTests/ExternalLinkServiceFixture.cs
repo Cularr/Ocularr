@@ -6,6 +6,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.ComicTests
@@ -195,15 +196,12 @@ namespace NzbDrone.Core.Test.ComicTests
             GivenExternalLinks(
                 new ExternalLink { Id = 1, SeriesId = 1, Name = "MAL", ExternalId = "old" });
 
-            // Populate cache with initial data
             Subject.GetBySeriesId(1);
 
-            // Set up repo for sync — no existing links to process
             Mocker.GetMock<IExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink>());
 
-            // After sync, LoadCache will fetch fresh data
             Mocker.GetMock<IExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>
@@ -211,7 +209,7 @@ namespace NzbDrone.Core.Test.ComicTests
                     new ExternalLink { Id = 2, SeriesId = 1, Name = "MAL", ExternalId = "new" }
                 });
 
-            Subject.SyncExternalLinksForSeries(1, new List<ExternalLink>());
+            Subject.SyncExternalLinksForSeries(1, new List<ExternalLink> { new ExternalLink { Name = "MAL", ExternalId = "new" } });
 
             var result = Subject.GetBySeriesId(1);
 
@@ -252,6 +250,41 @@ namespace NzbDrone.Core.Test.ComicTests
 
             Mocker.GetMock<IExternalLinkRepository>()
                 .Verify(r => r.DeleteMany(It.Is<List<int>>(ids => ids.Count == 1 && ids[0] == 2)), Times.Once());
+        }
+
+        [Test]
+        public void should_not_write_unchanged_links_on_sync()
+        {
+            var existingLink = new ExternalLink { Id = 5, SeriesId = 1, Name = "MAL", ExternalId = "123", Url = "https://myanimelist.net/manga/123" };
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Setup(r => r.GetBySeriesId(1))
+                .Returns(new List<ExternalLink> { existingLink });
+
+            Subject.SyncExternalLinksForSeries(1, new List<ExternalLink>
+            {
+                new ExternalLink { Name = "MAL", ExternalId = "123", Url = "https://myanimelist.net/manga/123" }
+            });
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Verify(r => r.InsertMany(It.Is<List<ExternalLink>>(l => l.Count > 0)), Times.Never());
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Verify(r => r.UpdateMany(It.Is<List<ExternalLink>>(l => l.Count > 0)), Times.Never());
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Verify(r => r.DeleteMany(It.Is<List<int>>(l => l.Count > 0)), Times.Never());
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Verify(r => r.All(), Times.Never());
+        }
+
+        [Test]
+        public void should_delete_links_when_series_deleted()
+        {
+            var series = new Series { Id = 7 };
+
+            Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { series }, false, false));
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Verify(r => r.DeleteBySeriesId(7), Times.Once());
         }
 
         [Test]

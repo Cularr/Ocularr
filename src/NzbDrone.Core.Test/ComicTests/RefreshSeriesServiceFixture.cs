@@ -59,11 +59,9 @@ namespace NzbDrone.Core.Test.TvTests
                 new ExternalLink { Name = "AniList", ExternalId = "67890", Url = "https://anilist.co/manga/67890" }
             };
 
-            Mocker.GetMock<IProvideExternalLinks>()
-                .Setup(s => s.GetExternalLinks(_series.BakaId))
-                .Returns(externalLinks);
-
-            GivenNewSeriesInfo(newSeriesInfo);
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
+                  .Returns(new SeriesInfo { Series = newSeriesInfo, ExternalLinks = externalLinks });
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 

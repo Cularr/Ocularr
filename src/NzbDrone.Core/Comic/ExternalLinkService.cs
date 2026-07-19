@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
+using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Comic
 {
@@ -17,7 +19,7 @@ namespace NzbDrone.Core.Comic
         void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks);
     }
 
-    public class ExternalLinkService : IExternalLinkService
+    public class ExternalLinkService : IExternalLinkService, IHandleAsync<SeriesDeletedEvent>
     {
         private readonly IExternalLinkRepository _externalLinkRepository;
         private readonly Lazy<ISeriesService> _seriesService;
@@ -83,32 +85,54 @@ namespace NzbDrone.Core.Comic
         {
             _logger.Debug("Syncing {0} external links for series {1}", externalLinks.Count, seriesId);
 
-            var existingLinks = _externalLinkRepository.GetBySeriesId(seriesId);
-            var newLinks = externalLinks.Where(l => l.Id == 0).ToList();
-            var updatedLinks = externalLinks.Where(l => l.Id > 0).ToList();
-            var deletedLinks = existingLinks.Where(e => !externalLinks.Any(l => l.Id == e.Id)).ToList();
+            var storedLinks = _externalLinkRepository.GetBySeriesId(seriesId);
+            var existingLinks = storedLinks.DistinctBy(LinkKey).ToDictionary(LinkKey);
+            var deletedLinks = storedLinks.Except(existingLinks.Values).ToList();
+            var newLinks = new List<ExternalLink>();
+            var updatedLinks = new List<ExternalLink>();
 
-            if (newLinks.Any())
+            foreach (var link in externalLinks.DistinctBy(LinkKey))
             {
-                foreach (var link in newLinks)
+                if (!existingLinks.Remove(LinkKey(link), out var existing))
                 {
                     link.SeriesId = seriesId;
+                    newLinks.Add(link);
+                    continue;
                 }
 
-                _externalLinkRepository.InsertMany(newLinks);
+                if (existing.Url != link.Url || existing.RelationshipType != link.RelationshipType)
+                {
+                    existing.Url = link.Url;
+                    existing.RelationshipType = link.RelationshipType;
+                    updatedLinks.Add(existing);
+                }
             }
 
-            if (updatedLinks.Any())
-            {
-                _externalLinkRepository.UpdateMany(updatedLinks);
-            }
+            deletedLinks.AddRange(existingLinks.Values);
 
-            if (deletedLinks.Any())
+            _externalLinkRepository.InsertMany(newLinks);
+            _externalLinkRepository.UpdateMany(updatedLinks);
+            _externalLinkRepository.DeleteMany(deletedLinks.Select(l => l.Id).ToList());
+
+            if (newLinks.Any() || updatedLinks.Any() || deletedLinks.Any())
             {
-                _externalLinkRepository.DeleteMany(deletedLinks.Select(l => l.Id).ToList());
+                LoadCache();
+            }
+        }
+
+        public void HandleAsync(SeriesDeletedEvent message)
+        {
+            foreach (var series in message.Series)
+            {
+                _externalLinkRepository.DeleteBySeriesId(series.Id);
             }
 
             LoadCache();
+        }
+
+        private static string LinkKey(ExternalLink link)
+        {
+            return $"{link.Name}|{link.ExternalId ?? link.Url}";
         }
 
         private void LoadCache()

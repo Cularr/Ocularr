@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                 var links = _externalLinkService.GetBySeriesId(historySeries.Id);
                                 if (links.Any())
                                 {
-                                    historyExternalIds = links.ToDictionary(l => l.Name, l => l.ExternalId);
+                                    historyExternalIds = links.GroupBy(l => l.Name).ToDictionary(g => g.Key, g => g.First().ExternalId);
                                 }
                             }
                         }

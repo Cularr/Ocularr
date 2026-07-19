@@ -23,7 +23,6 @@ namespace NzbDrone.Core.Comic
     public class RefreshSeriesService : IExecute<RefreshSeriesCommand>
     {
         private readonly IProvideSeriesInfo _seriesInfo;
-        private readonly IProvideExternalLinks _externalLinksProvider;
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
         private readonly IRefreshWorkService _refreshWorkService;
@@ -38,7 +37,6 @@ namespace NzbDrone.Core.Comic
         private readonly Logger _logger;
 
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
-                                    IProvideExternalLinks externalLinksProvider,
                                     ISeriesService seriesService,
                                     IExternalLinkService externalLinkService,
                                     IRefreshWorkService refreshWorkService,
@@ -53,7 +51,6 @@ namespace NzbDrone.Core.Comic
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
-            _externalLinksProvider = externalLinksProvider;
             _seriesService = seriesService;
             _externalLinkService = externalLinkService;
             _refreshWorkService = refreshWorkService;
@@ -150,11 +147,7 @@ namespace NzbDrone.Core.Comic
 
             _comicTagService.SyncTags(changedWorks);
 
-            // External links are already included in the GetSeriesInfo response from Gutter API.
-            // However, they're not currently mapped in MapSeries, so we fetch them separately.
-            // TODO: Map external links in GutterProxy.MapSeries to avoid this duplicate API call.
-            var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
-            _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
+            _externalLinkService.SyncExternalLinksForSeries(series.Id, info.ExternalLinks);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
