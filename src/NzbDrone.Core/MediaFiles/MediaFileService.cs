@@ -20,8 +20,9 @@ namespace NzbDrone.Core.MediaFiles
         List<WorkFile> GetFilesBySeries(int seriesId);
         List<WorkFile> GetFilesBySeriesIds(List<int> seriesIds);
         List<WorkFile> GetFilesByWork(int workId);
-        List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
+        List<WorkFile> GetFilesByWorks(List<int> workIds);
         ILookup<int, WorkFile> GetFilesGroupedByWork(List<int> workIds);
+        List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<WorkFile> GetFiles(IEnumerable<int> ids);
         List<WorkFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Series series);
@@ -88,6 +89,11 @@ namespace NzbDrone.Core.MediaFiles
         public List<WorkFile> GetFilesByWork(int workId)
         {
             return _mediaFileRepository.GetFilesByWork(workId);
+        }
+
+        public List<WorkFile> GetFilesByWorks(List<int> workIds)
+        {
+            return _mediaFileRepository.GetFilesByWorks(workIds);
         }
 
         public List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber)

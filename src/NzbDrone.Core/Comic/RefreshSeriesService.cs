@@ -5,6 +5,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
@@ -32,7 +33,7 @@ namespace NzbDrone.Core.Comic
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly IComicTagService _comicTagService;
-        private readonly IMediaFileService _mediaFileService;
+        private readonly IWorkService _workService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
@@ -47,7 +48,7 @@ namespace NzbDrone.Core.Comic
                                     IConfigService configService,
                                     ICommandResultReporter commandResultReporter,
                                     IComicTagService comicTagService,
-                                    IMediaFileService mediaFileService,
+                                    IWorkService workService,
                                     ISceneMappingService sceneMappingService,
                                     Logger logger)
         {
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Comic
             _configService = configService;
             _commandResultReporter = commandResultReporter;
             _comicTagService = comicTagService;
-            _mediaFileService = mediaFileService;
+            _workService = workService;
             _sceneMappingService = sceneMappingService;
             _logger = logger;
         }
@@ -95,6 +96,7 @@ namespace NzbDrone.Core.Comic
             }
 
             var seriesInfo = info.Series;
+            var oldTagData = GetTagData(series);
 
             if (series.BakaId != seriesInfo.BakaId)
             {
@@ -135,10 +137,18 @@ namespace NzbDrone.Core.Comic
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            _refreshWorkService.RefreshWorks(series, info);
+            var changedWorks = _refreshWorkService.RefreshWorks(series, info);
             _sceneMappingService.UpdateMappings(series.BakaId, info.AlternateTitles);
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
+
+            if (GetTagData(series) != oldTagData)
+            {
+                _logger.Debug("Forcing tag update due to series updates");
+                changedWorks = _workService.GetWorksBySeries(series.Id);
+            }
+
+            _comicTagService.SyncTags(changedWorks);
 
             // External links are already included in the GetSeriesInfo response from Gutter API.
             // However, they're not currently mapped in MapSeries, so we fetch them separately.
@@ -150,6 +160,23 @@ namespace NzbDrone.Core.Comic
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
 
             return series;
+        }
+
+        private static string GetTagData(Series series)
+        {
+            return new
+            {
+                series.Title,
+                series.Year,
+                series.Status,
+                series.SelectedCollectionId,
+                series.Overview,
+                series.OriginalLanguage,
+                series.Publishers,
+                series.Creators,
+                series.Genres,
+                series.ContentRating
+            }.ToJson();
         }
 
         private void RescanSeries(Series series, bool isNew, CommandTrigger trigger)
@@ -195,22 +222,6 @@ namespace NzbDrone.Core.Comic
             }
         }
 
-        private void SyncFileTags(Series series)
-        {
-            if (_configService.WriteComicTags != WriteComicTagsType.Sync)
-            {
-                return;
-            }
-
-            _logger.Debug("Syncing file tags for series: {0}", series.Title);
-            var workFiles = _mediaFileService.GetFilesBySeries(series.Id);
-
-            if (workFiles.Any())
-            {
-                _comicTagService.SyncTags(workFiles);
-            }
-        }
-
         public void Execute(RefreshSeriesCommand message)
         {
             var trigger = message.Trigger;
@@ -228,7 +239,6 @@ namespace NzbDrone.Core.Comic
                         series = RefreshSeriesInfo(seriesId);
                         UpdateTags(series);
                         RescanSeries(series, isNew, trigger);
-                        SyncFileTags(series);
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -243,7 +253,6 @@ namespace NzbDrone.Core.Comic
                         _logger.Error(e, "Couldn't refresh info for {0}", series);
                         UpdateTags(series);
                         RescanSeries(series, isNew, trigger);
-                        SyncFileTags(series);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other series if needed.
@@ -276,7 +285,6 @@ namespace NzbDrone.Core.Comic
 
                         UpdateTags(series);
                         RescanSeries(seriesLocal, false, trigger);
-                        SyncFileTags(seriesLocal);
                     }
                     else
                     {

@@ -429,7 +429,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             {
                 "everyone" or "all ages" or "g" or "kids" or "e" => MetronAgeRating.Everyone,
                 "teen" or "t" or "pg" or "12+" => MetronAgeRating.Teen,
-                "teen plus" or "t+" or "15+" or "pg-13" => MetronAgeRating.TeenPlus,
+                "teen plus" or "t+" or "15+" or "ma15+" or "pg-13" => MetronAgeRating.TeenPlus,
                 "mature" or "mature 17+" or "m" or "17+" or "r" => MetronAgeRating.Mature,
                 "explicit" or "x" or "nc-17" => MetronAgeRating.Explicit,
                 "adult" or "adults only" or "adults only 18+" or "18+" or "xxx" => MetronAgeRating.Adult,

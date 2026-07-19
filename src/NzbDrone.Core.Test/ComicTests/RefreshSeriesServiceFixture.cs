@@ -12,6 +12,7 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
@@ -68,6 +69,29 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IExternalLinkService>()
                 .Verify(v => v.SyncExternalLinksForSeries(_series.Id, externalLinks), Times.Once());
+        }
+
+        [Test]
+        public void should_sync_tags_of_all_works_when_series_status_changes()
+        {
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.Status = SeriesStatusType.Completed;
+            var works = new List<Work> { new Work { Id = 1 }, new Work { Id = 2 } };
+
+            GivenNewSeriesInfo(newSeriesInfo);
+
+            Mocker.GetMock<IRefreshWorkService>()
+                  .Setup(s => s.RefreshWorks(It.IsAny<Series>(), It.IsAny<SeriesInfo>()))
+                  .Returns(new List<Work>());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(_series.Id))
+                  .Returns(works);
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<IComicTagService>()
+                .Verify(v => v.SyncTags(works), Times.Once());
         }
 
         [Test]

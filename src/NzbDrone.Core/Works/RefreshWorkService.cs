@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Works
 {
     public interface IRefreshWorkService
     {
-        void RefreshWorks(Series series, SeriesInfo seriesInfo);
+        List<Work> RefreshWorks(Series series, SeriesInfo seriesInfo);
     }
 
     public class RefreshWorkService : IRefreshWorkService
@@ -51,15 +51,15 @@ namespace NzbDrone.Core.Works
             _logger = logger;
         }
 
-        public void RefreshWorks(Series series, SeriesInfo seriesInfo)
+        public List<Work> RefreshWorks(Series series, SeriesInfo seriesInfo)
         {
             if (seriesInfo.Works.Count == 0)
             {
                 _logger.Warn("No works received for {0}, keeping existing works", series);
-                return;
+                return new List<Work>();
             }
 
-            var works = SyncWorks(series, seriesInfo.Works, out var added, out var updated, out var removed);
+            var works = SyncWorks(series, seriesInfo.Works, out var added, out var updated, out var removed, out var changed);
             SyncCollections(series, seriesInfo.Collections, works);
             var bindings = SyncBindings(series, seriesInfo.Bindings, works);
             MonitorAddedByVolume(added, bindings, works);
@@ -68,14 +68,17 @@ namespace NzbDrone.Core.Works
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
             _logger.Debug("Finished work refresh for {0}", series);
+
+            return changed;
         }
 
-        private Dictionary<Guid, Work> SyncWorks(Series series, List<Work> remoteWorks, out List<Work> added, out List<Work> updated, out List<Work> removed)
+        private Dictionary<Guid, Work> SyncWorks(Series series, List<Work> remoteWorks, out List<Work> added, out List<Work> updated, out List<Work> removed, out List<Work> changed)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
             var monitorNew = existing.Count == 0 ? series.Monitored : series.MonitorNewItems == NewItemMonitorTypes.All;
             var toInsert = new List<Work>();
             var toUpdate = new List<Work>();
+            var toChange = new List<Work>();
             var result = new Dictionary<Guid, Work>();
 
             foreach (var remote in remoteWorks.DistinctBy(w => w.ForeignWorkId))
@@ -83,6 +86,11 @@ namespace NzbDrone.Core.Works
                 if (existing.Remove(remote.ForeignWorkId, out var work))
                 {
                     toUpdate.Add(work);
+
+                    if (HasTagChanges(work, remote))
+                    {
+                        toChange.Add(work);
+                    }
                 }
                 else
                 {
@@ -120,8 +128,19 @@ namespace NzbDrone.Core.Works
             added = toInsert;
             updated = toUpdate;
             removed = existing.Values.ToList();
+            changed = toChange;
 
             return result;
+        }
+
+        private static bool HasTagChanges(Work work, Work remote)
+        {
+            return work.Kind != remote.Kind ||
+                   work.Number != remote.Number ||
+                   work.NumberLabel != remote.NumberLabel ||
+                   work.Title != remote.Title ||
+                   work.Overview != remote.Overview ||
+                   work.ReleaseDate != remote.ReleaseDate;
         }
 
         private void SyncCollections(Series series, List<ForeignWorkCollection> remoteCollections, Dictionary<Guid, Work> works)

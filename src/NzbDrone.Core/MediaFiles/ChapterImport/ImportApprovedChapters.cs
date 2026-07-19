@@ -182,6 +182,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                         {
                             _mediaFileService.Delete(previousFile, DeleteMediaFileReason.ManualOverride);
                         }
+
+                        try
+                        {
+                            _comicTagService.WriteTags(workFile, false);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Warn(ex, "Failed to write tags for {0}", workFile.Path);
+                        }
                     }
 
                     workFile = _mediaFileService.Add(workFile);
@@ -206,15 +215,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     }
 
                     _eventAggregator.PublishEvent(new ChapterImportedEvent(localWork, workFile, oldFiles, newDownload, downloadClientItem));
-
-                    try
-                    {
-                        _comicTagService.WriteTags(workFile, newDownload);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Warn(ex, "Failed to write metadata tags for {0}", workFile.Path);
-                    }
                 }
                 catch (RootFolderNotFoundException e)
                 {
