@@ -14,6 +14,7 @@ namespace NzbDrone.Core.MetadataSource
             Bindings = new List<ForeignWorkBinding>();
             Collections = new List<ForeignWorkCollection>();
             AlternateTitles = new List<SceneMapping>();
+            ExternalLinks = new List<ExternalLink>();
         }
 
         public Series Series { get; set; }
@@ -21,6 +22,7 @@ namespace NzbDrone.Core.MetadataSource
         public List<ForeignWorkBinding> Bindings { get; set; }
         public List<ForeignWorkCollection> Collections { get; set; }
         public List<SceneMapping> AlternateTitles { get; set; }
+        public List<ExternalLink> ExternalLinks { get; set; }
     }
 
     public record ForeignWorkBinding(Guid ParentWorkId, Guid ChildWorkId);

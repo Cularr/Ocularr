@@ -21,7 +21,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     public class GutterProxy(IHttpClient httpClient,
                         IOcularrCloudRequestBuilder requestBuilder,
                         ISeriesService seriesService,
-                        Logger logger) : IProvideSeriesInfo, IProvideExternalLinks, ISearchForNewSeries
+                        Logger logger) : IProvideSeriesInfo, ISearchForNewSeries
     {
         private readonly IHttpClient _httpClient = httpClient;
         private readonly Logger _logger = logger;
@@ -126,32 +126,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 _logger.Warn(ex);
                 throw new GutterException("Search for '{0}' failed. Invalid response received from Gutter. {1}", ex, title, ex.Message);
             }
-        }
-
-        public List<ExternalLink> GetExternalLinks(int bakaSeriesId)
-        {
-            var httpRequest = _requestBuilder.Create()
-                                             .SetSegment("route", $"series/{bakaSeriesId}")
-                                             .Build();
-
-            httpRequest.AllowAutoRedirect = true;
-            httpRequest.SuppressHttpError = true;
-
-            var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
-
-            if (httpResponse.HasHttpError)
-            {
-                if (httpResponse.StatusCode == HttpStatusCode.NotFound)
-                {
-                    return [];
-                }
-                else
-                {
-                    throw new HttpException(httpRequest, httpResponse);
-                }
-            }
-
-            return MapExternalLinks(httpResponse.Resource);
         }
 
         private List<Series> SearchByPrefix(string routeSuffix)
@@ -309,7 +283,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         {
             var info = new SeriesInfo
             {
-                Series = MapSeries(resource)
+                Series = MapSeries(resource),
+                ExternalLinks = MapExternalLinks(resource)
             };
 
             info.AlternateTitles = (resource.AlternativeTitles ?? new List<AlternativeTitleResource>())

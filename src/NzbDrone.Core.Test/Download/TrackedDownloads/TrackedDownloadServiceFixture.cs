@@ -229,6 +229,82 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
+        public void should_parse_as_special_when_series_has_several_links_from_one_provider()
+        {
+            var remoteWork = new RemoteWork
+            {
+                Series = new Series() { Id = 5 },
+                Works = new List<Work> { new Work { Id = 4 } },
+                ParsedWorkInfo = new ParsedWorkInfo()
+                {
+                    SeriesTitle = "Comic Series",
+                    VolumeNumber = 0,
+                    ChapterNumbers = new decimal[] { 1 }
+                },
+            };
+
+            Mocker.GetMock<IHistoryService>()
+                .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
+                .Returns(new List<ChapterHistory>()
+                {
+                 new ChapterHistory()
+                {
+                     DownloadId = "35238",
+                     SourceTitle = "Comic Series Special",
+                     SeriesId = 5,
+                     WorkId = 4
+                }
+                });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Returns(remoteWork);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(5))
+                  .Returns(remoteWork.Series);
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(5))
+                  .Returns(new List<ExternalLink>
+                  {
+                      new ExternalLink { Name = "MyAnimeList", ExternalId = "1" },
+                      new ExternalLink { Name = "MyAnimeList", ExternalId = "2" }
+                  });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedWorkInfo>(), It.IsAny<string>(), It.IsAny<int>(), null, It.Is<Dictionary<string, string>>(d => d["MyAnimeList"] == "1")))
+                  .Returns(remoteWork.ParsedWorkInfo);
+
+            var client = new DownloadClientDefinition()
+            {
+                Id = 1,
+                Protocol = DownloadProtocol.Torrent
+            };
+
+            var item = new DownloadClientItem()
+            {
+                Title = "The torrent release folder",
+                DownloadId = "35238",
+                DownloadClientInfo = new DownloadClientItemClientInfo
+                {
+                    Protocol = client.Protocol,
+                    Id = client.Id,
+                    Name = client.Name
+                }
+            };
+
+            var trackedDownload = Subject.TrackDownload(client, item);
+
+            trackedDownload.Should().NotBeNull();
+            trackedDownload.RemoteWork.Should().NotBeNull();
+            trackedDownload.RemoteWork.Series.Should().NotBeNull();
+            trackedDownload.RemoteWork.Series.Id.Should().Be(5);
+            trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
+            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(0);
+        }
+
+        [Test]
         public void should_unmap_tracked_download_if_chapter_deleted()
         {
             GivenDownloadHistory();
