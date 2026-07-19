@@ -693,17 +693,10 @@ namespace NzbDrone.Core.Notifications.Discord
                 return null;
             }
 
-            var links = new List<string>
-            {
-                $"[The BAKA](https://thebaka.com/?tab=series&id={series.BakaId})",
-                $"[Trakt](https://trakt.tv/search/baka/{series.BakaId}?id_type=show)"
-            };
-
-            var imdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;
-            if (imdbId.IsNotNullOrWhiteSpace())
-            {
-                links.Add($"[IMDB](https://imdb.com/title/{imdbId}/)");
-            }
+            var links = _externalLinkService.GetBySeriesId(series.Id)
+                                            .SelectMetadataLinks(Enum.GetValues<MetadataLinkType>().Cast<int>())
+                                            .Select(l => $"[{l.Name}]({l.Url})")
+                                            .DefaultIfEmpty($"[MangaBaka](https://mangabaka.org/manga/{series.BakaId})");
 
             return string.Join(" / ", links);
         }

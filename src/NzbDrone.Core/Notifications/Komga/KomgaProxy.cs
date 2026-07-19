@@ -47,19 +47,7 @@ namespace NzbDrone.Core.Notifications.Komga
 
         public KomgaSeriesResource FindSeries(KomgaSettings settings, Series series)
         {
-            var scheme = settings.UseSsl ? "https" : "http";
-            var baseUrl = $"{scheme}://{settings.Host}:{settings.Port}{settings.UrlBase}";
-
-            var request = new HttpRequestBuilder(baseUrl)
-                .Resource("/api/v1/series")
-                .AddQueryParam("search", series.Title)
-                .AddQueryParam("size", "50")
-                .Build();
-
-            if (settings.ApiKey.IsNotNullOrWhiteSpace())
-            {
-                request.Headers.Add("X-API-Key", settings.ApiKey);
-            }
+            var request = BuildRequest("/api/v1/series", settings, new QueryParameter("search", series.Title), new QueryParameter("size", "50"));
 
             var response = _httpClient.Get<KomgaPageResource<KomgaSeriesResource>>(request);
 
@@ -152,14 +140,16 @@ namespace NzbDrone.Core.Notifications.Komga
             return parts.LastOrDefault();
         }
 
-        private HttpRequest BuildRequest(string path, KomgaSettings settings)
+        private HttpRequest BuildRequest(string path, KomgaSettings settings, params QueryParameter[] query)
         {
-            var scheme = settings.UseSsl ? "https" : "http";
-            var baseUrl = $"{scheme}://{settings.Host}:{settings.Port}{settings.UrlBase}";
+            var builder = new HttpRequestBuilder(settings.BaseUrl).Resource(path);
 
-            var request = new HttpRequestBuilder(baseUrl)
-                .Resource(path)
-                .Build();
+            foreach (var (name, value) in query)
+            {
+                builder.AddQueryParam(name, value);
+            }
+
+            var request = builder.Build();
 
             if (settings.ApiKey.IsNotNullOrWhiteSpace())
             {
@@ -168,5 +158,7 @@ namespace NzbDrone.Core.Notifications.Komga
 
             return request;
         }
+
+        private sealed record QueryParameter(string Name, string Value);
     }
 }

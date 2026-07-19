@@ -2,18 +2,18 @@ using NzbDrone.Core.Annotations;
 
 namespace NzbDrone.Core.Notifications
 {
-    public enum MetadataLinkType // TODO: Delete later and use ExternalLink
+    public enum MetadataLinkType
     {
-        [FieldOption(Label = "IMDb")]
-        Imdb = 0,
+        [FieldOption(Label = "MangaBaka")]
+        MangaBaka = 0,
 
-        [FieldOption(Label = "TVDb")]
-        Baka = 1,
+        [FieldOption(Label = "AniList")]
+        AniList = 1,
 
-        [FieldOption(Label = "TVMaze")]
-        Tvmaze = 2,
+        [FieldOption(Label = "MyAnimeList")]
+        MyAnimeList = 2,
 
-        [FieldOption(Label = "Trakt")]
-        Trakt = 3
+        [FieldOption(Label = "MangaUpdates")]
+        MangaUpdates = 3
     }
 }

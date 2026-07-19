@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Notifications.Gotify
         {
             Priority = 5;
             MetadataLinks = Enumerable.Empty<int>();
-            PreferredMetadataLink = (int)MetadataLinkType.Baka;
+            PreferredMetadataLink = (int)MetadataLinkType.MangaBaka;
         }
 
         [FieldDefinition(0, Label = "NotificationsGotifySettingsServer", HelpText = "NotificationsGotifySettingsServerHelpText")]

@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Notifications
                 throw new MissingMethodException(GetType().Name, Name);
             }
 
-            return !method.DeclaringType.IsAbstract;
+            return method.DeclaringType != typeof(NotificationBase<TSettings>);
         }
     }
 }
