@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         ComicInfoModel GetChapterMetadata(WorkFile workFile);
         void WriteTags(WorkFile workFile, bool newDownload, bool force = false);
-        void SyncTags(List<WorkFile> workFiles);
+        void SyncTags(List<Work> works);
         List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId);
         bool CanWriteToFile(string path);
     }
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.MediaFiles
                 PageCount = workFile.MediaInfo?.PageCount ?? 0,
                 BlackAndWhite = workFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
                 Manga = workFile.MediaInfo?.IsRightToLeft == true ? "YesAndRightToLeft" : null,
-                AgeRating = series.ContentRating,
+                AgeRating = SeriesContentRating.ToComicInfoAgeRating(series.ContentRating),
                 StoryArc = workFile.MediaInfo?.StoryArc,
                 Count = GetEditionCount(firstChapter, series, seriesWorks),
                 ScanInformation = workFile.MediaInfo?.ScanInformation,
@@ -199,12 +199,14 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void SyncTags(List<WorkFile> workFiles)
+        public void SyncTags(List<Work> works)
         {
-            if (_configService.WriteComicTags != WriteComicTagsType.Sync)
+            if (_configService.WriteComicTags != WriteComicTagsType.Sync || works.Empty())
             {
                 return;
             }
+
+            var workFiles = _mediaFileService.GetFilesByWorks(works.Select(w => w.Id).ToList());
 
             _logger.Debug("Syncing comic tags for {0} files", workFiles.Count);
 

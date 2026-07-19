@@ -23,6 +23,17 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Series.Language.Should().Be(expected);
         }
 
+        [TestCase("MA15+", MetronAgeRating.TeenPlus)]
+        [TestCase("Mature 17+", MetronAgeRating.Mature)]
+        [TestCase("Adults Only 18+", MetronAgeRating.Adult)]
+        [TestCase(null, MetronAgeRating.Unknown)]
+        public void should_map_comic_info_age_rating(string ageRating, MetronAgeRating expected)
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", AgeRating = ageRating });
+
+            result.AgeRating.Should().Be(expected);
+        }
+
         [Test]
         public void should_map_volume_to_manga_volume_and_not_series_volume()
         {

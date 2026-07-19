@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMoveWorkFiles _workFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly IWorkService _workService;
+        private readonly IComicTagService _comicTagService;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
@@ -28,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles
                                        IMoveWorkFiles workFileMover,
                                        IDiskProvider diskProvider,
                                        IWorkService workService,
+                                       IComicTagService comicTagService,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
@@ -35,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
             _workFileMover = workFileMover;
             _diskProvider = diskProvider;
             _workService = workService;
+            _comicTagService = comicTagService;
             _logger = logger;
         }
 
@@ -91,6 +94,8 @@ namespace NzbDrone.Core.MediaFiles
             {
                 moveFileResult.WorkFile = _workFileMover.MoveWorkFile(workFile, localWork);
             }
+
+            _comicTagService.WriteTags(workFile, true);
 
             return moveFileResult;
         }

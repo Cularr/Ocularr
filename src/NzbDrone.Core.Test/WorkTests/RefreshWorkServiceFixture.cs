@@ -116,6 +116,25 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_return_only_works_with_changed_tag_data()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var info = GivenInfo();
+            info.Works.Single(w => w.ForeignWorkId == _chapter1).Title = "Renamed";
+
+            var changed = Subject.RefreshWorks(_series, info);
+
+            changed.Should().ContainSingle(w => w.ForeignWorkId == _chapter1);
+        }
+
+        [Test]
+        public void should_not_return_new_works_as_changed()
+        {
+            Subject.RefreshWorks(_series, GivenInfo()).Should().BeEmpty();
+        }
+
+        [Test]
         public void should_keep_local_state_when_refreshing_existing_work()
         {
             Subject.RefreshWorks(_series, GivenInfo());
