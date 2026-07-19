@@ -9,17 +9,16 @@ namespace NzbDrone.Core.Notifications.Telegram
         [FieldOption(Label = "None")]
         None = -1,
 
-        [FieldOption(Label = "IMDb")]
-        Imdb = 0,
+        [FieldOption(Label = "MangaBaka")]
+        MangaBaka = 0,
 
-        // No preview data is supported for TheBAKA at this time
-        // [FieldOption(Label = "TVDb")]
-        // Baka = 1,
+        [FieldOption(Label = "AniList")]
+        AniList = 1,
 
-        [FieldOption(Label = "TVMaze")]
-        Tvmaze = 2,
+        [FieldOption(Label = "MyAnimeList")]
+        MyAnimeList = 2,
 
-        [FieldOption(Label = "Trakt")]
-        Trakt = 3
+        [FieldOption(Label = "MangaUpdates")]
+        MangaUpdates = 3
     }
 }

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using FluentValidation.Results;
 using NLog;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaCover;
@@ -162,31 +161,18 @@ namespace NzbDrone.Core.Notifications.Gotify
                     isMarkdown = true;
                     sb.AppendLine("");
 
-                    foreach (var link in Settings.MetadataLinks)
+                    var links = _externalLinkService.GetBySeriesId(series.Id).SelectMetadataLinks(Settings.MetadataLinks);
+
+                    foreach (var link in links)
                     {
-                        var linkType = (MetadataLinkType)link;
-                        var linkText = "";
-                        var linkUrl = "";
+                        sb.AppendLine($"[{link.Name}]({link.Url})");
+                    }
 
-                        foreach (var externalLink in _externalLinkService.GetBySeriesId(series.Id))
-                        {
-                            if (externalLink.Name.EqualsIgnoreCase(linkType.ToString()) && externalLink.Url != null)
-                            {
-                                linkText = externalLink.Name;
-                                linkUrl = externalLink.Url;
-                                break;
-                            }
-                        }
+                    var preferredLink = links.FindMetadataLink(Settings.PreferredMetadataLink);
 
-                        if (linkUrl.IsNotNullOrWhiteSpace())
-                        {
-                            sb.AppendLine($"[{linkText}]({linkUrl})");
-                        }
-
-                        if (link == Settings.PreferredMetadataLink && linkUrl.IsNotNullOrWhiteSpace())
-                        {
-                            payload.SetClickUrl(linkUrl);
-                        }
+                    if (preferredLink != null)
+                    {
+                        payload.SetClickUrl(preferredLink.Url);
                     }
                 }
             }

@@ -30,12 +30,13 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             var schema = Notifications.Schema();
 
-            var xbmc = schema.Single(s => s.Implementation.Equals("Xbmc", StringComparison.InvariantCultureIgnoreCase));
+            var komga = schema.Single(s => s.Implementation.Equals("Komga", StringComparison.InvariantCultureIgnoreCase));
 
-            xbmc.Name = "Test XBMC";
-            xbmc.Fields.Single(f => f.Name.Equals("host")).Value = "localhost";
+            komga.Name = "Test Komga";
+            komga.Fields.Single(f => f.Name.Equals("host")).Value = "localhost";
+            komga.Fields.Single(f => f.Name.Equals("apiKey")).Value = "test";
 
-            var result = Notifications.Post(xbmc);
+            var result = Notifications.Post(komga);
             Notifications.Delete(result.Id);
         }
     }

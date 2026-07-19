@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 
         private List<ExternalLink> GetLinks(Series series)
         {
-            return _externalLinkService.GetBySeriesId(series.Id);
+            return _externalLinkService.GetBySeriesId(series.Id).SelectMetadataLinks(Settings.MetadataLinks);
         }
     }
 }
