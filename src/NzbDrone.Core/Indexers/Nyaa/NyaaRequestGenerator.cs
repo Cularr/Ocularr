@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
                     pageableRequests.Add(GetPagedRequests($"{searchTitle}+{searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
                 }
 
-                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
+                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0 && searchCriteria.ChapterNumber % 1 == 0)
                 {
                     pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.ChapterNumber:00}"));
                 }
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
                     }
                 }
 
-                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
+                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0 && searchCriteria.ChapterNumber % 1 == 0)
                 {
                     pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.ChapterNumber:00}"));
                 }

@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.WorkSearch(chapter, true, false);
 
             var criteria = allCriteria.Single().As<SequentialChapterSearchCriteria>();
-            criteria.ChapterNumber.Should().Be(12);
+            criteria.ChapterNumber.Should().Be(12.5m);
             criteria.AbsoluteChapterNumber.Should().Be(40);
             criteria.IsVolumeSearch.Should().BeFalse();
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -27,14 +28,14 @@ namespace NzbDrone.Core.Indexers.FileList
 
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             pageableRequests.AddTier();
 
             if (searchCriteria.SearchMode == SearchMode.Default)
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             return pageableRequests;
@@ -77,7 +78,7 @@ namespace NzbDrone.Core.Indexers.FileList
             pageableRequests.AddTier();
             foreach (var eps in searchCriteria.Works)
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={eps.VolumeNumber}&chapter={eps.Number}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={eps.VolumeNumber}&chapter={eps.Number?.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             return pageableRequests;

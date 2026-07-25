@@ -165,7 +165,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             searchSpec.IsVolumeSearch = isVolumeSearch;
             searchSpec.VolumeNumber = (int)(seriesWorks.GetVolumeNumber(chapter, series.SelectedCollectionId) ?? 0);
-            searchSpec.ChapterNumber = (int)(chapter.Number ?? 0);
+            searchSpec.ChapterNumber = chapter.Number ?? 0;
             searchSpec.AbsoluteChapterNumber = chapter.AbsoluteNumber ?? 0;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);

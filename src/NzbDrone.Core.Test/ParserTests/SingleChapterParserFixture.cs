@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Hunters.Galaxy.v05.Ch.07.Scan.HD", "Series Hunters Galaxy", 5, 07)]
         [TestCase("Series.Hunters.Galaxy.v05.Ch.067.Scan.HD", "Series Hunters Galaxy", 5, 67)]
         [TestCase("Series.v01.Ch.020.Retail.FHD-DEiMOS", "Series", 1, 20)]
-        [TestCase("Series.v01.Ch.004.2-45.PM.[Scan-HD].cbz", "Series", 1, 4.2)]
+        [TestCase("Series.v01.Ch.004.2-45.PM.[Scan-HD].cbz", "Series", 1, 4)]
         [TestCase("v01.Ch.004", "", 1, 4)]
         [TestCase("10 Lines You Know About Code v02.Ch.004 Scan SD-AFG", "10 Lines You Know About Code", 2, 4)]
         [TestCase("30 Series - v01.Ch.001.cbz", "30 Series", 1, 1)]
@@ -260,18 +260,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("PostApocalyptic_v20.Ch.60.4", "PostApocalyptic", 20, 60, 4)]
         [TestCase("Isekai-Adventure v21 Ch.11.1", "Isekai-Adventure", 21, 11, 1)]
         [TestCase("No.Spaces_v22Ch.9.2", "No Spaces", 22, 9, 2)]
-        public void should_parse_decimal_chapter_number(string postTitle, string title, int volumeNumber, int chapterNumber, int fraction)
+        public void should_parse_decimal_chapter_number_as_split_part(string postTitle, string title, int volumeNumber, int chapterNumber, int fraction)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.ChapterNumbers.First().Should().Be(chapterNumber + (fraction / 10m));
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
-            result.IsSplitChapter.Should().BeFalse();
-            result.SplitPart.Should().BeNull();
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(fraction);
         }
 
         // [TestCase("Manga.Title.v06.Ch.001b.Fade.Out.Fade.in.Part.2.Digital.FHD-FLUX", "Manga Title", 6, 1, 0, 2)]
@@ -355,18 +355,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Horror_Tales v13-Ch.200.1", "Horror Tales", 13, 200, 1)]
         [TestCase("Thrilled.Chase_v16_Ch.175.4", "Thrilled Chase", 16, 175, 4)]
         [TestCase("Space_Opera_v18-Ch.105.2", "Space Opera", 18, 105, 2)]
-        public void should_parse_high_decimal_as_absolute_number(string postTitle, string title, int volumeNumber, int absoluteChapterNumber, int fraction)
+        public void should_parse_high_decimal_as_absolute_split_part(string postTitle, string title, int volumeNumber, int absoluteChapterNumber, int fraction)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber + (fraction / 10m));
+            result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
-            result.IsSplitChapter.Should().BeFalse();
-            result.SplitPart.Should().BeNull();
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(fraction);
         }
     }
 }

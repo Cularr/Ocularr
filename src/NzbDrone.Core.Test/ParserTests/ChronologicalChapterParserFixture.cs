@@ -72,6 +72,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Weekly Shonen Jump 2024 32周 ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
         [TestCase("Weekly Shonen Jump 2024 32 неделя ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
         [TestCase("Weekly Shonen Jump 2024 32# ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
+        [TestCase("Weekly Shonen Jump 2015 W01 ScanFHD Digital", "Weekly Shonen Jump", 2014, 12, 29)]
+        [TestCase("Weekly Shonen Jump 2020 W01 ScanFHD Digital", "Weekly Shonen Jump", 2019, 12, 30)]
 
         public void should_parse_chronological_chapter(string postTitle, string title, int year, int month, int day)
         {

@@ -182,14 +182,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_mark_special_for_dot_five_number()
+        public void should_keep_dot_five_number_for_extra_work()
         {
             _mediaInfo.Number = "10.5";
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
-            _localWork.FileChapterInfo.Special.Should().BeTrue();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10.5m);
             _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
             _localWork.FileChapterInfo.SplitPart.Should().BeNull();
         }

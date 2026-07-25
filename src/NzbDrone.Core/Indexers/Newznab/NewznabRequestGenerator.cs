@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddComicIdPageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTitlePageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             pageableRequests.AddTier();
@@ -249,7 +249,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTitlePageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             }
 
             return pageableRequests;
@@ -421,7 +421,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                     AddComicIdPageableRequests(pageableRequests,
                         categories,
                         searchCriteria,
-                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
+                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
                 }
 
                 var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
@@ -438,7 +438,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                         pageableRequests.Add(GetPagedRequests(MaxPages,
                             categories,
                             "tvsearch",
-                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}"));
+                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
                     }
                 }
             }
