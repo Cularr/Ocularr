@@ -288,21 +288,12 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            if (weekNumber < 1 || weekNumber > 53)
+            if (weekNumber < 1 || weekNumber > ISOWeek.GetWeeksInYear(year))
             {
                 return null;
             }
 
-            return ISOWeekToDate(year, weekNumber);
-        }
-
-        private static DateTime ISOWeekToDate(int year, int weekNumber)
-        {
-            var jan4 = new DateTime(year, 1, 4);
-            var daysOffset = DayOfWeek.Monday - jan4.DayOfWeek;
-            var firstMonday = jan4.AddDays(daysOffset);
-
-            return firstMonday.AddDays((weekNumber - 1) * 7);
+            return ISOWeek.ToDateTime(year, weekNumber, DayOfWeek.Monday);
         }
 
         public static ParsedWorkInfo ParsePath(string path)
@@ -490,6 +481,12 @@ namespace NzbDrone.Core.Parser
 
                         simpleTitle = simpleTitle.Replace(sixDigitReleaseDateMatch.Groups["releasedate"].Value, fixedDate);
                     }
+                }
+
+                if (UnsupportedChapterFractionRegex().IsMatch(simpleTitle))
+                {
+                    Logger.Debug("Unsupported chapter fraction in {0}", title);
+                    return null;
                 }
 
                 foreach (var regex in ReportTitleRegex)
@@ -779,19 +776,19 @@ namespace NzbDrone.Core.Parser
 
                         if (hasDecimal || (first % 1) != 0 || (last % 1) != 0)
                         {
-                            if (chapterCaptures.Count != 1)
+                            if (chapterCaptures.Count != 1 || !TryGetWorkNumber(first, result, out var workNumber))
                             {
                                 return null;
                             }
 
                             if (first >= TO_ABSOLUTE_THRESHOLD)
                             {
-                                result.AbsoluteChapterNumbers = [ToWorkNumber(first)];
+                                result.AbsoluteChapterNumbers = [workNumber];
                                 result.ChapterNumbers = [];
                             }
                             else
                             {
-                                result.ChapterNumbers = [ToWorkNumber(first)];
+                                result.ChapterNumbers = [workNumber];
                             }
 
                             if (matchGroup.Groups["special"].Success)
@@ -848,12 +845,12 @@ namespace NzbDrone.Core.Parser
 
                         if ((first % 1) != 0 || (last % 1) != 0)
                         {
-                            if (absoluteChapterCaptures.Count != 1)
+                            if (absoluteChapterCaptures.Count != 1 || !TryGetWorkNumber(first, result, out var workNumber))
                             {
                                 return null;
                             }
 
-                            result.AbsoluteChapterNumbers = [ToWorkNumber(first)];
+                            result.AbsoluteChapterNumbers = [workNumber];
 
                             lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, absoluteChapterCaptures.First().EndIndex());
                         }
@@ -1030,6 +1027,7 @@ namespace NzbDrone.Core.Parser
 
                     if (weekDate.HasValue)
                     {
+                        releaseyear = weekDate.Value.Year;
                         releasemonth = weekDate.Value.Month;
                         releaseday = weekDate.Value.Day;
                     }
@@ -1109,9 +1107,44 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private static decimal ToWorkNumber(decimal number)
+        public static bool TryGetWorkNumber(decimal number, out decimal workNumber, out int? splitPart)
         {
-            return (number * 10) % 1 == 0 ? number : decimal.Truncate(number);
+            var whole = decimal.Truncate(number);
+            var fraction = number - whole;
+
+            workNumber = number;
+            splitPart = null;
+
+            if (fraction is 0m or 0.5m)
+            {
+                return true;
+            }
+
+            if (fraction is 0.1m or 0.2m or 0.3m or 0.4m)
+            {
+                workNumber = whole;
+                splitPart = (int)(fraction * 10);
+
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryGetWorkNumber(decimal number, ParsedWorkInfo result, out decimal workNumber)
+        {
+            if (!TryGetWorkNumber(number, out workNumber, out var splitPart))
+            {
+                return false;
+            }
+
+            if (splitPart.HasValue)
+            {
+                result.IsSplitChapter = true;
+                result.SplitPart = splitPart;
+            }
+
+            return true;
         }
 
         private static bool ValidateBeforeParsing(string title)
@@ -1274,6 +1307,9 @@ namespace NzbDrone.Core.Parser
         // Split chapters with decimal notation and volume (Title.v01.Ch.3.2, Title_v02_Ch.25.1)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?\.?\s*)(?<chapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SplitChapterDecimalWithVolumeRegex();
+
+        [GeneratedRegex(@"(?:\bC(?:h(?:ap(?:ter)?)?)?\.?[-_ ]?|(?<=[-_. ])c)\d{1,4}\.(?:[06-9]|\d{2})(?!\d|\.\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex UnsupportedChapterFractionRegex();
 
         // Split chapters with decimal notation without volume (Title - c012.1, Title Chapter 12.2, Title - 012.3)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<absolutechapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

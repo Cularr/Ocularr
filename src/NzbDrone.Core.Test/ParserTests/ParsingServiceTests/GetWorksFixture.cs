@@ -68,6 +68,50 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_prefer_absolute_number_over_volume_relative_chapter()
+        {
+            GivenWork(_jaChapters, 5m);
+            var absolute = GivenWork(_jaChapters, 105m);
+            var info = Chapters(5m);
+            info.AbsoluteChapterNumbers = new[] { 105m };
+
+            Subject.GetWorks(info, _series).Should().Equal(absolute);
+        }
+
+        [Test]
+        public void should_fall_back_to_chapter_number_when_absolute_number_is_unknown()
+        {
+            var chapter = GivenWork(_jaChapters, 5m);
+            var info = Chapters(5m);
+            info.AbsoluteChapterNumbers = new[] { 105m };
+
+            Subject.GetWorks(info, _series).Should().Equal(chapter);
+        }
+
+        [Test]
+        public void should_match_chapter_by_release_date()
+        {
+            GivenWork(_jaChapters, 1m).ReleaseDate = "2024-08-04";
+            var chapter = GivenWork(_jaChapters, 2m);
+            chapter.ReleaseDate = "2024-08-05";
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+
+            Subject.GetWorks(info, _series).Should().Equal(chapter);
+        }
+
+        [Test]
+        public void should_not_guess_between_chapters_with_same_release_date()
+        {
+            GivenWork(_jaChapters, 1m).ReleaseDate = "2024-08-05";
+            GivenWork(_jaChapters, 2m).ReleaseDate = "2024-08-05";
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+
+            Subject.GetWorks(info, _series).Should().BeEmpty();
+        }
+
+        [Test]
         public void should_match_decimal_chapter()
         {
             GivenWork(_jaChapters, 7m);

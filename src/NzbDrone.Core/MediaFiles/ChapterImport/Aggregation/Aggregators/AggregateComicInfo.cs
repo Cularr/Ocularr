@@ -49,23 +49,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
                 !mediaInfo.Number.IsNullOrWhiteSpace())
             {
-                if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number))
+                if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number) &&
+                    Parser.Parser.TryGetWorkNumber(number, out var workNumber, out var splitPart))
                 {
-                    chapterInfo.ChapterNumbers = [(int)decimal.Truncate(number)];
+                    chapterInfo.ChapterNumbers = [workNumber];
 
-                    if (number != decimal.Truncate(number))
+                    if (splitPart.HasValue)
                     {
-                        var fractionalPart = number - decimal.Truncate(number);
-
-                        if (fractionalPart == 0.5m || fractionalPart == 0.0m)
-                        {
-                            chapterInfo.Special = true;
-                        }
-                        else
-                        {
-                            chapterInfo.IsSplitChapter = true;
-                            chapterInfo.SplitPart = (int)(fractionalPart * 10);
-                        }
+                        chapterInfo.IsSplitChapter = true;
+                        chapterInfo.SplitPart = splitPart;
                     }
                 }
             }

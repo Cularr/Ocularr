@@ -47,11 +47,25 @@ namespace NzbDrone.Core.Parser
         public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series)
         {
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
-            var numbers = parsedWorkInfo.ChapterNumbers.Concat(parsedWorkInfo.AbsoluteChapterNumbers).Distinct().Order().ToList();
 
-            if (numbers.Any())
+            if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
-                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, numbers);
+                var absoluteWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.AbsoluteChapterNumbers.Distinct().Order().ToList());
+
+                if (absoluteWorks.Any() || parsedWorkInfo.ChapterNumbers.Empty())
+                {
+                    return absoluteWorks;
+                }
+            }
+
+            if (parsedWorkInfo.ChapterNumbers.Any())
+            {
+                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList());
+            }
+
+            if (parsedWorkInfo.IsDaily)
+            {
+                return GetDailyWorks(seriesWorks, parsedWorkInfo);
             }
 
             if (parsedWorkInfo.FullVolume)
@@ -69,6 +83,26 @@ namespace NzbDrone.Core.Parser
                 }
 
                 return volumes.Count == parsedWorkInfo.VolumeNumbers.Length ? volumes : new List<Work>();
+            }
+
+            return new List<Work>();
+        }
+
+        private static List<Work> GetDailyWorks(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo)
+        {
+            var works = seriesWorks.Works
+                .Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
+                .OrderBy(w => w.Number)
+                .ToList();
+
+            if (works.Count == 1)
+            {
+                return works;
+            }
+
+            if (parsedWorkInfo.DailyPart is > 0 && parsedWorkInfo.DailyPart <= works.Count)
+            {
+                return new List<Work> { works[parsedWorkInfo.DailyPart.Value - 1] };
             }
 
             return new List<Work>();
