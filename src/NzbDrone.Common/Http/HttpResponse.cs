@@ -116,12 +116,14 @@ namespace NzbDrone.Common.Http
 
     public class HttpResponseAot<T> : HttpResponse
     {
+        private readonly Lazy<T> _resource;
+
         public HttpResponseAot(HttpResponse response, JsonTypeInfo<T> jsonTypeInfo)
             : base(response.Request, response.Headers, response.ResponseData, response.StatusCode, response.Version)
         {
-            Resource = JsonSerializer.Deserialize(response.Content, jsonTypeInfo);
+            _resource = new Lazy<T>(() => JsonSerializer.Deserialize(response.Content, jsonTypeInfo));
         }
 
-        public T Resource { get; private set; }
+        public T Resource => _resource.Value;
     }
 }
