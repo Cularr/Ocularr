@@ -110,6 +110,7 @@ namespace NzbDrone.Core.Profiles.Qualities
 
             AddDefaultProfile("Any",
                 Quality.WebRipLQ,
+                Quality.WebRipLQ,
                 Quality.ScanLQ,
                 Quality.RetailLQ,
                 Quality.HybridLQ,
@@ -136,12 +137,14 @@ namespace NzbDrone.Core.Profiles.Qualities
 
             AddDefaultProfile("LQ",
                 Quality.WebRipLQ,
+                Quality.WebRipLQ,
                 Quality.ScanLQ,
                 Quality.RetailLQ,
                 Quality.HybridLQ,
                 Quality.DigitalLQ);
 
             AddDefaultProfile("MQ",
+                Quality.WebRipMQ,
                 Quality.WebRipMQ,
                 Quality.ScanMQ,
                 Quality.RetailMQ,
@@ -150,12 +153,14 @@ namespace NzbDrone.Core.Profiles.Qualities
 
             AddDefaultProfile("HQ",
                 Quality.WebRipHQ,
+                Quality.WebRipHQ,
                 Quality.ScanHQ,
                 Quality.RetailHQ,
                 Quality.HybridHQ,
                 Quality.DigitalHQ);
 
             AddDefaultProfile("UHQ",
+                Quality.ScanUHQ,
                 Quality.ScanUHQ,
                 Quality.RetailUHQ,
                 Quality.HybridUHQ,
