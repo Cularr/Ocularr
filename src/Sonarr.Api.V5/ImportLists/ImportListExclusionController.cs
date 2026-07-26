@@ -43,7 +43,7 @@ public class ImportListExclusionController : RestController<ImportListExclusionR
             {
                 "id",
                 "title",
-                "tvdbId"
+                "bakaId"
             },
             "id",
             SortDirection.Descending);
