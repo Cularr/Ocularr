@@ -116,6 +116,44 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_keep_binding_and_member_rows_on_unchanged_refresh()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var bindingIds = Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id).Select(b => b.Id).ToList();
+            var memberIds = Mocker.Resolve<IWorkCollectionMemberRepository>().GetBySeriesId(_series.Id).Select(m => m.Id).ToList();
+
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id).Select(b => b.Id).Should().BeEquivalentTo(bindingIds);
+            Mocker.Resolve<IWorkCollectionMemberRepository>().GetBySeriesId(_series.Id).Select(m => m.Id).Should().BeEquivalentTo(memberIds);
+        }
+
+        [Test]
+        public void should_unmonitor_old_works_readded_to_series_without_works()
+        {
+            var info = GivenInfo();
+            info.Works.ForEach(w => w.ReleaseDateUtc = DateTime.UtcNow.AddYears(-1));
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Should().OnlyContain(w => !w.Monitored);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_keep_monitoring_old_works_for_newly_added_series()
+        {
+            _series.AddOptions = new AddSeriesOptions();
+            var info = GivenInfo();
+            info.Works.ForEach(w => w.ReleaseDateUtc = DateTime.UtcNow.AddYears(-1));
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Should().OnlyContain(w => w.Monitored);
+        }
+
+        [Test]
         public void should_return_only_works_with_changed_tag_data()
         {
             Subject.RefreshWorks(_series, GivenInfo());

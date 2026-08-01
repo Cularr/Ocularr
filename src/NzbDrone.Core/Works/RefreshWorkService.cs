@@ -63,11 +63,12 @@ namespace NzbDrone.Core.Works
             SyncCollections(series, seriesInfo.Collections, works);
             var bindings = SyncBindings(series, seriesInfo.Bindings, works);
             MonitorAddedByVolume(added, bindings, works);
+            UnmonitorReaddedWorks(series, added, updated.Any() || removed.Any());
             _fileStateService.Recalculate(series.Id);
             _layoutService.Recalculate(series);
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
-            _logger.Debug("Finished work refresh for {0}", series);
+            _logger.Info("Finished work refresh for series: {0}.", series);
 
             return changed;
         }
@@ -195,8 +196,7 @@ namespace NzbDrone.Core.Works
                 series.SelectedCollectionId = null;
             }
 
-            _memberRepository.DeleteBySeriesId(series.Id);
-            _memberRepository.InsertMany(members);
+            SyncMembers(series, members);
 
             if (!series.SelectedCollectionId.HasValue)
             {
@@ -251,10 +251,69 @@ namespace NzbDrone.Core.Works
                 .DistinctBy(b => new { b.ParentWorkId, b.ChildWorkId })
                 .ToList();
 
-            _bindingRepository.DeleteBySeriesId(series.Id);
-            _bindingRepository.InsertMany(bindings);
+            var existing = _bindingRepository.GetBySeriesId(series.Id).ToDictionary(b => new { b.ParentWorkId, b.ChildWorkId });
+            var newBindings = bindings.Where(b => !existing.Remove(new { b.ParentWorkId, b.ChildWorkId })).ToList();
+
+            _bindingRepository.DeleteMany(existing.Values.ToList());
+            _bindingRepository.InsertMany(newBindings);
 
             return bindings;
+        }
+
+        private void SyncMembers(Series series, List<WorkCollectionMember> members)
+        {
+            var existing = _memberRepository.GetBySeriesId(series.Id)
+                .GroupBy(m => new { m.CollectionId, m.WorkId })
+                .ToDictionary(g => g.Key, g => g.First());
+            var toInsert = new List<WorkCollectionMember>();
+            var toUpdate = new List<WorkCollectionMember>();
+
+            foreach (var member in members.DistinctBy(m => new { m.CollectionId, m.WorkId }))
+            {
+                if (!existing.Remove(new { member.CollectionId, member.WorkId }, out var stored))
+                {
+                    toInsert.Add(member);
+                }
+                else if (stored.Position != member.Position)
+                {
+                    stored.Position = member.Position;
+                    toUpdate.Add(stored);
+                }
+            }
+
+            _memberRepository.DeleteMany(existing.Values.ToList());
+            _memberRepository.UpdateMany(toUpdate);
+            _memberRepository.InsertMany(toInsert);
+        }
+
+        private void UnmonitorReaddedWorks(Series series, List<Work> added, bool hasExisting)
+        {
+            if (series.AddOptions != null)
+            {
+                return;
+            }
+
+            var threshold = DateTime.UtcNow.AddDays(-14);
+            var oldWorks = added.Where(w => w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(threshold)).ToList();
+
+            if (oldWorks.Empty())
+            {
+                return;
+            }
+
+            if (hasExisting)
+            {
+                _logger.Warn("Series {0} ({1}) had {2} old works appear, please check monitored status.", series.BakaId, series.Title, oldWorks.Count);
+                return;
+            }
+
+            threshold = DateTime.UtcNow.AddDays(-1);
+
+            var released = added.Where(w => w.Monitored && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(threshold)).ToList();
+            released.ForEach(w => w.Monitored = false);
+            _workRepository.SetMonitored(released.Select(w => w.Id), false);
+
+            _logger.Warn("Series {0} ({1}) had {2} old works appear, unmonitored released works to prevent unexpected downloads.", series.BakaId, series.Title, oldWorks.Count);
         }
 
         private void MonitorAddedByVolume(List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)
