@@ -6,13 +6,13 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
     public class MyAnimeListResponse
     {
         [JsonProperty("data")]
-        public List<MyAnimeListItem> Animes { get; set; }
+        public List<MyAnimeListItem> Items { get; set; }
     }
 
     public class MyAnimeListItem
     {
         [JsonProperty("node")]
-        public MyAnimeListItemInfo AnimeListInfo { get; set; }
+        public MyAnimeListItemInfo Node { get; set; }
 
         [JsonProperty("list_status")]
         public MyAnimeListStatusResult ListStatus { get; set; }
