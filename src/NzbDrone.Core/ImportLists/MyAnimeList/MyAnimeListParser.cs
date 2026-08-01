@@ -18,20 +18,20 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
             var jsonResponse = Json.Deserialize<MyAnimeListResponse>(importListResponse.Content);
             var series = new List<ImportListItemInfo>();
 
-            foreach (var show in jsonResponse.Animes)
+            foreach (var item in jsonResponse.Items)
             {
-                if (show.ListStatus.Score < _settings.MinimumScore)
+                if (item.ListStatus.Score < _settings.MinimumScore)
                 {
-                    Logger.Debug("Skipping {0} because score is below threshold", show.AnimeListInfo.Title);
+                    Logger.Debug("Skipping {0} because score is below threshold", item.Node.Title);
                     continue;
                 }
 
                 series.AddIfNotNull(new ImportListItemInfo
                 {
-                    Title = show.AnimeListInfo.Title,
+                    Title = item.Node.Title,
                     ExternalLinks = new List<ExternalLink>
                     {
-                        new ExternalLink { Name = "MyAnimeList", ExternalId = show.AnimeListInfo.Id.ToString() }
+                        new ExternalLink { Name = "MyAnimeList", ExternalId = item.Node.Id.ToString() }
                     }
                 });
             }

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.ImportLists.AniList
                         lastPage
                         hasNextPage
                     }
-                    mediaList(userName: $id, type: ANIME, status_in: $statusType) {
+                    mediaList(userName: $id, type: MANGA, status_in: $statusType) {
                         status
                         progress
                         media {

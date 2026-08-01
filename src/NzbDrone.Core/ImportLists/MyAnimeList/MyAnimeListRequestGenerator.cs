@@ -9,11 +9,11 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
 
         private static readonly Dictionary<MyAnimeListStatus, string> StatusMapping = new Dictionary<MyAnimeListStatus, string>
         {
-            { MyAnimeListStatus.Watching, "watching" },
+            { MyAnimeListStatus.Reading, "reading" },
             { MyAnimeListStatus.Completed, "completed" },
             { MyAnimeListStatus.OnHold, "on_hold" },
             { MyAnimeListStatus.Dropped, "dropped" },
-            { MyAnimeListStatus.PlanToWatch, "plan_to_watch" },
+            { MyAnimeListStatus.PlanToRead, "plan_to_read" },
         };
 
         public virtual ImportListPageableRequestChain GetListItems()
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
             var status = (MyAnimeListStatus)Settings.ListStatus;
             var requestBuilder = new HttpRequestBuilder(Settings.BaseUrl.Trim());
 
-            requestBuilder.Resource("users/@me/animelist");
+            requestBuilder.Resource("users/@me/mangalist");
             requestBuilder.AddQueryParam("fields", "list_status");
             requestBuilder.AddQueryParam("limit", "1000");
             requestBuilder.Accept(HttpAccept.Json);
