@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (writeMetronInfo)
                 {
-                    WriteMetronInfo(path, targetMetronInfo);
+                    _comicArchiveService.WriteMetronInfo(path, targetMetronInfo);
                 }
 
                 workFile.Size = _diskProvider.GetMediaSize(path);
@@ -388,18 +388,6 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void WriteMetronInfo(string path, MetronInfoModel metronInfo)
-        {
-            try
-            {
-                _comicArchiveService.WriteMetronInfo(path, metronInfo);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to write MetronInfo.xml for {0}", path);
-            }
-        }
-
         private static ComicInfoModel MergeComicInfo(ComicInfoModel existing, ComicInfoModel server)
         {
             return new ComicInfoModel
@@ -423,6 +411,7 @@ namespace NzbDrone.Core.MediaFiles
                 Publisher = Merge(existing.Publisher, server.Publisher),
                 Genre = Merge(existing.Genre, server.Genre),
                 PageCount = server.PageCount > 0 ? server.PageCount : existing.PageCount,
+                Pages = server.Pages ?? existing.Pages,
                 LanguageISO = Merge(existing.LanguageISO, server.LanguageISO),
                 Format = Merge(existing.Format, server.Format),
                 BlackAndWhite = Merge(existing.BlackAndWhite, server.BlackAndWhite),
@@ -521,6 +510,7 @@ namespace NzbDrone.Core.MediaFiles
                 existing.AgeRating = incoming.AgeRating;
             }
 
+            MergeList(existing, incoming, m => m.Stories, (m, v) => m.Stories = v);
             MergeList(existing, incoming, m => m.Genres, (m, v) => m.Genres = v);
             MergeList(existing, incoming, m => m.Tags, (m, v) => m.Tags = v);
             MergeList(existing, incoming, m => m.Credits, (m, v) => m.Credits = v);
