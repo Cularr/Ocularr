@@ -72,6 +72,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         }
 
         [Test]
+        public void should_return_true_for_chapter_file_inside_full_volume_download()
+        {
+            _localWork.DownloadClientChapterInfo = new ParsedWorkInfo { FullVolume = true };
+            _localWork.FolderChapterInfo = new ParsedWorkInfo { FullVolume = true };
+            _localWork.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 1 } };
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
         public void should_return_true_when_single_file_spans_multiple_volumes()
         {
             _localWork.FileChapterInfo.FullVolume = true;
