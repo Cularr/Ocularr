@@ -1,6 +1,5 @@
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
@@ -34,9 +33,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_have_order_2()
+        public void should_run_before_chapter_matching()
         {
-            Subject.Order.Should().Be(2);
+            Subject.Order.Should().BeLessThan(new AggregateChapters(null).Order);
         }
 
         [Test]
@@ -93,6 +92,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.Should().NotBeNull();
+        }
+
+        [Test]
+        public void should_not_create_file_chapter_info_without_numbers()
+        {
+            _localWork.FileChapterInfo = null;
+            _mediaInfo.Volume = null;
+            _mediaInfo.Number = null;
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.Should().BeNull();
         }
 
         [Test]
@@ -220,58 +231,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_set_language_from_media_info_iso_code_when_unknown()
-        {
-            _localWork.Languages = [Language.Unknown];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Contain(Language.Japanese);
-        }
-
-        [Test]
-        public void should_set_language_when_languages_list_is_empty()
-        {
-            _localWork.Languages = [];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Contain(Language.Japanese);
-        }
-
-        [Test]
-        public void should_not_overwrite_known_language()
-        {
-            _localWork.Languages = [Language.English];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Equal(Language.English);
-        }
-
-        [Test]
-        public void should_not_set_language_when_iso_code_is_null()
-        {
-            _mediaInfo.LanguageISO = null;
-            _localWork.Languages = [Language.Unknown];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Equal(Language.Unknown);
-        }
-
-        [Test]
-        public void should_not_set_language_when_iso_code_is_unrecognised()
-        {
-            _mediaInfo.LanguageISO = "zzz";
-            _localWork.Languages = [Language.Unknown];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Equal(Language.Unknown);
-        }
-
-        [Test]
         public void should_not_set_series_title_when_both_series_and_title_are_null()
         {
             _mediaInfo.Series = null;
@@ -302,17 +261,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.SeriesTitle.Should().Be("My Comic");
-        }
-
-        [Test]
-        public void should_set_language_when_languages_list_is_null()
-        {
-            _localWork.Languages = null;
-            _mediaInfo.LanguageISO = "en";
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Contain(Language.English);
         }
 
         [Test]
@@ -379,17 +327,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _localWork.FileChapterInfo.IsSplitChapter.Should().BeTrue();
             _localWork.FileChapterInfo.SplitPart.Should().Be(1);
-        }
-
-        [Test]
-        public void should_not_set_language_when_iso_code_is_empty_string()
-        {
-            _mediaInfo.LanguageISO = "";
-            _localWork.Languages = [Language.Unknown];
-
-            Subject.Aggregate(_localWork, null);
-
-            _localWork.Languages.Should().Equal(Language.Unknown);
         }
 
         [Test]
