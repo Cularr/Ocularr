@@ -626,7 +626,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_use_series_volume_as_manga_volume()
+        public void should_fall_back_to_series_volume_without_manga_volume()
         {
             var metronInfo = new MetronInfoModel
             {
@@ -641,7 +641,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.GetComicInfo(ArchivePath);
 
-            result.Volume.Should().BeNull();
+            result.Volume.Should().Be(3);
             result.Number.Should().Be("1");
         }
 

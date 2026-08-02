@@ -576,7 +576,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            model.Volume = info.MangaVolumeNumber;
+            model.Volume = info.MangaVolumeNumber ?? info.Series?.Volume;
             model.Number = info.Number;
 
             if (info.Stories?.Count > 0)

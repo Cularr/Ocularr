@@ -40,9 +40,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
         {
             var isMediaFile = _diskProvider.IsMediaPath(localWork.Path);
 
+            if (isMediaFile && (!localWork.ExistingFile || _configService.EnableMediaInfo))
+            {
+                localWork.MediaInfo = _comicFileInfoReader.GetComicInfo(localWork.Path);
+            }
+
             if (localWork.DownloadClientChapterInfo == null &&
                 localWork.FolderChapterInfo == null &&
-                localWork.FileChapterInfo == null)
+                localWork.FileChapterInfo == null &&
+                localWork.MediaInfo?.Number == null)
             {
                 if (isMediaFile)
                 {
@@ -52,11 +58,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
 
             localWork.Size = _diskProvider.GetMediaSize(localWork.Path);
             localWork.SceneName = localWork.SceneSource ? SceneNameCalculator.GetSceneName(localWork) : null;
-
-            if (isMediaFile && (!localWork.ExistingFile || _configService.EnableMediaInfo))
-            {
-                localWork.MediaInfo = _comicFileInfoReader.GetComicInfo(localWork.Path);
-            }
 
             foreach (var augmenter in _augmenters)
             {
