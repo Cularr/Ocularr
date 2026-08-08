@@ -369,8 +369,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OnSeriesAdd").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("OnHealthRestored").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("OnImportComplete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnChapterRetag").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SupportsOnChapterRetag").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("OnChapterRetag").AsInt32().NotNullable().WithDefaultValue(0);
 
             // NotificationStatus
             Create.TableForModel("NotificationStatus")
