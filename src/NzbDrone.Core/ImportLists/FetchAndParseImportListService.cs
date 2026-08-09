@@ -81,6 +81,11 @@ namespace NzbDrone.Core.ImportLists
                              var fetchResult = importListLocal.Fetch();
                              var importListReports = fetchResult.Series;
 
+                             if (!fetchResult.AnyFailure)
+                             {
+                                 ResolveExternalLinks(importListReports);
+                             }
+
                              lock (result)
                              {
                                  _logger.Debug("Found {0} reports from {1} ({2})", importListReports.Count, importList.Name, importListLocal.Definition.Name);
@@ -88,7 +93,6 @@ namespace NzbDrone.Core.ImportLists
                                  if (!fetchResult.AnyFailure)
                                  {
                                      importListReports.ForEach(s => s.ImportListId = importList.Definition.Id);
-                                     ResolveExternalLinks(importListReports);
                                      result.Series.AddRange(importListReports);
                                      var removed = _importListItemService.SyncSeriesForList(importListReports, importList.Definition.Id);
                                      _importListStatusService.UpdateListSyncStatus(importList.Definition.Id, removed > 0);
@@ -141,6 +145,11 @@ namespace NzbDrone.Core.ImportLists
                     var fetchResult = importListLocal.Fetch();
                     var importListReports = fetchResult.Series;
 
+                    if (!fetchResult.AnyFailure)
+                    {
+                        ResolveExternalLinks(importListReports);
+                    }
+
                     lock (result)
                     {
                         _logger.Debug("Found {0} reports from {1} ({2})", importListReports.Count, importList.Name, importListLocal.Definition.Name);
@@ -148,7 +157,6 @@ namespace NzbDrone.Core.ImportLists
                         if (!fetchResult.AnyFailure)
                         {
                             importListReports.ForEach(s => s.ImportListId = importList.Definition.Id);
-                            ResolveExternalLinks(importListReports);
                             result.Series.AddRange(importListReports);
                             var removed = _importListItemService.SyncSeriesForList(importListReports, importList.Definition.Id);
                             _importListStatusService.UpdateListSyncStatus(importList.Definition.Id, removed > 0);
@@ -174,39 +182,46 @@ namespace NzbDrone.Core.ImportLists
 
         private void ResolveExternalLinks(List<ImportListItemInfo> items)
         {
-            foreach (var item in items)
+            foreach (var item in items.Where(i => i.BakaId <= 0 && i.ExternalLinks is { Count: > 0 }))
             {
-                if (item.BakaId > 0 || item.ExternalLinks == null || item.ExternalLinks.Count == 0)
+                try
                 {
-                    continue;
+                    ResolveExternalLinks(item);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "[{0}] Unable to resolve external links", item.Title);
+                }
+            }
+        }
+
+        private void ResolveExternalLinks(ImportListItemInfo item)
+        {
+            foreach (var link in item.ExternalLinks)
+            {
+                var knownSeries = _externalLinkService.FindSeriesByExternalId(link.Name, link.ExternalId);
+
+                if (knownSeries != null)
+                {
+                    item.BakaId = knownSeries.BakaId;
+                    item.Title = knownSeries.Title;
+                    break;
                 }
 
-                foreach (var link in item.ExternalLinks)
+                var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.ToLower(), link.ExternalId)
+                    .FirstOrDefault();
+
+                if (mappedSeries != null)
                 {
-                    var knownSeries = _externalLinkService.FindSeriesByExternalId(link.Name, link.ExternalId);
-
-                    if (knownSeries != null)
-                    {
-                        item.BakaId = knownSeries.BakaId;
-                        item.Title = knownSeries.Title;
-                        break;
-                    }
-
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.ToLower(), link.ExternalId)
-                        .FirstOrDefault();
-
-                    if (mappedSeries != null)
-                    {
-                        item.BakaId = mappedSeries.BakaId;
-                        item.Title = mappedSeries.Title;
-                        break;
-                    }
+                    item.BakaId = mappedSeries.BakaId;
+                    item.Title = mappedSeries.Title;
+                    break;
                 }
+            }
 
-                if (item.BakaId <= 0)
-                {
-                    _logger.Debug("[{0}] Unable to resolve external links to BAKA ID", item.Title);
-                }
+            if (item.BakaId <= 0)
+            {
+                _logger.Debug("[{0}] Unable to resolve external links to BAKA ID", item.Title);
             }
         }
     }
