@@ -7,12 +7,14 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.IndexerSearch
@@ -27,21 +29,24 @@ namespace NzbDrone.Core.IndexerSearch
     public class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
-        private readonly ISceneMappingService _sceneMapping;
+        private readonly IAlternativeTitleService _alternativeTitleService;
+        private readonly IQualityProfileService _qualityProfileService;
         private readonly ISeriesService _seriesService;
         private readonly IWorkService _workService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
-                                ISceneMappingService sceneMapping,
+                                IAlternativeTitleService alternativeTitleService,
+                                IQualityProfileService qualityProfileService,
                                 ISeriesService seriesService,
                                 IWorkService workService,
                                 IMakeDownloadDecision makeDownloadDecision,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
-            _sceneMapping = sceneMapping;
+            _alternativeTitleService = alternativeTitleService;
+            _qualityProfileService = qualityProfileService;
             _seriesService = seriesService;
             _workService = workService;
             _makeDownloadDecision = makeDownloadDecision;
@@ -261,17 +266,28 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Series = series;
-            var volumeNumbers = works.Where(w => w.VolumeNumber.HasValue).Select(w => w.VolumeNumber.Value).Distinct().ToList();
-            spec.SceneTitles = _sceneMapping.GetSceneNames(series.BakaId, volumeNumbers, volumeNumbers);
             spec.Works = works;
             spec.MonitoredChaptersOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
 
-            if (!spec.SceneTitles.Contains(series.Title, StringComparer.InvariantCultureIgnoreCase))
+            var wantedLanguages = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
+            var alternativeTitles = _alternativeTitleService.GetAllTitlesForSeries(series.Id);
+
+            var queryTitles = new List<string>
             {
-                spec.SceneTitles.Add(series.Title);
+                series.Title,
+                alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage)?.Title,
+                (alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Native && t.Language == series.OriginalLanguage) ??
+                 alternativeTitles.FirstOrDefault(t => t.TitleType != AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage))?.Title
+            };
+
+            foreach (var language in wantedLanguages.Prepend(Language.English).Distinct())
+            {
+                queryTitles.Add(alternativeTitles.FirstOrDefault(t => t.Language == language && t.TitleType != AlternativeTitleType.Romanized)?.Title);
             }
+
+            spec.SceneTitles = queryTitles.Where(t => t.IsNotNullOrWhiteSpace()).Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
 
             return spec;
         }

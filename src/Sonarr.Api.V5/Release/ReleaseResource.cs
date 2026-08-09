@@ -26,7 +26,6 @@ public class ReleaseResource : RestResource
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
     public int CustomFormatScore { get; set; }
-    public AlternateTitleResource? SceneMapping { get; set; }
 }
 
 public static class ReleaseResourceMapper
@@ -53,7 +52,6 @@ public static class ReleaseResourceMapper
             DownloadAllowed = remoteWork.DownloadAllowed,
             CustomFormatScore = remoteWork.CustomFormatScore,
             CustomFormats = remoteWork.CustomFormats?.ToResource(false),
-            SceneMapping = remoteWork.SceneMapping?.ToResource(),
         };
     }
 

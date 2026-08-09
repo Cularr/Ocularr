@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.IndexerSearch.Definitions
@@ -18,7 +17,6 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
         public Series Series { get; set; }
         public List<string> SceneTitles { get; set; }
         public List<Work> Works { get; set; }
-        public SearchMode SearchMode { get; set; }
         public virtual bool MonitoredChaptersOnly { get; set; }
         public virtual bool UserInvokedSearch { get; set; }
         public virtual bool InteractiveSearch { get; set; }

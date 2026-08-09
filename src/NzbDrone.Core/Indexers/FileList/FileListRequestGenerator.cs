@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 
 namespace NzbDrone.Core.Indexers.FileList
@@ -26,17 +25,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
-            }
-
-            pageableRequests.AddTier();
-
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
-            }
+            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
 
             return pageableRequests;
         }
@@ -45,17 +34,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}");
-            }
-
-            pageableRequests.AddTier();
-
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}");
-            }
+            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}");
 
             return pageableRequests;
         }

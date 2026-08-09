@@ -1,36 +1,26 @@
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.Languages;
 
 namespace Sonarr.Api.V5.Series;
 
 public class AlternateTitleResource
 {
     public string? Title { get; set; }
-    public int? VolumeNumber { get; set; }
-    public int? SceneVolumeNumber { get; set; }
-
-    public TitleType TitleType { get; set; }
+    public AlternativeTitleType TitleType { get; set; }
+    public Language? Language { get; set; }
     public string? Comment { get; set; }
 }
 
 public static class AlternateTitleResourceMapper
 {
-    public static AlternateTitleResource ToResource(this SceneMapping sceneMapping)
+    public static AlternateTitleResource ToResource(this AlternativeTitle alternativeTitle)
     {
-        var comment = sceneMapping.Comment;
-
-        if (comment.IsNullOrWhiteSpace() && sceneMapping.FilterRegex.IsNotNullOrWhiteSpace())
-        {
-            comment = "Limited matching";
-        }
-
         return new AlternateTitleResource
         {
-            Title = sceneMapping.Title,
-            VolumeNumber = sceneMapping.VolumeNumber,
-            SceneVolumeNumber = sceneMapping.SceneVolumeNumber,
-            TitleType = sceneMapping.TitleType,
-            Comment = comment
+            Title = alternativeTitle.Title,
+            TitleType = alternativeTitle.TitleType,
+            Language = alternativeTitle.Language,
+            Comment = alternativeTitle.Comment
         };
     }
 }

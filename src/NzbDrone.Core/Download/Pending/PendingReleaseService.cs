@@ -381,7 +381,6 @@ namespace NzbDrone.Core.Download.Pending
 
                 if (knownRemoteWorks != null && knownRemoteWorks.TryGetValue(release.Release.Title, out var knownRemoteWork))
                 {
-                    release.RemoteWork.MappedVolumeNumber = knownRemoteWork.MappedVolumeNumber;
                     release.RemoteWork.Works = knownRemoteWork.Works;
                 }
                 else if (ValidateParsedWorkInfo.ValidateForSeriesType(release.ParsedWorkInfo, series))
@@ -390,19 +389,12 @@ namespace NzbDrone.Core.Download.Pending
                     {
                         var remoteWork = _parsingService.Map(release.ParsedWorkInfo, series);
 
-                        release.RemoteWork.MappedVolumeNumber = remoteWork.MappedVolumeNumber;
                         release.RemoteWork.Works = remoteWork.Works;
                     }
                     catch (InvalidOperationException ex)
                     {
                         _logger.Debug(ex, ex.Message);
-
-                        release.RemoteWork.MappedVolumeNumber = release.ParsedWorkInfo.VolumeNumber;
                     }
-                }
-                else
-                {
-                    release.RemoteWork.MappedVolumeNumber = release.ParsedWorkInfo.VolumeNumber;
                 }
 
                 _aggregationService.Augment(release.RemoteWork);

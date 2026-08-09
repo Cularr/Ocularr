@@ -114,8 +114,6 @@ public class ReleaseController : RestController<ReleaseResource>
                 {
                     Release = remoteWork.Release,
                     ParsedWorkInfo = remoteWork.ParsedWorkInfo.JsonClone(),
-                    SceneMapping = remoteWork.SceneMapping,
-                    MappedVolumeNumber = remoteWork.MappedVolumeNumber,
                     ChapterRequested = remoteWork.ChapterRequested,
                     DownloadAllowed = remoteWork.DownloadAllowed,
                     SeedConfiguration = remoteWork.SeedConfiguration,

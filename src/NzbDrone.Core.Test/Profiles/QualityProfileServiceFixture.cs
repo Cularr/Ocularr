@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.ImportLists;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
+using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 
@@ -113,6 +116,46 @@ namespace NzbDrone.Core.Test.Profiles
             Assert.Throws<QualityProfileInUseException>(() => Subject.Delete(1));
 
             Mocker.GetMock<IQualityProfileRepository>().Verify(c => c.Delete(It.IsAny<int>()), Times.Never());
+        }
+
+        private void GivenLanguageFormats(params (Language Language, int Score, bool Negate, bool Except)[] formats)
+        {
+            var profile = new QualityProfile
+            {
+                Id = 7,
+                FormatItems = formats.Select(f => new ProfileFormatItem
+                {
+                    Score = f.Score,
+                    Format = new CustomFormat("Lang", new LanguageSpecification { Value = f.Language.Id, Negate = f.Negate, ExceptLanguage = f.Except })
+                }).ToList()
+            };
+
+            Mocker.GetMock<IQualityProfileRepository>().Setup(s => s.Exists(7)).Returns(true);
+            Mocker.GetMock<IQualityProfileRepository>().Setup(s => s.Get(7)).Returns(profile);
+        }
+
+        [Test]
+        public void should_return_positively_scored_languages_by_score()
+        {
+            GivenLanguageFormats((Language.French, 5, false, false), (Language.German, 10, false, false), (Language.Spanish, -5, false, false));
+
+            Subject.GetAcceptableLanguages(7, Language.Japanese).Should().Equal(Language.German, Language.French);
+        }
+
+        [Test]
+        public void should_resolve_original_language()
+        {
+            GivenLanguageFormats((Language.Original, 10, false, false));
+
+            Subject.GetAcceptableLanguages(7, Language.Korean).Should().Equal(Language.Korean);
+        }
+
+        [Test]
+        public void should_ignore_negated_and_except_language_formats()
+        {
+            GivenLanguageFormats((Language.French, 10, true, false), (Language.German, 10, false, true));
+
+            Subject.GetAcceptableLanguages(7, Language.Japanese).Should().BeEmpty();
         }
     }
 }

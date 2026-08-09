@@ -6,6 +6,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.CustomFormats.Events;
 using NzbDrone.Core.ImportLists;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
@@ -22,6 +23,7 @@ namespace NzbDrone.Core.Profiles.Qualities
         bool Exists(int id);
         QualityProfile GetDefaultProfile(string name, Quality cutoff = null, params Quality[] allowed);
         void UpdateAllSizeLimits(params QualityProfileSizeLimit[] sizeLimits);
+        List<Language> GetAcceptableLanguages(int profileId, Language originalLanguage);
     }
 
     public class QualityProfileService : IQualityProfileService,
@@ -309,6 +311,25 @@ namespace NzbDrone.Core.Profiles.Qualities
             var profile = GetDefaultProfile(name, cutoff, allowed);
 
             return Add(profile);
+        }
+
+        public List<Language> GetAcceptableLanguages(int profileId, Language originalLanguage)
+        {
+            var profile = Exists(profileId) ? Get(profileId) : null;
+
+            if (profile?.FormatItems == null)
+            {
+                return new List<Language>();
+            }
+
+            return profile.FormatItems
+                .Where(i => i.Score > 0 && i.Format?.Specifications != null)
+                .OrderByDescending(i => i.Score)
+                .SelectMany(i => i.Format.Specifications.OfType<LanguageSpecification>().Where(spec => !spec.Negate && !spec.ExceptLanguage))
+                .Select(spec => spec.Value == Language.Original.Id ? originalLanguage : Language.FindById(spec.Value))
+                .Where(l => l != null && l != Language.Unknown)
+                .Distinct()
+                .ToList();
         }
     }
 }

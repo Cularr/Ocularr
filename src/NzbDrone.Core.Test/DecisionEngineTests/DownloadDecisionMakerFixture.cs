@@ -5,7 +5,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -347,23 +346,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.GetRssDecision(_reports).Should().HaveCount(1);
 
             ExceptionVerification.ExpectedErrors(1);
-        }
-
-        [Test]
-        public void should_return_unknown_series_rejection_if_series_title_is_an_alias_for_another_series()
-        {
-            GivenSpecifications(_pass1, _pass2, _pass3);
-
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindBakaId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(12345);
-
-            _remoteWork.Series = null;
-
-            var result = Subject.GetRssDecision(_reports);
-
-            result.Should().HaveCount(1);
-            result.First().Rejections.First().Message.Should().Contain("12345");
         }
     }
 }

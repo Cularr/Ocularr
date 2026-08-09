@@ -52,7 +52,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 1
                 },
-                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -85,7 +84,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
-            trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(1);
         }
 
         [Test]
@@ -129,7 +127,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     SeriesTitle = "Comic Series",
                     VolumeNumber = 1
                 },
-                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -175,7 +172,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     VolumeNumber = 0,
                     ChapterNumbers = new decimal[] { 1 }
                 },
-                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IHistoryService>()
@@ -225,7 +221,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(0);
-            trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(0);
         }
 
         [Test]
@@ -319,7 +314,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     VolumeNumber = 1,
                     ChapterNumbers = new decimal[] { 1 }
                 },
-                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -378,7 +372,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     VolumeNumber = 1,
                     ChapterNumbers = new decimal[] { 1 }
                 },
-                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -437,7 +430,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     VolumeNumber = 1,
                     ChapterNumbers = new decimal[] { 1 }
                 },
-                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -505,7 +497,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     SeriesTitle = "TV Series",
                     VolumeNumber = 1
                 },
-                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -571,7 +562,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     SeriesTitle = "TV Series",
                     VolumeNumber = 1
                 },
-                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -604,7 +594,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
             trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
-            trackedDownload.RemoteWork.MappedVolumeNumber.Should().Be(1);
         }
     }
 }

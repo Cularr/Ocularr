@@ -5,7 +5,6 @@ public enum DownloadRejectionReason
     Unknown,
     UnknownSeries,
     UnknownChapter,
-    MatchesAnotherSeries,
     UnableToParse,
     Error,
     DecisionError,

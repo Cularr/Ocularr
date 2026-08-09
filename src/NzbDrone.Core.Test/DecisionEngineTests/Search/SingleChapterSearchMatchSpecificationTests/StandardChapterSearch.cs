@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
             _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             _remoteWork.ParsedWorkInfo.VolumeNumber = 5;
             _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 1 };
-            _remoteWork.MappedVolumeNumber = 5;
 
             _searchCriteria.VolumeNumber = 5;
             _searchCriteria.ChapterNumber = 1;
@@ -33,27 +32,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         public void should_return_false_if_volume_does_not_match()
         {
             _remoteWork.ParsedWorkInfo.VolumeNumber = 10;
-            _remoteWork.MappedVolumeNumber = 10;
-
-            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_volume_matches_after_scenemapping()
-        {
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 10;
-            _remoteWork.MappedVolumeNumber = 5; // 10 -> 5 mapping
-            _searchCriteria.VolumeNumber = 10; // searching by baka 5 = 10 scene
-
-            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_volume_does_not_match_after_scenemapping()
-        {
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 10;
-            _remoteWork.MappedVolumeNumber = 6; // 9 -> 5 mapping
-            _searchCriteria.VolumeNumber = 9; // searching by baka 5 = 9 scene
 
             Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
         }
