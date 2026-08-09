@@ -46,8 +46,11 @@ namespace NzbDrone.Core.Parser
 
         public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series)
         {
-            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            return GetWorks(parsedWorkInfo, series, _workService.GetSeriesWorks(series.Id));
+        }
 
+        private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks)
+        {
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
                 var absoluteWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.AbsoluteChapterNumbers.Distinct().Order().ToList());
@@ -327,10 +330,13 @@ namespace NzbDrone.Core.Parser
             if (series != null)
             {
                 remoteWork.Series = series;
+                remoteWork.SeriesWorks = searchCriteria?.SeriesWorks != null && searchCriteria.Series?.Id == series.Id
+                    ? searchCriteria.SeriesWorks
+                    : _workService.GetSeriesWorks(series.Id);
 
                 if (ValidateParsedWorkInfo.ValidateForSeriesType(parsedWorkInfo, series))
                 {
-                    remoteWork.Works = GetWorks(parsedWorkInfo, series);
+                    remoteWork.Works = GetWorks(parsedWorkInfo, series, remoteWork.SeriesWorks);
                 }
             }
 
@@ -343,7 +349,7 @@ namespace NzbDrone.Core.Parser
 
                 if (!remoteWork.ChapterRequested && remoteWork.Series != null && remoteWork.Works.Any())
                 {
-                    var seriesWorks = _workService.GetSeriesWorks(remoteWork.Series.Id);
+                    var seriesWorks = remoteWork.SeriesWorks;
                     remoteWork.ChapterRequested = seriesWorks.GetCoveredIds(remoteWork.Works).Overlaps(seriesWorks.GetCoveredIds(searchCriteria.Works));
                 }
             }

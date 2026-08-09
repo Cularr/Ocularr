@@ -134,7 +134,7 @@ namespace NzbDrone.Core.IndexerSearch
                 return await SearchDailyVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
-            var searchSpec = Get<VolumeSearchCriteria>(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<VolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.VolumeNumber = (int)(volume.Number ?? 0);
 
             var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSingle(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var searchSpec = Get<SingleChapterSearchCriteria>(series, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<SingleChapterSearchCriteria>(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.ChapterNumber = chapter.Number ?? 0;
             searchSpec.VolumeNumber = (int)(seriesWorks.GetVolumeNumber(chapter, series.SelectedCollectionId) ?? 0);
 
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.IndexerSearch
         private async Task<List<DownloadDecision>> SearchDaily(Series series, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var releaseDate = DateTime.ParseExact(chapter.ReleaseDate, Work.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture);
-            var searchSpec = Get<DailyChapterSearchCriteria>(series, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<DailyChapterSearchCriteria>(series, null, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.ReleaseDate = releaseDate;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSequential(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
         {
-            var searchSpec = Get<SequentialChapterSearchCriteria>(series, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<SequentialChapterSearchCriteria>(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
 
             searchSpec.IsVolumeSearch = isVolumeSearch;
             searchSpec.VolumeNumber = (int)(seriesWorks.GetVolumeNumber(chapter, series.SelectedCollectionId) ?? 0);
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var downloadDecisions = new List<DownloadDecision>();
 
-            var searchSpec = Get<SpecialChapterSearchCriteria>(series, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<SpecialChapterSearchCriteria>(series, seriesWorks, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
 
             searchSpec.ChapterQueryTitles = chapters.Where(e => !string.IsNullOrWhiteSpace(e.Title))
                                                     .Where(e => interactiveSearch || !monitoredOnly || e.Monitored)
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             var allChaptersReleasedOrReleasingSoon = chapters.All(ep => ep.ReleaseDateUtc.HasValue && !ep.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
-            var searchSpec = Get<SequentialVolumeSearchCriteria>(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<SequentialVolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.VolumeNumber = (int)(volume.Number ?? 0);
 
             downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.IndexerSearch
 
                 if (yearChapters.Count > 1)
                 {
-                    var searchSpec = Get<DailyVolumeSearchCriteria>(series, yearChapters, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    var searchSpec = Get<DailyVolumeSearchCriteria>(series, null, yearChapters, monitoredOnly, userInvokedSearch, interactiveSearch);
                     searchSpec.Year = yearGroup.Key;
 
                     downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
@@ -260,13 +260,14 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private TSpec Get<TSpec>(Series series, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private TSpec Get<TSpec>(Series series, SeriesWorks seriesWorks, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
             var spec = new TSpec();
 
             spec.Series = series;
             spec.Works = works;
+            spec.SeriesWorks = seriesWorks ?? _workService.GetSeriesWorks(series.Id);
             spec.MonitoredChaptersOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;

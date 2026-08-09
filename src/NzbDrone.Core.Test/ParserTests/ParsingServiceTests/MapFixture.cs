@@ -214,6 +214,18 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_reuse_series_works_from_search_criteria()
+        {
+            GivenAlternativeTitleMatch(_series);
+            _singleChapterSearchCriteria.SeriesWorks = new SeriesWorks();
+
+            var result = Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
+
+            result.SeriesWorks.Should().BeSameAs(_singleChapterSearchCriteria.SeriesWorks);
+            Mocker.GetMock<IWorkService>().Verify(v => v.GetSeriesWorks(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public void should_use_search_criteria_series_when_alias_is_found()
         {
             GivenAlternativeTitleMatch(_series);

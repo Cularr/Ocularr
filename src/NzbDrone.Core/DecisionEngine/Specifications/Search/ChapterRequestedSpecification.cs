@@ -67,7 +67,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return false;
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(remoteWork.Series.Id);
+            var seriesWorks = remoteWork.SeriesWorks ?? _workService.GetSeriesWorks(remoteWork.Series.Id);
 
             return seriesWorks.GetCoveredIds(remoteWork.Works).Overlaps(seriesWorks.GetCoveredIds(requested));
         }

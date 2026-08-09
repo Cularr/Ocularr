@@ -42,7 +42,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var sameSeries = _queueService.GetQueue()
                                           .Where(q => q.RemoteWork?.Series != null && q.RemoteWork.Series.Id == subject.Series.Id)
                                           .ToList();
-            var seriesWorks = sameSeries.Any() ? _workService.GetSeriesWorks(subject.Series.Id) : null;
+            var seriesWorks = sameSeries.Any() ? subject.SeriesWorks ?? _workService.GetSeriesWorks(subject.Series.Id) : null;
             var matchingChapter = sameSeries.Where(q => seriesWorks.Overlaps(q.RemoteWork.Works, subject.Works))
                                             .ToList();
 
