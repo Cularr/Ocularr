@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Test.Framework;
 
@@ -11,6 +12,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     [TestFixture]
     public class GetSeriesFixture : CoreTest<ParsingService>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int>());
+        }
+
         [Test]
         public void should_use_passed_in_title_when_it_cannot_be_parsed()
         {
@@ -50,9 +59,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_parse_concatenated_title()
         {
-            var series = new Series { BakaId = 100 };
+            var series = new Series { Id = 7, BakaId = 100 };
             Mocker.GetMock<ISeriesService>().Setup(v => v.FindByTitle("Welcome")).Returns(series);
-            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindBakaId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
+            Mocker.GetMock<ISeriesService>().Setup(v => v.GetSeries(7)).Returns(series);
+            Mocker.GetMock<IAlternativeTitleService>().Setup(v => v.FindSeriesIdsByCleanTitles(new List<string> { "mairimashita" })).Returns(new List<int> { 7 });
 
             var result = Subject.GetSeries("Welcome (Mairimashita).v01.Ch.001.Retail.HD-Viva");
 

@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
@@ -32,6 +31,10 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IQualityProfileService>()
+                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
+                  .Returns(new List<Language>());
+
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
@@ -307,21 +310,9 @@ namespace NzbDrone.Core.Test.WorkTests
 
         private void GivenPreferredLanguage(Language language, int score)
         {
-            var format = new CustomFormat("Language", new LanguageSpecification { Value = language.Id });
-
-            var profile = new QualityProfile
-            {
-                Id = _series.QualityProfileId,
-                FormatItems = new List<ProfileFormatItem> { new ProfileFormatItem { Format = format, Score = score } }
-            };
-
             Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.Exists(_series.QualityProfileId))
-                  .Returns(true);
-
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.Get(_series.QualityProfileId))
-                  .Returns(profile);
+                  .Setup(s => s.GetAcceptableLanguages(_series.QualityProfileId, It.IsAny<Language>()))
+                  .Returns(score > 0 ? new List<Language> { language } : new List<Language>());
         }
 
         private SeriesInfo GivenEditions()

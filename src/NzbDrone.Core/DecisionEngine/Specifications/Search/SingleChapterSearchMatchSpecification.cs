@@ -1,7 +1,6 @@
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 
@@ -10,12 +9,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
     public class SingleChapterSearchMatchSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly Logger _logger;
-        private readonly ISceneMappingService _sceneMappingService;
 
-        public SingleChapterSearchMatchSpecification(ISceneMappingService sceneMappingService, Logger logger)
+        public SingleChapterSearchMatchSpecification(Logger logger)
         {
             _logger = logger;
-            _sceneMappingService = sceneMappingService;
         }
 
         public SpecificationPriority Priority => SpecificationPriority.Default;

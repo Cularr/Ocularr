@@ -6,7 +6,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
@@ -27,6 +27,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int>());
+
             _series = Builder<Series>.CreateNew()
                 .With(s => s.Title = "30 Stone")
                 .With(s => s.CleanTitle = "stone")
@@ -81,6 +85,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedWorkInfo.SeriesTitle = "Another Name";
         }
 
+        private void GivenAlternativeTitleMatch(Series series)
+        {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int> { series.Id });
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(series.Id))
+                  .Returns(series);
+        }
+
         [Test]
         public void should_lookup_series_by_name()
         {
@@ -104,18 +119,43 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_use_scene_mapping_baka_id_not_series_baka_id_when_mapping_exists()
+        public void should_use_alternative_title_series_when_alias_exists()
         {
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new SceneMapping { BakaId = 10 });
+            var aliasSeries = Builder<Series>.CreateNew().With(s => s.Id = 10).With(s => s.BakaId = 10).Build();
+            GivenAlternativeTitleMatch(aliasSeries);
 
             var result = Subject.Map(_parsedWorkInfo, _series.BakaId);
 
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Never());
+            result.Series.Should().Be(aliasSeries);
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Alias);
+        }
 
-            result.Series.Should().BeNull();
+        [Test]
+        public void should_not_match_alias_shared_by_multiple_series()
+        {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int> { 10, 11 });
+
+            var result = Subject.Map(_parsedWorkInfo, 0, (SearchCriteriaBase)null);
+
+            result.SeriesMatchType.Should().NotBe(SeriesMatchType.Alias);
+        }
+
+        [Test]
+        public void should_prefer_exact_series_title_over_alias_of_another_series()
+        {
+            var aliasSeries = Builder<Series>.CreateNew().With(s => s.Id = 10).With(s => s.BakaId = 10).Build();
+            GivenAlternativeTitleMatch(aliasSeries);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByTitle(It.IsAny<string>()))
+                  .Returns(_series);
+
+            var result = Subject.Map(_parsedWorkInfo, 0, (SearchCriteriaBase)null);
+
+            result.Series.Should().Be(_series);
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Title);
         }
 
         [Test]
@@ -174,37 +214,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_not_use_scene_volume_number_from_xem_mapping_if_alias_matches_a_specific_volume_number_but_did_not_parse_volume_1()
+        public void should_use_search_criteria_series_when_alias_is_found()
         {
-            _parsedWorkInfo.VolumeNumber = 2;
+            GivenAlternativeTitleMatch(_series);
 
-            var sceneMapping = new SceneMapping
-            {
-                TitleType = TitleType.Scene,
-                ProviderName = "XemService",
-                SceneVolumeNumber = 2
-            };
+            var result = Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(_parsedWorkInfo.SeriesTitle, _parsedWorkInfo.ReleaseTitle, _parsedWorkInfo.VolumeNumber.Value))
-                .Returns(sceneMapping);
-
-            var result = Subject.Map(_parsedWorkInfo, _series);
-
-            result.MappedVolumeNumber.Should().Be(sceneMapping.SceneVolumeNumber);
-        }
-
-        [Test]
-        public void should_use_baka_id_matching_when_alias_is_found()
-        {
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new SceneMapping { BakaId = _series.BakaId });
-
-            Subject.Map(_parsedWorkInfo, _series.BakaId, _singleChapterSearchCriteria);
-
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Never());
+            result.Series.Should().Be(_singleChapterSearchCriteria.Series);
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Alias);
         }
 
         [Test]
@@ -219,7 +236,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_use_baka_id_matching_when_alias_without_year_is_found()
+        public void should_match_alias_without_year()
         {
             var alias = "Series Alias";
 
@@ -227,80 +244,18 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear = alias;
             _parsedWorkInfo.SeriesTitleInfo.Year = _series.Year;
 
-            Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                .Returns(new SceneMapping { BakaId = _series.BakaId });
+            Mocker.GetMock<IAlternativeTitleService>()
+                .Setup(s => s.FindSeriesIdsByCleanTitles(It.Is<List<string>>(l => l.Single() == alias.CleanSeriesTitle())))
+                .Returns(new List<int> { _series.Id });
 
             Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByBakaId(_series.BakaId))
+                .Setup(s => s.GetSeries(_series.Id))
                 .Returns(_series);
 
             var result = Subject.Map(_parsedWorkInfo, _series.BakaId, (SearchCriteriaBase)null);
 
             result.Series.Should().Be(_series);
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.FindByBakaId(It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_match_series_by_external_link_from_scene_mapping()
-        {
-            var sceneMapping = new SceneMapping
-            {
-                BakaId = _series.BakaId,
-                TitleType = TitleType.Scene,
-                ProviderName = "MyAnimeList"
-            };
-
-            Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                .Returns(sceneMapping);
-
-            Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByBakaId(_series.BakaId))
-                .Returns(_series);
-
-            var result = Subject.Map(_parsedWorkInfo, 0, (SearchCriteriaBase)null);
-
-            result.Series.Should().Be(_series);
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.FindByBakaId(_series.BakaId), Times.Once());
-        }
-
-        [Test]
-        public void should_prioritize_scene_mapping_over_title_match()
-        {
-            var sceneMapping = new SceneMapping
-            {
-                BakaId = _series.BakaId + 100,
-                TitleType = TitleType.Scene,
-                ProviderName = "AniList"
-            };
-
-            var differentSeries = Builder<Series>.CreateNew()
-                .With(s => s.BakaId = _series.BakaId + 100)
-                .Build();
-
-            Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                .Returns(sceneMapping);
-
-            Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByTitle(It.IsAny<string>()))
-                .Returns(_series);
-
-            Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByBakaId(_series.BakaId + 100))
-                .Returns(differentSeries);
-
-            var result = Subject.Map(_parsedWorkInfo, 0, (SearchCriteriaBase)null);
-
-            result.Series.Should().Be(differentSeries);
-
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Never());
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Alias);
         }
 
         [Test]
@@ -362,24 +317,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var result = Subject.Map(_parsedWorkInfo, 0, (SearchCriteriaBase)null);
 
             result.Series.Should().Be(_series);
-        }
-
-        [Test]
-        public void should_not_have_a_mapped_volume_number_when_the_scene_mapping_has_no_volume()
-        {
-            GivenMatchBySeriesTitle();
-
-            _parsedWorkInfo.VolumeNumber = null;
-            _parsedWorkInfo.IsVolumeTitle = true;
-            _parsedWorkInfo.ChapterNumbers = [];
-
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new SceneMapping { BakaId = _series.BakaId });
-
-            var result = Subject.Map(_parsedWorkInfo, _series.BakaId);
-
-            result.MappedVolumeNumber.Should().BeNull();
         }
     }
 }

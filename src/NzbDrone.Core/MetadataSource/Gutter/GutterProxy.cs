@@ -8,7 +8,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
@@ -167,6 +167,72 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return series;
         }
 
+        private static readonly CommentLanguage[] AlternativeTitleLanguages =
+        {
+            new CommentLanguage("Japanese (Romanized)", Language.Japanese),
+            new CommentLanguage("Korean (Romanized)", Language.Korean),
+            new CommentLanguage("Chinese (Romanized)", Language.Chinese),
+            new CommentLanguage("Russian (Romanized)", Language.Russian),
+            new CommentLanguage("中文 (繁體)", Language.Chinese),
+            new CommentLanguage("Português (Brasil)", Language.PortugueseBrazil),
+            new CommentLanguage("Español (Latinoamérica)", Language.SpanishLatino),
+            new CommentLanguage("English", Language.English),
+            new CommentLanguage("Japanese", Language.Japanese),
+            new CommentLanguage("한국어", Language.Korean),
+            new CommentLanguage("中文", Language.Chinese),
+            new CommentLanguage("Русский", Language.Russian),
+            new CommentLanguage("Українська", Language.Ukrainian),
+            new CommentLanguage("Português", Language.Portuguese),
+            new CommentLanguage("Español", Language.Spanish),
+            new CommentLanguage("Deutsch", Language.German),
+            new CommentLanguage("Français", Language.French),
+            new CommentLanguage("Tiếng Việt", Language.Vietnamese),
+            new CommentLanguage("ไทย", Language.Thai),
+            new CommentLanguage("Italiano", Language.Italian),
+            new CommentLanguage("العربية", Language.Arabic),
+            new CommentLanguage("हिन्दी", Language.Hindi),
+            new CommentLanguage("Bahasa Indonesia", Language.Indonesian),
+            new CommentLanguage("Türkçe", Language.Turkish)
+        };
+
+        private static List<AlternativeTitle> MapAlternativeTitles(SeriesResource resource, Language originalLanguage)
+        {
+            return (resource.AlternativeTitles ?? new List<AlternativeTitleResource>())
+                .Where(t => t.Title.IsNotNullOrWhiteSpace())
+                .Select(t => new AlternativeTitle(t.Title.Trim(), MapAlternativeTitleType(t), MapAlternativeTitleLanguage(t, originalLanguage), t.Comment))
+                .ToList();
+        }
+
+        internal static AlternativeTitleType MapAlternativeTitleType(AlternativeTitleResource title)
+        {
+            if (FindCommentLanguage(title.Comment).Comment?.EndsWith("(Romanized)", StringComparison.Ordinal) == true)
+            {
+                return AlternativeTitleType.Romanized;
+            }
+
+            return Enum.IsDefined(typeof(AlternativeTitleType), title.TitleType) ? (AlternativeTitleType)title.TitleType : AlternativeTitleType.Translation;
+        }
+
+        internal static Language MapAlternativeTitleLanguage(AlternativeTitleResource title, Language originalLanguage)
+        {
+            if (title.Comment == "Romanized")
+            {
+                return originalLanguage;
+            }
+
+            return FindCommentLanguage(title.Comment).Language ?? Language.Unknown;
+        }
+
+        private static CommentLanguage FindCommentLanguage(string comment)
+        {
+            if (comment.IsNullOrWhiteSpace())
+            {
+                return default;
+            }
+
+            return AlternativeTitleLanguages.FirstOrDefault(l => comment.StartsWith(l.Comment, StringComparison.Ordinal));
+        }
+
         private static List<ExternalLink> MapExternalLinks(SeriesResource show)
         {
             var links = new List<ExternalLink>();
@@ -281,23 +347,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         private SeriesInfo MapSeriesInfo(SeriesResource resource)
         {
+            var series = MapSeries(resource);
             var info = new SeriesInfo
             {
-                Series = MapSeries(resource),
-                ExternalLinks = MapExternalLinks(resource)
+                Series = series,
+                ExternalLinks = MapExternalLinks(resource),
+                AlternativeTitles = MapAlternativeTitles(resource, series.OriginalLanguage)
             };
-
-            info.AlternateTitles = (resource.AlternativeTitles ?? new List<AlternativeTitleResource>())
-                .Select(t => new SceneMapping
-                {
-                    Title = t.Title,
-                    SearchTerm = t.Title,
-                    VolumeNumber = t.VolumeNumber,
-                    SceneVolumeNumber = t.SceneVolumeNumber,
-                    Comment = t.Comment,
-                    TitleType = (TitleType)t.TitleType
-                })
-                .ToList();
 
             var collections = resource.Collections ?? new List<WorkCollectionResource>();
             var kinds = collections
@@ -435,5 +491,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             "screenshot" => MediaCoverTypes.Screenshot,
             _ => MediaCoverTypes.Unknown,
         };
+
+        private readonly record struct CommentLanguage(string Comment, Language Language);
     }
 }

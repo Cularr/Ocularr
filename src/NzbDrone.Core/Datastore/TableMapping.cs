@@ -7,10 +7,10 @@ using NzbDrone.Core.Authentication;
 using NzbDrone.Core.AutoTagging.Specifications;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFilters;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore.Converters;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.History;
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(x => x.ImplementationName)
                   .Ignore(d => d.Protocol);
 
-            Mapper.Entity<SceneMapping>("SceneMappings").RegisterModel();
+            Mapper.Entity<AlternativeTitle>("AlternativeTitles").RegisterModel();
 
             Mapper.Entity<ChapterHistory>("History").RegisterModel();
 

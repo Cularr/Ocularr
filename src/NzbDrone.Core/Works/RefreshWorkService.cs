@@ -4,7 +4,6 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
@@ -208,7 +207,7 @@ namespace NzbDrone.Core.Works
         {
             var sizes = members.GroupBy(m => m.CollectionId).ToDictionary(g => g.Key, g => g.Count());
             var bySize = collections.OrderByDescending(c => sizes.GetValueOrDefault(c.Id)).ThenBy(c => c.Id).ToList();
-            var preferred = PreferredLanguages(series);
+            var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
 
             Language CollectionLanguage(WorkCollection collection) =>
                 collection.Language.IsNullOrWhiteSpace() ? null : IsoLanguages.Find(collection.Language)?.Language;
@@ -217,25 +216,6 @@ namespace NzbDrone.Core.Works
                        .Select(language => bySize.FirstOrDefault(c => CollectionLanguage(c) == language))
                        .FirstOrDefault(c => c != null)
                    ?? bySize.FirstOrDefault();
-        }
-
-        private List<Language> PreferredLanguages(Series series)
-        {
-            var profile = _qualityProfileService.Exists(series.QualityProfileId) ? _qualityProfileService.Get(series.QualityProfileId) : null;
-
-            if (profile?.FormatItems == null)
-            {
-                return new List<Language>();
-            }
-
-            return profile.FormatItems
-                .Where(i => i.Score > 0 && i.Format?.Specifications != null)
-                .OrderByDescending(i => i.Score)
-                .SelectMany(i => i.Format.Specifications.OfType<LanguageSpecification>().Where(spec => !spec.Negate && !spec.ExceptLanguage))
-                .Select(spec => spec.Value == Language.Original.Id ? series.OriginalLanguage : Language.FindById(spec.Value))
-                .Where(l => l != null && l != Language.Unknown)
-                .Distinct()
-                .ToList();
         }
 
         private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works)

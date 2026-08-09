@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Comic.Events;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.MediaCover;
@@ -41,7 +41,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly ISeriesService _seriesService;
     private readonly IAddSeriesService _addSeriesService;
     private readonly ISeriesStatisticsService _seriesStatisticsService;
-    private readonly ISceneMappingService _sceneMappingService;
+    private readonly IAlternativeTitleService _alternativeTitleService;
     private readonly IExternalLinkService _externalLinkService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IManageCommandQueue _commandQueueManager;
@@ -54,7 +54,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         ISeriesService seriesService,
                         IAddSeriesService addSeriesService,
                         ISeriesStatisticsService seriesStatisticsService,
-                        ISceneMappingService sceneMappingService,
+                        IAlternativeTitleService alternativeTitleService,
                         IExternalLinkService externalLinkService,
                         IMapCoversToLocal coverMapper,
                         IManageCommandQueue commandQueueManager,
@@ -74,7 +74,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _seriesService = seriesService;
         _addSeriesService = addSeriesService;
         _seriesStatisticsService = seriesStatisticsService;
-        _sceneMappingService = sceneMappingService;
+        _alternativeTitleService = alternativeTitleService;
         _externalLinkService = externalLinkService;
 
         _coverMapper = coverMapper;
@@ -348,14 +348,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
     private void PopulateAlternateTitles(SeriesResource resource)
     {
-        var mappings = _sceneMappingService.FindByBakaId(resource.BakaId);
-
-        if (mappings == null)
-        {
-            return;
-        }
-
-        resource.AlternateTitles = mappings.ConvertAll(AlternateTitleResourceMapper.ToResource);
+        resource.AlternateTitles = _alternativeTitleService.GetAllTitlesForSeries(resource.Id).ConvertAll(AlternateTitleResourceMapper.ToResource);
     }
 
     private void LinkRootFolderPath(SeriesResource resource)

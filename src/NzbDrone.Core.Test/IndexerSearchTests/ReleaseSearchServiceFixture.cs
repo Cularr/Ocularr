@@ -7,11 +7,13 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -50,9 +52,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(v => v.GetWork(It.IsAny<int>()))
                 .Returns<int>(id => _seriesWorks.Works.Single(w => w.Id == id));
 
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneNames(It.IsAny<int>(), It.IsAny<List<int>>(), It.IsAny<List<int>>()))
-                  .Returns(new List<string>());
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>()))
+                  .Returns(new List<AlternativeTitle>());
+
+            Mocker.GetMock<IQualityProfileService>()
+                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
+                  .Returns(new List<Language>());
         }
 
         private void GivenSeries(HashSet<int> tags)
@@ -275,6 +281,56 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.WorkSearch(chapter, true, false);
 
             allCriteria.Single().SceneTitles.Should().Contain(_series.Title);
+        }
+
+        [Test]
+        public async Task search_should_include_original_english_and_wanted_language_titles_only()
+        {
+            _series.OriginalLanguage = Language.Japanese;
+
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.GetAllTitlesForSeries(_series.Id))
+                  .Returns(new List<AlternativeTitle>
+                  {
+                      new AlternativeTitle("ワンピース", AlternativeTitleType.Native, Language.Japanese),
+                      new AlternativeTitle("Wan Pisu", AlternativeTitleType.Romanized, Language.Japanese),
+                      new AlternativeTitle("Pirate Story", AlternativeTitleType.Translation, Language.English),
+                      new AlternativeTitle("Second English", AlternativeTitleType.Translation, Language.English),
+                      new AlternativeTitle("Piraten Geschichte", AlternativeTitleType.Translation, Language.German),
+                      new AlternativeTitle("Histoire de Pirates", AlternativeTitleType.Translation, Language.French)
+                  });
+
+            Mocker.GetMock<IQualityProfileService>()
+                  .Setup(s => s.GetAcceptableLanguages(_series.QualityProfileId, Language.Japanese))
+                  .Returns(new List<Language> { Language.German });
+
+            var chapter = GivenWork(1, WorkKind.Chapter, 1);
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.Single().SceneTitles.Should().BeEquivalentTo(new[] { _series.Title, "ワンピース", "Wan Pisu", "Pirate Story", "Piraten Geschichte" });
+        }
+
+        [Test]
+        public async Task search_should_fall_back_to_original_language_translation_title()
+        {
+            _series.OriginalLanguage = Language.Korean;
+
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.GetAllTitlesForSeries(_series.Id))
+                  .Returns(new List<AlternativeTitle>
+                  {
+                      new AlternativeTitle("나 혼자만 레벨업", AlternativeTitleType.Translation, Language.Korean),
+                      new AlternativeTitle("Na Honjaman Level Up", AlternativeTitleType.Romanized, Language.Korean)
+                  });
+
+            var chapter = GivenWork(1, WorkKind.Chapter, 1);
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.Single().SceneTitles.Should().Contain("나 혼자만 레벨업");
         }
 
         [Test]

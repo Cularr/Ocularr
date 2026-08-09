@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Queue
             var queue = new Queue
             {
                 Series = trackedDownload.RemoteWork?.Series,
-                VolumeNumber = trackedDownload.RemoteWork?.MappedVolumeNumber,
+                VolumeNumber = trackedDownload.RemoteWork?.ParsedWorkInfo?.VolumeNumber,
                 Works = chapters,
                 Languages = trackedDownload.RemoteWork?.Languages ?? new List<Language> { Language.Unknown },
                 Quality = trackedDownload.RemoteWork?.ParsedWorkInfo.Quality ?? new QualityModel(Quality.Unknown),

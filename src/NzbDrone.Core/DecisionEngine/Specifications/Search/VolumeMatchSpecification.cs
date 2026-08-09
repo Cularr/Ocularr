@@ -1,6 +1,5 @@
 using System.Linq;
 using NLog;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 
@@ -9,12 +8,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
     public class VolumeMatchSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly Logger _logger;
-        private readonly ISceneMappingService _sceneMappingService;
 
-        public VolumeMatchSpecification(ISceneMappingService sceneMappingService, Logger logger)
+        public VolumeMatchSpecification(Logger logger)
         {
             _logger = logger;
-            _sceneMappingService = sceneMappingService;
         }
 
         public SpecificationPriority Priority => SpecificationPriority.Default;
@@ -34,7 +31,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var volumeNumber = remoteWork.ParsedWorkInfo.VolumeNumber ?? remoteWork.MappedVolumeNumber;
+            var volumeNumber = remoteWork.ParsedWorkInfo.VolumeNumber;
 
             if (remoteWork.ParsedWorkInfo.IsMultiVolume
                 ? !remoteWork.ParsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber)

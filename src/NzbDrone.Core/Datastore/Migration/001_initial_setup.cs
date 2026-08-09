@@ -263,20 +263,13 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RemotePath").AsString().NotNullable()
                 .WithColumn("LocalPath").AsString().NotNullable();
 
-            // SceneMappings
-            Create.TableForModel("SceneMappings")
-                .WithColumn("BakaId").AsInt32().NotNullable()
-                .WithColumn("VolumeNumber").AsInt32().Nullable()
-                .WithColumn("SearchTerm").AsString().NotNullable()
-                .WithColumn("ParseTerm").AsString().NotNullable()
-                .WithColumn("Title").AsString().Nullable()
-                .WithColumn("ProviderName").AsString().Nullable()
+            Create.TableForModel("AlternativeTitles")
+                .WithColumn("SeriesId").AsInt32().NotNullable().Indexed()
+                .WithColumn("Title").AsString().NotNullable()
+                .WithColumn("CleanTitle").AsString().NotNullable().Indexed()
                 .WithColumn("TitleType").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SceneVolumeNumber").AsInt32().Nullable()
-                .WithColumn("FilterRegex").AsString().Nullable()
-                .WithColumn("SearchMode").AsInt32().Nullable()
-                .WithColumn("Comment").AsString().Nullable()
-                .WithColumn("MappingId").AsString().Nullable();
+                .WithColumn("Language").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("Comment").AsString().Nullable();
 
             // NamingConfig
             Create.TableForModel("NamingConfig")

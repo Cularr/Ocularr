@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Works;
@@ -14,8 +13,6 @@ namespace NzbDrone.Core.Parser.Model
     {
         public ReleaseInfo Release { get; set; }
         public ParsedWorkInfo ParsedWorkInfo { get; set; }
-        public SceneMapping SceneMapping { get; set; }
-        public int? MappedVolumeNumber { get; set; }
         public Series Series { get; set; }
         public List<Work> Works { get; set; }
         public bool ChapterRequested { get; set; }

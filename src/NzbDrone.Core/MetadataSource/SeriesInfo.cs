@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MetadataSource
@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MetadataSource
             Works = new List<Work>();
             Bindings = new List<ForeignWorkBinding>();
             Collections = new List<ForeignWorkCollection>();
-            AlternateTitles = new List<SceneMapping>();
+            AlternativeTitles = new List<AlternativeTitle>();
             ExternalLinks = new List<ExternalLink>();
         }
 
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.MetadataSource
         public List<Work> Works { get; set; }
         public List<ForeignWorkBinding> Bindings { get; set; }
         public List<ForeignWorkCollection> Collections { get; set; }
-        public List<SceneMapping> AlternateTitles { get; set; }
+        public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
     }
 

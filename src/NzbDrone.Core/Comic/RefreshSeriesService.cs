@@ -1,15 +1,14 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -33,7 +32,7 @@ namespace NzbDrone.Core.Comic
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly IComicTagService _comicTagService;
         private readonly IWorkService _workService;
-        private readonly ISceneMappingService _sceneMappingService;
+        private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly Logger _logger;
 
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
@@ -47,7 +46,7 @@ namespace NzbDrone.Core.Comic
                                     ICommandResultReporter commandResultReporter,
                                     IComicTagService comicTagService,
                                     IWorkService workService,
-                                    ISceneMappingService sceneMappingService,
+                                    IAlternativeTitleService alternativeTitleService,
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
@@ -61,7 +60,7 @@ namespace NzbDrone.Core.Comic
             _commandResultReporter = commandResultReporter;
             _comicTagService = comicTagService;
             _workService = workService;
-            _sceneMappingService = sceneMappingService;
+            _alternativeTitleService = alternativeTitleService;
             _logger = logger;
         }
 
@@ -98,7 +97,6 @@ namespace NzbDrone.Core.Comic
             if (series.BakaId != seriesInfo.BakaId)
             {
                 _logger.Warn("Series '{0}' (bakaid {1}) was replaced with '{2}' (bakaid {3}), because the original was a duplicate.", series.Title, series.BakaId, seriesInfo.Title, seriesInfo.BakaId);
-                _sceneMappingService.UpdateMappings(series.BakaId, new List<SceneMapping>());
                 series.BakaId = seriesInfo.BakaId;
             }
 
@@ -135,7 +133,7 @@ namespace NzbDrone.Core.Comic
             }
 
             var changedWorks = _refreshWorkService.RefreshWorks(series, info);
-            _sceneMappingService.UpdateMappings(series.BakaId, info.AlternateTitles);
+            _alternativeTitleService.UpdateTitles(info.AlternativeTitles, series);
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 

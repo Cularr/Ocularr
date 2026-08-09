@@ -4,7 +4,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
@@ -28,19 +28,19 @@ namespace NzbDrone.Core.Parser
         private readonly IWorkService _workService;
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
-        private readonly ISceneMappingService _sceneMappingService;
+        private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly Logger _logger;
 
         public ParsingService(IWorkService workService,
                               ISeriesService seriesService,
                               IExternalLinkService externalLinkService,
-                              ISceneMappingService sceneMappingService,
+                              IAlternativeTitleService alternativeTitleService,
                               Logger logger)
         {
             _workService = workService;
             _seriesService = seriesService;
             _externalLinkService = externalLinkService;
-            _sceneMappingService = sceneMappingService;
+            _alternativeTitleService = alternativeTitleService;
             _logger = logger;
         }
 
@@ -178,14 +178,7 @@ namespace NzbDrone.Core.Parser
                 return _seriesService.FindByTitle(title);
             }
 
-            var bakaId = _sceneMappingService.FindBakaId(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
-
-            if (bakaId.HasValue)
-            {
-                return _seriesService.FindByBakaId(bakaId.Value);
-            }
-
-            var series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
+            var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle) ?? _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
 
             if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
             {
@@ -228,12 +221,9 @@ namespace NzbDrone.Core.Parser
                     series = _seriesService.FindByTitle(title);
                 }
 
-                var bakaId = series?.BakaId;
+                series ??= FindByAlternativeTitle(title);
 
-                if (series == null)
-                {
-                    bakaId = _sceneMappingService.FindBakaId(title, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
-                }
+                var bakaId = series?.BakaId;
 
                 if (!bakaId.HasValue)
                 {
@@ -267,19 +257,33 @@ namespace NzbDrone.Core.Parser
         {
             var year = parsedWorkInfo.SeriesTitleInfo.Year;
             var titleWithoutyear = parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear;
-            var bakaId = _sceneMappingService.FindBakaId(titleWithoutyear, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
+            var series = FindByAlternativeTitle(titleWithoutyear);
 
-            if (bakaId.HasValue)
+            return series != null && series.Year == year ? series : null;
+        }
+
+        private Series FindByAlternativeTitle(string title)
+        {
+            if (title.IsNullOrWhiteSpace())
             {
-                var series = _seriesService.FindByBakaId(bakaId.Value);
-
-                if (series != null && series.Year == year)
-                {
-                    return series;
-                }
+                return null;
             }
 
-            return null;
+            var seriesIds = _alternativeTitleService.FindSeriesIdsByCleanTitles(new List<string> { title.CleanSeriesTitle() });
+
+            if (seriesIds.Count != 1)
+            {
+                return null;
+            }
+
+            var titleMatch = _seriesService.FindByTitle(title);
+
+            if (titleMatch != null && titleMatch.Id != seriesIds.First())
+            {
+                return null;
+            }
+
+            return titleMatch ?? _seriesService.GetSeries(seriesIds.First());
         }
 
         public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
@@ -304,18 +308,14 @@ namespace NzbDrone.Core.Parser
 
         private RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, Series series, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
-            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
-
             var remoteWork = new RemoteWork
             {
-                ParsedWorkInfo = parsedWorkInfo,
-                SceneMapping = sceneMapping,
-                MappedVolumeNumber = parsedWorkInfo.VolumeNumber
+                ParsedWorkInfo = parsedWorkInfo
             };
 
             if (series == null)
             {
-                var seriesMatch = FindSeries(parsedWorkInfo, bakaId, sceneMapping, searchCriteria, externalIds);
+                var seriesMatch = FindSeries(parsedWorkInfo, bakaId, searchCriteria, externalIds);
 
                 if (seriesMatch != null)
                 {
@@ -450,26 +450,13 @@ namespace NzbDrone.Core.Parser
             return info;
         }
 
-        private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, int bakaId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
+        private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
-            Series series = null;
+            var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle);
 
-            if (sceneMapping != null)
+            if (series != null)
             {
-                if (searchCriteria != null && searchCriteria.Series.BakaId == sceneMapping.BakaId)
-                {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Alias);
-                }
-
-                series = _seriesService.FindByBakaId(sceneMapping.BakaId);
-
-                if (series == null)
-                {
-                    _logger.Debug("No matching series {0}", parsedWorkInfo.SeriesTitle);
-                    return null;
-                }
-
-                return new FindSeriesResult(series, SeriesMatchType.Alias);
+                return new FindSeriesResult(searchCriteria?.Series.Id == series.Id ? searchCriteria.Series : series, SeriesMatchType.Alias);
             }
 
             if (searchCriteria != null)

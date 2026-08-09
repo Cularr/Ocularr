@@ -576,5 +576,41 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             results.GetTier(0).First().First().Url.FullUri.Should().Contain("&cat=1,2&");
         }
+
+        [Test]
+        public void should_not_send_native_script_titles_when_a_romanized_title_exists()
+        {
+            Subject.Settings.SequentialFormatSearch = false;
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "モンキーアイランド" };
+
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
+
+            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
+
+            pages.Should().NotBeEmpty();
+            pages.Should().OnlyContain(p => p.Contains("Monkey%20Island"));
+        }
+
+        [Test]
+        public void should_keep_fullwidth_latin_titles()
+        {
+            Subject.Settings.SequentialFormatSearch = false;
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "ＭＯＮＫＥＹ" };
+
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
+
+            results.GetAllTiers().Select(t => t.First().Url.FullUri).Should().Contain(p => p.Contains("%EF%BC%AD"));
+        }
+
+        [Test]
+        public void should_send_native_script_title_when_no_romanized_title_exists()
+        {
+            Subject.Settings.SequentialFormatSearch = false;
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "モンキーアイランド" };
+
+            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
+
+            results.GetAllTiers().Should().NotBeEmpty();
+        }
     }
 }

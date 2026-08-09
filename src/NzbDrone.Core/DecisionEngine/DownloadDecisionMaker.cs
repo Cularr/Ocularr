@@ -6,7 +6,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -27,21 +26,18 @@ namespace NzbDrone.Core.DecisionEngine
         private readonly IParsingService _parsingService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IRemoteWorkAggregationService _aggregationService;
-        private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDownloadDecisionEngineSpecification> specifications,
                                      IParsingService parsingService,
                                      ICustomFormatCalculationService formatService,
                                      IRemoteWorkAggregationService aggregationService,
-                                     ISceneMappingService sceneMappingService,
                                      Logger logger)
         {
             _specifications = specifications;
             _parsingService = parsingService;
             _formatCalculator = formatService;
             _aggregationService = aggregationService;
-            _sceneMappingService = sceneMappingService;
             _logger = logger;
         }
 
@@ -102,20 +98,11 @@ namespace NzbDrone.Core.DecisionEngine
 
                         if (remoteWork.Series == null)
                         {
-                            var matchingBakaId = _sceneMappingService.FindBakaId(parsedWorkInfo.SeriesTitle, parsedWorkInfo.ReleaseTitle, parsedWorkInfo.VolumeNumber ?? -1);
-
-                            if (matchingBakaId.HasValue)
-                            {
-                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedWorkInfo.SeriesTitle} matches an alias for series with BAKA ID: {matchingBakaId}"));
-                            }
-                            else
-                            {
-                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
-                            }
+                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
                         }
                         else if (remoteWork.Works.Empty())
                         {
-                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownChapter, "Unable to identify correct chapter(s) using release name and scene mappings"));
+                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownChapter, "Unable to identify correct chapter(s) using release name"));
                         }
                         else
                         {
