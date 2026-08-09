@@ -556,7 +556,7 @@ namespace NzbDrone.Core.Download.Pending
                 return;
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(remoteWork.Series.Id);
+            var seriesWorks = remoteWork.SeriesWorks ?? _workService.GetSeriesWorks(remoteWork.Series.Id);
             var existingReports = pendingReleases.Where(r => seriesWorks.Overlaps(r.RemoteWork.Works, remoteWork.Works))
                                                  .ToList();
 

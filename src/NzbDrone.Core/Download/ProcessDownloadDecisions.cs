@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Download
                 return false;
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
+            var seriesWorks = report.RemoteWork.SeriesWorks ?? _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
 
             return sameSeries.Any(d => seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
         }

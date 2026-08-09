@@ -37,7 +37,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var totalPages = _workService.GetSeriesWorks(subject.Series.Id).GetExpectedPageCount(subject.Works, subject.Series.PagesPerChapter);
+            var totalPages = (subject.SeriesWorks ?? _workService.GetSeriesWorks(subject.Series.Id)).GetExpectedPageCount(subject.Works, subject.Series.PagesPerChapter);
 
             if (totalPages == 0)
             {
