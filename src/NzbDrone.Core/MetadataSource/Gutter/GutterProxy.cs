@@ -19,7 +19,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.MetadataSource.Gutter
 {
     public class GutterProxy(IHttpClient httpClient,
-                        IOcularrCloudRequestBuilder requestBuilder,
+                        IGutterRequestBuilder requestBuilder,
                         ISeriesService seriesService,
                         Logger logger) : IProvideSeriesInfo, ISearchForNewSeries
     {

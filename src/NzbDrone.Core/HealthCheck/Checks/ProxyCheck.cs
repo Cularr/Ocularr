@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using NLog;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
             _client = client;
             _logger = logger;
 
-            _cloudRequestBuilder = cloudRequestBuilder.SystemApi;
+            _cloudRequestBuilder = cloudRequestBuilder.Services;
         }
 
         public override HealthCheck Check()
