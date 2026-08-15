@@ -4,6 +4,7 @@ using System.Linq;
 using System.Xml.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Indexers.Exceptions;
+using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -84,26 +85,10 @@ namespace NzbDrone.Core.Indexers.Torznab
                 torrentInfo.BakaId = GetBakaId(item);
                 torrentInfo.IndexerFlags = GetFlags(item);
 
-                var externalIds = new Dictionary<string, string>();
-                TryAddExternalId(item, externalIds, "malid", "MyAnimeList");
-                TryAddExternalId(item, externalIds, "anilistid", "AniList");
-                TryAddExternalId(item, externalIds, "mangaupdatesid", "MangaUpdates");
-                if (externalIds.Any())
-                {
-                    torrentInfo.ExternalIds = externalIds;
-                }
+                torrentInfo.ExternalIds = NewznabExternalIds.Parse(attribute => TryGetTorznabAttribute(item, attribute));
             }
 
             return torrentInfo;
-        }
-
-        private void TryAddExternalId(XElement item, Dictionary<string, string> dict, string attrName, string linkName)
-        {
-            var val = TryGetTorznabAttribute(item, attrName);
-            if (val.IsNotNullOrWhiteSpace())
-            {
-                dict[linkName] = val;
-            }
         }
 
         protected override string GetInfoUrl(XElement item)
