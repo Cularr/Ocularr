@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using NLog;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Validation;
 
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
             : base(httpClient, importListStatusService, configService, parsingService, localizationService, logger)
         {
             _importListRepository = netImportRepository;
-            _requestBuilder = requestBuilder.SystemApi;
+            _requestBuilder = requestBuilder.Services;
         }
 
         public override ImportListFetchResult Fetch()

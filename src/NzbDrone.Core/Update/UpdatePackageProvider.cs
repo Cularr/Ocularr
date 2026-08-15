@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Analytics;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.Update
 {
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Update
         {
             _platformInfo = platformInfo;
             _analyticsService = analyticsService;
-            _requestBuilder = requestBuilder.SystemApi;
+            _requestBuilder = requestBuilder.Services;
             _httpClient = httpClient;
             _mainDatabase = mainDatabase;
         }

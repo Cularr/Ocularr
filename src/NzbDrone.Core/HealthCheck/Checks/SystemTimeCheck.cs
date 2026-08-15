@@ -1,9 +1,9 @@
 using System;
 using NLog;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.MetadataSource;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
             : base(localizationService)
         {
             _client = client;
-            _cloudRequestBuilder = cloudRequestBuilder.SystemApi;
+            _cloudRequestBuilder = cloudRequestBuilder.Services;
             _logger = logger;
         }
 
