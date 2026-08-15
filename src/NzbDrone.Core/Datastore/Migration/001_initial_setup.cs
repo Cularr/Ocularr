@@ -119,7 +119,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("PagesPerChapter").AsInt32().NotNullable()
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Publishers").AsString().Nullable()
-                .WithColumn("UseSceneNumbering").AsInt32().NotNullable()
                 .WithColumn("FirstReleased").AsDateTime().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Creators").AsString().Nullable()
@@ -263,6 +262,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RemotePath").AsString().NotNullable()
                 .WithColumn("LocalPath").AsString().NotNullable();
 
+            // AlternativeTitles
             Create.TableForModel("AlternativeTitles")
                 .WithColumn("SeriesId").AsInt32().NotNullable().Indexed()
                 .WithColumn("Title").AsString().NotNullable()

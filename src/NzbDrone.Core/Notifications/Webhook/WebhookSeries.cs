@@ -13,9 +13,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public string TitleSlug { get; set; }
         public string Path { get; set; }
         public int BakaId { get; set; }
-        public int TvMazeId { get; set; }
-        public int TmdbId { get; set; }
-        public string ImdbId { get; set; }
         public HashSet<int> MalIds { get; set; }
         public HashSet<int> AniListIds { get; set; }
         public Order Ordering { get; set; }
@@ -37,9 +34,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             TitleSlug = series.TitleSlug;
             Path = series.Path;
             BakaId = series.BakaId;
-            TvMazeId = int.TryParse(externalLinks.FirstOrDefault(l => l.Name == "TVMaze")?.ExternalId, out var tvMazeId) ? tvMazeId : 0;
-            TmdbId = int.TryParse(externalLinks.FirstOrDefault(l => l.Name == "TMDB")?.ExternalId, out var tmdbId) ? tmdbId : 0;
-            ImdbId = externalLinks.FirstOrDefault(l => l.Name == "IMDb")?.ExternalId;
 
             MalIds = new HashSet<int>();
 
