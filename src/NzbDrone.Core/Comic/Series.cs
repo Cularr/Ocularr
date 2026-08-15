@@ -48,7 +48,6 @@ namespace NzbDrone.Core.Comic
         public List<string> Publishers { get; set; }
 
         // Important for crossmapping and alternate titles
-        public bool UseSceneNumbering { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
         public int Year { get; set; }

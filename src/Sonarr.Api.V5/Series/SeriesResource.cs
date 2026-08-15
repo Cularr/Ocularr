@@ -34,7 +34,6 @@ public class SeriesResource : RestResource
     public bool VolumeFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
-    public bool UseSceneNumbering { get; set; }
     public int PagesPerChapter { get; set; }
     public int BakaId { get; set; }
     public List<ExternalLink> ExternalLinks { get; set; } = new();
@@ -42,7 +41,6 @@ public class SeriesResource : RestResource
     public DateTime? LastReleased { get; set; }
     public Order Ordering { get; set; }
     public string? CleanTitle { get; set; }
-    public string? ImdbId { get; set; }
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
@@ -82,7 +80,6 @@ public static class SeriesResourceMapper
             VolumeFolder = model.VolumeFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
-            UseSceneNumbering = model.UseSceneNumbering,
             PagesPerChapter = model.PagesPerChapter,
             BakaId = model.BakaId,
             ExternalLinks = new List<ExternalLink>(),
@@ -121,7 +118,6 @@ public static class SeriesResourceMapper
             VolumeFolder = resource.VolumeFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
-            UseSceneNumbering = resource.UseSceneNumbering,
             PagesPerChapter = resource.PagesPerChapter,
             BakaId = resource.BakaId,
             FirstReleased = resource.FirstReleased,
