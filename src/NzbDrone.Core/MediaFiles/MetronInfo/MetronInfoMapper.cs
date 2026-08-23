@@ -28,10 +28,11 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 {
                     Name = comicInfo.Series,
                     Language = GetLanguageCode(comicInfo.LanguageISO),
+                    Volume = IsRightToLeft(comicInfo) ? null : comicInfo.Volume,
                     Format = MapComicInfoFormat(comicInfo.Format),
                     IssueCount = comicInfo.Count > 0 ? comicInfo.Count : null
                 },
-                MangaVolume = comicInfo.Volume?.ToString(CultureInfo.InvariantCulture),
+                MangaVolume = IsRightToLeft(comicInfo) ? comicInfo.Volume?.ToString(CultureInfo.InvariantCulture) : null,
                 Number = comicInfo.Number,
                 AlternativeNumber = comicInfo.AlternateNumber?.ToString(CultureInfo.InvariantCulture),
                 Summary = comicInfo.Summary,
@@ -137,7 +138,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             var model = new ComicInfoModel
             {
                 Series = metronInfo.Series?.Name,
-                Volume = metronInfo.MangaVolumeNumber,
+                Volume = metronInfo.MangaVolumeNumber ?? metronInfo.Series?.Volume,
                 Count = metronInfo.Series?.IssueCount,
                 Number = metronInfo.Number,
                 AlternateNumber = int.TryParse(metronInfo.AlternativeNumber, NumberStyles.Integer, CultureInfo.InvariantCulture, out var alternateNumber) ? alternateNumber : null,
@@ -409,6 +410,11 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             var prefix = code.Split('-', '_')[0].ToLowerInvariant();
 
             return IsoLanguages.Find(code)?.TwoLetterCode ?? (prefix.Length == 2 && prefix.All(char.IsAsciiLetterLower) ? prefix : null);
+        }
+
+        private static bool IsRightToLeft(ComicInfoModel comicInfo)
+        {
+            return string.Equals(comicInfo.Manga, "YesAndRightToLeft", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsUpc(string gtin)

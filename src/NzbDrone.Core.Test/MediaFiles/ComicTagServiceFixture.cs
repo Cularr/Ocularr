@@ -267,9 +267,21 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        [TestCase("Japanese", false, "YesAndRightToLeft")]
+        [TestCase("Japanese", true, null)]
+        [TestCase("Korean", false, null)]
+        public void should_default_japanese_series_to_right_to_left(string language, bool webtoon, string expected)
+        {
+            _file.Series.Value.OriginalLanguage = language == "Japanese" ? Language.Japanese : Language.Korean;
+            _file.MediaInfo = new ComicMediaInfoModel { IsWebtoon = webtoon };
+
+            Subject.GetChapterMetadata(_file).Manga.Should().Be(expected);
+        }
+
+        [Test]
         public void should_write_volume_as_metron_manga_volume()
         {
-            var metron = new MetronInfoMapper().ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5, Number = "12" });
+            var metron = new MetronInfoMapper().ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5, Number = "12", Manga = "YesAndRightToLeft" });
 
             metron.MangaVolume.Should().Be("5");
             metron.Series.Volume.Should().BeNull();

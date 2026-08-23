@@ -34,13 +34,16 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.AgeRating.Should().Be(expected);
         }
 
-        [Test]
-        public void should_map_volume_to_manga_volume_and_not_series_volume()
+        [TestCase("YesAndRightToLeft", "5", null)]
+        [TestCase("Yes", null, 5)]
+        [TestCase(null, null, 5)]
+        public void should_map_volume_to_manga_volume_only_for_right_to_left(string manga, string mangaVolume, int? seriesVolume)
         {
-            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5 });
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Volume = 5, Manga = manga });
 
-            result.MangaVolume.Should().Be("5");
-            result.Series.Volume.Should().BeNull();
+            result.MangaVolume.Should().Be(mangaVolume);
+            result.Series.Volume.Should().Be(seriesVolume);
+            Subject.ConvertToComicInfo(result).Volume.Should().Be(5);
         }
 
         [Test]
