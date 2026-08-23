@@ -115,12 +115,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
 
         protected void GivenTvCategory()
         {
-            _settings.ComicCategory = "sonarr";
+            _settings.ComicCategory = "ocularr";
         }
 
         protected void GivenTvDirectory()
         {
-            _settings.ComicDirectory = @"C:/Downloads/Finished/sonarr";
+            _settings.ComicDirectory = @"C:/Downloads/Finished/ocularr";
         }
 
         protected void GivenFailedDownload()

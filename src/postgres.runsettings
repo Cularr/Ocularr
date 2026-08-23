@@ -2,10 +2,10 @@
 <RunSettings>
     <RunConfiguration>
         <EnvironmentVariables>
-            <Sonarr__Postgres__Host>192.168.100.5</Sonarr__Postgres__Host>
-			<Sonarr__Postgres__Port>5432</Sonarr__Postgres__Port>
-			<Sonarr__Postgres__User>abc</Sonarr__Postgres__User>
-			<Sonarr__Postgres__Password>abc</Sonarr__Postgres__Password>
+            <Ocularr__Postgres__Host>192.168.100.5</Ocularr__Postgres__Host>
+			<Ocularr__Postgres__Port>5432</Ocularr__Postgres__Port>
+			<Ocularr__Postgres__User>abc</Ocularr__Postgres__User>
+			<Ocularr__Postgres__Password>abc</Ocularr__Postgres__Password>
         </EnvironmentVariables>
     </RunConfiguration>
 </RunSettings>

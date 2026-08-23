@@ -1,0 +1,53 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Posix" />
+    <Platform Name="Windows" />
+  </Configurations>
+  <Folder Name="/Host/">
+    <Project Path="NzbDrone.Console/Ocularr.Console.csproj" />
+    <Project Path="NzbDrone.Host/Ocularr.Host.csproj" />
+    <Project Path="NzbDrone/Ocularr.csproj">
+      <Build Solution="*|Posix" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Install/">
+    <Project Path="NzbDrone.Update/Ocularr.Update.csproj" />
+    <Project Path="ServiceHelpers/ServiceInstall/ServiceInstall.csproj" />
+    <Project Path="ServiceHelpers/ServiceUninstall/ServiceUninstall.csproj" />
+  </Folder>
+  <Folder Name="/Platform/">
+    <Project Path="NzbDrone.Mono/Ocularr.Mono.csproj" />
+    <Project Path="NzbDrone.Windows/Ocularr.Windows.csproj" />
+    <Project Path="Ocularr.RuntimePatches/Ocularr.RuntimePatches.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="../.editorconfig" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <!-- <Project Path="NzbDrone.Api.Test/Ocularr.Api.Test.csproj" /> -->
+    <!-- <Project Path="NzbDrone.Automation.Test/Ocularr.Automation.Test.csproj" /> -->
+    <Project Path="NzbDrone.Common.Test/Ocularr.Common.Test.csproj" />
+    <Project Path="NzbDrone.Core.Test/Ocularr.Core.Test.csproj" />
+    <Project Path="NzbDrone.Host.Test/Ocularr.Host.Test.csproj" />
+    <!-- <Project Path="NzbDrone.Integration.Test/Ocularr.Integration.Test.csproj" /> -->
+    <Project Path="NzbDrone.Libraries.Test/Ocularr.Libraries.Test.csproj" />
+    <Project Path="NzbDrone.Update.Test/Ocularr.Update.Test.csproj" />
+    <Project Path="Ocularr.Http.Test/Ocularr.Http.Test.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Platform/">
+    <Project Path="NzbDrone.Mono.Test/Ocularr.Mono.Test.csproj" />
+    <Project Path="NzbDrone.Windows.Test/Ocularr.Windows.Test.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Test.Common/">
+    <Project Path="NzbDrone.Test.Common/Ocularr.Test.Common.csproj" />
+    <Project Path="NzbDrone.Test.Dummy/Ocularr.Test.Dummy.csproj" />
+  </Folder>
+  <Project Path="NzbDrone.Common/Ocularr.Common.csproj" />
+  <Project Path="NzbDrone.Core/Ocularr.Core.csproj" />
+  <Project Path="NzbDrone.SignalR/Ocularr.SignalR.csproj" />
+  <Project Path="Ocularr.Api.V5/Ocularr.Api.V5.csproj" />
+  <Project Path="Ocularr.Http/Ocularr.Http.csproj" />
+  <Properties Name="JSLint">
+    <Property Name="SolutionConfigurationLocation" Value="JSLintOptions.xml" />
+  </Properties>
+</Solution>

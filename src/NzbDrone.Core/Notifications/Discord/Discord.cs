@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = "Chapter Grabbed",
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = isUpgrade ? "Chapter Upgraded" : "Chapter Imported",
@@ -257,7 +257,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = "Import Complete",
@@ -364,7 +364,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = GetTitle(series, chapters),
@@ -391,7 +391,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = series.Title,
@@ -430,7 +430,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = series.Title,
@@ -467,7 +467,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = healthCheck.Source.Name,
                 Description = healthCheck.Message,
@@ -487,7 +487,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = "Health Issue Resolved: " + previousCheck.Source.Name,
                 Description = $"The following issue is now resolved: {previousCheck.Message}",
@@ -507,7 +507,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = APPLICATION_UPDATE_TITLE,
                 Timestamp = DateTime.UtcNow.ToString("O"),
@@ -542,7 +542,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = series?.BakaId > 0 ? $"http://thebaka.com/?tab=series&id={series.BakaId}" : null,
                 Description = "Manual interaction needed",
@@ -635,7 +635,7 @@ namespace NzbDrone.Core.Notifications.Discord
         {
             try
             {
-                var message = $"Test message from Sonarr posted at {DateTime.Now}";
+                var message = $"Test message from Ocularr posted at {DateTime.Now}";
                 var payload = CreatePayload(message);
 
                 _proxy.SendPayload(payload, Settings);

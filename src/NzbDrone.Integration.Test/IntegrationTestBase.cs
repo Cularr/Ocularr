@@ -18,17 +18,17 @@ using NzbDrone.Integration.Test.Client;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common.Categories;
 using RestSharp;
-using Sonarr.Api.V3.Blocklist;
-using Sonarr.Api.V3.Config;
-using Sonarr.Api.V3.DownloadClient;
-using Sonarr.Api.V3.WorkFiles;
-using Sonarr.Api.V3.Chapters;
-using Sonarr.Api.V3.History;
-using Sonarr.Api.V3.Profiles.Quality;
-using Sonarr.Api.V3.RootFolders;
-using Sonarr.Api.V3.Series;
-using Sonarr.Api.V3.System.Tasks;
-using Sonarr.Api.V3.Tags;
+using Ocularr.Api.V3.Blocklist;
+using Ocularr.Api.V3.Config;
+using Ocularr.Api.V3.DownloadClient;
+using Ocularr.Api.V3.WorkFiles;
+using Ocularr.Api.V3.Chapters;
+using Ocularr.Api.V3.History;
+using Ocularr.Api.V3.Profiles.Quality;
+using Ocularr.Api.V3.RootFolders;
+using Ocularr.Api.V3.Series;
+using Ocularr.Api.V3.System.Tasks;
+using Ocularr.Api.V3.Tags;
 
 namespace NzbDrone.Integration.Test
 {

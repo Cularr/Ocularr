@@ -13,6 +13,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         DetectSampleResult IsSample(LocalWork localWork);
     }
 
+    // Sample detection for comic chapters, uses page count thresholds
+    // When page count is 0 or unavailable, import is NOT blocked (permissive for sparse metadata)
     public class DetectSample : IDetectSample
     {
         private readonly IComicFileInfoReader _comicFileInfoReader;

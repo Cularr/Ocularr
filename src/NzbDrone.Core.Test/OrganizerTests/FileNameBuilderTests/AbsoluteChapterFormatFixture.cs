@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteNumber = 100)
                             .Build();
 
-            _workFile = new WorkFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Id = 5, Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "OcularrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameChapters = true;
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("Sequential Series 100 [SonarrTest]");
+                   .Should().Be("Sequential Series 100 [OcularrTest]");
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("Sequential Series V15C06 [SonarrTest]");
+                   .Should().Be("Sequential Series V15C06 [OcularrTest]");
         }
 
         [Test]

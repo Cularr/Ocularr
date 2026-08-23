@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
         private const int FIRST_CHAPTER_ID = 1;
-        private const string TITLE = "Series.Title.V01C01.720p.ScanHD.x264-Sonarr";
+        private const string TITLE = "Series.Title.V01C01.720p.ScanHD.x264-Ocularr";
 
         private Series _series;
         private QualityModel _hdtv720p;

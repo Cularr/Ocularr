@@ -15,10 +15,10 @@ inputs:
     description: 'Git branch used for this build'
     required: true
   major_version:
-    description: 'Sonarr major version'
+    description: 'Ocularr major version'
     required: true
   version:
-    description: 'Sonarr version'
+    description: 'Ocularr version'
     required: true
 
 runs:

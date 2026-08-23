@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteNumber = 102)
                             .Build();
 
-            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "OcularrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Duplicate;
 
             Subject.BuildFileName(new List<Work> { _chapter1, _chapter2 }, _series, _workFile)
-                   .Should().Be("South Park - V15C06 - V15C07 - (Scan MQ, , SonarrTest) - City Sushi");
+                   .Should().Be("South Park - V15C06 - V15C07 - (Scan MQ, , OcularrTest) - City Sushi");
         }
 
         [Test]

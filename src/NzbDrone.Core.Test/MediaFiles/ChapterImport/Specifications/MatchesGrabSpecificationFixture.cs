@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Build();
 
             _localWork = Builder<LocalWork>.CreateNew()
-                                                 .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
-                                                 .With(l => l.Works = new List<Work> { _chapter1 })
-                                                 .With(l => l.Release = null)
-                                                 .With(l => l.Series = new Series { Id = 1 })
-                                                 .Build();
+                                           .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Ocularr\S01E05.mkv".AsOsAgnostic())
+                                           .With(l => l.Works = new List<Work> { _chapter1 })
+                                           .With(l => l.Release = null)
+                                           .With(l => l.Series = new Series { Id = 1 })
+                                           .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
 

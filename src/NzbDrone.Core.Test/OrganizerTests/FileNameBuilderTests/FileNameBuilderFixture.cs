@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.AbsoluteNumber = 1)
                             .Build();
 
-            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "SonarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "OcularrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -805,7 +805,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "[{Release Group}]{Series.CleanTitle}.{absolute:000}";
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("[SonarrTest]One.Piece.001");
+                   .Should().Be("[OcularrTest]One.Piece.001");
         }
 
         [Test]
@@ -822,19 +822,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_Sonarr_as_release_group_when_not_available()
+        public void should_use_Ocularr_as_release_group_when_not_available()
         {
             _workFile.ReleaseGroup = null;
             _namingConfig.HierarchicalChapterFormat = "{Release Group}";
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("Sonarr");
+                   .Should().Be("Ocularr");
         }
 
         [TestCase("{Chapter Title}{-Release Group}", "Romance Dawn")]
         [TestCase("{Chapter Title}{ Release Group}", "Romance Dawn")]
         [TestCase("{Chapter Title}{ [Release Group]}", "Romance Dawn")]
-        public void should_not_use_Sonarr_as_release_group_if_pattern_has_separator(string pattern, string expectedFileName)
+        public void should_not_use_Ocularr_as_release_group_if_pattern_has_separator(string pattern, string expectedFileName)
         {
             _workFile.ReleaseGroup = null;
             _namingConfig.HierarchicalChapterFormat = pattern;

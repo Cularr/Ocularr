@@ -21,16 +21,16 @@ namespace NzbDrone.Core.Notifications
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE = "Manual Interaction";
 
-        protected const string CHAPTER_GRABBED_TITLE_BRANDED = "Sonarr - " + CHAPTER_GRABBED_TITLE;
-        protected const string CHAPTER_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + CHAPTER_DOWNLOADED_TITLE;
-        protected const string IMPORT_COMPLETE_TITLE_BRANDED = "Sonarr - " + IMPORT_COMPLETE_TITLE;
-        protected const string CHAPTER_DELETED_TITLE_BRANDED = "Sonarr - " + CHAPTER_DELETED_TITLE;
-        protected const string SERIES_ADDED_TITLE_BRANDED = "Sonarr - " + SERIES_ADDED_TITLE;
-        protected const string SERIES_DELETED_TITLE_BRANDED = "Sonarr - " + SERIES_DELETED_TITLE;
-        protected const string HEALTH_ISSUE_TITLE_BRANDED = "Sonarr - " + HEALTH_ISSUE_TITLE;
-        protected const string HEALTH_RESTORED_TITLE_BRANDED = "Sonarr - " + HEALTH_RESTORED_TITLE;
-        protected const string APPLICATION_UPDATE_TITLE_BRANDED = "Sonarr - " + APPLICATION_UPDATE_TITLE;
-        protected const string MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED = "Sonarr - " + MANUAL_INTERACTION_REQUIRED_TITLE;
+        protected const string CHAPTER_GRABBED_TITLE_BRANDED = "Ocularr - " + CHAPTER_GRABBED_TITLE;
+        protected const string CHAPTER_DOWNLOADED_TITLE_BRANDED = "Ocularr - " + CHAPTER_DOWNLOADED_TITLE;
+        protected const string IMPORT_COMPLETE_TITLE_BRANDED = "Ocularr - " + IMPORT_COMPLETE_TITLE;
+        protected const string CHAPTER_DELETED_TITLE_BRANDED = "Ocularr - " + CHAPTER_DELETED_TITLE;
+        protected const string SERIES_ADDED_TITLE_BRANDED = "Ocularr - " + SERIES_ADDED_TITLE;
+        protected const string SERIES_DELETED_TITLE_BRANDED = "Ocularr - " + SERIES_DELETED_TITLE;
+        protected const string HEALTH_ISSUE_TITLE_BRANDED = "Ocularr - " + HEALTH_ISSUE_TITLE;
+        protected const string HEALTH_RESTORED_TITLE_BRANDED = "Ocularr - " + HEALTH_RESTORED_TITLE;
+        protected const string APPLICATION_UPDATE_TITLE_BRANDED = "Ocularr - " + APPLICATION_UPDATE_TITLE;
+        protected const string MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED = "Ocularr - " + MANUAL_INTERACTION_REQUIRED_TITLE;
 
         public abstract string Name { get; }
 

@@ -105,7 +105,7 @@ _NCrunch_*
 _TeamCity*
 *serena
 
-# Sonarr
+# Ocularr
 config.xml
 nzbdrone.log*txt
 UpdateLogs/
@@ -142,9 +142,9 @@ artifacts/
 **/Properties/launchSettings.json
 
 # Packages
-Sonarr_*/
-Sonarr_*.zip
-Sonarr_*.gz
+Ocularr_*/
+Ocularr_*.zip
+Ocularr_*.gz
 gecko.zip
 geckodriver.exe
 
