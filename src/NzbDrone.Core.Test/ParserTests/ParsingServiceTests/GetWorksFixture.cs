@@ -112,6 +112,59 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_match_release_date_in_release_language_edition()
+        {
+            GivenWork(_jaChapters, 2m).ReleaseDate = "2024-08-05";
+            var english = GivenWork(_enChapters, 2m);
+            english.ReleaseDate = "2024-08-05";
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+            info.Languages = new List<Language> { Language.English };
+
+            Subject.GetWorks(info, _series).Should().Equal(english);
+        }
+
+        [Test]
+        public void should_match_release_date_in_release_language_edition_when_numbers_differ()
+        {
+            GivenWork(_jaChapters, 10m).ReleaseDate = "2024-08-05";
+            var english = GivenWork(_enChapters, 2m);
+            english.ReleaseDate = "2024-08-05";
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+            info.Languages = new List<Language> { Language.English };
+
+            Subject.GetWorks(info, _series).Should().Equal(english);
+        }
+
+        [Test]
+        public void should_match_release_date_in_selected_edition_of_same_language()
+        {
+            var otherEnglish = GivenCollection(WorkKind.Chapter, "en");
+            GivenWork(otherEnglish, 10m).ReleaseDate = "2024-08-05";
+            var english = GivenWork(_enChapters, 2m);
+            english.ReleaseDate = "2024-08-05";
+            _series.SelectedCollectionId = _enChapters.Id;
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+            info.Languages = new List<Language> { Language.English };
+
+            Subject.GetWorks(info, _series).Should().Equal(english);
+        }
+
+        [Test]
+        public void should_not_match_ambiguous_release_date_within_one_edition()
+        {
+            GivenWork(_enChapters, 2m).ReleaseDate = "2024-08-05";
+            GivenWork(_enChapters, 3m).ReleaseDate = "2024-08-05";
+            var info = Chapters();
+            info.ReleaseDate = "2024-08-05";
+            info.Languages = new List<Language> { Language.English };
+
+            Subject.GetWorks(info, _series).Should().BeEmpty();
+        }
+
+        [Test]
         public void should_match_decimal_chapter()
         {
             GivenWork(_jaChapters, 7m);

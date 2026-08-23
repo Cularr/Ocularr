@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.IsDaily)
             {
-                return GetDailyWorks(seriesWorks, parsedWorkInfo);
+                return GetDailyWorks(seriesWorks, series, parsedWorkInfo);
             }
 
             if (parsedWorkInfo.FullVolume)
@@ -91,11 +91,16 @@ namespace NzbDrone.Core.Parser
             return new List<Work>();
         }
 
-        private static List<Work> GetDailyWorks(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo)
+        private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
         {
-            var works = seriesWorks.Works
+            var candidates = seriesWorks.Works
                 .Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
-                .OrderBy(w => w.Number)
+                .ToList();
+
+            var works = GetPreferredEdition(seriesWorks, series, parsedWorkInfo, candidates)
+                .GroupBy(w => w.Number)
+                .OrderBy(g => g.Key)
+                .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
                 .ToList();
 
             if (works.Count == 1)
@@ -109,6 +114,23 @@ namespace NzbDrone.Core.Parser
             }
 
             return new List<Work>();
+        }
+
+        private List<Work> GetPreferredEdition(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
+        {
+            var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
+
+            var inReleaseLanguage = candidates
+                .Where(w => releaseLanguages.Any() && seriesWorks.GetCollections(w).Any(col => releaseLanguages.Contains(GetLanguage(col))))
+                .ToList();
+
+            var scoped = inReleaseLanguage.Any() ? inReleaseLanguage : candidates;
+
+            var inSelectedCollection = scoped
+                .Where(w => series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(col => col.Id == series.SelectedCollectionId.Value))
+                .ToList();
+
+            return inSelectedCollection.Any() ? inSelectedCollection : scoped;
         }
 
         private List<Work> GetOmnibus(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> volumes)
