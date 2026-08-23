@@ -555,6 +555,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Exception").AsString().Nullable()
                 .WithColumn("ExceptionType").AsString().Nullable()
                 .WithColumn("Level").AsString().NotNullable();
+
+            Create.TableForModel("UpdateHistory")
+                .WithColumn("Date").AsDateTime().NotNullable().Indexed()
+                .WithColumn("Version").AsString().NotNullable()
+                .WithColumn("EventType").AsInt32().NotNullable();
         }
     }
 }
