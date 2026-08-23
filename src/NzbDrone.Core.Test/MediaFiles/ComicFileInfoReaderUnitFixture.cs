@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
@@ -186,7 +187,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.LanguageISO.Should().Be("en");
             result.ContentRating.Should().Be("Mature 17+");
             result.StoryArc.Should().Be("Civil War, Aftermath");
-            result.IsRightToLeft.Should().BeFalse();
+            result.IsRightToLeft.Should().BeTrue();
             result.Writers.Should().Be("John Writer");
             result.Pencillers.Should().Be("Jane Artist");
             result.Inkers.Should().Be("Bob Inker");
@@ -1065,6 +1066,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.GetComicInfo(ArchivePath);
 
             result.Should().BeNull();
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         private static byte[] CreateGrayscaleJpegBytes(int width = 100, int height = 100)

@@ -111,7 +111,7 @@ namespace NzbDrone.Core.MediaFiles
                 LanguageISO = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage),
                 PageCount = workFile.MediaInfo?.PageCount ?? 0,
                 BlackAndWhite = workFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
-                Manga = workFile.MediaInfo?.IsRightToLeft == true ? "YesAndRightToLeft" : null,
+                Manga = IsRightToLeft(workFile, series) ? "YesAndRightToLeft" : null,
                 AgeRating = SeriesContentRating.ToComicInfoAgeRating(series.ContentRating),
                 StoryArc = workFile.MediaInfo?.StoryArc,
                 Count = GetEditionCount(firstChapter, series, seriesWorks),
@@ -681,6 +681,16 @@ namespace NzbDrone.Core.MediaFiles
                 .ThenBy(c => c.Id)
                 .Select(c => c.Language)
                 .FirstOrDefault();
+        }
+
+        private static bool IsRightToLeft(WorkFile workFile, Series series)
+        {
+            if (workFile.MediaInfo?.IsRightToLeft == true)
+            {
+                return true;
+            }
+
+            return series.OriginalLanguage == Language.Japanese && workFile.MediaInfo?.IsWebtoon != true;
         }
 
         private static int? GetEditionCount(Work work, Series series, Lazy<SeriesWorks> seriesWorks)

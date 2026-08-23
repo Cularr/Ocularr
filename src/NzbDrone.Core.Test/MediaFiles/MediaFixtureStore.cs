@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
+using SharpCompress.Archives;
+using SharpCompress.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     internal static class MediaFixtureStore
     {
         // Replace when a public fixture release exists. A complete local set never downloads.
-        public const string ReleaseUrl = "https://example.invalid/ocularr-media-files/releases/v1/media.zip";
+        public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.1/Ocularr-Media-Files.7z";
 
         public static async Task EnsureAvailable(string root, IReadOnlyCollection<string> files, Func<Task<Stream>> download)
         {
@@ -31,18 +33,19 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             {
-                throw new InvalidOperationException("OCULARR_MEDIA_FIXTURES_URL must be an HTTPS release ZIP URL.");
+                throw new InvalidOperationException("OCULARR_MEDIA_FIXTURES_URL must be an HTTPS release archive URL.");
             }
 
             if (uri.Host.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("Media fixtures are missing. Copy the media category folders into Files/Media, or set OCULARR_MEDIA_FIXTURES_URL to the published release ZIP. The default release URL is a placeholder.");
+                throw new InvalidOperationException("Media fixtures are missing. Copy the media category folders into Files/Media, or set OCULARR_MEDIA_FIXTURES_URL to the published release archive. The default release URL is a placeholder.");
             }
 
             using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
             using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
-            var temp = new FileStream(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".zip"), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
+            var temp = new FileStream(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".archive"), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
+
             try
             {
                 await response.Content.CopyToAsync(temp);
@@ -64,23 +67,23 @@ namespace NzbDrone.Core.Test.MediaFiles
             try
             {
                 using var stream = await download();
-                using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
+                using var archive = ArchiveFactory.Open(stream);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var entry in zip.Entries)
+
+                if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
                 {
-                    var path = SafePath(staging, entry.FullName);
-                    if (!seen.Add(entry.FullName))
+                    using var reader = archive.ExtractAllEntries();
+                    while (await reader.MoveToNextEntryAsync())
                     {
-                        throw new InvalidDataException("Duplicate release entry: " + entry.FullName);
+                        await Extract(staging, files, seen, reader.Entry, async token => await reader.OpenEntryStreamAsync(token));
                     }
-
-                    if (entry.FullName.EndsWith('/') || !files.Any(file => entry.FullName == file || entry.FullName.StartsWith(file + "/", StringComparison.Ordinal)))
+                }
+                else
+                {
+                    foreach (var entry in archive.Entries)
                     {
-                        continue;
+                        await Extract(staging, files, seen, entry, token => entry.OpenEntryStreamAsync(token));
                     }
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    await entry.ExtractToFileAsync(path);
                 }
 
                 foreach (var file in files)
@@ -122,6 +125,43 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Directory.Delete(staging, true);
             }
+        }
+
+        private static async Task Extract(string staging, IReadOnlyCollection<string> files, HashSet<string> seen, IEntry entry, Func<CancellationToken, Task<Stream>> open)
+        {
+            SafePath(staging, entry.Key);
+            var name = ReleasePath(entry.Key, files);
+
+            if (!seen.Add(name ?? entry.Key))
+            {
+                throw new InvalidDataException("Duplicate release entry: " + entry.Key);
+            }
+
+            if (entry.IsDirectory || entry.Key.EndsWith('/') || name == null)
+            {
+                return;
+            }
+
+            var path = SafePath(staging, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            using var input = await open(CancellationToken.None);
+            using var output = new FileStream(path, FileMode.CreateNew);
+            await input.CopyToAsync(output);
+        }
+
+        private static string ReleasePath(string key, IReadOnlyCollection<string> files)
+        {
+            var separator = key.IndexOf('/');
+
+            foreach (var name in separator > 0 ? new[] { key, key[(separator + 1)..] } : new[] { key })
+            {
+                if (files.Any(file => name == file || name.StartsWith(file + "/", StringComparison.Ordinal)))
+                {
+                    return name;
+                }
+            }
+
+            return null;
         }
 
         private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);

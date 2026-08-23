@@ -47,6 +47,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(x => x.FolderExists(It.IsAny<string>())).Returns((string p) => Directory.Exists(p));
             disk.Setup(x => x.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
             disk.Setup(x => x.ReadAllText(It.IsAny<string>())).Returns((string p) => File.ReadAllText(p));
+            disk.Setup(x => x.OpenReadStream(It.IsAny<string>())).Returns((string p) => File.OpenRead(p));
             disk.Setup(x => x.GetFiles(It.IsAny<string>(), It.IsAny<bool>())).Returns((string p, bool recursive) => Directory.GetFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly));
             var comic = new ComicInfoXmlParser(_logger);
             var metron = new MetronInfoXmlParser(_logger);

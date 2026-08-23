@@ -696,6 +696,11 @@ namespace NzbDrone.Core.MediaFiles
                 model.CoverArtists = coverArtists.Count > 0 ? string.Join(", ", coverArtists) : null;
                 model.Translators = translators.Count > 0 ? string.Join(", ", translators) : null;
             }
+
+            if (info.MangaVolume.IsNotNullOrWhiteSpace())
+            {
+                model.IsRightToLeft = true;
+            }
         }
 
         private static QualitySource DetermineQualitySourceFromMetronFormat(string format) => format switch
