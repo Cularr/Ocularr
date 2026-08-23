@@ -241,7 +241,7 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                using var pdfStream = File.OpenRead(filename);
+                using var pdfStream = _diskProvider.OpenReadStream(filename);
                 using var document = PdfDocument.Open(pdfStream);
                 model.PageCount = document.NumberOfPages;
 
@@ -323,7 +323,7 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                using var stream = File.OpenRead(filename);
+                using var stream = _diskProvider.OpenReadStream(filename);
                 var metadata = new MobiMetadata.MobiMetadata();
                 metadata.ReadMetadataAsync(stream).GetAwaiter().GetResult();
 
@@ -505,7 +505,7 @@ namespace NzbDrone.Core.MediaFiles
             imageFiles.Sort(StringComparer.OrdinalIgnoreCase);
             var samples = CollectSamples("folder", imageFiles.Count, idx =>
             {
-                using var stream = File.OpenRead(imageFiles[idx]);
+                using var stream = _diskProvider.OpenReadStream(imageFiles[idx]);
                 return ComicImageReader.Read(stream);
             });
 
@@ -796,14 +796,16 @@ namespace NzbDrone.Core.MediaFiles
         {
             // Check for .azw.res companion (common HD format)
             var azwResPath = Path.ChangeExtension(filename, ".azw.res");
-            if (File.Exists(azwResPath))
+
+            if (_diskProvider.FileExists(azwResPath))
             {
                 return azwResPath;
             }
 
             // Check for .azw6 companion
             var azw6Path = Path.ChangeExtension(filename, ".azw6");
-            if (File.Exists(azw6Path))
+
+            if (_diskProvider.FileExists(azw6Path))
             {
                 return azw6Path;
             }
@@ -818,7 +820,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (hdPath != null)
             {
-                using var hdStream = File.OpenRead(hdPath);
+                using var hdStream = _diskProvider.OpenReadStream(hdPath);
                 metadata.LoadImagesAsync(hdStream).GetAwaiter().GetResult();
             }
             else
