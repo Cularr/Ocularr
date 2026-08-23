@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Notifications.Emby
             {
                 Name = title,
                 Description = message,
-                ImageUrl = "https://raw.github.com/Sonarr/Sonarr/develop/Logo/64.png"
+                ImageUrl = "https://raw.github.com/Ocularr/Ocularr/develop/Logo/64.png"
             }.ToJson());
 
             ProcessRequest(request);

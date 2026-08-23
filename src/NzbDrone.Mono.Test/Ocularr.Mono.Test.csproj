@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NzbDrone.Common.Test\Ocularr.Common.Test.csproj" />
+    <ProjectReference Include="..\NzbDrone.Mono\Ocularr.Mono.csproj" />
+    <ProjectReference Include="..\NzbDrone.Test.Common\Ocularr.Test.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Files\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

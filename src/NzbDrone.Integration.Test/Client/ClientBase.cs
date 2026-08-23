@@ -5,8 +5,8 @@ using FluentAssertions;
 using NLog;
 using NzbDrone.Common.Serializer;
 using RestSharp;
-using Sonarr.Http;
-using Sonarr.Http.REST;
+using Ocularr.Http;
+using Ocularr.Http.REST;
 
 namespace NzbDrone.Integration.Test.Client
 {

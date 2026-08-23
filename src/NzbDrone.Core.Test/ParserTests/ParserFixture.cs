@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests
             title.CleanSeriesTitle().Should().Be("seriaes");
         }
 
-        [TestCase("Sonarr Series - Series Title : 02 Road From Code [v04].cbz")]
+        [TestCase("Ocularr Series - Series Title : 02 Road From Code [v04].cbz")]
         public void should_clean_up_invalid_path_characters(string postTitle)
         {
             Parser.Parser.ParseTitle(postTitle);

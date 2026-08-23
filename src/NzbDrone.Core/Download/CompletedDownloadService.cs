@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Download
 
             if (historyItem == null && trackedDownload.DownloadItem.Category.IsNullOrWhiteSpace())
             {
-                trackedDownload.Warn("Download wasn't grabbed by Sonarr and not in a category, Skipping.");
+                trackedDownload.Warn("Download wasn't grabbed by Ocularr and not in a category, Skipping.");
                 return;
             }
 
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Download
             // chapter files and still mark the download complete when all files are imported.
 
             // EDGE CASE: This process relies on ChapterIds being consistent between executions, if a series is updated
-            // and an chapter is removed, but later comes back with a different ID then Sonarr will treat it as incomplete.
+            // and an chapter is removed, but later comes back with a different ID then Ocularr will treat it as incomplete.
             // Since imports should be relatively fast and these types of data changes are infrequent this should be quite
             // safe, but commenting for future benefit.
 

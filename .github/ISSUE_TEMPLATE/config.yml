@@ -4,11 +4,11 @@ contact_links:
     url: https://discord.gg/M6BvZn5
     about: Chat with users and devs on support and setup related topics.
   - name: Support via Reddit
-    url: https://reddit.com/r/Sonarr
+    url: https://reddit.com/r/Ocularr
     about: Discuss and search through support topics.
   - name: Support via Forums
-    url: https://forums.sonarr.tv/
+    url: https://forums.ocularr.tv/
     about: Discuss and search through support topics.
   - name: Support via IRC
-    url: https://web.libera.chat/?channels=#sonarr
+    url: https://web.libera.chat/?channels=#ocularr
     about: Chat with users and devs on support and setup related topics.

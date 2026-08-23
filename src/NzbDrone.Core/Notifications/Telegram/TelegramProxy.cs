@@ -74,16 +74,16 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             try
             {
-                const string brandedTitle = "Sonarr - Test Notification";
+                const string brandedTitle = "Ocularr - Test Notification";
                 const string title = "Test Notification";
-                const string body = "This is a test message from Sonarr";
+                const string body = "This is a test message from Ocularr";
 
                 var links = new List<ExternalLink>
                     {
                         new ExternalLink()
                         {
-                            Name = "Sonarr",
-                            Url = new("https://sonarr.ink"),
+                            Name = "Ocularr",
+                            Url = new("https://ocularr.ink"),
                         }
                     };
 

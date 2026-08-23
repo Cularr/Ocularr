@@ -66,27 +66,27 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Grab");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_Release_ChapterCount", remoteWork.Works.Count.ToString());
-            environmentVariables.Add("Sonarr_Release_VolumeNumber", remoteWork.Works.First().VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_Release_ChapterNumbers", string.Join(",", remoteWork.Works.Select(e => e.Number)));
-            environmentVariables.Add("Sonarr_Release_AbsoluteChapterNumbers", string.Join(",", remoteWork.Works.Select(e => e.AbsoluteNumber)));
-            environmentVariables.Add("Sonarr_Release_ChapterReleaseDates", string.Join(",", remoteWork.Works.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_Release_ChapterReleaseDatesUtc", string.Join(",", remoteWork.Works.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_Release_ChapterTitles", string.Join("|", remoteWork.Works.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_Release_ChapterOverviews", string.Join("|", remoteWork.Works.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_Release_Title", remoteWork.Release.Title);
-            environmentVariables.Add("Sonarr_Release_Indexer", remoteWork.Release.Indexer ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Size", remoteWork.Release.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Quality", remoteWork.ParsedWorkInfo.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_Release_QualityVersion", remoteWork.ParsedWorkInfo.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_IndexerFlags", remoteWork.Release.IndexerFlags.ToString());
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientName ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_CustomFormat", string.Join("|", remoteWork.CustomFormats));
-            environmentVariables.Add("Sonarr_Release_CustomFormatScore", remoteWork.CustomFormatScore.ToString());
-            environmentVariables.Add("Sonarr_Release_ReleaseType", remoteWork.ParsedWorkInfo.ReleaseType.ToString());
+            environmentVariables.Add("Ocularr_Release_ChapterCount", remoteWork.Works.Count.ToString());
+            environmentVariables.Add("Ocularr_Release_VolumeNumber", remoteWork.Works.First().VolumeNumber.ToString());
+            environmentVariables.Add("Ocularr_Release_ChapterNumbers", string.Join(",", remoteWork.Works.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_Release_AbsoluteChapterNumbers", string.Join(",", remoteWork.Works.Select(e => e.AbsoluteNumber)));
+            environmentVariables.Add("Ocularr_Release_ChapterReleaseDates", string.Join(",", remoteWork.Works.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_Release_ChapterReleaseDatesUtc", string.Join(",", remoteWork.Works.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_Release_ChapterTitles", string.Join("|", remoteWork.Works.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_Release_ChapterOverviews", string.Join("|", remoteWork.Works.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_Release_Title", remoteWork.Release.Title);
+            environmentVariables.Add("Ocularr_Release_Indexer", remoteWork.Release.Indexer ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_Size", remoteWork.Release.Size.ToString());
+            environmentVariables.Add("Ocularr_Release_Quality", remoteWork.ParsedWorkInfo.Quality.Quality.Name);
+            environmentVariables.Add("Ocularr_Release_QualityVersion", remoteWork.ParsedWorkInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Ocularr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_IndexerFlags", remoteWork.Release.IndexerFlags.ToString());
+            environmentVariables.Add("Ocularr_Download_Client", message.DownloadClientName ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_CustomFormat", string.Join("|", remoteWork.CustomFormats));
+            environmentVariables.Add("Ocularr_Release_CustomFormatScore", remoteWork.CustomFormatScore.ToString());
+            environmentVariables.Add("Ocularr_Release_ReleaseType", remoteWork.ParsedWorkInfo.ReleaseType.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -101,61 +101,61 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Download");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_IsUpgrade", message.OldFiles.Any().ToString());
-            environmentVariables.Add("Sonarr_WorkFile_Id", workFile.Id.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterCount", workFile.Works.Value.Count.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_RelativePath", workFile.RelativePath);
-            environmentVariables.Add("Sonarr_WorkFile_Path", Path.Combine(series.Path, workFile.RelativePath));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterIds", string.Join(",", workFile.Works.Value.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_VolumeNumber", workFile.VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterNumbers", string.Join(",", workFile.Works.Value.Select(e => e.Number)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDates", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterTitles", string.Join("|", workFile.Works.Value.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterOverviews", string.Join("|", workFile.Works.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_WorkFile_Quality", workFile.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_WorkFile_QualityVersion", workFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ReleaseGroup", workFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_SourcePath", sourcePath);
-            environmentVariables.Add("Sonarr_WorkFile_SourceFolder", Path.GetDirectoryName(sourcePath));
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Ocularr_IsUpgrade", message.OldFiles.Any().ToString());
+            environmentVariables.Add("Ocularr_WorkFile_Id", workFile.Id.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterCount", workFile.Works.Value.Count.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_RelativePath", workFile.RelativePath);
+            environmentVariables.Add("Ocularr_WorkFile_Path", Path.Combine(series.Path, workFile.RelativePath));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterIds", string.Join(",", workFile.Works.Value.Select(e => e.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_VolumeNumber", workFile.VolumeNumber.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterNumbers", string.Join(",", workFile.Works.Value.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDates", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterTitles", string.Join("|", workFile.Works.Value.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterOverviews", string.Join("|", workFile.Works.Value.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_WorkFile_Quality", workFile.Quality.Quality.Name);
+            environmentVariables.Add("Ocularr_WorkFile_QualityVersion", workFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ReleaseGroup", workFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_SourcePath", sourcePath);
+            environmentVariables.Add("Ocularr_WorkFile_SourceFolder", Path.GetDirectoryName(sourcePath));
+            environmentVariables.Add("Ocularr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Id", message.DownloadId ?? string.Empty);
 
             // Comic-specific media info environment variables
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Container", ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo));
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageFormat", ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo));
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_PageCount", workFile.MediaInfo.PageCount.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Language", workFile.MediaInfo.LanguageISO ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageHeight", workFile.MediaInfo.ImageHeight.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageWidth", workFile.MediaInfo.ImageWidth.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ColorProfile", ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo));
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Publisher", workFile.MediaInfo.Publisher ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Writers", workFile.MediaInfo.Writers ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Colorists", workFile.MediaInfo.Colorists ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Pencillers", workFile.MediaInfo.Pencillers ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Inkers", workFile.MediaInfo.Inkers ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Letterers", workFile.MediaInfo.Letterers ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_CoverArtists", workFile.MediaInfo.CoverArtists ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Translators", workFile.MediaInfo.Translators ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ContentRating", workFile.MediaInfo.ContentRating ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_StoryArc", workFile.MediaInfo.StoryArc ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_IsRightToLeft", workFile.MediaInfo.IsRightToLeft.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ComicInfo_QualitySource", workFile.MediaInfo.QualitySource.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_CustomFormat", string.Join("|", message.ChapterInfo.CustomFormats));
-            environmentVariables.Add("Sonarr_WorkFile_CustomFormatScore", message.ChapterInfo.CustomFormatScore.ToString());
-            environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer);
-            environmentVariables.Add("Sonarr_Release_Size", message.Release?.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Title", message.Release?.Title);
-            environmentVariables.Add("Sonarr_Release_ReleaseType", message.Release?.ReleaseType.ToString() ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Container", ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo));
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageFormat", ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo));
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_PageCount", workFile.MediaInfo.PageCount.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Language", workFile.MediaInfo.LanguageISO ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageHeight", workFile.MediaInfo.ImageHeight.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageWidth", workFile.MediaInfo.ImageWidth.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ColorProfile", ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo));
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Publisher", workFile.MediaInfo.Publisher ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Writers", workFile.MediaInfo.Writers ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Colorists", workFile.MediaInfo.Colorists ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Pencillers", workFile.MediaInfo.Pencillers ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Inkers", workFile.MediaInfo.Inkers ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Letterers", workFile.MediaInfo.Letterers ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_CoverArtists", workFile.MediaInfo.CoverArtists ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Translators", workFile.MediaInfo.Translators ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ContentRating", workFile.MediaInfo.ContentRating ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_StoryArc", workFile.MediaInfo.StoryArc ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsRightToLeft", workFile.MediaInfo.IsRightToLeft.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_QualitySource", workFile.MediaInfo.QualitySource.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_CustomFormat", string.Join("|", message.ChapterInfo.CustomFormats));
+            environmentVariables.Add("Ocularr_WorkFile_CustomFormatScore", message.ChapterInfo.CustomFormatScore.ToString());
+            environmentVariables.Add("Ocularr_Release_Indexer", message.Release?.Indexer);
+            environmentVariables.Add("Ocularr_Release_Size", message.Release?.Size.ToString());
+            environmentVariables.Add("Ocularr_Release_Title", message.Release?.Title);
+            environmentVariables.Add("Ocularr_Release_ReleaseType", message.Release?.ReleaseType.ToString() ?? string.Empty);
 
             if (message.OldFiles.Any())
             {
-                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.WorkFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
-                environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.WorkFile.DateAdded)));
-                environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
+                environmentVariables.Add("Ocularr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.WorkFile.RelativePath)));
+                environmentVariables.Add("Ocularr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
+                environmentVariables.Add("Ocularr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.WorkFile.DateAdded)));
+                environmentVariables.Add("Ocularr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
             ExecuteScript(environmentVariables);
@@ -172,37 +172,37 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Download");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_WorkFile_Ids", string.Join("|", workFiles.Select(f => f.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_Count", message.WorkFiles.Count.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_RelativePaths", string.Join("|", workFiles.Select(f => f.RelativePath)));
-            environmentVariables.Add("Sonarr_WorkFile_Paths", string.Join("|", workFiles.Select(f => Path.Combine(series.Path, f.RelativePath))));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterIds", string.Join(",", chapters.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_VolumeNumber", chapters.First().VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterNumbers", string.Join(",", chapters.Select(e => e.Number)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDates", string.Join(",", chapters.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", chapters.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterTitles", string.Join("|", chapters.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterOverviews", string.Join("|", chapters.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_WorkFile_Qualities", string.Join("|", workFiles.Select(f => f.Quality.Quality.Name)));
-            environmentVariables.Add("Sonarr_WorkFile_QualityVersions", string.Join("|", workFiles.Select(f => f.Quality.Revision.Version)));
-            environmentVariables.Add("Sonarr_WorkFile_ReleaseGroups", string.Join("|", workFiles.Select(f => f.ReleaseGroup)));
-            environmentVariables.Add("Sonarr_WorkFile_SceneNames", string.Join("|", workFiles.Select(f => f.SceneName)));
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Group", message.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Quality", message.ReleaseQuality.Quality.Name);
-            environmentVariables.Add("Sonarr_Release_QualityVersion", message.ReleaseQuality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Size", message.Release?.Size.ToString() ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Title", message.Release?.Title ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_Ids", string.Join("|", workFiles.Select(f => f.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_Count", message.WorkFiles.Count.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_RelativePaths", string.Join("|", workFiles.Select(f => f.RelativePath)));
+            environmentVariables.Add("Ocularr_WorkFile_Paths", string.Join("|", workFiles.Select(f => Path.Combine(series.Path, f.RelativePath))));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterIds", string.Join(",", chapters.Select(e => e.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_VolumeNumber", chapters.First().VolumeNumber.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterNumbers", string.Join(",", chapters.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDates", string.Join(",", chapters.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", chapters.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterTitles", string.Join("|", chapters.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterOverviews", string.Join("|", chapters.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_WorkFile_Qualities", string.Join("|", workFiles.Select(f => f.Quality.Quality.Name)));
+            environmentVariables.Add("Ocularr_WorkFile_QualityVersions", string.Join("|", workFiles.Select(f => f.Quality.Revision.Version)));
+            environmentVariables.Add("Ocularr_WorkFile_ReleaseGroups", string.Join("|", workFiles.Select(f => f.ReleaseGroup)));
+            environmentVariables.Add("Ocularr_WorkFile_SceneNames", string.Join("|", workFiles.Select(f => f.SceneName)));
+            environmentVariables.Add("Ocularr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_Group", message.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_Quality", message.ReleaseQuality.Quality.Name);
+            environmentVariables.Add("Ocularr_Release_QualityVersion", message.ReleaseQuality.Revision.Version.ToString());
+            environmentVariables.Add("Ocularr_Release_Indexer", message.Release?.Indexer ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_Size", message.Release?.Size.ToString() ?? string.Empty);
+            environmentVariables.Add("Ocularr_Release_Title", message.Release?.Title ?? string.Empty);
 
             // Prefer the release type from the release, otherwise use the first imported file (useful for untracked manual imports)
-            environmentVariables.Add("Sonarr_Release_ReleaseType", message.Release == null ? message.WorkFiles.First().ReleaseType.ToString() : message.Release.ReleaseType.ToString());
-            environmentVariables.Add("Sonarr_SourcePath", sourcePath);
-            environmentVariables.Add("Sonarr_SourceFolder", Path.GetDirectoryName(sourcePath));
-            environmentVariables.Add("Sonarr_DestinationPath", message.DestinationPath);
-            environmentVariables.Add("Sonarr_DestinationFolder", Path.GetDirectoryName(message.DestinationPath));
+            environmentVariables.Add("Ocularr_Release_ReleaseType", message.Release == null ? message.WorkFiles.First().ReleaseType.ToString() : message.Release.ReleaseType.ToString());
+            environmentVariables.Add("Ocularr_SourcePath", sourcePath);
+            environmentVariables.Add("Ocularr_SourceFolder", Path.GetDirectoryName(sourcePath));
+            environmentVariables.Add("Ocularr_DestinationPath", message.DestinationPath);
+            environmentVariables.Add("Ocularr_DestinationFolder", Path.GetDirectoryName(message.DestinationPath));
 
             ExecuteScript(environmentVariables);
         }
@@ -214,11 +214,11 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Rename");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_WorkFile_Ids", string.Join(",", renamedFiles.Select(e => e.WorkFile.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.WorkFile.RelativePath)));
-            environmentVariables.Add("Sonarr_WorkFile_Paths", string.Join("|", renamedFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
-            environmentVariables.Add("Sonarr_WorkFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
-            environmentVariables.Add("Sonarr_WorkFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
+            environmentVariables.Add("Ocularr_WorkFile_Ids", string.Join(",", renamedFiles.Select(e => e.WorkFile.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.WorkFile.RelativePath)));
+            environmentVariables.Add("Ocularr_WorkFile_Paths", string.Join("|", renamedFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
+            environmentVariables.Add("Ocularr_WorkFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
+            environmentVariables.Add("Ocularr_WorkFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
 
             ExecuteScript(environmentVariables);
         }
@@ -232,23 +232,23 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "WorkFileDelete");
             AddSeriesVariables(environmentVariables, series);
-            environmentVariables.Add("Sonarr_WorkFile_DeleteReason", deleteMessage.Reason.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_DeleteReason", deleteMessage.Reason.ToString());
 
-            environmentVariables.Add("Sonarr_WorkFile_Id", workFile.Id.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterCount", workFile.Works.Value.Count.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_RelativePath", workFile.RelativePath);
-            environmentVariables.Add("Sonarr_WorkFile_Path", Path.Combine(series.Path, workFile.RelativePath));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterIds", string.Join(",", workFile.Works.Value.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_VolumeNumber", workFile.VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterNumbers", string.Join(",", workFile.Works.Value.Select(e => e.Number)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDates", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterTitles", string.Join("|", workFile.Works.Value.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterOverviews", string.Join("|", workFile.Works.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_WorkFile_Quality", workFile.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_WorkFile_QualityVersion", workFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ReleaseGroup", workFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_Id", workFile.Id.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterCount", workFile.Works.Value.Count.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_RelativePath", workFile.RelativePath);
+            environmentVariables.Add("Ocularr_WorkFile_Path", Path.Combine(series.Path, workFile.RelativePath));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterIds", string.Join(",", workFile.Works.Value.Select(e => e.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_VolumeNumber", workFile.VolumeNumber.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterNumbers", string.Join(",", workFile.Works.Value.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDates", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", workFile.Works.Value.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterTitles", string.Join("|", workFile.Works.Value.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterOverviews", string.Join("|", workFile.Works.Value.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_WorkFile_Quality", workFile.Quality.Quality.Name);
+            environmentVariables.Add("Ocularr_WorkFile_QualityVersion", workFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ReleaseGroup", workFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -271,7 +271,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "SeriesDelete");
             AddSeriesVariables(environmentVariables, series);
-            environmentVariables.Add("Sonarr_Series_DeletedFiles", deleteMessage.DeletedFiles.ToString());
+            environmentVariables.Add("Ocularr_Series_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -282,10 +282,10 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "HealthIssue");
 
-            environmentVariables.Add("Sonarr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
-            environmentVariables.Add("Sonarr_Health_Issue_Message", healthCheck.Message);
-            environmentVariables.Add("Sonarr_Health_Issue_Type", healthCheck.Source.Name);
-            environmentVariables.Add("Sonarr_Health_Issue_Wiki", healthCheck.WikiUrl.ToString() ?? string.Empty);
+            environmentVariables.Add("Ocularr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
+            environmentVariables.Add("Ocularr_Health_Issue_Message", healthCheck.Message);
+            environmentVariables.Add("Ocularr_Health_Issue_Type", healthCheck.Source.Name);
+            environmentVariables.Add("Ocularr_Health_Issue_Wiki", healthCheck.WikiUrl.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -296,10 +296,10 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "HealthRestored");
 
-            environmentVariables.Add("Sonarr_Health_Restored_Level", Enum.GetName(typeof(HealthCheckResult), previousCheck.Type));
-            environmentVariables.Add("Sonarr_Health_Restored_Message", previousCheck.Message);
-            environmentVariables.Add("Sonarr_Health_Restored_Type", previousCheck.Source.Name);
-            environmentVariables.Add("Sonarr_Health_Restored_Wiki", previousCheck.WikiUrl.ToString() ?? string.Empty);
+            environmentVariables.Add("Ocularr_Health_Restored_Level", Enum.GetName(typeof(HealthCheckResult), previousCheck.Type));
+            environmentVariables.Add("Ocularr_Health_Restored_Message", previousCheck.Message);
+            environmentVariables.Add("Ocularr_Health_Restored_Type", previousCheck.Source.Name);
+            environmentVariables.Add("Ocularr_Health_Restored_Wiki", previousCheck.WikiUrl.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -310,9 +310,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "ApplicationUpdate");
 
-            environmentVariables.Add("Sonarr_Update_Message", updateMessage.Message);
-            environmentVariables.Add("Sonarr_Update_NewVersion", updateMessage.NewVersion.ToString());
-            environmentVariables.Add("Sonarr_Update_PreviousVersion", updateMessage.PreviousVersion.ToString());
+            environmentVariables.Add("Ocularr_Update_Message", updateMessage.Message);
+            environmentVariables.Add("Ocularr_Update_NewVersion", updateMessage.NewVersion.ToString());
+            environmentVariables.Add("Ocularr_Update_PreviousVersion", updateMessage.PreviousVersion.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -325,11 +325,11 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "ManualInteractionRequired");
             AddSeriesVariables(environmentVariables, series);
 
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Size", message.TrackedDownload.DownloadItem.TotalSize.ToString());
-            environmentVariables.Add("Sonarr_Download_Title", message.TrackedDownload.DownloadItem.Title);
+            environmentVariables.Add("Ocularr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Size", message.TrackedDownload.DownloadItem.TotalSize.ToString());
+            environmentVariables.Add("Ocularr_Download_Title", message.TrackedDownload.DownloadItem.Title);
 
             ExecuteScript(environmentVariables);
         }
@@ -348,9 +348,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
                 try
                 {
                     var environmentVariables = new StringDictionary();
-                    environmentVariables.Add("Sonarr_EventType", "Test");
-                    environmentVariables.Add("Sonarr_InstanceName", _configFileProvider.InstanceName);
-                    environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
+                    environmentVariables.Add("Ocularr_EventType", "Test");
+                    environmentVariables.Add("Ocularr_InstanceName", _configFileProvider.InstanceName);
+                    environmentVariables.Add("Ocularr_ApplicationUrl", _configService.ApplicationUrl);
 
                     var processOutput = ExecuteScript(environmentVariables);
 
@@ -402,30 +402,31 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         private void AddInstanceVariables(StringDictionary environmentVariables, string eventType)
         {
-            environmentVariables.Add("Sonarr_EventType", eventType);
-            environmentVariables.Add("Sonarr_InstanceName", _configFileProvider.InstanceName);
-            environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
+            environmentVariables.Add("Ocularr_EventType", eventType);
+            environmentVariables.Add("Ocularr_InstanceName", _configFileProvider.InstanceName);
+            environmentVariables.Add("Ocularr_ApplicationUrl", _configService.ApplicationUrl);
         }
 
         private void AddSeriesVariables(StringDictionary environmentVariables, Series series)
         {
-            environmentVariables.Add("Sonarr_Series_Id", series.Id.ToString());
-            environmentVariables.Add("Sonarr_Series_Title", series.Title);
-            environmentVariables.Add("Sonarr_Series_TitleSlug", series.TitleSlug);
-            environmentVariables.Add("Sonarr_Series_Path", series.Path);
-            environmentVariables.Add("Sonarr_Series_BakaId", series.BakaId.ToString());
+            environmentVariables.Add("Ocularr_Series_Id", series.Id.ToString());
+            environmentVariables.Add("Ocularr_Series_Title", series.Title);
+            environmentVariables.Add("Ocularr_Series_TitleSlug", series.TitleSlug);
+            environmentVariables.Add("Ocularr_Series_Path", series.Path);
+            environmentVariables.Add("Ocularr_Series_BakaId", series.BakaId.ToString());
 
             foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {
-                environmentVariables.Add($"Sonarr_Series_{link.Name}Id", link.ExternalId);
+                environmentVariables.Add($"Ocularr_Series_{link.Name}Id", link.ExternalId);
             }
 
-            environmentVariables.Add("Sonarr_Series_Ordering", series.Ordering.ToString());
-            environmentVariables.Add("Sonarr_Series_Year", series.Year.ToString());
-            environmentVariables.Add("Sonarr_Series_OriginalCountry", series.OriginalCountry);
-            environmentVariables.Add("Sonarr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
-            environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", series.Genres));
-            environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", GetTagLabels(series)));
+            environmentVariables.Add("Ocularr_Series_Type", series.SeriesType.ToString());
+            environmentVariables.Add("Ocularr_Series_Ordering", series.Ordering.ToString());
+            environmentVariables.Add("Ocularr_Series_Year", series.Year.ToString());
+            environmentVariables.Add("Ocularr_Series_OriginalCountry", series.OriginalCountry);
+            environmentVariables.Add("Ocularr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
+            environmentVariables.Add("Ocularr_Series_Genres", string.Join("|", series.Genres));
+            environmentVariables.Add("Ocularr_Series_Tags", string.Join("|", GetTagLabels(series)));
         }
     }
 }

@@ -1,5 +1,5 @@
 <Project>
-  <!-- Common to all Sonarr Projects -->
+  <!-- Common to all Ocularr Projects -->
   <PropertyGroup>
     <AnalysisLevel>6.0-all</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -10,22 +10,22 @@
     <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
     <RuntimeIdentifiers>win-x64;win-x86;osx-x64;osx-arm64;linux-x64;linux-musl-x64;linux-arm;linux-arm64;linux-musl-arm64</RuntimeIdentifiers>
 
-    <SonarrRootDir>$(MSBuildThisFileDirectory)..\</SonarrRootDir>
+    <OcularrRootDir>$(MSBuildThisFileDirectory)..\</OcularrRootDir>
 
     <!-- Specifies the type of output -->
-    <SonarrOutputType>Library</SonarrOutputType>
-    <SonarrOutputType Condition="$(MSBuildProjectName.Contains('.Test'))">Test</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceInstall'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceUninstall'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Console'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Update'">Update</SonarrOutputType>
+    <OcularrOutputType>Library</OcularrOutputType>
+    <OcularrOutputType Condition="$(MSBuildProjectName.Contains('.Test'))">Test</OcularrOutputType>
+    <OcularrOutputType Condition="'$(MSBuildProjectName)'=='ServiceInstall'">Exe</OcularrOutputType>
+    <OcularrOutputType Condition="'$(MSBuildProjectName)'=='ServiceUninstall'">Exe</OcularrOutputType>
+    <OcularrOutputType Condition="'$(MSBuildProjectName)'=='Ocularr'">Exe</OcularrOutputType>
+    <OcularrOutputType Condition="'$(MSBuildProjectName)'=='Ocularr.Console'">Exe</OcularrOutputType>
+    <OcularrOutputType Condition="'$(MSBuildProjectName)'=='Ocularr.Update'">Update</OcularrOutputType>
 
     <!-- Specifies whether it's one of our own libraries -->
-    <SonarrProject>false</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('Sonarr'))">true</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceInstall'))">true</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceUninstall'))">true</SonarrProject>
+    <OcularrProject>false</OcularrProject>
+    <OcularrProject Condition="$(MSBuildProjectName.StartsWith('Ocularr'))">true</OcularrProject>
+    <OcularrProject Condition="$(MSBuildProjectName.StartsWith('ServiceInstall'))">true</OcularrProject>
+    <OcularrProject Condition="$(MSBuildProjectName.StartsWith('ServiceUninstall'))">true</OcularrProject>
 
     <!-- A test project gets the test sdk packages automatically added -->
     <TestProject>false</TestProject>
@@ -42,14 +42,14 @@
   <PropertyGroup>
     <Configuration Condition="'$(Configuration)'==''">Release</Configuration>
     <!-- Centralize intermediate and default outputs -->
-    <BaseIntermediateOutputPath>$(SonarrRootDir)_temp\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
-    <IntermediateOutputPath>$(SonarrRootDir)_temp\obj\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
-    <OutputPath>$(SonarrRootDir)_temp\bin\$(Configuration)\$(MSBuildProjectName)\</OutputPath>
+    <BaseIntermediateOutputPath>$(OcularrRootDir)_temp\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <IntermediateOutputPath>$(OcularrRootDir)_temp\obj\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>$(OcularrRootDir)_temp\bin\$(Configuration)\$(MSBuildProjectName)\</OutputPath>
 
     <!-- Output to _output and _tests respectively -->
-    <OutputPath Condition="'$(SonarrProject)'=='true'">$(SonarrRootDir)_output\</OutputPath>
-    <OutputPath Condition="'$(SonarrOutputType)'=='Test'">$(SonarrRootDir)_tests\</OutputPath>
-    <OutputPath Condition="'$(SonarrOutputType)'=='Update'">$(SonarrRootDir)_output\Sonarr.Update\</OutputPath>
+    <OutputPath Condition="'$(OcularrProject)'=='true'">$(OcularrRootDir)_output\</OutputPath>
+    <OutputPath Condition="'$(OcularrOutputType)'=='Test'">$(OcularrRootDir)_tests\</OutputPath>
+    <OutputPath Condition="'$(OcularrOutputType)'=='Update'">$(OcularrRootDir)_output\Ocularr.Update\</OutputPath>
 
     <!-- Paths relative to project file for better readability -->
     <EnableBaseIntermediateOutputPathMismatchWarning>false</EnableBaseIntermediateOutputPathMismatchWarning>
@@ -61,17 +61,17 @@
   </PropertyGroup>
   
   <!-- Test projects need bindingRedirects -->
-  <PropertyGroup Condition="'$(SonarrOutputType)'=='Test'">
+  <PropertyGroup Condition="'$(OcularrOutputType)'=='Test'">
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
 
   <!-- Set the Product and Version info for our own projects -->
-  <PropertyGroup Condition="'$(SonarrProject)'=='true'">
-    <Product>Sonarr</Product>
-    <Company>sonarr.tv</Company>
-    <Copyright>Copyright 2014-$([System.DateTime]::Now.ToString('yyyy')) sonarr.tv (GNU General Public v3)</Copyright>
+  <PropertyGroup Condition="'$(OcularrProject)'=='true'">
+    <Product>Ocularr</Product>
+    <Company>ocularr.tv</Company>
+    <Copyright>Copyright 2014-$([System.DateTime]::Now.ToString('yyyy')) ocularr.tv (GNU General Public v3)</Copyright>
     
     <!-- Should be replaced by CI -->
     <AssemblyVersion>10.0.0.*</AssemblyVersion>
@@ -88,7 +88,7 @@
   </PropertyGroup>
 
   <!-- Set the AssemblyConfiguration attribute for projects -->
-  <ItemGroup Condition="'$(SonarrProject)'=='true'">
+  <ItemGroup Condition="'$(OcularrProject)'=='true'">
     <AssemblyAttribute Include="System.Reflection.AssemblyConfigurationAttribute">
       <_Parameter1>$(AssemblyConfiguration)</_Parameter1>
     </AssemblyAttribute>
@@ -96,7 +96,7 @@
 
   <PropertyGroup>
     <!-- For now keep the NzbDrone namespace -->
-    <RootNamespace Condition="'$(SonarrProject)'=='true'">$(MSBuildProjectName.Replace('Sonarr','NzbDrone'))</RootNamespace>
+    <RootNamespace Condition="'$(OcularrProject)'=='true'">$(MSBuildProjectName.Replace('Ocularr','NzbDrone'))</RootNamespace>
   </PropertyGroup>
 
   <!-- Sentry specific configuration: Only in Release mode -->
@@ -127,13 +127,13 @@
     <PackageReference Include="NunitXml.TestLogger" Version="8.0.0" />
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(SonarrProject)'=='true' and '$(EnableAnalyzers)'=='false'">
+  <PropertyGroup Condition="'$(OcularrProject)'=='true' and '$(EnableAnalyzers)'=='false'">
     <!-- FXCop Built into Net5 SDK now as NETAnalyzers, Enabled by default on net5 projects -->
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
 
   <!-- Set up stylecop -->
-  <ItemGroup Condition="'$(SonarrProject)'=='true' and '$(EnableAnalyzers)'!='false'">
+  <ItemGroup Condition="'$(OcularrProject)'=='true' and '$(EnableAnalyzers)'!='false'">
     <!-- StyleCop analysis -->
     <PackageReference Include="StyleCop.Analyzers.Unstable" Version="1.2.0.556">
       <PrivateAssets>all</PrivateAssets>

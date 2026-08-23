@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_file_name_only_for_download_client_item_without_a_job_folder()
         {
-            var fileName = "Series.Title.V01C01.720p.HDTV.x264-Sonarr.epub";
+            var fileName = "Series.Title.V01C01.720p.HDTV.x264-Ocularr.epub";
             var path = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), fileName);
 
             _downloadClientItem.OutputPath = new OsPath(path);
@@ -241,7 +241,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_and_file_name_only_for_download_client_item_with_a_job_folder()
         {
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_include_intermediate_folders_for_download_client_item_with_a_job_folder()
         {
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Comic\".AsOsAgnostic(), name);
 
             _downloadClientItem.OutputPath = new OsPath(outputPath);
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path()
         {
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localWork = _approvedDecisions.First().LocalWork;
 
@@ -286,7 +286,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             WindowsOnly();
 
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = @"C:\";
             var localWork = _approvedDecisions.First().LocalWork;
 
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             PosixOnly();
 
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = "/";
             var localWork = _approvedDecisions.First().LocalWork;
 
@@ -320,7 +320,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         {
             WindowsOnly();
 
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = @"\\server\share";
             var localWork = _approvedDecisions.First().LocalWork;
 
@@ -335,7 +335,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path_when_file_is_not_in_download_client_item_output_directory()
         {
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localWork = _approvedDecisions.First().LocalWork;
 
@@ -364,7 +364,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_use_folder_info_release_title_to_find_relative_path_when_download_client_item_has_an_empty_output_path()
         {
-            var name = "Series.Title.V01C01.720p.HDTV.x264-Sonarr";
+            var name = "Series.Title.V01C01.720p.HDTV.x264-Ocularr";
             var outputPath = Path.Combine(@"C:\Test\Unsorted\Manga\".AsOsAgnostic(), name);
             var localWork = _approvedDecisions.First().LocalWork;
 

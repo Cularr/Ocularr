@@ -127,39 +127,39 @@ namespace NzbDrone.Core.MediaFiles
 
             var environmentVariables = new StringDictionary();
 
-            environmentVariables.Add("Sonarr_SourcePath", sourcePath);
-            environmentVariables.Add("Sonarr_DestinationPath", destinationFilePath);
+            environmentVariables.Add("Ocularr_SourcePath", sourcePath);
+            environmentVariables.Add("Ocularr_DestinationPath", destinationFilePath);
 
-            environmentVariables.Add("Sonarr_InstanceName", _configFileProvider.InstanceName);
-            environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
-            environmentVariables.Add("Sonarr_TransferMode", mode.ToString());
+            environmentVariables.Add("Ocularr_InstanceName", _configFileProvider.InstanceName);
+            environmentVariables.Add("Ocularr_ApplicationUrl", _configService.ApplicationUrl);
+            environmentVariables.Add("Ocularr_TransferMode", mode.ToString());
 
-            environmentVariables.Add("Sonarr_Series_Id", series.Id.ToString());
-            environmentVariables.Add("Sonarr_Series_Title", series.Title);
-            environmentVariables.Add("Sonarr_Series_TitleSlug", series.TitleSlug);
-            environmentVariables.Add("Sonarr_Series_Path", series.Path);
-            environmentVariables.Add("Sonarr_Series_BakaId", series.BakaId.ToString());
-            environmentVariables.Add("Sonarr_Series_Ordering", series.Ordering.ToString());
-            environmentVariables.Add("Sonarr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
-            environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", series.Genres));
-            environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
+            environmentVariables.Add("Ocularr_Series_Id", series.Id.ToString());
+            environmentVariables.Add("Ocularr_Series_Title", series.Title);
+            environmentVariables.Add("Ocularr_Series_TitleSlug", series.TitleSlug);
+            environmentVariables.Add("Ocularr_Series_Path", series.Path);
+            environmentVariables.Add("Ocularr_Series_BakaId", series.BakaId.ToString());
+            environmentVariables.Add("Ocularr_Series_Ordering", series.Ordering.ToString());
+            environmentVariables.Add("Ocularr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
+            environmentVariables.Add("Ocularr_Series_Genres", string.Join("|", series.Genres));
+            environmentVariables.Add("Ocularr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
 
-            environmentVariables.Add("Sonarr_WorkFile_ChapterCount", localWork.Works.Count.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterIds", string.Join(",", localWork.Works.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_WorkFile_VolumeNumber", localWork.VolumeNumber.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ChapterNumbers", string.Join(",", localWork.Works.Select(e => e.Number)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDates", string.Join(",", localWork.Works.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", localWork.Works.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterTitles", string.Join("|", localWork.Works.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_WorkFile_ChapterOverviews", string.Join("|", localWork.Works.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_WorkFile_Quality", localWork.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_WorkFile_QualityVersion", localWork.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_WorkFile_ReleaseGroup", localWork.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_WorkFile_SceneName", localWork.SceneName ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_ChapterCount", localWork.Works.Count.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterIds", string.Join(",", localWork.Works.Select(e => e.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_VolumeNumber", localWork.VolumeNumber.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ChapterNumbers", string.Join(",", localWork.Works.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDates", string.Join(",", localWork.Works.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", localWork.Works.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterTitles", string.Join("|", localWork.Works.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_WorkFile_ChapterOverviews", string.Join("|", localWork.Works.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_WorkFile_Quality", localWork.Quality.Quality.Name);
+            environmentVariables.Add("Ocularr_WorkFile_QualityVersion", localWork.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ReleaseGroup", localWork.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Ocularr_WorkFile_SceneName", localWork.SceneName ?? string.Empty);
 
-            environmentVariables.Add("Sonarr_Download_Client", downloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", downloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", downloadId ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client", downloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Client_Type", downloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("Ocularr_Download_Id", downloadId ?? string.Empty);
 
             if (localWork.MediaInfo == null)
             {
@@ -167,59 +167,58 @@ namespace NzbDrone.Core.MediaFiles
             }
             else
             {
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_PageCount",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_PageCount",
                     localWork.MediaInfo.PageCount.ToString());
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ContainerFormat",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ContainerFormat",
                     ComicInfoFormatter.FormatContainerFormat(localWork.MediaInfo));
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageFormat",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageFormat",
                     ComicInfoFormatter.FormatImageFormat(localWork.MediaInfo));
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ColorProfile",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ColorProfile",
                     ComicInfoFormatter.FormatColorSpace(localWork.MediaInfo));
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageHeight",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageHeight",
                     localWork.MediaInfo.ImageHeight.ToString());
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ImageWidth",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageWidth",
                     localWork.MediaInfo.ImageWidth.ToString());
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Language",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Language",
                     localWork.MediaInfo.LanguageISO ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_QualitySource",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_QualitySource",
                     localWork.MediaInfo.QualitySource.ToString());
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Writers",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Writers",
                     localWork.MediaInfo.Writers ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Colorists",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Colorists",
                     localWork.MediaInfo.Colorists ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Pencillers",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Pencillers",
                     localWork.MediaInfo.Pencillers ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Inkers",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Inkers",
                     localWork.MediaInfo.Inkers ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Letterers",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Letterers",
                     localWork.MediaInfo.Letterers ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_CoverArtists",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_CoverArtists",
                     localWork.MediaInfo.CoverArtists ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_Translators",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Translators",
                     localWork.MediaInfo.Translators ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_ContentRating",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ContentRating",
                     localWork.MediaInfo.ContentRating ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_StoryArc",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_StoryArc",
                     localWork.MediaInfo.StoryArc ?? string.Empty);
-                environmentVariables.Add("Sonarr_WorkFile_ComicInfo_IsRightToLeft",
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsRightToLeft",
                     localWork.MediaInfo.IsRightToLeft.ToString());
             }
 
-            environmentVariables.Add("Sonarr_WorkFile_CustomFormat", string.Join("|", localWork.CustomFormats));
-            environmentVariables.Add("Sonarr_WorkFile_CustomFormatScore", localWork.CustomFormatScore.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_CustomFormat", string.Join("|", localWork.CustomFormats));
+            environmentVariables.Add("Ocularr_WorkFile_CustomFormatScore", localWork.CustomFormatScore.ToString());
 
             if (oldFiles.Any())
             {
-                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.WorkFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
-                environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.WorkFile.DateAdded)));
-                environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
+                environmentVariables.Add("Ocularr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.WorkFile.RelativePath)));
+                environmentVariables.Add("Ocularr_DeletedPaths", string.Join("|", oldFiles.Select(e => Path.Combine(series.Path, e.WorkFile.RelativePath))));
+                environmentVariables.Add("Ocularr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.WorkFile.DateAdded)));
+                environmentVariables.Add("Ocularr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
-            var externalLinks = _externalLinkService.GetBySeriesId(series.Id);
-            foreach (var link in externalLinks)
+            foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {
-                environmentVariables.Add($"Sonarr_Series_{link.Name}", link.ExternalId);
+                environmentVariables.Add($"Ocularr_Series_{link.Name}Id", link.ExternalId);
             }
 
             _logger.Debug("Executing external script: {0}", _configService.ScriptImportPath);

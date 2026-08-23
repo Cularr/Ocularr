@@ -8,4 +8,4 @@ conflictLabel: cherry-pick conflict
 
 rules:
   - base: v5-develop
-    upstream: Sonarr/Sonarr:v5-develop
+    upstream: Ocularr/Ocularr:v5-develop

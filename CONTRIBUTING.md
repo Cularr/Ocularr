@@ -1,10 +1,10 @@
 # How to Contribute
 
-We're always looking for people to help make Sonarr even better, there are a number of ways to contribute.
+We're always looking for people to help make Ocularr even better, there are a number of ways to contribute.
 
 ## Documentation
 
-Setup guides, [FAQ](https://wiki.servarr.com/sonarr/faq), the more information we have on the [wiki](https://wiki.servarr.com/sonarr) the better.
+Setup guides, [FAQ](https://wiki.servarr.com/ocularr/faq), the more information we have on the [wiki](https://wiki.servarr.com/ocularr) the better.
 
 ## Development
 
@@ -18,11 +18,11 @@ Setup guides, [FAQ](https://wiki.servarr.com/sonarr/faq), the more information w
 
 ### Getting started
 
-1. Fork Sonarr
+1. Fork Ocularr
 2. Clone the repository into your development machine. [_info_](https://docs.github.com/en/get-started/quickstart/fork-a-repo)
 3. Install the required Node Packages `yarn install`
 4. Start webpack to monitor your dev environment for any frontend changes that need post processing using `yarn start` command.
-5. Build the project in Visual Studio, Setting startup project to `Sonarr.Console` and framework to `x86`
+5. Build the project in Visual Studio, Setting startup project to `Ocularr.Console` and framework to `x86`
 6. Debug the project in Visual Studio
 7. Open http://localhost:8989
 
@@ -33,7 +33,7 @@ All issues must follow the provided templates, these templates help us triage an
 - We expect that all issues are opened by a human selecting the appropriate issue template while opening the issue
 - Issues opened automatically or by other means may be closed automatically
 - We also expect discussions on issues to be conducted by humans, we are not interested in conversing with AI or triaging AI hallucinations
-- Bug reports for issues that generate logs must contain a link to the approproate trace logs. See the [Wiki](https://wiki.servarr.com/sonarr/troubleshooting#logging-and-log-files) for more information
+- Bug reports for issues that generate logs must contain a link to the approproate trace logs. See the [Wiki](https://wiki.servarr.com/ocularr/troubleshooting#logging-and-log-files) for more information
 
 ### How to Contribute
 

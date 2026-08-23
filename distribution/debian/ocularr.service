@@ -1,0 +1,20 @@
+# This file is owned by the ocularr package, DO NOT MODIFY MANUALLY
+# Instead use 'dpkg-reconfigure -plow ocularr' to modify User/Group/UMask/-data
+# Or use systemd built-in override functionality using 'systemctl edit ocularr'
+[Unit]
+Description=Ocularr Daemon
+After=network.target
+
+[Service]
+User=ocularr
+Group=ocularr
+UMask=002
+
+Type=simple
+ExecStart=/opt/Ocularr/Ocularr -nobrowser -data=/var/lib/ocularr
+TimeoutStopSec=20
+KillMode=process
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,170 @@
+using System.Text.Json.Serialization;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaCover;
+using Ocularr.Http.REST;
+using Swashbuckle.AspNetCore.Annotations;
+
+namespace Ocularr.Api.V5.Series;
+
+public class SeriesResource : RestResource
+{
+    public string? Title { get; set; }
+    public List<AlternateTitleResource>? AlternateTitles { get; set; }
+    public string? SortTitle { get; set; }
+    public SeriesStatusType Status { get; set; }
+    public bool Ended => Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled;
+    public string? ProfileName { get; set; }
+    public string? Overview { get; set; }
+    public DateTime? NextReleasing { get; set; }
+    public DateTime? PreviousReleasing { get; set; }
+    public List<string>? Publishers { get; set; }
+    public ReleaseSchedule ReleaseSchedule { get; set; }
+    public SeriesType SeriesType { get; set; }
+    public List<MediaCover>? Images { get; set; }
+    public Language? OriginalLanguage { get; set; }
+    public string? RemotePoster { get; set; }
+    public List<VolumeResource> Volumes { get; set; } = new();
+    public List<CollectionResource> Collections { get; set; } = new();
+    public int? SelectedCollectionId { get; set; }
+    public int Year { get; set; }
+    public string? Path { get; set; }
+    public int QualityProfileId { get; set; }
+    public bool VolumeFolder { get; set; }
+    public bool Monitored { get; set; }
+    public NewItemMonitorTypes MonitorNewItems { get; set; }
+    public int PagesPerChapter { get; set; }
+    public int BakaId { get; set; }
+    public List<ExternalLink> ExternalLinks { get; set; } = new();
+    public DateTime? FirstReleased { get; set; }
+    public DateTime? LastReleased { get; set; }
+    public Order Ordering { get; set; }
+    public string? CleanTitle { get; set; }
+    public string? TitleSlug { get; set; }
+    public string? RootFolderPath { get; set; }
+    public string? Folder { get; set; }
+    public string? ContentRating { get; set; }
+    public List<string>? Genres { get; set; }
+    public string? OriginalCountry { get; set; }
+    public HashSet<int>? Tags { get; set; }
+    public DateTime Added { get; set; }
+    public AddSeriesOptions? AddOptions { get; set; }
+    public Ratings? Ratings { get; set; }
+    public SeriesStatisticsResource? Statistics { get; set; }
+    public bool? WorksChanged { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [SwaggerIgnore]
+    public bool? IsExcluded { get; set; }
+}
+
+public static class SeriesResourceMapper
+{
+    public static SeriesResource ToResource(this NzbDrone.Core.Comic.Series model, bool includeVolumeImages = false)
+    {
+        return new SeriesResource
+        {
+            Id = model.Id,
+            Title = model.Title,
+            SortTitle = model.SortTitle,
+            Status = model.Status,
+            Overview = model.Overview,
+            Publishers = model.Publishers,
+            ReleaseSchedule = model.ReleaseSchedule,
+            Images = model.Images.JsonClone(),
+            Year = model.Year,
+            OriginalCountry = model.OriginalCountry,
+            OriginalLanguage = model.OriginalLanguage,
+            Path = model.Path,
+            QualityProfileId = model.QualityProfileId,
+            VolumeFolder = model.VolumeFolder,
+            Monitored = model.Monitored,
+            MonitorNewItems = model.MonitorNewItems,
+            PagesPerChapter = model.PagesPerChapter,
+            BakaId = model.BakaId,
+            ExternalLinks = new List<ExternalLink>(),
+            FirstReleased = model.FirstReleased,
+            LastReleased = model.LastReleased,
+            SeriesType = model.SeriesType,
+            Ordering = model.Ordering,
+            SelectedCollectionId = model.SelectedCollectionId,
+            CleanTitle = model.CleanTitle,
+            TitleSlug = model.TitleSlug,
+            ContentRating = model.ContentRating,
+            Genres = model.Genres,
+            Tags = model.Tags,
+            Added = model.Added,
+            AddOptions = model.AddOptions,
+            Ratings = model.Ratings
+        };
+    }
+
+    public static NzbDrone.Core.Comic.Series ToModel(this SeriesResource resource)
+    {
+        return new NzbDrone.Core.Comic.Series
+        {
+            Id = resource.Id,
+            Title = resource.Title,
+            SortTitle = resource.SortTitle,
+            Status = resource.Status,
+            Overview = resource.Overview,
+            Publishers = resource.Publishers,
+            ReleaseSchedule = resource.ReleaseSchedule,
+            Images = resource.Images,
+            Year = resource.Year,
+            OriginalLanguage = resource.OriginalLanguage,
+            Path = resource.Path,
+            QualityProfileId = resource.QualityProfileId,
+            VolumeFolder = resource.VolumeFolder,
+            Monitored = resource.Monitored,
+            MonitorNewItems = resource.MonitorNewItems,
+            PagesPerChapter = resource.PagesPerChapter,
+            BakaId = resource.BakaId,
+            FirstReleased = resource.FirstReleased,
+            SeriesType = resource.SeriesType,
+            Ordering = resource.Ordering,
+            SelectedCollectionId = resource.SelectedCollectionId,
+            CleanTitle = resource.CleanTitle,
+            TitleSlug = resource.TitleSlug,
+            RootFolderPath = resource.RootFolderPath,
+            ContentRating = resource.ContentRating,
+            Genres = resource.Genres,
+            Tags = resource.Tags,
+            Added = resource.Added,
+            AddOptions = resource.AddOptions,
+            Ratings = resource.Ratings
+        };
+    }
+
+    public static NzbDrone.Core.Comic.Series ToModel(this SeriesResource resource, NzbDrone.Core.Comic.Series series)
+    {
+        var updatedSeries = resource.ToModel();
+
+        series.ApplyChanges(updatedSeries);
+
+        return series;
+    }
+
+    public static List<SeriesResource> ToResource(this IEnumerable<NzbDrone.Core.Comic.Series> series,
+        bool includeVolumeImages = false)
+    {
+        return series.Select(s => ToResource(s, includeVolumeImages)).ToList();
+    }
+
+    public static List<NzbDrone.Core.Comic.Series> ToModel(this IEnumerable<SeriesResource> resources)
+    {
+        return resources.Select(ToModel).ToList();
+    }
+
+    public static void PopulateExternalLinks(this SeriesResource resource, IExternalLinkService externalLinkService)
+    {
+        var externalLinks = externalLinkService.GetBySeriesId(resource.Id);
+
+        if (externalLinks == null)
+        {
+            return;
+        }
+
+        resource.ExternalLinks = externalLinks;
+    }
+}

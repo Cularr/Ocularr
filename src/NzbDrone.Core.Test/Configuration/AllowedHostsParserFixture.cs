@@ -19,9 +19,9 @@ namespace NzbDrone.Core.Test.Configuration
         [Test]
         public void should_split_on_comma_and_semicolon_and_trim_whitespace()
         {
-            var result = AllowedHostsParser.Parse("sonarr.local, 192.168.1.5; myhost");
+            var result = AllowedHostsParser.Parse("ocularr.local, 192.168.1.5; myhost");
 
-            result.Should().BeEquivalentTo("sonarr.local", "192.168.1.5", "myhost");
+            result.Should().BeEquivalentTo("ocularr.local", "192.168.1.5", "myhost");
         }
 
         [Test]
@@ -48,8 +48,8 @@ namespace NzbDrone.Core.Test.Configuration
             result.Should().BeEquivalentTo("a", "b");
         }
 
-        [TestCase("sonarr.local")]
-        [TestCase("sonarr.example.co.uk")]
+        [TestCase("ocularr.local")]
+        [TestCase("ocularr.example.co.uk")]
         [TestCase("my-host")]
         [TestCase("192.168.1.5")]
         [TestCase("[::1]")]
@@ -67,10 +67,10 @@ namespace NzbDrone.Core.Test.Configuration
         [TestCase(null)]
         [TestCase("")]
         [TestCase("  ")]
-        [TestCase("http://sonarr.local")]
-        [TestCase("sonarr.local:8989")]
-        [TestCase("sonarr local")]
-        [TestCase("sonarr.*")]
+        [TestCase("http://ocularr.local")]
+        [TestCase("ocularr.local:8989")]
+        [TestCase("ocularr local")]
+        [TestCase("ocularr.*")]
         [TestCase("*")]
         [TestCase("*.")]
         [TestCase("*.192.168.1.5")]

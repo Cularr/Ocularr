@@ -8,9 +8,9 @@ namespace NzbDrone.Core.Test.ParserTests
     public class VolumeParserFixture : CoreTest
     {
         [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", "30 Series", 4)]
-        [TestCase("Sonarr.and.Series.V02.ScanHD-DIMENSION", "Sonarr and Series", 2)]
+        [TestCase("Ocularr.and.Series.V02.ScanHD-DIMENSION", "Ocularr and Series", 2)]
         [TestCase("The.Series.US.V03.720p-DIMENSION", "The Series US", 3)]
-        [TestCase(@"Series.of.Sonarr.V03.ScanHD.Retail-CLUE\REWARD", "Series of Sonarr", 3)]
+        [TestCase(@"Series.of.Ocularr.V03.ScanHD.Retail-CLUE\REWARD", "Series of Ocularr", 3)]
         [TestCase("Series Time V02 ScanHD Scan-CRON", "Series Time", 2)]
         [TestCase("Series.2021.V04.iNTERNAL.RetailSD-VCDVaULT", "Series 2021", 4)]
         [TestCase("Series Five 0 V01 ScanHD Digital", "Series Five 0", 1)]
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", 4)]
-        [TestCase("Sonarr.and.Series.V02.ScanHD-DIMENSION", 2)]
+        [TestCase("Ocularr.and.Series.V02.ScanHD-DIMENSION", 2)]
         public void should_not_be_multi_volume_for_a_single_volume_release(string postTitle, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
                                                            .With(p => p.Quality = new QualityModel(Quality.ScanLQ,
                                                                new Revision(2, 0, false)))
-                                                           .With(p => p.ReleaseGroup = "Sonarr")
+                                                           .With(p => p.ReleaseGroup = "Ocularr")
                                                            .Build();
 
             _chapters = Builder<Work>.CreateListOfSize(1)
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.RetailLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "NotSonarr")
+                    .With(e => e.ReleaseGroup = "NotOcularr")
                     .Build()
             };
 
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Builder<WorkFile>.CreateNew()
                     .With(e => e.Quality = new QualityModel(Quality.ScanLQ))
-                    .With(e => e.ReleaseGroup = "Sonarr")
+                    .With(e => e.ReleaseGroup = "Ocularr")
                     .Build()
             };
 

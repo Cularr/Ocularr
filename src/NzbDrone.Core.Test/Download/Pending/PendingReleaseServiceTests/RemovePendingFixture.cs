@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _pending.Add(new PendingRelease
             {
                 Id = id,
-                Title = "Series.Title.S01E05.abc-Sonarr",
+                Title = "Series.Title.S01E05.abc-Ocularr",
                 ParsedWorkInfo = new ParsedWorkInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters.Select(c => (decimal)c).ToArray() },
                 Release = Builder<ReleaseInfo>.CreateNew().Build()
             });

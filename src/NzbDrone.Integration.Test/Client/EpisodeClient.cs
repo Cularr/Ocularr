@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using RestSharp;
-using Sonarr.Api.V3.Chapters;
+using Ocularr.Api.V3.Chapters;
 
 namespace NzbDrone.Integration.Test.Client
 {

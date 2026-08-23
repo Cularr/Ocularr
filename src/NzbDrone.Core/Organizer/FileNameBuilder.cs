@@ -717,7 +717,7 @@ namespace NzbDrone.Core.Organizer
         {
             tokenHandlers["{Original Title}"] = m => GetOriginalTitle(workFile, useCurrentFilenameAsFallback);
             tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(workFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Release Group}"] = m => workFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(workFile.ReleaseGroup, m.CustomFormat);
+            tokenHandlers["{Release Group}"] = m => workFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Ocularr") : Truncate(workFile.ReleaseGroup, m.CustomFormat);
             tokenHandlers["{Release Hash}"] = m => workFile.ReleaseHash ?? string.Empty;
             tokenHandlers["{Release Type}"] = m => workFile.ReleaseType.ToString();
         }

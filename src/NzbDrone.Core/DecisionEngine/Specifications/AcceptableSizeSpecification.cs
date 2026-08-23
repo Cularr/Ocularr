@@ -37,8 +37,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
+            // For each chapter use the page count of the chapter or fallback to the series average page count
             var totalPages = (subject.SeriesWorks ?? _workService.GetSeriesWorks(subject.Series.Id)).GetExpectedPageCount(subject.Works, subject.Series.PagesPerChapter);
 
+            // Reject if the page count is 0
             if (totalPages == 0)
             {
                 _logger.Debug("Page count of all chapters is 0, unable to validate size until it is available, rejecting");
