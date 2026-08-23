@@ -30,13 +30,14 @@ namespace NzbDrone.Core.Works
         WorkCoverage GetCoverage(List<Work> works);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
-        List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
+        List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
         void UpdateWork(Work work);
         void UpdateWorks(List<Work> works);
         void UpdateLastSearchTime(List<Work> works);
         void UpdateLayout(List<Work> works);
         void SetMonitored(IEnumerable<int> workIds, bool monitored);
         void SetWorkMonitored(int workId, bool monitored);
+        void SetWorkMonitored(IEnumerable<int> workIds, bool monitored);
     }
 
     public class WorkService : IWorkService,
@@ -188,9 +189,9 @@ namespace NzbDrone.Core.Works
             return _workRepository.WorksWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, seriesTags, quality);
         }
 
-        public List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
+        public List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
         {
-            return _workRepository.WorksBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
+            return _workRepository.WorksBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
         }
 
         public void UpdateWork(Work work)
@@ -231,6 +232,20 @@ namespace NzbDrone.Core.Works
             _workRepository.SetMonitored(workIds, monitored);
 
             _logger.Debug("Monitored flag for work {0} and {1} bound works set to {2}", work, workIds.Count - 1, monitored);
+        }
+
+        public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored)
+        {
+            var works = _workRepository.Get(workIds).ToList();
+            var ids = works.Select(w => w.Id).ToHashSet();
+
+            foreach (var seriesVolumes in works.Where(w => w.Kind == WorkKind.Volume).GroupBy(w => w.SeriesId))
+            {
+                var volumeIds = seriesVolumes.Select(w => w.Id).ToHashSet();
+                ids.UnionWith(_bindingRepository.GetBySeriesId(seriesVolumes.Key).Where(b => volumeIds.Contains(b.ParentWorkId)).Select(b => b.ChildWorkId));
+            }
+
+            _workRepository.SetMonitored(ids, monitored);
         }
 
         public void Handle(WorkFileAddedEvent message)

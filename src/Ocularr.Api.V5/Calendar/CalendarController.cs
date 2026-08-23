@@ -37,7 +37,7 @@ namespace Ocularr.Api.V5.Calendar
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored);
+            var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
             var allSeries = _seriesService.GetAllSeries();
             var parsedTags = new List<int>();
             var result = new List<Work>();

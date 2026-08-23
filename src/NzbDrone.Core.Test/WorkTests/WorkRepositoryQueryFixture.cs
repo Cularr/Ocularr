@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenWork(_monitoredSeries, 10);
             GivenWork(_monitoredSeries, -10);
 
-            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true)
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, true)
                    .Select(w => w.Id)
                    .Should().Equal(inside.Id);
         }
@@ -211,9 +211,22 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenWork(_monitoredSeries, 1, monitored: false);
             GivenWork(_unmonitoredSeries, 1);
 
-            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), false)
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), false, true)
                    .Select(w => w.Id)
                    .Should().Equal(monitored.Id);
+        }
+
+        [TestCase(true, 2)]
+        [TestCase(false, 1)]
+        public void should_only_get_extras_between_dates_when_including_specials(bool includeSpecials, int count)
+        {
+            GivenWork(_monitoredSeries, 1);
+            var extra = GivenWork(_monitoredSeries, 1);
+            extra.CountType = WorkCountType.Extra;
+            Db.Update(extra);
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, includeSpecials)
+                   .Should().HaveCount(count);
         }
 
         [Test]
@@ -222,7 +235,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var inEdition = GivenWork(_monitoredSeries, 1);
             GivenWork(_monitoredSeries, 1, inEdition: false);
 
-            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true)
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, true)
                    .Select(w => w.Id).Should().Equal(inEdition.Id);
         }
     }

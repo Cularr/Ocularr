@@ -78,7 +78,7 @@ public class WorkController : WorkControllerWithSignalR
         }
         else
         {
-            _workService.SetMonitored(resource.WorkIds, resource.Monitored);
+            _workService.SetWorkMonitored(resource.WorkIds, resource.Monitored);
         }
 
         var resources = MapToResource(_workService.GetWorks(resource.WorkIds), false, false, includeImages);

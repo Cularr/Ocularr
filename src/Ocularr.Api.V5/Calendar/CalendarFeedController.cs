@@ -39,7 +39,7 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var chapters = _workService.WorksBetweenDates(start, end, unmonitored);
+        var chapters = _workService.WorksBetweenDates(start, end, unmonitored, includeSpecials);
         var allSeries = _seriesService.GetAllSeries();
         var calendar = new Ical.Net.Calendar
         {

@@ -7,7 +7,7 @@ using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Works
 {
-    public class Work : ModelBase
+    public class Work : ModelBase, IComparable
     {
         public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
 
@@ -42,5 +42,32 @@ namespace NzbDrone.Core.Works
         public bool HasFile => FileState is WorkFileState.Direct or WorkFileState.Indirect;
 
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
+
+        public int CompareTo(object obj)
+        {
+            var other = (Work)obj;
+
+            if ((VolumeNumber ?? 0) > (other.VolumeNumber ?? 0))
+            {
+                return 1;
+            }
+
+            if ((VolumeNumber ?? 0) < (other.VolumeNumber ?? 0))
+            {
+                return -1;
+            }
+
+            if ((Number ?? 0) > (other.Number ?? 0))
+            {
+                return 1;
+            }
+
+            if ((Number ?? 0) < (other.Number ?? 0))
+            {
+                return -1;
+            }
+
+            return 0;
+        }
     }
 }
