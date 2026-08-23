@@ -188,11 +188,11 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? chapterId, int? volumeNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? workId, int? volumeNumber)
     {
-        if (chapterId.HasValue)
+        if (workId.HasValue)
         {
-            return TypedResults.Ok(await GetWorkReleases(chapterId.Value));
+            return TypedResults.Ok(await GetWorkReleases(workId.Value));
         }
 
         if (seriesId.HasValue && volumeNumber.HasValue)
@@ -203,13 +203,13 @@ public class ReleaseController : RestController<ReleaseResource>
         return TypedResults.Ok(await GetRss());
     }
 
-    private async Task<List<ReleaseResource>> GetWorkReleases(int chapterId)
+    private async Task<List<ReleaseResource>> GetWorkReleases(int workId)
     {
         try
         {
-            var decisions = await _releaseSearchService.WorkSearch(chapterId, true, true);
+            var decisions = await _releaseSearchService.WorkSearch(workId, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.FindByWorkId(chapterId);
+            var history = _historyService.FindByWorkId(workId);
 
             return MapDecisions(prioritizedDecisions, history);
         }

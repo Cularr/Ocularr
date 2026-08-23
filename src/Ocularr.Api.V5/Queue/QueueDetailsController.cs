@@ -39,7 +39,7 @@ namespace Ocularr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> chapterIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> workIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var queue = _queueService.GetQueue();
             var pending = _pendingReleaseService.GetPendingQueue();
@@ -52,10 +52,10 @@ namespace Ocularr.Api.V5.Queue
                 return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeWorks));
             }
 
-            if (chapterIds.Any())
+            if (workIds.Any())
             {
                 return TypedResults.Ok(fullQueue.Where(q => q.Works.Any() &&
-                                            chapterIds.IntersectBy(e => e, q.Works, e => e.Id, null).Any())
+                                            workIds.IntersectBy(e => e, q.Works, e => e.Id, null).Any())
                     .ToResource(includeSeries, includeWorks));
             }
 

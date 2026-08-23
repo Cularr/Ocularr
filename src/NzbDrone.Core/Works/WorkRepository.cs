@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Works
         List<Work> GetByWorkFileId(int workFileId);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
-        List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
+        List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         void DeleteBySeriesId(int seriesId);
     }
@@ -74,10 +74,15 @@ namespace NzbDrone.Core.Works
             return pagingSpec;
         }
 
-        public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
+        public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
             var builder = Builder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
                 .Where<Work>(w => w.InEdition == true);
+
+            if (!includeSpecials)
+            {
+                builder = builder.Where<Work>(w => w.CountType != WorkCountType.Extra);
+            }
 
             if (!includeUnmonitored)
             {

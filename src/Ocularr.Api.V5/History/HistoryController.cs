@@ -65,7 +65,7 @@ public class HistoryController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? chapterId, string? downloadId, [FromQuery] int[]? seriesIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? workId, string? downloadId, [FromQuery] int[]? seriesIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<HistoryResource>(paging);
         var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, ChapterHistory>(
@@ -83,9 +83,9 @@ public class HistoryController : Controller
             pagingSpec.FilterExpressions.Add(v => eventTypes.Contains((int)v.EventType));
         }
 
-        if (chapterId.HasValue)
+        if (workId.HasValue)
         {
-            pagingSpec.FilterExpressions.Add(h => h.WorkId == chapterId);
+            pagingSpec.FilterExpressions.Add(h => h.WorkId == workId);
         }
 
         if (downloadId.IsNotNullOrWhiteSpace())
@@ -148,14 +148,14 @@ public class HistoryController : Controller
 
     [HttpGet("chapter")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetWorkHistory(int chapterId, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetWorkHistory(int workId, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var chapter = _workService.GetWork(chapterId);
+        var chapter = _workService.GetWork(workId);
         var series = _seriesService.GetSeries(chapter.SeriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeWork = includeSubresources.Contains(HistorySubresource.Work);
 
-        return TypedResults.Ok(_historyService.GetByWork(chapterId, eventType)
+        return TypedResults.Ok(_historyService.GetByWork(workId, eventType)
             .Select(h =>
             {
                 h.Series = series;
