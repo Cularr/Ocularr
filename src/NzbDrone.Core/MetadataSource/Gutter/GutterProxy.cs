@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Text.Json.Serialization.Metadata;
+using System.Threading;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
@@ -23,6 +25,9 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                         ISeriesService seriesService,
                         Logger logger) : IProvideSeriesInfo, ISearchForNewSeries
     {
+        private const int MaxAttempts = 4;
+        private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(10);
+
         private readonly IHttpClient _httpClient = httpClient;
         private readonly Logger _logger = logger;
         private readonly ISeriesService _seriesService = seriesService;
@@ -37,7 +42,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             httpRequest.AllowAutoRedirect = true;
             httpRequest.SuppressHttpError = true;
 
-            var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
+            var httpResponse = Get(httpRequest, GutterJsonContext.Default.SeriesResource);
 
             if (httpResponse.HasHttpError)
             {
@@ -107,7 +112,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                                                  .AddQueryParam("q", title.ToLower().Trim())
                                                  .Build();
 
-                var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SearchResponse);
+                var httpResponse = Get(httpRequest, GutterJsonContext.Default.SearchResponse);
 
                 return httpResponse.Resource.Results?.Records?.SelectList(MapSearchResult) ?? new List<Series>();
             }
@@ -139,7 +144,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 httpRequest.AllowAutoRedirect = true;
                 httpRequest.SuppressHttpError = true;
 
-                var httpResponse = _httpClient.Get(httpRequest, GutterJsonContext.Default.SeriesResource);
+                var httpResponse = Get(httpRequest, GutterJsonContext.Default.SeriesResource);
 
                 if (httpResponse.HasHttpError)
                 {
@@ -153,6 +158,37 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 _logger.Warn(ex);
                 return [];
             }
+        }
+
+        private HttpResponseAot<T> Get<T>(HttpRequest httpRequest, JsonTypeInfo<T> jsonTypeInfo)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    var httpResponse = _httpClient.Get(httpRequest, jsonTypeInfo);
+
+                    if (httpResponse.StatusCode != HttpStatusCode.TooManyRequests || attempt == MaxAttempts)
+                    {
+                        return httpResponse;
+                    }
+
+                    WaitForRetry(new TooManyRequestsException(httpRequest, httpResponse).RetryAfter, attempt);
+                }
+                catch (TooManyRequestsException ex) when (attempt < MaxAttempts)
+                {
+                    WaitForRetry(ex.RetryAfter, attempt);
+                }
+            }
+        }
+
+        private void WaitForRetry(TimeSpan retryAfter, int attempt)
+        {
+            var wait = retryAfter > TimeSpan.Zero ? retryAfter : TimeSpan.FromSeconds(attempt);
+            wait = wait > MaxRetryAfter ? MaxRetryAfter : wait;
+
+            _logger.Debug("Gutter rate limit reached, retrying in {0}", wait);
+            Thread.Sleep(wait);
         }
 
         private Series MapSearchResult(SeriesResource show)
