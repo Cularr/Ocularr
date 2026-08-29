@@ -167,6 +167,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return series;
         }
 
+        private static string GetPublisher(List<PublisherResource> publishers, string type)
+        {
+            return publishers?.FirstOrDefault(p => p.Type.EqualsIgnoreCase(type) && p.Name.IsNotNullOrWhiteSpace())?.Name;
+        }
+
         private static readonly CommentLanguage[] AlternativeTitleLanguages =
         {
             new CommentLanguage("Japanese (Romanized)", Language.Japanese),
@@ -317,6 +322,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Genres = gutterSeries.Tags ?? new List<string>();
             series.Creators = gutterSeries.Creators?.Select(MapCreator).ToList() ?? new List<Creator>();
             series.Publishers = gutterSeries.Publishers?.Select(p => p.Name).Where(n => n.IsNotNullOrWhiteSpace()).Distinct().ToList() ?? new List<string>();
+            series.OriginalPublisher = GetPublisher(gutterSeries.Publishers, "Original");
+            series.EnglishPublisher = GetPublisher(gutterSeries.Publishers, "English");
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.Monitored = true;
 

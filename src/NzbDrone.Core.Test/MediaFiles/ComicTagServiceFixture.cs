@@ -267,6 +267,28 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_write_publisher_when_language_is_unknown()
+        {
+            _file.Series.Value.OriginalLanguage = Language.Unknown;
+            _file.Series.Value.OriginalPublisher = "Shueisha";
+            _file.Languages = new List<Language>();
+
+            Subject.GetChapterMetadata(_file).Publisher.Should().BeNull();
+        }
+
+        [TestCase("English", "VIZ Media")]
+        [TestCase("Japanese", "Shueisha")]
+        [TestCase("Spanish", null)]
+        public void should_write_publisher_of_the_file_language(string language, string expected)
+        {
+            _file.Series.Value.OriginalPublisher = "Shueisha";
+            _file.Series.Value.EnglishPublisher = "VIZ Media";
+            _file.Series.Value.Publishers = new List<string> { "Devir", "Shueisha", "VIZ Media" };
+            _file.Languages = new List<Language> { language == "English" ? Language.English : language == "Japanese" ? Language.Japanese : Language.Spanish };
+
+            Subject.GetChapterMetadata(_file).Publisher.Should().Be(expected);
+        }
+
         [TestCase("Japanese", false, "YesAndRightToLeft")]
         [TestCase("Japanese", true, null)]
         [TestCase("Korean", false, null)]
