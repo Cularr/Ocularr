@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
@@ -48,7 +49,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             foreach (var chapter in subject.Works)
             {
                 _logger.Debug("Checking current status of chapter [{0}] in history", chapter.Id);
-                var mostRecent = _historyService.MostRecentForWork(chapter.Id);
+                var mostRecent = subject.ParsedWorkInfo.SplitPartNumber == null
+                    ? _historyService.MostRecentForWork(chapter.Id)
+                    : _historyService.FindByWorkId(chapter.Id)
+                                     .Where(h => h.SourceTitle == null || !subject.ParsedWorkInfo.IsOtherSplitPart(Parser.Parser.ParseTitle(h.SourceTitle)))
+                                     .MaxBy(h => h.Date);
 
                 if (mostRecent != null && mostRecent.EventType == ChapterHistoryEventType.Grabbed)
                 {

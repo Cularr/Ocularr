@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Download
 
             var seriesWorks = report.RemoteWork.SeriesWorks ?? _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
 
-            return sameSeries.Any(d => seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
+            return sameSeries.Any(d => !report.RemoteWork.ParsedWorkInfo.IsOtherSplitPart(d.RemoteWork.ParsedWorkInfo) && seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
         }
 
         private void PreparePending(List<Tuple<DownloadDecision, PendingReleaseReason>> queue, List<DownloadDecision> grabbed, List<DownloadDecision> pending, DownloadDecision report, PendingReleaseReason reason)

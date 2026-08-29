@@ -9,6 +9,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
@@ -633,8 +634,8 @@ namespace NzbDrone.Core.MediaFiles
 
             if (orderedChapters != null && orderedChapters.Count > 1)
             {
-                var first = orderedChapters.First().Number;
-                var last = orderedChapters.Last().Number;
+                var first = orderedChapters.First().Number?.ToString("0.##", CultureInfo.InvariantCulture);
+                var last = orderedChapters.Last().Number?.ToString("0.##", CultureInfo.InvariantCulture);
                 chapterNumber = isVolumeFile ? null : $"{first}-{last}";
                 chapterTitle = $"{kindName}s {first}-{last}";
             }
@@ -642,12 +643,14 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var number = firstChapter.NumberLabel ?? firstChapter.Number?.ToString("0.##", CultureInfo.InvariantCulture);
 
-                chapterNumber = isVolumeFile ? null : firstChapter.Number.ToString();
+                chapterNumber = isVolumeFile ? null : (firstChapter.Number + SplitChapterValidator.GetNumberOffset(workFile))?.ToString("0.##", CultureInfo.InvariantCulture);
                 chapterTitle = firstChapter.Title.IsNotNullOrWhiteSpace() ? firstChapter.Title : $"{kindName} {number}";
 
                 if (workFile.IsSplitPart && workFile.SplitPart > 0)
                 {
-                    chapterTitle = $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})";
+                    chapterTitle = workFile.SplitTotal.HasValue
+                        ? $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})"
+                        : $"{chapterTitle} (Part {workFile.SplitPart})";
                 }
             }
         }

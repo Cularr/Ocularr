@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Parser.Model
         public long Size { get; set; }
         public ParsedWorkInfo FileChapterInfo { get; set; }
         public ParsedWorkInfo DownloadClientChapterInfo { get; set; }
+        public ParsedWorkInfo SplitChapterInfo => FileChapterInfo ?? FolderChapterInfo ?? DownloadClientChapterInfo;
         public DownloadClientItem DownloadItem { get; set; }
         public ParsedWorkInfo FolderChapterInfo { get; set; }
         public Series Series { get; set; }
@@ -44,6 +45,7 @@ namespace NzbDrone.Core.Parser.Model
         public string FileNameBeforeRename { get; set; }
         public string FileNameUsedForCustomFormatCalculation { get; set; }
         public bool ShouldImportExtras { get; set; }
+        public int? CompleteSplitSetTotal { get; set; }
         public List<string> PossibleExtraFiles { get; set; }
 
         public int VolumeNumber

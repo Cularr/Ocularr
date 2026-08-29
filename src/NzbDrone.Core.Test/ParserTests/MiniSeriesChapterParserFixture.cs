@@ -12,6 +12,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("kill-roy-was-here-c07-ScanHD", "kill-roy-was-here", 7)]
         [TestCase("Series and Show 2012 Part 1 REPACK ScanHD Scan-2HD", "Series and Show 2012", 1)]
         [TestCase("Series Show.2016.C04.Power.ScanHD.Digital-MARS", "Series Show 2016", 4)]
+        [TestCase("Series Show 2021 C01v2 Digital", "Series Show 2021", 1)]
 
         // [TestCase("Killroy.Jumped.And.Was.Here.EP02.Chapter.Title.RetailSD-DEiTY", "Killroy.Jumped.And.Was.Here", 2)]
         // [TestCase("", "", 0)]

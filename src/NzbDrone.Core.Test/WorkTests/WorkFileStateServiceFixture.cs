@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkFileWorkRepository>(Mocker.Resolve<WorkFileWorkRepository>());
+            Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
 
             _volume1 = GivenWork(WorkKind.Volume, 1m);
             _volume2 = GivenWork(WorkKind.Volume, 2m);
@@ -55,7 +56,12 @@ namespace NzbDrone.Core.Test.WorkTests
 
         private void GivenFile(params Work[] works)
         {
-            var file = Db.Insert(new WorkFile { SeriesId = 1, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString() });
+            GivenSplitFile(null, null, works);
+        }
+
+        private void GivenSplitFile(int? part, int? total, params Work[] works)
+        {
+            var file = Db.Insert(new WorkFile { SeriesId = 1, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString(), IsSplitPart = part.HasValue, SplitPart = part, SplitTotal = total });
 
             foreach (var work in works)
             {
@@ -139,6 +145,48 @@ namespace NzbDrone.Core.Test.WorkTests
 
             StateOf(chapter5).Should().Be(WorkFileState.Direct);
             StateOf(_omnibus).Should().Be(WorkFileState.Missing);
+        }
+
+        [Test]
+        public void should_keep_chapter_partial_until_all_split_parts_exist()
+        {
+            GivenSplitFile(1, 2, _chapter1);
+
+            Subject.Recalculate(1);
+
+            StateOf(_chapter1).Should().Be(WorkFileState.Partial);
+            StateOf(_volume1).Should().Be(WorkFileState.Missing);
+        }
+
+        [Test]
+        public void should_mark_chapter_direct_when_all_split_parts_exist()
+        {
+            GivenSplitFile(1, 2, _chapter1);
+            GivenSplitFile(2, 2, _chapter1);
+
+            Subject.Recalculate(1);
+
+            StateOf(_chapter1).Should().Be(WorkFileState.Direct);
+        }
+
+        [Test]
+        public void should_keep_chapter_partial_when_lone_part_has_no_total()
+        {
+            GivenSplitFile(1, null, _chapter1);
+
+            Subject.Recalculate(1);
+
+            StateOf(_chapter1).Should().Be(WorkFileState.Partial);
+        }
+
+        [Test]
+        public void should_keep_chapter_partial_when_first_part_without_total_is_missing()
+        {
+            GivenSplitFile(2, null, _chapter1);
+
+            Subject.Recalculate(1);
+
+            StateOf(_chapter1).Should().Be(WorkFileState.Partial);
         }
     }
 }

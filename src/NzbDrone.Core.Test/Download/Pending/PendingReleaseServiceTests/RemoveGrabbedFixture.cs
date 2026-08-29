@@ -156,6 +156,22 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             VerifyNoDelete();
         }
 
+        [Test]
+        public void should_not_delete_other_split_part_of_the_grabbed_chapter()
+        {
+            _parsedWorkInfo.IsSplitChapter = true;
+            _parsedWorkInfo.SplitPart = 2;
+            GivenHeldRelease(_parsedWorkInfo.Quality);
+
+            _remoteWork.ParsedWorkInfo = _parsedWorkInfo.JsonClone();
+            _remoteWork.ParsedWorkInfo.SplitPart = 1;
+
+            InitializeReleases();
+            Subject.Handle(new ChapterGrabbedEvent(_remoteWork));
+
+            VerifyNoDelete();
+        }
+
         private void VerifyDelete()
         {
             Mocker.GetMock<IPendingReleaseRepository>()

@@ -122,6 +122,17 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_get_partially_imported_chapters_but_not_volumes_as_missing()
+        {
+            var partial = GivenWork(_monitoredSeries, -5, WorkFileState.Partial);
+            var volume = GivenWork(_monitoredSeries, -5, WorkFileState.Partial);
+            volume.Kind = WorkKind.Volume;
+            Db.Update(volume);
+
+            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(partial.Id);
+        }
+
+        [Test]
         public void should_not_get_missing_works_outside_edition()
         {
             var missing = GivenWork(_monitoredSeries, -5);

@@ -131,6 +131,12 @@ namespace NzbDrone.Core.MediaFiles
                         return false;
                     }
 
+                    if (chapterParseResult.IsSplitChapter)
+                    {
+                        _logger.Warn("Split chapter part detected: [{0}]", mediaFile);
+                        return false;
+                    }
+
                     if (_detectSample.IsSample(series, mediaFile, chapterParseResult.IsPossibleSpecialChapter) !=
                         DetectSampleResult.Sample)
                     {

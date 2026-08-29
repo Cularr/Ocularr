@@ -267,6 +267,33 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_write_split_part_into_chapter_number()
+        {
+            _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 5 } };
+            _file.IsSplitPart = true;
+            _file.SplitPart = 2;
+            _file.SplitTotal = 3;
+
+            var result = Subject.GetChapterMetadata(_file);
+
+            result.Number.Should().Be("5.2");
+            result.Title.Should().Be("Chapter 5 (Part 2 of 3)");
+        }
+
+        [Test]
+        public void should_not_write_empty_split_total()
+        {
+            _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 5 } };
+            _file.IsSplitPart = true;
+            _file.SplitPart = 2;
+
+            var result = Subject.GetChapterMetadata(_file);
+
+            result.Number.Should().Be("5.2");
+            result.Title.Should().Be("Chapter 5 (Part 2)");
+        }
+
+        [Test]
         public void should_not_write_publisher_when_language_is_unknown()
         {
             _file.Series.Value.OriginalLanguage = Language.Unknown;

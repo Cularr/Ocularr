@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_use_only_absolute_numbering_for_sequential_search()
+        public void should_use_only_chapter_numbering_for_sequential_search()
         {
             var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
 
@@ -195,8 +195,21 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("bakaId=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
+            pages[0].Url.FullUri.Should().EndWith("bakaId=10&q=04");
+            pages[1].Url.FullUri.Should().EndWith("q=Monkey%20Island+04");
+        }
+
+        [Test]
+        public void should_keep_decimal_chapter_number_for_sequential_search()
+        {
+            _sequentialSearchCriteria.ChapterNumber = 12.5m;
+
+            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
+
+            var pages = results.GetTier(0).Select(t => t.First()).ToList();
+
+            pages[0].Url.FullUri.Should().EndWith("bakaId=10&q=12.5");
+            pages[1].Url.FullUri.Should().EndWith("q=Monkey%20Island+12.5");
         }
 
         [Test]
@@ -208,9 +221,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             results.GetTier(0).Should().HaveCount(4);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("bakaId=10&q=100");
+            pages[0].Url.FullUri.Should().EndWith("bakaId=10&q=04");
             pages[1].Url.FullUri.Should().Contain("bakaId=10&volume=5&ep=4");
-            pages[2].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
+            pages[2].Url.FullUri.Should().EndWith("q=Monkey%20Island+04");
             pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ep=4");
         }
 

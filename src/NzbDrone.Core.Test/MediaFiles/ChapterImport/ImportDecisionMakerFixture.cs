@@ -61,6 +61,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _quality = new QualityModel(Quality.ScanMQ);
 
+            Mocker.SetConstant<ISplitChapterGroupingService>(Mocker.Resolve<SplitChapterGroupingService>());
+
             _localWork = new LocalWork
             {
                 Series = _series,
@@ -221,6 +223,24 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.GetImportDecisions(_mediaFiles, _series).Should().HaveCount(1);
 
             ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [TestCase(2, true)]
+        [TestCase(1, false)]
+        public void should_only_allow_replacing_existing_split_parts_with_a_complete_set(int parts, bool approved)
+        {
+            var duplicate = new Mock<IImportDecisionEngineSpecification>();
+            duplicate.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                     .Returns(ImportSpecDecision.Reject(ImportRejectionReason.SplitChapterDuplicate, "duplicate"));
+
+            GivenSpecifications(_pass1, duplicate);
+            GivenAugmentationSuccess();
+            GivenVideoFiles(Enumerable.Range(1, parts).Select(p => $@"C:\Test\Unsorted\One Piece v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic()));
+
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
+
+            result.Should().HaveCount(parts);
+            result.Should().OnlyContain(d => d.Approved == approved);
         }
     }
 }

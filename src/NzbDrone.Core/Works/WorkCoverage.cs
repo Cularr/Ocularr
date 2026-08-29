@@ -19,6 +19,23 @@ namespace NzbDrone.Core.Works
 
         public List<WorkFile> AllFiles => Files.Concat(BlockingFiles).ToList();
 
+        public WorkCoverage ExceptOtherSplitParts(int? splitPart)
+        {
+            if (!splitPart.HasValue)
+            {
+                return this;
+            }
+
+            bool Keep(WorkFile file) => !file.IsSplitPart || file.SplitPart == splitPart;
+
+            return new WorkCoverage
+            {
+                Units = Units.Select(u => new CoveredWork { Work = u.Work, Files = u.Files.Where(Keep).ToList() }).ToList(),
+                Files = Files.Where(Keep).ToList(),
+                BlockingFiles = BlockingFiles.Where(Keep).ToList()
+            };
+        }
+
         public static WorkCoverage Build(List<Work> works, SeriesWorks seriesWorks, Func<WorkFile, List<Work>> worksInFile)
         {
             var coverage = new WorkCoverage();
@@ -34,7 +51,7 @@ namespace NzbDrone.Core.Works
 
             var files = coverage.Units
                 .SelectMany(u => u.Files)
-                .Concat(works.Where(w => w.FileState == WorkFileState.Direct).SelectMany(w => w.WorkFiles.Value))
+                .Concat(works.Where(w => w.FileState is WorkFileState.Direct or WorkFileState.Partial).SelectMany(w => w.WorkFiles.Value))
                 .DistinctBy(Key)
                 .ToList();
 
@@ -72,7 +89,7 @@ namespace NzbDrone.Core.Works
 
         private static List<WorkFile> FilesFor(Work unit, SeriesWorks seriesWorks)
         {
-            var files = unit.FileState == WorkFileState.Direct ? unit.WorkFiles.Value : new List<WorkFile>();
+            var files = unit.FileState is WorkFileState.Direct or WorkFileState.Partial ? unit.WorkFiles.Value : new List<WorkFile>();
 
             if (seriesWorks == null || unit.FileState == WorkFileState.Missing)
             {

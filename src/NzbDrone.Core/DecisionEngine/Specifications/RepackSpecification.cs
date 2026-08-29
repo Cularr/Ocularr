@@ -41,7 +41,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            foreach (var file in _workService.GetCoverage(subject.Works).AllFiles)
+            foreach (var file in _workService.GetCoverage(subject.Works).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber).AllFiles)
             {
                 if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedWorkInfo.Quality))
                 {

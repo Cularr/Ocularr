@@ -317,6 +317,66 @@ namespace NzbDrone.Core.Test.ParserTests
             }
         }
 
+        [TestCase("Berserk - c083a (2024) [Group]", "Berserk", 83, 1, 0)]
+        [TestCase("Berserk Chapter 83b", "Berserk", 83, 2, 0)]
+        [TestCase("Berserk Ch. 83 Part 1", "Berserk", 83, 1, 0)]
+        [TestCase("Berserk - c083 Part 2 [Group]", "Berserk", 83, 2, 0)]
+        [TestCase("Berserk - Chapter 83 [1/2]", "Berserk", 83, 1, 2)]
+        [TestCase("Mob Psycho 100 - c050a", "Mob Psycho 100", 50, 1, 0)]
+        [TestCase("Stella Jogakuin Koutouka C3-bu - c083a [Group]", "Stella Jogakuin Koutouka C3-bu", 83, 1, 0)]
+        [TestCase("Berserk Ch. 5b", "Berserk", 5, 2, 0)]
+        public void should_parse_split_chapter_without_volume_as_absolute(string postTitle, string title, int chapterNumber, int splitPart, int totalSplit)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(0);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().Equal(chapterNumber);
+            result.IsMiniSeries.Should().BeFalse();
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(splitPart);
+            result.SplitTotal.Should().Be(totalSplit == 0 ? null : totalSplit);
+        }
+
+        [TestCase("Berserk - c083 [Digital c2c]")]
+        [TestCase("Berserk - c083 (Digital) (c2c) [Group]")]
+        [TestCase("Berserk - c083 c2c [Group]")]
+        [TestCase("Berserk - 083 c2c [Group]")]
+        [TestCase("Berserk - c083 (2024) (c2c) [Group]")]
+        public void should_not_parse_split_letter_from_tags(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be("Berserk");
+            result.AbsoluteChapterNumbers.Should().Equal(83);
+            result.IsSplitChapter.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_parse_split_letter_chapter_with_subgroup()
+        {
+            var result = Parser.Parser.ParseTitle("[Group] Berserk - c083a");
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be("Berserk");
+            result.AbsoluteChapterNumbers.Should().Equal(83);
+            result.SplitPart.Should().Be(1);
+            result.ReleaseGroup.Should().Be("Group");
+        }
+
+        [TestCase("Berserk v05 c083a [Group]", 5, 83, 1)]
+        [TestCase("Berserk Vol. 05 - Ch. 083b [Group]", 5, 83, 2)]
+        public void should_parse_letter_split_chapter_with_volume(string postTitle, int volumeNumber, int chapterNumber, int splitPart)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be("Berserk");
+            result.VolumeNumbers.Should().Equal(volumeNumber);
+            result.ChapterNumbers.Should().Equal(chapterNumber);
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(splitPart);
+        }
+
         [TestCase("Series.Title.v03.Ch.115.Scan.SD-OSiTV", "Series Title", 3, 115)]
         [TestCase("The Series And the Title - v42.Ch.113 - 2015-07-20.cbz", "The Series And the Title", 42, 113)]
         [TestCase("Series Title - v20.Ch.142", "Series Title", 20, 142)]

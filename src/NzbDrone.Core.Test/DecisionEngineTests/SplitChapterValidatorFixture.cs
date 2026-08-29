@@ -3,6 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
@@ -401,6 +402,66 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var result = Subject.ArePartsCompatible(newPart, existingPart);
 
             result.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_reject_when_existing_parts_have_other_total_for_import()
+        {
+            _localWork.FileChapterInfo.SplitTotal = 3;
+            _existingFiles.Add(new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "TestGroup" });
+
+            var result = Subject.ValidateForImport(_localWork, _existingFiles);
+
+            result.IsValid.Should().BeFalse();
+            result.Reason.Should().Be(SplitChapterValidationReason.TotalMismatch);
+        }
+
+        [Test]
+        public void should_not_treat_lone_part_without_total_as_complete_set()
+        {
+            SplitChapterValidator.IsCompleteSet([new WorkFile { IsSplitPart = true, SplitPart = 1 }]).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_treat_parts_without_total_as_complete_set()
+        {
+            SplitChapterValidator.IsCompleteSet([new WorkFile { IsSplitPart = true, SplitPart = 1 }, new WorkFile { IsSplitPart = true, SplitPart = 2 }]).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_treat_parts_from_different_release_groups_as_complete_set()
+        {
+            SplitChapterValidator.IsCompleteSet([
+                new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "A" },
+                new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 2, ReleaseGroup = "B" }
+            ]).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_treat_parts_with_conflicting_totals_as_complete_set()
+        {
+            SplitChapterValidator.IsCompleteSet([
+                new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2 },
+                new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 3 },
+                new WorkFile { IsSplitPart = true, SplitPart = 3, SplitTotal = 3 }
+            ]).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_treat_release_groups_differing_only_in_case_as_one_source()
+        {
+            SplitChapterValidator.IsCompleteSet([
+                new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "Group" },
+                new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 2, ReleaseGroup = "GROUP" }
+            ]).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_ignore_rejections_without_local_work_when_finding_missing_split_part()
+        {
+            var results = new List<ImportResult> { new ImportResult(new ImportDecision(null), "Rejected") };
+
+            SplitChapterValidator.FindMissingSplitPart(results, _ => new List<WorkFile>()).Should().BeNull();
         }
     }
 }

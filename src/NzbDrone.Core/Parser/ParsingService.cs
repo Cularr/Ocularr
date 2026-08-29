@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
@@ -163,11 +164,40 @@ namespace NzbDrone.Core.Parser
                 ? chapters.Where(w => numbers.Contains(w.Number.Value) || (w.CountType == WorkCountType.Main && w.Number >= numbers.First() && w.Number <= numbers.Last()))
                 : chapters.Where(w => numbers.Contains(w.Number.Value));
 
-            return candidates
+            var works = candidates
                 .GroupBy(w => w.Number.Value)
                 .OrderBy(g => g.Key)
                 .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
                 .ToList();
+
+            if (works.Empty() && numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
+            {
+                var decimalNumber = numbers[0] + (splitPart / 10m);
+                var decimalWorks = chapters.Where(w => w.Number == decimalNumber).ToList();
+
+                if (decimalWorks.Any())
+                {
+                    _logger.Debug("Chapter {0} part {1} is published as chapter {2}", numbers[0], splitPart, decimalNumber);
+
+                    if (parsedWorkInfo.AbsoluteChapterNumbers.Contains(numbers[0]))
+                    {
+                        parsedWorkInfo.AbsoluteChapterNumbers = [decimalNumber];
+                    }
+                    else
+                    {
+                        parsedWorkInfo.ChapterNumbers = [decimalNumber];
+                    }
+
+                    parsedWorkInfo.IsSplitChapter = false;
+                    parsedWorkInfo.IsDecimalSplit = false;
+                    parsedWorkInfo.SplitPart = null;
+                    parsedWorkInfo.SplitTotal = null;
+
+                    return [PickWork(seriesWorks, series, parsedWorkInfo, decimalWorks)];
+                }
+            }
+
+            return works;
         }
 
         private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates)

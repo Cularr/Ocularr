@@ -279,6 +279,30 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
+        public void should_mark_as_imported_when_split_chapter_stays_partial()
+        {
+            var chapter = new Work { Id = 1, Kind = WorkKind.Chapter, FileState = WorkFileState.Partial };
+            _trackedDownload.RemoteWork.Works = new List<Work> { chapter };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks { Works = new List<Work> { chapter } });
+
+            Mocker.GetMock<IDownloadedChaptersImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(new List<ImportResult>
+                           {
+                               new ImportResult(
+                                   new ImportDecision(
+                                       new LocalWork { Path = @"C:\TestPath\Comic c001.1.cbz", Works = new List<Work> { chapter } }))
+                           });
+
+            Subject.Import(_trackedDownload);
+
+            _trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
+        }
+
+        [Test]
         public void should_not_mark_volume_as_imported_if_only_one_chapter_was_imported()
         {
             var volume = new Work { Id = 10, Kind = WorkKind.Volume };
@@ -465,6 +489,33 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Once());
 
             _trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
+        }
+
+        [Test]
+        public void should_not_mark_as_imported_if_split_part_failed_to_import()
+        {
+            var chapter = new Work { Id = 1, Kind = WorkKind.Chapter };
+            _trackedDownload.RemoteWork.Works = new List<Work> { chapter };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks { Works = new List<Work> { chapter } });
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1))
+                  .Returns(new List<WorkFile> { new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2 } });
+
+            Mocker.GetMock<IDownloadedChaptersImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(new List<ImportResult>
+                           {
+                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 1 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 2 } })),
+                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 2 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2, SplitTotal = 2 } }), "Test Failure")
+                           });
+
+            Subject.Import(_trackedDownload);
+
+            _trackedDownload.State.Should().NotBe(TrackedDownloadState.Imported);
         }
     }
 }

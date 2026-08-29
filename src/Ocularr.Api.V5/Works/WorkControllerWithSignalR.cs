@@ -74,7 +74,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         var result = works.ToResource();
         var seriesDict = new Dictionary<int, NzbDrone.Core.Comic.Series>();
         var seriesWorksDict = new Dictionary<int, SeriesWorks>();
-        var filesByWork = _mediaFileService.GetFilesGroupedByWork(works.Where(w => w.FileState == WorkFileState.Direct).Select(w => w.Id).Distinct().ToList());
+        var filesByWork = _mediaFileService.GetFilesGroupedByWork(works.Where(w => w.FileState is WorkFileState.Direct or WorkFileState.Partial).Select(w => w.Id).Distinct().ToList());
 
         for (var i = 0; i < works.Count; i++)
         {
@@ -90,7 +90,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
             resource.ParentWorkIds = seriesWorks.GetParents(work).Select(w => w.Id).ToList();
             resource.ChildWorkIds = seriesWorks.GetChildren(work).Select(w => w.Id).ToList();
 
-            var workFiles = work.FileState == WorkFileState.Direct ? filesByWork[work.Id].ToList() : new List<WorkFile>();
+            var workFiles = work.FileState is WorkFileState.Direct or WorkFileState.Partial ? filesByWork[work.Id].ToList() : new List<WorkFile>();
             resource.WorkFileIds = workFiles.Select(f => f.Id).ToList();
 
             if (!includeSeries && !includeWorkFile && !includeImages)
@@ -116,7 +116,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
                 {
                     resource.ImportedSplitParts = workFiles.Count(f => f.IsSplitPart);
                     resource.ExpectedSplitTotal = splitFile.SplitTotal;
-                    resource.IsPartiallyImported = splitFile.SplitTotal.HasValue && resource.ImportedSplitParts < splitFile.SplitTotal.Value;
+                    resource.IsPartiallyImported = work.FileState == WorkFileState.Partial;
                 }
             }
 

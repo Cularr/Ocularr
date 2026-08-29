@@ -133,5 +133,26 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                    .Should()
                    .BeTrue();
         }
+
+        [Test]
+        public void should_return_true_if_imported_chapter_is_partial_split()
+        {
+            GivenChapters(1);
+            _chapters[0].Kind = WorkKind.Chapter;
+            _chapters[0].FileState = WorkFileState.Partial;
+
+            var seriesWorks = new SeriesWorks();
+            seriesWorks.Works.Add(_chapters[0]);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(seriesWorks);
+
+            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
+
+            Subject.IsImported(_trackedDownload, _historyItems)
+                   .Should()
+                   .BeTrue();
+        }
     }
 }

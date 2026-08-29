@@ -26,15 +26,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
             {
-                if (searchCriteria.ChapterNumber > 0)
-                {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+{searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
-                }
-
-                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0 && searchCriteria.ChapterNumber % 1 == 0)
-                {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.ChapterNumber:00}"));
-                }
+                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber, searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;
@@ -73,23 +65,28 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
             {
-                if (searchCriteria.AbsoluteChapterNumber > 0)
-                {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+{searchCriteria.AbsoluteChapterNumber:0}"));
-
-                    if (searchCriteria.AbsoluteChapterNumber < 10)
-                    {
-                        pageableRequests.Add(GetPagedRequests($"{searchTitle}+{searchCriteria.AbsoluteChapterNumber:00}"));
-                    }
-                }
-
-                if (Settings.SequentialFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0 && searchCriteria.ChapterNumber % 1 == 0)
-                {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.ChapterNumber:00}"));
-                }
+                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber, searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;
+        }
+
+        private void AddChapterRequests(IndexerPageableRequestChain pageableRequests, string searchTitle, decimal chapterNumber, int volumeNumber)
+        {
+            if (chapterNumber > 0)
+            {
+                pageableRequests.Add(GetPagedRequests($"{searchTitle}+{chapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
+
+                if (chapterNumber < 10)
+                {
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+{chapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}"));
+                }
+            }
+
+            if (Settings.SequentialFormatSearch && volumeNumber > 0 && chapterNumber > 0 && chapterNumber % 1 == 0)
+            {
+                pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{volumeNumber:00}e{chapterNumber:00}"));
+            }
         }
 
         public virtual IndexerPageableRequestChain GetSearchRequests(SequentialVolumeSearchCriteria searchCriteria)
