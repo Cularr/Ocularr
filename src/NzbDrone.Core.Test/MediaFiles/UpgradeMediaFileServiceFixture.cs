@@ -123,6 +123,52 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_delete_other_split_parts_of_the_chapter()
+        {
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.rock.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.rock.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 }
+                                            })
+                                            .Build()
+                                            .ToList();
+            _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2 };
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.Is<string>(p => p.Contains("part2")), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.Is<string>(p => p.Contains("part1")), It.IsAny<string>()), Times.Never());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_delete_old_parts_beyond_new_total_only_for_complete_set(bool completeSet)
+        {
+            _localWork.Works = Builder<Work>.CreateListOfSize(1)
+                                            .All()
+                                            .With(e => e.FileState = WorkFileState.Direct)
+                                            .With(e => e.WorkFiles = new List<WorkFile>
+                                            {
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.rock.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.rock.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 },
+                                                new WorkFile { Id = 3, RelativePath = @"Volume 01\30.rock.v01c01.part3.cbz", IsSplitPart = true, SplitPart = 3 }
+                                            })
+                                            .Build()
+                                            .ToList();
+            _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1 };
+            _localWork.CompleteSplitSetTotal = completeSet ? 2 : null;
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.Is<string>(p => p.Contains("part1")), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.Is<string>(p => p.Contains("part3")), It.IsAny<string>()), completeSet ? Times.Once() : Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.Is<string>(p => p.Contains("part2")), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
         public void should_delete_the_same_chapter_file_only_once()
         {
             GivenMultipleChaptersWithSingleWorkFile();

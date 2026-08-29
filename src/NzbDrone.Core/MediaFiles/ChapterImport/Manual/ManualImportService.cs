@@ -8,6 +8,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Languages;
@@ -497,6 +498,31 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             var imported = new List<ImportResult>();
             var importedTrackedDownload = new List<ManuallyImportedFile>();
             var importedUntrackedDownload = new List<ImportResult>();
+            var splitParts = new List<SplitImport>();
+
+            void Import(List<ImportDecision> importDecisions, TrackedDownload trackedDownload, bool existingFile)
+            {
+                if (trackedDownload == null)
+                {
+                    var importResult = _importApprovedChapters.Import(importDecisions, !existingFile, null, message.ImportMode);
+
+                    imported.AddRange(importResult);
+                    importedUntrackedDownload.AddRange(importResult);
+                }
+                else
+                {
+                    foreach (var importResult in _importApprovedChapters.Import(importDecisions, true, trackedDownload.DownloadItem, message.ImportMode))
+                    {
+                        imported.Add(importResult);
+
+                        importedTrackedDownload.Add(new ManuallyImportedFile
+                        {
+                            TrackedDownload = trackedDownload,
+                            ImportResult = importResult
+                        });
+                    }
+                }
+            }
 
             for (var i = 0; i < message.Files.Count; i++)
             {
@@ -560,25 +586,18 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var importDecision = new ImportDecision(localWork);
 
-                if (trackedDownload == null)
+                if (localWork.SplitChapterInfo?.IsSplitChapter == true)
                 {
-                    var importResult = _importApprovedChapters.Import(new List<ImportDecision> { importDecision }, !existingFile, null, message.ImportMode);
-
-                    imported.AddRange(importResult);
-                    importedUntrackedDownload.AddRange(importResult);
+                    splitParts.Add(new SplitImport(importDecision, trackedDownload, existingFile));
+                    continue;
                 }
-                else
-                {
-                    var importResult = _importApprovedChapters.Import(new List<ImportDecision> { importDecision }, true, trackedDownload.DownloadItem, message.ImportMode).First();
 
-                    imported.Add(importResult);
+                Import(new List<ImportDecision> { importDecision }, trackedDownload, existingFile);
+            }
 
-                    importedTrackedDownload.Add(new ManuallyImportedFile
-                    {
-                        TrackedDownload = trackedDownload,
-                        ImportResult = importResult
-                    });
-                }
+            foreach (var group in splitParts.GroupBy(p => new { p.TrackedDownload, p.ExistingFile }))
+            {
+                Import(group.Select(p => p.Decision).ToList(), group.Key.TrackedDownload, group.Key.ExistingFile);
             }
 
             if (imported.Any())
@@ -625,8 +644,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     .ToList();
 
                 var allChaptersImported = importedResults
-                                                                .SelectMany(c => c.ImportDecision.LocalWork.Works).Count() >=
-                                                                    Math.Max(1, trackedDownload.RemoteWork?.Works?.Count ?? 1);
+                                                                .SelectMany(c => c.ImportDecision.LocalWork.Works).Select(w => w.Id).Distinct().Count() >=
+                                                                    Math.Max(1, trackedDownload.RemoteWork?.Works?.Count ?? 1) &&
+                                          SplitChapterValidator.FindMissingSplitPart(groupedTrackedDownload.Select(c => c.ImportResult), _mediaFileService.GetFilesByWork) == null;
 
                 if (allChaptersImported)
                 {
@@ -637,5 +657,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 }
             }
         }
+
+        private sealed record SplitImport(ImportDecision Decision, TrackedDownload TrackedDownload, bool ExistingFile);
     }
 }

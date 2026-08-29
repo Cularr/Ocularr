@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Extras.Metadata
                             continue;
                         }
 
-                        var workFiles = localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value).DistinctBy(f => f.Id).ToList();
+                        var workFiles = localWork.Works.Where(e => e.FileState is WorkFileState.Direct or WorkFileState.Partial).SelectMany(e => e.WorkFiles.Value).DistinctBy(f => f.Id).ToList();
 
                         if (workFiles.Count > 1)
                         {

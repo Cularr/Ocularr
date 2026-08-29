@@ -4,6 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.DecisionEngine
@@ -38,123 +39,23 @@ namespace NzbDrone.Core.DecisionEngine
         NamingPatternMismatch,
         DuplicatePart,
         FullChapterAvailable,
-        IncompleteSplitSet
+        IncompleteSplitSet,
+        UnsupportedPart,
+        TotalMismatch
     }
 
     public class SplitChapterValidator(Logger logger) : ISplitChapterValidator
     {
+        public const int MaxSplitParts = 4;
+
         public SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<WorkFile> existingSplitFiles)
         {
-            var parsedInfo = remoteWork.ParsedWorkInfo;
-
-            if (!parsedInfo.IsSplitChapter)
-            {
-                return SplitChapterValidationResult.Accept();
-            }
-
-            // Check for existing non-split files - if full chapter exists, reject split
-            var hasFullChapter = existingSplitFiles.Exists(f => !f.IsSplitPart);
-            if (hasFullChapter)
-            {
-                logger.Debug("Full chapter already exists, rejecting split part download");
-                return SplitChapterValidationResult.Reject(
-                    SplitChapterValidationReason.FullChapterAvailable,
-                    "Full chapter file already exists, split parts not needed");
-            }
-
-            // Filter to only split files for compatibility check
-            var splitFiles = existingSplitFiles.Where(f => f.IsSplitPart).ToList();
-
-            if (splitFiles.Count == 0)
-            {
-                return SplitChapterValidationResult.Accept();
-            }
-
-            // Validate release group compatibility
-            var existingReleaseGroup = splitFiles
-                .Select(f => f.ReleaseGroup)
-                .FirstOrDefault(rg => rg.IsNotNullOrWhiteSpace());
-
-            var newReleaseGroup = parsedInfo.ReleaseGroup;
-
-            if (existingReleaseGroup.IsNotNullOrWhiteSpace() &&
-                newReleaseGroup.IsNotNullOrWhiteSpace() &&
-                !string.Equals(existingReleaseGroup, newReleaseGroup, StringComparison.OrdinalIgnoreCase))
-            {
-                logger.Debug("Release group mismatch: existing {0}, new {1}", existingReleaseGroup, newReleaseGroup);
-                return SplitChapterValidationResult.Reject(
-                    SplitChapterValidationReason.ReleaseGroupMismatch,
-                    $"Split part release group '{newReleaseGroup}' doesn't match existing parts from '{existingReleaseGroup}'");
-            }
-
-            // Check for duplicate part numbers
-            if (parsedInfo.SplitPart.HasValue)
-            {
-                var hasDuplicate = splitFiles.Exists(f => f.SplitPart == parsedInfo.SplitPart.Value);
-                if (hasDuplicate)
-                {
-                    logger.Debug("Duplicate split part {0} already exists", parsedInfo.SplitPart.Value);
-                    return SplitChapterValidationResult.Reject(
-                        SplitChapterValidationReason.DuplicatePart,
-                        $"Split part {parsedInfo.SplitPart} already exists");
-                }
-            }
-
-            return SplitChapterValidationResult.Accept();
+            return Validate(remoteWork.ParsedWorkInfo, existingSplitFiles);
         }
 
         public SplitChapterValidationResult ValidateForImport(LocalWork localWork, List<WorkFile> existingSplitFiles)
         {
-            var parsedInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
-
-            if (parsedInfo is not { IsSplitChapter: true })
-            {
-                return SplitChapterValidationResult.Accept();
-            }
-
-            // Check for existing non-split files
-            var hasFullChapter = existingSplitFiles.Exists(f => !f.IsSplitPart);
-            if (hasFullChapter)
-            {
-                logger.Debug("Full chapter file exists, skipping split part import");
-                return SplitChapterValidationResult.Reject(
-                    SplitChapterValidationReason.FullChapterAvailable,
-                    "Full chapter file already exists");
-            }
-
-            // Filter to only split files
-            var splitFiles = existingSplitFiles.Where(f => f.IsSplitPart).ToList();
-
-            if (splitFiles.Count == 0)
-            {
-                return SplitChapterValidationResult.Accept();
-            }
-
-            // Validate release group compatibility
-            foreach (var existingFile in splitFiles)
-            {
-                if (!ArePartsCompatible(parsedInfo, existingFile))
-                {
-                    return SplitChapterValidationResult.Reject(
-                        SplitChapterValidationReason.ReleaseGroupMismatch,
-                        $"Split part doesn't match existing parts (release group: {existingFile.ReleaseGroup})");
-                }
-            }
-
-            // Check for duplicate part numbers
-            if (parsedInfo.SplitPart.HasValue)
-            {
-                var hasDuplicate = splitFiles.Exists(f => f.SplitPart == parsedInfo.SplitPart.Value);
-                if (hasDuplicate)
-                {
-                    logger.Debug("Duplicate split part {0} already exists", parsedInfo.SplitPart.Value);
-                    return SplitChapterValidationResult.Reject(
-                        SplitChapterValidationReason.DuplicatePart,
-                        $"Split part {parsedInfo.SplitPart} already exists");
-                }
-            }
-
-            return SplitChapterValidationResult.Accept();
+            return Validate(localWork.SplitChapterInfo, existingSplitFiles);
         }
 
         public bool ArePartsCompatible(ParsedWorkInfo newPart, WorkFile existingPart)
@@ -171,6 +72,127 @@ namespace NzbDrone.Core.DecisionEngine
             }
 
             return true;
+        }
+
+        public static decimal GetNumberOffset(WorkFile workFile)
+        {
+            return workFile.IsSplitPart && workFile.SplitPart is >= 1 and <= MaxSplitParts ? workFile.SplitPart.Value / 10m : 0m;
+        }
+
+        public static bool IsCompleteSet(IReadOnlyCollection<WorkFile> files)
+        {
+            if (files.Count == 0)
+            {
+                return false;
+            }
+
+            if (files.Any(f => !f.IsSplitPart))
+            {
+                return true;
+            }
+
+            return AreFromSameSource(files.Select(f => f.ReleaseGroup)) &&
+                   IsCompleteSplit(files.Select(f => f.SplitPart), files.Select(f => f.SplitTotal));
+        }
+
+        public static bool AreFromSameSource(IEnumerable<string> releaseGroups)
+        {
+            return releaseGroups.Where(g => g.IsNotNullOrWhiteSpace()).Distinct(StringComparer.OrdinalIgnoreCase).Count() <= 1;
+        }
+
+        public static bool IsCompleteSplit(IEnumerable<int?> parts, IEnumerable<int?> totals)
+        {
+            var declaredTotals = totals.Where(t => t.HasValue).Select(t => t.Value).Distinct().ToList();
+
+            if (declaredTotals.Count > 1)
+            {
+                return false;
+            }
+
+            var partNumbers = parts.Where(p => p.HasValue).Select(p => p.Value).ToHashSet();
+
+            if (declaredTotals.Count == 0 && partNumbers.Count < 2)
+            {
+                return false;
+            }
+
+            var total = declaredTotals.Count == 1 ? declaredTotals[0] : partNumbers.DefaultIfEmpty(0).Max();
+
+            return total > 0 && partNumbers.All(p => p <= total) && Enumerable.Range(1, total).All(partNumbers.Contains);
+        }
+
+        public static LocalWork FindMissingSplitPart(IEnumerable<ImportResult> importResults, Func<int, List<WorkFile>> getFilesByWork)
+        {
+            return importResults.Where(c => c.Result != ImportResultType.Imported)
+                                .Select(c => c.ImportDecision.LocalWork)
+                                .Where(l => l?.SplitChapterInfo?.SplitPart != null && l.Works != null)
+                                .FirstOrDefault(l => !l.Works.SelectMany(w => getFilesByWork(w.Id))
+                                                         .Any(f => !f.IsSplitPart || f.SplitPart == l.SplitChapterInfo.SplitPart));
+        }
+
+        public static bool IsSupportedSplit(int? part, int? total)
+        {
+            return part is null or (>= 1 and <= MaxSplitParts) &&
+                   total is null or (>= 1 and <= MaxSplitParts) &&
+                   (!part.HasValue || !total.HasValue || part <= total);
+        }
+
+        private SplitChapterValidationResult Validate(ParsedWorkInfo parsedInfo, List<WorkFile> existingSplitFiles)
+        {
+            if (parsedInfo is not { IsSplitChapter: true })
+            {
+                return SplitChapterValidationResult.Accept();
+            }
+
+            if (!IsSupportedSplit(parsedInfo.SplitPart, parsedInfo.SplitTotal))
+            {
+                logger.Debug("Unsupported split part {0} of {1}", parsedInfo.SplitPart, parsedInfo.SplitTotal);
+                return SplitChapterValidationResult.Reject(
+                    SplitChapterValidationReason.UnsupportedPart,
+                    $"Split part {parsedInfo.SplitPart} of {parsedInfo.SplitTotal} is not supported, at most {MaxSplitParts} parts are allowed");
+            }
+
+            // Check for existing non-split files - if full chapter exists, reject split
+            if (existingSplitFiles.Exists(f => !f.IsSplitPart))
+            {
+                logger.Debug("Full chapter already exists, rejecting split part");
+                return SplitChapterValidationResult.Reject(
+                    SplitChapterValidationReason.FullChapterAvailable,
+                    "Full chapter file already exists, split parts not needed");
+            }
+
+            // Filter to only split files for compatibility check
+            var splitFiles = existingSplitFiles.Where(f => f.IsSplitPart).ToList();
+
+            var otherTotal = splitFiles.FirstOrDefault(f => f.SplitTotal.HasValue && parsedInfo.SplitTotal.HasValue && f.SplitTotal != parsedInfo.SplitTotal);
+
+            if (otherTotal != null)
+            {
+                return SplitChapterValidationResult.Reject(
+                    SplitChapterValidationReason.TotalMismatch,
+                    $"Split part of {parsedInfo.SplitTotal} doesn't match existing parts of {otherTotal.SplitTotal}");
+            }
+
+            // Validate release group compatibility
+            var incompatible = splitFiles.FirstOrDefault(f => !ArePartsCompatible(parsedInfo, f));
+
+            if (incompatible != null)
+            {
+                return SplitChapterValidationResult.Reject(
+                    SplitChapterValidationReason.ReleaseGroupMismatch,
+                    $"Split part release group '{parsedInfo.ReleaseGroup}' doesn't match existing parts from '{incompatible.ReleaseGroup}'");
+            }
+
+            // Check for duplicate part numbers
+            if (parsedInfo.SplitPart.HasValue && splitFiles.Exists(f => f.SplitPart == parsedInfo.SplitPart.Value))
+            {
+                logger.Debug("Duplicate split part {0} already exists", parsedInfo.SplitPart.Value);
+                return SplitChapterValidationResult.Reject(
+                    SplitChapterValidationReason.DuplicatePart,
+                    $"Split part {parsedInfo.SplitPart} already exists");
+            }
+
+            return SplitChapterValidationResult.Accept();
         }
     }
 }

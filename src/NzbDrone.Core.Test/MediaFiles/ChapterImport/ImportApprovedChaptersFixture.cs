@@ -34,6 +34,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
+                  .Returns(new List<WorkFile>());
+
             _rejectedDecisions = new List<ImportDecision>();
             _approvedDecisions = new List<ImportDecision>();
 
@@ -391,7 +395,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_skip_import_for_incomplete_split_group()
+        public void should_import_lone_split_part_with_known_total()
         {
             GivenExistingFileOnDisk();
 
@@ -407,13 +411,54 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var results = Subject.Import(new List<ImportDecision> { splitDecision }, false);
 
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Imported);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
+        }
+
+        [Test]
+        public void should_import_incomplete_split_group_already_in_series_folder()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitDecision = _approvedDecisions.First();
+            splitDecision.LocalWork.ExistingFile = true;
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1]
+            };
+
+            var results = Subject.Import(new List<ImportDecision> { splitDecision }, false);
+
             results.Should().ContainSingle();
-            results.Single().Result.Should().Be(ImportResultType.Skipped);
-            results.Single().Errors.Should().Contain("Incomplete split chapter group — not all parts are present");
+            results.Single().Result.Should().Be(ImportResultType.Imported);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
+        }
 
-            ExceptionVerification.ExpectedWarns(1);
+        [Test]
+        public void should_import_incomplete_split_group_from_series_folder_for_new_download()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitDecision = _approvedDecisions.First();
+            splitDecision.LocalWork.ExistingFile = true;
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1]
+            };
+
+            var results = Subject.Import(new List<ImportDecision> { splitDecision }, true);
+
+            results.Single().Result.Should().Be(ImportResultType.Imported);
         }
 
         [Test]
@@ -455,6 +500,190 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 1 && c.SplitTotal == 2)), Times.Once());
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.Is<WorkFile>(c => c.IsSplitPart && c.SplitPart == 2 && c.SplitTotal == 2)), Times.Once());
+        }
+
+        [Test]
+        public void should_import_single_split_part_when_other_parts_are_in_library()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart.LocalWork.ReleaseGroup = "DRONE";
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1001))
+                  .Returns(new List<WorkFile> { new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 2, ReleaseGroup = "DRONE" } });
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, false);
+
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_import_part_next_to_library_part_of_unknown_total()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart.LocalWork.ReleaseGroup = "DRONE";
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1001))
+                  .Returns(new List<WorkFile> { new WorkFile { IsSplitPart = true, SplitPart = 2, ReleaseGroup = "DRONE" } });
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, false);
+
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_not_complete_replacement_set_with_old_library_parts()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart.LocalWork.ReleaseGroup = "DRONE";
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1001))
+                  .Returns(new List<WorkFile>
+                  {
+                      new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "OLD" },
+                      new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 2, ReleaseGroup = "OLD" }
+                  });
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, false);
+
+            results.Should().ContainSingle().Which.Result.Should().NotBe(ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_skip_lone_split_part_without_total()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - Chapter 1.1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1, ChapterNumbers = [1] };
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, true);
+
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Skipped);
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
+        }
+
+        [Test]
+        public void should_import_split_part_without_total_when_other_part_is_in_library()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - Chapter 1.2.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 2, ChapterNumbers = [1] };
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1001))
+                  .Returns(new List<WorkFile> { new WorkFile { IsSplitPart = true, SplitPart = 1 } });
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, true);
+
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Imported);
+        }
+
+        [Test]
+        public void should_not_mix_split_parts_from_different_releases()
+        {
+            GivenExistingFileOnDisk();
+
+            var part1 = _approvedDecisions[0];
+            part1.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1 [A].cbz".AsOsAgnostic();
+            part1.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = "A" };
+            part1.LocalWork.ReleaseGroup = "A";
+            part1.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            var part2 = _approvedDecisions[1];
+            part2.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2 [B].cbz".AsOsAgnostic();
+            part2.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = "B" };
+            part2.LocalWork.ReleaseGroup = "B";
+            part2.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+
+            var results = Subject.Import(new List<ImportDecision> { part1, part2 }, true);
+
+            results.Count(r => r.Result == ImportResultType.Imported).Should().Be(1);
+            results.Should().Contain(r => r.Errors.Contains("Split chapter parts come from another release"));
+        }
+
+        [Test]
+        public void should_import_preferred_complete_set_when_other_release_also_has_set()
+        {
+            GivenExistingFileOnDisk();
+
+            var parts = new[] { ("A", 1), ("A", 2), ("B", 1), ("B", 2) }.Select((p, i) =>
+            {
+                var decision = _approvedDecisions[i];
+                decision.LocalWork.Path = $@"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part {p.Item2} of 2 [{p.Item1}].cbz".AsOsAgnostic();
+                decision.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = p.Item2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = p.Item1 };
+                decision.LocalWork.ReleaseGroup = p.Item1;
+                decision.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+                return decision;
+            }).ToList();
+
+            var results = Subject.Import(parts, true);
+
+            results.Where(r => r.Result == ImportResultType.Imported).Select(r => r.ImportDecision.LocalWork.ReleaseGroup).Should().Equal("A", "A");
+        }
+
+        [Test]
+        public void should_prefer_valid_group_over_invalid_larger_group()
+        {
+            GivenExistingFileOnDisk();
+
+            var parts = new[] { ("A", 1), ("A", 1), ("B", 1) }.Select((p, i) =>
+            {
+                var decision = _approvedDecisions[i];
+                decision.LocalWork.Path = $@"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part {p.Item2} of 2 [{p.Item1}] {i}.cbz".AsOsAgnostic();
+                decision.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = p.Item2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = p.Item1 };
+                decision.LocalWork.ReleaseGroup = p.Item1;
+                decision.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
+                return decision;
+            }).ToList();
+
+            var results = Subject.Import(parts, true);
+
+            results.Where(r => r.Result == ImportResultType.Imported).Select(r => r.ImportDecision.LocalWork.ReleaseGroup).Should().Equal("B");
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

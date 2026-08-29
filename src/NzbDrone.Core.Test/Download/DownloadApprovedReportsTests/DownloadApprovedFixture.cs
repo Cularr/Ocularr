@@ -92,6 +92,26 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         }
 
         [Test]
+        public async Task should_download_each_split_part_of_a_chapter()
+        {
+            var chapters = new List<Work> { GetChapter(1) };
+            var part1 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            part1.ParsedWorkInfo.IsSplitChapter = true;
+            part1.ParsedWorkInfo.SplitPart = 1;
+
+            var part2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            part2.ParsedWorkInfo.IsSplitChapter = true;
+            part2.ParsedWorkInfo.SplitPart = 2;
+
+            var decisions = new List<DownloadDecision>();
+            decisions.Add(new DownloadDecision(part1));
+            decisions.Add(new DownloadDecision(part2));
+
+            await Subject.ProcessDecisions(decisions);
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Exactly(2));
+        }
+
+        [Test]
         public async Task should_not_download_if_any_chapter_was_already_downloaded()
         {
             var remoteWork1 = GetRemoteWork(

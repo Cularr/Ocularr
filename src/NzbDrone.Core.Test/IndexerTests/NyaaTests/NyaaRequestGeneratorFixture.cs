@@ -72,6 +72,17 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
+        public void should_search_single_chapter_below_ten_with_padded_number()
+        {
+            var criteria = new SingleChapterSearchCriteria { SceneTitles = ["Solo Leveling"], VolumeNumber = 0, ChapterNumber = 3.5m };
+
+            var urls = Subject.GetSearchRequests(criteria).GetAllTiers().Select(r => r.First().Url.FullUri).ToList();
+
+            urls.Should().Contain(u => u.Contains("term=Solo+Leveling+3.5"));
+            urls.Should().Contain(u => u.Contains("term=Solo+Leveling+03.5"));
+        }
+
+        [Test]
         public void should_use_only_absolute_numbering_for_sequential_search()
         {
             var results = Subject.GetSearchRequests(_sequentialSearchCriteria);

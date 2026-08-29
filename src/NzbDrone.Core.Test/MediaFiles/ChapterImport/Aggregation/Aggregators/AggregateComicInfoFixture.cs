@@ -340,5 +340,38 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
             _localWork.FileChapterInfo.VolumeNumber.Should().Be(2);
         }
+
+        [Test]
+        public void should_read_split_total_from_written_title()
+        {
+            _mediaInfo.Title = "Pressure (Part 1 of 2)";
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.SplitTotal.Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_read_split_total_when_title_part_differs()
+        {
+            _mediaInfo.Title = "Pressure (Part 2 of 2)";
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.SplitTotal.Should().BeNull();
+        }
+
+        [Test]
+        public void should_keep_parsed_split_total()
+        {
+            _mediaInfo.Title = "Pressure (Part 1 of 3)";
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, SplitPart = 1, SplitTotal = 2 };
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.SplitTotal.Should().Be(2);
+        }
     }
 }

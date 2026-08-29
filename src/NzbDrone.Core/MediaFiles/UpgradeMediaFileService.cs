@@ -44,14 +44,16 @@ namespace NzbDrone.Core.MediaFiles
         public WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false)
         {
             var moveFileResult = new WorkFileMoveResult();
+            var splitPart = localWork.SplitChapterInfo?.SplitPartNumber;
             var coveredFiles = _workService.GetCoverage(localWork.Works).Files;
 
             if (!localWork.Series.QualityProfile.Value.PartialUpgradeAllowed)
             {
-                coveredFiles = coveredFiles.Concat(localWork.Works.Where(e => e.FileState == WorkFileState.Direct).SelectMany(e => e.WorkFiles.Value)).ToList();
+                coveredFiles = coveredFiles.Concat(localWork.Works.Where(e => e.FileState is WorkFileState.Direct or WorkFileState.Partial).SelectMany(e => e.WorkFiles.Value)).ToList();
             }
 
             var existingFiles = coveredFiles
+                                            .Where(f => !splitPart.HasValue || !f.IsSplitPart || f.SplitPart == splitPart || (splitPart == 1 && f.SplitPart > localWork.CompleteSplitSetTotal))
                                             .GroupBy(e => e.Id)
                                             .ToList();
 

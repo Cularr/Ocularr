@@ -165,6 +165,47 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_match_split_part_to_published_decimal_chapter()
+        {
+            GivenWork(_enChapters, 49.1m, WorkCountType.Extra);
+            var part2 = GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
+            var info = Chapters(49m);
+            info.IsSplitChapter = true;
+            info.IsDecimalSplit = true;
+            info.SplitPart = 2;
+
+            Subject.GetWorks(info, _series).Should().Equal(part2);
+            info.ChapterNumbers.Should().Equal(49.2m);
+            info.IsSplitChapter.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_map_explicit_split_part_to_decimal_chapter()
+        {
+            GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
+            var info = Chapters(49m);
+            info.IsSplitChapter = true;
+            info.SplitPart = 2;
+            info.SplitTotal = 3;
+
+            Subject.GetWorks(info, _series).Should().BeEmpty();
+            info.IsSplitChapter.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_keep_split_part_when_whole_chapter_exists()
+        {
+            var chapter = GivenWork(_enChapters, 49m);
+            GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
+            var info = Chapters(49m);
+            info.IsSplitChapter = true;
+            info.SplitPart = 2;
+
+            Subject.GetWorks(info, _series).Should().Equal(chapter);
+            info.IsSplitChapter.Should().BeTrue();
+        }
+
+        [Test]
         public void should_match_decimal_chapter()
         {
             GivenWork(_jaChapters, 7m);

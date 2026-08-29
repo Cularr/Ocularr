@@ -480,5 +480,68 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
+
+        [Test]
+        public void should_return_false_if_other_split_part_in_queue_is_from_another_release()
+        {
+            _remoteWork.ParsedWorkInfo.IsSplitChapter = true;
+            _remoteWork.ParsedWorkInfo.SplitPart = 2;
+            _remoteWork.ParsedWorkInfo.SplitTotal = 2;
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = "B";
+
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                .With(r => r.Series = _series)
+                .With(r => r.Works = new List<Work> { _chapter })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), IsSplitChapter = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "A" })
+                .With(r => r.CustomFormats = new List<CustomFormat>())
+                .With(r => r.Release = _releaseInfo)
+                .Build();
+
+            GivenQueue(new List<RemoteWork> { remoteWork });
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_true_if_other_split_part_in_queue_is_from_same_release()
+        {
+            _remoteWork.ParsedWorkInfo.IsSplitChapter = true;
+            _remoteWork.ParsedWorkInfo.SplitPart = 2;
+            _remoteWork.ParsedWorkInfo.SplitTotal = 2;
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = "A";
+
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                .With(r => r.Series = _series)
+                .With(r => r.Works = new List<Work> { _chapter })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), IsSplitChapter = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "A" })
+                .With(r => r.CustomFormats = new List<CustomFormat>())
+                .With(r => r.Release = _releaseInfo)
+                .Build();
+
+            GivenQueue(new List<RemoteWork> { remoteWork });
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_if_other_split_part_from_another_release_failed()
+        {
+            _remoteWork.ParsedWorkInfo.IsSplitChapter = true;
+            _remoteWork.ParsedWorkInfo.SplitPart = 2;
+            _remoteWork.ParsedWorkInfo.SplitTotal = 2;
+            _remoteWork.ParsedWorkInfo.ReleaseGroup = "B";
+
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                .With(r => r.Series = _series)
+                .With(r => r.Works = new List<Work> { _chapter })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), IsSplitChapter = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "A" })
+                .With(r => r.CustomFormats = new List<CustomFormat>())
+                .With(r => r.Release = _releaseInfo)
+                .Build();
+
+            GivenQueue(new List<RemoteWork> { remoteWork }, TrackedDownloadState.FailedPending);
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
     }
 }

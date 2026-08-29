@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
     {
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var chapterInfo = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
+            var chapterInfo = localWork.SplitChapterInfo;
 
             if (chapterInfo is not { IsSplitChapter: true })
             {

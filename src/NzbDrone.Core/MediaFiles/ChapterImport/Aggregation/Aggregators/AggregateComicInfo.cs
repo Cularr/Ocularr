@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.MediaInfo;
@@ -7,6 +8,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
     public class AggregateComicInfo : IAggregateLocalWork
     {
+        private static readonly Regex SplitPartTitleRegex = new Regex(@"\(Part (?<part>\d+) of (?<total>\d+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         public int Order => 0;
 
         public LocalWork Aggregate(LocalWork localWork, DownloadClientItem downloadClientItem)
@@ -58,9 +61,22 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                     if (splitPart.HasValue)
                     {
                         chapterInfo.IsSplitChapter = true;
+                        chapterInfo.IsDecimalSplit = true;
                         chapterInfo.SplitPart = splitPart;
                     }
                 }
+            }
+
+            if (chapterInfo.IsSplitChapter &&
+                !chapterInfo.SplitTotal.HasValue &&
+                !mediaInfo.Title.IsNullOrWhiteSpace() &&
+                SplitPartTitleRegex.Match(mediaInfo.Title.Trim()) is { Success: true } match &&
+                int.TryParse(match.Groups["part"].Value, out var titlePart) &&
+                titlePart == chapterInfo.SplitPart &&
+                int.TryParse(match.Groups["total"].Value, out var titleTotal) &&
+                titleTotal >= titlePart)
+            {
+                chapterInfo.SplitTotal = titleTotal;
             }
         }
     }

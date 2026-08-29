@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&chapter={searchCriteria.AbsoluteChapterNumber}");
+            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
             pageableRequests.AddTier();
             foreach (var eps in searchCriteria.Works)
             {

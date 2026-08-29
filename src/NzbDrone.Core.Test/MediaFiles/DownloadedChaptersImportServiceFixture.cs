@@ -223,6 +223,41 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Once());
         }
 
+        [Test]
+        public void should_not_delete_folder_if_split_parts_remain()
+        {
+            GivenValidSeries();
+
+            var localWork = new LocalWork();
+
+            var imported = new List<ImportDecision>();
+            imported.Add(new ImportDecision(localWork));
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedWorkInfo>(), null, true, true))
+                  .Returns(imported);
+
+            Mocker.GetMock<IImportApprovedChapters>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, null, ImportMode.Auto))
+                  .Returns(imported.Select(i => new ImportResult(i)).ToList());
+
+            Mocker.GetMock<IDetectSample>()
+                  .Setup(s => s.IsSample(It.IsAny<Series>(),
+                      It.IsAny<string>(),
+                      It.IsAny<bool>()))
+                  .Returns(DetectSampleResult.Sample);
+
+            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetMediaFiles(It.IsAny<string>(), It.IsAny<bool>()))
+                  .Returns(new[] { @"C:\Test\Unsorted\Series Title v01 Ch.001.Part.2.of.2.cbz".AsOsAgnostic() });
+
+            Subject.ProcessRootFolder(new DirectoryInfo(_droneFactory));
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
         [TestCase("_UNPACK_")]
         [TestCase("_FAILED_")]
         public void should_remove_unpack_from_folder_name(string prefix)

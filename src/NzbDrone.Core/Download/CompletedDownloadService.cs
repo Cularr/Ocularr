@@ -7,6 +7,7 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
@@ -212,6 +213,14 @@ namespace NzbDrone.Core.Download
 
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
+            var missingSplitPart = SplitChapterValidator.FindMissingSplitPart(importResults, _mediaFileService.GetFilesByWork);
+
+            if (missingSplitPart != null)
+            {
+                _logger.Debug("Split part {0} of {1} was not imported", missingSplitPart.SplitChapterInfo.SplitPart, trackedDownload.DownloadItem.Title);
+                return false;
+            }
+
             var importedWorks = importResults.Where(c => c.Result == ImportResultType.Imported)
                                              .SelectMany(c => c.ImportDecision.LocalWork.Works)
                                              .ToList();

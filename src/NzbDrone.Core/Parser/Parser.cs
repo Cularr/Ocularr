@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Parser
             MultiPartChaptersNoTitleXRegex(),
             ChaptersNoTitleMultiRegex(),
             SplitChaptersRegex(),
+            SplitChapterLetterRegex(),
             SplitChapterPartOfTotalRegex(),
             SplitChapterPartSlashTotalRegex(),
             SplitChapterPartSlashRegex(),
@@ -945,6 +946,11 @@ namespace NzbDrone.Core.Parser
                 {
                     result.VolumeNumbers = Enumerable.Range(distinctVolumes.First(), distinctVolumes.Last() - distinctVolumes.First() + 1).ToArray();
                 }
+                else if (result.AbsoluteChapterNumbers.Empty() && result.ChapterNumbers.Any() && result.IsSplitChapter)
+                {
+                    result.AbsoluteChapterNumbers = result.ChapterNumbers;
+                    result.ChapterNumbers = [];
+                }
                 else if (!result.AbsoluteChapterNumbers.Any() && result.ChapterNumbers.Any())
                 {
                     // If no volume was found and it's not an absolute only release it should be treated as a mini series and volume 1
@@ -1123,6 +1129,7 @@ namespace NzbDrone.Core.Parser
             if (splitPart.HasValue)
             {
                 result.IsSplitChapter = true;
+                result.IsDecimalSplit = true;
                 result.SplitPart = splitPart;
             }
 
@@ -1265,6 +1272,9 @@ namespace NzbDrone.Core.Parser
         // Split chapters (V01C05a, V01C05b, etc)
         [GeneratedRegex(@"^(?<title>.+?)(?:(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_ ]?(?:C(?:h(?:ap(?:ter)?)?)?|x))(?<chapter>\d{2,3}(?!\d+))(?<splitchapter>[a-d])(?:[ _.])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SplitChaptersRegex();
+
+        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>[^\[\]()]+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_. ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:Ch(?:ap(?:ter)?)?\.?[-_. ]*(?<chapter>\d{1,4})|C[-_. ]?(?<chapter>\d{2,4}))(?<splitchapter>[a-d])(?=[-_. ()\[\]]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SplitChapterLetterRegex();
 
         // Split chapters with "Part X of Y" format, with optional volume (Title.v01.Ch.012.Part.1.of.3 or Title - Chapter 12 Part 1 of 3)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+(?:Part[-_. ]?)(?<splitpart>\d{1,2})[-_. ]+(?:of[-_. ]?)(?<splittotal>\d{1,2})", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -1486,7 +1496,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex AnimeTitle4DigitAbsoluteSubGroupRegex();
 
         // Mini-Series with year in title, treated as volume 1
-        [GeneratedRegex(@"^(?<title>.+?\d{4})(?:\W+(?:(?:Part\W?|C(?!h))(?<chapter>\d{1,2}(?!\d+)))+)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?\d{4})(?:\W+(?:(?:Part\W?|C(?!h))(?<chapter>\d{1,2}(?!\d+))(?!(?!v\d)[a-z]))+)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex MiniSeriesYearInTitleRegex();
 
         // Mini-Series multi chapters labelled as C1-C2

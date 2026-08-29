@@ -34,6 +34,8 @@ namespace NzbDrone.Core.Parser.Model
         public bool IsVolumeExtra { get; set; }
         public bool IsVolumeTitle { get; set; }
         public bool IsSplitChapter { get; set; }
+        public bool IsDecimalSplit { get; set; }
+        public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
         public string ReleaseGroup { get; set; }
@@ -125,6 +127,12 @@ namespace NzbDrone.Core.Parser.Model
                 return Model.ReleaseType.Unknown;
             }
         }
+
+        public bool IsOtherSplitPart(ParsedWorkInfo other) => SplitPartNumber != null && other?.SplitPartNumber != null && SplitPartNumber != other.SplitPartNumber;
+
+        public bool IsSameSplitSource(ParsedWorkInfo other) =>
+            (ReleaseGroup.IsNullOrWhiteSpace() || other.ReleaseGroup.IsNullOrWhiteSpace() || ReleaseGroup.Equals(other.ReleaseGroup, StringComparison.OrdinalIgnoreCase)) &&
+            (!SplitTotal.HasValue || !other.SplitTotal.HasValue || SplitTotal == other.SplitTotal);
 
         public override string ToString()
         {

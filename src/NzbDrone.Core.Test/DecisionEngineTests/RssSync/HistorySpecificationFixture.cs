@@ -202,6 +202,39 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
+        [TestCase("Series Title v12 Ch.3.1", false)]
+        [TestCase("Series Title v12 Ch.3.2", false)]
+        [TestCase("Series Title v12 Ch.3.3", false)]
+        public void should_compare_latest_grabbed_history_of_the_same_split_part(string grabbedTitle, bool accepted)
+        {
+            _parseResultSingle.ParsedWorkInfo.IsSplitChapter = true;
+            _parseResultSingle.ParsedWorkInfo.SplitPart = 2;
+
+            Mocker.GetMock<IHistoryService>().Setup(s => s.FindByWorkId(FIRST_CHAPTER_ID))
+                  .Returns(new List<ChapterHistory>
+                  {
+                      new ChapterHistory { SourceTitle = "Series Title v12 Ch.3.2", Quality = _notupgradableQuality.Item1, Date = DateTime.UtcNow.AddHours(-2), EventType = ChapterHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } },
+                      new ChapterHistory { SourceTitle = grabbedTitle, Quality = _notupgradableQuality.Item1, Date = DateTime.UtcNow, EventType = ChapterHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } }
+                  });
+
+            _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(accepted);
+        }
+
+        [Test]
+        public void should_accept_split_part_when_only_other_parts_were_grabbed()
+        {
+            _parseResultSingle.ParsedWorkInfo.IsSplitChapter = true;
+            _parseResultSingle.ParsedWorkInfo.SplitPart = 2;
+
+            Mocker.GetMock<IHistoryService>().Setup(s => s.FindByWorkId(FIRST_CHAPTER_ID))
+                  .Returns(new List<ChapterHistory>
+                  {
+                      new ChapterHistory { SourceTitle = "Series Title v12 Ch.3.1", Quality = _notupgradableQuality.Item1, Date = DateTime.UtcNow, EventType = ChapterHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } }
+                  });
+
+            _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
+        }
+
         [Test]
         public void should_return_false_if_latest_history_item_is_only_one_hour_old()
         {

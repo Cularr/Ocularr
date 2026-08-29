@@ -30,6 +30,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IDetectSample _detectSample;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly ILocalWorkCustomFormatCalculationService _formatCalculator;
+        private readonly ISplitChapterGroupingService _splitChapterGroupingService;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification> specifications,
@@ -39,6 +40,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                    IDetectSample detectSample,
                                    ITrackedDownloadService trackedDownloadService,
                                    ILocalWorkCustomFormatCalculationService formatCalculator,
+                                   ISplitChapterGroupingService splitChapterGroupingService,
                                    Logger logger)
         {
             _specifications = specifications;
@@ -48,6 +50,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _detectSample = detectSample;
             _trackedDownloadService = trackedDownloadService;
             _formatCalculator = formatCalculator;
+            _splitChapterGroupingService = splitChapterGroupingService;
             _logger = logger;
         }
 
@@ -95,7 +98,21 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 decisions.AddIfNotNull(GetDecision(localWork, downloadClientItem, nonSampleMediaFileCount > 1));
             }
 
-            return decisions;
+            return AllowCompleteSplitSets(decisions);
+        }
+
+        private List<ImportDecision> AllowCompleteSplitSets(List<ImportDecision> decisions)
+        {
+            var completeParts = _splitChapterGroupingService.GroupSplitChapters(decisions.Select(d => d.LocalWork).ToList())
+                                                            .Where(g => g.IsComplete)
+                                                            .SelectMany(g => g.Parts)
+                                                            .Select(p => p.Path)
+                                                            .ToHashSet();
+
+            return decisions.Select(d => completeParts.Contains(d.LocalWork.Path)
+                    ? new ImportDecision(d.LocalWork, d.Rejections.Where(r => r.Reason is not (ImportRejectionReason.SplitChapterDuplicate or ImportRejectionReason.SplitChapterReleaseGroupMismatch or ImportRejectionReason.SplitChapterIncompatible)).ToArray())
+                    : d)
+                .ToList();
         }
 
         public ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem)

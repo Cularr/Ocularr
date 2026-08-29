@@ -104,6 +104,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
+        public void should_not_treat_split_part_as_sample()
+        {
+            GivenPageCount(5);
+            _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 4 };
+
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.NotSample);
+        }
+
+        [Test]
         public void should_return_true_if_page_count_is_less_than_minimum()
         {
             GivenPageCount(5);

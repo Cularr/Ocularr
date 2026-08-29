@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -332,6 +333,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             valid.Should().BeFalse();
             group.IsComplete.Should().BeFalse();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [TestCase(5)]
@@ -349,6 +351,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var valid = Subject.ValidateSplitGroup(group);
 
             valid.Should().BeFalse();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -544,6 +547,28 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
+        public void should_not_mark_group_with_conflicting_totals_as_complete()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1, ExpectedTotal = 3 };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2, releaseGroup: "SameGroup"));
+            group.Parts.Add(BuildSplitChapter(10, 2, 3, releaseGroup: "SameGroup"));
+            group.Parts.Add(BuildSplitChapter(10, 3, 3, releaseGroup: "SameGroup"));
+
+            group.IsComplete.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_treat_release_groups_differing_only_in_case_as_same_source()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1, ExpectedTotal = 2 };
+            group.Parts.Add(BuildSplitChapter(10, 1, 2, releaseGroup: "SameGroup"));
+            group.Parts.Add(BuildSplitChapter(10, 2, 2, releaseGroup: "SAMEGROUP"));
+
+            group.HasAllPartsFromSameSource.Should().BeTrue();
+            group.IsComplete.Should().BeTrue();
+        }
+
+        [Test]
         public void should_mark_group_with_parts_from_different_sources_as_invalid()
         {
             var group = new SplitChapterGroup
@@ -562,7 +587,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_validate_incomplete_group_with_known_total_as_invalid()
+        public void should_validate_incomplete_group_with_known_total_as_valid()
         {
             var group = new SplitChapterGroup
             {
@@ -574,9 +599,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             group.Parts.Add(BuildSplitChapter(10, 2, 3));
 
             group.IsComplete.Should().BeFalse();
-            Subject.ValidateSplitGroup(group).Should().BeFalse();
-
-            ExceptionVerification.ExpectedWarns(1);
+            Subject.ValidateSplitGroup(group).Should().BeTrue();
         }
 
         [Test]
@@ -642,7 +665,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             result.Should().HaveCount(1);
             result[0].Parts.Should().HaveCount(2);
             result[0].ExpectedTotal.Should().BeNull();
-            result[0].IsComplete.Should().BeFalse();
+            result[0].IsComplete.Should().BeTrue();
         }
 
         [Test]
@@ -795,6 +818,49 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var result = Subject.GroupSplitChapters(new List<LocalWork> { chapter });
 
             result.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_reject_group_with_conflicting_totals()
+        {
+            var groups = Subject.GroupSplitChapters(new List<LocalWork> { BuildSplitChapter(1, 1, 2), BuildSplitChapter(1, 2, 3) });
+
+            groups.Should().ContainSingle();
+            groups[0].IsComplete.Should().BeFalse();
+            Subject.ValidateSplitGroup(groups[0]).Should().BeFalse();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_treat_sequential_parts_without_total_as_complete_group()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1 };
+            group.Parts.Add(BuildSplitChapter(10, 1, null));
+            group.Parts.Add(BuildSplitChapter(10, 2, null));
+
+            group.IsComplete.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_treat_lone_part_without_total_as_complete_group()
+        {
+            var group = new SplitChapterGroup { ChapterNumber = 10, VolumeNumber = 1 };
+            group.Parts.Add(BuildSplitChapter(10, 1, null));
+
+            group.IsComplete.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_keep_decimal_chapters_in_separate_groups()
+        {
+            var halfChapter = BuildSplitChapter(12, 1, 2);
+            halfChapter.FileChapterInfo.ChapterNumbers = [12.5m];
+            halfChapter.Path = "/media/chapter_12.5.1.cbz";
+
+            var result = Subject.GroupSplitChapters([BuildSplitChapter(12, 1, 2), halfChapter]);
+
+            result.Should().HaveCount(2);
+            result.Select(g => g.ChapterNumber).Should().BeEquivalentTo(new[] { 12m, 12.5m });
         }
     }
 }

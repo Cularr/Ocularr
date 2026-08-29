@@ -74,29 +74,65 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var splitLocalWorks = qualifiedImports.Select(d => d.LocalWork).ToList();
             var splitGroups = _splitChapterGroupingService.GroupSplitChapters(splitLocalWorks);
-            var rejectedByGrouping = new HashSet<string>();
+            var rejectedByGrouping = new Dictionary<string, string>();
+
+            var validGroups = new List<SplitChapterGroup>();
 
             foreach (var group in splitGroups)
             {
-                if (!_splitChapterGroupingService.ValidateSplitGroup(group))
+                var existingFiles = group.Parts.First().Works
+                                         .SelectMany(w => _mediaFileService.GetFilesByWork(w.Id))
+                                         .Where(f => f.IsSplitPart && f.SplitPart.HasValue)
+                                         .ToList();
+
+                var replacesParts = group.Parts.Any(p => p.SplitChapterInfo?.SplitPart is { } part && existingFiles.Any(f => f.SplitPart == part));
+                var existingParts = existingFiles.Where(f => group.ExpectedTotal == null || f.SplitTotal == group.ExpectedTotal)
+                                                 .Select(f => f.SplitPart.Value)
+                                                 .ToHashSet();
+
+                group.Parts.ForEach(p => p.CompleteSplitSetTotal = group.IsComplete ? group.ExpectedTotal ?? group.Parts.Count : null);
+
+                if (!newDownload && group.Parts.All(p => p.ExistingFile))
                 {
-                    foreach (var part in group.Parts)
-                    {
-                        rejectedByGrouping.Add(part.Path);
-                    }
+                    continue;
+                }
+
+                var rejection = replacesParts && !group.IsComplete
+                    ? "Split chapter parts are only replaced as a complete set"
+                    : _splitChapterGroupingService.ValidateSplitGroup(group, replacesParts ? null : existingParts)
+                        ? null
+                        : "Split chapter part can't be trusted without its other parts";
+
+                if (rejection == null)
+                {
+                    validGroups.Add(group);
+                    continue;
+                }
+
+                foreach (var part in group.Parts)
+                {
+                    rejectedByGrouping[part.Path] = rejection;
                 }
             }
 
-            if (rejectedByGrouping.Count > 0)
+            foreach (var group in validGroups)
             {
-                var rejected = qualifiedImports.Where(d => rejectedByGrouping.Contains(d.LocalWork.Path)).ToList();
-                foreach (var d in rejected)
-                {
-                    importResults.Add(new ImportResult(d, "Incomplete split chapter group — not all parts are present"));
-                }
+                var preferred = validGroups.Where(g => g.Parts.First().Works.Select(w => w.Id).Intersect(group.Parts.First().Works.Select(w => w.Id)).Any())
+                                           .OrderByDescending(g => g.IsComplete)
+                                           .ThenByDescending(g => g.Parts.Count)
+                                           .First();
 
-                qualifiedImports = qualifiedImports.Where(d => !rejectedByGrouping.Contains(d.LocalWork.Path)).ToList();
+                if (preferred != group)
+                {
+                    group.Parts.ForEach(p => rejectedByGrouping[p.Path] = "Split chapter parts come from another release");
+                }
             }
+
+            var groupingResults = qualifiedImports.Where(d => rejectedByGrouping.ContainsKey(d.LocalWork.Path))
+                                                  .Select(d => new ImportResult(d, rejectedByGrouping[d.LocalWork.Path]))
+                                                  .ToList();
+
+            qualifiedImports = qualifiedImports.Where(d => !rejectedByGrouping.ContainsKey(d.LocalWork.Path)).ToList();
 
             foreach (var importDecision in qualifiedImports.OrderBy(e => e.LocalWork.Works.Select(chapter => chapter.Number ?? 0).DefaultIfEmpty().Min())
                                                            .ThenByDescending(e => e.LocalWork.Size)
@@ -108,10 +144,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 try
                 {
                     // check if already imported
-                    if (importResults.SelectMany(r => r.ImportDecision.LocalWork.Works)
-                                         .Select(e => e.Id)
-                                         .Intersect(localWork.Works.Select(e => e.Id))
-                                         .Any())
+                    if (importResults.Where(r => localWork.SplitChapterInfo?.IsOtherSplitPart(r.ImportDecision.LocalWork.SplitChapterInfo) != true)
+                                     .SelectMany(r => r.ImportDecision.LocalWork.Works)
+                                     .Select(e => e.Id)
+                                     .Intersect(localWork.Works.Select(e => e.Id))
+                                     .Any())
                     {
                         importResults.Add(new ImportResult(importDecision, "Chapter has already been imported"));
                         continue;
@@ -120,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     var workFile = localWork.ToWorkFile();
                     workFile.Size = _diskProvider.GetMediaSize(localWork.Path);
 
-                    var splitChapterInfo = localWork.DownloadClientChapterInfo ?? localWork.FolderChapterInfo ?? localWork.FileChapterInfo;
+                    var splitChapterInfo = localWork.SplitChapterInfo;
                     workFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;
                     workFile.SplitPart = splitChapterInfo?.SplitPart;
                     workFile.SplitTotal = splitChapterInfo?.SplitTotal;
@@ -243,6 +280,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     importResults.Add(new ImportResult(importDecision, "Failed to import chapter"));
                 }
             }
+
+            importResults.AddRange(groupingResults);
 
             // Adding all the rejected decisions
             importResults.AddRange(decisions.Where(c => !c.Approved)

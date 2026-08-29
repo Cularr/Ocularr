@@ -36,7 +36,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            var coverage = _workService.GetCoverage(subject.Works);
+            var coverage = _workService.GetCoverage(subject.Works).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber);
 
             if (subject.ParsedWorkInfo.FullVolume && coverage.Units.Count > 1)
             {

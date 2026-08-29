@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddComicIdPageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&q={searchCriteria.AbsoluteChapterNumber:00}");
+                    $"&q={searchCriteria.ChapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}");
 
                 var includeSequentialFormatSearch = Settings.SequentialFormatSearch &&
                                                        searchCriteria.VolumeNumber > 0 &&
@@ -374,7 +374,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                     pageableRequests.Add(GetPagedRequests(MaxPages,
                         categories,
                         "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.AbsoluteChapterNumber:00}"));
+                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.ChapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}"));
 
                     if (includeSequentialFormatSearch && SupportsChapterSearch)
                     {
