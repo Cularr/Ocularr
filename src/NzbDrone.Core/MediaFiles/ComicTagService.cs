@@ -87,6 +87,7 @@ namespace NzbDrone.Core.MediaFiles
             ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
             BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, out var number, out var title);
             var seriesWorks = new Lazy<SeriesWorks>(() => _workService.GetSeriesWorks(series.Id));
+            var languageIso = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage);
 
             return new ComicInfoModel
             {
@@ -106,9 +107,9 @@ namespace NzbDrone.Core.MediaFiles
                 CoverArtist = creators.CoverArtist,
                 Editor = creators.Editor,
                 Translator = creators.Translator,
-                Publisher = series.Publishers?.FirstOrDefault(),
+                Publisher = GetPublisher(series, languageIso),
                 Genre = series.Genres?.Any() == true ? string.Join(",", series.Genres) : null,
-                LanguageISO = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage),
+                LanguageISO = languageIso,
                 PageCount = workFile.MediaInfo?.PageCount ?? 0,
                 BlackAndWhite = workFile.MediaInfo?.ColorProfile == MediaInfo.ComicColorProfile.Grayscale ? "Yes" : null,
                 Manga = IsRightToLeft(workFile, series) ? "YesAndRightToLeft" : null,
@@ -703,6 +704,21 @@ namespace NzbDrone.Core.MediaFiles
             var count = seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
 
             return count > 0 ? count : null;
+        }
+
+        private static string GetPublisher(Series series, string languageIso)
+        {
+            if (languageIso == null)
+            {
+                return null;
+            }
+
+            if (languageIso.EqualsIgnoreCase("en") && series.EnglishPublisher.IsNotNullOrWhiteSpace())
+            {
+                return series.EnglishPublisher;
+            }
+
+            return languageIso.EqualsIgnoreCase(GetLanguageIsoCode(series.OriginalLanguage)) ? series.OriginalPublisher : null;
         }
 
         private static string GetLanguageIsoCode(Language language)
