@@ -82,6 +82,29 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                    .Should().Be("One Piece v01c001.2");
         }
 
+        [TestCase("{Series Title} - Vol{volume:00} Ch{chapter:000}", "One Piece - Ch001")]
+        [TestCase("{Series Title} - Vol{volume:00}Ch{chapter:000}", "One Piece - Ch001")]
+        [TestCase("{Series Title} v{volume:00}c{chapter:000}", "One Piece c001")]
+        [TestCase("{Series Title} - {volume:00}x{chapter:000}", "One Piece - 001")]
+        public void should_drop_volume_for_chapter_without_volume(string format, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = format;
+            _chapter1.VolumeNumber = null;
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                   .Should().Be(expected);
+        }
+
+        [Test]
+        public void should_keep_volume_zero()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:000}";
+            _chapter1.VolumeNumber = 0;
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                   .Should().Be("One Piece - Vol00 Ch001");
+        }
+
         [Test]
         public void should_replace_Series_space_Title()
         {
