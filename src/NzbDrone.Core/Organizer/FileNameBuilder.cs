@@ -61,6 +61,11 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex VolumeChapterPatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<volumeChapter>(?:V(?:ol(?:ume)?)?[-_. ]*)?{volume(?:\:0+)?}(?<chapterSeparator>[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*|x|\W[cx]))(?<chapter>{chapter(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex VolumePrefixRegex = new Regex(@"^(?:V(?:ol(?:ume)?)?[-_. ]*)?{volume(?:\:0+)?}[-_. ]*(?:\W?x(?={chapter))?",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex VolumeSeparatorRegex = new Regex(@"^\W?x$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         public static readonly Regex AbsoluteChapterPatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
                                                                     RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -559,27 +564,30 @@ namespace NzbDrone.Core.Organizer
         private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, NamingConfig namingConfig, decimal splitOffset)
         {
             var chapterFormats = GetChapterFormat(pattern).DistinctBy(v => v.VolumeChapterPattern).ToList();
+            var withoutVolume = chapters.All(c => c.VolumeNumber == null);
 
             var index = 1;
             foreach (var chapterFormat in chapterFormats)
             {
-                var volumeChapterPattern = chapterFormat.VolumeChapterPattern;
+                var basePattern = withoutVolume ? VolumePrefixRegex.Replace(chapterFormat.VolumeChapterPattern, string.Empty) : chapterFormat.VolumeChapterPattern;
+                var chapterSeparator = withoutVolume ? VolumeSeparatorRegex.Replace(chapterFormat.ChapterSeparator, string.Empty) : chapterFormat.ChapterSeparator;
+                var volumeChapterPattern = basePattern;
                 string formatPattern;
 
                 switch ((MultiChapterStyle)namingConfig.MultiChapterStyle)
                 {
                     case MultiChapterStyle.Duplicate:
-                        formatPattern = chapterFormat.Separator + chapterFormat.VolumeChapterPattern;
+                        formatPattern = chapterFormat.Separator + basePattern;
                         volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
                     case MultiChapterStyle.Repeat:
-                        formatPattern = chapterFormat.ChapterSeparator + chapterFormat.ChapterPattern;
+                        formatPattern = chapterSeparator + chapterFormat.ChapterPattern;
                         volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
                     case MultiChapterStyle.Scene:
-                        formatPattern = "-" + chapterFormat.ChapterSeparator + chapterFormat.ChapterPattern;
+                        formatPattern = "-" + chapterSeparator + chapterFormat.ChapterPattern;
                         volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
@@ -589,7 +597,7 @@ namespace NzbDrone.Core.Organizer
                         break;
 
                     case MultiChapterStyle.PrefixedRange:
-                        formatPattern = "-" + chapterFormat.ChapterSeparator + chapterFormat.ChapterPattern;
+                        formatPattern = "-" + chapterSeparator + chapterFormat.ChapterPattern;
                         volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
