@@ -50,11 +50,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         private void GivenPageCount(int pages)
         {
-            Mocker.GetMock<IComicFileInfoReader>()
-                  .Setup(s => s.GetPageCount(It.IsAny<string>()))
-                  .Returns(pages);
+            _localWork.MediaInfo = Builder<ComicMediaInfoModel>.CreateNew().With(m => m.PageCount = pages).With(m => m.IsWebtoon = false).Build();
 
-            _localWork.MediaInfo = Builder<ComicMediaInfoModel>.CreateNew().With(m => m.PageCount = pages).Build();
+            Mocker.GetMock<IComicFileInfoReader>()
+                  .Setup(s => s.GetComicInfo(It.IsAny<string>()))
+                  .Returns(_localWork.MediaInfo);
+        }
+
+        private void GivenWebtoonStrips(int strips, int width, int height)
+        {
+            GivenPageCount(strips);
+            _localWork.MediaInfo.IsWebtoon = true;
+            _localWork.MediaInfo.ImageWidth = width;
+            _localWork.MediaInfo.ImageHeight = height;
         }
 
         [Test]
@@ -76,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 _localWork.Path,
                 _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetComicInfo(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -88,7 +96,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 _localWork.Path,
                 _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetPageCount(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(c => c.GetComicInfo(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -100,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                              _localWork.Path,
                              _localWork.IsSpecial);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -110,6 +118,42 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 4 };
 
             Subject.IsSample(_localWork).Should().Be(DetectSampleResult.NotSample);
+        }
+
+        [Test]
+        public void should_count_stitched_webtoon_strips_as_pages()
+        {
+            GivenWebtoonStrips(9, 1440, 10000);
+            _localWork.Works.First().PageCount = 40;
+
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.NotSample);
+        }
+
+        [Test]
+        public void should_treat_single_webtoon_strip_as_sample()
+        {
+            GivenWebtoonStrips(1, 1440, 10000);
+            _localWork.Works.First().PageCount = 40;
+
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
+        }
+
+        [Test]
+        public void should_not_scale_page_sized_images_marked_as_webtoon()
+        {
+            GivenWebtoonStrips(5, 1000, 1420);
+            _localWork.Works.First().PageCount = 30;
+
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
+        }
+
+        [Test]
+        public void should_count_stitched_webtoon_strips_from_path()
+        {
+            GivenWebtoonStrips(9, 1440, 10000);
+            _localWork.Series.PagesPerChapter = 40;
+
+            Subject.IsSample(_localWork.Series, _localWork.Path, _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -169,8 +213,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_return_indeterminate_if_mediainfo_result_is_null()
         {
             Mocker.GetMock<IComicFileInfoReader>()
-                  .Setup(s => s.GetPageCount(It.IsAny<string>()))
-                  .Returns((int?)null);
+                  .Setup(s => s.GetComicInfo(It.IsAny<string>()))
+                  .Returns((ComicMediaInfoModel)null);
 
             Subject.IsSample(_localWork.Series,
                              _localWork.Path,
@@ -212,7 +256,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Subject.IsSample(_localWork).Should().Be(DetectSampleResult.Sample);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetPageCount(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
         }
 
         [Test]

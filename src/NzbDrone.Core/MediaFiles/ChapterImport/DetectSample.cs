@@ -1,7 +1,9 @@
+using System;
 using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
 
@@ -17,6 +19,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     // When page count is 0 or unavailable, import is NOT blocked (permissive for sparse metadata)
     public class DetectSample : IDetectSample
     {
+        private const double PageAspectRatio = 1.42;
+
         private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IWorkService _workService;
         private readonly Logger _logger;
@@ -37,9 +41,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 return extensionResult;
             }
 
-            var pageCount = _comicFileInfoReader.GetPageCount(path);
+            var mediaInfo = _comicFileInfoReader.GetComicInfo(path);
 
-            if (!pageCount.HasValue)
+            if (mediaInfo == null)
             {
                 _logger.Error("Failed to get page count from the file, make sure the file is a valid comic archive");
                 return DetectSampleResult.Indeterminate;
@@ -47,7 +51,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var expectedPages = series.PagesPerChapter > 0 ? series.PagesPerChapter : SeriesWorks.DefaultPagesPerChapter;
 
-            return IsSample(path, pageCount.Value, expectedPages);
+            return IsSample(path, GetEquivalentPageCount(mediaInfo), expectedPages);
         }
 
         public DetectSampleResult IsSample(LocalWork localWork)
@@ -75,7 +79,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 ? _workService.GetSeriesWorks(localWork.Series.Id).GetExpectedPageCount(localWork.Works, localWork.Series.PagesPerChapter)
                 : SeriesWorks.DefaultPagesPerChapter;
 
-            return IsSample(localWork.Path, localWork.MediaInfo.PageCount, expectedPages);
+            return IsSample(localWork.Path, GetEquivalentPageCount(localWork.MediaInfo), expectedPages);
         }
 
         private DetectSampleResult IsSample(string path, bool isSpecial)
@@ -115,6 +119,18 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             _logger.Debug("[{0}] does not appear to be a sample. {1} pages is more than minimum of {2} pages", path, actualPages, minimumPages);
             return DetectSampleResult.NotSample;
+        }
+
+        private static int GetEquivalentPageCount(ComicMediaInfoModel mediaInfo)
+        {
+            if (!mediaInfo.IsWebtoon || mediaInfo.ImageWidth <= 0 || mediaInfo.ImageHeight <= 0)
+            {
+                return mediaInfo.PageCount;
+            }
+
+            var pagesPerImage = mediaInfo.ImageHeight / (mediaInfo.ImageWidth * PageAspectRatio);
+
+            return pagesPerImage > 1 ? (int)Math.Round(mediaInfo.PageCount * pagesPerImage) : mediaInfo.PageCount;
         }
 
         private int GetMinimumAllowedPageCount(int expectedPages)
