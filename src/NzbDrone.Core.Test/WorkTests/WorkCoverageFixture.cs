@@ -255,5 +255,28 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             _seriesWorks.GetRelatedIds(new[] { _chapter1 }).Should().BeEquivalentTo(new[] { _chapter1.Id, _volumeA.Id, _volumeB.Id });
         }
+
+        [Test]
+        public void should_cover_grandchildren_through_box_set()
+        {
+            var box = GivenWork(3, WorkKind.Volume);
+            _seriesWorks.Works.Add(box);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = box.Id, ChildWorkId = _volumeA.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = box.Id, ChildWorkId = _volumeB.Id });
+
+            _seriesWorks.CoversAll(new[] { box }, new[] { _chapter2, _chapter3 }).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_cover_box_set_through_all_grandchildren()
+        {
+            var box = GivenWork(3, WorkKind.Volume);
+            _seriesWorks.Works.Add(box);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = box.Id, ChildWorkId = _volumeA.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = box.Id, ChildWorkId = _volumeB.Id });
+
+            _seriesWorks.CoversAll(new[] { _chapter1, _chapter2, _chapter3 }, new[] { box }).Should().BeTrue();
+            _seriesWorks.CoversAll(new[] { _chapter1, _chapter2 }, new[] { box }).Should().BeFalse();
+        }
     }
 }
