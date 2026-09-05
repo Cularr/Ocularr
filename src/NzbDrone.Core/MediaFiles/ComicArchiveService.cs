@@ -22,6 +22,7 @@ namespace NzbDrone.Core.MediaFiles
 
         void WriteComicInfo(string archivePath, ComicInfoModel model);
         void WriteMetronInfo(string archivePath, MetronInfoModel model);
+        void WriteMetadata(string archivePath, ComicInfoModel comicInfo, MetronInfoModel metronInfo);
         bool CanWrite(string archivePath);
     }
 
@@ -329,43 +330,46 @@ namespace NzbDrone.Core.MediaFiles
 
         public void WriteComicInfo(string archivePath, ComicInfoModel model)
         {
-            if (model == null)
-            {
-                throw new ArgumentNullException(nameof(model));
-            }
-
-            if (!CanWrite(archivePath))
-            {
-                throw new InvalidOperationException($"Cannot write to archive format: {Path.GetExtension(archivePath)}");
-            }
-
-            var xmlContent = _comicInfoXmlWriter.Write(model);
-            WriteXmlToArchive(archivePath, "ComicInfo.xml", xmlContent);
+            WriteMetadata(archivePath, model ?? throw new ArgumentNullException(nameof(model)), null);
         }
 
         public void WriteMetronInfo(string archivePath, MetronInfoModel model)
         {
-            if (model == null)
-            {
-                throw new ArgumentNullException(nameof(model));
-            }
+            WriteMetadata(archivePath, null, model ?? throw new ArgumentNullException(nameof(model)));
+        }
 
+        public void WriteMetadata(string archivePath, ComicInfoModel comicInfo, MetronInfoModel metronInfo)
+        {
             if (!CanWrite(archivePath))
             {
                 throw new InvalidOperationException($"Cannot write to archive format: {Path.GetExtension(archivePath)}");
             }
 
-            var xmlContent = _metronInfoXmlWriter.Write(model);
-            WriteXmlToArchive(archivePath, "MetronInfo.xml", xmlContent);
+            var entries = new List<ArchiveXml>();
+
+            if (comicInfo != null)
+            {
+                entries.Add(new ArchiveXml("ComicInfo.xml", _comicInfoXmlWriter.Write(comicInfo)));
+            }
+
+            if (metronInfo != null)
+            {
+                entries.Add(new ArchiveXml("MetronInfo.xml", _metronInfoXmlWriter.Write(metronInfo)));
+            }
+
+            if (entries.Any())
+            {
+                WriteXmlToArchive(archivePath, entries);
+            }
         }
 
-        private void WriteXmlToArchive(string archivePath, string entryName, string xmlContent)
+        private void WriteXmlToArchive(string archivePath, List<ArchiveXml> entries)
         {
-            ValidateEntryName(entryName);
+            entries.ForEach(e => ValidateEntryName(e.Name));
 
             if (_diskProvider.FolderExists(archivePath))
             {
-                WriteFolderXml(archivePath, entryName, xmlContent);
+                entries.ForEach(e => WriteFolderXml(archivePath, e.Name, e.Xml));
                 return;
             }
 
@@ -374,29 +378,34 @@ namespace NzbDrone.Core.MediaFiles
                 throw new FileNotFoundException($"Archive not found: {archivePath}");
             }
 
-            _logger.Debug("Writing {0} to archive: {1}", entryName, archivePath);
+            var names = string.Join(", ", entries.Select(e => e.Name));
+
+            _logger.Debug("Writing {0} to archive: {1}", names, archivePath);
 
             try
             {
                 using var zipArchive = ZipFile.Open(archivePath, ZipArchiveMode.Update);
 
-                var existingEntries = zipArchive.Entries
-                    .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                foreach (var (entryName, xmlContent) in entries)
+                {
+                    var existingEntries = zipArchive.Entries
+                        .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
 
-                existingEntries.ForEach(e => e.Delete());
+                    existingEntries.ForEach(e => e.Delete());
 
-                var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
+                    var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
 
-                using var entryStream = newEntry.Open();
-                var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
-                entryStream.Write(xmlBytes, 0, xmlBytes.Length);
+                    using var entryStream = newEntry.Open();
+                    var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
+                    entryStream.Write(xmlBytes, 0, xmlBytes.Length);
+                }
 
-                _logger.Debug("Successfully wrote {0} to archive: {1}", entryName, archivePath);
+                _logger.Debug("Successfully wrote {0} to archive: {1}", names, archivePath);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Failed to write {0} to archive: {1}", entryName, archivePath);
+                _logger.Error(ex, "Failed to write {0} to archive: {1}", names, archivePath);
                 throw;
             }
         }
@@ -551,5 +560,7 @@ namespace NzbDrone.Core.MediaFiles
             var extension = Path.GetExtension(fileName);
             return MediaFileExtensions.ImageExtensions.Contains(extension);
         }
+
+        private sealed record ArchiveXml(string Name, string Xml);
     }
 }
