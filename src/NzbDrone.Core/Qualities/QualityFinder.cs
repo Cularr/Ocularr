@@ -17,6 +17,11 @@ namespace NzbDrone.Core.Qualities
                 return matchingQuality;
             }
 
+            if (tier == ResolutionTier.Vector)
+            {
+                return source == QualitySource.Master ? Quality.MasterVector : Quality.DigitalVector;
+            }
+
             // Handle releases that have a lower tier source, so they don't get rolled up incorrectly
             if (tier < ResolutionTier.MQ)
             {

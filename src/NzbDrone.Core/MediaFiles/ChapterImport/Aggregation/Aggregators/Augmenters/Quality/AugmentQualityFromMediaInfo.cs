@@ -48,6 +48,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 }
             }
 
+            if (localWork.MediaInfo.IsVector)
+            {
+                _logger.Trace("Vector content considered {0}", ResolutionTier.Vector);
+                return AugmentQualityResult.SourceAndResolutionOnly(source, sourceConfidence, ResolutionTier.Vector, Confidence.MediaInfo);
+            }
+
             if (width > 0 && height > 0)
             {
                 var tier = ComicPageLayout.GetTier(height, width, localWork.MediaInfo.IsWebtoon);
