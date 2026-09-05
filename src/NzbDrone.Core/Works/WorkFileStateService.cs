@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Core.DecisionEngine;
@@ -41,11 +42,49 @@ namespace NzbDrone.Core.Works
                                                 .GroupBy(l => l.WorkId)
                                                 .ToDictionary(g => g.Key, g => g.Select(l => files[l.WorkFileId]).ToList());
             var direct = linked.Where(l => SplitChapterValidator.IsCompleteSet(l.Value)).Select(l => l.Key).ToHashSet();
-            var parents = bindings.ToLookup(b => b.ChildWorkId, b => b.ParentWorkId);
             var children = bindings.ToLookup(b => b.ParentWorkId, b => b.ChildWorkId);
 
-            bool CoveredByParent(int workId) => parents[workId].Any(direct.Contains);
-            bool Covered(int workId) => direct.Contains(workId) || CoveredByParent(workId);
+            var byDescendants = new Dictionary<int, bool>();
+            var visitingDescendants = new HashSet<int>();
+            var underCoveredParent = new HashSet<int>();
+            var pending = new Stack<int>(direct.SelectMany(id => children[id]));
+
+            while (pending.Count > 0)
+            {
+                var id = pending.Pop();
+
+                if (underCoveredParent.Add(id))
+                {
+                    foreach (var child in children[id])
+                    {
+                        pending.Push(child);
+                    }
+                }
+            }
+
+            bool CoveredByParent(int workId) => underCoveredParent.Contains(workId);
+
+            bool CoveredByChildren(int workId)
+            {
+                if (byDescendants.TryGetValue(workId, out var covered))
+                {
+                    return covered;
+                }
+
+                if (!visitingDescendants.Add(workId))
+                {
+                    return false;
+                }
+
+                var childIds = children[workId].ToList();
+                covered = childIds.Count > 0 && childIds.All(Covered);
+                visitingDescendants.Remove(workId);
+                byDescendants[workId] = covered;
+
+                return covered;
+            }
+
+            bool Covered(int workId) => direct.Contains(workId) || CoveredByParent(workId) || CoveredByChildren(workId);
 
             WorkFileState GetState(Work work)
             {
@@ -64,15 +103,12 @@ namespace NzbDrone.Core.Works
                     return WorkFileState.Partial;
                 }
 
-                var childIds = children[work.Id].ToList();
-                var coveredChildren = childIds.Count(Covered);
-
-                if (childIds.Count > 0 && coveredChildren == childIds.Count)
+                if (CoveredByChildren(work.Id))
                 {
                     return WorkFileState.Indirect;
                 }
 
-                return coveredChildren > 0 ? WorkFileState.Partial : WorkFileState.Missing;
+                return children[work.Id].Any(Covered) ? WorkFileState.Partial : WorkFileState.Missing;
             }
 
             var changed = works.Where(w =>

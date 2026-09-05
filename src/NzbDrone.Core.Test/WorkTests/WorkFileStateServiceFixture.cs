@@ -188,5 +188,34 @@ namespace NzbDrone.Core.Test.WorkTests
 
             StateOf(_chapter1).Should().Be(WorkFileState.Partial);
         }
+
+        [Test]
+        public void should_mark_grandchildren_indirect_from_box_set_file()
+        {
+            var box = GivenWork(WorkKind.Volume, 1m);
+            GivenBinding(box, _volume1, _volume2);
+            GivenFile(box);
+
+            Subject.Recalculate(1);
+
+            StateOf(_volume1).Should().Be(WorkFileState.Indirect);
+            StateOf(_chapter1).Should().Be(WorkFileState.Indirect);
+            StateOf(_chapter4).Should().Be(WorkFileState.Indirect);
+        }
+
+        [Test]
+        public void should_mark_box_set_indirect_when_all_grandchildren_have_files()
+        {
+            var box = GivenWork(WorkKind.Volume, 1m);
+            GivenBinding(box, _volume1, _volume2);
+            GivenFile(_chapter1);
+            GivenFile(_chapter2);
+            GivenFile(_chapter3);
+            GivenFile(_chapter4);
+
+            Subject.Recalculate(1);
+
+            StateOf(box).Should().Be(WorkFileState.Indirect);
+        }
     }
 }

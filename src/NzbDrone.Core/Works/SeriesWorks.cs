@@ -29,7 +29,25 @@ namespace NzbDrone.Core.Works
 
         public HashSet<int> GetCoveredIds(IEnumerable<Work> works)
         {
-            return works.SelectMany(w => GetChildren(w).Append(w)).Select(w => w.Id).ToHashSet();
+            var known = Works.Select(w => w.Id).ToHashSet();
+            var children = Bindings.Where(b => known.Contains(b.ChildWorkId)).ToLookup(b => b.ParentWorkId, b => b.ChildWorkId);
+            var covered = new HashSet<int>();
+            var pending = new Stack<int>(works.Select(w => w.Id));
+
+            while (pending.Count > 0)
+            {
+                var id = pending.Pop();
+
+                if (covered.Add(id))
+                {
+                    foreach (var child in children[id])
+                    {
+                        pending.Push(child);
+                    }
+                }
+            }
+
+            return covered;
         }
 
         public HashSet<int> GetEditionIds(int? selectedCollectionId)
@@ -42,7 +60,37 @@ namespace NzbDrone.Core.Works
 
         public bool Covers(HashSet<int> coveredIds, Work work)
         {
-            return coveredIds.Contains(work.Id) || (GetChildren(work).Any() && GetChildren(work).All(c => coveredIds.Contains(c.Id)));
+            var known = Works.Select(w => w.Id).ToHashSet();
+            var children = Bindings.Where(b => known.Contains(b.ChildWorkId)).ToLookup(b => b.ParentWorkId, b => b.ChildWorkId);
+            var results = new Dictionary<int, bool>();
+            var visiting = new HashSet<int>();
+
+            bool IsCovered(int id)
+            {
+                if (coveredIds.Contains(id))
+                {
+                    return true;
+                }
+
+                if (results.TryGetValue(id, out var covered))
+                {
+                    return covered;
+                }
+
+                if (!visiting.Add(id))
+                {
+                    return false;
+                }
+
+                var childIds = children[id].ToList();
+                covered = childIds.Count > 0 && childIds.All(IsCovered);
+                visiting.Remove(id);
+                results[id] = covered;
+
+                return covered;
+            }
+
+            return IsCovered(work.Id);
         }
 
         public bool CoversAll(IEnumerable<Work> covering, IEnumerable<Work> expected)
