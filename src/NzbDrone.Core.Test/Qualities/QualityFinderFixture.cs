@@ -58,5 +58,19 @@ namespace NzbDrone.Core.Test.Qualities
             var widthTier = Quality.GetTierFromWidth(width);
             QualityFinder.FindBySourceAndResolution(source, widthTier).Should().Be(Quality.ScanUHQ);
         }
+
+        [TestCase(QualitySource.Scan)]
+        [TestCase(QualitySource.Unknown)]
+        [TestCase(QualitySource.Retail)]
+        public void should_return_DigitalVector_for_vector_content(QualitySource source)
+        {
+            QualityFinder.FindBySourceAndResolution(source, ResolutionTier.Vector).Should().Be(Quality.DigitalVector);
+        }
+
+        [Test]
+        public void should_return_MasterVector_for_master_vector_content()
+        {
+            QualityFinder.FindBySourceAndResolution(QualitySource.Master, ResolutionTier.Vector).Should().Be(Quality.MasterVector);
+        }
     }
 }

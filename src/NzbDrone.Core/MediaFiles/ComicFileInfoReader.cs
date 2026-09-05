@@ -33,6 +33,11 @@ namespace NzbDrone.Core.MediaFiles
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
         private const int MaxSampleAnchors = 32;
         private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
+        private const double PdfRasterPageCoverage = 0.5;
+        private const double PdfMainImageShare = 0.1;
+        private const double PdfVectorArtCoverage = 0.25;
+        private const double PdfMinimumArtSize = 2;
+        private const int PdfCoverageGrid = 128;
         private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMetadataXmlFileSize = 256 * 1024;
@@ -448,27 +453,28 @@ namespace NzbDrone.Core.MediaFiles
 
         private void SamplePdfImages(PdfDocument document, ComicMediaInfoModel model)
         {
+            var vectorPages = 0;
             var samples = CollectSamples("PDF", document.NumberOfPages, idx =>
             {
-                var images = document.GetPage(idx + 1).GetImages().ToList();
-                if (images.Count == 0)
+                var page = document.GetPage(idx + 1);
+                var sample = SamplePdfPage(page, out var isVector);
+
+                if (isVector)
                 {
-                    return null;
+                    vectorPages++;
                 }
 
-                var largest = images.MaxBy(i => i.WidthInSamples * i.HeightInSamples);
-                var bpp = largest.BitsPerComponent * (largest.IsImageMask ? 1 : GetPdfColorComponents(largest));
-
-                return new ComicPageSampleModel
-                {
-                    Width = largest.WidthInSamples,
-                    Height = largest.HeightInSamples,
-                    ImageFormat = "PDF",
-                    ColorProfile = GetColorProfile(bpp)
-                };
+                return sample;
             });
 
-            if (samples.Count > 0)
+            if (vectorPages > samples.Count)
+            {
+                model.IsVector = true;
+                model.ImageFormat = "PDF";
+                model.QualitySource = QualitySource.Digital;
+                _logger.Debug("PDF pages are mostly vector content");
+            }
+            else if (samples.Count > 0)
             {
                 ProcessSamples(samples, model);
             }
@@ -480,6 +486,145 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Debug("No embedded images in PDF, using estimated dimensions");
             }
         }
+
+        private static ComicPageSampleModel SamplePdfPage(UglyToad.PdfPig.Content.Page page, out bool isVector)
+        {
+            var pageWidth = page.Width;
+            var pageHeight = page.Height;
+            var placed = new List<PdfPlacedImage>();
+
+            foreach (var image in page.GetImages())
+            {
+                var bounds = ClampToPage(image.Bounds, pageWidth, pageHeight);
+                var area = bounds.Width * bounds.Height;
+
+                if (area <= 0 || image.Bounds.Area <= 0 || image.WidthInSamples <= 1 || image.HeightInSamples <= 1)
+                {
+                    continue;
+                }
+
+                var bpp = image.BitsPerComponent * (image.IsImageMask ? 1 : GetPdfColorComponents(image));
+                var swapsAxis = Math.Abs(Math.Sin(image.Bounds.Rotation * Math.PI / 180)) > Math.Abs(Math.Cos(image.Bounds.Rotation * Math.PI / 180));
+                var densityX = image.WidthInSamples / Math.Abs(image.Bounds.Width);
+                var densityY = image.HeightInSamples / Math.Abs(image.Bounds.Height);
+                placed.Add(swapsAxis ? new PdfPlacedImage(bounds, area, densityY, densityX, bpp) : new PdfPlacedImage(bounds, area, densityX, densityY, bpp));
+            }
+
+            isVector = !CoversPage(placed.Select(i => i.Bounds), pageWidth, pageHeight, PdfRasterPageCoverage) && HasPdfVectorArt(page, pageWidth, pageHeight);
+
+            if (placed.Count == 0 || isVector)
+            {
+                return null;
+            }
+
+            var largest = placed.Max(i => i.Area);
+            var main = placed.Where(i => i.Area >= largest * PdfMainImageShare).ToList();
+            var width = main.Max(i => i.Bounds.Right) - main.Min(i => i.Bounds.Left);
+            var height = main.Max(i => i.Bounds.Top) - main.Min(i => i.Bounds.Bottom);
+
+            return new ComicPageSampleModel
+            {
+                Width = (int)Math.Round(width * AreaWeightedUpperMedian(placed, i => i.DensityX)),
+                Height = (int)Math.Round(height * AreaWeightedUpperMedian(placed, i => i.DensityY)),
+                ImageFormat = "PDF",
+                ColorProfile = GetColorProfile(placed.MaxBy(i => i.Area).BitsPerPixel)
+            };
+        }
+
+        private static UglyToad.PdfPig.Core.PdfRectangle ClampToPage(UglyToad.PdfPig.Core.PdfRectangle bounds, double pageWidth, double pageHeight)
+        {
+            var corners = new[] { bounds.BottomLeft, bounds.BottomRight, bounds.TopLeft, bounds.TopRight };
+            var left = Math.Max(0, corners.Min(c => c.X));
+            var right = Math.Min(pageWidth, corners.Max(c => c.X));
+            var bottom = Math.Max(0, corners.Min(c => c.Y));
+            var top = Math.Min(pageHeight, corners.Max(c => c.Y));
+
+            return new UglyToad.PdfPig.Core.PdfRectangle(left, bottom, Math.Max(left, right), Math.Max(bottom, top));
+        }
+
+        private static bool CoversPage(IEnumerable<UglyToad.PdfPig.Core.PdfRectangle> rectangles, double pageWidth, double pageHeight, double share)
+        {
+            var grid = new bool[PdfCoverageGrid, PdfCoverageGrid];
+            var needed = (int)Math.Ceiling(share * PdfCoverageGrid * PdfCoverageGrid);
+            var covered = 0;
+
+            foreach (var rectangle in rectangles)
+            {
+                var (left, right) = GetCoveredCells(rectangle.Left, rectangle.Right, pageWidth);
+                var (bottom, top) = GetCoveredCells(rectangle.Bottom, rectangle.Top, pageHeight);
+
+                for (var x = left; x < right; x++)
+                {
+                    for (var y = bottom; y < top; y++)
+                    {
+                        if (!grid[x, y])
+                        {
+                            grid[x, y] = true;
+
+                            if (++covered >= needed)
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static CellRange GetCoveredCells(double start, double end, double size)
+        {
+            var first = (int)Math.Ceiling((start * PdfCoverageGrid / size) - 0.5);
+            var last = (int)Math.Ceiling((end * PdfCoverageGrid / size) - 0.5);
+
+            return new CellRange(Math.Clamp(first, 0, PdfCoverageGrid), Math.Clamp(last, 0, PdfCoverageGrid));
+        }
+
+        private static bool HasPdfVectorArt(UglyToad.PdfPig.Content.Page page, double pageWidth, double pageHeight)
+        {
+            var art = page.Paths
+                .Where(p => !p.IsClipping && ((p.IsStroked && !IsWhite(p.StrokeColor)) || (p.IsFilled && !IsWhite(p.FillColor))))
+                .Select(p => p.GetBoundingRectangle())
+                .Where(r => r.HasValue)
+                .Select(r => ClampToPage(r.Value, pageWidth, pageHeight))
+                .Where(r => r.Width >= PdfMinimumArtSize && r.Height >= PdfMinimumArtSize);
+
+            return CoversPage(art, pageWidth, pageHeight, PdfVectorArtCoverage);
+        }
+
+        private static bool IsWhite(UglyToad.PdfPig.Graphics.Colors.IColor color)
+        {
+            if (color == null || color is UglyToad.PdfPig.Graphics.Colors.PatternColor)
+            {
+                return false;
+            }
+
+            var (r, g, b) = color.ToRGBValues();
+
+            return r >= 0.98 && g >= 0.98 && b >= 0.98;
+        }
+
+        private static double AreaWeightedUpperMedian(List<PdfPlacedImage> images, Func<PdfPlacedImage, double> density)
+        {
+            var ordered = images.OrderBy(density).ToList();
+            var half = ordered.Sum(i => i.Area) / 2;
+            var sum = 0.0;
+
+            foreach (var image in ordered)
+            {
+                sum += image.Area;
+
+                if (sum > half)
+                {
+                    return density(image);
+                }
+            }
+
+            return density(ordered[^1]);
+        }
+
+        private sealed record PdfPlacedImage(UglyToad.PdfPig.Core.PdfRectangle Bounds, double Area, double DensityX, double DensityY, int BitsPerPixel);
 
         private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
@@ -935,5 +1080,7 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
         }
+
+        private sealed record CellRange(int Start, int End);
     }
 }
