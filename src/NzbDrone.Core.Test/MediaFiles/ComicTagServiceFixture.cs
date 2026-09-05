@@ -188,8 +188,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.IsAny<MetronInfoModel>()), Times.Once());
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(It.IsAny<string>(), It.IsAny<ComicInfoModel>()), Times.Never());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, null, It.IsAny<MetronInfoModel>()), Times.Once());
         }
 
         [Test]
@@ -199,7 +198,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.Number == "1")), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, null, It.Is<MetronInfoModel>(m => m.Number == "1")), Times.Once());
         }
 
         [Test]
@@ -209,8 +208,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(It.IsAny<string>(), It.IsAny<MetronInfoModel>()), Times.Never());
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(It.IsAny<string>(), It.IsAny<ComicInfoModel>()), Times.Never());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Never());
         }
 
         [Test]
@@ -224,7 +222,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false, force: true);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(path, It.IsAny<ComicInfoModel>()), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Once());
         }
 
         [Test]
@@ -238,8 +236,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, true, force: true);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(libraryPath, It.IsAny<ComicInfoModel>()), Times.Once());
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(_file.Path, It.IsAny<ComicInfoModel>()), Times.Never());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(libraryPath, It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Never());
         }
 
         [Test]
@@ -349,8 +347,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteComicInfo(_file.Path, It.Is<ComicInfoModel>(c => c.Number == null)), Times.Once());
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.Number == null)), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Number == null), It.IsAny<MetronInfoModel>()), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Number == null)), Times.Once());
         }
 
         [Test]
@@ -370,7 +368,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetronInfo(_file.Path, It.Is<MetronInfoModel>(m => m.MangaVolume == "3" && m.CommunityRating.RatingCount == 1250)), Times.Once());
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.MangaVolume == "3" && m.CommunityRating.RatingCount == 1250)), Times.Once());
         }
     }
 }

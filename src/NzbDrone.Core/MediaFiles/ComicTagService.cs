@@ -175,15 +175,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Debug("Writing metadata for {0} (format: {1}, {2} changes)", path, format, diff.Count);
 
-                if (writeComicInfo)
-                {
-                    _comicArchiveService.WriteComicInfo(path, targetTags);
-                }
-
-                if (writeMetronInfo)
-                {
-                    _comicArchiveService.WriteMetronInfo(path, targetMetronInfo);
-                }
+                _comicArchiveService.WriteMetadata(path, writeComicInfo ? targetTags : null, writeMetronInfo ? targetMetronInfo : null);
 
                 workFile.Size = _diskProvider.GetMediaSize(path);
 
