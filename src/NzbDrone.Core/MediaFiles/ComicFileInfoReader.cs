@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
@@ -33,11 +32,6 @@ namespace NzbDrone.Core.MediaFiles
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
         private const int MaxSampleAnchors = 32;
         private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
-        private const double PdfRasterPageCoverage = 0.5;
-        private const double PdfMainImageShare = 0.1;
-        private const double PdfVectorArtCoverage = 0.25;
-        private const double PdfMinimumArtSize = 2;
-        private const int PdfCoverageGrid = 128;
         private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMetadataXmlFileSize = 256 * 1024;
@@ -303,7 +297,7 @@ namespace NzbDrone.Core.MediaFiles
                 var readingOrder = epub.GetReadingOrder();
                 model.PageCount = readingOrder?.Count ?? 0;
 
-                var imageRefs = GetEpubImagesInReadingOrder(epub.Content?.Images?.Local, readingOrder);
+                var imageRefs = ComicEpubLayout.GetImagesInReadingOrder(epub.Content?.Images?.Local, readingOrder);
                 if (imageRefs.Count > 0)
                 {
                     SampleEpubImages(imageRefs, model);
@@ -457,7 +451,7 @@ namespace NzbDrone.Core.MediaFiles
             var samples = CollectSamples("PDF", document.NumberOfPages, idx =>
             {
                 var page = document.GetPage(idx + 1);
-                var sample = SamplePdfPage(page, out var isVector);
+                var sample = ComicPdfLayout.SamplePage(page, out var isVector);
 
                 if (isVector)
                 {
@@ -487,145 +481,6 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static ComicPageSampleModel SamplePdfPage(UglyToad.PdfPig.Content.Page page, out bool isVector)
-        {
-            var pageWidth = page.Width;
-            var pageHeight = page.Height;
-            var placed = new List<PdfPlacedImage>();
-
-            foreach (var image in page.GetImages())
-            {
-                var bounds = ClampToPage(image.Bounds, pageWidth, pageHeight);
-                var area = bounds.Width * bounds.Height;
-
-                if (area <= 0 || image.Bounds.Area <= 0 || image.WidthInSamples <= 1 || image.HeightInSamples <= 1)
-                {
-                    continue;
-                }
-
-                var bpp = image.BitsPerComponent * (image.IsImageMask ? 1 : GetPdfColorComponents(image));
-                var swapsAxis = Math.Abs(Math.Sin(image.Bounds.Rotation * Math.PI / 180)) > Math.Abs(Math.Cos(image.Bounds.Rotation * Math.PI / 180));
-                var densityX = image.WidthInSamples / Math.Abs(image.Bounds.Width);
-                var densityY = image.HeightInSamples / Math.Abs(image.Bounds.Height);
-                placed.Add(swapsAxis ? new PdfPlacedImage(bounds, area, densityY, densityX, bpp) : new PdfPlacedImage(bounds, area, densityX, densityY, bpp));
-            }
-
-            isVector = !CoversPage(placed.Select(i => i.Bounds), pageWidth, pageHeight, PdfRasterPageCoverage) && HasPdfVectorArt(page, pageWidth, pageHeight);
-
-            if (placed.Count == 0 || isVector)
-            {
-                return null;
-            }
-
-            var largest = placed.Max(i => i.Area);
-            var main = placed.Where(i => i.Area >= largest * PdfMainImageShare).ToList();
-            var width = main.Max(i => i.Bounds.Right) - main.Min(i => i.Bounds.Left);
-            var height = main.Max(i => i.Bounds.Top) - main.Min(i => i.Bounds.Bottom);
-
-            return new ComicPageSampleModel
-            {
-                Width = (int)Math.Round(width * AreaWeightedUpperMedian(placed, i => i.DensityX)),
-                Height = (int)Math.Round(height * AreaWeightedUpperMedian(placed, i => i.DensityY)),
-                ImageFormat = "PDF",
-                ColorProfile = GetColorProfile(placed.MaxBy(i => i.Area).BitsPerPixel)
-            };
-        }
-
-        private static UglyToad.PdfPig.Core.PdfRectangle ClampToPage(UglyToad.PdfPig.Core.PdfRectangle bounds, double pageWidth, double pageHeight)
-        {
-            var corners = new[] { bounds.BottomLeft, bounds.BottomRight, bounds.TopLeft, bounds.TopRight };
-            var left = Math.Max(0, corners.Min(c => c.X));
-            var right = Math.Min(pageWidth, corners.Max(c => c.X));
-            var bottom = Math.Max(0, corners.Min(c => c.Y));
-            var top = Math.Min(pageHeight, corners.Max(c => c.Y));
-
-            return new UglyToad.PdfPig.Core.PdfRectangle(left, bottom, Math.Max(left, right), Math.Max(bottom, top));
-        }
-
-        private static bool CoversPage(IEnumerable<UglyToad.PdfPig.Core.PdfRectangle> rectangles, double pageWidth, double pageHeight, double share)
-        {
-            var grid = new bool[PdfCoverageGrid, PdfCoverageGrid];
-            var needed = (int)Math.Ceiling(share * PdfCoverageGrid * PdfCoverageGrid);
-            var covered = 0;
-
-            foreach (var rectangle in rectangles)
-            {
-                var (left, right) = GetCoveredCells(rectangle.Left, rectangle.Right, pageWidth);
-                var (bottom, top) = GetCoveredCells(rectangle.Bottom, rectangle.Top, pageHeight);
-
-                for (var x = left; x < right; x++)
-                {
-                    for (var y = bottom; y < top; y++)
-                    {
-                        if (!grid[x, y])
-                        {
-                            grid[x, y] = true;
-
-                            if (++covered >= needed)
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        private static CellRange GetCoveredCells(double start, double end, double size)
-        {
-            var first = (int)Math.Ceiling((start * PdfCoverageGrid / size) - 0.5);
-            var last = (int)Math.Ceiling((end * PdfCoverageGrid / size) - 0.5);
-
-            return new CellRange(Math.Clamp(first, 0, PdfCoverageGrid), Math.Clamp(last, 0, PdfCoverageGrid));
-        }
-
-        private static bool HasPdfVectorArt(UglyToad.PdfPig.Content.Page page, double pageWidth, double pageHeight)
-        {
-            var art = page.Paths
-                .Where(p => !p.IsClipping && ((p.IsStroked && !IsWhite(p.StrokeColor)) || (p.IsFilled && !IsWhite(p.FillColor))))
-                .Select(p => p.GetBoundingRectangle())
-                .Where(r => r.HasValue)
-                .Select(r => ClampToPage(r.Value, pageWidth, pageHeight))
-                .Where(r => r.Width >= PdfMinimumArtSize && r.Height >= PdfMinimumArtSize);
-
-            return CoversPage(art, pageWidth, pageHeight, PdfVectorArtCoverage);
-        }
-
-        private static bool IsWhite(UglyToad.PdfPig.Graphics.Colors.IColor color)
-        {
-            if (color == null || color is UglyToad.PdfPig.Graphics.Colors.PatternColor)
-            {
-                return false;
-            }
-
-            var (r, g, b) = color.ToRGBValues();
-
-            return r >= 0.98 && g >= 0.98 && b >= 0.98;
-        }
-
-        private static double AreaWeightedUpperMedian(List<PdfPlacedImage> images, Func<PdfPlacedImage, double> density)
-        {
-            var ordered = images.OrderBy(density).ToList();
-            var half = ordered.Sum(i => i.Area) / 2;
-            var sum = 0.0;
-
-            foreach (var image in ordered)
-            {
-                sum += image.Area;
-
-                if (sum > half)
-                {
-                    return density(image);
-                }
-            }
-
-            return density(ordered[^1]);
-        }
-
-        private sealed record PdfPlacedImage(UglyToad.PdfPig.Core.PdfRectangle Bounds, double Area, double DensityX, double DensityY, int BitsPerPixel);
-
         private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
             var entries = _comicArchiveService.GetImageEntries(archivePath);
@@ -647,7 +502,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)
         {
-            imageFiles.Sort(StringComparer.OrdinalIgnoreCase);
+            imageFiles.Sort(ComicPageComparer.Instance);
             var samples = CollectSamples("folder", imageFiles.Count, idx =>
             {
                 using var stream = _diskProvider.OpenReadStream(imageFiles[idx]);
@@ -655,24 +510,6 @@ namespace NzbDrone.Core.MediaFiles
             });
 
             ProcessSamples(samples, model);
-        }
-
-        private static int GetPdfColorComponents(UglyToad.PdfPig.Content.IPdfImage img)
-        {
-            var colorSpace = img.ColorSpaceDetails?.Type.ToString();
-
-            return colorSpace switch
-            {
-                "DeviceGray" or "CalGray" => 1,
-                "DeviceCMYK" => 4,
-                "Indexed" => 1,
-                _ => 3
-            };
-        }
-
-        private static ComicColorProfile GetColorProfile(int bpp)
-        {
-            return bpp <= 16 ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
         }
 
         private void PopulateFromComicInfo(ComicMediaInfoModel model, ComicInfoModel info)
@@ -996,59 +833,6 @@ namespace NzbDrone.Core.MediaFiles
             ProcessSamples(samples, model);
         }
 
-        private static List<EpubLocalByteContentFileRef> GetEpubImagesInReadingOrder(IReadOnlyList<EpubLocalByteContentFileRef> images, List<EpubLocalTextContentFileRef> readingOrder)
-        {
-            if (images == null || images.Count == 0)
-            {
-                return [];
-            }
-
-            var byPath = images.GroupBy(i => i.FilePath, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-            var ordered = new List<EpubLocalByteContentFileRef>();
-
-            foreach (var document in readingOrder ?? [])
-            {
-                var folder = document.FilePath.Contains('/') ? document.FilePath[..document.FilePath.LastIndexOf('/')] : string.Empty;
-
-                foreach (Match match in EpubImageSourceRegex().Matches(document.ReadContent() ?? string.Empty))
-                {
-                    var source = Uri.UnescapeDataString(match.Groups["src"].Value.Split('#', '?')[0]);
-                    if (byPath.TryGetValue(ResolveEpubPath(folder, source), out var image) && !ordered.Contains(image))
-                    {
-                        ordered.Add(image);
-                    }
-                }
-            }
-
-            ordered.AddRange(images.Except(ordered));
-            return ordered;
-        }
-
-        private static string ResolveEpubPath(string folder, string source)
-        {
-            var parts = new List<string>();
-
-            foreach (var part in (source.StartsWith('/') ? source : folder + "/" + source).Split('/'))
-            {
-                if (part == "..")
-                {
-                    if (parts.Count > 0)
-                    {
-                        parts.RemoveAt(parts.Count - 1);
-                    }
-                }
-                else if (part.Length > 0 && part != ".")
-                {
-                    parts.Add(part);
-                }
-            }
-
-            return string.Join('/', parts);
-        }
-
-        [GeneratedRegex(@"<(?:img|image)\b[^>]*?\s(?:src|xlink:href|href)\s*=\s*[""'](?<src>[^""']+)[""']", RegexOptions.IgnoreCase)]
-        private static partial Regex EpubImageSourceRegex();
-
         private void SampleEpubImages(IReadOnlyList<EpubLocalByteContentFileRef> imageRefs, ComicMediaInfoModel model)
         {
             var samples = CollectSamples("EPUB", imageRefs.Count, idx =>
@@ -1080,7 +864,5 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
         }
-
-        private sealed record CellRange(int Start, int End);
     }
 }
