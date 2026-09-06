@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(x => x.GetFiles(It.IsAny<string>(), It.IsAny<bool>())).Returns((string p, bool recursive) => Directory.GetFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly));
             var comic = new ComicInfoXmlParser(_logger);
             var metron = new MetronInfoXmlParser(_logger);
-            _archive = new ComicArchiveService(comic, new ComicInfoXmlWriter(), metron, new MetronInfoXmlWriter(), disk.Object, _logger);
+            _archive = new ComicArchiveService(comic, new ComicInfoXmlWriter(), metron, new MetronInfoXmlWriter(), disk.Object, new Mock<IMediaFileAttributeService>().Object, _logger);
             var traced = new Mock<IComicArchiveService>(MockBehavior.Strict);
             traced.Setup(x => x.ExtractMetadata(It.IsAny<string>())).Returns((string p) => _archive.ExtractMetadata(p));
             traced.Setup(x => x.GetImageEntries(It.IsAny<string>())).Returns((string p) => _archive.GetImageEntries(p));

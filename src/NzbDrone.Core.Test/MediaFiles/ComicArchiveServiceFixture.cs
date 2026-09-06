@@ -10,6 +10,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -30,6 +31,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         private string GivenZip(string extension, params (string Name, string Content)[] entries)
         {
             return TestArchives.CreateZip(GetTempFilePath() + extension, entries);
+        }
+
+        [Test]
+        public void should_list_unpadded_pages_in_natural_order()
+        {
+            var path = GivenZip(".cbz", ("p10.jpg", "page"), ("p2.jpg", "page"), ("p1.jpg", "page"));
+
+            Subject.GetImageEntries(path).Should().Equal("p1.jpg", "p2.jpg", "p10.jpg");
         }
 
         [TestCase(".cbz")]
@@ -151,6 +160,49 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             File.ReadAllText(seeding).Should().Contain("Seeding");
             Subject.ExtractComicInfo(folder).Series.Should().Be("Fresh");
+        }
+
+        [Test]
+        [Platform(Exclude = "Win")]
+        public void should_replace_hardlinked_archive_instead_of_editing_it()
+        {
+            var seeding = GivenZip(".cbz", ("001.jpg", "page"));
+            var path = Path.Combine(TempFolder, "Series v01.cbz");
+            link(seeding, path).Should().Be(0);
+            var seedingBytes = File.ReadAllBytes(seeding);
+
+            Subject.WriteComicInfo(path, new ComicInfoModel { Series = "Fresh" });
+
+            File.ReadAllBytes(seeding).Should().Equal(seedingBytes);
+
+            using var archive = ZipFile.OpenRead(path);
+            archive.Entries.Should().Contain(e => e.FullName == "ComicInfo.xml");
+            archive.Entries.Should().Contain(e => e.FullName == "001.jpg");
+        }
+
+        [Test]
+        public void should_leave_archive_and_no_partial_when_write_fails()
+        {
+            var path = GetTempFilePath() + ".cbz";
+            var broken = new byte[] { 0x50, 0x4B, 0x03, 0x04, 0x00, 0x01, 0x02 };
+            File.WriteAllBytes(path, broken);
+
+            Assert.Throws<InvalidDataException>(() => Subject.WriteComicInfo(path, new ComicInfoModel { Series = "Fresh" }));
+
+            File.ReadAllBytes(path).Should().Equal(broken);
+            Directory.GetFiles(Path.GetDirectoryName(path), "*.partial").Should().BeEmpty();
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_apply_configured_permissions_to_replaced_archive()
+        {
+            var path = GivenZip(".cbz", ("001.jpg", "page"));
+
+            Subject.WriteComicInfo(path, new ComicInfoModel { Series = "Fresh" });
+
+            Mocker.GetMock<IMediaFileAttributeService>()
+                  .Verify(v => v.SetFilePermissions(It.Is<string>(p => p.StartsWith(path + ".") && p.EndsWith(".partial"))), Times.Once());
         }
 
         [DllImport("libc", SetLastError = true)]

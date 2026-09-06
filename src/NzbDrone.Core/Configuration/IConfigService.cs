@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Configuration
         WriteComicTagsType WriteComicTags { get; set; }
         WriteComicTagsFormat WriteComicTagsFormat { get; set; }
         bool ScrubComicTags { get; set; }
+        bool ConvertToCbz { get; set; }
         bool UseScriptImport { get; set; }
         string ScriptImportPath { get; set; }
         bool ImportExtraFiles { get; set; }

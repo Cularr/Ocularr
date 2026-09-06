@@ -34,6 +34,7 @@ public class MediaManagementSettingsResource : RestResource
     public WriteComicTagsType WriteComicTags { get; set; }
     public WriteComicTagsFormat WriteComicTagsFormat { get; set; }
     public bool ScrubComicTags { get; set; }
+    public bool ConvertToCbz { get; set; }
     public string? UserRejectedExtensions { get; set; }
     public VolumePackUpgradeType VolumePackUpgrade { get; set; }
     public double VolumePackUpgradeThreshold { get; set; }
@@ -71,6 +72,7 @@ public static class MediaManagementConfigResourceMapper
             WriteComicTags = model.WriteComicTags,
             WriteComicTagsFormat = model.WriteComicTagsFormat,
             ScrubComicTags = model.ScrubComicTags,
+            ConvertToCbz = model.ConvertToCbz,
             UserRejectedExtensions = model.UserRejectedExtensions,
             VolumePackUpgrade = model.VolumePackUpgrade,
             VolumePackUpgradeThreshold = model.VolumePackUpgradeThreshold

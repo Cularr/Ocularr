@@ -247,6 +247,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("ScrubComicTags", value); }
         }
 
+        public bool ConvertToCbz
+        {
+            get { return GetValueBoolean("ConvertToCbz", false); }
+
+            set { SetValue("ConvertToCbz", value); }
+        }
+
         public bool UseScriptImport
         {
             get { return GetValueBoolean("UseScriptImport", false); }

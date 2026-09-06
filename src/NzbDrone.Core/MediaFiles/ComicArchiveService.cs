@@ -24,6 +24,7 @@ namespace NzbDrone.Core.MediaFiles
         void WriteMetronInfo(string archivePath, MetronInfoModel model);
         void WriteMetadata(string archivePath, ComicInfoModel comicInfo, MetronInfoModel metronInfo);
         bool CanWrite(string archivePath);
+        int CopyToZip(string archivePath, ZipArchive target);
     }
 
     public class ComicArchiveService : IComicArchiveService
@@ -36,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMetronInfoXmlParser _metronInfoXmlParser;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly IDiskProvider _diskProvider;
+        private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly Logger _logger;
 
         private static readonly HashSet<string> IgnoredEntryPatterns = new(StringComparer.OrdinalIgnoreCase)
@@ -48,12 +50,15 @@ namespace NzbDrone.Core.MediaFiles
             "ComicInfo.xml", "MetronInfo.xml"
         };
 
+        private static readonly string[] CopiedMetadataEntryNames = { "ComicInfo.xml", "MetronInfo.xml", "Comicbook.xml" };
+
         public ComicArchiveService(
             IComicInfoXmlParser comicInfoXmlParser,
             IComicInfoXmlWriter comicInfoXmlWriter,
             IMetronInfoXmlParser metronInfoXmlParser,
             IMetronInfoXmlWriter metronInfoXmlWriter,
             IDiskProvider diskProvider,
+            IMediaFileAttributeService mediaFileAttributeService,
             Logger logger)
         {
             _comicInfoXmlParser = comicInfoXmlParser;
@@ -61,6 +66,7 @@ namespace NzbDrone.Core.MediaFiles
             _metronInfoXmlParser = metronInfoXmlParser;
             _metronInfoXmlWriter = metronInfoXmlWriter;
             _diskProvider = diskProvider;
+            _mediaFileAttributeService = mediaFileAttributeService;
             _logger = logger;
         }
 
@@ -382,32 +388,124 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.Debug("Writing {0} to archive: {1}", names, archivePath);
 
+            var partial = GetPartialPath(archivePath);
+
             try
             {
-                using var zipArchive = ZipFile.Open(archivePath, ZipArchiveMode.Update);
+                File.Copy(archivePath, partial);
 
-                foreach (var (entryName, xmlContent) in entries)
+                using (var zipArchive = ZipFile.Open(partial, ZipArchiveMode.Update))
                 {
-                    var existingEntries = zipArchive.Entries
-                        .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
-                        .ToList();
+                    foreach (var (entryName, xmlContent) in entries)
+                    {
+                        var existingEntries = zipArchive.Entries
+                            .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
+                            .ToList();
 
-                    existingEntries.ForEach(e => e.Delete());
+                        existingEntries.ForEach(e => e.Delete());
 
-                    var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
+                        var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
 
-                    using var entryStream = newEntry.Open();
-                    var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
-                    entryStream.Write(xmlBytes, 0, xmlBytes.Length);
+                        using var entryStream = newEntry.Open();
+                        var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
+                        entryStream.Write(xmlBytes, 0, xmlBytes.Length);
+                    }
                 }
+
+                _mediaFileAttributeService.SetFilePermissions(partial);
+                File.Move(partial, archivePath, true);
 
                 _logger.Debug("Successfully wrote {0} to archive: {1}", names, archivePath);
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, "Failed to write {0} to archive: {1}", names, archivePath);
+
+                if (File.Exists(partial))
+                {
+                    File.Delete(partial);
+                }
+
                 throw;
             }
+        }
+
+        public static string GetPartialPath(string path)
+        {
+            return path + "." + Guid.NewGuid().ToString("N") + ".partial";
+        }
+
+        public int CopyToZip(string archivePath, ZipArchive target)
+        {
+            using var archive = OpenArchive(archivePath) ?? throw new InvalidDataException($"Unable to open archive: {archivePath}");
+            var files = archive.Entries.Where(e => !e.IsDirectory && e.Key != null).ToList();
+            var images = files.Where(e => IsImageEntry(e.Key)).OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase).ToList();
+            var metadata = files.Where(e => CopiedMetadataEntryNames.Contains(GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase)).ToList();
+            var names = images.Select(e => GetPlainEntryName(e.Key)).ToList();
+            var unknown = files.Where(e => !IsImageEntry(e.Key) &&
+                                           !metadata.Contains(e) &&
+                                           !IgnoredEntryPatterns.Any(p => e.Key.ToLowerInvariant().Contains(p)) &&
+                                           !GetEntryFileName(e.Key).StartsWith('.'));
+
+            if (unknown.Any() ||
+                names.Any(n => n == null) ||
+                metadata.GroupBy(e => GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1) ||
+                names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count)
+            {
+                _logger.Debug("Archive has content that can't be repacked unchanged: {0}", archivePath);
+                return 0;
+            }
+
+            for (var i = 0; i < images.Count; i++)
+            {
+                CopyEntry(images[i], target, names[i], CompressionLevel.NoCompression);
+            }
+
+            foreach (var group in metadata.GroupBy(e => GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase))
+            {
+                CopyEntry(group.Single(), target, CopiedMetadataEntryNames.First(n => n.Equals(group.Key, StringComparison.OrdinalIgnoreCase)), CompressionLevel.Optimal);
+            }
+
+            return images.Count;
+        }
+
+        public static bool IsImageEntry(string entryKey)
+        {
+            if (entryKey.IsNullOrWhiteSpace())
+            {
+                return false;
+            }
+
+            var lowerKey = entryKey.ToLowerInvariant();
+            if (IgnoredEntryPatterns.Any(p => lowerKey.Contains(p)))
+            {
+                return false;
+            }
+
+            var fileName = GetEntryFileName(entryKey);
+
+            if (fileName.Length == 0 || fileName.StartsWith('.'))
+            {
+                return false;
+            }
+
+            var extension = Path.GetExtension(fileName);
+            return MediaFileExtensions.ImageExtensions.Contains(extension);
+        }
+
+        private static void CopyEntry(IArchiveEntry entry, ZipArchive target, string name, CompressionLevel compression)
+        {
+            using var source = entry.OpenEntryStream();
+            using var destination = target.CreateEntry(name, compression).Open();
+            source.CopyTo(destination);
+        }
+
+        private static string GetPlainEntryName(string entryKey)
+        {
+            var name = entryKey.Replace('\\', '/');
+            var parts = name.Split('/');
+
+            return parts.Any(p => p is "" or "." or "..") ? null : name;
         }
 
         private MemoryStream ReadFolderXml(string folder, string fileName)
@@ -435,7 +533,7 @@ namespace NzbDrone.Core.MediaFiles
         private void WriteFolderXml(string folder, string fileName, string xmlContent)
         {
             var target = Path.Combine(folder, fileName);
-            var partial = target + ".partial";
+            var partial = GetPartialPath(target);
 
             _logger.Debug("Writing {0} to comic folder: {1}", fileName, folder);
 
@@ -534,31 +632,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             return archive.Entries
                 .Where(e => !e.IsDirectory && e.Key != null && IsImageEntry(e.Key))
-                .OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase);
-        }
-
-        private bool IsImageEntry(string entryKey)
-        {
-            if (entryKey.IsNullOrWhiteSpace())
-            {
-                return false;
-            }
-
-            var lowerKey = entryKey.ToLowerInvariant();
-            if (IgnoredEntryPatterns.Any(p => lowerKey.Contains(p)))
-            {
-                return false;
-            }
-
-            var fileName = GetEntryFileName(entryKey);
-
-            if (fileName.Length == 0 || fileName.StartsWith('.'))
-            {
-                return false;
-            }
-
-            var extension = Path.GetExtension(fileName);
-            return MediaFileExtensions.ImageExtensions.Contains(extension);
+                .OrderBy(e => e.Key, ComicPageComparer.Instance);
         }
 
         private sealed record ArchiveXml(string Name, string Xml);
