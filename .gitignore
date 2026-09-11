@@ -170,3 +170,5 @@ src/.idea/
 # Ignore mediafiles
 /src/NzbDrone.Core.Test/Files/Media/*
 !/src/NzbDrone.Core.Test/Files/Media/H264_sample.mp4
+
+frontend/src/**/*.module.css.d.ts
