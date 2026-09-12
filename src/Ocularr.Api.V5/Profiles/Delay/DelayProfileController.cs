@@ -1,7 +1,9 @@
 using FluentValidation;
+using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Profiles.Delay;
 using Ocularr.Http;
 using Ocularr.Http.REST;
@@ -14,31 +16,51 @@ namespace Ocularr.Api.V5.Profiles.Delay;
 public class DelayProfileController : RestController<DelayProfileResource>
 {
     private readonly IDelayProfileService _delayProfileService;
+    private readonly IDownloadProtocolService _downloadProtocolService;
 
-    public DelayProfileController(IDelayProfileService delayProfileService, DelayProfileTagInUseValidator tagInUseValidator)
+    public DelayProfileController(IDelayProfileService delayProfileService, IDownloadProtocolService downloadProtocolService, DelayProfileTagInUseValidator tagInUseValidator)
     {
         _delayProfileService = delayProfileService;
+        _downloadProtocolService = downloadProtocolService;
 
         SharedValidator.RuleFor(d => d.Tags).NotEmpty().When(d => d.Id != 1);
         SharedValidator.RuleFor(d => d.Tags).EmptyCollection<DelayProfileResource, int>().When(d => d.Id == 1);
         SharedValidator.RuleFor(d => d.Tags).SetValidator(tagInUseValidator);
         SharedValidator.RuleFor(d => d.UsenetDelay).GreaterThanOrEqualTo(0);
         SharedValidator.RuleFor(d => d.TorrentDelay).GreaterThanOrEqualTo(0);
+        SharedValidator.RuleForEach(d => d.Items).ChildRules(item => item.RuleFor(i => i.Delay).GreaterThanOrEqualTo(0));
+        SharedValidator.RuleFor(d => d.Items)
+            .Must(items => items.Select(i => i.Protocol).Distinct().Count() == items.Count)
+            .WithMessage("Each protocol can only be listed once");
+    }
 
-        SharedValidator.RuleFor(d => d).Custom((delayProfile, context) =>
+    private DelayProfile Validate(DelayProfile model, DelayProfile? existing = null)
+    {
+        var failures = new List<ValidationFailure>();
+        var known = _downloadProtocolService.All().ToHashSet();
+
+        failures.AddRange(model.Items
+            .Where(i => !known.Contains(i.Protocol) && existing?.HasProtocol(i.Protocol) != true)
+            .Select(i => new ValidationFailure(nameof(DelayProfileResource.Items), $"Unknown download protocol '{i.Protocol.Id}'")));
+
+        if (!model.Items.Any(i => i.Allowed))
         {
-            if (!delayProfile.EnableUsenet && !delayProfile.EnableTorrent)
-            {
-                context.AddFailure("Either Usenet or Torrent should be enabled");
-            }
-        });
+            failures.Add(new ValidationFailure(nameof(DelayProfileResource.Items), "At least one protocol should be enabled"));
+        }
+
+        if (failures.Any())
+        {
+            throw new ValidationException(failures);
+        }
+
+        return model;
     }
 
     [RestPostById]
     [Consumes("application/json")]
     public Results<Created<DelayProfileResource>, NotFound> Create([FromBody] DelayProfileResource resource)
     {
-        var model = resource.ToModel();
+        var model = Validate(resource.ToModel(null, _downloadProtocolService.All()));
         model = _delayProfileService.Add(model);
 
         return TypedCreated(model.Id);
@@ -61,7 +83,8 @@ public class DelayProfileController : RestController<DelayProfileResource>
     [Consumes("application/json")]
     public Results<Accepted<DelayProfileResource>, NotFound> Update([FromBody] DelayProfileResource resource)
     {
-        var model = resource.ToModel();
+        var existing = _delayProfileService.Get(resource.Id);
+        var model = Validate(resource.ToModel(existing), existing);
         _delayProfileService.Update(model);
 
         return TypedAccepted(model.Id);

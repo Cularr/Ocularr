@@ -312,9 +312,8 @@ public class ReleaseController : RestController<ReleaseResource>
             {
                 grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
                                                       h.SourceTitle == release.Title &&
-                                                      (DownloadProtocol)Convert.ToInt32(
-                                                          h.Data.GetValueOrDefault("protocol")) ==
-                                                      DownloadProtocol.Torrent &&
+                                                      DownloadProtocol.TryParse(h.Data.GetValueOrDefault("protocol"), out var protocol) &&
+                                                      protocol == DownloadProtocol.Torrent &&
                                                       ReleaseComparer.SameTorrent(new ReleaseComparerModel(h),
                                                           torrentInfo));
             }

@@ -165,7 +165,12 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<Tag>("Tags").RegisterModel();
             Mapper.Entity<ReleaseProfile>("ReleaseProfiles").RegisterModel();
 
-            Mapper.Entity<DelayProfile>("DelayProfiles").RegisterModel();
+            Mapper.Entity<DelayProfile>("DelayProfiles").RegisterModel()
+                  .Ignore(d => d.EnableUsenet)
+                  .Ignore(d => d.EnableTorrent)
+                  .Ignore(d => d.UsenetDelay)
+                  .Ignore(d => d.TorrentDelay)
+                  .Ignore(d => d.PreferredProtocol);
             Mapper.Entity<User>("Users").RegisterModel();
             Mapper.Entity<CommandModel>("Commands").RegisterModel()
                 .Ignore(c => c.Message);
@@ -225,6 +230,7 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<PendingReleaseAdditionalInfo>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<HashSet<int>>());
             SqlMapper.AddTypeHandler(new OsPathConverter());
+            SqlMapper.AddTypeHandler(new DownloadProtocolConverter());
             SqlMapper.RemoveTypeMap(typeof(Guid));
             SqlMapper.RemoveTypeMap(typeof(Guid?));
             SqlMapper.AddTypeHandler(new GuidConverter());

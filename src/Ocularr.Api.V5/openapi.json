@@ -8919,12 +8919,9 @@
         "additionalProperties": false
       },
       "DownloadProtocol": {
-        "enum": [
-          "unknown",
-          "usenet",
-          "torrent"
-        ],
-        "type": "string"
+        "type": "string",
+        "description": "Download protocol id. Built-in values are unknown, usenet and torrent, plugins can add more.",
+        "example": "usenet"
       },
       "DownloadRejectionReason": {
         "enum": [

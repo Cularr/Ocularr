@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                             .Build();
         }
 
-        private RemoteWork GivenRemoteWork(List<Work> chapters, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
+        private RemoteWork GivenRemoteWork(List<Work> chapters, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol? downloadProtocol = null, int indexerPriority = 25)
         {
             var remoteWork = new RemoteWork();
             remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             remoteWork.Release = new ReleaseInfo();
             remoteWork.Release.PublishDate = DateTime.Now.AddDays(-age);
             remoteWork.Release.Size = size;
-            remoteWork.Release.DownloadProtocol = downloadProtocol;
+            remoteWork.Release.DownloadProtocol = downloadProtocol ?? DownloadProtocol.Usenet;
             remoteWork.Release.IndexerPriority = indexerPriority;
 
             remoteWork.Series = _series;

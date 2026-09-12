@@ -99,11 +99,10 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareProtocol(DownloadDecision x, DownloadDecision y)
         {
-            var result = CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
+            var result = CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork =>
             {
                 var delayProfile = _delayProfileService.BestForTags(remoteWork.Series.Tags);
-                var downloadProtocol = remoteWork.Release.DownloadProtocol;
-                return downloadProtocol == delayProfile.PreferredProtocol;
+                return delayProfile.GetProtocolRank(remoteWork.Release.DownloadProtocol);
             });
 
             return result;

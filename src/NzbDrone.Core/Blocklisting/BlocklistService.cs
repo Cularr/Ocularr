@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Blocklisting
@@ -29,36 +27,21 @@ namespace NzbDrone.Core.Blocklisting
                                     IHandleAsync<SeriesDeletedEvent>
     {
         private readonly IBlocklistRepository _blocklistRepository;
+        private readonly List<IBlocklistForProtocol> _protocolBlocklists;
 
-        public BlocklistService(IBlocklistRepository blocklistRepository)
+        public BlocklistService(IBlocklistRepository blocklistRepository,
+                                IEnumerable<IBlocklistForProtocol> protocolBlocklists)
         {
             _blocklistRepository = blocklistRepository;
+            _protocolBlocklists = protocolBlocklists.ToList();
         }
 
         public bool Blocklisted(int seriesId, ReleaseInfo release)
         {
-            if (release.DownloadProtocol == DownloadProtocol.Torrent)
-            {
-                if (release is not TorrentInfo torrentInfo)
-                {
-                    return false;
-                }
+            var protocol = release.DownloadProtocol == DownloadProtocol.Unknown ? DownloadProtocol.Usenet : release.DownloadProtocol;
 
-                if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
-                {
-                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, torrentInfo.InfoHash);
-
-                    return blocklistedByTorrentInfohash.Any(b => SameTorrent(b, torrentInfo));
-                }
-
-                return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
-                    .Where(b => b.Protocol == DownloadProtocol.Torrent)
-                    .Any(b => SameTorrent(b, torrentInfo));
-            }
-
-            return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
-                .Where(b => b.Protocol == DownloadProtocol.Usenet)
-                .Any(b => SameNzb(b, release));
+            return GetProtocolBlocklist(protocol)?.IsBlocklisted(seriesId, release) ??
+                   BlocklistMatcher.IsBlocklisted(_blocklistRepository, seriesId, release, protocol, BlocklistMatcher.IsSameRelease);
         }
 
         public bool BlocklistedTorrentHash(int seriesId, string hash)
@@ -90,10 +73,7 @@ namespace NzbDrone.Core.Blocklisting
                                 Languages = remoteWork.ParsedWorkInfo.Languages
                             };
 
-            if (remoteWork.Release is TorrentInfo torrentRelease)
-            {
-                blocklist.TorrentInfoHash = torrentRelease.InfoHash;
-            }
+            GetProtocolBlocklist(blocklist.Protocol)?.Enrich(blocklist, remoteWork.Release);
 
             _blocklistRepository.Insert(blocklist);
         }
@@ -108,14 +88,9 @@ namespace NzbDrone.Core.Blocklisting
             _blocklistRepository.DeleteMany(ids);
         }
 
-        private bool SameNzb(Blocklist item, ReleaseInfo release)
+        private IBlocklistForProtocol GetProtocolBlocklist(DownloadProtocol protocol)
         {
-            return ReleaseComparer.SameNzb(new ReleaseComparerModel(item), release);
-        }
-
-        private bool SameTorrent(Blocklist item, TorrentInfo release)
-        {
-            return ReleaseComparer.SameTorrent(new ReleaseComparerModel(item), release);
+            return _protocolBlocklists.FirstOrDefault(b => b.Protocol == protocol);
         }
 
         public void Execute(ClearBlocklistCommand message)
@@ -135,7 +110,7 @@ namespace NzbDrone.Core.Blocklisting
                 PublishedDate = DateTime.Parse(message.Data.GetValueOrDefault("publishedDate")),
                 Size = long.Parse(message.Data.GetValueOrDefault("size", "0")),
                 Indexer = message.Data.GetValueOrDefault("indexer"),
-                Protocol = (DownloadProtocol)Convert.ToInt32(message.Data.GetValueOrDefault("protocol")),
+                Protocol = DownloadProtocol.TryParse(message.Data.GetValueOrDefault("protocol"), out var protocol) ? protocol : DownloadProtocol.Unknown,
                 Message = message.Message,
                 Source = message.Source,
                 Languages = message.Languages,

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -48,7 +49,7 @@ public class BlocklistController : Controller
 
         if (protocols?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(b => protocols.Contains(b.Protocol));
+            pagingSpec.FilterExpressions.Add(AnyProtocol(protocols));
         }
 
         return TypedResults.Ok(pagingSpec.ApplyToPage(b => _blocklistService.Paged(pagingSpec), b => BlocklistResourceMapper.MapToResource(b, _formatCalculator)));
@@ -70,5 +71,16 @@ public class BlocklistController : Controller
         _blocklistService.Delete(resource.Ids);
 
         return TypedResults.NoContent();
+    }
+
+    private static Expression<Func<NzbDrone.Core.Blocklisting.Blocklist, bool>> AnyProtocol(IEnumerable<DownloadProtocol> protocols)
+    {
+        var blocklist = Expression.Parameter(typeof(NzbDrone.Core.Blocklisting.Blocklist), "b");
+        var protocol = Expression.Property(blocklist, nameof(NzbDrone.Core.Blocklisting.Blocklist.Protocol));
+        var body = protocols.Distinct()
+            .Select(p => (Expression)Expression.Equal(protocol, Expression.Constant(p)))
+            .Aggregate(Expression.OrElse);
+
+        return Expression.Lambda<Func<NzbDrone.Core.Blocklisting.Blocklist, bool>>(body, blocklist);
     }
 }

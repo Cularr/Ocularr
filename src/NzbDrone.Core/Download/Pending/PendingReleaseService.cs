@@ -623,12 +623,7 @@ namespace NzbDrone.Core.Download.Pending
         {
             var delayProfile = _delayProfileService.BestForTags(series.Tags);
 
-            if (downloadProtocol == delayProfile.PreferredProtocol)
-            {
-                return 0;
-            }
-
-            return 1;
+            return delayProfile.GetProtocolRank(downloadProtocol);
         }
 
         private void UpdatePendingReleases()
