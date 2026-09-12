@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
                             .Build();
         }
 
-        private RemoteWork GetRemoteWork(List<Work> chapters, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
+        private RemoteWork GetRemoteWork(List<Work> chapters, QualityModel quality, DownloadProtocol? downloadProtocol = null)
         {
             var remoteWork = new RemoteWork();
             remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
             remoteWork.Works.AddRange(chapters);
 
             remoteWork.Release = new ReleaseInfo();
-            remoteWork.Release.DownloadProtocol = downloadProtocol;
+            remoteWork.Release.DownloadProtocol = downloadProtocol ?? DownloadProtocol.Usenet;
             remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             remoteWork.Series = Builder<Series>.CreateNew()

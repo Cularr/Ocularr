@@ -1,5 +1,4 @@
 using NLog;
-using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 
@@ -24,16 +23,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var delayProfile = _delayProfileService.BestForTags(subject.Series.Tags);
 
-            if (subject.Release.DownloadProtocol == DownloadProtocol.Usenet && !delayProfile.EnableUsenet)
-            {
-                _logger.Debug("[{0}] Usenet is not enabled for this series", subject.Release.Title);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.ProtocolDisabled, "Usenet is not enabled for this series");
-            }
+            var protocol = subject.Release.DownloadProtocol;
 
-            if (subject.Release.DownloadProtocol == DownloadProtocol.Torrent && !delayProfile.EnableTorrent)
+            if (!delayProfile.IsAllowedProtocol(protocol))
             {
-                _logger.Debug("[{0}] Torrent is not enabled for this series", subject.Release.Title);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.ProtocolDisabled, "Torrent is not enabled for this series");
+                _logger.Debug("[{0}] {1} is not enabled for this series", subject.Release.Title, protocol);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.ProtocolDisabled, $"{protocol} is not enabled for this series");
             }
 
             return DownloadSpecDecision.Accept();

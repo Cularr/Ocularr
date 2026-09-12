@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Lifecycle;
+using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Profiles.Delay
 {
@@ -19,20 +22,23 @@ namespace NzbDrone.Core.Profiles.Delay
         List<DelayProfile> Reorder(int id, int? afterId);
     }
 
-    public class DelayProfileService : IDelayProfileService
+    public class DelayProfileService : IDelayProfileService, IHandle<ApplicationStartedEvent>
     {
         private readonly IDelayProfileRepository _repo;
+        private readonly IDownloadProtocolService _downloadProtocolService;
         private readonly ICached<DelayProfile> _bestForTagsCache;
 
-        public DelayProfileService(IDelayProfileRepository repo, ICacheManager cacheManager)
+        public DelayProfileService(IDelayProfileRepository repo, IDownloadProtocolService downloadProtocolService, ICacheManager cacheManager)
         {
             _repo = repo;
+            _downloadProtocolService = downloadProtocolService;
             _bestForTagsCache = cacheManager.GetCache<DelayProfile>(GetType(), "best");
         }
 
         public DelayProfile Add(DelayProfile profile)
         {
             profile.Order = _repo.Count();
+            AddMissingProtocols(profile);
 
             var result = _repo.Insert(profile);
             _bestForTagsCache.Clear();
@@ -42,6 +48,8 @@ namespace NzbDrone.Core.Profiles.Delay
 
         public DelayProfile Update(DelayProfile profile)
         {
+            AddMissingProtocols(profile);
+
             var result = _repo.Update(profile);
             _bestForTagsCache.Clear();
             return result;
@@ -163,6 +171,29 @@ namespace NzbDrone.Core.Profiles.Delay
             }
 
             return after.Order;
+        }
+
+        public void Handle(ApplicationStartedEvent message)
+        {
+            var changed = _repo.All().Where(AddMissingProtocols).ToList();
+
+            if (changed.Any())
+            {
+                _repo.UpdateMany(changed);
+                _bestForTagsCache.Clear();
+            }
+        }
+
+        private bool AddMissingProtocols(DelayProfile profile)
+        {
+            var missing = _downloadProtocolService.All().Where(p => !profile.HasProtocol(p)).ToList();
+
+            foreach (var protocol in missing)
+            {
+                profile.Items.Add(new DelayProfileProtocolItem { Protocol = protocol, Allowed = true });
+            }
+
+            return missing.Any();
         }
     }
 }

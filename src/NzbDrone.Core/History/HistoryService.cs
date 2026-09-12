@@ -174,7 +174,7 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadUrl", message.Chapter.Release.DownloadUrl);
                 history.Data.Add("Guid", message.Chapter.Release.Guid);
                 history.Data.Add("BakaId", message.Chapter.Release.BakaId.ToString());
-                history.Data.Add("Protocol", ((int)message.Chapter.Release.DownloadProtocol).ToString());
+                history.Data.Add("Protocol", message.Chapter.Release.DownloadProtocol.Id);
                 history.Data.Add("CustomFormatScore", message.Chapter.CustomFormatScore.ToString());
                 history.Data.Add("SeriesMatchType", message.Chapter.SeriesMatchType.ToString());
                 history.Data.Add("ReleaseSource", message.Chapter.ReleaseSource.ToString());
