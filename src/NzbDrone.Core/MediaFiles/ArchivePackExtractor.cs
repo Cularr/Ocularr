@@ -196,7 +196,7 @@ namespace NzbDrone.Core.MediaFiles
 
             var target = GetTargetPath(state.Root, entry.Key);
 
-            if (!entry.LinkTarget.IsNullOrWhiteSpace() || IsUnixLink(entry.Attrib))
+            if (ArchiveLimits.IsLink(entry))
             {
                 throw new InvalidDataException($"Archive entry '{entry.Key}' is a link");
             }
@@ -226,30 +226,10 @@ namespace NzbDrone.Core.MediaFiles
             using (var input = open())
             using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                state.Written = Copy(input, output, state.Written, state.MaxBytes);
+                state.Written = ArchiveLimits.Copy(input, output, state.Written, state.MaxBytes);
             }
 
             extraction.Files.Add(target);
-        }
-
-        private static long Copy(Stream input, Stream output, long written, long maxBytes)
-        {
-            var buffer = new byte[81920];
-            int read;
-
-            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                written += read;
-
-                if (written > maxBytes)
-                {
-                    throw new InvalidDataException($"Archive unpacks to more than {maxBytes} bytes");
-                }
-
-                output.Write(buffer, 0, read);
-            }
-
-            return written;
         }
 
         private static string GetTargetPath(string root, string key)
@@ -259,13 +239,7 @@ namespace NzbDrone.Core.MediaFiles
                 throw new InvalidDataException("Archive entry has no name");
             }
 
-            var segments = key.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-
-            if (key.StartsWith('/') || key.StartsWith('\\') || segments.Length == 0 ||
-                segments.Any(s => s is "." or ".." || s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || s.Contains(':') || s.Any(char.IsControl) || s.Trim(' ', '.').Length == 0))
-            {
-                throw new InvalidDataException($"Archive entry '{key}' has an unsafe path");
-            }
+            var segments = ArchiveLimits.GetSafeSegments(key) ?? throw new InvalidDataException($"Archive entry '{key}' has an unsafe path");
 
             var target = Path.GetFullPath(Path.Combine(root, Path.Combine(segments)));
 
@@ -275,11 +249,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return target;
-        }
-
-        private static bool IsUnixLink(int? attrib)
-        {
-            return attrib.HasValue && ((attrib.Value >> 16) & 0xF000) == 0xA000;
         }
 
         private static string EntryName(string key)
