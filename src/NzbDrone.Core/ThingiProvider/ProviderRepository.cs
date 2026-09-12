@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Dapper;
+using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Reflection;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Datastore;
@@ -13,6 +15,8 @@ namespace NzbDrone.Core.ThingiProvider
     public class ProviderRepository<TProviderDefinition> : BasicRepository<TProviderDefinition>, IProviderRepository<TProviderDefinition>
         where TProviderDefinition : ProviderDefinition, new()
     {
+        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(ProviderRepository<TProviderDefinition>));
+
         protected readonly JsonSerializerOptions _serializerSettings;
 
         protected ProviderRepository(IMainDatabase database, IEventAggregator eventAggregator)
@@ -52,7 +56,13 @@ namespace NzbDrone.Core.ThingiProvider
                 {
                     var body = reader.IsDBNull(settingsIndex) ? null : reader.GetString(settingsIndex);
                     var item = parser(reader);
-                    var impType = typeof(IProviderConfig).Assembly.FindTypeByName(item.ConfigContract);
+                    var impType = ReflectionExtensions.FindTypeByName<IProviderConfig>(item.ConfigContract);
+
+                    if (impType == null && item.ConfigContract != nameof(NullConfig))
+                    {
+                        Logger.Warn("Skipping {0} of unknown type {1}, was its plugin removed?", item.Name, item.ConfigContract);
+                        continue;
+                    }
 
                     if (body.IsNullOrWhiteSpace() || impType == null)
                     {

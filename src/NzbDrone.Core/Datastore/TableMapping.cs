@@ -30,6 +30,8 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Plugins;
+using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
@@ -47,6 +49,9 @@ namespace NzbDrone.Core.Datastore
 {
     public static class TableMapping
     {
+        private static readonly List<Type> PluginTypes = new();
+        private static bool _registeringPluginTypes;
+
         static TableMapping()
         {
             Mapper = new TableMapper();
@@ -80,6 +85,14 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(x => x.ImplementationName)
                   .Ignore(i => i.ListType)
                   .Ignore(i => i.MinRefreshInterval)
+                  .Ignore(i => i.Enable);
+
+            Mapper.Entity<PluginSourceDefinition>("PluginSources").RegisterModel()
+                  .Ignore(x => x.ImplementationName)
+                  .Ignore(i => i.Enable);
+
+            Mapper.Entity<PluginDefinition>("Plugins").RegisterModel()
+                  .Ignore(x => x.ImplementationName)
                   .Ignore(i => i.Enable);
 
             Mapper.Entity<ImportListItemInfo>("ImportListItems").RegisterModel()
@@ -222,22 +235,60 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new SystemVersionConverter());
         }
 
+        public static void RegisterPluginTypes()
+        {
+            lock (PluginTypes)
+            {
+                foreach (var type in PluginTypes)
+                {
+                    SqlMapper.AddTypeHandler(type, null);
+                }
+
+                PluginTypes.Clear();
+                SqlMapper.PurgeQueryCache();
+
+                var pluginTypes = ReflectionExtensions.ImplementationsOf<IProviderConfig>()
+                    .Concat(ReflectionExtensions.ImplementationsOf<IEmbeddedDocument>())
+                    .Where(t => t.Assembly != typeof(TableMapping).Assembly && !t.ContainsGenericParameters)
+                    .Distinct()
+                    .ToList();
+
+                _registeringPluginTypes = true;
+
+                try
+                {
+                    RegisterProviderSettingConverter(pluginTypes.Where(t => typeof(IProviderConfig).IsAssignableFrom(t)));
+                    RegisterEmbeddedConverter(pluginTypes.Where(t => typeof(IEmbeddedDocument).IsAssignableFrom(t)));
+                }
+                finally
+                {
+                    _registeringPluginTypes = false;
+                }
+            }
+        }
+
         private static void RegisterProviderSettingConverter()
         {
-            var settingTypes = typeof(IProviderConfig).Assembly.ImplementationsOf<IProviderConfig>()
-                .Where(x => !x.ContainsGenericParameters);
+            RegisterProviderSettingConverter(typeof(IProviderConfig).Assembly.ImplementationsOf<IProviderConfig>()
+                .Where(x => !x.ContainsGenericParameters));
+        }
 
+        private static void RegisterProviderSettingConverter(IEnumerable<Type> settingTypes)
+        {
             var providerSettingConverter = new ProviderSettingConverter();
             foreach (var embeddedType in settingTypes)
             {
-                SqlMapper.AddTypeHandler(embeddedType, providerSettingConverter);
+                AddTypeHandler(embeddedType, providerSettingConverter);
             }
         }
 
         private static void RegisterEmbeddedConverter()
         {
-            var embeddedTypes = typeof(IEmbeddedDocument).Assembly.ImplementationsOf<IEmbeddedDocument>();
+            RegisterEmbeddedConverter(typeof(IEmbeddedDocument).Assembly.ImplementationsOf<IEmbeddedDocument>());
+        }
 
+        private static void RegisterEmbeddedConverter(IEnumerable<Type> embeddedTypes)
+        {
             var embeddedConverterDefinition = typeof(EmbeddedDocumentConverter<>).GetGenericTypeDefinition();
             var genericListDefinition = typeof(List<>).GetGenericTypeDefinition();
 
@@ -250,12 +301,22 @@ namespace NzbDrone.Core.Datastore
             }
         }
 
+        private static void AddTypeHandler(Type type, ITypeHandler handler)
+        {
+            SqlMapper.AddTypeHandler(type, handler);
+
+            if (_registeringPluginTypes)
+            {
+                PluginTypes.Add(type);
+            }
+        }
+
         private static void RegisterEmbeddedConverter(Type embeddedType, Type embeddedConverterDefinition)
         {
             var embeddedConverterType = embeddedConverterDefinition.MakeGenericType(embeddedType);
             var converter = (ITypeHandler)Activator.CreateInstance(embeddedConverterType);
 
-            SqlMapper.AddTypeHandler(embeddedType, converter);
+            AddTypeHandler(embeddedType, converter);
         }
 
         private static List<WorkFile> GetFilesForWork(IDatabase db, int workId)

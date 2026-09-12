@@ -49,6 +49,14 @@ namespace Ocularr.Http.ClientSchema
             return result.OrderBy(r => r.Order).ToList();
         }
 
+        public static void ClearMappings()
+        {
+            lock (_mappings)
+            {
+                _mappings.Clear();
+            }
+        }
+
         public static object ReadFromSchema(List<Field> fields, Type targetType, object model)
         {
             Ensure.That(targetType, () => targetType).IsNotNull();

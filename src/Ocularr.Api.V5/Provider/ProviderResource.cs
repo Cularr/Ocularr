@@ -53,7 +53,7 @@ namespace Ocularr.Api.V5.Provider
                 Tags = resource.Tags
             };
 
-            var configContract = ReflectionExtensions.CoreAssembly.FindTypeByName(definition.ConfigContract);
+            var configContract = ReflectionExtensions.FindTypeByName<IProviderConfig>(definition.ConfigContract);
             definition.Settings = (IProviderConfig)SchemaBuilder.ReadFromSchema(resource.Fields, configContract, existingDefinition?.Settings);
 
             return definition;

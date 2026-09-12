@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Datastore
             foreach (var p in parameters.ToDictionary())
             {
                 var val = (p.Value is string) ? string.Format("\"{0}\"", p.Value) : p.Value;
-                sb.AppendFormat("{0} = [{1}]", p.Key, val.ToJson() ?? "NULL").AppendLine();
+                sb.AppendFormat("{0} = [{1}]", p.Key, STJson.ToJson(val) ?? "NULL").AppendLine();
             }
 
             sb.AppendLine();

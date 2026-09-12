@@ -90,6 +90,7 @@ namespace NzbDrone.Core.HealthCheck
         OidcDiscoveryFailed,
         OidcNotConfigured,
         Package,
+        PluginFailed,
         ProxyBadRequest,
         ProxyFailed,
         ProxyResolveIp,
