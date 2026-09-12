@@ -9,6 +9,40 @@ namespace NzbDrone.Common.Reflection
     {
         public static readonly Assembly CoreAssembly = Assembly.Load("Ocularr.Core");
 
+        private static readonly object TypesLock = new object();
+
+        private static HashSet<Assembly> _currentAssemblies = new HashSet<Assembly>();
+        private static List<Type> _allTypes;
+
+        public static void SetCurrentAssemblies(IEnumerable<Assembly> assemblies)
+        {
+            lock (TypesLock)
+            {
+                _currentAssemblies = new HashSet<Assembly>(assemblies);
+                _allTypes = null;
+            }
+        }
+
+        public static List<Type> ImplementationsOf<T>()
+        {
+            return GetAllTypes().Where(c => typeof(T).IsAssignableFrom(c)).ToList();
+        }
+
+        public static Type FindTypeByName<TBase>(string name)
+        {
+            return GetAllTypes().SingleOrDefault(x => typeof(TBase).IsAssignableFrom(x) && x.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase));
+        }
+
+        private static List<Type> GetAllTypes()
+        {
+            lock (TypesLock)
+            {
+                return _allTypes ??= CoreAssembly.GetExportedTypes()
+                    .Concat(_currentAssemblies.Where(a => !a.IsDynamic).OrderBy(a => a.FullName, StringComparer.Ordinal).SelectMany(a => a.GetExportedTypes()))
+                    .ToList();
+            }
+        }
+
         public static List<PropertyInfo> GetSimpleProperties(this Type type)
         {
             var properties = type.GetProperties();

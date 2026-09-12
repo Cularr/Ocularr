@@ -11,6 +11,7 @@ namespace NzbDrone.Common.Extensions
 {
     public static class PathExtensions
     {
+        private const string PLUGIN_FOLDER_NAME = "plugins";
         private const string APP_CONFIG_FILE = "config.xml";
         private const string DB = "ocularr.db";
         private const string DB_RESTORE = "ocularr.restore";
@@ -308,6 +309,27 @@ namespace NzbDrone.Common.Extensions
         public static string CleanPath(this string path)
         {
             return Path.Join(path.Split(Path.DirectorySeparatorChar).Select(s => s.Trim()).ToArray());
+        }
+
+        public static string GetPluginPath(this IAppFolderInfo appFolderInfo)
+        {
+            return Path.Combine(GetAppDataPath(appFolderInfo), PLUGIN_FOLDER_NAME);
+        }
+
+        public static List<string> GetPluginAssemblies(this IAppFolderInfo appFolderInfo)
+        {
+            var pluginFolder = appFolderInfo.GetPluginPath();
+
+            if (!Directory.Exists(pluginFolder))
+            {
+                return new List<string>();
+            }
+
+            return Directory.GetDirectories(pluginFolder)
+                .Where(owner => !Path.GetFileName(owner).StartsWith('.'))
+                .SelectMany(owner => Directory.GetDirectories(owner)
+                    .SelectMany(folder => Directory.GetFiles(folder, "Ocularr.Plugin.*.dll").ToList()))
+                .ToList();
         }
 
         public static string GetAppDataPath(this IAppFolderInfo appFolderInfo)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using DryIoc;
 using NzbDrone.Common.EnvironmentInfo;
 
@@ -22,8 +23,11 @@ namespace NzbDrone.Common.Composition.Extensions
 
         public static IContainer AutoAddServices(this IContainer container, List<string> assemblyNames)
         {
-            var assemblies = AssemblyLoader.Load(assemblyNames);
+            return container.AutoAddServices(AssemblyLoader.Load(assemblyNames));
+        }
 
+        public static IContainer AutoAddServices(this IContainer container, IList<Assembly> assemblies)
+        {
             container.RegisterMany(assemblies,
                 serviceTypeCondition: type => type.IsInterface && !string.IsNullOrWhiteSpace(type.FullName) && !type.FullName.StartsWith("System"),
                 reuse: Reuse.Singleton);
@@ -34,6 +38,18 @@ namespace NzbDrone.Common.Composition.Extensions
 
             var knownTypes = new KnownTypes(assemblies.SelectMany(x => x.GetTypes()).ToList());
             container.RegisterInstance(knownTypes);
+
+            return container;
+        }
+
+        public static IContainer SetPluginStatus(this IContainer container, bool enabled)
+        {
+            var pluginStatus = new PluginStatus
+            {
+                Enabled = enabled
+            };
+
+            container.RegisterInstance(pluginStatus);
 
             return container;
         }

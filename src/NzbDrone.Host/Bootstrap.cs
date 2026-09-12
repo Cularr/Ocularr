@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Security;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -15,6 +16,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Logging;
 using NLog;
+using NzbDrone.Common.Composition;
 using NzbDrone.Common.Composition.Extensions;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Exceptions;
@@ -23,8 +25,11 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.Options;
+using NzbDrone.Common.Reflection;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Extensions;
+using Ocularr.Http.ClientSchema;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 using PostgresOptions = NzbDrone.Core.Datastore.PostgresOptions;
@@ -122,14 +127,31 @@ namespace NzbDrone.Host
             bool shouldRestart;
             do
             {
-                var builder = CreateConsoleHostBuilder(args, startupContext);
-                trayCallback?.Invoke(builder);
+                PluginActivator.ActivatePending(new AppFolderInfo(startupContext).GetPluginPath());
 
-                shouldRestart = RunWithRestartCheck(builder.Build());
+                var success = RunHost(args, startupContext, trayCallback, true, out var pluginRefs, out shouldRestart);
+
+                if (!success)
+                {
+                    ClearPluginTypes();
+
+                    if (!PluginLoader.UnloadPlugins(pluginRefs))
+                    {
+                        Logger.Debug("Plugins could not be fully unloaded");
+                    }
+
+                    RunHost(args, startupContext, trayCallback, false, out _, out shouldRestart);
+                }
 
                 if (shouldRestart)
                 {
                     Logger.Info("Application restart requested, reinitializing host");
+                    ClearPluginTypes();
+                    if (!PluginLoader.UnloadPlugins(pluginRefs))
+                    {
+                        Logger.Warn("Plugins could not be fully unloaded before applying plugin changes");
+                    }
+
                     NzbDroneLogger.ResetAllTargets(startupContext, false, true);
                     Thread.Sleep(1000);
                 }
@@ -137,7 +159,37 @@ namespace NzbDrone.Host
             while (shouldRestart);
         }
 
-        public static IHostBuilder CreateConsoleHostBuilder(string[] args, StartupContext context)
+        private static void ClearPluginTypes()
+        {
+            ReflectionExtensions.SetCurrentAssemblies(Enumerable.Empty<Assembly>());
+            TableMapping.RegisterPluginTypes();
+            SchemaBuilder.ClearMappings();
+        }
+
+        private static bool RunHost(string[] args, StartupContext startupContext, Action<IHostBuilder> trayCallback, bool usePlugins, out List<WeakReference> pluginRefs, out bool shouldRestart)
+        {
+            shouldRestart = false;
+            pluginRefs = new List<WeakReference>();
+
+            try
+            {
+                var builder = CreateConsoleHostBuilder(args, startupContext, usePlugins, out pluginRefs);
+                trayCallback?.Invoke(builder);
+
+                using var host = builder.Build();
+                shouldRestart = RunWithRestartCheck(host);
+            }
+            catch (Exception e) when (usePlugins)
+            {
+                Logger.Warn(e, "Error starting with plugins enabled");
+
+                return false;
+            }
+
+            return true;
+        }
+
+        public static IHostBuilder CreateConsoleHostBuilder(string[] args, StartupContext context, bool usePlugins, out List<WeakReference> pluginRefs)
         {
             var config = GetConfiguration(context);
 
@@ -157,6 +209,22 @@ namespace NzbDrone.Host
                 urls.Add(BuildUrl("https", bindAddress, sslPort));
             }
 
+            var assemblies = AssemblyLoader.Load(ASSEMBLIES);
+            var pluginsLoaded = usePlugins;
+            pluginRefs = new List<WeakReference>();
+
+            if (usePlugins)
+            {
+                var (plugins, refs, allLoaded) = PluginLoader.LoadPlugins(new AppFolderInfo(context).GetPluginAssemblies());
+
+                pluginRefs = refs;
+                pluginsLoaded = allLoaded;
+                assemblies = assemblies.Concat(plugins.Where(x => x != null)).ToList();
+            }
+
+            ReflectionExtensions.SetCurrentAssemblies(assemblies.Where(a => a.GetName().Name.StartsWith("Ocularr.Plugin.", StringComparison.Ordinal)));
+            TableMapping.RegisterPluginTypes();
+
             return new HostBuilder()
                 .UseContentRoot(Directory.GetCurrentDirectory())
                 .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithNzbDroneRules())))
@@ -166,7 +234,8 @@ namespace NzbDrone.Host
                 })
                 .ConfigureContainer<IContainer>(c =>
                 {
-                    c.AutoAddServices(Bootstrap.ASSEMBLIES)
+                    c.AutoAddServices(assemblies)
+                        .SetPluginStatus(pluginsLoaded)
                         .AddNzbDroneLogger()
                         .AddDatabase()
                         .AddStartupContext(context);

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Datastore.Converters
                 contract = body.RootElement.GetProperty("name").GetString();
             }
 
-            var impType = typeof(Command).Assembly.FindTypeByName(contract + "Command");
+            var impType = ReflectionExtensions.FindTypeByName<Command>(contract + "Command");
 
             if (impType == null)
             {
