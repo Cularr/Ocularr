@@ -24,7 +24,7 @@
     <File Path="../.editorconfig" />
   </Folder>
   <Folder Name="/Tests/">
-    <!-- <Project Path="NzbDrone.Api.Test/Ocularr.Api.Test.csproj" /> -->
+    <Project Path="NzbDrone.Api.Test/Ocularr.Api.Test.csproj" />
     <!-- <Project Path="NzbDrone.Automation.Test/Ocularr.Automation.Test.csproj" /> -->
     <Project Path="NzbDrone.Common.Test/Ocularr.Common.Test.csproj" />
     <Project Path="NzbDrone.Core.Test/Ocularr.Core.Test.csproj" />
