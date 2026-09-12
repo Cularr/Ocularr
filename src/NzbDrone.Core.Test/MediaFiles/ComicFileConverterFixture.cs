@@ -183,7 +183,6 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             File.Exists(path).Should().BeTrue();
             Directory.GetFiles(_work).Should().HaveCount(1);
-            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -308,7 +307,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 foreach (var (key, data) in entries)
                 {
-                    archive.AddEntry(key, new MemoryStream(data), true);
+                    archive.AddEntry(key, new MemoryStream(data), true, data.Length);
                 }
 
                 archive.SaveTo(path, new SharpCompress.Writers.WriterOptions(SharpCompress.Common.CompressionType.None));
@@ -498,6 +497,38 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_convert_epub_with_cropping_svg_wrapper()
         {
             var path = GivenEpub("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 50 150\"><image width=\"100\" height=\"150\" xlink:href=\"i0.jpg\"/></svg>");
+
+            Subject.ConvertToCbz(path).Should().BeNull();
+        }
+
+        [Test]
+        public void should_not_convert_when_output_would_exceed_free_space()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetAvailableSpace(It.IsAny<string>())).Returns((100L * 1024 * 1024) + 10);
+            var path = GivenTar("chapter.cbt", ("001.jpg", Jpeg(100, 100, 1)));
+
+            Subject.ConvertToCbz(path).Should().BeNull();
+            Directory.GetFiles(_work).Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_not_follow_symlinks_in_folders()
+        {
+            var outside = Path.Combine(TempFolder, "outside.jpg");
+            File.WriteAllBytes(outside, Jpeg(10, 10, 1));
+            var path = Path.Combine(_work, "Ch. 3");
+            Directory.CreateDirectory(path);
+            File.WriteAllBytes(Path.Combine(path, "001.jpg"), Jpeg(10, 10, 2));
+            File.CreateSymbolicLink(Path.Combine(path, "002.jpg"), outside);
+
+            Subject.ConvertToCbz(path).Should().BeNull();
+            File.Exists(path + ".cbz").Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_convert_epub_with_oversized_page()
+        {
+            var path = GivenEpub("<div><img src=\"i0.jpg\"/></div><!--" + new string('x', 3 * 1024 * 1024) + "-->");
 
             Subject.ConvertToCbz(path).Should().BeNull();
         }

@@ -30,6 +30,9 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicFileConverter : IComicFileConverter, IExecute<ConvertSeriesFilesCommand>
     {
         private const string CbzExtension = ".cbz";
+        private const long MaxConvertedBytes = 4L * 1024 * 1024 * 1024;
+        private const long MinFreeSpaceBytes = 100L * 1024 * 1024;
+        private const int MaxFolderDepth = 32;
 
         private static readonly HashSet<string> ConvertibleExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -116,12 +119,20 @@ namespace NzbDrone.Core.MediaFiles
                     return null;
                 }
 
+                var maxBytes = GetMaxBytes(Path.GetDirectoryName(destination));
+
+                if (maxBytes <= 0)
+                {
+                    _logger.Warn("Unable to convert {0}, not enough free space", path);
+                    return null;
+                }
+
                 int pages;
 
-                using (var stream = _diskProvider.OpenWriteStream(partial))
+                using (var stream = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
                 {
-                    pages = WritePages(path, zip);
+                    pages = WritePages(path, new ZipOutput(zip, maxBytes));
                 }
 
                 if (pages == 0 || CountPages(partial) != pages)
@@ -272,7 +283,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (_diskProvider.FolderExists(path))
             {
-                return _diskProvider.GetExtraFiles(path).Empty();
+                return GetSafeFolderFiles(path)?.All(ComicFolder.IsContent) == true;
             }
 
             return _diskProvider.FileExists(path) &&
@@ -280,33 +291,47 @@ namespace NzbDrone.Core.MediaFiles
                    !ComicContainerInspector.IsZip(path);
         }
 
-        private int WritePages(string path, ZipArchive zip)
+        private long GetMaxBytes(string folder)
+        {
+            var free = _diskProvider.GetAvailableSpace(folder);
+            var reserve = Math.Max(MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting * 1024L * 1024L);
+
+            return free.HasValue ? Math.Min(MaxConvertedBytes, free.Value - reserve) : MaxConvertedBytes;
+        }
+
+        private int WritePages(string path, ZipOutput output)
         {
             if (_diskProvider.FolderExists(path))
             {
-                return WriteFolder(path, zip);
+                return WriteFolder(path, output);
             }
 
             return Path.GetExtension(path).ToLowerInvariant() switch
             {
-                ".pdf" => WritePdf(path, zip),
-                ".epub" => WriteEpub(path, zip),
-                _ => _comicArchiveService.CopyToZip(path, zip)
+                ".pdf" => WritePdf(path, output),
+                ".epub" => WriteEpub(path, output),
+                _ => _comicArchiveService.CopyToZip(path, output.Zip, output.MaxBytes)
             };
         }
 
-        private int WriteFolder(string folder, ZipArchive zip)
+        private int WriteFolder(string folder, ZipOutput output)
         {
-            var files = _diskProvider.GetContentFiles(folder).OrderBy(f => f, ComicPageComparer.Instance).ToList();
+            var files = GetSafeFolderFiles(folder);
+
+            if (files == null || files.Sum(_diskProvider.GetFileSize) > output.MaxBytes)
+            {
+                return 0;
+            }
+
             var pages = 0;
 
-            foreach (var file in files)
+            foreach (var file in files.OrderBy(f => f, ComicPageComparer.Instance))
             {
                 var name = folder.GetRelativePath(file).Replace('\\', '/');
                 var isPage = ComicArchiveService.IsImageEntry(name);
 
-                using var source = _diskProvider.OpenReadStream(file);
-                WriteEntry(zip, name, source, isPage);
+                using var source = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+                WriteEntry(output, name, source, isPage);
 
                 pages += isPage ? 1 : 0;
             }
@@ -314,10 +339,61 @@ namespace NzbDrone.Core.MediaFiles
             return pages;
         }
 
-        private int WritePdf(string path, ZipArchive zip)
+        private static List<string> GetSafeFolderFiles(string folder)
+        {
+            var files = new List<string>();
+            var entries = 0;
+            var pending = new Stack<DirectoryVisit>();
+            pending.Push(new DirectoryVisit(new DirectoryInfo(folder), 0));
+
+            while (pending.Count > 0)
+            {
+                var (directory, depth) = pending.Pop();
+
+                if (depth > MaxFolderDepth || directory.LinkTarget != null || directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    return null;
+                }
+
+                foreach (var entry in directory.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, RecurseSubdirectories = false }))
+                {
+                    if (++entries > ArchiveLimits.MaxEntries || entry.LinkTarget != null || entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    {
+                        return null;
+                    }
+
+                    if (entry is DirectoryInfo child)
+                    {
+                        pending.Push(new DirectoryVisit(child, depth + 1));
+                    }
+                    else if (entry is FileInfo file && ComicFolder.IsContent(file.FullName) && file.Length <= ComicImageReader.MaxImageBytes)
+                    {
+                        files.Add(file.FullName);
+                    }
+                    else if (ComicFolder.IsContent(entry.FullName))
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        files.Add(entry.FullName);
+                    }
+                }
+            }
+
+            return files;
+        }
+
+        private int WritePdf(string path, ZipOutput output)
         {
             using var stream = _diskProvider.OpenReadStream(path);
             using var document = PdfDocument.Open(stream);
+
+            if (document.NumberOfPages > ArchiveLimits.MaxEntries || !ComicPdfLayout.IsDocumentSafe(document))
+            {
+                return 0;
+            }
+
             var digits = GetPageNumberDigits(document.NumberOfPages);
 
             for (var number = 1; number <= document.NumberOfPages; number++)
@@ -329,10 +405,10 @@ namespace NzbDrone.Core.MediaFiles
                     return 0;
                 }
 
-                WriteNumberedPage(zip, number, digits, image.Value.Data, image.Value.Extension);
+                WriteNumberedPage(output, number, digits, image.Value.Data, image.Value.Extension);
             }
 
-            WriteComicInfo(zip, new ComicInfoModel
+            WriteComicInfo(output, new ComicInfoModel
             {
                 Title = document.Information.Title.IsNotNullOrWhiteSpace() ? document.Information.Title : null,
                 Writer = document.Information.Author.IsNotNullOrWhiteSpace() ? document.Information.Author : null
@@ -341,11 +417,16 @@ namespace NzbDrone.Core.MediaFiles
             return document.NumberOfPages;
         }
 
-        private int WriteEpub(string path, ZipArchive zip)
+        private int WriteEpub(string path, ZipOutput output)
         {
+            if (!ComicEpubLayout.IsWithinLimits(path, output.MaxBytes))
+            {
+                return 0;
+            }
+
             using var epub = EpubReader.OpenBook(path);
             var readingOrder = epub.GetReadingOrder();
-            var styles = epub.Content?.Css?.Local?.Select(c => c.ReadContent()).ToList() ?? [];
+            var styles = epub.Content?.Css?.Local ?? [];
             var pages = ComicEpubLayout.GetImageOnlyPages(epub.Content?.Images?.Local, readingOrder, styles);
             var otherDocuments = epub.Content?.Html?.Local?.Where(h => h != epub.Content.NavigationHtmlFile && !readingOrder.Any(r => r.FilePath == h.FilePath));
 
@@ -358,10 +439,11 @@ namespace NzbDrone.Core.MediaFiles
 
             for (var i = 0; i < pages.Count; i++)
             {
-                WriteNumberedPage(zip, i + 1, digits, pages[i].ReadContent(), Path.GetExtension(pages[i].FilePath));
+                using var source = pages[i].GetContentStream();
+                WriteEntry(output, (i + 1).ToString().PadLeft(digits, '0') + Path.GetExtension(pages[i].FilePath).ToLowerInvariant(), source, true);
             }
 
-            WriteComicInfo(zip, new ComicInfoModel
+            WriteComicInfo(output, new ComicInfoModel
             {
                 Title = epub.Title.IsNotNullOrWhiteSpace() ? epub.Title : null,
                 Writer = epub.AuthorList?.Count > 0 ? string.Join(", ", epub.AuthorList) : null,
@@ -372,7 +454,7 @@ namespace NzbDrone.Core.MediaFiles
             return pages.Count;
         }
 
-        private void WriteComicInfo(ZipArchive zip, ComicInfoModel comicInfo)
+        private void WriteComicInfo(ZipOutput output, ComicInfoModel comicInfo)
         {
             if (comicInfo.Title == null && comicInfo.Writer == null && comicInfo.LanguageISO == null && comicInfo.Manga == null)
             {
@@ -380,7 +462,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             using var source = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(_comicInfoXmlWriter.Write(comicInfo)));
-            WriteEntry(zip, "ComicInfo.xml", source, false);
+            WriteEntry(output, "ComicInfo.xml", source, false);
         }
 
         private static int GetPageNumberDigits(int pages)
@@ -388,16 +470,16 @@ namespace NzbDrone.Core.MediaFiles
             return Math.Max(3, pages.ToString().Length);
         }
 
-        private static void WriteNumberedPage(ZipArchive zip, int number, int digits, byte[] data, string extension)
+        private static void WriteNumberedPage(ZipOutput output, int number, int digits, byte[] data, string extension)
         {
             using var source = new MemoryStream(data);
-            WriteEntry(zip, number.ToString().PadLeft(digits, '0') + extension.ToLowerInvariant(), source, true);
+            WriteEntry(output, number.ToString().PadLeft(digits, '0') + extension.ToLowerInvariant(), source, true);
         }
 
-        private static void WriteEntry(ZipArchive zip, string name, Stream source, bool isPage)
+        private static void WriteEntry(ZipOutput output, string name, Stream source, bool isPage)
         {
-            using var destination = zip.CreateEntry(name, isPage ? CompressionLevel.NoCompression : CompressionLevel.Optimal).Open();
-            source.CopyTo(destination);
+            using var destination = output.Zip.CreateEntry(name, isPage ? CompressionLevel.NoCompression : CompressionLevel.Optimal).Open();
+            output.Written = ArchiveLimits.Copy(source, destination, output.Written, output.MaxBytes, isPage ? ComicImageReader.MaxImageBytes : ArchiveLimits.MaxTextEntryBytes);
         }
 
         private static int CountPages(string path)
@@ -406,5 +488,20 @@ namespace NzbDrone.Core.MediaFiles
 
             return zip.Entries.Count(e => ComicArchiveService.IsImageEntry(e.FullName));
         }
+
+        private sealed class ZipOutput
+        {
+            public ZipOutput(ZipArchive zip, long maxBytes)
+            {
+                Zip = zip;
+                MaxBytes = maxBytes;
+            }
+
+            public ZipArchive Zip { get; }
+            public long MaxBytes { get; }
+            public long Written { get; set; }
+        }
+
+        private sealed record DirectoryVisit(DirectoryInfo Directory, int Depth);
     }
 }

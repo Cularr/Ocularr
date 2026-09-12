@@ -8,6 +8,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using SharpCompress.Archives;
+using SharpCompress.Common;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -24,7 +25,7 @@ namespace NzbDrone.Core.MediaFiles
         void WriteMetronInfo(string archivePath, MetronInfoModel model);
         void WriteMetadata(string archivePath, ComicInfoModel comicInfo, MetronInfoModel metronInfo);
         bool CanWrite(string archivePath);
-        int CopyToZip(string archivePath, ZipArchive target);
+        int CopyToZip(string archivePath, ZipArchive target, long maxBytes);
     }
 
     public class ComicArchiveService : IComicArchiveService
@@ -435,11 +436,27 @@ namespace NzbDrone.Core.MediaFiles
             return path + "." + Guid.NewGuid().ToString("N") + ".partial";
         }
 
-        public int CopyToZip(string archivePath, ZipArchive target)
+        public int CopyToZip(string archivePath, ZipArchive target, long maxBytes)
         {
             using var archive = OpenArchive(archivePath) ?? throw new InvalidDataException($"Unable to open archive: {archivePath}");
-            var files = archive.Entries.Where(e => !e.IsDirectory && e.Key != null).ToList();
-            var images = files.Where(e => IsImageEntry(e.Key)).OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase).ToList();
+            var files = new List<IArchiveEntry>();
+            var entries = 0;
+
+            foreach (var entry in archive.Entries)
+            {
+                if (++entries > ArchiveLimits.MaxEntries || entry.IsEncrypted || ArchiveLimits.IsLink(entry))
+                {
+                    _logger.Debug("Archive has entries that can't be repacked safely: {0}", archivePath);
+                    return 0;
+                }
+
+                if (!entry.IsDirectory && entry.Key != null)
+                {
+                    files.Add(entry);
+                }
+            }
+
+            var images = files.Where(e => IsImageEntry(e.Key)).ToList();
             var metadata = files.Where(e => CopiedMetadataEntryNames.Contains(GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase)).ToList();
             var names = images.Select(e => GetPlainEntryName(e.Key)).ToList();
             var unknown = files.Where(e => !IsImageEntry(e.Key) &&
@@ -450,23 +467,61 @@ namespace NzbDrone.Core.MediaFiles
             if (unknown.Any() ||
                 names.Any(n => n == null) ||
                 metadata.GroupBy(e => GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1) ||
-                names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count)
+                names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count ||
+                images.Any(e => e.Size > ComicImageReader.MaxImageBytes) ||
+                metadata.Any(e => e.Size > MaxXmlEntryBytes) ||
+                files.Sum(e => Math.Max(e.Size, 0)) > maxBytes)
             {
                 _logger.Debug("Archive has content that can't be repacked unchanged: {0}", archivePath);
                 return 0;
             }
 
+            var wanted = new Dictionary<string, ArchiveEntryDestination>(StringComparer.Ordinal);
+
             for (var i = 0; i < images.Count; i++)
             {
-                CopyEntry(images[i], target, names[i], CompressionLevel.NoCompression);
+                wanted[images[i].Key] = new ArchiveEntryDestination(names[i], true);
             }
 
-            foreach (var group in metadata.GroupBy(e => GetEntryFileName(e.Key), StringComparer.OrdinalIgnoreCase))
+            foreach (var entry in metadata)
             {
-                CopyEntry(group.Single(), target, CopiedMetadataEntryNames.First(n => n.Equals(group.Key, StringComparison.OrdinalIgnoreCase)), CompressionLevel.Optimal);
+                wanted[entry.Key] = new ArchiveEntryDestination(CopiedMetadataEntryNames.First(n => n.Equals(GetEntryFileName(entry.Key), StringComparison.OrdinalIgnoreCase)), false);
             }
 
-            return images.Count;
+            long written = 0;
+            var pages = 0;
+
+            void Copy(IEntry entry, Func<Stream> open)
+            {
+                if (entry.IsDirectory || entry.Key == null || !wanted.Remove(entry.Key, out var copy))
+                {
+                    return;
+                }
+
+                using var input = open();
+                using var output = target.CreateEntry(copy.Name, copy.IsPage ? CompressionLevel.NoCompression : CompressionLevel.Optimal).Open();
+                written = ArchiveLimits.Copy(input, output, written, maxBytes, copy.IsPage ? ComicImageReader.MaxImageBytes : MaxXmlEntryBytes);
+                pages += copy.IsPage ? 1 : 0;
+            }
+
+            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+            {
+                using var reader = archive.ExtractAllEntries();
+
+                while (reader.MoveToNextEntry())
+                {
+                    Copy(reader.Entry, reader.OpenEntryStream);
+                }
+            }
+            else
+            {
+                foreach (var entry in files)
+                {
+                    Copy(entry, entry.OpenEntryStream);
+                }
+            }
+
+            return wanted.Count == 0 ? pages : 0;
         }
 
         public static bool IsImageEntry(string entryKey)
@@ -493,19 +548,11 @@ namespace NzbDrone.Core.MediaFiles
             return MediaFileExtensions.ImageExtensions.Contains(extension);
         }
 
-        private static void CopyEntry(IArchiveEntry entry, ZipArchive target, string name, CompressionLevel compression)
-        {
-            using var source = entry.OpenEntryStream();
-            using var destination = target.CreateEntry(name, compression).Open();
-            source.CopyTo(destination);
-        }
-
         private static string GetPlainEntryName(string entryKey)
         {
             var name = entryKey.Replace('\\', '/');
-            var parts = name.Split('/');
 
-            return parts.Any(p => p is "" or "." or "..") ? null : name;
+            return ArchiveLimits.GetSafeSegments(entryKey) is { } segments && string.Join('/', segments) == name ? name : null;
         }
 
         private MemoryStream ReadFolderXml(string folder, string fileName)
@@ -636,5 +683,7 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         private sealed record ArchiveXml(string Name, string Xml);
+
+        private sealed record ArchiveEntryDestination(string Name, bool IsPage);
     }
 }

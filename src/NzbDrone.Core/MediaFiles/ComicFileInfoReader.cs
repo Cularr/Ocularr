@@ -255,7 +255,11 @@ namespace NzbDrone.Core.MediaFiles
                     model.Writers = info.Author;
                 }
 
-                if (document.NumberOfPages > 0)
+                if (document.NumberOfPages > 0 && !ComicPdfLayout.IsDocumentSafe(document))
+                {
+                    _logger.Warn("PDF content is too complex to read safely: {0}", filename);
+                }
+                else if (document.NumberOfPages > 0)
                 {
                     SamplePdfImages(document, model);
                 }
@@ -279,6 +283,12 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
+                if (!ComicEpubLayout.IsWithinLimits(filename, MaxEpubFileSize))
+                {
+                    _logger.Warn("EPUB has entries that are too large to read safely: {0}", filename);
+                    return model;
+                }
+
                 using var epub = EpubReader.OpenBook(filename);
                 model.Title = epub.Title;
 
