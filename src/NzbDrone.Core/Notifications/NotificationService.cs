@@ -105,6 +105,11 @@ namespace NzbDrone.Core.Notifications
                 return true;
             }
 
+            if (series == null)
+            {
+                _logger.Debug("{0} has tags but the series is unknown. Notification will not be sent", definition.Name);
+                return false;
+            }
 
             if (definition.Tags.Intersect(series.Tags).Any())
             {
@@ -366,7 +371,7 @@ namespace NzbDrone.Core.Notifications
             {
                 Message = mess,
                 Series = series,
-                Quality = message.Chapter?.ParsedWorkInfo.Quality,
+                Quality = message.Chapter?.ParsedWorkInfo?.Quality,
                 Chapter = message.Chapter,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,
@@ -378,7 +383,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleSeries(notification.Definition, message.Chapter.Series))
+                    if (!ShouldHandleSeries(notification.Definition, message.Chapter?.Series))
                     {
                         continue;
                     }
