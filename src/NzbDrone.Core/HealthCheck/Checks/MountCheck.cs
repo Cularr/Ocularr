@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
 using NzbDrone.Common.Disk;
-using NzbDrone.Core.Localization;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {

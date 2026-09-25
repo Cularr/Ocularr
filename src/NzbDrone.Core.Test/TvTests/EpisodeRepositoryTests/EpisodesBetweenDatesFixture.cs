@@ -2,8 +2,8 @@
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 {

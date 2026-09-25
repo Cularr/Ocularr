@@ -5,8 +5,8 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.AutoTagging.Specifications;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.AutoTagging
 {

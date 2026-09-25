@@ -7,12 +7,12 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Subtitles;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Extras.Subtitles

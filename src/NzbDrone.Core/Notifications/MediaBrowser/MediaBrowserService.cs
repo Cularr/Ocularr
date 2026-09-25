@@ -6,8 +6,8 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
-using NzbDrone.Core.Localization;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.Notifications.Emby
 {

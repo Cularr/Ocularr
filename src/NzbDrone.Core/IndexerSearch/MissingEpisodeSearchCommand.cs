@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.IndexerSearch
 {

@@ -8,9 +8,9 @@ using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.Notifications.Plex.Server

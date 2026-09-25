@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
-using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaCover;
 using Sonarr.Api.V5.EpisodeFiles;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;

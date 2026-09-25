@@ -1,9 +1,9 @@
 using System.IO;
 using System.Linq;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Extras.Others;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {

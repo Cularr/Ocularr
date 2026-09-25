@@ -3,6 +3,8 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.History;
 using NzbDrone.Core.Download.TrackedDownloads;
@@ -13,8 +15,6 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Test.Download.TrackedDownloads
 {

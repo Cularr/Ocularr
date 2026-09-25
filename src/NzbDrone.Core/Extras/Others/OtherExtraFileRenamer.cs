@@ -2,8 +2,8 @@
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Extras.Others
 {

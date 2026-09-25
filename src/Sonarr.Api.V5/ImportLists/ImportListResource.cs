@@ -1,5 +1,5 @@
-using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.ImportLists;
 using Sonarr.Api.V5.Provider;
 
 namespace Sonarr.Api.V5.ImportLists;

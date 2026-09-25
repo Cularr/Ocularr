@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.CustomFormats
 {

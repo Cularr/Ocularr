@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Organizer
 {

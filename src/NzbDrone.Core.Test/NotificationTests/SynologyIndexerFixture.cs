@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.Synology;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.NotificationTests

@@ -1,7 +1,7 @@
 using System;
 using Equ;
-using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.ImportLists
 {

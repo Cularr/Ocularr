@@ -3,8 +3,8 @@ using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 {

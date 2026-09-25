@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 {

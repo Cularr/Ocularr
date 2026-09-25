@@ -1,10 +1,10 @@
 using System;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 {

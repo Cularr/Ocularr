@@ -5,8 +5,8 @@ using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Notifications.Xbmc
 {

@@ -4,8 +4,8 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 

@@ -7,12 +7,12 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests

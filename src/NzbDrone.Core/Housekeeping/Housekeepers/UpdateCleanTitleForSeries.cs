@@ -1,6 +1,6 @@
-using System.Linq;
-using NzbDrone.Core.Parser;
+﻿using System.Linq;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {

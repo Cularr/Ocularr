@@ -4,6 +4,8 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Crypto;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.CustomFormats;
@@ -19,8 +21,6 @@ using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
-using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Download.Pending
 {

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
-using NzbDrone.Core.DataAugmentation.Scene;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.DataAugmentation.Scene;
+using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.DataAugmentation.Xem
 {

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.ThingiProvider;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Extras.Metadata
 {

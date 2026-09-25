@@ -1,5 +1,5 @@
-using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaCover;
 
 namespace Sonarr.Api.V5.Series;
 

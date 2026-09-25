@@ -3,8 +3,8 @@ using System.IO;
 using System.Linq;
 using NzbDrone.Common;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Extras.Files;
 
 namespace NzbDrone.Core.Extras
 {

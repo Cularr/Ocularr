@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation.Results;
 using NLog;
-using NzbDrone.Core.Localization;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.Notifications.Xbmc
 {

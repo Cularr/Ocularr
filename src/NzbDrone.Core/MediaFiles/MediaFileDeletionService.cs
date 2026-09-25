@@ -5,6 +5,8 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles.Commands;
@@ -13,8 +15,6 @@ using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {

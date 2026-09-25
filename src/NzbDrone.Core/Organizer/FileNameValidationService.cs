@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentValidation.Results;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Organizer
 {

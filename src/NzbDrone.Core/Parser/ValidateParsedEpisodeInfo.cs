@@ -1,7 +1,7 @@
 using NLog;
 using NzbDrone.Common.Instrumentation;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Parser
 {

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using FluentValidation.Results;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 
 namespace NzbDrone.Core.Notifications.Telegram
 {

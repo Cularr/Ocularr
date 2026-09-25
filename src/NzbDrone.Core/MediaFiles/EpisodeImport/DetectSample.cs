@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using NLog;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.MediaFiles.EpisodeImport
 {

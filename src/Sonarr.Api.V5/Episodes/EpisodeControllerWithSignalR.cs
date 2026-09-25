@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Comic;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.EpisodeFiles;
 using Sonarr.Api.V5.Series;

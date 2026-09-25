@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-using NzbDrone.Core.Extras.Files;
+﻿using System.Collections.Generic;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Extras.Files;
 
 namespace NzbDrone.Core.Extras
 {

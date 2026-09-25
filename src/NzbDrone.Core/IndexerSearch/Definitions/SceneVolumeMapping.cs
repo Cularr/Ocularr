@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.DataAugmentation.Scene;
 
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using FluentAssertions;
 using FluentValidation.Results;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Validation;
 using NzbDrone.Test.Common;
 

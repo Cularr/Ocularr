@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Organizer;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Series;

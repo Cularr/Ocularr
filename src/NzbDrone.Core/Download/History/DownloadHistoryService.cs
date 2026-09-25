@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Download.History
 {

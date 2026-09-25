@@ -5,9 +5,9 @@ using System.Text;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Notifications.Gotify
 {

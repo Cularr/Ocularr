@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {

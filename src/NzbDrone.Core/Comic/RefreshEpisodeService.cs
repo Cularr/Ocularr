@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Comic
 {

@@ -2,8 +2,8 @@ using System;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.Expansive;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.ParserTests
 {

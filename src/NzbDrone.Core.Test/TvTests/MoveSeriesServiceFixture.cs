@@ -5,10 +5,10 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
-using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Commands;
+using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
