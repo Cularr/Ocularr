@@ -23,26 +23,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
         }
 
         [Test]
-        public void should_return_false_if_full_season_result_for_single_episode_search()
+        public void should_return_false_if_full_volume_result_for_single_episode_search()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = true;
+            _remoteEpisode.ParsedEpisodeInfo.FullVolume = true;
 
             Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_not_a_full_season_result()
+        public void should_return_true_if_not_a_full_volume_result()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
+            _remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
 
             Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_full_season_result_for_full_season_search()
+        public void should_return_true_if_full_volume_result_for_full_volume_search()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = true;
-            _searchCriteria.IsSeasonSearch = true;
+            _remoteEpisode.ParsedEpisodeInfo.FullVolume = true;
+            _searchCriteria.IsVolumeSearch = true;
 
             Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
         }

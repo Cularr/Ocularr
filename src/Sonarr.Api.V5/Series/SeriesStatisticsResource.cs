@@ -6,7 +6,7 @@ namespace Sonarr.Api.V5.Series;
 
 public class SeriesStatisticsResource
 {
-    public int SeasonCount { get; set; }
+    public int VolumeCount { get; set; }
     public int EpisodeFileCount { get; set; }
     public int EpisodeCount { get; set; }
     public int TotalEpisodeCount { get; set; }
@@ -32,11 +32,11 @@ public class SeriesStatisticsResource
 
 public static class SeriesStatisticsResourceMapper
 {
-    public static SeriesStatisticsResource ToResource(this SeriesStatistics model, List<SeasonResource>? seasons)
+    public static SeriesStatisticsResource ToResource(this SeriesStatistics model, List<VolumeResource>? volumes)
     {
         return new SeriesStatisticsResource
         {
-            SeasonCount = seasons?.Count(s => s.SeasonNumber > 0) ?? 0,
+            VolumeCount = volumes?.Count(s => s.VolumeNumber > 0) ?? 0,
             EpisodeFileCount = model.EpisodeFileCount,
             EpisodeCount = model.EpisodeCount,
             TotalEpisodeCount = model.TotalEpisodeCount,

@@ -14,14 +14,14 @@ namespace NzbDrone.Core.Parser.Model
         public string SeriesTitle { get; set; }
         public SeriesTitleInfo SeriesTitleInfo { get; set; }
         public QualityModel Quality { get; set; }
-        public int[] SeasonNumbers { get; set; } = [];
+        public int[] VolumeNumbers { get; set; } = [];
 
-        // TODO: Remove this once `SeasonNumbers` replaces `SeasonNumber`
+        // TODO: Remove this once `VolumeNumbers` replaces `VolumeNumber`
         [JsonPropertyOrder(-1)]
-        public int? SeasonNumber
+        public int? VolumeNumber
         {
-            get => SeasonNumbers.Length > 0 ? SeasonNumbers[0] : null;
-            set => SeasonNumbers = value.HasValue ? [value.Value] : [];
+            get => VolumeNumbers.Length > 0 ? VolumeNumbers[0] : null;
+            set => VolumeNumbers = value.HasValue ? [value.Value] : [];
         }
 
         public int[] EpisodeNumbers { get; set; }
@@ -29,17 +29,17 @@ namespace NzbDrone.Core.Parser.Model
         public decimal[] SpecialAbsoluteEpisodeNumbers { get; set; }
         public string AirDate { get; set; }
         public List<Language> Languages { get; set; }
-        public bool FullSeason { get; set; }
-        public bool IsPartialSeason { get; set; }
-        public bool IsMultiSeason => SeasonNumbers.Length > 1;
-        public bool IsSeasonExtra { get; set; }
-        public bool IsSeasonTitle { get; set; }
+        public bool FullVolume { get; set; }
+        public bool IsPartialVolume { get; set; }
+        public bool IsMultiVolume => VolumeNumbers.Length > 1;
+        public bool IsVolumeExtra { get; set; }
+        public bool IsVolumeTitle { get; set; }
         public bool IsSplitEpisode { get; set; }
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
-        public int SeasonPart { get; set; }
+        public int VolumePart { get; set; }
         public string ReleaseTokens { get; set; }
         public int? DailyPart { get; set; }
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Parser.Model
             {
                 return ((AirDate.IsNullOrWhiteSpace() &&
                        SeriesTitle.IsNullOrWhiteSpace() &&
-                       (EpisodeNumbers.Length == 0 || SeasonNumber == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
+                       (EpisodeNumbers.Length == 0 || VolumeNumber == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
                        (EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0);
             }
 
@@ -90,11 +90,11 @@ namespace NzbDrone.Core.Parser.Model
             }
         }
 
-        public bool IsPossibleSceneSeasonSpecial
+        public bool IsPossibleSceneVolumeSpecial
         {
             get
             {
-                return SeasonNumber.HasValue && SeasonNumber != 0 && EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0;
+                return VolumeNumber.HasValue && VolumeNumber != 0 && EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0;
             }
 
             private set
@@ -116,9 +116,9 @@ namespace NzbDrone.Core.Parser.Model
                     return Model.ReleaseType.SingleEpisode;
                 }
 
-                if (FullSeason)
+                if (FullVolume)
                 {
-                    return Model.ReleaseType.SeasonPack;
+                    return Model.ReleaseType.VolumePack;
                 }
 
                 return Model.ReleaseType.Unknown;
@@ -133,20 +133,20 @@ namespace NzbDrone.Core.Parser.Model
             {
                 episodeString = string.Format("{0}", AirDate);
             }
-            else if (FullSeason)
+            else if (FullVolume)
             {
-                if (IsMultiSeason)
+                if (IsMultiVolume)
                 {
-                    episodeString = string.Format("Season {0:00}-{1:00}", SeasonNumbers.First(), SeasonNumbers.Last());
+                    episodeString = string.Format("Volume {0:00}-{1:00}", VolumeNumbers.First(), VolumeNumbers.Last());
                 }
                 else
                 {
-                    episodeString = SeasonNumber.HasValue ? string.Format("Season {0:00}", SeasonNumber) : "[Unknown Season]";
+                    episodeString = VolumeNumber.HasValue ? string.Format("Volume {0:00}", VolumeNumber) : "[Unknown Volume]";
                 }
             }
             else if (EpisodeNumbers != null && EpisodeNumbers.Any())
             {
-                episodeString = string.Format("S{0:00}E{1}", SeasonNumber, string.Join("-", EpisodeNumbers.Select(c => c.ToString("00"))));
+                episodeString = string.Format("S{0:00}E{1}", VolumeNumber, string.Join("-", EpisodeNumbers.Select(c => c.ToString("00"))));
             }
             else if (AbsoluteEpisodeNumbers != null && AbsoluteEpisodeNumbers.Any())
             {
@@ -154,9 +154,9 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (Special)
             {
-                if (SeasonNumber.HasValue && SeasonNumber != 0)
+                if (VolumeNumber.HasValue && VolumeNumber != 0)
                 {
-                    episodeString = string.Format("[Unknown Season {0:00} Special]", SeasonNumber);
+                    episodeString = string.Format("[Unknown Volume {0:00} Special]", VolumeNumber);
                 }
                 else
                 {

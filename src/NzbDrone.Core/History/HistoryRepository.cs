@@ -15,7 +15,7 @@ namespace NzbDrone.Core.History
         EpisodeHistory MostRecentForDownloadId(string downloadId);
         List<EpisodeHistory> FindByDownloadId(string downloadId);
         List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
+        List<EpisodeHistory> GetByVolume(int seriesId, int volumeNumber, EpisodeHistoryEventType? eventType);
         List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
         List<EpisodeHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
         void DeleteForSeries(List<int> seriesIds);
@@ -66,12 +66,12 @@ namespace NzbDrone.Core.History
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<EpisodeHistory> GetByVolume(int seriesId, int volumeNumber, EpisodeHistoryEventType? eventType)
         {
             var builder = Builder()
                 .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
                 .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.SeasonNumber == seasonNumber);
+                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.VolumeNumber == volumeNumber);
 
             if (eventType.HasValue)
             {

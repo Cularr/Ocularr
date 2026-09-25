@@ -9,7 +9,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         List<EpisodeFile> GetFilesBySeries(int seriesId);
         List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
+        List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<EpisodeFile> GetFilesWithoutMediaInfo();
         List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
         void DeleteForSeries(List<int> seriesIds);
@@ -32,9 +32,9 @@ namespace NzbDrone.Core.MediaFiles
             return Query(c => seriesIds.Contains(c.SeriesId)).ToList();
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
-            return Query(c => c.SeriesId == seriesId && c.SeasonNumber == seasonNumber).ToList();
+            return Query(c => c.SeriesId == seriesId && c.VolumeNumber == volumeNumber).ToList();
         }
 
         public List<EpisodeFile> GetFilesWithoutMediaInfo()

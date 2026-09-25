@@ -42,10 +42,10 @@ public class ParseController : Controller
 
         var parsedEpisodeInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
-        // Try to parse a season title if previous parsing failed and we're not dealing with a path.
+        // Try to parse a volume title if previous parsing failed and we're not dealing with a path.
         if (parsedEpisodeInfo == null && path.IsNullOrWhiteSpace())
         {
-            parsedEpisodeInfo = Parser.ParseSeasonTitle(title);
+            parsedEpisodeInfo = Parser.ParseVolumeTitle(title);
         }
 
         if (parsedEpisodeInfo == null)

@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Organizer
                 return validationFailure;
             }
 
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
             {
                 return validationFailure;
             }
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
             {
                 return validationFailure;
             }
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
             {
                 return validationFailure;
             }
@@ -98,9 +98,9 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        private bool ValidateSeasonAndEpisodeNumbers(List<Episode> episodes, ParsedEpisodeInfo parsedEpisodeInfo)
+        private bool ValidateVolumeAndEpisodeNumbers(List<Episode> episodes, ParsedEpisodeInfo parsedEpisodeInfo)
         {
-            if (parsedEpisodeInfo.SeasonNumber != episodes.First().SeasonNumber ||
+            if (parsedEpisodeInfo.VolumeNumber != episodes.First().VolumeNumber ||
                 !parsedEpisodeInfo.EpisodeNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.EpisodeNumber).OrderBy(e => e)))
             {
                 return false;

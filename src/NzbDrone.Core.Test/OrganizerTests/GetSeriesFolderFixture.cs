@@ -2,7 +2,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.OrganizerTests
 {

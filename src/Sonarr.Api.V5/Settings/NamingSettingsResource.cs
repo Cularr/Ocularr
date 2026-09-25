@@ -13,6 +13,6 @@ public class NamingSettingsResource : RestResource
     public string? DailyEpisodeFormat { get; set; }
     public string? AnimeEpisodeFormat { get; set; }
     public string? SeriesFolderFormat { get; set; }
-    public string? SeasonFolderFormat { get; set; }
+    public string? VolumeFolderFormat { get; set; }
     public string? SpecialsFolderFormat { get; set; }
 }

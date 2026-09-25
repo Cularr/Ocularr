@@ -8,7 +8,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                         {
                             Builder<Episode>.CreateNew()
                                             .With(e => e.Title = "Episode Title 1")
-                                            .With(e => e.SeasonNumber = 1)
+                                            .With(e => e.VolumeNumber = 1)
                                             .With(e => e.EpisodeNumber = 1)
                                             .Build()
                         };
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episodeFile.Quality.Quality = Quality.Bluray1080p;
             _episodeFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:12}";
 
             var result = Subject.BuildFileName(_episodes, _series, _episodeFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episodeFile.Quality.Quality = Quality.Bluray1080p;
             _episodeFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:-17}";
 
             var result = Subject.BuildFileName(_episodes, _series, _episodeFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);

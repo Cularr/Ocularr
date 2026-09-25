@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             _logger = logger;
         }
 
-        private static readonly Regex SeasonImagesRegex = new Regex(@"^(season (?<season>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex VolumeImagesRegex = new Regex(@"^(volume (?<volume>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static List<string> ValidCertification = new List<string> { "G", "NC-17", "PG", "PG-13", "R", "UR", "UNRATED", "NR", "TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "TV-PG", "TV-14", "TV-MA" };
 
         public override string Name => "Roksbox";
@@ -72,22 +72,22 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                                RelativePath = series.Path.GetRelativePath(path)
                            };
 
-            // Series and season images are both named folder.jpg, only season ones sit in season folders
+            // Series and volume images are both named folder.jpg, only volume ones sit in volume folders
             if (Path.GetFileNameWithoutExtension(filename).Equals(parentdir.Name, StringComparison.InvariantCultureIgnoreCase))
             {
-                var seasonMatch = SeasonImagesRegex.Match(parentdir.Name);
+                var volumeMatch = VolumeImagesRegex.Match(parentdir.Name);
 
-                if (seasonMatch.Success)
+                if (volumeMatch.Success)
                 {
-                    metadata.Type = MetadataType.SeasonImage;
+                    metadata.Type = MetadataType.VolumeImage;
 
-                    if (seasonMatch.Groups["specials"].Success)
+                    if (volumeMatch.Groups["specials"].Success)
                     {
-                        metadata.SeasonNumber = 0;
+                        metadata.VolumeNumber = 0;
                     }
                     else
                     {
-                        metadata.SeasonNumber = Convert.ToInt32(seasonMatch.Groups["season"].Value);
+                        metadata.VolumeNumber = Convert.ToInt32(volumeMatch.Groups["volume"].Value);
                     }
 
                     return metadata;
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             var parseResult = Parser.Parser.ParseTitle(filename);
 
             if (parseResult != null &&
-                !parseResult.FullSeason)
+                !parseResult.FullVolume)
             {
                 var extension = Path.GetExtension(filename).ToLowerInvariant();
 
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     var doc = new XDocument();
 
                     var details = new XElement("video");
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.SeasonNumber, episode.EpisodeNumber, episode.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
                     details.Add(new XElement("year", episode.AirDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
                     var actors = string.Join(" , ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, series.Actors.Count)));
@@ -201,31 +201,31 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             return new List<ImageFileResult> { new ImageFileResult(destination, source) };
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
         {
-            if (!Settings.SeasonImages)
+            if (!Settings.VolumeImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var seasonFolders = GetSeasonFolders(series);
+            var volumeFolders = GetVolumeFolders(series);
 
-            if (!seasonFolders.TryGetValue(season.SeasonNumber, out var seasonFolder))
+            if (!volumeFolders.TryGetValue(volume.VolumeNumber, out var volumeFolder))
             {
-                _logger.Trace("Failed to find season folder for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find volume folder for series {0}, volume {1}.", series.Title, volume.VolumeNumber);
                 return new List<ImageFileResult>();
             }
 
-            // Roksbox only supports one season image, so first of all try for poster otherwise just use whatever is first in the collection
-            var image = season.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? season.Images.FirstOrDefault();
+            // Roksbox only supports one volume image, so first of all try for poster otherwise just use whatever is first in the collection
+            var image = volume.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? volume.Images.FirstOrDefault();
             if (image == null)
             {
-                _logger.Trace("Failed to find suitable season image for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find suitable volume image for series {0}, volume {1}.", series.Title, volume.VolumeNumber);
                 return new List<ImageFileResult>();
             }
 
-            var filename = Path.GetFileName(seasonFolder) + ".jpg";
-            var path = series.Path.GetRelativePath(Path.Combine(series.Path, seasonFolder, filename));
+            var filename = Path.GetFileName(volumeFolder) + ".jpg";
+            var path = series.Path.GetRelativePath(Path.Combine(series.Path, volumeFolder, filename));
 
             return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
         }
@@ -258,32 +258,32 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             return Path.ChangeExtension(episodeFilePath, "jpg");
         }
 
-        private Dictionary<int, string> GetSeasonFolders(Series series)
+        private Dictionary<int, string> GetVolumeFolders(Series series)
         {
-            var seasonFolderMap = new Dictionary<int, string>();
+            var volumeFolderMap = new Dictionary<int, string>();
 
             foreach (var folder in _diskProvider.GetDirectories(series.Path))
             {
                 var directoryinfo = new DirectoryInfo(folder);
-                var seasonMatch = SeasonImagesRegex.Match(directoryinfo.Name);
+                var volumeMatch = VolumeImagesRegex.Match(directoryinfo.Name);
 
-                if (seasonMatch.Success)
+                if (volumeMatch.Success)
                 {
-                    var seasonNumber = seasonMatch.Groups["season"].Value;
+                    var volumeNumber = volumeMatch.Groups["volume"].Value;
 
-                    if (seasonNumber.Contains("specials"))
+                    if (volumeNumber.Contains("specials"))
                     {
-                        seasonFolderMap[0] = folder;
+                        volumeFolderMap[0] = folder;
                     }
                     else
                     {
-                        if (int.TryParse(seasonNumber, out var matchedSeason))
+                        if (int.TryParse(volumeNumber, out var matchedVolume))
                         {
-                            seasonFolderMap[matchedSeason] = folder;
+                            volumeFolderMap[matchedVolume] = folder;
                         }
                         else
                         {
-                            _logger.Debug("Failed to parse season number from {0} for series {1}.", folder, series.Title);
+                            _logger.Debug("Failed to parse volume number from {0} for series {1}.", folder, series.Title);
                         }
                     }
                 }
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                 }
             }
 
-            return seasonFolderMap;
+            return volumeFolderMap;
         }
     }
 }

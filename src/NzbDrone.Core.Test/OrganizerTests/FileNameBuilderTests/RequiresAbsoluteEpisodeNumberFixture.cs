@@ -3,7 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode = Builder<Episode>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
+                            .With(e => e.VolumeNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_false_when_absolute_episode_number_is_not_part_of_the_pattern()
         {
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
+            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
             Subject.RequiresAbsoluteEpisodeNumber().Should().BeFalse();
         }
 

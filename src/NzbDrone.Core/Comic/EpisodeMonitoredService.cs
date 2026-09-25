@@ -40,50 +40,50 @@ namespace NzbDrone.Core.Comic
                 return;
             }
 
-            // Skip episode level monitoring and use season information when series was added
+            // Skip episode level monitoring and use volume information when series was added
             if (monitoringOptions.Monitor == MonitorTypes.Skip)
             {
                 return;
             }
 
-            var firstSeason = series.Seasons.Select(s => s.SeasonNumber).Where(s => s > 0).MinOrDefault();
-            var lastSeason = series.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
+            var firstVolume = series.Volumes.Select(s => s.VolumeNumber).Where(s => s > 0).MinOrDefault();
+            var lastVolume = series.Volumes.Select(s => s.VolumeNumber).MaxOrDefault();
 
             _logger.Debug("[{0}] Setting episode monitored status to {1}", series.Title, monitoringOptions.Monitor);
 
-            var monitoredSeasons = _episodeService.SetEpisodeMonitoredBySeries(series.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
+            var monitoredVolumes = _episodeService.SetEpisodeMonitoredBySeries(series.Id, monitoringOptions.Monitor, firstVolume, lastVolume);
 
-            foreach (var season in series.Seasons)
+            foreach (var volume in series.Volumes)
             {
-                var seasonNumber = season.SeasonNumber;
+                var volumeNumber = volume.VolumeNumber;
 
-                // Monitor the last season when:
+                // Monitor the last volume when:
                 // - Not specials
-                // - The latest season
+                // - The latest volume
                 // - Set to monitor all episodes
                 // - Set to monitor future episodes and series is continuing or not yet aired
-                if (seasonNumber > 0 &&
-                    seasonNumber == lastSeason &&
+                if (volumeNumber > 0 &&
+                    volumeNumber == lastVolume &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
                      (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is SeriesStatusType.Continuing or SeriesStatusType.Upcoming)))
                 {
-                    season.Monitored = true;
+                    volume.Monitored = true;
                 }
-                else if (seasonNumber == firstSeason && monitoringOptions.Monitor == MonitorTypes.Pilot)
+                else if (volumeNumber == firstVolume && monitoringOptions.Monitor == MonitorTypes.Pilot)
                 {
-                    // Don't monitor season 1 if only the pilot episode is monitored
-                    season.Monitored = false;
+                    // Don't monitor volume 1 if only the pilot episode is monitored
+                    volume.Monitored = false;
                 }
-                else if (monitoredSeasons.Contains(seasonNumber))
+                else if (monitoredVolumes.Contains(volumeNumber))
                 {
-                    // Monitor the season if it has any monitor episodes
-                    season.Monitored = true;
+                    // Monitor the volume if it has any monitor episodes
+                    volume.Monitored = true;
                 }
 
-                // Don't monitor the season
+                // Don't monitor the volume
                 else
                 {
-                    season.Monitored = false;
+                    volume.Monitored = false;
                 }
             }
 
@@ -118,28 +118,28 @@ namespace NzbDrone.Core.Comic
                 ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
             }
 
-            var lastSeason = series.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
+            var lastVolume = series.Volumes.Select(s => s.VolumeNumber).MaxOrDefault();
 
-            foreach (var s in series.Seasons)
+            foreach (var s in series.Volumes)
             {
-                var season = s;
+                var volume = s;
 
-                // If the season is unmonitored we should unmonitor all episodes in that season
+                // If the volume is unmonitored we should unmonitor all episodes in that volume
 
-                if (!season.Monitored)
+                if (!volume.Monitored)
                 {
-                    _logger.Debug("Unmonitoring all episodes in season {0}", season.SeasonNumber);
-                    ToggleEpisodesMonitoredState(episodes.Where(e => e.SeasonNumber == season.SeasonNumber), false);
+                    _logger.Debug("Unmonitoring all episodes in volume {0}", volume.VolumeNumber);
+                    ToggleEpisodesMonitoredState(episodes.Where(e => e.VolumeNumber == volume.VolumeNumber), false);
                 }
 
-                // If the season is not the latest season and all it's episodes are unmonitored the season will be unmonitored
+                // If the volume is not the latest volume and all it's episodes are unmonitored the volume will be unmonitored
 
-                if (season.SeasonNumber < lastSeason)
+                if (volume.VolumeNumber < lastVolume)
                 {
-                    if (episodes.Where(e => e.SeasonNumber == season.SeasonNumber).All(e => !e.Monitored))
+                    if (episodes.Where(e => e.VolumeNumber == volume.VolumeNumber).All(e => !e.Monitored))
                     {
-                        _logger.Debug("Unmonitoring season {0} because all episodes are not monitored", season.SeasonNumber);
-                        season.Monitored = false;
+                        _logger.Debug("Unmonitoring volume {0} because all episodes are not monitored", volume.VolumeNumber);
+                        volume.Monitored = false;
                     }
                 }
             }

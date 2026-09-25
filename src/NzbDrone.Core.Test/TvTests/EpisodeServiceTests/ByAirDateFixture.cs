@@ -5,7 +5,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 {
@@ -15,11 +15,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         private const int SERIES_ID = 1;
         private const string AIR_DATE = "2014-04-02";
 
-        private Episode CreateEpisode(int seasonNumber, int episodeNumber)
+        private Episode CreateEpisode(int volumeNumber, int episodeNumber)
         {
             var episode = Builder<Episode>.CreateNew()
                                           .With(e => e.SeriesId = 1)
-                                          .With(e => e.SeasonNumber = seasonNumber)
+                                          .With(e => e.VolumeNumber = volumeNumber)
                                           .With(e => e.EpisodeNumber = episodeNumber)
                                           .With(e => e.AirDate = AIR_DATE)
                                           .BuildNew();

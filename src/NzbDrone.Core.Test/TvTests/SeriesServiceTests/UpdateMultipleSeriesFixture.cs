@@ -8,7 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
                 .All()
                 .With(s => s.QualityProfileId = 1)
                 .With(s => s.Monitored)
-                .With(s => s.SeasonFolder)
+                .With(s => s.VolumeFolder)
                 .With(s => s.Path = @"C:\Test\name".AsOsAgnostic())
                 .With(s => s.RootFolderPath = "")
                 .Build().ToList();

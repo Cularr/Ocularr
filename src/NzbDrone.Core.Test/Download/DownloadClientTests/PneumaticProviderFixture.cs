@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             _remoteEpisode.Release.DownloadUrl = _nzbUrl;
 
             _remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
+            _remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
 
             _indexer = new TestIndexer(Mocker.Resolve<IHttpClient>(),
                 Mocker.Resolve<IIndexerStatusService>(),
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         }
 
         [Test]
-        public void should_throw_if_full_season_download()
+        public void should_throw_if_full_volume_download()
         {
-            _remoteEpisode.Release.Title = "30 Rock - Season 1";
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = true;
+            _remoteEpisode.Release.Title = "30 Rock - Volume 1";
+            _remoteEpisode.ParsedEpisodeInfo.FullVolume = true;
 
             Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteEpisode, _indexer));
         }

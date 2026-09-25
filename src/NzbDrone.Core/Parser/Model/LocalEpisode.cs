@@ -46,27 +46,27 @@ namespace NzbDrone.Core.Parser.Model
         public List<string> PossibleExtraFiles { get; set; }
         public SubtitleTitleInfo SubtitleInfo { get; set; }
 
-        public int SeasonNumber
+        public int VolumeNumber
         {
             get
             {
-                var seasons = Episodes.Select(c => c.SeasonNumber).Distinct().ToList();
+                var volumes = Episodes.Select(c => c.VolumeNumber).Distinct().ToList();
 
-                if (seasons.Empty())
+                if (volumes.Empty())
                 {
-                    throw new InvalidSeasonException("Expected one season, but found none");
+                    throw new InvalidVolumeException("Expected one volume, but found none");
                 }
 
-                if (seasons.Count > 1)
+                if (volumes.Count > 1)
                 {
-                    throw new InvalidSeasonException("Expected one season, but found {0} ({1})", seasons.Count, string.Join(", ", seasons));
+                    throw new InvalidVolumeException("Expected one volume, but found {0} ({1})", volumes.Count, string.Join(", ", volumes));
                 }
 
-                return seasons.Single();
+                return volumes.Single();
             }
         }
 
-        public bool IsSpecial => SeasonNumber == 0;
+        public bool IsSpecial => VolumeNumber == 0;
 
         public override string ToString()
         {
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Parser.Model
                 Quality = Quality,
                 MediaInfo = MediaInfo,
                 Series = Series,
-                SeasonNumber = SeasonNumber,
+                VolumeNumber = VolumeNumber,
                 Episodes = Episodes,
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,

@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Create.TableForModel("ExtraFiles")
                   .WithColumn("SeriesId").AsInt32().NotNullable()
-                  .WithColumn("SeasonNumber").AsInt32().NotNullable()
+                  .WithColumn("VolumeNumber").AsInt32().NotNullable()
                   .WithColumn("EpisodeFileId").AsInt32().NotNullable()
                   .WithColumn("RelativePath").AsString().NotNullable()
                   .WithColumn("Extension").AsString().NotNullable()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("SubtitleFiles")
                   .WithColumn("SeriesId").AsInt32().NotNullable()
-                  .WithColumn("SeasonNumber").AsInt32().NotNullable()
+                  .WithColumn("VolumeNumber").AsInt32().NotNullable()
                   .WithColumn("EpisodeFileId").AsInt32().NotNullable()
                   .WithColumn("RelativePath").AsString().NotNullable()
                   .WithColumn("Extension").AsString().NotNullable()
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Datastore.Migration
         public int Id { get; set; }
         public int SeriesId { get; set; }
         public int? EpisodeFileId { get; set; }
-        public int? SeasonNumber { get; set; }
+        public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }
         public DateTime LastUpdated { get; set; }

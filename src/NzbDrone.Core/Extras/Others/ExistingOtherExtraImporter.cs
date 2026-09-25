@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Extras.Others
                 var extraFile = new OtherExtraFile
                 {
                     SeriesId = series.Id,
-                    SeasonNumber = localEpisode.SeasonNumber,
+                    VolumeNumber = localEpisode.VolumeNumber,
                     EpisodeFileId = localEpisode.Episodes.First().EpisodeFileId,
                     RelativePath = series.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension

@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Comic
                 var episodes = _episodeService.GetEpisodeBySeries(series.Id);
 
                 var atLeastOneAiredEpisodeWithoutTitle = episodes.Any(e =>
-                    e.SeasonNumber > 0 &&
+                    e.VolumeNumber > 0 &&
                     e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 

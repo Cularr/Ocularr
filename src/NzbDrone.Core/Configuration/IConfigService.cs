@@ -44,9 +44,9 @@ namespace NzbDrone.Core.Configuration
         EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
         string UserRejectedExtensions { get; set; }
 
-        // Season Pack Upgrade (Media Management)
-        SeasonPackUpgradeType SeasonPackUpgrade { get; set; }
-        double SeasonPackUpgradeThreshold { get; set; }
+        // Volume Pack Upgrade (Media Management)
+        VolumePackUpgradeType VolumePackUpgrade { get; set; }
+        double VolumePackUpgradeThreshold { get; set; }
 
         // Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }

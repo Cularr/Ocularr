@@ -5,7 +5,7 @@ using Dapper;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Statistics;
 
@@ -39,10 +39,10 @@ public class StatisticsRepository : IStatisticsRepository
             CompletedSeriesBuilder(currentDate, seriesFilter),
             _selectEpisodesTemplate,
             @"COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
-        var seasonCounts = QueryGrouped<SeasonCounts>(
-            SeasonsBuilder(currentDate, seriesFilter),
+        var volumeCounts = QueryGrouped<VolumeCounts>(
+            VolumesBuilder(currentDate, seriesFilter),
             _selectEpisodesTemplate,
-            @"COUNT(*) AS SeasonCount, COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeasonCount");
+            @"COUNT(*) AS VolumeCount, COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedVolumeCount");
         var episodeCounts = QuerySingle<EpisodeCounts>(EpisodesBuilder(currentDate, seriesFilter), _selectEpisodesTemplate);
         var episodeFileCounts = QuerySingle<EpisodeFileCounts>(EpisodeFilesBuilder(seriesFilter), _selectEpisodeFilesTemplate);
         var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
@@ -63,8 +63,8 @@ public class StatisticsRepository : IStatisticsRepository
             StandardSeriesCount = seriesCounts.StandardSeriesCount,
             DailySeriesCount = seriesCounts.DailySeriesCount,
             AnimeSeriesCount = seriesCounts.AnimeSeriesCount,
-            SeasonCount = seasonCounts.SeasonCount,
-            CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
+            VolumeCount = volumeCounts.VolumeCount,
+            CompletedVolumeCount = volumeCounts.CompletedVolumeCount,
             TotalEpisodeCount = episodeCounts.TotalEpisodeCount,
             MonitoredEpisodeCount = episodeCounts.MonitoredEpisodeCount,
             DownloadedEpisodeCount = episodeCounts.DownloadedEpisodeCount,
@@ -274,11 +274,11 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder SeasonsBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder VolumesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
         var builder = EpisodeProgressBuilder(currentDate)
-            .Where(@"""Episodes"".""SeasonNumber"" > 0")
-            .GroupBy(@"""Episodes"".""SeriesId"", ""Episodes"".""SeasonNumber""");
+            .Where(@"""Episodes"".""VolumeNumber"" > 0")
+            .GroupBy(@"""Episodes"".""SeriesId"", ""Episodes"".""VolumeNumber""");
 
         if (seriesFilter != null)
         {
@@ -486,10 +486,10 @@ public class StatisticsRepository : IStatisticsRepository
         public int CompletedSeriesCount { get; set; }
     }
 
-    private class SeasonCounts
+    private class VolumeCounts
     {
-        public int SeasonCount { get; set; }
-        public int CompletedSeasonCount { get; set; }
+        public int VolumeCount { get; set; }
+        public int CompletedVolumeCount { get; set; }
     }
 
     private class EpisodeCounts

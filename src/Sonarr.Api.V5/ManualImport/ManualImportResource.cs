@@ -20,7 +20,7 @@ public class ManualImportResource : RestResource
     public string? Name { get; set; }
     public long Size { get; set; }
     public SeriesResource? Series { get; set; }
-    public int? SeasonNumber { get; set; }
+    public int? VolumeNumber { get; set; }
     public List<EpisodeResource> Episodes { get; set; } = [];
     public int? EpisodeFileId { get; set; }
     public string? ReleaseGroup { get; set; }
@@ -51,7 +51,7 @@ public static class ManualImportResourceMapper
             Name = model.Name,
             Size = model.Size,
             Series = model.Series?.ToResource(),
-            SeasonNumber = model.SeasonNumber,
+            VolumeNumber = model.VolumeNumber,
             Episodes = model.Episodes?.ToResource() ?? [],
             EpisodeFileId = model.EpisodeFileId,
             ReleaseGroup = model.ReleaseGroup,

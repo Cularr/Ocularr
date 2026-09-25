@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seriesIndex" });
             Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seriesEditor" });
-            Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seasonPass" });
+            Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "volumePass" });
         }
     }
 }

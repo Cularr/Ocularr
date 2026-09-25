@@ -13,24 +13,24 @@ namespace NzbDrone.Core.Comic
 {
     public interface IEpisodeRepository : IBasicRepository<Episode>
     {
-        Episode Find(int seriesId, int season, int episodeNumber);
+        Episode Find(int seriesId, int volume, int episodeNumber);
         Episode Find(int seriesId, int absoluteEpisodeNumber);
         List<Episode> Find(int seriesId, string date);
         List<Episode> GetEpisodes(int seriesId);
-        List<Episode> GetEpisodes(int seriesId, int seasonNumber);
+        List<Episode> GetEpisodes(int seriesId, int volumeNumber);
         List<Episode> GetEpisodesBySeriesIds(List<int> seriesIds);
-        List<Episode> GetEpisodesBySceneSeason(int seriesId, int sceneSeasonNumber);
+        List<Episode> GetEpisodesBySceneVolume(int seriesId, int sceneVolumeNumber);
         List<Episode> GetEpisodeByFileId(int fileId);
         List<Episode> EpisodesWithFiles(int seriesId);
         PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Episode> EpisodesWhereCutoffUnmet(PagingSpec<Episode> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
-        List<Episode> FindEpisodesBySceneNumbering(int seriesId, int seasonNumber, int episodeNumber);
+        List<Episode> FindEpisodesBySceneNumbering(int seriesId, int volumeNumber, int episodeNumber);
         List<Episode> FindEpisodesBySceneNumbering(int seriesId, int sceneAbsoluteEpisodeNumber);
         List<Episode> EpisodesBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitoredFlat(Episode episode, bool monitored);
-        void SetMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
+        void SetMonitoredByVolume(int seriesId, int volumeNumber, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
-        List<int> SetMonitored(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        List<int> SetMonitored(int seriesId, MonitorTypes monitor, int firstVolume, int lastVolume);
         void SetFileId(Episode episode, int fileId);
         void ClearFileId(Episode episode, bool unmonitor);
     }
@@ -52,9 +52,9 @@ namespace NzbDrone.Core.Comic
                 return episode;
             });
 
-        public Episode Find(int seriesId, int season, int episodeNumber)
+        public Episode Find(int seriesId, int volume, int episodeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SeasonNumber == season && s.EpisodeNumber == episodeNumber)
+            return Query(s => s.SeriesId == seriesId && s.VolumeNumber == volume && s.EpisodeNumber == episodeNumber)
                                .SingleOrDefault();
         }
 
@@ -74,9 +74,9 @@ namespace NzbDrone.Core.Comic
             return Query(s => s.SeriesId == seriesId).ToList();
         }
 
-        public List<Episode> GetEpisodes(int seriesId, int seasonNumber)
+        public List<Episode> GetEpisodes(int seriesId, int volumeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SeasonNumber == seasonNumber).ToList();
+            return Query(s => s.SeriesId == seriesId && s.VolumeNumber == volumeNumber).ToList();
         }
 
         public List<Episode> GetEpisodesBySeriesIds(List<int> seriesIds)
@@ -84,9 +84,9 @@ namespace NzbDrone.Core.Comic
             return Query(s => seriesIds.Contains(s.SeriesId)).ToList();
         }
 
-        public List<Episode> GetEpisodesBySceneSeason(int seriesId, int seasonNumber)
+        public List<Episode> GetEpisodesBySceneVolume(int seriesId, int volumeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SceneSeasonNumber == seasonNumber).ToList();
+            return Query(s => s.SeriesId == seriesId && s.SceneVolumeNumber == volumeNumber).ToList();
         }
 
         public List<Episode> GetEpisodeByFileId(int fileId)
@@ -112,36 +112,36 @@ namespace NzbDrone.Core.Comic
         public PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
             var currentTime = DateTime.UtcNow;
-            var startingSeasonNumber = 1;
+            var startingVolumeNumber = 1;
 
             if (includeSpecials)
             {
-                startingSeasonNumber = 0;
+                startingVolumeNumber = 0;
             }
 
-            pagingSpec.Records = GetPagedRecords(EpisodesWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags), pagingSpec, PagedQuery);
-            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags).SelectCountDistinct<Episode>(x => x.Id), pagingSpec);
+            pagingSpec.Records = GetPagedRecords(EpisodesWithoutFilesBuilder(currentTime, startingVolumeNumber, seriesTags), pagingSpec, PagedQuery);
+            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWithoutFilesBuilder(currentTime, startingVolumeNumber, seriesTags).SelectCountDistinct<Episode>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
 
         public PagingSpec<Episode> EpisodesWhereCutoffUnmet(PagingSpec<Episode> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null)
         {
-            var startingSeasonNumber = includeSpecials ? 0 : 1;
+            var startingVolumeNumber = includeSpecials ? 0 : 1;
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
 
-            pagingSpec.Records = GetPagedRecords(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingVolumeNumber, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Episode))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality).Select(typeof(Episode)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingVolumeNumber, seriesTags, quality, sortingByQuality).Select(typeof(Episode)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
 
-        public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int seasonNumber, int episodeNumber)
+        public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int volumeNumber, int episodeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SceneSeasonNumber == seasonNumber && s.SceneEpisodeNumber == episodeNumber).ToList();
+            return Query(s => s.SeriesId == seriesId && s.SceneVolumeNumber == volumeNumber && s.SceneEpisodeNumber == episodeNumber).ToList();
         }
 
         public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int sceneAbsoluteEpisodeNumber)
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Comic
 
             if (!includeSpecials)
             {
-                builder = builder.Where<Episode>(e => e.SeasonNumber != 0);
+                builder = builder.Where<Episode>(e => e.VolumeNumber != 0);
             }
 
             if (!includeUnmonitored)
@@ -176,12 +176,12 @@ namespace NzbDrone.Core.Comic
             ModelUpdated(episode, true);
         }
 
-        public void SetMonitoredBySeason(int seriesId, int seasonNumber, bool monitored)
+        public void SetMonitoredByVolume(int seriesId, int volumeNumber, bool monitored)
         {
             using (var conn = _database.OpenConnection())
             {
-                conn.Execute("UPDATE \"Episodes\" SET \"Monitored\" = @monitored WHERE \"SeriesId\" = @seriesId AND \"SeasonNumber\" = @seasonNumber AND \"Monitored\" != @monitored",
-                    new { seriesId = seriesId, seasonNumber = seasonNumber, monitored = monitored });
+                conn.Execute("UPDATE \"Episodes\" SET \"Monitored\" = @monitored WHERE \"SeriesId\" = @seriesId AND \"VolumeNumber\" = @volumeNumber AND \"Monitored\" != @monitored",
+                    new { seriesId = seriesId, volumeNumber = volumeNumber, monitored = monitored });
             }
         }
 
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Comic
             SetFields(episodes, p => p.Monitored);
         }
 
-        public List<int> SetMonitored(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason)
+        public List<int> SetMonitored(int seriesId, MonitorTypes monitor, int firstVolume, int lastVolume)
         {
             var parameters = new DynamicParameters();
             parameters.Add("seriesId", seriesId);
@@ -200,9 +200,9 @@ namespace NzbDrone.Core.Comic
 
             if (monitor is MonitorTypes.MonitorSpecials or MonitorTypes.UnmonitorSpecials)
             {
-                SetMonitoredWhere(conn, null, "\"SeriesId\" = @seriesId AND \"SeasonNumber\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
+                SetMonitoredWhere(conn, null, "\"SeriesId\" = @seriesId AND \"VolumeNumber\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
 
-                return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+                return GetVolumeNumbersWithMonitoredEpisodes(conn, seriesId);
             }
 
             if (monitor == MonitorTypes.None)
@@ -216,46 +216,46 @@ namespace NzbDrone.Core.Comic
 
             if (monitor == MonitorTypes.All)
             {
-                predicate = "\"SeasonNumber\" > 0";
+                predicate = "\"VolumeNumber\" > 0";
             }
             else if (monitor == MonitorTypes.Future)
             {
-                predicate = "\"SeasonNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @now)";
+                predicate = "\"VolumeNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @now)";
                 parameters.Add("now", DateTime.UtcNow);
             }
             else if (monitor == MonitorTypes.Missing)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"EpisodeFileId\" = 0";
+                predicate = "\"VolumeNumber\" > 0 AND \"EpisodeFileId\" = 0";
             }
             else if (monitor == MonitorTypes.Existing)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"EpisodeFileId\" <> 0";
+                predicate = "\"VolumeNumber\" > 0 AND \"EpisodeFileId\" <> 0";
             }
             else if (monitor == MonitorTypes.Pilot)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @firstSeason AND \"EpisodeNumber\" = 1";
-                parameters.Add("firstSeason", firstSeason);
+                predicate = "\"VolumeNumber\" > 0 AND \"VolumeNumber\" = @firstVolume AND \"EpisodeNumber\" = 1";
+                parameters.Add("firstVolume", firstVolume);
             }
-            else if (monitor == MonitorTypes.FirstSeason)
+            else if (monitor == MonitorTypes.FirstVolume)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @firstSeason";
-                parameters.Add("firstSeason", firstSeason);
+                predicate = "\"VolumeNumber\" > 0 AND \"VolumeNumber\" = @firstVolume";
+                parameters.Add("firstVolume", firstVolume);
             }
 #pragma warning disable CS0612
-            else if (monitor is MonitorTypes.LastSeason or MonitorTypes.LatestSeason)
+            else if (monitor is MonitorTypes.LastVolume or MonitorTypes.LatestVolume)
 #pragma warning restore CS0612
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @lastSeason";
-                parameters.Add("lastSeason", lastSeason);
+                predicate = "\"VolumeNumber\" > 0 AND \"VolumeNumber\" = @lastVolume";
+                parameters.Add("lastVolume", lastVolume);
             }
             else if (monitor == MonitorTypes.Recent)
             {
-                predicate = "\"SeasonNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @cutoff)";
+                predicate = "\"VolumeNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @cutoff)";
                 parameters.Add("cutoff", DateTime.UtcNow.AddDays(-90));
             }
             else
             {
-                return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+                return GetVolumeNumbersWithMonitoredEpisodes(conn, seriesId);
             }
 
             using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
@@ -265,7 +265,7 @@ namespace NzbDrone.Core.Comic
                 tran.Commit();
             }
 
-            return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+            return GetVolumeNumbersWithMonitoredEpisodes(conn, seriesId);
         }
 
         public void SetFileId(Episode episode, int fileId)
@@ -287,12 +287,12 @@ namespace NzbDrone.Core.Comic
             ModelUpdated(episode, true);
         }
 
-        private SqlBuilder EpisodesWithoutFilesBuilder(DateTime currentTime, int startingSeasonNumber, HashSet<int> seriesTags)
+        private SqlBuilder EpisodesWithoutFilesBuilder(DateTime currentTime, int startingVolumeNumber, HashSet<int> seriesTags)
         {
             var builder = Builder()
                 .Join<Episode, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Episode>(f => f.EpisodeFileId == 0)
-                .Where<Episode>(f => f.SeasonNumber >= startingSeasonNumber)
+                .Where<Episode>(f => f.VolumeNumber >= startingVolumeNumber)
                 .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
 
             if (seriesTags is { Count: > 0 })
@@ -315,13 +315,13 @@ namespace NzbDrone.Core.Comic
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
-        private SqlBuilder EpisodesWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingSeasonNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder EpisodesWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingVolumeNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
                 .Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
                 .LeftJoin<Episode, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
                 .Where<Episode>(e => e.EpisodeFileId != 0)
-                .Where<Episode>(e => e.SeasonNumber >= startingSeasonNumber)
+                .Where<Episode>(e => e.VolumeNumber >= startingVolumeNumber)
                 .Where(
                     string.Format("({0})",
                         BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
@@ -395,9 +395,9 @@ namespace NzbDrone.Core.Comic
             return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
-        private List<int> GetSeasonNumbersWithMonitoredEpisodes(IDbConnection conn, int seriesId)
+        private List<int> GetVolumeNumbersWithMonitoredEpisodes(IDbConnection conn, int seriesId)
         {
-            return conn.Query<int>("SELECT DISTINCT \"SeasonNumber\" FROM \"Episodes\" WHERE \"SeriesId\" = @seriesId AND \"Monitored\" = @monitored",
+            return conn.Query<int>("SELECT DISTINCT \"VolumeNumber\" FROM \"Episodes\" WHERE \"SeriesId\" = @seriesId AND \"Monitored\" = @monitored",
                 new { seriesId, monitored = true }).ToList();
         }
 
@@ -425,7 +425,7 @@ namespace NzbDrone.Core.Comic
 
             _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
 
-            var regularEpisodes = episodes.Where(e => e.SeasonNumber > 0).ToList();
+            var regularEpisodes = episodes.Where(e => e.VolumeNumber > 0).ToList();
 
             if (regularEpisodes.Count == 1)
             {

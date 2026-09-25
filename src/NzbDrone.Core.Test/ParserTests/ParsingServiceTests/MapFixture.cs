@@ -10,7 +10,7 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             {
                 SeriesTitle = _series.Title,
                 SeriesTitleInfo = new SeriesTitleInfo(),
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumbers = new[] { 1 },
                 Languages = new List<Language> { Language.English }
             };
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             {
                 Series = _series,
                 EpisodeNumber = _episodes.First().EpisodeNumber,
-                SeasonNumber = _episodes.First().SeasonNumber,
+                VolumeNumber = _episodes.First().VolumeNumber,
                 Episodes = _episodes
             };
         }
@@ -255,43 +255,43 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_use_scene_season_number_from_xem_mapping_if_alias_matches_a_specific_season_number()
+        public void should_use_scene_volume_number_from_xem_mapping_if_alias_matches_a_specific_volume_number()
         {
-            _parsedEpisodeInfo.SeasonNumber = 1;
+            _parsedEpisodeInfo.VolumeNumber = 1;
 
             var sceneMapping = new SceneMapping
             {
                 Type = "XemService",
-                SceneSeasonNumber = 2
+                SceneVolumeNumber = 2
             };
 
             Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(_parsedEpisodeInfo.SeriesTitle, _parsedEpisodeInfo.ReleaseTitle, _parsedEpisodeInfo.SeasonNumber.Value))
+                .Setup(s => s.FindSceneMapping(_parsedEpisodeInfo.SeriesTitle, _parsedEpisodeInfo.ReleaseTitle, _parsedEpisodeInfo.VolumeNumber.Value))
                 .Returns(sceneMapping);
 
             var result = Subject.Map(_parsedEpisodeInfo, _series);
 
-            result.MappedSeasonNumber.Should().Be(sceneMapping.SceneSeasonNumber);
+            result.MappedVolumeNumber.Should().Be(sceneMapping.SceneVolumeNumber);
         }
 
         [Test]
-        public void should_not_use_scene_season_number_from_xem_mapping_if_alias_matches_a_specific_season_number_but_did_not_parse_season_1()
+        public void should_not_use_scene_volume_number_from_xem_mapping_if_alias_matches_a_specific_volume_number_but_did_not_parse_volume_1()
         {
-            _parsedEpisodeInfo.SeasonNumber = 2;
+            _parsedEpisodeInfo.VolumeNumber = 2;
 
             var sceneMapping = new SceneMapping
             {
                 Type = "XemService",
-                SceneSeasonNumber = 2
+                SceneVolumeNumber = 2
             };
 
             Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindSceneMapping(_parsedEpisodeInfo.SeriesTitle, _parsedEpisodeInfo.ReleaseTitle, _parsedEpisodeInfo.SeasonNumber.Value))
+                .Setup(s => s.FindSceneMapping(_parsedEpisodeInfo.SeriesTitle, _parsedEpisodeInfo.ReleaseTitle, _parsedEpisodeInfo.VolumeNumber.Value))
                 .Returns(sceneMapping);
 
             var result = Subject.Map(_parsedEpisodeInfo, _series);
 
-            result.MappedSeasonNumber.Should().Be(sceneMapping.SceneSeasonNumber);
+            result.MappedVolumeNumber.Should().Be(sceneMapping.SceneVolumeNumber);
         }
 
         [Test]
@@ -389,12 +389,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_not_have_a_mapped_season_number_when_the_scene_mapping_has_no_season()
+        public void should_not_have_a_mapped_volume_number_when_the_scene_mapping_has_no_volume()
         {
             GivenMatchBySeriesTitle();
 
-            _parsedEpisodeInfo.SeasonNumber = null;
-            _parsedEpisodeInfo.IsSeasonTitle = true;
+            _parsedEpisodeInfo.VolumeNumber = null;
+            _parsedEpisodeInfo.IsVolumeTitle = true;
             _parsedEpisodeInfo.EpisodeNumbers = [];
 
             Mocker.GetMock<ISceneMappingService>()
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            result.MappedSeasonNumber.Should().BeNull();
+            result.MappedVolumeNumber.Should().BeNull();
         }
     }
 }

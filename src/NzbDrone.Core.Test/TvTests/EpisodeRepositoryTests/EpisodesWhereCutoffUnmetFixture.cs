@@ -10,7 +10,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 {
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .TheNext(1)
                                            .With(e => e.EpisodeFileId = qualityRawHDLanguageExceed.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.VolumeNumber = 0)
                                            .Build();
 
             var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.Monitored = false)
                                            .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.VolumeNumber = 0)
                                            .Build();
 
             _unairedEpisodes             = Builder<Episode>.CreateListOfSize(1)

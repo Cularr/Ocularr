@@ -8,7 +8,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode = Builder<Episode>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
+                            .With(e => e.VolumeNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_if_absolute_format_requires_absolute_episode_number_and_it_is_missing()
         {
             _episode.AbsoluteEpisodeNumber = null;
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_absolute_format_if_absolute_format_requires_absolute_episode_number_and_it_is_available()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_episode_number_and_it_is_not_available()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{season:00}E{episode:00} [{ReleaseGroup}]";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
+            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{volume:00}E{episode:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
                    .Should().Be("Anime Series S15E06 [SonarrTest]");
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_episode_number_and_it_is_missing()
         {
             _episode.AbsoluteEpisodeNumber = null;
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00} - {absolute:00}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00} - {absolute:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)

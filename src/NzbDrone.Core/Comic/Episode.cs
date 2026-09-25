@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Comic
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int VolumeNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string Title { get; set; }
         public string AirDate { get; set; }
@@ -27,10 +27,10 @@ namespace NzbDrone.Core.Comic
         public bool Monitored { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
         public int? SceneAbsoluteEpisodeNumber { get; set; }
-        public int? SceneSeasonNumber { get; set; }
+        public int? SceneVolumeNumber { get; set; }
         public int? SceneEpisodeNumber { get; set; }
-        public int? AiredAfterSeasonNumber { get; set; }
-        public int? AiredBeforeSeasonNumber { get; set; }
+        public int? AiredAfterVolumeNumber { get; set; }
+        public int? AiredBeforeVolumeNumber { get; set; }
         public int? AiredBeforeEpisodeNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public Ratings Ratings { get; set; }
@@ -57,12 +57,12 @@ namespace NzbDrone.Core.Comic
         {
             var other = (Episode)obj;
 
-            if (SeasonNumber > other.SeasonNumber)
+            if (VolumeNumber > other.VolumeNumber)
             {
                 return 1;
             }
 
-            if (SeasonNumber < other.SeasonNumber)
+            if (VolumeNumber < other.VolumeNumber)
             {
                 return -1;
             }

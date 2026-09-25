@@ -13,8 +13,8 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Events;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Test.Download.TrackedDownloads
 {
@@ -49,13 +49,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1
+                    VolumeNumber = 1
                 },
-                MappedSeasonNumber = 1
+                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteEpisode);
 
             var client = new DownloadClientDefinition()
@@ -83,8 +83,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
             trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
             trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumber.Should().Be(1);
-            trackedDownload.RemoteEpisode.MappedSeasonNumber.Should().Be(1);
+            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.VolumeNumber.Should().Be(1);
+            trackedDownload.RemoteEpisode.MappedVolumeNumber.Should().Be(1);
         }
 
         [Test]
@@ -126,9 +126,9 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1
+                    VolumeNumber = 1
                 },
-                MappedSeasonNumber = 1
+                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -171,10 +171,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 0,
+                    VolumeNumber = 0,
                     EpisodeNumbers = new[] { 1 }
                 },
-                MappedSeasonNumber = 0
+                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IHistoryService>()
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumber == 0 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteEpisode);
 
             Mocker.GetMock<IParsingService>()
@@ -223,8 +223,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
             trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
             trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumber.Should().Be(0);
-            trackedDownload.RemoteEpisode.MappedSeasonNumber.Should().Be(0);
+            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.VolumeNumber.Should().Be(0);
+            trackedDownload.RemoteEpisode.MappedVolumeNumber.Should().Be(0);
         }
 
         [Test]
@@ -239,10 +239,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                     ParsedEpisodeInfo = new ParsedEpisodeInfo()
                                                         {
                                                             SeriesTitle = "TV Series",
-                                                            SeasonNumber = 1,
+                                                            VolumeNumber = 1,
                                                             EpisodeNumbers = new[] { 1 }
                                                         },
-                                    MappedSeasonNumber = 0
+                                    MappedVolumeNumber = 0
                                 };
 
             Mocker.GetMock<IParsingService>()
@@ -298,10 +298,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeNumbers = new[] { 1 }
                 },
-                MappedSeasonNumber = 0
+                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -357,10 +357,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeNumbers = new[] { 1 }
                 },
-                MappedSeasonNumber = 0
+                MappedVolumeNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -426,13 +426,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1
+                    VolumeNumber = 1
                 },
-                MappedSeasonNumber = 1
+                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
                 .Returns(remoteEpisode);
 
             var client = new DownloadClientDefinition
@@ -492,13 +492,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
                     SeriesTitle = "TV Series",
-                    SeasonNumber = 1
+                    VolumeNumber = 1
                 },
-                MappedSeasonNumber = 1
+                MappedVolumeNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
                 .Returns(remoteEpisode);
 
             var client = new DownloadClientDefinition
@@ -526,8 +526,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
             trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
             trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumber.Should().Be(1);
-            trackedDownload.RemoteEpisode.MappedSeasonNumber.Should().Be(1);
+            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.VolumeNumber.Should().Be(1);
+            trackedDownload.RemoteEpisode.MappedVolumeNumber.Should().Be(1);
         }
     }
 }

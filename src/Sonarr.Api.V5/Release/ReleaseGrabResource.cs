@@ -23,6 +23,6 @@ public class OverrideReleaseResource
 public class SearchInfoResource
 {
     public int? SeriesId { get; set; }
-    public int? SeasonNumber { get; set; }
+    public int? VolumeNumber { get; set; }
     public int? EpisodeId { get; set; }
 }

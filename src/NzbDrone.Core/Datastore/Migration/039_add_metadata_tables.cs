@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Type").AsInt32().NotNullable()
                   .WithColumn("RelativePath").AsString().NotNullable()
                   .WithColumn("LastUpdated").AsDateTime().NotNullable()
-                  .WithColumn("SeasonNumber").AsInt32().Nullable()
+                  .WithColumn("VolumeNumber").AsInt32().Nullable()
                   .WithColumn("EpisodeFileId").AsInt32().Nullable();
         }
     }

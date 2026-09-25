@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
         public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
         {
-            // Prefer ReleaseGroup from DownloadClient/Folder if they're not a season pack
+            // Prefer ReleaseGroup from DownloadClient/Folder if they're not a volume pack
             var releaseGroup = GetReleaseGroup(localEpisode.DownloadClientEpisodeInfo, true);
 
             if (releaseGroup.IsNullOrWhiteSpace())
@@ -38,9 +38,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             return localEpisode;
         }
 
-        private string GetReleaseGroup(ParsedEpisodeInfo episodeInfo, bool skipFullSeason)
+        private string GetReleaseGroup(ParsedEpisodeInfo episodeInfo, bool skipFullVolume)
         {
-            if (episodeInfo == null || (episodeInfo.FullSeason && skipFullSeason))
+            if (episodeInfo == null || (episodeInfo.FullVolume && skipFullVolume))
             {
                 return null;
             }

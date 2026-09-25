@@ -6,7 +6,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.BroadcastheNet;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 {
@@ -28,16 +28,16 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             _series = new Series { TvdbId = 433335 };
         }
 
-        private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)
+        private SingleEpisodeSearchCriteria SingleEpisode(int volumeNumber, params int[] episodeNumbers)
         {
             return new SingleEpisodeSearchCriteria
             {
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
-                SeasonNumber = seasonNumber,
+                VolumeNumber = volumeNumber,
                 EpisodeNumber = episodeNumbers.First(),
                 Episodes = episodeNumbers
-                    .Select(e => new Episode { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                    .Select(e => new Episode { VolumeNumber = volumeNumber, EpisodeNumber = e })
                     .ToList()
             };
         }
@@ -106,14 +106,14 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         }
 
         [Test]
-        public void should_not_change_season_search()
+        public void should_not_change_volume_search()
         {
-            var criteria = new SeasonSearchCriteria
+            var criteria = new VolumeSearchCriteria
             {
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
-                SeasonNumber = 1,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = 99 } }
+                VolumeNumber = 1,
+                Episodes = new List<Episode> { new Episode { VolumeNumber = 1, EpisodeNumber = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -121,9 +121,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             results.Tiers.Should().Be(1);
             var names = QueriedNames(results, 0);
             names.Should().HaveCount(2);
-            names[0].Should().Contain(@"""Name"":""Season 1%""");
+            names[0].Should().Contain(@"""Name"":""Volume 1%""");
 
-            // the season wildcard already matches three digit episode numbers
+            // the volume wildcard already matches three digit episode numbers
             names[1].Should().Contain(@"""Name"":""S01E%""");
         }
 
@@ -135,10 +135,10 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             {
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = episodeNumber,
                 AbsoluteEpisodeNumber = episodeNumber,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = episodeNumber } }
+                Episodes = new List<Episode> { new Episode { VolumeNumber = 1, EpisodeNumber = episodeNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);

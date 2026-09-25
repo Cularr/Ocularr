@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Extras.Subtitles
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string seasonFolder)
+        public override IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string volumeFolder)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    // Season and episode match
+                    // Volume and episode match
                     var fileEpisodeInfo = Parser.Parser.ParsePath(file) ?? new ParsedEpisodeInfo();
 
                     if (fileEpisodeInfo.EpisodeNumbers.Length == 0)
@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    if (fileEpisodeInfo.SeasonNumber == localEpisode.FileEpisodeInfo.SeasonNumber &&
+                    if (fileEpisodeInfo.VolumeNumber == localEpisode.FileEpisodeInfo.VolumeNumber &&
                         fileEpisodeInfo.EpisodeNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.EpisodeNumbers))
                     {
                         matchingFiles.Add(file);

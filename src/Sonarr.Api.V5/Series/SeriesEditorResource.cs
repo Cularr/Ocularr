@@ -9,7 +9,7 @@ public class SeriesEditorResource
     public NewItemMonitorTypes? MonitorNewItems { get; set; }
     public int? QualityProfileId { get; set; }
     public SeriesTypes? SeriesType { get; set; }
-    public bool? SeasonFolder { get; set; }
+    public bool? VolumeFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];
     public ApplyTags ApplyTags { get; set; }

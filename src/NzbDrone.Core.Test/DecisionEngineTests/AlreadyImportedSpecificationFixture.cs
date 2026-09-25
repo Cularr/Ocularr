@@ -12,7 +12,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         new Episode
                                         {
                                             Id = FIRST_EPISODE_ID,
-                                            SeasonNumber = 12,
+                                            VolumeNumber = 12,
                                             EpisodeNumber = 3,
                                             EpisodeFileId = 1
                                         }

@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Indexers
     public interface ISeedConfigProvider
     {
         TorrentSeedConfiguration GetSeedConfiguration(RemoteEpisode release);
-        TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason);
+        TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullVolume);
     }
 
     public class SeedConfigProvider : ISeedConfigProvider
@@ -31,10 +31,10 @@ namespace NzbDrone.Core.Indexers
                 return null;
             }
 
-            return GetSeedConfiguration(remoteEpisode.Release.IndexerId, remoteEpisode.ParsedEpisodeInfo.FullSeason);
+            return GetSeedConfiguration(remoteEpisode.Release.IndexerId, remoteEpisode.ParsedEpisodeInfo.FullVolume);
         }
 
-        public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason)
+        public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullVolume)
         {
             if (indexerId == 0)
             {
@@ -49,16 +49,16 @@ namespace NzbDrone.Core.Indexers
                 return null;
             }
 
-            var useSeasonPackSeedGoal = (SeasonPackSeedGoal)seedCriteria.SeasonPackSeedGoal == SeasonPackSeedGoal.UseSeasonPackSeedGoal;
+            var useVolumePackSeedGoal = (VolumePackSeedGoal)seedCriteria.VolumePackSeedGoal == VolumePackSeedGoal.UseVolumePackSeedGoal;
 
             var seedConfig = new TorrentSeedConfiguration
             {
-                Ratio = (fullSeason && useSeasonPackSeedGoal)
-                    ? seedCriteria.SeasonPackSeedRatio
+                Ratio = (fullVolume && useVolumePackSeedGoal)
+                    ? seedCriteria.VolumePackSeedRatio
                     : seedCriteria.SeedRatio
             };
 
-            var seedTime = (fullSeason && useSeasonPackSeedGoal) ? seedCriteria.SeasonPackSeedTime : seedCriteria.SeedTime;
+            var seedTime = (fullVolume && useVolumePackSeedGoal) ? seedCriteria.VolumePackSeedTime : seedCriteria.SeedTime;
             if (seedTime.HasValue)
             {
                 seedConfig.SeedTime = TimeSpan.FromMinutes(seedTime.Value);

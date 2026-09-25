@@ -22,9 +22,9 @@ namespace NzbDrone.Core.Organizer
     {
         string BuildFileName(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildFilePath(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildSeasonPath(Series series, int seasonNumber);
+        string BuildVolumePath(Series series, int volumeNumber);
         string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
-        string GetSeasonFolder(Series series, int seasonNumber, NamingConfig namingConfig = null);
+        string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null);
         bool RequiresEpisodeTitle(Series series, List<Episode> episodes);
         bool RequiresAbsoluteEpisodeNumber();
     }
@@ -51,13 +51,13 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex EpisodeRegex = new Regex(@"(?<episode>\{episode(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonRegex = new Regex(@"(?<season>\{season(?:\:0+)?})",
+        public static readonly Regex VolumeRegex = new Regex(@"(?<volume>\{volume(?:\:0+)?})",
                                                               RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex AbsoluteEpisodeRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonEpisode>s?{season(?:\:0+)?}(?<episodeSeparator>[- ._]?[ex])(?<episode>{episode(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex VolumeEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<volumeEpisode>s?{volume(?:\:0+)?}(?<episodeSeparator>[- ._]?[ex])(?<episode>{episode(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex AbsoluteEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
@@ -162,9 +162,9 @@ namespace NzbDrone.Core.Organizer
 
             var pattern = namingConfig.StandardEpisodeFormat;
 
-            episodes = episodes.OrderBy(e => e.SeasonNumber).ThenBy(e => e.EpisodeNumber).ToList();
+            episodes = episodes.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber).ToList();
 
-            if (series.SeriesType == SeriesTypes.Daily && episodes.First().SeasonNumber > 0)
+            if (series.SeriesType == SeriesTypes.Daily && episodes.First().VolumeNumber > 0)
             {
                 pattern = namingConfig.DailyEpisodeFormat;
             }
@@ -185,7 +185,7 @@ namespace NzbDrone.Core.Organizer
                 var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
                 var patternHasEpisodeIdentifier = GetPatternHasEpisodeIdentifier(splitPattern);
 
-                splitPattern = AddSeasonEpisodeNumberingTokens(splitPattern, tokenHandlers, episodes, namingConfig);
+                splitPattern = AddVolumeEpisodeNumberingTokens(splitPattern, tokenHandlers, episodes, namingConfig);
                 splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, episodes, namingConfig);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
@@ -232,24 +232,24 @@ namespace NzbDrone.Core.Organizer
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var seasonPath = BuildSeasonPath(series, episodes.First().SeasonNumber);
-            var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
+            var volumePath = BuildVolumePath(series, episodes.First().VolumeNumber);
+            var remainingPathLength = LongPathSupport.MaxFilePathLength - volumePath.GetByteCount() - 1;
             var fileName = BuildFileName(episodes, series, episodeFile, extension, remainingPathLength, namingConfig, customFormats);
 
-            return Path.Combine(seasonPath, fileName);
+            return Path.Combine(volumePath, fileName);
         }
 
-        public string BuildSeasonPath(Series series, int seasonNumber)
+        public string BuildVolumePath(Series series, int volumeNumber)
         {
             var path = series.Path;
 
-            if (series.SeasonFolder)
+            if (series.VolumeFolder)
             {
-                var seasonFolder = GetSeasonFolder(series, seasonNumber);
+                var volumeFolder = GetVolumeFolder(series, volumeNumber);
 
-                seasonFolder = CleanFileName(seasonFolder);
+                volumeFolder = CleanFileName(volumeFolder);
 
-                path = Path.Combine(path, seasonFolder);
+                path = Path.Combine(path, volumeFolder);
             }
 
             return path;
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Organizer
             return folderName;
         }
 
-        public string GetSeasonFolder(Series series, int seasonNumber, NamingConfig namingConfig = null)
+        public string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null)
         {
             if (namingConfig == null)
             {
@@ -287,9 +287,9 @@ namespace NzbDrone.Core.Organizer
 
             AddSeriesTokens(tokenHandlers, series);
             AddIdTokens(tokenHandlers, series);
-            AddSeasonTokens(tokenHandlers, seasonNumber);
+            AddVolumeTokens(tokenHandlers, volumeNumber);
 
-            var format = seasonNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.SeasonFolderFormat;
+            var format = volumeNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.VolumeFolderFormat;
             var folderName = ReplaceTokens(format, tokenHandlers, namingConfig);
 
             folderName = CleanFolderName(folderName);
@@ -466,56 +466,56 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series Year}"] = m => series.Year.ToString();
         }
 
-        private string AddSeasonEpisodeNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes, NamingConfig namingConfig)
+        private string AddVolumeEpisodeNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes, NamingConfig namingConfig)
         {
-            var episodeFormats = GetEpisodeFormat(pattern).DistinctBy(v => v.SeasonEpisodePattern).ToList();
+            var episodeFormats = GetEpisodeFormat(pattern).DistinctBy(v => v.VolumeEpisodePattern).ToList();
 
             var index = 1;
             foreach (var episodeFormat in episodeFormats)
             {
-                var seasonEpisodePattern = episodeFormat.SeasonEpisodePattern;
+                var volumeEpisodePattern = episodeFormat.VolumeEpisodePattern;
                 string formatPattern;
 
                 switch ((MultiEpisodeStyle)namingConfig.MultiEpisodeStyle)
                 {
                     case MultiEpisodeStyle.Duplicate:
-                        formatPattern = episodeFormat.Separator + episodeFormat.SeasonEpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        formatPattern = episodeFormat.Separator + episodeFormat.VolumeEpisodePattern;
+                        volumeEpisodePattern = FormatNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
 
                     case MultiEpisodeStyle.Repeat:
                         formatPattern = episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        volumeEpisodePattern = FormatNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
 
                     case MultiEpisodeStyle.Scene:
                         formatPattern = "-" + episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        volumeEpisodePattern = FormatNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
 
                     case MultiEpisodeStyle.Range:
                         formatPattern = "-" + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatRangeNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        volumeEpisodePattern = FormatRangeNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
 
                     case MultiEpisodeStyle.PrefixedRange:
                         formatPattern = "-" + episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatRangeNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        volumeEpisodePattern = FormatRangeNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
 
                     // MultiEpisodeStyle.Extend
                     default:
                         formatPattern = "-" + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        volumeEpisodePattern = FormatNumberTokens(volumeEpisodePattern, formatPattern, episodes);
                         break;
                 }
 
-                var token = string.Format("{{Season Episode{0}}}", index++);
-                pattern = pattern.Replace(episodeFormat.SeasonEpisodePattern, token);
-                tokenHandlers[token] = m => seasonEpisodePattern;
+                var token = string.Format("{{Volume Episode{0}}}", index++);
+                pattern = pattern.Replace(episodeFormat.VolumeEpisodePattern, token);
+                tokenHandlers[token] = m => volumeEpisodePattern;
             }
 
-            AddSeasonTokens(tokenHandlers, episodes.First().SeasonNumber);
+            AddVolumeTokens(tokenHandlers, episodes.First().VolumeNumber);
 
             if (episodes.Count > 1)
             {
@@ -592,9 +592,9 @@ namespace NzbDrone.Core.Organizer
             return pattern;
         }
 
-        private void AddSeasonTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int seasonNumber)
+        private void AddVolumeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int volumeNumber)
         {
-            tokenHandlers["{Season}"] = m => seasonNumber.ToString(m.CustomFormat);
+            tokenHandlers["{Volume}"] = m => volumeNumber.ToString(m.CustomFormat);
         }
 
         private void AddEpisodeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes)
@@ -923,7 +923,7 @@ namespace NzbDrone.Core.Organizer
                 pattern += EpisodeRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["episode"].Value, episodes[i].EpisodeNumber));
             }
 
-            return ReplaceSeasonTokens(pattern, episodes.First().SeasonNumber);
+            return ReplaceVolumeTokens(pattern, episodes.First().VolumeNumber);
         }
 
         private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Episode> episodes)
@@ -937,10 +937,10 @@ namespace NzbDrone.Core.Organizer
                 pattern += AbsoluteEpisodeRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, episodes[i].AbsoluteEpisodeNumber.Value));
             }
 
-            return ReplaceSeasonTokens(pattern, episodes.First().SeasonNumber);
+            return ReplaceVolumeTokens(pattern, episodes.First().VolumeNumber);
         }
 
-        private string FormatRangeNumberTokens(string seasonEpisodePattern, string formatPattern, List<Episode> episodes)
+        private string FormatRangeNumberTokens(string volumeEpisodePattern, string formatPattern, List<Episode> episodes)
         {
             var eps = new List<Episode> { episodes.First() };
 
@@ -949,12 +949,12 @@ namespace NzbDrone.Core.Organizer
                 eps.Add(episodes.Last());
             }
 
-            return FormatNumberTokens(seasonEpisodePattern, formatPattern, eps);
+            return FormatNumberTokens(volumeEpisodePattern, formatPattern, eps);
         }
 
-        private string ReplaceSeasonTokens(string pattern, int seasonNumber)
+        private string ReplaceVolumeTokens(string pattern, int volumeNumber)
         {
-            return SeasonRegex.Replace(pattern, match => ReplaceNumberToken(match.Groups["season"].Value, seasonNumber));
+            return VolumeRegex.Replace(pattern, match => ReplaceNumberToken(match.Groups["volume"].Value, volumeNumber));
         }
 
         private string ReplaceNumberToken(string token, int value)
@@ -970,13 +970,13 @@ namespace NzbDrone.Core.Organizer
 
         private EpisodeFormat[] GetEpisodeFormat(string pattern)
         {
-            return _episodeFormatCache.Get(pattern, () => SeasonEpisodePatternRegex.Matches(pattern).OfType<Match>()
+            return _episodeFormatCache.Get(pattern, () => VolumeEpisodePatternRegex.Matches(pattern).OfType<Match>()
                 .Select(match => new EpisodeFormat
                 {
                     EpisodeSeparator = match.Groups["episodeSeparator"].Value,
                     Separator = match.Groups["separator"].Value,
                     EpisodePattern = match.Groups["episode"].Value,
-                    SeasonEpisodePattern = match.Groups["seasonEpisode"].Value,
+                    VolumeEpisodePattern = match.Groups["volumeEpisode"].Value,
                 }).ToArray());
         }
 
@@ -994,7 +994,7 @@ namespace NzbDrone.Core.Organizer
         {
             return _patternHasEpisodeIdentifierCache.Get(pattern, () =>
             {
-                if (SeasonEpisodePatternRegex.IsMatch(pattern))
+                if (VolumeEpisodePatternRegex.IsMatch(pattern))
                 {
                     return true;
                 }

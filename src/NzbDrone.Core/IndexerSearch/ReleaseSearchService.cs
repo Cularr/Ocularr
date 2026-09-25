@@ -21,8 +21,8 @@ namespace NzbDrone.Core.IndexerSearch
     {
         Task<List<DownloadDecision>> EpisodeSearch(int episodeId, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> EpisodeSearch(Episode episode, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> VolumeSearch(int seriesId, int volumeNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> VolumeSearch(int seriesId, int volumeNumber, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
@@ -73,29 +73,29 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.SeriesType == SeriesTypes.Anime)
             {
-                if (episode.SeasonNumber == 0 &&
+                if (episode.VolumeNumber == 0 &&
                     episode.SceneAbsoluteEpisodeNumber == null &&
                     episode.AbsoluteEpisodeNumber == null)
                 {
-                    // Search for special episodes in season 0 that don't have absolute episode numbers
+                    // Search for special episodes in volume 0 that don't have absolute episode numbers
                     return await SearchSpecial(series, new List<Episode> { episode }, false, userInvokedSearch, interactiveSearch);
                 }
 
                 return await SearchAnime(series, episode, false, userInvokedSearch, interactiveSearch);
             }
 
-            if (episode.SeasonNumber == 0)
+            if (episode.VolumeNumber == 0)
             {
-                // Search for special episodes in season 0
+                // Search for special episodes in volume 0
                 return await SearchSpecial(series, new List<Episode> { episode }, false, userInvokedSearch, interactiveSearch);
             }
 
             return await SearchSingle(series, episode, false, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> VolumeSearch(int seriesId, int volumeNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var episodes = _episodeService.GetEpisodesBySeason(seriesId, seasonNumber);
+            var episodes = _episodeService.GetEpisodesByVolume(seriesId, volumeNumber);
 
             if (missingOnly)
             {
@@ -104,36 +104,36 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (episodes.Count == 0)
             {
-                _logger.Debug("No wanted episodes found for season {0}", seasonNumber);
+                _logger.Debug("No wanted episodes found for volume {0}", volumeNumber);
                 return new List<DownloadDecision>();
             }
 
-            return await SeasonSearch(seriesId, seasonNumber, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await VolumeSearch(seriesId, volumeNumber, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> VolumeSearch(int seriesId, int volumeNumber, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var series = _seriesService.GetSeries(seriesId);
 
             if (series.SeriesType == SeriesTypes.Anime)
             {
-                return await SearchAnimeSeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchAnimeVolume(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             if (series.SeriesType == SeriesTypes.Daily)
             {
-                return await SearchDailySeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchDailyVolume(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
-            var mappings = GetSceneSeasonMappings(series, episodes);
+            var mappings = GetSceneVolumeMappings(series, episodes);
 
             var downloadDecisions = new List<DownloadDecision>();
 
             foreach (var mapping in mappings)
             {
-                if (mapping.SeasonNumber == 0)
+                if (mapping.VolumeNumber == 0)
                 {
-                    // search for special episodes in season 0
+                    // search for special episodes in volume 0
                     downloadDecisions.AddRange(await SearchSpecial(series, mapping.Episodes, monitoredOnly, userInvokedSearch, interactiveSearch));
                     continue;
                 }
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.IndexerSearch
                 if (mapping.Episodes.Count == 1)
                 {
                     var searchSpec = Get<SingleEpisodeSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = mapping.SeasonNumber;
+                    searchSpec.VolumeNumber = mapping.VolumeNumber;
                     searchSpec.EpisodeNumber = mapping.EpisodeMapping.EpisodeNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -149,8 +149,8 @@ namespace NzbDrone.Core.IndexerSearch
                 }
                 else
                 {
-                    var searchSpec = Get<SeasonSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = mapping.SeasonNumber;
+                    var searchSpec = Get<VolumeSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    searchSpec.VolumeNumber = mapping.VolumeNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
@@ -160,14 +160,14 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private List<SceneSeasonMapping> GetSceneSeasonMappings(Series series, List<Episode> episodes)
+        private List<SceneVolumeMapping> GetSceneVolumeMappings(Series series, List<Episode> episodes)
         {
-            var dict = new Dictionary<SceneSeasonMapping, SceneSeasonMapping>();
+            var dict = new Dictionary<SceneVolumeMapping, SceneVolumeMapping>();
 
             var sceneMappings = _sceneMapping.FindByTvdbId(series.TvdbId);
 
-            // Group the episode by SceneSeasonNumber/SeasonNumber, in 99% of cases this will result in 1 groupedEpisode
-            var groupedEpisodes = episodes.ToLookup(v => ((v.SceneSeasonNumber ?? v.SeasonNumber) * 100000) + v.SeasonNumber);
+            // Group the episode by SceneVolumeNumber/VolumeNumber, in 99% of cases this will result in 1 groupedEpisode
+            var groupedEpisodes = episodes.ToLookup(v => ((v.SceneVolumeNumber ?? v.VolumeNumber) * 100000) + v.VolumeNumber);
 
             foreach (var groupedEpisode in groupedEpisodes)
             {
@@ -175,25 +175,25 @@ namespace NzbDrone.Core.IndexerSearch
 
                 foreach (var episodeMapping in episodeMappings)
                 {
-                    var seasonMapping = new SceneSeasonMapping
+                    var volumeMapping = new SceneVolumeMapping
                     {
                         Episodes = groupedEpisode.ToList(),
                         EpisodeMapping = episodeMapping,
                         SceneTitles = episodeMapping.SceneTitles,
-                        SeasonSceneTitles = episodeMapping.SeasonSceneTitles,
+                        VolumeSceneTitles = episodeMapping.VolumeSceneTitles,
                         SearchMode = episodeMapping.SearchMode,
-                        SeasonNumber = episodeMapping.SeasonNumber
+                        VolumeNumber = episodeMapping.VolumeNumber
                     };
 
-                    if (dict.TryGetValue(seasonMapping, out var existing))
+                    if (dict.TryGetValue(volumeMapping, out var existing))
                     {
-                        existing.Episodes.AddRange(seasonMapping.Episodes);
-                        existing.SceneTitles.AddRange(seasonMapping.SceneTitles);
-                        existing.SeasonSceneTitles.AddRange(seasonMapping.SeasonSceneTitles);
+                        existing.Episodes.AddRange(volumeMapping.Episodes);
+                        existing.SceneTitles.AddRange(volumeMapping.SceneTitles);
+                        existing.VolumeSceneTitles.AddRange(volumeMapping.VolumeSceneTitles);
                     }
                     else
                     {
-                        dict[seasonMapping] = seasonMapping;
+                        dict[volumeMapping] = volumeMapping;
                     }
                 }
             }
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 item.Value.Episodes = item.Value.Episodes.Distinct().ToList();
                 item.Value.SceneTitles = item.Value.SceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-                item.Value.SeasonSceneTitles = item.Value.SeasonSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
+                item.Value.VolumeSceneTitles = item.Value.VolumeSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
             }
 
             return dict.Values.ToList();
@@ -221,7 +221,7 @@ namespace NzbDrone.Core.IndexerSearch
                 if (dict.TryGetValue(episodeMapping, out var existing))
                 {
                     existing.SceneTitles.AddRange(episodeMapping.SceneTitles);
-                    existing.SeasonSceneTitles.AddRange(episodeMapping.SeasonSceneTitles);
+                    existing.VolumeSceneTitles.AddRange(episodeMapping.VolumeSceneTitles);
                 }
                 else
                 {
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var item in dict)
             {
                 item.Value.SceneTitles = item.Value.SceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-                item.Value.SeasonSceneTitles = item.Value.SeasonSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
+                item.Value.VolumeSceneTitles = item.Value.VolumeSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
             }
 
             return dict.Values.ToList();
@@ -245,32 +245,32 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var sceneMapping in sceneMappings)
             {
                 // There are two kinds of mappings:
-                // - Mapped on Release Season Number with sceneMapping.SceneSeasonNumber specified and optionally sceneMapping.SeasonNumber. This translates via episode.SceneSeasonNumber/SeasonNumber to specific episodes.
-                // - Mapped on Episode Season Number with optionally sceneMapping.SeasonNumber. This translates from episode.SceneSeasonNumber/SeasonNumber to specific releases. (Filter by episode.SeasonNumber or globally)
+                // - Mapped on Release Volume Number with sceneMapping.SceneVolumeNumber specified and optionally sceneMapping.VolumeNumber. This translates via episode.SceneVolumeNumber/VolumeNumber to specific episodes.
+                // - Mapped on Episode Volume Number with optionally sceneMapping.VolumeNumber. This translates from episode.SceneVolumeNumber/VolumeNumber to specific releases. (Filter by episode.VolumeNumber or globally)
 
                 var ignoreSceneNumbering = sceneMapping.SceneOrigin == "tvdb" || sceneMapping.SceneOrigin == "unknown:tvdb";
-                var mappingSceneSeasonNumber = sceneMapping.SceneSeasonNumber.NonNegative();
-                var mappingSeasonNumber = sceneMapping.SeasonNumber.NonNegative();
+                var mappingSceneVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative();
+                var mappingVolumeNumber = sceneMapping.VolumeNumber.NonNegative();
 
                 // Select scene or tvdb on the episode
-                var mappedSeasonNumber = ignoreSceneNumbering ? episode.SeasonNumber : (episode.SceneSeasonNumber ?? episode.SeasonNumber);
-                var releaseSeasonNumber = sceneMapping.SceneSeasonNumber.NonNegative() ?? mappedSeasonNumber;
+                var mappedVolumeNumber = ignoreSceneNumbering ? episode.VolumeNumber : (episode.SceneVolumeNumber ?? episode.VolumeNumber);
+                var releaseVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative() ?? mappedVolumeNumber;
 
-                if (mappingSceneSeasonNumber.HasValue)
+                if (mappingSceneVolumeNumber.HasValue)
                 {
                     // Apply the alternative mapping (release to scene/tvdb)
-                    var mappedAltSeasonNumber = sceneMapping.SeasonNumber.NonNegative() ?? sceneMapping.SceneSeasonNumber.NonNegative() ?? mappedSeasonNumber;
+                    var mappedAltVolumeNumber = sceneMapping.VolumeNumber.NonNegative() ?? sceneMapping.SceneVolumeNumber.NonNegative() ?? mappedVolumeNumber;
 
-                    // Check if the mapping applies to the current season
-                    if (mappedAltSeasonNumber != mappedSeasonNumber)
+                    // Check if the mapping applies to the current volume
+                    if (mappedAltVolumeNumber != mappedVolumeNumber)
                     {
                         continue;
                     }
                 }
                 else
                 {
-                    // Check if the mapping applies to the current season
-                    if (mappingSeasonNumber.HasValue && mappingSeasonNumber.Value != episode.SeasonNumber)
+                    // Check if the mapping applies to the current volume
+                    if (mappingVolumeNumber.HasValue && mappingVolumeNumber.Value != episode.VolumeNumber)
                     {
                         continue;
                     }
@@ -282,12 +282,12 @@ namespace NzbDrone.Core.IndexerSearch
                     includeGlobal = false;
                 }
 
-                var isSeasonTitle = mappingSceneSeasonNumber.HasValue && series.CleanTitle != sceneMapping.SearchTerm.CleanSeriesTitle();
+                var isVolumeTitle = mappingSceneVolumeNumber.HasValue && series.CleanTitle != sceneMapping.SearchTerm.CleanSeriesTitle();
 
                 // By default we do a alt title search in case indexers don't have the release properly indexed.  Services can override this behavior.
-                var searchMode = sceneMapping.SearchMode ?? (isSeasonTitle ? SearchMode.SearchTitle : SearchMode.Default);
+                var searchMode = sceneMapping.SearchMode ?? (isVolumeTitle ? SearchMode.SearchTitle : SearchMode.Default);
 
-                var seasonSceneTitles = isSeasonTitle ? new List<string> { sceneMapping.SearchTerm } : new List<string>();
+                var volumeSceneTitles = isVolumeTitle ? new List<string> { sceneMapping.SearchTerm } : new List<string>();
 
                 if (ignoreSceneNumbering)
                 {
@@ -296,8 +296,8 @@ namespace NzbDrone.Core.IndexerSearch
                         Episode = episode,
                         SearchMode = searchMode,
                         SceneTitles = new List<string> { sceneMapping.SearchTerm },
-                        SeasonSceneTitles = seasonSceneTitles,
-                        SeasonNumber = releaseSeasonNumber,
+                        VolumeSceneTitles = volumeSceneTitles,
+                        VolumeNumber = releaseVolumeNumber,
                         EpisodeNumber = episode.EpisodeNumber,
                         AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber
                     };
@@ -309,8 +309,8 @@ namespace NzbDrone.Core.IndexerSearch
                         Episode = episode,
                         SearchMode = searchMode,
                         SceneTitles = new List<string> { sceneMapping.SearchTerm },
-                        SeasonSceneTitles = seasonSceneTitles,
-                        SeasonNumber = releaseSeasonNumber,
+                        VolumeSceneTitles = volumeSceneTitles,
+                        VolumeNumber = releaseVolumeNumber,
                         EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber,
                         AbsoluteEpisodeNumber = episode.SceneAbsoluteEpisodeNumber ?? episode.AbsoluteEpisodeNumber
                     };
@@ -324,10 +324,10 @@ namespace NzbDrone.Core.IndexerSearch
                     Episode = episode,
                     SearchMode = SearchMode.Default,
                     SceneTitles = new List<string> { series.Title },
-                    SeasonSceneTitles = new List<string>(),
-                    SeasonNumber = episode.SceneSeasonNumber ?? episode.SeasonNumber,
+                    VolumeSceneTitles = new List<string>(),
+                    VolumeNumber = episode.SceneVolumeNumber ?? episode.VolumeNumber,
                     EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber,
-                    AbsoluteEpisodeNumber = episode.SceneSeasonNumber ?? episode.AbsoluteEpisodeNumber
+                    AbsoluteEpisodeNumber = episode.SceneVolumeNumber ?? episode.AbsoluteEpisodeNumber
                 };
             }
         }
@@ -341,7 +341,7 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var mapping in mappings)
             {
                 var searchSpec = Get<SingleEpisodeSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                searchSpec.SeasonNumber = mapping.SeasonNumber;
+                searchSpec.VolumeNumber = mapping.VolumeNumber;
                 searchSpec.EpisodeNumber = mapping.EpisodeNumber;
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -362,13 +362,13 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchAnime(Series series, Episode episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isSeasonSearch = false)
+        private async Task<List<DownloadDecision>> SearchAnime(Series series, Episode episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
         {
             var searchSpec = Get<AnimeEpisodeSearchCriteria>(series, new List<Episode> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
 
-            searchSpec.IsSeasonSearch = isSeasonSearch;
+            searchSpec.IsVolumeSearch = isVolumeSearch;
 
-            searchSpec.SeasonNumber = episode.SceneSeasonNumber ?? episode.SeasonNumber;
+            searchSpec.VolumeNumber = episode.SceneVolumeNumber ?? episode.VolumeNumber;
             searchSpec.EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber;
             searchSpec.AbsoluteEpisodeNumber = episode.SceneAbsoluteEpisodeNumber ?? episode.AbsoluteEpisodeNumber ?? 0;
 
@@ -392,7 +392,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
 
-            // Search for each episode by season/episode number as well
+            // Search for each episode by volume/episode number as well
             foreach (var episode in episodes)
             {
                 // Episode needs to be monitored if it's not an interactive search
@@ -407,7 +407,7 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchAnimeSeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchAnimeVolume(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
@@ -418,33 +418,33 @@ namespace NzbDrone.Core.IndexerSearch
                 .Where(ep => ep.AirDateUtc.HasValue && ep.AirDateUtc.Value.Before(DateTime.UtcNow))
                 .ToList();
 
-            var seasonEpisodes = episodes.Select(e => e.SeasonNumber).Distinct()
-                .SelectMany(seasonNumber => _episodeService.GetEpisodesBySeason(series.Id, seasonNumber))
+            var volumeEpisodes = episodes.Select(e => e.VolumeNumber).Distinct()
+                .SelectMany(volumeNumber => _episodeService.GetEpisodesByVolume(series.Id, volumeNumber))
                 .ToList();
 
-            var allEpisodesAiredOrAiringSoon = seasonEpisodes.All(ep => ep.AirDateUtc.HasValue && !ep.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
+            var allEpisodesAiredOrAiringSoon = volumeEpisodes.All(ep => ep.AirDateUtc.HasValue && !ep.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
-            var seasonMappings = GetSceneSeasonMappings(series, episodesToSearch);
+            var volumeMappings = GetSceneVolumeMappings(series, episodesToSearch);
 
-            var seasonsToSearch = seasonMappings
-                .GroupBy(ep => ep.SeasonNumber)
+            var volumesToSearch = volumeMappings
+                .GroupBy(ep => ep.VolumeNumber)
                 .Select(epList => epList.First())
                 .ToList();
 
-            foreach (var season in seasonsToSearch)
+            foreach (var volume in volumesToSearch)
             {
-                var searchSpec = Get<AnimeSeasonSearchCriteria>(series, season, monitoredOnly, userInvokedSearch, interactiveSearch);
-                searchSpec.SeasonNumber = season.SeasonNumber;
+                var searchSpec = Get<AnimeVolumeSearchCriteria>(series, volume, monitoredOnly, userInvokedSearch, interactiveSearch);
+                searchSpec.VolumeNumber = volume.VolumeNumber;
 
-                searchSpec.SceneTitles = seasonMappings
-                    .Where(m => m.SeasonNumber == season.SeasonNumber)
+                searchSpec.SceneTitles = volumeMappings
+                    .Where(m => m.VolumeNumber == volume.VolumeNumber)
                     .SelectMany(m => m.SceneTitles)
                     .Distinct(StringComparer.InvariantCultureIgnoreCase)
                     .ToList();
 
-                searchSpec.SeasonSceneTitles = seasonMappings
-                    .Where(m => m.SeasonNumber == season.SeasonNumber)
-                    .SelectMany(m => m.SeasonSceneTitles)
+                searchSpec.VolumeSceneTitles = volumeMappings
+                    .Where(m => m.VolumeNumber == volume.VolumeNumber)
+                    .SelectMany(m => m.VolumeSceneTitles)
                     .Distinct(StringComparer.InvariantCultureIgnoreCase)
                     .ToList();
 
@@ -460,7 +460,7 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchDailySeason(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchDailyVolume(Series series, List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
@@ -477,7 +477,7 @@ namespace NzbDrone.Core.IndexerSearch
 
                 if (yearEpisodes.Count > 1)
                 {
-                    var searchSpec = Get<DailySeasonSearchCriteria>(series, yearEpisodes, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    var searchSpec = Get<DailyVolumeSearchCriteria>(series, yearEpisodes, monitoredOnly, userInvokedSearch, interactiveSearch);
                     searchSpec.Year = yearGroup.Key;
 
                     downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
@@ -498,8 +498,8 @@ namespace NzbDrone.Core.IndexerSearch
 
             spec.Series = series;
             spec.SceneTitles = _sceneMapping.GetSceneNames(series.TvdbId,
-                                                           episodes.Select(e => e.SeasonNumber).Distinct().ToList(),
-                                                           episodes.Select(e => e.SceneSeasonNumber ?? e.SeasonNumber).Distinct().ToList());
+                                                           episodes.Select(e => e.VolumeNumber).Distinct().ToList(),
+                                                           episodes.Select(e => e.SceneVolumeNumber ?? e.VolumeNumber).Distinct().ToList());
 
             spec.Episodes = episodes;
             spec.MonitoredEpisodesOnly = monitoredOnly;
@@ -531,7 +531,7 @@ namespace NzbDrone.Core.IndexerSearch
             return spec;
         }
 
-        private TSpec Get<TSpec>(Series series, SceneSeasonMapping mapping, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private TSpec Get<TSpec>(Series series, SceneVolumeMapping mapping, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
             var spec = new TSpec();

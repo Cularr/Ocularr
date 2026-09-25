@@ -10,7 +10,7 @@ public class NamingExampleResource
     public string? AnimeEpisodeExample { get; set; }
     public string? AnimeMultiEpisodeExample { get; set; }
     public string? SeriesFolderExample { get; set; }
-    public string? SeasonFolderExample { get; set; }
+    public string? VolumeFolderExample { get; set; }
     public string? SpecialsFolderExample { get; set; }
 }
 
@@ -31,7 +31,7 @@ public static class NamingConfigResourceMapper
             DailyEpisodeFormat = model.DailyEpisodeFormat,
             AnimeEpisodeFormat = model.AnimeEpisodeFormat,
             SeriesFolderFormat = model.SeriesFolderFormat,
-            SeasonFolderFormat = model.SeasonFolderFormat,
+            VolumeFolderFormat = model.VolumeFolderFormat,
             SpecialsFolderFormat = model.SpecialsFolderFormat
         };
     }
@@ -51,7 +51,7 @@ public static class NamingConfigResourceMapper
             DailyEpisodeFormat = resource.DailyEpisodeFormat,
             AnimeEpisodeFormat = resource.AnimeEpisodeFormat,
             SeriesFolderFormat = resource.SeriesFolderFormat,
-            SeasonFolderFormat = resource.SeasonFolderFormat,
+            VolumeFolderFormat = resource.VolumeFolderFormat,
             SpecialsFolderFormat = resource.SpecialsFolderFormat
         };
     }

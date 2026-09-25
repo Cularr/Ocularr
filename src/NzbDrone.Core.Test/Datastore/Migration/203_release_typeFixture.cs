@@ -24,8 +24,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr.mkv",
@@ -50,8 +50,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr/S01E05.mkv",
@@ -76,8 +76,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     OriginalFilePath = "Series.Title.S01E05E06.720p.HDTV.x265-Sonarr.mkv",
@@ -102,8 +102,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     OriginalFilePath = "Series.Title.S01E05E06.720p.HDTV.x265-Sonarr/S01E05E06.mkv",
@@ -121,15 +121,15 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_convert_season_pack_with_folder()
+        public void should_convert_volume_pack_with_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     OriginalFilePath = "Series.Title.S01.720p.HDTV.x265-Sonarr/S01E05.mkv",
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SeasonPack);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.VolumePack);
         }
 
         [Test]
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("EpisodeFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    VolumeNumber = 1,
+                    RelativePath = "Volume 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     ReleaseGroup = "Sonarr",
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         {
             public int Id { get; set; }
             public int SeriesId { get; set; }
-            public int SeasonNumber { get; set; }
+            public int VolumeNumber { get; set; }
             public string RelativePath { get; set; }
             public long Size { get; set; }
             public DateTime DateAdded { get; set; }

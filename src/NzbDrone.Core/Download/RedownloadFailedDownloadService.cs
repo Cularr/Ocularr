@@ -58,17 +58,17 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var seasonNumber = _episodeService.GetEpisode(message.EpisodeIds.First()).SeasonNumber;
-            var episodesInSeason = _episodeService.GetEpisodesBySeason(message.SeriesId, seasonNumber);
+            var volumeNumber = _episodeService.GetEpisode(message.EpisodeIds.First()).VolumeNumber;
+            var episodesInVolume = _episodeService.GetEpisodesByVolume(message.SeriesId, volumeNumber);
 
-            if (message.EpisodeIds.Count == episodesInSeason.Count)
+            if (message.EpisodeIds.Count == episodesInVolume.Count)
             {
-                _logger.Debug("Failed download was entire season, searching again");
+                _logger.Debug("Failed download was entire volume, searching again");
 
-                _commandQueueManager.Push(new SeasonSearchCommand
+                _commandQueueManager.Push(new VolumeSearchCommand
                 {
                     SeriesId = message.SeriesId,
-                    SeasonNumber = seasonNumber
+                    VolumeNumber = volumeNumber
                 });
 
                 return;

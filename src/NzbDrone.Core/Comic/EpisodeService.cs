@@ -16,16 +16,16 @@ namespace NzbDrone.Core.Comic
     {
         Episode GetEpisode(int id);
         List<Episode> GetEpisodes(IEnumerable<int> ids);
-        Episode FindEpisode(int seriesId, int seasonNumber, int episodeNumber);
+        Episode FindEpisode(int seriesId, int volumeNumber, int episodeNumber);
         Episode FindEpisode(int seriesId, int absoluteEpisodeNumber);
-        Episode FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle);
-        List<Episode> FindEpisodesBySceneNumbering(int seriesId, int seasonNumber, int episodeNumber);
+        Episode FindEpisodeByTitle(int seriesId, int volumeNumber, string releaseTitle);
+        List<Episode> FindEpisodesBySceneNumbering(int seriesId, int volumeNumber, int episodeNumber);
         List<Episode> FindEpisodesBySceneNumbering(int seriesId, int sceneAbsoluteEpisodeNumber);
         Episode FindEpisode(int seriesId, string date, int? part);
         List<Episode> GetEpisodeBySeries(int seriesId);
         List<Episode> GetEpisodesBySeries(List<int> seriesIds);
-        List<Episode> GetEpisodesBySeason(int seriesId, int seasonNumber);
-        List<Episode> GetEpisodesBySceneSeason(int seriesId, int sceneSeasonNumber);
+        List<Episode> GetEpisodesByVolume(int seriesId, int volumeNumber);
+        List<Episode> GetEpisodesBySceneVolume(int seriesId, int sceneVolumeNumber);
         List<Episode> EpisodesWithFiles(int seriesId);
         PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         List<Episode> GetEpisodesByFileId(int episodeFileId);
@@ -38,8 +38,8 @@ namespace NzbDrone.Core.Comic
         void InsertMany(List<Episode> episodes);
         void UpdateMany(List<Episode> episodes);
         void DeleteMany(List<Episode> episodes);
-        void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
-        List<int> SetEpisodeMonitoredBySeries(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        void SetEpisodeMonitoredByVolume(int seriesId, int volumeNumber, bool monitored);
+        List<int> SetEpisodeMonitoredBySeries(int seriesId, MonitorTypes monitor, int firstVolume, int lastVolume);
     }
 
     public class EpisodeService : IEpisodeService,
@@ -71,9 +71,9 @@ namespace NzbDrone.Core.Comic
             return _episodeRepository.Get(ids).ToList();
         }
 
-        public Episode FindEpisode(int seriesId, int seasonNumber, int episodeNumber)
+        public Episode FindEpisode(int seriesId, int volumeNumber, int episodeNumber)
         {
-            return _episodeRepository.Find(seriesId, seasonNumber, episodeNumber);
+            return _episodeRepository.Find(seriesId, volumeNumber, episodeNumber);
         }
 
         public Episode FindEpisode(int seriesId, int absoluteEpisodeNumber)
@@ -81,9 +81,9 @@ namespace NzbDrone.Core.Comic
             return _episodeRepository.Find(seriesId, absoluteEpisodeNumber);
         }
 
-        public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int seasonNumber, int episodeNumber)
+        public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int volumeNumber, int episodeNumber)
         {
-            return _episodeRepository.FindEpisodesBySceneNumbering(seriesId, seasonNumber, episodeNumber);
+            return _episodeRepository.FindEpisodesBySceneNumbering(seriesId, volumeNumber, episodeNumber);
         }
 
         public List<Episode> FindEpisodesBySceneNumbering(int seriesId, int sceneAbsoluteEpisodeNumber)
@@ -106,22 +106,22 @@ namespace NzbDrone.Core.Comic
             return _episodeRepository.GetEpisodesBySeriesIds(seriesIds).ToList();
         }
 
-        public List<Episode> GetEpisodesBySeason(int seriesId, int seasonNumber)
+        public List<Episode> GetEpisodesByVolume(int seriesId, int volumeNumber)
         {
-            return _episodeRepository.GetEpisodes(seriesId, seasonNumber);
+            return _episodeRepository.GetEpisodes(seriesId, volumeNumber);
         }
 
-        public List<Episode> GetEpisodesBySceneSeason(int seriesId, int sceneSeasonNumber)
+        public List<Episode> GetEpisodesBySceneVolume(int seriesId, int sceneVolumeNumber)
         {
-            return _episodeRepository.GetEpisodesBySceneSeason(seriesId, sceneSeasonNumber);
+            return _episodeRepository.GetEpisodesBySceneVolume(seriesId, sceneVolumeNumber);
         }
 
-        public Episode FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle)
+        public Episode FindEpisodeByTitle(int seriesId, int volumeNumber, string releaseTitle)
         {
             // TODO: can replace this search mechanism with something smarter/faster/better
             var normalizedReleaseTitle = Parser.Parser.NormalizeEpisodeTitle(releaseTitle);
             var cleanNormalizedReleaseTitle = Parser.Parser.CleanSeriesTitle(normalizedReleaseTitle);
-            var episodes = _episodeRepository.GetEpisodes(seriesId, seasonNumber);
+            var episodes = _episodeRepository.GetEpisodes(seriesId, volumeNumber);
 
             var possibleMatches = episodes.SelectMany(
                 episode => new[]
@@ -187,14 +187,14 @@ namespace NzbDrone.Core.Comic
             _episodeRepository.SetMonitored(ids, monitored);
         }
 
-        public void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored)
+        public void SetEpisodeMonitoredByVolume(int seriesId, int volumeNumber, bool monitored)
         {
-            _episodeRepository.SetMonitoredBySeason(seriesId, seasonNumber, monitored);
+            _episodeRepository.SetMonitoredByVolume(seriesId, volumeNumber, monitored);
         }
 
-        public List<int> SetEpisodeMonitoredBySeries(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason)
+        public List<int> SetEpisodeMonitoredBySeries(int seriesId, MonitorTypes monitor, int firstVolume, int lastVolume)
         {
-            return _episodeRepository.SetMonitored(seriesId, monitor, firstSeason, lastSeason);
+            return _episodeRepository.SetMonitored(seriesId, monitor, firstVolume, lastVolume);
         }
 
         public void UpdateEpisodes(List<Episode> episodes)
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Comic
 
             _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
 
-            var regularEpisodes = episodes.Where(e => e.SeasonNumber > 0).ToList();
+            var regularEpisodes = episodes.Where(e => e.VolumeNumber > 0).ToList();
 
             if (regularEpisodes.Count == 1 && !part.HasValue)
             {
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Comic
             }
             else if (part.HasValue && part.Value <= regularEpisodes.Count)
             {
-                var sortedEpisodes = regularEpisodes.OrderBy(e => e.SeasonNumber)
+                var sortedEpisodes = regularEpisodes.OrderBy(e => e.VolumeNumber)
                                                                .ThenBy(e => e.EpisodeNumber)
                                                                 .ToList();
 

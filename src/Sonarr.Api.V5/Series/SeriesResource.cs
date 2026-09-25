@@ -24,11 +24,11 @@ public class SeriesResource : RestResource
     public List<MediaCover>? Images { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
-    public List<SeasonResource> Seasons { get; set; } = new();
+    public List<VolumeResource> Volumes { get; set; } = new();
     public int Year { get; set; }
     public string? Path { get; set; }
     public int QualityProfileId { get; set; }
-    public bool SeasonFolder { get; set; }
+    public bool VolumeFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public bool UseSceneNumbering { get; set; }
@@ -63,7 +63,7 @@ public class SeriesResource : RestResource
 
 public static class SeriesResourceMapper
 {
-    public static SeriesResource ToResource(this NzbDrone.Core.Comic.Series model, bool includeSeasonImages = false)
+    public static SeriesResource ToResource(this NzbDrone.Core.Comic.Series model, bool includeVolumeImages = false)
     {
         return new SeriesResource
         {
@@ -75,13 +75,13 @@ public static class SeriesResourceMapper
             Network = model.Network,
             AirTime = model.AirTime,
             Images = model.Images.JsonClone(),
-            Seasons = model.Seasons.ToResource(includeSeasonImages),
+            Volumes = model.Volumes.ToResource(includeVolumeImages),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
             Path = model.Path,
             QualityProfileId = model.QualityProfileId,
-            SeasonFolder = model.SeasonFolder,
+            VolumeFolder = model.VolumeFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             UseSceneNumbering = model.UseSceneNumbering,
@@ -119,12 +119,12 @@ public static class SeriesResourceMapper
             Network = resource.Network,
             AirTime = resource.AirTime,
             Images = resource.Images,
-            Seasons = resource.Seasons?.ToModel() ?? new List<Season>(),
+            Volumes = resource.Volumes?.ToModel() ?? new List<Volume>(),
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
-            SeasonFolder = resource.SeasonFolder,
+            VolumeFolder = resource.VolumeFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             UseSceneNumbering = resource.UseSceneNumbering,
@@ -160,9 +160,9 @@ public static class SeriesResourceMapper
     }
 
     public static List<SeriesResource> ToResource(this IEnumerable<NzbDrone.Core.Comic.Series> series,
-        bool includeSeasonImages = false)
+        bool includeVolumeImages = false)
     {
-        return series.Select(s => ToResource(s, includeSeasonImages)).ToList();
+        return series.Select(s => ToResource(s, includeVolumeImages)).ToList();
     }
 
     public static List<NzbDrone.Core.Comic.Series> ToModel(this IEnumerable<SeriesResource> resources)

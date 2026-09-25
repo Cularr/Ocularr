@@ -5,7 +5,7 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 {
@@ -26,12 +26,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _series.Id = Db.Insert(_series).Id;
         }
 
-        private Episode GivenEpisode(int seasonNumber, int episodeNumber, bool hasFile, DateTime? airDateUtc, bool monitored = false)
+        private Episode GivenEpisode(int volumeNumber, int episodeNumber, bool hasFile, DateTime? airDateUtc, bool monitored = false)
         {
             var episode = Builder<Episode>.CreateNew()
                                           .With(e => e.Id = 0)
                                           .With(e => e.SeriesId = _series.Id)
-                                          .With(e => e.SeasonNumber = seasonNumber)
+                                          .With(e => e.VolumeNumber = volumeNumber)
                                           .With(e => e.EpisodeNumber = episodeNumber)
                                           .With(e => e.EpisodeFileId = hasFile ? 1 : 0)
                                           .With(e => e.AirDateUtc = airDateUtc)
@@ -137,40 +137,40 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             var pilot = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
             var other = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var laterSeason = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var laterVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Pilot, 1, 2);
 
             var monitored = MonitoredByEpisodeId();
             monitored[pilot.Id].Should().BeTrue();
             monitored[other.Id].Should().BeFalse();
-            monitored[laterSeason.Id].Should().BeFalse();
+            monitored[laterVolume.Id].Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_only_first_season_for_first_season()
+        public void should_monitor_only_first_volume_for_first_volume()
         {
-            var firstSeason = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var secondSeason = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var firstVolume = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var secondVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
 
-            Subject.SetMonitored(_series.Id, MonitorTypes.FirstSeason, 1, 2);
+            Subject.SetMonitored(_series.Id, MonitorTypes.FirstVolume, 1, 2);
 
             var monitored = MonitoredByEpisodeId();
-            monitored[firstSeason.Id].Should().BeTrue();
-            monitored[secondSeason.Id].Should().BeFalse();
+            monitored[firstVolume.Id].Should().BeTrue();
+            monitored[secondVolume.Id].Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_only_last_season_for_last_season()
+        public void should_monitor_only_last_volume_for_last_volume()
         {
-            var firstSeason = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var lastSeason = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1));
+            var firstVolume = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var lastVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1));
 
-            Subject.SetMonitored(_series.Id, MonitorTypes.LastSeason, 1, 2);
+            Subject.SetMonitored(_series.Id, MonitorTypes.LastVolume, 1, 2);
 
             var monitored = MonitoredByEpisodeId();
-            monitored[firstSeason.Id].Should().BeFalse();
-            monitored[lastSeason.Id].Should().BeTrue();
+            monitored[firstVolume.Id].Should().BeFalse();
+            monitored[lastVolume.Id].Should().BeTrue();
         }
 
         [Test]
@@ -206,16 +206,16 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_return_distinct_season_numbers_with_monitored_episodes()
+        public void should_return_distinct_volume_numbers_with_monitored_episodes()
         {
             GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
             GivenEpisode(1, 2, true, DateTime.UtcNow.AddDays(-1));
             GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1));
             GivenEpisode(3, 1, true, DateTime.UtcNow.AddDays(-1));
 
-            var monitoredSeasons = Subject.SetMonitored(_series.Id, MonitorTypes.Missing, 1, 3);
+            var monitoredVolumes = Subject.SetMonitored(_series.Id, MonitorTypes.Missing, 1, 3);
 
-            monitoredSeasons.Should().BeEquivalentTo(new[] { 1, 2 });
+            monitoredVolumes.Should().BeEquivalentTo(new[] { 1, 2 });
         }
     }
 }

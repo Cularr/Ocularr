@@ -90,8 +90,8 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedEpisodeInfo == null)
                     {
-                        // Attempt to parse as a release that includes the season title without a season number
-                        parsedEpisodeInfo = Parser.Parser.ParseSeasonTitle(report.Title);
+                        // Attempt to parse as a release that includes the volume title without a volume number
+                        parsedEpisodeInfo = Parser.Parser.ParseVolumeTitle(report.Title);
                     }
 
                     if (parsedEpisodeInfo != null && !parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                         if (remoteEpisode.Series == null)
                         {
-                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumber ?? -1);
+                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.VolumeNumber ?? -1);
 
                             if (matchingTvdbId.HasValue)
                             {

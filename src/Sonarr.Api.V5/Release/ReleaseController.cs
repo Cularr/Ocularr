@@ -114,7 +114,7 @@ public class ReleaseController : RestController<ReleaseResource>
                     Release = remoteEpisode.Release,
                     ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo.JsonClone(),
                     SceneMapping = remoteEpisode.SceneMapping,
-                    MappedSeasonNumber = remoteEpisode.MappedSeasonNumber,
+                    MappedVolumeNumber = remoteEpisode.MappedVolumeNumber,
                     EpisodeRequested = remoteEpisode.EpisodeRequested,
                     DownloadAllowed = remoteEpisode.DownloadAllowed,
                     SeedConfiguration = remoteEpisode.SeedConfiguration,
@@ -189,16 +189,16 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? episodeId, int? seasonNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? episodeId, int? volumeNumber)
     {
         if (episodeId.HasValue)
         {
             return TypedResults.Ok(await GetEpisodeReleases(episodeId.Value));
         }
 
-        if (seriesId.HasValue && seasonNumber.HasValue)
+        if (seriesId.HasValue && volumeNumber.HasValue)
         {
-            return TypedResults.Ok(await GetSeasonReleases(seriesId.Value, seasonNumber.Value));
+            return TypedResults.Ok(await GetVolumeReleases(seriesId.Value, volumeNumber.Value));
         }
 
         return TypedResults.Ok(await GetRss());
@@ -225,13 +225,13 @@ public class ReleaseController : RestController<ReleaseResource>
         }
     }
 
-    private async Task<List<ReleaseResource>> GetSeasonReleases(int seriesId, int seasonNumber)
+    private async Task<List<ReleaseResource>> GetVolumeReleases(int seriesId, int volumeNumber)
     {
         try
         {
-            var decisions = await _releaseSearchService.SeasonSearch(seriesId, seasonNumber, false, false, true, true);
+            var decisions = await _releaseSearchService.VolumeSearch(seriesId, volumeNumber, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.GetBySeason(seriesId, seasonNumber, null);
+            var history = _historyService.GetByVolume(seriesId, volumeNumber, null);
 
             return MapDecisions(prioritizedDecisions, history);
         }
@@ -241,7 +241,7 @@ public class ReleaseController : RestController<ReleaseResource>
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "Season search failed: " + ex.Message);
+            _logger.Error(ex, "Volume search failed: " + ex.Message);
             throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
         }
     }

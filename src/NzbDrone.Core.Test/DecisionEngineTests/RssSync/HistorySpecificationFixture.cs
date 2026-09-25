@@ -17,7 +17,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            var singleEpisodeList = new List<Episode> { new Episode { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 } };
+            var singleEpisodeList = new List<Episode> { new Episode { Id = FIRST_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 3 } };
             var doubleEpisodeList = new List<Episode>
             {
-                                                            new Episode { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 },
-                                                            new Episode { Id = SECOND_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 4 },
-                                                            new Episode { Id = 3, SeasonNumber = 12, EpisodeNumber = 5 }
+                                                            new Episode { Id = FIRST_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 3 },
+                                                            new Episode { Id = SECOND_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 4 },
+                                                            new Episode { Id = 3, VolumeNumber = 12, EpisodeNumber = 5 }
             };
 
             _fakeSeries = Builder<Series>.CreateNew()
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_if_it_is_a_search()
         {
-            _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SeasonSearchCriteria())).Accepted.Should().BeTrue();
+            _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new VolumeSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]

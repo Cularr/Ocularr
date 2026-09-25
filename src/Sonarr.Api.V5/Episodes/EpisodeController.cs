@@ -25,7 +25,7 @@ public class EpisodeController : EpisodeControllerWithSignalR
 
     [HttpGet]
     [Produces("application/json")]
-    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? seriesId, int? seasonNumber, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
+    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? seriesId, int? volumeNumber, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
     {
         var includeSeries = includeSubresources.Contains(EpisodeSubresource.Series);
         var includeEpisodeFile = includeSubresources.Contains(EpisodeSubresource.EpisodeFile);
@@ -33,9 +33,9 @@ public class EpisodeController : EpisodeControllerWithSignalR
 
         if (seriesId.HasValue)
         {
-            if (seasonNumber.HasValue)
+            if (volumeNumber.HasValue)
             {
-                return TypedResults.Ok(MapToResource(_episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages));
+                return TypedResults.Ok(MapToResource(_episodeService.GetEpisodesByVolume(seriesId.Value, volumeNumber.Value), includeSeries, includeEpisodeFile, includeImages));
             }
 
             return TypedResults.Ok(MapToResource(_episodeService.GetEpisodeBySeries(seriesId.Value), includeSeries, includeEpisodeFile, includeImages));

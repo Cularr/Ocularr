@@ -30,12 +30,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             var fileInfo = localEpisode.FileEpisodeInfo;
             var folderInfo = localEpisode.FolderEpisodeInfo;
 
-            if (fileInfo != null && fileInfo.IsPossibleSceneSeasonSpecial)
+            if (fileInfo != null && fileInfo.IsPossibleSceneVolumeSpecial)
             {
                 fileInfo = _parsingService.ParseSpecialEpisodeTitle(fileInfo, fileInfo.ReleaseTitle, localEpisode.Series.TvdbId, 0, null);
             }
 
-            if (folderInfo != null && folderInfo.IsPossibleSceneSeasonSpecial)
+            if (folderInfo != null && folderInfo.IsPossibleSceneVolumeSpecial)
             {
                 folderInfo = _parsingService.ParseSpecialEpisodeTitle(folderInfo, folderInfo.ReleaseTitle, localEpisode.Series.TvdbId, 0, null);
             }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
         private string FormatEpisode(List<Episode> episodes)
         {
-            return string.Join(", ", episodes.Select(e => $"{e.SeasonNumber}x{e.EpisodeNumber:00}"));
+            return string.Join(", ", episodes.Select(e => $"{e.VolumeNumber}x{e.EpisodeNumber:00}"));
         }
     }
 }

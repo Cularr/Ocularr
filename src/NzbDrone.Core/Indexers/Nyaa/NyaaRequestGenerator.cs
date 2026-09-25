@@ -23,26 +23,26 @@ namespace NzbDrone.Core.Indexers.Nyaa
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.SeasonNumber > 0 && searchCriteria.EpisodeNumber > 0)
+            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.EpisodeNumber > 0)
             {
                 foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.SeasonNumber:00}e{searchCriteria.EpisodeNumber:00}"));
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.EpisodeNumber:00}"));
                 }
             }
 
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(VolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.SeasonNumber > 0)
+            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0)
             {
                 foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.SeasonNumber:00}"));
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}"));
                 }
             }
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
             return new IndexerPageableRequestChain();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyVolumeSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
@@ -75,16 +75,16 @@ namespace NzbDrone.Core.Indexers.Nyaa
                     }
                 }
 
-                if (Settings.AnimeStandardFormatSearch && searchCriteria.SeasonNumber > 0 && searchCriteria.EpisodeNumber > 0)
+                if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.EpisodeNumber > 0)
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.SeasonNumber:00}e{searchCriteria.EpisodeNumber:00}"));
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}e{searchCriteria.EpisodeNumber:00}"));
                 }
             }
 
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeSeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -92,14 +92,14 @@ namespace NzbDrone.Core.Indexers.Nyaa
             {
                 var searchTitle = PrepareQuery(sceneTitle);
 
-                if (searchCriteria.SeasonSceneTitles.Contains(sceneTitle, StringComparer.InvariantCultureIgnoreCase))
+                if (searchCriteria.VolumeSceneTitles.Contains(sceneTitle, StringComparer.InvariantCultureIgnoreCase))
                 {
-                    // A season title alias already identifies the season, no need to add a season number.
+                    // A volume title alias already identifies the volume, no need to add a volume number.
                     pageableRequests.Add(GetPagedRequests(searchTitle));
                 }
-                else if (Settings.AnimeStandardFormatSearch && searchCriteria.SeasonNumber > 0)
+                else if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0)
                 {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.SeasonNumber:00}"));
+                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.VolumeNumber:00}"));
                 }
             }
 

@@ -22,9 +22,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 {
     public interface IManualImportService
     {
-        List<ManualImportItem> GetMediaFiles(int seriesId, int? seasonNumber);
+        List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeNumber);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? seriesId, bool filterExistingFiles);
-        ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? seasonNumber, List<int> episodeIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
+        ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> episodeIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
     }
 
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
@@ -78,16 +78,16 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             _logger = logger;
         }
 
-        public List<ManualImportItem> GetMediaFiles(int seriesId, int? seasonNumber)
+        public List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeNumber)
         {
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = seasonNumber.HasValue ? _mediaFileService.GetFilesBySeason(seriesId, seasonNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
+            var seriesFiles = volumeNumber.HasValue ? _mediaFileService.GetFilesByVolume(seriesId, volumeNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
             var episodes = _episodeService.GetEpisodeBySeries(series.Id);
 
             var items = seriesFiles.Select(episodeFile => MapItem(episodeFile, series, directoryInfo.Name, episodes)).ToList();
 
-            if (!seasonNumber.HasValue)
+            if (!volumeNumber.HasValue)
             {
                 var mediaFiles = _diskScanService.FilterPaths(series.Path, _diskScanService.GetVideoFiles(series.Path)).ToList();
                 var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, seriesFiles, series);
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                         RelativePath = series.Path.GetRelativePath(file),
                         Name = Path.GetFileNameWithoutExtension(file),
                         Series = series,
-                        SeasonNumber = null,
+                        VolumeNumber = null,
                         Episodes = new List<Episode>(),
                         ReleaseGroup = string.Empty,
                         Quality = new QualityModel(Quality.Unknown),
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return ProcessFolder(path, path, downloadId, seriesId, filterExistingFiles);
         }
 
-        public ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? seasonNumber, List<int> episodeIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
+        public ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> episodeIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
         {
             var rootFolder = Path.GetDirectoryName(path);
             var series = _seriesService.GetSeries(seriesId);
@@ -200,10 +200,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 return MapItem(_importDecisionMaker.GetDecision(localEpisode, downloadClientItem), rootFolder, downloadId, null);
             }
 
-            // This case will happen if the user selected a season, but didn't select the episodes in the season then changed the language or quality.
-            // Instead of overriding their season selection let it persist and reject it with an appropriate error.
+            // This case will happen if the user selected a volume, but didn't select the episodes in the volume then changed the language or quality.
+            // Instead of overriding their volume selection let it persist and reject it with an appropriate error.
 
-            if (seasonNumber.HasValue)
+            if (volumeNumber.HasValue)
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
 
@@ -421,21 +421,21 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             item.Name = Path.GetFileNameWithoutExtension(decision.LocalEpisode.Path);
             item.DownloadId = downloadId;
 
-            if (decision.LocalEpisode.Episodes.Any() && decision.LocalEpisode.Episodes.Select(c => c.SeasonNumber).Distinct().Count() == 1)
+            if (decision.LocalEpisode.Episodes.Any() && decision.LocalEpisode.Episodes.Select(c => c.VolumeNumber).Distinct().Count() == 1)
             {
-                var seasons = decision.LocalEpisode.Episodes.Select(c => c.SeasonNumber).Distinct().ToList();
+                var volumes = decision.LocalEpisode.Episodes.Select(c => c.VolumeNumber).Distinct().ToList();
 
-                if (seasons.Empty())
+                if (volumes.Empty())
                 {
-                    _logger.Warn("Expected one season, but found none for: {0}", decision.LocalEpisode.Path);
+                    _logger.Warn("Expected one volume, but found none for: {0}", decision.LocalEpisode.Path);
                 }
-                else if (seasons.Count > 1)
+                else if (volumes.Count > 1)
                 {
-                    _logger.Warn("Expected one season, but found {0} ({1}) for: {2}", seasons.Count, string.Join(", ", seasons), decision.LocalEpisode.Path);
+                    _logger.Warn("Expected one volume, but found {0} ({1}) for: {2}", volumes.Count, string.Join(", ", volumes), decision.LocalEpisode.Path);
                 }
                 else
                 {
-                    item.SeasonNumber = decision.LocalEpisode.SeasonNumber;
+                    item.VolumeNumber = decision.LocalEpisode.VolumeNumber;
                     item.Episodes = decision.LocalEpisode.Episodes;
                 }
             }
@@ -452,7 +452,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             {
                 item.Series = decision.LocalEpisode.Series;
 
-                if (item.SeasonNumber.HasValue)
+                if (item.VolumeNumber.HasValue)
                 {
                     item.CustomFormats = _localEpisodeFormatCalculator.ParseEpisodeCustomFormats(decision.LocalEpisode);
                     item.CustomFormatScore = item.Series.QualityProfile?.Value.CalculateCustomFormatScore(item.CustomFormats) ?? 0;
@@ -471,7 +471,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             item.RelativePath = episodeFile.RelativePath;
             item.Name = Path.GetFileNameWithoutExtension(episodeFile.Path);
             item.Series = series;
-            item.SeasonNumber = episodeFile.SeasonNumber;
+            item.VolumeNumber = episodeFile.VolumeNumber;
             item.Episodes = episodes.Where(e => e.EpisodeFileId == episodeFile.Id).ToList();
             item.ReleaseGroup = episodeFile.ReleaseGroup;
             item.Quality = episodeFile.Quality;
@@ -586,7 +586,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
             if (untrackedImports.Any())
             {
-                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.EpisodeFile.SeriesId, i.EpisodeFile.SeasonNumber }))
+                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.EpisodeFile.SeriesId, i.EpisodeFile.VolumeNumber }))
                 {
                     var localEpisodes = groupedUntrackedImport.Select(u => u.ImportDecision.LocalEpisode).ToList();
                     var episodeFiles = groupedUntrackedImport.Select(u => u.EpisodeFile).ToList();

@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Comic
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Seasons = UpdateSeasons(series, seriesInfo);
+            series.Volumes = UpdateVolumes(series, seriesInfo);
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
             _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
@@ -134,35 +134,35 @@ namespace NzbDrone.Core.Comic
             return series;
         }
 
-        private List<Season> UpdateSeasons(Series series, Series seriesInfo)
+        private List<Volume> UpdateVolumes(Series series, Series seriesInfo)
         {
-            var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
+            var volumes = seriesInfo.Volumes.DistinctBy(s => s.VolumeNumber).ToList();
 
-            foreach (var season in seasons)
+            foreach (var volume in volumes)
             {
-                var existingSeason = series.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
+                var existingVolume = series.Volumes.FirstOrDefault(s => s.VolumeNumber == volume.VolumeNumber);
 
-                if (existingSeason == null)
+                if (existingVolume == null)
                 {
-                    if (season.SeasonNumber == 0)
+                    if (volume.VolumeNumber == 0)
                     {
-                        _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
-                        season.Monitored = false;
+                        _logger.Debug("Ignoring volume 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
+                        volume.Monitored = false;
                         continue;
                     }
 
-                    var monitorNewSeasons = series.MonitorNewItems == NewItemMonitorTypes.All;
+                    var monitorNewVolumes = series.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.SeasonNumber, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
-                    season.Monitored = monitorNewSeasons;
+                    _logger.Debug("New volume ({0}) for series: [{1}] {2}, setting monitored to {3}", volume.VolumeNumber, series.TvdbId, series.Title, monitorNewVolumes.ToString().ToLowerInvariant());
+                    volume.Monitored = monitorNewVolumes;
                 }
                 else
                 {
-                    season.Monitored = existingSeason.Monitored;
+                    volume.Monitored = existingVolume.Monitored;
                 }
             }
 
-            return seasons;
+            return volumes;
         }
 
         private void RescanSeries(Series series, bool isNew, CommandTrigger trigger)

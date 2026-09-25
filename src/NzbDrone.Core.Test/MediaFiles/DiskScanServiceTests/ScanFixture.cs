@@ -13,7 +13,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
@@ -264,7 +264,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                            Path.Combine(_series.Path, "Extras", "file2.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, "EXTRAs", "file3.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, "ExTrAs", "file4.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -285,7 +285,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                        {
                            Path.Combine(_series.Path, ".AppleDouble", "file1.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, ".appledouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -305,10 +305,10 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                        {
                            Path.Combine(_series.Path, "Extras", "file1.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, ".AppleDouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e02.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 2", "s02e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 2", "s02e02.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "s01e02.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 2", "s02e01.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 2", "s02e02.mkv").AsOsAgnostic(),
                        });
 
             Subject.Scan(_series);
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                            Path.Combine(_series.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, ".@__THUMB", "file2.mkv").AsOsAgnostic(),
                            Path.Combine(_series.Path, ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -343,7 +343,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Season 1", ".s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", ".s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -353,17 +353,17 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
-        public void should_not_scan_subfolder_of_season_folder_that_starts_with_a_period()
+        public void should_not_scan_subfolder_of_volume_folder_that_starts_with_a_period()
         {
             GivenSeriesFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Season 1", ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", ".@__THUMB", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", ".AppleDouble", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", ".@__thumb", "file1.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".@__THUMB", "file2.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".hidden", "file2.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", ".AppleDouble", "s01e01.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -380,7 +380,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenFiles(new List<string>
                        {
                            Path.Combine(_series.Path, "@eaDir", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -397,7 +397,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenFiles(new List<string>
                        {
                            Path.Combine(_series.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);
@@ -415,8 +415,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_series.Path, "Season 1", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_series.Path, "Season 1", "s01e01.mkv").AsOsAgnostic()
+                           Path.Combine(_series.Path, "Volume 1", "file1.mkv").AsOsAgnostic(),
+                           Path.Combine(_series.Path, "Volume 1", "s01e01.mkv").AsOsAgnostic()
                        });
 
             Subject.Scan(_series);

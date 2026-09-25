@@ -131,8 +131,8 @@ namespace NzbDrone.Core.Comic
 
             var series = tuple.Item1;
 
-            // If seasons were passed in on the new series use them, otherwise use the seasons from Skyhook
-            newSeries.Seasons = newSeries.Seasons != null && newSeries.Seasons.Any() ? newSeries.Seasons : series.Seasons;
+            // If volumes were passed in on the new series use them, otherwise use the volumes from Skyhook
+            newSeries.Volumes = newSeries.Volumes != null && newSeries.Volumes.Any() ? newSeries.Volumes : series.Volumes;
 
             series.ApplyChanges(newSeries);
 

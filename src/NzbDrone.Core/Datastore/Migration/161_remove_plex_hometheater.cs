@@ -42,16 +42,16 @@ namespace NzbDrone.Core.Datastore.Migration
                     SeriesTitle = old.SeriesTitle,
                     SeriesTitleInfo = old.SeriesTitleInfo,
                     Quality = newQuality,
-                    SeasonNumber = old.SeasonNumber,
-                    SeasonPart = old.SeasonPart,
+                    VolumeNumber = old.VolumeNumber,
+                    VolumePart = old.VolumePart,
                     EpisodeNumbers = old.EpisodeNumbers,
                     AbsoluteEpisodeNumbers = old.AbsoluteEpisodeNumbers,
                     SpecialAbsoluteEpisodeNumbers = old.SpecialAbsoluteEpisodeNumbers,
                     Language = old.Language?.Id ?? 0,
-                    FullSeason = old.FullSeason,
-                    IsPartialSeason = old.IsPartialSeason,
-                    IsMultiSeason = old.IsMultiSeason,
-                    IsSeasonExtra = old.IsSeasonExtra,
+                    FullVolume = old.FullVolume,
+                    IsPartialVolume = old.IsPartialVolume,
+                    IsMultiVolume = old.IsMultiVolume,
+                    IsVolumeExtra = old.IsVolumeExtra,
                     Speacial = old.Speacial,
                     ReleaseGroup = old.ReleaseGroup,
                     ReleaseHash = old.ReleaseHash,
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Datastore.Migration
                     IsDaily = old.IsDaily,
                     IsAbsoluteNumbering = old.IsAbsoluteNumbering,
                     IsPossibleSpecialEpisode = old.IsPossibleSpecialEpisode,
-                    IsPossibleSceneSeasonSpecial = old.IsPossibleSceneSeasonSpecial
+                    IsPossibleSceneVolumeSpecial = old.IsPossibleSceneVolumeSpecial
                 };
 
                 newRows.Add(new ParsedEpisodeInfoData162
@@ -84,24 +84,24 @@ namespace NzbDrone.Core.Datastore.Migration
             public string SeriesTitle { get; set; }
             public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
             public QualityModel161 Quality { get; set; }
-            public int SeasonNumber { get; set; }
+            public int VolumeNumber { get; set; }
             public List<int> EpisodeNumbers { get; set; }
             public List<int> AbsoluteEpisodeNumbers { get; set; }
             public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
             public Language161 Language { get; set; }
-            public bool FullSeason { get; set; }
-            public bool IsPartialSeason { get; set; }
-            public bool IsMultiSeason { get; set; }
-            public bool IsSeasonExtra { get; set; }
+            public bool FullVolume { get; set; }
+            public bool IsPartialVolume { get; set; }
+            public bool IsMultiVolume { get; set; }
+            public bool IsVolumeExtra { get; set; }
             public bool Speacial { get; set; }
             public string ReleaseGroup { get; set; }
             public string ReleaseHash { get; set; }
-            public int SeasonPart { get; set; }
+            public int VolumePart { get; set; }
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
             public bool IsPossibleSpecialEpisode { get; set; }
-            public bool IsPossibleSceneSeasonSpecial { get; set; }
+            public bool IsPossibleSceneVolumeSpecial { get; set; }
         }
 
         private class SeriesTitleInfo161
@@ -138,24 +138,24 @@ namespace NzbDrone.Core.Datastore.Migration
             public string SeriesTitle { get; set; }
             public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
             public QualityModel162 Quality { get; set; }
-            public int SeasonNumber { get; set; }
+            public int VolumeNumber { get; set; }
             public List<int> EpisodeNumbers { get; set; }
             public List<int> AbsoluteEpisodeNumbers { get; set; }
             public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
             public int Language { get; set; }
-            public bool FullSeason { get; set; }
-            public bool IsPartialSeason { get; set; }
-            public bool IsMultiSeason { get; set; }
-            public bool IsSeasonExtra { get; set; }
+            public bool FullVolume { get; set; }
+            public bool IsPartialVolume { get; set; }
+            public bool IsMultiVolume { get; set; }
+            public bool IsVolumeExtra { get; set; }
             public bool Speacial { get; set; }
             public string ReleaseGroup { get; set; }
             public string ReleaseHash { get; set; }
-            public int SeasonPart { get; set; }
+            public int VolumePart { get; set; }
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
             public bool IsPossibleSpecialEpisode { get; set; }
-            public bool IsPossibleSceneSeasonSpecial { get; set; }
+            public bool IsPossibleSceneVolumeSpecial { get; set; }
         }
 
         private class QualityModel162

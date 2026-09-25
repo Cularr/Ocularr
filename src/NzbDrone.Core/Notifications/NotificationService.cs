@@ -65,14 +65,14 @@ namespace NzbDrone.Core.Notifications
 
             var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
+            return $"{series.Title} - {episodes.First().VolumeNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
         }
 
-        private string GetFullSeasonMessage(Series series, int seasonNumber, QualityModel quality)
+        private string GetFullVolumeMessage(Series series, int volumeNumber, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
-            return $"{series.Title} - Season {seasonNumber} [{qualityString}]";
+            return $"{series.Title} - Volume {volumeNumber} [{qualityString}]";
         }
 
         private string GetQualityString(Series series, QualityModel quality)
@@ -209,8 +209,8 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedEpisodeInfo.FullSeason
-                    ? GetFullSeasonMessage(series, episodes.First().SeasonNumber, parsedEpisodeInfo.Quality)
+                Message = parsedEpisodeInfo.FullVolume
+                    ? GetFullVolumeMessage(series, episodes.First().VolumeNumber, parsedEpisodeInfo.Quality)
                     : GetMessage(series, episodes, parsedEpisodeInfo.Quality),
                 Series = series,
                 Episodes = episodes,
@@ -253,8 +253,8 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedEpisodeInfo.FullSeason
-                    ? GetFullSeasonMessage(series, episodes.First().SeasonNumber, parsedEpisodeInfo.Quality)
+                Message = parsedEpisodeInfo.FullVolume
+                    ? GetFullVolumeMessage(series, episodes.First().VolumeNumber, parsedEpisodeInfo.Quality)
                     : GetMessage(series, episodes, parsedEpisodeInfo.Quality),
                 Series = series,
                 Episodes = episodes,

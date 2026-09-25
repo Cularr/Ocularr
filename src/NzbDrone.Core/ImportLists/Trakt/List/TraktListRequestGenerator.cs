@@ -14,7 +14,7 @@ namespace NzbDrone.Core.ImportLists.Trakt.List
         protected override void SetResource(HttpRequestBuilder requestBuilder)
         {
             requestBuilder
-                .Resource("/users/{userName}/lists/{listName}/items/show,season,episode")
+                .Resource("/users/{userName}/lists/{listName}/items/show,volume,episode")
                 .SetSegment("userName", Settings.Username.Trim())
                 .SetSegment("listName", Settings.Listname.ToUrlSlug());
         }

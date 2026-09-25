@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                     var subtitleFile = new SubtitleFile
                                        {
                                            SeriesId = series.Id,
-                                           SeasonNumber = localEpisode.SeasonNumber,
+                                           VolumeNumber = localEpisode.VolumeNumber,
                                            EpisodeFileId = firstEpisode.EpisodeFileId,
                                            RelativePath = series.Path.GetRelativePath(possibleSubtitleFile),
                                            Language = localEpisode.SubtitleInfo?.Language ?? Language.Unknown,

@@ -9,14 +9,14 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
         public Episode Episode { get; set; }
         public SearchMode SearchMode { get; set; }
         public List<string> SceneTitles { get; set; }
-        public List<string> SeasonSceneTitles { get; set; }
-        public int SeasonNumber { get; set; }
+        public List<string> VolumeSceneTitles { get; set; }
+        public int VolumeNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
 
         public override int GetHashCode()
         {
-            return SearchMode.GetHashCode() ^ SeasonNumber.GetHashCode() ^ EpisodeNumber.GetHashCode();
+            return SearchMode.GetHashCode() ^ VolumeNumber.GetHashCode() ^ EpisodeNumber.GetHashCode();
         }
 
         public override bool Equals(object obj)
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
                 return false;
             }
 
-            return SeasonNumber == other.SeasonNumber && EpisodeNumber == other.EpisodeNumber && SearchMode == other.SearchMode;
+            return VolumeNumber == other.VolumeNumber && EpisodeNumber == other.EpisodeNumber && SearchMode == other.SearchMode;
         }
     }
 }

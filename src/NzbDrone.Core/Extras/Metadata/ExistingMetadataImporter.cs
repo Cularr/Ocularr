@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Extras.Metadata
                             continue;
                         }
 
-                        metadata.SeasonNumber = localEpisode.SeasonNumber;
+                        metadata.VolumeNumber = localEpisode.VolumeNumber;
                         metadata.EpisodeFileId = localEpisode.Episodes.First().EpisodeFileId;
                     }
 

@@ -10,9 +10,9 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
 {
     public class FanzubRequestGeneratorFixture : CoreTest<FanzubRequestGenerator>
     {
-        private SeasonSearchCriteria _seasonSearchCriteria;
+        private VolumeSearchCriteria _volumeSearchCriteria;
         private AnimeEpisodeSearchCriteria _animeSearchCriteria;
-        private AnimeSeasonSearchCriteria _animeSeasonSearchCriteria;
+        private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -22,40 +22,40 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
                 BaseUrl = "http://127.0.0.1:1234/",
             };
 
-            _seasonSearchCriteria = new SeasonSearchCriteria()
+            _volumeSearchCriteria = new VolumeSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                SeasonNumber = 1,
+                VolumeNumber = 1,
             };
 
             _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
                 AbsoluteEpisodeNumber = 9,
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = 9
             };
 
-            _animeSeasonSearchCriteria = new AnimeSeasonSearchCriteria()
+            _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                SeasonNumber = 3,
+                VolumeNumber = 3,
             };
         }
 
         [Test]
-        public void should_not_search_season()
+        public void should_not_search_volume()
         {
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(0);
         }
 
         [Test]
-        public void should_search_season()
+        public void should_search_volume()
         {
             Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -90,10 +90,10 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
         }
 
         [Test]
-        public void should_search_by_standard_season_number()
+        public void should_search_by_standard_volume_number()
         {
             Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 

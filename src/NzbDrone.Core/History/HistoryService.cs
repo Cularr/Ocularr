@@ -22,7 +22,7 @@ namespace NzbDrone.Core.History
         EpisodeHistory MostRecentForDownloadId(string downloadId);
         EpisodeHistory Get(int historyId);
         List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
+        List<EpisodeHistory> GetByVolume(int seriesId, int volumeNumber, EpisodeHistoryEventType? eventType);
         List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
         List<EpisodeHistory> Find(string downloadId, EpisodeHistoryEventType eventType);
         List<EpisodeHistory> FindByDownloadId(string downloadId);
@@ -78,9 +78,9 @@ namespace NzbDrone.Core.History
             return _historyRepository.GetBySeries(seriesId, eventType);
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<EpisodeHistory> GetByVolume(int seriesId, int volumeNumber, EpisodeHistoryEventType? eventType)
         {
-            return _historyRepository.GetBySeason(seriesId, seasonNumber, eventType);
+            return _historyRepository.GetByVolume(seriesId, volumeNumber, eventType);
         }
 
         public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)

@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Extras.Files
     {
         public int SeriesId { get; set; }
         public int? EpisodeFileId { get; set; }
-        public int? SeasonNumber { get; set; }
+        public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }
         public DateTime LastUpdated { get; set; }

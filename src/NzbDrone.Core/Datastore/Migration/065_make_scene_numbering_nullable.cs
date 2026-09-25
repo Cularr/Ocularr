@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Update.Table("Episodes").Set(new { AbsoluteEpisodeNumber = DBNull.Value }).Where(new { AbsoluteEpisodeNumber = 0 });
             Update.Table("Episodes").Set(new { SceneAbsoluteEpisodeNumber = DBNull.Value }).Where(new { SceneAbsoluteEpisodeNumber = 0 });
-            Update.Table("Episodes").Set(new { SceneSeasonNumber = DBNull.Value, SceneEpisodeNumber = DBNull.Value }).Where(new { SceneSeasonNumber = 0, SceneEpisodeNumber = 0 });
+            Update.Table("Episodes").Set(new { SceneVolumeNumber = DBNull.Value, SceneEpisodeNumber = DBNull.Value }).Where(new { SceneVolumeNumber = 0, SceneEpisodeNumber = 0 });
         }
     }
 }

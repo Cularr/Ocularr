@@ -12,9 +12,9 @@ public enum ImportRejectionReason
     SeriesFolder,
     InvalidFilePath,
     UnsupportedExtension,
-    PartialSeason,
-    SeasonExtra,
-    InvalidSeasonOrEpisode,
+    PartialVolume,
+    VolumeExtra,
+    InvalidVolumeOrEpisode,
     UnableToParse,
     Error,
     DecisionError,
@@ -24,7 +24,7 @@ public enum ImportRejectionReason
     TitleMissing,
     TitleTba,
     MinimumFreeSpace,
-    FullSeason,
+    FullVolume,
     NoAudio,
     EpisodeUnexpected,
     EpisodeNotFoundInRelease,
@@ -38,5 +38,5 @@ public enum ImportRejectionReason
     NotRevisionUpgrade,
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
-    MultiSeason
+    MultiVolume
 }

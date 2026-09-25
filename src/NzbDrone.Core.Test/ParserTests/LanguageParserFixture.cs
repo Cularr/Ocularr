@@ -353,9 +353,9 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.Malayalam);
         }
 
-        [TestCase("Гало(Сезон 1, серії 1-5) / SeriesTitle(Season 1, episodes 1-5) (2022) WEBRip-AVC Ukr/Eng")]
-        [TestCase("Архів 81 (Сезон 1) / Series 81 (Season 1) (2022) WEB-DLRip-AVC Ukr/Eng | Sub Ukr/Eng")]
-        [TestCase("Книга Боби Фетта(Сезон 1) / Series Title(Season 1) (2021) WEB-DLRip Ukr/Eng")]
+        [TestCase("Гало(Сезон 1, серії 1-5) / SeriesTitle(Volume 1, episodes 1-5) (2022) WEBRip-AVC Ukr/Eng")]
+        [TestCase("Архів 81 (Сезон 1) / Series 81 (Volume 1) (2022) WEB-DLRip-AVC Ukr/Eng | Sub Ukr/Eng")]
+        [TestCase("Книга Боби Фетта(Сезон 1) / Series Title(Volume 1) (2021) WEB-DLRip Ukr/Eng")]
         public void should_parse_language_ukrainian(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -486,9 +486,9 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.Original);
         }
 
-        [TestCase("Остання серія (Сезон 1) / The Last Series (Season 1) (2024) WEB-DLRip-AVC 2xUkr/Eng | Sub Ukr/Eng")]
-        [TestCase("Справжня серія (Сезон 1-3) / True Series (Season 1-3) (2014-2019) BDRip-AVC 3xUkr/Eng | Ukr/Eng")]
-        [TestCase("Серія (Сезон 1-3) / The Series (Seasons 1-3) (2019-2022) BDRip-AVC 4xUkr/Eng | Sub 2xUkr/Eng")]
+        [TestCase("Остання серія (Сезон 1) / The Last Series (Volume 1) (2024) WEB-DLRip-AVC 2xUkr/Eng | Sub Ukr/Eng")]
+        [TestCase("Справжня серія (Сезон 1-3) / True Series (Volume 1-3) (2014-2019) BDRip-AVC 3xUkr/Eng | Ukr/Eng")]
+        [TestCase("Серія (Сезон 1-3) / The Series (Volumes 1-3) (2019-2022) BDRip-AVC 4xUkr/Eng | Sub 2xUkr/Eng")]
         public void should_parse_english_and_ukranian(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -497,7 +497,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.English);
         }
 
-        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Season 1, episodes 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
+        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Volume 1, episodes 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
         public void should_parse_turkish_and_ukranian(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

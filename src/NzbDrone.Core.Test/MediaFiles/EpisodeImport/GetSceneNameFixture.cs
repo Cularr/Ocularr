@@ -10,7 +10,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
     public class GetSceneNameFixture : CoreTest
     {
         private LocalEpisode _localEpisode;
-        private string _seasonName = "series.title.s02.dvdrip.x264-ingot";
+        private string _volumeName = "series.title.s02.dvdrip.x264-ingot";
         private string _episodeName = "series.title.s02e23.dvdrip.x264-ingot";
 
         [SetUp]
@@ -63,15 +63,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
-        public void should_not_use_download_client_item_title_as_scene_name_if_full_season()
+        public void should_not_use_download_client_item_title_as_scene_name_if_full_volume()
         {
             _localEpisode.DownloadClientEpisodeInfo = new ParsedEpisodeInfo
                                                       {
-                                                          ReleaseTitle = _seasonName,
-                                                          FullSeason = true
+                                                          ReleaseTitle = _volumeName,
+                                                          FullVolume = true
                                                       };
 
-            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _seasonName, _episodeName)
+            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _episodeName)
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()
@@ -84,11 +84,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             _localEpisode.OtherVideoFiles = true;
             _localEpisode.DownloadClientEpisodeInfo = new ParsedEpisodeInfo
                                                       {
-                                                          ReleaseTitle = _seasonName,
-                                                          FullSeason = false
+                                                          ReleaseTitle = _volumeName,
+                                                          FullVolume = false
                                                       };
 
-            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _seasonName, _episodeName)
+            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _episodeName)
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         [Test]
         public void should_use_file_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _seasonName, _episodeName + ".mkv")
+            _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _volumeName, _episodeName + ".mkv")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()
@@ -143,15 +143,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
-        public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_season()
+        public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_volume()
         {
             _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _episodeName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             _localEpisode.FolderEpisodeInfo = new ParsedEpisodeInfo
                                               {
-                                                  ReleaseTitle = _seasonName,
-                                                  FullSeason = true
+                                                  ReleaseTitle = _volumeName,
+                                                  FullVolume = true
                                               };
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             _localEpisode.DownloadClientEpisodeInfo = new ParsedEpisodeInfo
                                                       {
-                                                          FullSeason = false,
+                                                          FullVolume = false,
                                                           ReleaseTitle = batchName
                                                       };
 
@@ -176,8 +176,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             _localEpisode.FolderEpisodeInfo = new ParsedEpisodeInfo
                                               {
-                                                  ReleaseTitle = _seasonName,
-                                                  FullSeason = false
+                                                  ReleaseTitle = _volumeName,
+                                                  FullVolume = false
                                               };
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()
@@ -193,8 +193,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             _localEpisode.FolderEpisodeInfo = new ParsedEpisodeInfo
                                               {
-                                                  ReleaseTitle = _seasonName,
-                                                  FullSeason = false
+                                                  ReleaseTitle = _volumeName,
+                                                  FullVolume = false
                                               };
 
             SceneNameCalculator.GetSceneName(_localEpisode).Should()

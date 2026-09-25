@@ -13,7 +13,7 @@ using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Processes;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Tv.Commands;
+using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Integration.Test.Client;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common.Categories;
@@ -247,7 +247,7 @@ namespace NzbDrone.Integration.Test
                 series.QualityProfileId = 1;
                 series.Path = Path.Combine(SeriesRootFolder, series.Title);
                 series.Monitored = true;
-                series.Seasons.ForEach(v => v.Monitored = true);
+                series.Volumes.ForEach(v => v.Monitored = true);
                 series.AddOptions = new Core.Tv.AddSeriesOptions();
                 Directory.CreateDirectory(series.Path);
 
@@ -265,11 +265,11 @@ namespace NzbDrone.Integration.Test
                     changed = true;
                 }
 
-                result.Seasons.ForEach(season =>
+                result.Volumes.ForEach(volume =>
                 {
-                    if (season.Monitored != monitored.Value)
+                    if (volume.Monitored != monitored.Value)
                     {
-                        season.Monitored = monitored.Value;
+                        volume.Monitored = monitored.Value;
                         changed = true;
                     }
                 });
@@ -295,13 +295,13 @@ namespace NzbDrone.Integration.Test
             }
         }
 
-        public EpisodeFileResource EnsureEpisodeFile(SeriesResource series, int season, int episode, Quality quality)
+        public EpisodeFileResource EnsureEpisodeFile(SeriesResource series, int volume, int episode, Quality quality)
         {
-            var result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.SeasonNumber == season && v.EpisodeNumber == episode);
+            var result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.EpisodeNumber == episode);
 
             if (result.EpisodeFile == null)
             {
-                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", season, episode, quality.Name));
+                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", volume, episode, quality.Name));
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, "Fake Episode");
@@ -310,7 +310,7 @@ namespace NzbDrone.Integration.Test
 
                 Commands.WaitAll();
 
-                result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.SeasonNumber == season && v.EpisodeNumber == episode);
+                result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.EpisodeNumber == episode);
 
                 result.EpisodeFileId.Should().NotBe(0);
             }

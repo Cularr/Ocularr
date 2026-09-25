@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("ExtraFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "Series.Title.S01E01",
                     Added = "2016-05-30 20:23:02.3725923",
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("SubtitleFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "Series.Title.S01E01.en.srt",
                     Added = "2016-05-30 20:23:02.3725923",
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("ExtraFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "Series.Title.S01E01.nfo-orig",
                     Added = "2016-05-30 20:23:02.3725923",

@@ -16,7 +16,7 @@ public class ReleaseResource : RestResource
     public ReleaseHistoryResource? History { get; set; }
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
-    public int? MappedSeasonNumber { get; set; }
+    public int? MappedVolumeNumber { get; set; }
     public int[] MappedEpisodeNumbers { get; set; } = [];
     public int[] MappedAbsoluteEpisodeNumbers { get; set; } = [];
     public int? MappedSeriesId { get; set; }
@@ -45,7 +45,7 @@ public static class ReleaseResourceMapper
 
             Languages = remoteEpisode.Languages,
             MappedSeriesId = remoteEpisode.Series?.Id,
-            MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.SeasonNumber,
+            MappedVolumeNumber = remoteEpisode.Episodes.FirstOrDefault()?.VolumeNumber,
             MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.EpisodeNumber).ToArray(),
             MappedAbsoluteEpisodeNumbers = remoteEpisode.Episodes.Where(v => v.AbsoluteEpisodeNumber.HasValue).Select(v => v.AbsoluteEpisodeNumber!.Value).ToArray(),
             MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
@@ -81,7 +81,7 @@ public static class ReleaseResourceMapper
 public class ReleaseEpisodeResource
 {
     public int Id { get; set; }
-    public int SeasonNumber { get; set; }
+    public int VolumeNumber { get; set; }
     public int EpisodeNumber { get; set; }
     public int? AbsoluteEpisodeNumber { get; set; }
     public string? Title { get; set; }
@@ -93,7 +93,7 @@ public class ReleaseEpisodeResource
     public ReleaseEpisodeResource(Episode episode)
     {
         Id = episode.Id;
-        SeasonNumber = episode.SeasonNumber;
+        VolumeNumber = episode.VolumeNumber;
         EpisodeNumber = episode.EpisodeNumber;
         AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
         Title = episode.Title;

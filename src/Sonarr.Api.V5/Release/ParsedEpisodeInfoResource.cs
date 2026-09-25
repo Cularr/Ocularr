@@ -8,8 +8,8 @@ public class ParsedEpisodeInfoResource
     public QualityModel? Quality { get; set; }
     public string? ReleaseGroup { get; set; }
     public string? ReleaseHash { get; set; }
-    public bool FullSeason { get; set; }
-    public int? SeasonNumber { get; set; }
+    public bool FullVolume { get; set; }
+    public int? VolumeNumber { get; set; }
     public string? AirDate { get; set; }
     public string? SeriesTitle { get; set; }
     public int[] EpisodeNumbers { get; set; } = [];
@@ -29,8 +29,8 @@ public static class ParsedEpisodeInfoResourceMapper
             Quality = parsedEpisodeInfo.Quality,
             ReleaseGroup = parsedEpisodeInfo.ReleaseGroup,
             ReleaseHash = parsedEpisodeInfo.ReleaseHash,
-            FullSeason = parsedEpisodeInfo.FullSeason,
-            SeasonNumber = parsedEpisodeInfo.SeasonNumber,
+            FullVolume = parsedEpisodeInfo.FullVolume,
+            VolumeNumber = parsedEpisodeInfo.VolumeNumber,
             AirDate = parsedEpisodeInfo.AirDate,
             SeriesTitle = parsedEpisodeInfo.SeriesTitle,
             EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,

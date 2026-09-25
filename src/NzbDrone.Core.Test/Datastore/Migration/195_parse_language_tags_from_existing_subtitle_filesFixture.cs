@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("SubtitleFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "S01E05.eng.srt",
                     Added = now,
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("SubtitleFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "S01E05.eng.forced.srt",
                     Added = now,
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("SubtitleFiles").Row(new
                 {
                     SeriesId = 1,
-                    SeasonNumber = 1,
+                    VolumeNumber = 1,
                     EpisodeFileId = 1,
                     RelativePath = "S01E05.eng.srt",
                     Added = now,
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         public int Id { get; set; }
         public int SeriesId { get; set; }
         public int? EpisodeFileId { get; set; }
-        public int? SeasonNumber { get; set; }
+        public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }
         public DateTime LastUpdated { get; set; }

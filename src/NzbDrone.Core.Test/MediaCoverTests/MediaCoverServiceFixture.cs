@@ -9,8 +9,8 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Events;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 
 namespace NzbDrone.Core.Test.MediaCoverTests
 {

@@ -6,6 +6,6 @@ namespace NzbDrone.Core.Notifications.Trakt.Resource
         public string Title { get; set; }
         public int? Year { get; set; }
         public TraktShowIdsResource Ids { get; set; }
-        public List<TraktSeasonResource> Seasons { get; set; }
+        public List<TraktVolumeResource> Volumes { get; set; }
     }
 }

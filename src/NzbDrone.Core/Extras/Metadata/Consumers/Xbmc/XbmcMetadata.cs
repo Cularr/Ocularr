@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
         }
 
         private static readonly Regex SeriesImagesRegex = new Regex(@"^(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex SeasonImagesRegex = new Regex(@"^season(?<season>\d{2,}|-all|-specials)-(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex VolumeImagesRegex = new Regex(@"^volume(?<volume>\d{2,}|-all|-specials)-(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex EpisodeImageRegex = new Regex(@"-thumb\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public override string Name => "Kodi (XBMC) / Emby";
@@ -88,21 +88,21 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 return metadata;
             }
 
-            var seasonMatch = SeasonImagesRegex.Match(filename);
+            var volumeMatch = VolumeImagesRegex.Match(filename);
 
-            if (seasonMatch.Success)
+            if (volumeMatch.Success)
             {
-                metadata.Type = MetadataType.SeasonImage;
+                metadata.Type = MetadataType.VolumeImage;
 
-                var seasonNumberMatch = seasonMatch.Groups["season"].Value;
+                var volumeNumberMatch = volumeMatch.Groups["volume"].Value;
 
-                if (seasonNumberMatch.Contains("specials"))
+                if (volumeNumberMatch.Contains("specials"))
                 {
-                    metadata.SeasonNumber = 0;
+                    metadata.VolumeNumber = 0;
                 }
-                else if (int.TryParse(seasonNumberMatch, out var seasonNumber))
+                else if (int.TryParse(volumeNumberMatch, out var volumeNumber))
                 {
-                    metadata.SeasonNumber = seasonNumber;
+                    metadata.VolumeNumber = volumeNumber;
                 }
                 else
                 {
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             var parseResult = Parser.Parser.ParseTitle(filename);
 
             if (parseResult != null &&
-                !parseResult.FullSeason &&
+                !parseResult.FullVolume &&
                 Path.GetExtension(filename).Equals(".nfo", StringComparison.OrdinalIgnoreCase) &&
                 _detectNfo.IsXbmcNfoFile(path))
             {
@@ -304,18 +304,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 var details = new XElement("episodedetails");
                 details.Add(new XElement("title", episode.Title));
-                details.Add(new XElement("season", episode.SeasonNumber));
+                details.Add(new XElement("volume", episode.VolumeNumber));
                 details.Add(new XElement("episode", episode.EpisodeNumber));
                 details.Add(new XElement("aired", episode.AirDate));
                 details.Add(new XElement("plot", episode.Overview));
 
-                if (episode.SeasonNumber == 0 && episode.AiredAfterSeasonNumber.HasValue)
+                if (episode.VolumeNumber == 0 && episode.AiredAfterVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayafterseason", episode.AiredAfterSeasonNumber));
+                    details.Add(new XElement("displayaftervolume", episode.AiredAfterVolumeNumber));
                 }
-                else if (episode.SeasonNumber == 0 && episode.AiredBeforeSeasonNumber.HasValue)
+                else if (episode.VolumeNumber == 0 && episode.AiredBeforeVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayseason", episode.AiredBeforeSeasonNumber));
+                    details.Add(new XElement("displayvolume", episode.AiredBeforeVolumeNumber));
                     details.Add(new XElement("displayepisode", episode.AiredBeforeEpisodeNumber ?? -1));
                 }
 
@@ -432,14 +432,14 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return ProcessSeriesImages(series).ToList();
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
         {
-            if (!Settings.SeasonImages)
+            if (!Settings.VolumeImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            return ProcessSeasonImages(series, season).ToList();
+            return ProcessVolumeImages(series, volume).ToList();
         }
 
         public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
@@ -491,15 +491,15 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             }
         }
 
-        private IEnumerable<ImageFileResult> ProcessSeasonImages(Series series, Season season)
+        private IEnumerable<ImageFileResult> ProcessVolumeImages(Series series, Volume volume)
         {
-            foreach (var image in season.Images)
+            foreach (var image in volume.Images)
             {
-                var filename = string.Format("season{0:00}-{1}.jpg", season.SeasonNumber, image.CoverType.ToString().ToLower());
+                var filename = string.Format("volume{0:00}-{1}.jpg", volume.VolumeNumber, image.CoverType.ToString().ToLower());
 
-                if (season.SeasonNumber == 0)
+                if (volume.VolumeNumber == 0)
                 {
-                    filename = string.Format("season-specials-{0}.jpg", image.CoverType.ToString().ToLower());
+                    filename = string.Format("volume-specials-{0}.jpg", image.CoverType.ToString().ToLower());
                 }
 
                 yield return new ImageFileResult(filename, image.RemoteUrl);

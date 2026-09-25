@@ -125,17 +125,17 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                 if (localEpisode.Episodes.Empty())
                 {
-                    if (IsPartialSeason(localEpisode))
+                    if (IsPartialVolume(localEpisode))
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial season packs are not supported"));
+                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.PartialVolume, "Partial volume packs are not supported"));
                     }
-                    else if (IsSeasonExtra(localEpisode))
+                    else if (IsVolumeExtra(localEpisode))
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.SeasonExtra, "Extras are not supported"));
+                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.VolumeExtra, "Extras are not supported"));
                     }
                     else
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.InvalidSeasonOrEpisode, "Invalid season or episode"));
+                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.InvalidVolumeOrEpisode, "Invalid volume or episode"));
                     }
                 }
                 else
@@ -224,23 +224,23 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             });
         }
 
-        private bool IsPartialSeason(LocalEpisode localEpisode)
+        private bool IsPartialVolume(LocalEpisode localEpisode)
         {
             var downloadClientEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
             var folderEpisodeInfo = localEpisode.FolderEpisodeInfo;
             var fileEpisodeInfo = localEpisode.FileEpisodeInfo;
 
-            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsPartialSeason)
+            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsPartialVolume)
             {
                 return true;
             }
 
-            if (folderEpisodeInfo != null && folderEpisodeInfo.IsPartialSeason)
+            if (folderEpisodeInfo != null && folderEpisodeInfo.IsPartialVolume)
             {
                 return true;
             }
 
-            if (fileEpisodeInfo != null && fileEpisodeInfo.IsPartialSeason)
+            if (fileEpisodeInfo != null && fileEpisodeInfo.IsPartialVolume)
             {
                 return true;
             }
@@ -248,23 +248,23 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return false;
         }
 
-        private bool IsSeasonExtra(LocalEpisode localEpisode)
+        private bool IsVolumeExtra(LocalEpisode localEpisode)
         {
             var downloadClientEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
             var folderEpisodeInfo = localEpisode.FolderEpisodeInfo;
             var fileEpisodeInfo = localEpisode.FileEpisodeInfo;
 
-            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsSeasonExtra)
+            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsVolumeExtra)
             {
                 return true;
             }
 
-            if (folderEpisodeInfo != null && folderEpisodeInfo.IsSeasonExtra)
+            if (folderEpisodeInfo != null && folderEpisodeInfo.IsVolumeExtra)
             {
                 return true;
             }
 
-            if (fileEpisodeInfo != null && fileEpisodeInfo.IsSeasonExtra)
+            if (fileEpisodeInfo != null && fileEpisodeInfo.IsVolumeExtra)
             {
                 return true;
             }

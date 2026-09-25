@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            if (subject.ParsedEpisodeInfo.FullSeason)
+            if (subject.ParsedEpisodeInfo.FullVolume)
             {
                 var totalEpisodesInPack = subject.Episodes.Count;
 
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // If all episodes in the pack are missing, accept it immediately.
                 if (!existingEpisodeFiles.Any())
                 {
-                    _logger.Debug("All episodes in season pack are missing, accepting.");
+                    _logger.Debug("All episodes in volume pack are missing, accepting.");
                     return DownloadSpecDecision.Accept();
                 }
 
@@ -88,11 +88,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     }
                 }
 
-                var seasonPackUpgrade = _configService.SeasonPackUpgrade;
-                var seasonPackUpgradeThreshold = _configService.SeasonPackUpgradeThreshold;
-                _logger.Debug("Total upgradable episodes: {0} out of {1}. Season import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, seasonPackUpgrade, seasonPackUpgradeThreshold);
+                var volumePackUpgrade = _configService.VolumePackUpgrade;
+                var volumePackUpgradeThreshold = _configService.VolumePackUpgradeThreshold;
+                _logger.Debug("Total upgradable episodes: {0} out of {1}. Volume import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, volumePackUpgrade, volumePackUpgradeThreshold);
                 var upgradablePercentage = (double)upgradedCount / totalEpisodesInPack * 100;
-                if (seasonPackUpgrade == SeasonPackUpgradeType.Any)
+                if (volumePackUpgrade == VolumePackUpgradeType.Any)
                 {
                     if (upgradedCount > 0)
                     {
@@ -101,16 +101,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
                 else
                 {
-                    var threshold = seasonPackUpgrade == SeasonPackUpgradeType.All
+                    var threshold = volumePackUpgrade == VolumePackUpgradeType.All
                         ? 100.0
-                        : _configService.SeasonPackUpgradeThreshold;
+                        : _configService.VolumePackUpgradeThreshold;
                     if (upgradablePercentage >= threshold)
                     {
                         return DownloadSpecDecision.Accept();
                     }
                 }
 
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Season pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {seasonPackUpgrade}, Threshold: {seasonPackUpgradeThreshold}%");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Volume pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {volumePackUpgrade}, Threshold: {volumePackUpgradeThreshold}%");
             }
 
             foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))

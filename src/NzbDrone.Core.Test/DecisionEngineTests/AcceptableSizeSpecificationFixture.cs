@@ -11,7 +11,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2).Build().ToList())
+                                    .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.SDTV.Id, Items = new List<QualityProfileQualityItem>
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _episodes = Builder<Episode>.CreateListOfSize(10)
                 .All()
-                .With(s => s.SeasonNumber = 1)
+                .With(s => s.VolumeNumber = 1)
                 .With(s => s.Runtime = 30)
                 .BuildList();
 
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
                                         Episodes = Builder<Episode>.CreateListOfSize(6)
                                             .All()
-                                            .With(s => s.SeasonNumber = 1)
+                                            .With(s => s.VolumeNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
                                         Episodes = Builder<Episode>.CreateListOfSize(2)
                                             .All()
-                                            .With(s => s.SeasonNumber = 1)
+                                            .With(s => s.VolumeNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         Episodes = new List<Episode>
                                         {
                                             Builder<Episode>.CreateNew()
-                                                .With(s => s.SeasonNumber = 1)
+                                                .With(s => s.VolumeNumber = 1)
                                                 .With(s => s.EpisodeNumber = 1)
                                                 .With(s => s.Runtime = 30)
                                                 .Build()
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
             Mocker.GetMock<IEpisodeService>().Setup(
-                s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(_episodes);
         }
 
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(30, 1000, false)]
         [TestCase(60, 250, true)]
         [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_first_episode_of_season(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void should_return_expected_result_for_first_episode_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultSingle.Series = _series;
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(30, 1000, false)]
         [TestCase(60, 250, true)]
         [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_last_episode_of_season(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void should_return_expected_result_for_last_episode_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultSingle.Series = _series;
@@ -296,13 +296,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_is_not_from_first_season()
+        public void should_return_false_if_series_runtime_is_zero_and_single_episode_is_not_from_first_volume()
         {
             _series.Runtime = 0;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Episodes.First().Id = 5;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().SeasonNumber = 2;
+            _parseResultSingle.Episodes.First().VolumeNumber = 2;
             _parseResultSingle.Episodes.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
             _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().SeasonNumber = 1;
+            _parseResultSingle.Episodes.First().VolumeNumber = 1;
             _parseResultSingle.Episodes.First().EpisodeNumber = 2;
             _parseResultSingle.Episodes.First().AirDateUtc = _episodes.First().AirDateUtc.Value.AddDays(7);
             _parseResultSingle.Episodes.First().Runtime = 0;
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
             _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().SeasonNumber = 1;
+            _parseResultSingle.Episodes.First().VolumeNumber = 1;
             _parseResultSingle.Episodes.First().EpisodeNumber = 2;
             _parseResultSingle.Episodes.First().AirDateUtc = _episodes.First().AirDateUtc.Value.AddHours(1);
             _parseResultSingle.Episodes.First().Runtime = 0;
@@ -341,14 +341,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_is_not_from_first_season()
+        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_is_not_from_first_volume()
         {
             _series.Runtime = 0;
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = 200.Megabytes();
             _parseResultMulti.Episodes.ForEach(e =>
             {
-                e.SeasonNumber = 2;
+                e.VolumeNumber = 2;
                 e.Runtime = 0;
             });
 
@@ -366,7 +366,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.Release.Size = 200.Megabytes();
             _parseResultMulti.Episodes.ForEach(e =>
             {
-                e.SeasonNumber = 1;
+                e.VolumeNumber = 1;
                 e.AirDateUtc = airDateUtc;
                 e.Runtime = 0;
             });
@@ -385,7 +385,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.Release.Size = 200.Megabytes();
             _parseResultMulti.Episodes.ForEach(e =>
             {
-                e.SeasonNumber = 1;
+                e.VolumeNumber = 1;
                 e.AirDateUtc = airDateUtc;
                 e.Runtime = 0;
             });
@@ -404,7 +404,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Release.Size = 200.Megabytes();
             _parseResultSingle.Episodes.ForEach(e =>
             {
-                e.SeasonNumber = 1;
+                e.VolumeNumber = 1;
                 e.AirDateUtc = airDateUtc;
                 e.Runtime = 0;
             });

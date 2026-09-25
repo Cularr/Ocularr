@@ -129,18 +129,18 @@ namespace NzbDrone.Integration.Test.ApiTests
             var series = EnsureSeries(266189, "The Blacklist", false);
 
             series.Monitored.Should().BeFalse();
-            series.Seasons.First().Monitored.Should().BeFalse();
+            series.Volumes.First().Monitored.Should().BeFalse();
 
             series.Monitored = true;
-            series.Seasons.ForEach(season =>
+            series.Volumes.ForEach(volume =>
             {
-                season.Monitored = true;
+                volume.Monitored = true;
             });
 
             var result = Series.Put(series);
 
             result.Monitored.Should().BeTrue();
-            result.Seasons.First().Monitored.Should().BeTrue();
+            result.Volumes.First().Monitored.Should().BeTrue();
         }
 
         [Test]

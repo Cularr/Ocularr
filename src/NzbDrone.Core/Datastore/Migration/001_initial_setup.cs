@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Path").AsString()
                 .WithColumn("Monitored").AsBoolean()
                 .WithColumn("QualityProfileId").AsInt32()
-                .WithColumn("SeasonFolder").AsBoolean()
+                .WithColumn("VolumeFolder").AsBoolean()
                 .WithColumn("LastInfoSync").AsDateTime().Nullable()
                 .WithColumn("LastDiskSync").AsDateTime().Nullable()
                 .WithColumn("Runtime").AsInt32()
@@ -41,15 +41,15 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("FirstAired").AsDateTime().Nullable()
                 .WithColumn("NextAiring").AsDateTime().Nullable();
 
-            Create.TableForModel("Seasons")
+            Create.TableForModel("Volumes")
                 .WithColumn("SeriesId").AsInt32()
-                .WithColumn("SeasonNumber").AsInt32()
+                .WithColumn("VolumeNumber").AsInt32()
                 .WithColumn("Ignored").AsBoolean();
 
             Create.TableForModel("Episodes")
                 .WithColumn("TvDbEpisodeId").AsInt32().Unique()
                 .WithColumn("SeriesId").AsInt32()
-                .WithColumn("SeasonNumber").AsInt32()
+                .WithColumn("VolumeNumber").AsInt32()
                 .WithColumn("EpisodeNumber").AsInt32()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("AirDate").AsDateTime().Nullable()
                 .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("SceneAbsoluteEpisodeNumber").AsInt32().Nullable()
-                .WithColumn("SceneSeasonNumber").AsInt32().Nullable()
+                .WithColumn("SceneVolumeNumber").AsInt32().Nullable()
                 .WithColumn("SceneEpisodeNumber").AsInt32().Nullable();
 
             Create.TableForModel("EpisodeFiles")
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Quality").AsString()
                   .WithColumn("Size").AsInt64()
                   .WithColumn("DateAdded").AsDateTime()
-                  .WithColumn("SeasonNumber").AsInt32()
+                  .WithColumn("VolumeNumber").AsInt32()
                   .WithColumn("SceneName").AsString().Nullable()
                   .WithColumn("ReleaseGroup").AsString().Nullable();
 
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("CleanTitle").AsString()
                   .WithColumn("SceneName").AsString()
                   .WithColumn("TvdbId").AsInt32()
-                  .WithColumn("SeasonNumber").AsInt32();
+                  .WithColumn("VolumeNumber").AsInt32();
 
             Create.TableForModel("NamingConfig")
                   .WithColumn("UseSceneName").AsBoolean()
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("IncludeEpisodeTitle").AsBoolean()
                   .WithColumn("IncludeQuality").AsBoolean()
                   .WithColumn("ReplaceSpaces").AsBoolean()
-                  .WithColumn("SeasonFolderFormat").AsString();
+                  .WithColumn("VolumeFolderFormat").AsString();
         }
 
         protected override void LogDbUpgrade()

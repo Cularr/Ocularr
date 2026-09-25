@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaFiles
         void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason);
         List<EpisodeFile> GetFilesBySeries(int seriesId);
         List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
+        List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<EpisodeFile> GetFiles(IEnumerable<int> ids);
         List<EpisodeFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Series series);
@@ -77,9 +77,9 @@ namespace NzbDrone.Core.MediaFiles
             return _mediaFileRepository.GetFilesBySeriesIds(seriesIds);
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
-            return _mediaFileRepository.GetFilesBySeason(seriesId, seasonNumber);
+            return _mediaFileRepository.GetFilesByVolume(seriesId, volumeNumber);
         }
 
         public List<EpisodeFile> GetFiles(IEnumerable<int> ids)

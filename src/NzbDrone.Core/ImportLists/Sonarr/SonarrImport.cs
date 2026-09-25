@@ -68,11 +68,11 @@ namespace NzbDrone.Core.ImportLists.Sonarr
                         Title = item.Title
                     };
 
-                    if (Settings.SyncSeasonMonitoring)
+                    if (Settings.SyncVolumeMonitoring)
                     {
-                        info.Seasons = item.Seasons.Select(s => new Season
+                        info.Volumes = item.Volumes.Select(s => new Volume
                         {
-                            SeasonNumber = s.SeasonNumber,
+                            VolumeNumber = s.VolumeNumber,
                             Monitored = s.Monitored
                         }).ToList();
                     }

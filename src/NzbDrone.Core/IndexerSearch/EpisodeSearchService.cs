@@ -48,13 +48,13 @@ namespace NzbDrone.Core.IndexerSearch
 
             foreach (var series in episodes.GroupBy(e => e.SeriesId))
             {
-                foreach (var season in series.Select(e => e).GroupBy(e => e.SeasonNumber))
+                foreach (var volume in series.Select(e => e).GroupBy(e => e.VolumeNumber))
                 {
                     groups.Add(new EpisodeSearchGroup
                     {
                         SeriesId = series.Key,
-                        SeasonNumber = season.Key,
-                        Episodes = season.ToList()
+                        VolumeNumber = volume.Key,
+                        Episodes = volume.ToList()
                     });
                 }
             }
@@ -64,18 +64,18 @@ namespace NzbDrone.Core.IndexerSearch
                 List<DownloadDecision> decisions;
 
                 var seriesId = group.SeriesId;
-                var seasonNumber = group.SeasonNumber;
+                var volumeNumber = group.VolumeNumber;
                 var groupEpisodes = group.Episodes;
 
                 if (groupEpisodes.Count > 1)
                 {
                     try
                     {
-                        decisions = await _releaseSearchService.SeasonSearch(seriesId, seasonNumber, groupEpisodes, monitoredOnly, userInvokedSearch, false);
+                        decisions = await _releaseSearchService.VolumeSearch(seriesId, volumeNumber, groupEpisodes, monitoredOnly, userInvokedSearch, false);
                     }
                     catch (Exception ex)
                     {
-                        _logger.Error(ex, "Unable to search for episodes in season {0} of [{1}]", seasonNumber, seriesId);
+                        _logger.Error(ex, "Unable to search for episodes in volume {0} of [{1}]", volumeNumber, seriesId);
                         continue;
                     }
                 }

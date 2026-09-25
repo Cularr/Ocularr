@@ -129,15 +129,15 @@ public class HistoryController : Controller
         }).ToList());
     }
 
-    [HttpGet("season")]
+    [HttpGet("volume")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetSeasonHistory(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetVolumeHistory(int seriesId, int volumeNumber, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var series = _seriesService.GetSeries(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
 
-        return TypedResults.Ok(_historyService.GetBySeason(seriesId, seasonNumber, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetByVolume(seriesId, volumeNumber, eventType).Select(h =>
         {
             h.Series = series;
 

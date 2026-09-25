@@ -13,7 +13,7 @@ namespace Sonarr.Api.V5.Episodes
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int VolumeNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string? Title { get; set; }
         public string? AirDate { get; set; }
@@ -28,7 +28,7 @@ namespace Sonarr.Api.V5.Episodes
         public int? AbsoluteEpisodeNumber { get; set; }
         public int? SceneAbsoluteEpisodeNumber { get; set; }
         public int? SceneEpisodeNumber { get; set; }
-        public int? SceneSeasonNumber { get; set; }
+        public int? SceneVolumeNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
@@ -52,7 +52,7 @@ namespace Sonarr.Api.V5.Episodes
                 SeriesId = model.SeriesId,
                 TvdbId = model.TvdbId,
                 EpisodeFileId = model.EpisodeFileId,
-                SeasonNumber = model.SeasonNumber,
+                VolumeNumber = model.VolumeNumber,
                 EpisodeNumber = model.EpisodeNumber,
                 Title = model.Title,
                 AirDate = model.AirDate,
@@ -69,7 +69,7 @@ namespace Sonarr.Api.V5.Episodes
                 AbsoluteEpisodeNumber = model.AbsoluteEpisodeNumber,
                 SceneAbsoluteEpisodeNumber = model.SceneAbsoluteEpisodeNumber,
                 SceneEpisodeNumber = model.SceneEpisodeNumber,
-                SceneSeasonNumber = model.SceneSeasonNumber,
+                SceneVolumeNumber = model.SceneVolumeNumber,
                 UnverifiedSceneNumbering = model.UnverifiedSceneNumbering,
 
                 // Series = model.Series.MapToResource(),

@@ -28,32 +28,32 @@ namespace NzbDrone.Core.Test.Datastore.Converters
         }
 
         [Test]
-        public void should_round_trip_season_numbers_for_a_multi_season_pack()
+        public void should_round_trip_volume_numbers_for_a_multi_volume_pack()
         {
             var parsedEpisodeInfo = new ParsedEpisodeInfo
             {
                 SeriesTitle = "Series Title",
-                SeasonNumbers = [1, 2, 3],
-                FullSeason = true
+                VolumeNumbers = [1, 2, 3],
+                FullVolume = true
             };
 
             var json = Serialize(parsedEpisodeInfo);
             var result = Deserialize(json);
 
-            result.SeasonNumbers.Should().Equal(1, 2, 3);
-            result.IsMultiSeason.Should().BeTrue();
+            result.VolumeNumbers.Should().Equal(1, 2, 3);
+            result.IsMultiVolume.Should().BeTrue();
         }
 
         [Test]
-        public void should_populate_season_numbers_from_legacy_season_number_json()
+        public void should_populate_volume_numbers_from_legacy_volume_number_json()
         {
-            var json = "{\"seriesTitle\":\"Series Title\",\"seasonNumber\":2,\"fullSeason\":true}";
+            var json = "{\"seriesTitle\":\"Series Title\",\"volumeNumber\":2,\"fullVolume\":true}";
 
             var result = Deserialize(json);
 
-            result.SeasonNumbers.Should().Equal(2);
-            result.SeasonNumber.Should().Be(2);
-            result.IsMultiSeason.Should().BeFalse();
+            result.VolumeNumbers.Should().Equal(2);
+            result.VolumeNumber.Should().Be(2);
+            result.IsMultiVolume.Should().BeFalse();
         }
     }
 }

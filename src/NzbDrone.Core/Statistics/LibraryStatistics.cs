@@ -14,8 +14,8 @@ public class LibraryStatistics
     public int StandardSeriesCount { get; set; }
     public int DailySeriesCount { get; set; }
     public int AnimeSeriesCount { get; set; }
-    public int SeasonCount { get; set; }
-    public int CompletedSeasonCount { get; set; }
+    public int VolumeCount { get; set; }
+    public int CompletedVolumeCount { get; set; }
     public int TotalEpisodeCount { get; set; }
     public int MonitoredEpisodeCount { get; set; }
     public int DownloadedEpisodeCount { get; set; }

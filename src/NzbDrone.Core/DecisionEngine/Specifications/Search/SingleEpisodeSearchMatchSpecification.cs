@@ -44,16 +44,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SingleEpisodeSearchCriteria singleEpisodeSpec)
         {
-            if (singleEpisodeSpec.SeasonNumber != remoteEpisode.ParsedEpisodeInfo.SeasonNumber)
+            if (singleEpisodeSpec.VolumeNumber != remoteEpisode.ParsedEpisodeInfo.VolumeNumber)
             {
-                _logger.Debug("Season number does not match searched season number, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
+                _logger.Debug("Volume number does not match searched volume number, skipping.");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");
             }
 
             if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Any())
             {
-                _logger.Debug("Full season result during single episode search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
+                _logger.Debug("Full volume result during single episode search, skipping.");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");
             }
 
             if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Contains(singleEpisodeSpec.EpisodeNumber))
@@ -67,10 +67,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, AnimeEpisodeSearchCriteria animeEpisodeSpec)
         {
-            if (remoteEpisode.ParsedEpisodeInfo.FullSeason && !animeEpisodeSpec.IsSeasonSearch)
+            if (remoteEpisode.ParsedEpisodeInfo.FullVolume && !animeEpisodeSpec.IsVolumeSearch)
             {
-                _logger.Debug("Full season result during single episode search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
+                _logger.Debug("Full volume result during single episode search, skipping.");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");
             }
 
             return DownloadSpecDecision.Accept();

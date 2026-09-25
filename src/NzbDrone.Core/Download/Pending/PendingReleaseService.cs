@@ -283,7 +283,7 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedEpisodeInfo.SeasonNumber == targetItem.ParsedEpisodeInfo.SeasonNumber &&
+                c => c.ParsedEpisodeInfo.VolumeNumber == targetItem.ParsedEpisodeInfo.VolumeNumber &&
                      c.ParsedEpisodeInfo.EpisodeNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.EpisodeNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
@@ -295,7 +295,7 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedEpisodeInfo.SeasonNumber == targetItem.ParsedEpisodeInfo.SeasonNumber &&
+                c => c.ParsedEpisodeInfo.VolumeNumber == targetItem.ParsedEpisodeInfo.VolumeNumber &&
                      c.ParsedEpisodeInfo.EpisodeNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.EpisodeNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
@@ -380,7 +380,7 @@ namespace NzbDrone.Core.Download.Pending
 
                 if (knownRemoteEpisodes != null && knownRemoteEpisodes.TryGetValue(release.Release.Title, out var knownRemoteEpisode))
                 {
-                    release.RemoteEpisode.MappedSeasonNumber = knownRemoteEpisode.MappedSeasonNumber;
+                    release.RemoteEpisode.MappedVolumeNumber = knownRemoteEpisode.MappedVolumeNumber;
                     release.RemoteEpisode.Episodes = knownRemoteEpisode.Episodes;
                 }
                 else if (ValidateParsedEpisodeInfo.ValidateForSeriesType(release.ParsedEpisodeInfo, series))
@@ -389,20 +389,20 @@ namespace NzbDrone.Core.Download.Pending
                     {
                         var remoteEpisode = _parsingService.Map(release.ParsedEpisodeInfo, series);
 
-                        release.RemoteEpisode.MappedSeasonNumber = remoteEpisode.MappedSeasonNumber;
+                        release.RemoteEpisode.MappedVolumeNumber = remoteEpisode.MappedVolumeNumber;
                         release.RemoteEpisode.Episodes = remoteEpisode.Episodes;
                     }
                     catch (InvalidOperationException ex)
                     {
                         _logger.Debug(ex, ex.Message);
 
-                        release.RemoteEpisode.MappedSeasonNumber = release.ParsedEpisodeInfo.SeasonNumber;
+                        release.RemoteEpisode.MappedVolumeNumber = release.ParsedEpisodeInfo.VolumeNumber;
                         release.RemoteEpisode.Episodes = new List<Episode>();
                     }
                 }
                 else
                 {
-                    release.RemoteEpisode.MappedSeasonNumber = release.ParsedEpisodeInfo.SeasonNumber;
+                    release.RemoteEpisode.MappedVolumeNumber = release.ParsedEpisodeInfo.VolumeNumber;
                     release.RemoteEpisode.Episodes = new List<Episode>();
                 }
 

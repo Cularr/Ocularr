@@ -467,18 +467,18 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("NamingConfig").Row(new
                 {
                     MultiEpisodeStyle = 0,
-                    StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Preferred Words } {Quality Full}",
+                    StandardEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Preferred Words } {Quality Full}",
                     DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title} {Preferred.Words } {Quality Full}",
-                    AnimeEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Preferred_Words} {Quality Full}",
+                    AnimeEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Preferred_Words} {Quality Full}",
                 });
             });
 
             var customFormats = db.Query<NamingConfig171>("SELECT \"StandardEpisodeFormat\", \"DailyEpisodeFormat\", \"AnimeEpisodeFormat\" FROM \"NamingConfig\"");
 
             customFormats.Should().HaveCount(1);
-            customFormats.First().StandardEpisodeFormat.Should().Be("{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Custom Formats } {Quality Full}");
+            customFormats.First().StandardEpisodeFormat.Should().Be("{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Custom Formats } {Quality Full}");
             customFormats.First().DailyEpisodeFormat.Should().Be("{Series Title} - {Air-Date} - {Episode Title} {Custom.Formats } {Quality Full}");
-            customFormats.First().AnimeEpisodeFormat.Should().Be("{Series Title} - S{season:00}E{episode:00} - {Custom_Formats} {Quality Full}");
+            customFormats.First().AnimeEpisodeFormat.Should().Be("{Series Title} - S{volume:00}E{episode:00} - {Custom_Formats} {Quality Full}");
         }
 
         [Test]

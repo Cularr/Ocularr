@@ -99,13 +99,13 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareEpisodeCount(DownloadDecision x, DownloadDecision y)
         {
-            var seasonPackCompare = CompareBy(x.RemoteEpisode,
+            var volumePackCompare = CompareBy(x.RemoteEpisode,
                 y.RemoteEpisode,
-                remoteEpisode => remoteEpisode.ParsedEpisodeInfo.FullSeason);
+                remoteEpisode => remoteEpisode.ParsedEpisodeInfo.FullVolume);
 
-            if (seasonPackCompare != 0)
+            if (volumePackCompare != 0)
             {
-                return seasonPackCompare;
+                return volumePackCompare;
             }
 
             if (x.RemoteEpisode.Series.SeriesType == SeriesTypes.Anime &

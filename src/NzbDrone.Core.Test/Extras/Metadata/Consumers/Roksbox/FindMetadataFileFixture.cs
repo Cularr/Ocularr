@@ -5,7 +5,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.Roksbox;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
@@ -33,12 +33,12 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
 
         [TestCase("Specials")]
         [TestCase("specials")]
-        [TestCase("Season 1")]
-        public void should_return_season_image(string folder)
+        [TestCase("Volume 1")]
+        public void should_return_volume_image(string folder)
         {
             var path = Path.Combine(_series.Path, folder, folder + ".jpg");
 
-            Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.SeasonImage);
+            Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.VolumeImage);
         }
 
         [TestCase(".xml", MetadataType.EpisodeMetadata)]

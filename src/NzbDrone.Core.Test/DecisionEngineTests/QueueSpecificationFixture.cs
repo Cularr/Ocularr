@@ -16,7 +16,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _otherEpisode = Builder<Episode>.CreateNew()
                                             .With(e => e.SeriesId = _otherSeries.Id)
                                             .With(e => e.Id = 2)
-                                            .With(e => e.SeasonNumber = 2)
+                                            .With(e => e.VolumeNumber = 2)
                                             .With(e => e.EpisodeNumber = 2)
                                             .Build();
 

@@ -14,11 +14,11 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 {
     public interface ISceneMappingService
     {
-        List<string> GetSceneNames(int tvdbId, List<int> seasonNumbers, List<int> sceneSeasonNumbers);
-        int? FindTvdbId(string sceneTitle, string releaseTitle, int sceneSeasonNumber);
+        List<string> GetSceneNames(int tvdbId, List<int> volumeNumbers, List<int> sceneVolumeNumbers);
+        int? FindTvdbId(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
         List<SceneMapping> FindByTvdbId(int tvdbId);
-        SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneSeasonNumber);
-        int? GetSceneSeasonNumber(string seriesTitle, string releaseTitle);
+        SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
+        int? GetSceneVolumeNumber(string seriesTitle, string releaseTitle);
     }
 
     public class SceneMappingService : ISceneMappingService,
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             _findByTvdbIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "find_tvdb_id");
         }
 
-        public List<string> GetSceneNames(int tvdbId, List<int> seasonNumbers, List<int> sceneSeasonNumbers)
+        public List<string> GetSceneNames(int tvdbId, List<int> volumeNumbers, List<int> sceneVolumeNumbers)
         {
             var mappings = FindByTvdbId(tvdbId);
 
@@ -59,9 +59,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                 return new List<string>();
             }
 
-            var names = mappings.Where(n => seasonNumbers.Contains(n.SeasonNumber ?? -1) ||
-                                            sceneSeasonNumbers.Contains(n.SceneSeasonNumber ?? -1) ||
-                                            ((n.SeasonNumber ?? -1) == -1 && (n.SceneSeasonNumber ?? -1) == -1 && n.SceneOrigin != "tvdb"))
+            var names = mappings.Where(n => volumeNumbers.Contains(n.VolumeNumber ?? -1) ||
+                                            sceneVolumeNumbers.Contains(n.SceneVolumeNumber ?? -1) ||
+                                            ((n.VolumeNumber ?? -1) == -1 && (n.SceneVolumeNumber ?? -1) == -1 && n.SceneOrigin != "tvdb"))
                                 .Select(n => n.SearchTerm)
                                 .Distinct(StringComparer.InvariantCultureIgnoreCase)
                                 .ToList();
@@ -69,9 +69,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return names;
         }
 
-        public int? FindTvdbId(string seriesTitle, string releaseTitle, int sceneSeasonNumber)
+        public int? FindTvdbId(string seriesTitle, string releaseTitle, int sceneVolumeNumber)
         {
-            return FindSceneMapping(seriesTitle, releaseTitle, sceneSeasonNumber)?.TvdbId;
+            return FindSceneMapping(seriesTitle, releaseTitle, sceneVolumeNumber)?.TvdbId;
         }
 
         public List<SceneMapping> FindByTvdbId(int tvdbId)
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return mappings;
         }
 
-        public SceneMapping FindSceneMapping(string seriesTitle, string releaseTitle, int sceneSeasonNumber)
+        public SceneMapping FindSceneMapping(string seriesTitle, string releaseTitle, int sceneVolumeNumber)
         {
             if (seriesTitle.IsNullOrWhiteSpace())
             {
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                 return null;
             }
 
-            mappings = FilterSceneMappings(mappings, sceneSeasonNumber);
+            mappings = FilterSceneMappings(mappings, sceneVolumeNumber);
 
             var distinctMappings = mappings.DistinctBy(v => v.TvdbId).ToList();
 
@@ -124,9 +124,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             throw new InvalidSceneMappingException(mappings, releaseTitle);
         }
 
-        public int? GetSceneSeasonNumber(string seriesTitle, string releaseTitle)
+        public int? GetSceneVolumeNumber(string seriesTitle, string releaseTitle)
         {
-            return FindSceneMapping(seriesTitle, releaseTitle, -1)?.SceneSeasonNumber;
+            return FindSceneMapping(seriesTitle, releaseTitle, -1)?.SceneVolumeNumber;
         }
 
         private void UpdateMappings()
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                 return candidates;
             }
 
-            var exactMatch = candidates.OrderByDescending(v => v.SeasonNumber)
+            var exactMatch = candidates.OrderByDescending(v => v.VolumeNumber)
                                        .Where(v => v.Title == seriesTitle)
                                        .ToList();
 
@@ -247,7 +247,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
 
             var closestMatch = candidates.OrderBy(v => seriesTitle.LevenshteinDistance(v.Title, 10, 1, 10))
-                                         .ThenByDescending(v => v.SeasonNumber)
+                                         .ThenByDescending(v => v.VolumeNumber)
                                          .First();
 
             return candidates.Where(v => v.Title == closestMatch.Title).ToList();
@@ -283,22 +283,22 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return normalCandidates;
         }
 
-        private List<SceneMapping> FilterSceneMappings(List<SceneMapping> candidates, int sceneSeasonNumber)
+        private List<SceneMapping> FilterSceneMappings(List<SceneMapping> candidates, int sceneVolumeNumber)
         {
-            var filteredCandidates = candidates.Where(v => (v.SceneSeasonNumber ?? -1) != -1 && (v.SeasonNumber ?? -1) != -1).ToList();
+            var filteredCandidates = candidates.Where(v => (v.SceneVolumeNumber ?? -1) != -1 && (v.VolumeNumber ?? -1) != -1).ToList();
             var normalCandidates = candidates.Except(filteredCandidates).ToList();
 
-            if (sceneSeasonNumber == -1)
+            if (sceneVolumeNumber == -1)
             {
                 return normalCandidates;
             }
 
             if (filteredCandidates.Any())
             {
-                filteredCandidates = filteredCandidates.Where(v => v.SceneSeasonNumber <= sceneSeasonNumber)
+                filteredCandidates = filteredCandidates.Where(v => v.SceneVolumeNumber <= sceneVolumeNumber)
                                                        .GroupBy(v => v.Title)
-                                                       .Select(d => d.OrderByDescending(v => v.SceneSeasonNumber)
-                                                                     .ThenByDescending(v => v.SeasonNumber)
+                                                       .Select(d => d.OrderByDescending(v => v.SceneVolumeNumber)
+                                                                     .ThenByDescending(v => v.VolumeNumber)
                                                                      .First())
                                                        .ToList();
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.SeriesStats
 {
@@ -29,11 +29,11 @@ namespace NzbDrone.Core.SeriesStats
 
         public List<SeriesStatistics> SeriesStatistics()
         {
-            var seasonStatistics = _seriesStatisticsRepository.SeriesStatistics();
+            var volumeStatistics = _seriesStatisticsRepository.SeriesStatistics();
             var seriesProfiles = _seriesService.GetAllSeriesQualityProfiles();
             var profiles = _qualityProfileService.All().ToDictionary(p => p.Id);
 
-            return seasonStatistics
+            return volumeStatistics
                 .GroupBy(s => s.SeriesId)
                 .Select(s =>
                 {
@@ -58,25 +58,25 @@ namespace NzbDrone.Core.SeriesStats
             return MapSeriesStatistics(stats, profile);
         }
 
-        private SeriesStatistics MapSeriesStatistics(List<SeasonStatistics> seasonStatistics, QualityProfile profile)
+        private SeriesStatistics MapSeriesStatistics(List<VolumeStatistics> volumeStatistics, QualityProfile profile)
         {
             var seriesStatistics = new SeriesStatistics
             {
-                SeasonStatistics = seasonStatistics,
-                SeriesId = seasonStatistics.First().SeriesId,
-                EpisodeFileCount = seasonStatistics.Sum(s => s.EpisodeFileCount),
-                EpisodeCount = seasonStatistics.Sum(s => s.EpisodeCount),
-                TotalEpisodeCount = seasonStatistics.Sum(s => s.TotalEpisodeCount),
-                MonitoredEpisodeCount = seasonStatistics.Sum(s => s.MonitoredEpisodeCount),
-                SizeOnDisk = seasonStatistics.Sum(s => s.SizeOnDisk),
-                ReleaseGroups = seasonStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
-                ReleaseTypes = seasonStatistics.SelectMany(s => s.ReleaseTypes).Distinct().OrderBy(s => s).ToList(),
-                EpisodeFileQualities = SortQualities(seasonStatistics.SelectMany(s => s.EpisodeFileQualities).Distinct().ToList(), profile)
+                VolumeStatistics = volumeStatistics,
+                SeriesId = volumeStatistics.First().SeriesId,
+                EpisodeFileCount = volumeStatistics.Sum(s => s.EpisodeFileCount),
+                EpisodeCount = volumeStatistics.Sum(s => s.EpisodeCount),
+                TotalEpisodeCount = volumeStatistics.Sum(s => s.TotalEpisodeCount),
+                MonitoredEpisodeCount = volumeStatistics.Sum(s => s.MonitoredEpisodeCount),
+                SizeOnDisk = volumeStatistics.Sum(s => s.SizeOnDisk),
+                ReleaseGroups = volumeStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
+                ReleaseTypes = volumeStatistics.SelectMany(s => s.ReleaseTypes).Distinct().OrderBy(s => s).ToList(),
+                EpisodeFileQualities = SortQualities(volumeStatistics.SelectMany(s => s.EpisodeFileQualities).Distinct().ToList(), profile)
             };
 
-            var nextAiring = seasonStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
-            var previousAiring = seasonStatistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
-            var lastAired = seasonStatistics.Where(s => s.SeasonNumber > 0 && s.LastAired != null).MaxBy(s => s.LastAired);
+            var nextAiring = volumeStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
+            var previousAiring = volumeStatistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
+            var lastAired = volumeStatistics.Where(s => s.VolumeNumber > 0 && s.LastAired != null).MaxBy(s => s.LastAired);
 
             seriesStatistics.NextAiring = nextAiring?.NextAiring;
             seriesStatistics.PreviousAiring = previousAiring?.PreviousAiring;

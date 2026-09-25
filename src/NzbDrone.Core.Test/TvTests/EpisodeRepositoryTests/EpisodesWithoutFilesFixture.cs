@@ -6,7 +6,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 {
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.VolumeNumber = 0)
                                            .Build();
 
             var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.VolumeNumber = 0)
                                            .Build();
 
             var unairedEpisodes           = Builder<Episode>.CreateListOfSize(1)

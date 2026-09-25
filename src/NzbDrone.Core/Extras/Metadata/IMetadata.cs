@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Extras.Metadata
         MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason);
         MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile);
         List<ImageFileResult> SeriesImages(Series series);
-        List<ImageFileResult> SeasonImages(Series series, Season season);
+        List<ImageFileResult> VolumeImages(Series series, Volume volume);
         List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile);
     }
 

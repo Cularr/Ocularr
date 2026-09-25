@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MediaFiles
     public class EpisodeFile : ModelBase
     {
         public int SeriesId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
         public long Size { get; set; }

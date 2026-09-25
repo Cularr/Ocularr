@@ -10,7 +10,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.EpisodeFile = new EpisodeFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Season 01\30.rock.s01e01.avi",
+                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
                                                                                 })
                                                      .Build()
                                                      .ToList();
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.EpisodeFile = new EpisodeFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Season 01\30.rock.s01e01.avi",
+                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
                                                                                 })
                                                      .Build()
                                                      .ToList();
@@ -81,13 +81,13 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.EpisodeFile = new EpisodeFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Season 01\30.rock.s01e01.avi",
+                                                                                    RelativePath = @"Volume 01\30.rock.s01e01.avi",
                                                                                 })
                                                      .TheNext(1)
                                                      .With(e => e.EpisodeFile = new EpisodeFile
                                                                                 {
                                                                                     Id = 2,
-                                                                                    RelativePath = @"Season 01\30.rock.s01e02.avi",
+                                                                                    RelativePath = @"Volume 01\30.rock.s01e02.avi",
                                                                                 })
                                                      .Build()
                                                      .ToList();

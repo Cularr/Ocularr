@@ -13,9 +13,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
     public class NewznabRequestGeneratorFixture : CoreTest<NewznabRequestGenerator>
     {
         private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
-        private SeasonSearchCriteria _seasonSearchCriteria;
+        private VolumeSearchCriteria _volumeSearchCriteria;
         private AnimeEpisodeSearchCriteria _animeSearchCriteria;
-        private AnimeSeasonSearchCriteria _animeSeasonSearchCriteria;
+        private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
         private NewznabCapabilities _capabilities;
 
         [SetUp]
@@ -38,15 +38,15 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             {
                 Series = new Tv.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = 2
             };
 
-            _seasonSearchCriteria = new SeasonSearchCriteria
+            _volumeSearchCriteria = new VolumeSearchCriteria
             {
                 Series = new Tv.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 1,
+                VolumeNumber = 1,
             };
 
             _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
@@ -54,15 +54,15 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 Series = new Tv.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string>() { "Monkey+Island" },
                 AbsoluteEpisodeNumber = 100,
-                SeasonNumber = 5,
+                VolumeNumber = 5,
                 EpisodeNumber = 4
             };
 
-            _animeSeasonSearchCriteria = new AnimeSeasonSearchCriteria()
+            _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
             {
                 Series = new Tv.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 3,
+                VolumeNumber = 3,
             };
 
             _capabilities = new NewznabCapabilities();
@@ -171,71 +171,71 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
             pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("rid=10&season=5&ep=4");
+            pages[1].Url.FullUri.Should().Contain("rid=10&volume=5&ep=4");
             pages[2].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
-            pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&season=5&ep=4");
+            pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ep=4");
         }
 
         [Test]
-        public void should_search_by_standard_season_number()
+        public void should_search_by_standard_volume_number()
         {
             Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
 
             results.GetTier(0).Should().HaveCount(2);
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
-            pages[0].Url.FullUri.Should().Contain("rid=10&season=3");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&season=3");
+            pages[0].Url.FullUri.Should().Contain("rid=10&volume=3");
+            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=3");
         }
 
         [Test]
-        public void should_search_season_title_alias_without_the_season_parameter()
+        public void should_search_volume_title_alias_without_the_volume_parameter()
         {
             Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island" };
+            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
 
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
             pages.Should().ContainSingle(p => p.Contains("q="));
-            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island") && !p.Contains("season="));
+            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island") && !p.Contains("volume="));
         }
 
         [Test]
-        public void should_search_season_title_alias_when_standard_format_search_is_disabled()
+        public void should_search_volume_title_alias_when_standard_format_search_is_disabled()
         {
             Subject.Settings.AnimeStandardFormatSearch = false;
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island" };
+            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
 
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
             pages.Should().ContainSingle();
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island") && !p.Contains("season="));
+            pages.Should().Contain(p => p.Contains("q=Monkey%20Island") && !p.Contains("volume="));
         }
 
         [Test]
-        public void should_only_search_the_season_title_without_the_season_parameter()
+        public void should_only_search_the_volume_title_without_the_volume_parameter()
         {
             Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeSeasonSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island Revenge" };
+            _animeVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
+            _animeVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island Revenge" };
 
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_animeVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island&season=3"));
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island%20Revenge") && !p.Contains("season="));
+            pages.Should().Contain(p => p.Contains("q=Monkey%20Island&volume=3"));
+            pages.Should().Contain(p => p.Contains("q=Monkey%20Island%20Revenge") && !p.Contains("volume="));
         }
 
         [Test]
         public void should_not_search_by_rid_if_not_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
 
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_search_by_tvdbid_if_not_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_tvdbid_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_tvmaze_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvmazeid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvmazeid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -301,7 +301,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_imdbid_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "imdbid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "imdbid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -314,7 +314,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_tmdb_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tmdbid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tmdbid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_prefer_search_by_tvdbid_if_rid_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -341,7 +341,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_aggregrated_id_search_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
@@ -371,7 +371,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_are_known()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
             _singleEpisodeSearchCriteria.Series.TvRageId = 0;
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_url_encode_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleEpisodeSearchCriteria.SceneTitles[0] = "Elith & Little";
@@ -422,7 +422,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_q()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
@@ -438,7 +438,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_encode_raw_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.TvTextSearchEngine = "raw";
             _singleEpisodeSearchCriteria.SceneTitles[0] = "Edith & Little";
 
@@ -455,7 +455,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_clean_title_and_encode()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "season", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.TvTextSearchEngine = "sphinx";
             _singleEpisodeSearchCriteria.SceneTitles[0] = "Edith & Little";
 
@@ -471,11 +471,11 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_allow_season_search_even_if_episode_search_is_not_allowed()
+        public void should_allow_volume_search_even_if_episode_search_is_not_allowed()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "season" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume" };
 
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -484,11 +484,11 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_not_allow_season_search_if_season_param_is_not_allowed()
+        public void should_not_allow_volume_search_if_volume_param_is_not_allowed()
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid" };
 
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(0);
         }
     }

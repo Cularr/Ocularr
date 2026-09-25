@@ -11,8 +11,8 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Commands;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
@@ -25,15 +25,15 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            var season1 = Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 1)
+            var volume1 = Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 1)
                                          .Build();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
-                                     .With(s => s.Seasons = new List<Season>
+                                     .With(s => s.Volumes = new List<Volume>
                                                             {
-                                                                season1
+                                                                volume1
                                                             })
                                      .Build();
 
@@ -58,13 +58,13 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_monitor_new_seasons_automatically_if_monitor_new_items_is_all()
+        public void should_monitor_new_volumes_automatically_if_monitor_new_items_is_all()
         {
             _series.MonitorNewItems = NewItemMonitorTypes.All;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -72,17 +72,17 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
-        public void should_not_monitor_new_seasons_automatically_if_monitor_new_items_is_none()
+        public void should_not_monitor_new_volumes_automatically_if_monitor_new_items_is_none()
         {
             _series.MonitorNewItems = NewItemMonitorTypes.None;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
+                .With(s => s.VolumeNumber = 2)
                 .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -90,15 +90,15 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
-        public void should_not_monitor_new_special_season_automatically()
+        public void should_not_monitor_new_special_volume_automatically()
         {
             var series = _series.JsonClone();
-            series.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 0)
+            series.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 0)
                                          .Build());
 
             GivenNewSeriesInfo(series);
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2 && s.Volumes.Single(volume => volume.VolumeNumber == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
@@ -203,19 +203,19 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_throw_if_duplicate_season_is_in_existing_info()
+        public void should_not_throw_if_duplicate_volume_is_in_existing_info()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            _series.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            _series.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -223,19 +223,19 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
-        public void should_filter_duplicate_seasons()
+        public void should_filter_duplicate_volumes()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Volumes.Add(Builder<Volume>.CreateNew()
+                                         .With(s => s.VolumeNumber = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]

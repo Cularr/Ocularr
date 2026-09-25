@@ -29,8 +29,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
         private string GetReleaseHash(ParsedEpisodeInfo episodeInfo)
         {
-            // ReleaseHash doesn't make sense for a FullSeason, since hashes should be specific to a file
-            if (episodeInfo == null || episodeInfo.FullSeason)
+            // ReleaseHash doesn't make sense for a FullVolume, since hashes should be specific to a file
+            if (episodeInfo == null || episodeInfo.FullVolume)
             {
                 return null;
             }

@@ -25,9 +25,9 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             var config = NamingConfig.GetSingle();
             config.RenameEpisodes = false;
-            config.StandardEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.StandardEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
             config.DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title}";
-            config.AnimeEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.AnimeEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
 
             var result = NamingConfig.Put(config);
             result.RenameEpisodes.Should().BeFalse();
@@ -43,46 +43,46 @@ namespace NzbDrone.Integration.Test.ApiTests
             config.RenameEpisodes = true;
             config.StandardEpisodeFormat = "";
             config.DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title}";
-            config.AnimeEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.AnimeEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
 
             var errors = NamingConfig.InvalidPut(config);
             errors.Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_bad_request_if_standard_format_doesnt_contain_season_and_episode()
+        public void should_get_bad_request_if_standard_format_doesnt_contain_volume_and_episode()
         {
             var config = NamingConfig.GetSingle();
             config.RenameEpisodes = true;
-            config.StandardEpisodeFormat = "{season}";
+            config.StandardEpisodeFormat = "{volume}";
             config.DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title}";
-            config.AnimeEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.AnimeEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
 
             var errors = NamingConfig.InvalidPut(config);
             errors.Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_bad_request_if_daily_format_doesnt_contain_season_and_episode_or_air_date()
+        public void should_get_bad_request_if_daily_format_doesnt_contain_volume_and_episode_or_air_date()
         {
             var config = NamingConfig.GetSingle();
             config.RenameEpisodes = true;
-            config.StandardEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
-            config.DailyEpisodeFormat = "{Series Title} - {season} - {Episode Title}";
-            config.AnimeEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.StandardEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
+            config.DailyEpisodeFormat = "{Series Title} - {volume} - {Episode Title}";
+            config.AnimeEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
 
             var errors = NamingConfig.InvalidPut(config);
             errors.Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_bad_request_if_anime_format_doesnt_contain_season_and_episode_or_absolute()
+        public void should_get_bad_request_if_anime_format_doesnt_contain_volume_and_episode_or_absolute()
         {
             var config = NamingConfig.GetSingle();
             config.RenameEpisodes = false;
-            config.StandardEpisodeFormat = "{Series Title} - {season}x{episode:00} - {Episode Title}";
+            config.StandardEpisodeFormat = "{Series Title} - {volume}x{episode:00} - {Episode Title}";
             config.DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title}";
-            config.AnimeEpisodeFormat = "{Series Title} - {season} - {Episode Title}";
+            config.AnimeEpisodeFormat = "{Series Title} - {volume} - {Episode Title}";
 
             var errors = NamingConfig.InvalidPut(config);
             errors.Should().NotBeNull();

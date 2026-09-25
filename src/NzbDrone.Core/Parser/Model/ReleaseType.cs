@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Parser.Model
         [FieldOption(label: "Multi-Episode")]
         MultiEpisode = 2,
 
-        [FieldOption(label: "Season Pack")]
-        SeasonPack = 3
+        [FieldOption(label: "Volume Pack")]
+        VolumePack = 3
     }
 }

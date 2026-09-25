@@ -6,7 +6,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 {
@@ -19,17 +19,17 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         [SetUp]
         public void Setup()
         {
-            var seasons = 4;
+            var volumes = 4;
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Seasons = Builder<Season>.CreateListOfSize(seasons)
+                                     .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(volumes)
                                                                            .All()
                                                                            .With(n => n.Monitored = true)
                                                                            .Build()
                                                                            .ToList())
                                      .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(seasons)
+            _episodes = Builder<Episode>.CreateListOfSize(volumes)
                                         .All()
                                         .With(e => e.Monitored = true)
                                         .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-7))
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         {
             foreach (var episode in _episodes)
             {
-                episode.SeasonNumber = 0;
+                episode.VolumeNumber = 0;
             }
 
-            _series.Seasons = new List<Season> { new Season { Monitored = false, SeasonNumber = 0 } };
+            _series.Volumes = new List<Volume> { new Volume { Monitored = false, VolumeNumber = 0 } };
         }
 
         [Test]
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
 
-            VerifyNotMonitored(e => e.SeasonNumber == 0);
+            VerifyNotMonitored(e => e.VolumeNumber == 0);
         }
 
         [Test]
@@ -150,13 +150,13 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
 
-            VerifyNotMonitored(e => e.SeasonNumber == 0);
+            VerifyNotMonitored(e => e.VolumeNumber == 0);
         }
 
         [Test]
-        public void should_not_monitor_season_when_all_episodes_are_monitored_except_latest_season()
+        public void should_not_monitor_volume_when_all_episodes_are_monitored_except_latest_volume()
         {
-            _series.Seasons = Builder<Season>.CreateListOfSize(2)
+            _series.Volumes = Builder<Volume>.CreateListOfSize(2)
                                              .All()
                                              .With(n => n.Monitored = true)
                                              .Build()
@@ -164,11 +164,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             _episodes = Builder<Episode>.CreateListOfSize(5)
                                         .All()
-                                        .With(e => e.SeasonNumber = 1)
+                                        .With(e => e.VolumeNumber = 1)
                                         .With(e => e.EpisodeFileId = 0)
                                         .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-5))
                                         .TheLast(1)
-                                        .With(e => e.SeasonNumber = 2)
+                                        .With(e => e.VolumeNumber = 2)
                                         .Build()
                                         .ToList();
 
@@ -183,14 +183,14 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
 
-            VerifySeasonMonitored(n => n.SeasonNumber == 2);
-            VerifySeasonNotMonitored(n => n.SeasonNumber == 1);
+            VerifyVolumeMonitored(n => n.VolumeNumber == 2);
+            VerifyVolumeNotMonitored(n => n.VolumeNumber == 1);
         }
 
         [Test]
-        public void should_ignore_episodes_when_season_is_not_monitored()
+        public void should_ignore_episodes_when_volume_is_not_monitored()
         {
-            _series.Seasons.ForEach(s => s.Monitored = false);
+            _series.Volumes.ForEach(s => s.Monitored = false);
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions());
 
@@ -199,10 +199,10 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         }
 
         [Test]
-        public void should_should_not_monitor_episodes_if_season_is_not_monitored()
+        public void should_should_not_monitor_episodes_if_volume_is_not_monitored()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2)
+                                     .With(s => s.Volumes = Builder<Volume>.CreateListOfSize(2)
                                                                            .TheFirst(1)
                                                                            .With(n => n.Monitored = true)
                                                                            .TheLast(1)
@@ -217,9 +217,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                                            .With(e => e.EpisodeFileId = 0)
                                            .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-7))
                                            .TheFirst(5)
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .TheLast(5)
-                                           .With(e => e.SeasonNumber = 2)
+                                           .With(e => e.VolumeNumber = 2)
                                            .BuildList();
 
             Mocker.GetMock<IEpisodeService>()
@@ -232,10 +232,10 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                                                            IgnoreEpisodesWithoutFiles = false
                                                        });
 
-            VerifyMonitored(e => e.SeasonNumber == 1);
-            VerifyNotMonitored(e => e.SeasonNumber == 2);
-            VerifySeasonMonitored(s => s.SeasonNumber == 1);
-            VerifySeasonNotMonitored(s => s.SeasonNumber == 2);
+            VerifyMonitored(e => e.VolumeNumber == 1);
+            VerifyNotMonitored(e => e.VolumeNumber == 2);
+            VerifyVolumeMonitored(s => s.VolumeNumber == 1);
+            VerifyVolumeNotMonitored(s => s.VolumeNumber == 2);
         }
 
         private void VerifyMonitored(Func<Episode, bool> predicate)
@@ -250,16 +250,16 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                 .Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(l => l.Where(predicate).All(e => !e.Monitored))));
         }
 
-        private void VerifySeasonMonitored(Func<Season, bool> predicate)
+        private void VerifyVolumeMonitored(Func<Volume, bool> predicate)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
-        private void VerifySeasonNotMonitored(Func<Season, bool> predicate)
+        private void VerifyVolumeNotMonitored(Func<Volume, bool> predicate)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

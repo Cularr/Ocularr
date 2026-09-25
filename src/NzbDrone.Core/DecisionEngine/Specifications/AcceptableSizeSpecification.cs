@@ -43,10 +43,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (seriesRuntime == 0)
             {
-                var firstSeasonNumber = subject.Series.Seasons.Where(s => s.SeasonNumber > 0).Min(s => s.SeasonNumber);
-                var pilotEpisode = _episodeService.GetEpisodesBySeason(subject.Series.Id, firstSeasonNumber).First();
+                var firstVolumeNumber = subject.Series.Volumes.Where(s => s.VolumeNumber > 0).Min(s => s.VolumeNumber);
+                var pilotEpisode = _episodeService.GetEpisodesByVolume(subject.Series.Id, firstVolumeNumber).First();
 
-                if (subject.Episodes.First().SeasonNumber == pilotEpisode.SeasonNumber)
+                if (subject.Episodes.First().VolumeNumber == pilotEpisode.VolumeNumber)
                 {
                     // If the first episode has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
                     var gracePeriodEnd = (pilotEpisode.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode airing.
                     if (subject.Episodes.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
                     {
-                        _logger.Debug("Series runtime is 0, but all episodes in release aired within 24 hours of first episode in season, defaulting runtime to 45 minutes");
+                        _logger.Debug("Series runtime is 0, but all episodes in release aired within 24 hours of first episode in volume, defaulting runtime to 45 minutes");
                         seriesRuntime = 45;
                     }
                 }

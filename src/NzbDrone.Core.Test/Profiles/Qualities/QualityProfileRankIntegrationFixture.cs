@@ -11,7 +11,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.Qualities
 {
@@ -164,14 +164,14 @@ namespace NzbDrone.Core.Test.Qualities
             return series;
         }
 
-        private Episode AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int episodeFileId = 0)
+        private Episode AddEpisode(int seriesId, int volumeNumber, int episodeNumber, int episodeFileId = 0)
         {
             var episode = new Episode
             {
                 SeriesId = seriesId,
-                SeasonNumber = seasonNumber,
+                VolumeNumber = volumeNumber,
                 EpisodeNumber = episodeNumber,
-                Title = $"s{seasonNumber}e{episodeNumber}",
+                Title = $"s{volumeNumber}e{episodeNumber}",
                 EpisodeFileId = episodeFileId,
                 Monitored = true,
                 AirDateUtc = DateTime.UtcNow.AddDays(-1)

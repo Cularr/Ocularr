@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Organizer
         SampleResult GetAnimeSample(NamingConfig nameSpec);
         SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
-        string GetSeasonFolderSample(NamingConfig nameSpec);
+        string GetVolumeFolderSample(NamingConfig nameSpec);
         string GetSpecialsFolderSample(NamingConfig nameSpec);
     }
 
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Organizer
 
             _episode1 = new Episode
             {
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = 1,
                 Title = "Episode Title (1)",
                 AirDate = "2013-10-30",
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Organizer
 
             _episode2 = new Episode
             {
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = 2,
                 Title = "Episode Title (2)",
                 AbsoluteEpisodeNumber = 2
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Organizer
 
             _episode3 = new Episode
             {
-                SeasonNumber = 1,
+                VolumeNumber = 1,
                 EpisodeNumber = 3,
                 Title = "Episode Title (3)",
                 AbsoluteEpisodeNumber = 3
@@ -278,14 +278,14 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetSeriesFolder(_standardSeries, nameSpec);
         }
 
-        public string GetSeasonFolderSample(NamingConfig nameSpec)
+        public string GetVolumeFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.SeasonNumber, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_standardSeries, _episode1.VolumeNumber, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, 0, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_standardSeries, 0, nameSpec);
         }
 
         private string BuildSample(List<Episode> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)

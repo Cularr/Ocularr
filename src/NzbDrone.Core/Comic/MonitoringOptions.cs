@@ -17,11 +17,11 @@ namespace NzbDrone.Core.Comic
         Future,
         Missing,
         Existing,
-        FirstSeason,
-        LastSeason,
+        FirstVolume,
+        LastVolume,
 
         [Obsolete]
-        LatestSeason,
+        LatestVolume,
 
         Pilot,
         Recent,

@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Indexers.HDBits
     public class TvdbInfo
     {
         public int? Id { get; set; }
-        public int? Season { get; set; }
+        public int? Volume { get; set; }
         public int? Episode { get; set; }
     }
 

@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Comic
             _eventAggregator.PublishEvent(new SeriesAddCompletedEvent(series));
 
             // If both options are enabled search for the whole series, which will only include monitored episodes.
-            // This way multiple searches for the same season are skipped, though a season that can't be upgraded may be
+            // This way multiple searches for the same volume are skipped, though a volume that can't be upgraded may be
             // searched, but the logs will be more explicit.
 
             if (addOptions.SearchForMissingEpisodes && addOptions.SearchForCutoffUnmetEpisodes)

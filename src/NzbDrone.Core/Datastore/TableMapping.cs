@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<ImportListItemInfo>("ImportListItems").RegisterModel()
                    .Ignore(i => i.ImportList)
-                   .Ignore(i => i.Seasons);
+                   .Ignore(i => i.Volumes);
 
             Mapper.Entity<NotificationDefinition>("Notifications").RegisterModel()
                   .Ignore(x => x.ImplementationName)

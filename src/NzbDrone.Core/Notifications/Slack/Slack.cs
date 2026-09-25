@@ -287,7 +287,7 @@ namespace NzbDrone.Core.Notifications.Slack
 
             var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles}";
+            return $"{series.Title} - {episodes.First().VolumeNumber}{episodeNumbers} - {episodeTitles}";
         }
     }
 }

@@ -4,7 +4,7 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 {
@@ -18,24 +18,24 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
-                                     .With(s => s.Seasons = new List<Season>
+                                     .With(s => s.Volumes = new List<Volume>
                                                             {
-                                                                new Season { SeasonNumber = 0, Monitored = true },
-                                                                new Season { SeasonNumber = 1, Monitored = true },
-                                                                new Season { SeasonNumber = 2, Monitored = true }
+                                                                new Volume { VolumeNumber = 0, Monitored = true },
+                                                                new Volume { VolumeNumber = 1, Monitored = true },
+                                                                new Volume { VolumeNumber = 2, Monitored = true }
                                                             })
                                      .Build();
 
-            GivenMonitoredSeasons(_series.Seasons.Where(s => s.SeasonNumber > 0 && s.Monitored)
-                                                 .Select(s => s.SeasonNumber)
+            GivenMonitoredVolumes(_series.Volumes.Where(s => s.VolumeNumber > 0 && s.Monitored)
+                                                 .Select(s => s.VolumeNumber)
                                                  .ToArray());
         }
 
-        private void GivenMonitoredSeasons(params int[] seasonNumbers)
+        private void GivenMonitoredVolumes(params int[] volumeNumbers)
         {
             Mocker.GetMock<IEpisodeService>()
                   .Setup(s => s.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns(seasonNumbers.ToList());
+                  .Returns(volumeNumbers.ToList());
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         }
 
         [Test]
-        public void should_apply_monitored_status_with_first_and_last_season()
+        public void should_apply_monitored_status_with_first_and_last_volume()
         {
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
@@ -72,98 +72,98 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         }
 
         [Test]
-        public void should_monitor_last_season_when_monitoring_all()
+        public void should_monitor_last_volume_when_monitoring_all()
         {
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.All });
 
-            VerifySeasonMonitored(2);
+            VerifyVolumeMonitored(2);
         }
 
         [Test]
-        public void should_monitor_last_season_when_monitoring_future_and_series_continuing()
+        public void should_monitor_last_volume_when_monitoring_future_and_series_continuing()
         {
             _series.Status = SeriesStatusType.Continuing;
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
-            VerifySeasonMonitored(2);
+            VerifyVolumeMonitored(2);
         }
 
         [Test]
-        public void should_monitor_last_season_when_monitoring_future_and_series_upcoming()
+        public void should_monitor_last_volume_when_monitoring_future_and_series_upcoming()
         {
             _series.Status = SeriesStatusType.Upcoming;
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
-            VerifySeasonMonitored(2);
+            VerifyVolumeMonitored(2);
         }
 
         [Test]
-        public void should_not_monitor_last_season_when_monitoring_future_and_series_ended()
+        public void should_not_monitor_last_volume_when_monitoring_future_and_series_ended()
         {
             _series.Status = SeriesStatusType.Ended;
 
-            GivenMonitoredSeasons();
+            GivenMonitoredVolumes();
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
-            VerifySeasonNotMonitored(2);
+            VerifyVolumeNotMonitored(2);
         }
 
         [Test]
-        public void should_not_monitor_first_season_when_monitoring_pilot()
+        public void should_not_monitor_first_volume_when_monitoring_pilot()
         {
-            GivenMonitoredSeasons(1);
+            GivenMonitoredVolumes(1);
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
 
-            VerifySeasonNotMonitored(1);
+            VerifyVolumeNotMonitored(1);
         }
 
         [Test]
-        public void should_monitor_season_with_monitored_episodes()
+        public void should_monitor_volume_with_monitored_episodes()
         {
-            GivenMonitoredSeasons(1);
+            GivenMonitoredVolumes(1);
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
-            VerifySeasonMonitored(1);
-            VerifySeasonNotMonitored(2);
+            VerifyVolumeMonitored(1);
+            VerifyVolumeNotMonitored(2);
         }
 
         [Test]
-        public void should_unmonitor_seasons_without_monitored_episodes()
+        public void should_unmonitor_volumes_without_monitored_episodes()
         {
-            GivenMonitoredSeasons();
+            GivenMonitoredVolumes();
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.None });
 
-            VerifySeasonNotMonitored(0);
-            VerifySeasonNotMonitored(1);
-            VerifySeasonNotMonitored(2);
+            VerifyVolumeNotMonitored(0);
+            VerifyVolumeNotMonitored(1);
+            VerifyVolumeNotMonitored(2);
         }
 
         [Test]
-        public void should_monitor_specials_season_when_specials_have_monitored_episodes()
+        public void should_monitor_specials_volume_when_specials_have_monitored_episodes()
         {
-            GivenMonitoredSeasons(0);
+            GivenMonitoredVolumes(0);
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
 
-            VerifySeasonMonitored(0);
+            VerifyVolumeMonitored(0);
         }
 
-        private void VerifySeasonMonitored(int seasonNumber)
+        private void VerifyVolumeMonitored(int volumeNumber)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Volumes.Single(n => n.VolumeNumber == volumeNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
-        private void VerifySeasonNotMonitored(int seasonNumber)
+        private void VerifyVolumeNotMonitored(int volumeNumber)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => !s.Volumes.Single(n => n.VolumeNumber == volumeNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

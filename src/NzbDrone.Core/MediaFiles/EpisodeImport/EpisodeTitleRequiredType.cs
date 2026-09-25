@@ -3,7 +3,7 @@
     public enum EpisodeTitleRequiredType
     {
         Always = 0,
-        BulkSeasonReleases = 1,
+        BulkVolumeReleases = 1,
         Never = 2
     }
 }

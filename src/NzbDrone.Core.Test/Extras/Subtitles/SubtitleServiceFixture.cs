@@ -12,7 +12,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Extras.Subtitles
@@ -39,13 +39,13 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             var episodes = Builder<Episode>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
             _episodeFile = Builder<EpisodeFile>.CreateNew()
-                                               .With(f => f.Path = Path.Combine(_series.Path, "Season 1", "Series Title - S01E01.mkv").AsOsAgnostic())
-                                               .With(f => f.RelativePath = @"Season 1\Series Title - S01E01.mkv".AsOsAgnostic())
+                                               .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
+                                               .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv".AsOsAgnostic())
                                                .Build();
 
             _localEpisode = Builder<LocalEpisode>.CreateNew()
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
                                                  .With(l => l.Path = Path.Combine(_episodeFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
                                                  .With(l => l.FileEpisodeInfo = new ParsedEpisodeInfo
                                                  {
-                                                     SeasonNumber = 1,
+                                                     VolumeNumber = 1,
                                                      EpisodeNumbers = new[] { 1 }
                                                  })
                                                  .Build();
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             results.Count.Should().Be(1);
 
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Season 1", expectedOutputPath).AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", expectedOutputPath).AsOsAgnostic()).Should().Be(true);
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             for (var i = 0; i < expectedOutputs.Length; i++)
             {
-                results[i].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Season 1", expectedOutputs[i]).AsOsAgnostic()).Should().Be(true);
+                results[i].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", expectedOutputs[i]).AsOsAgnostic()).Should().Be(true);
             }
         }
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             for (var i = 0; i < expectedOutputs.Length; i++)
             {
-                results[i].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Season 1", expectedOutputs[i]).AsOsAgnostic()).Should().Be(true);
+                results[i].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", expectedOutputs[i]).AsOsAgnostic()).Should().Be(true);
             }
         }
 
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         {
             var subtitleFile = Path.Combine(_episodeFolder, filePath).AsOsAgnostic();
 
-            var sampleFile = Path.Combine(_series.Path, "Season 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic();
+            var sampleFile = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic();
 
             var videoFiles = new string[]
             {
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
 
             results.Count.Should().Be(1);
 
-            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Season 1", expectedOutputPath).AsOsAgnostic()).Should().Be(true);
+            results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", expectedOutputPath).AsOsAgnostic()).Should().Be(true);
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
             var videoFiles = new string[]
             {
                 _localEpisode.Path,
-                Path.Combine(_series.Path, "Season 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic()
+                Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic()
             };
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(It.IsAny<string>(), true))

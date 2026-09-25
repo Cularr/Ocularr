@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                 },
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
-                    FullSeason = true
+                    FullVolume = true
                 }
             });
 
@@ -56,11 +56,11 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_season_time_for_season_packs()
+        public void should_return_volume_time_for_volume_packs()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseSeasonPackSeedGoal;
-            settings.SeedCriteria.SeasonPackSeedTime = 10;
+            settings.SeedCriteria.VolumePackSeedGoal = (int)VolumePackSeedGoal.UseVolumePackSeedGoal;
+            settings.SeedCriteria.VolumePackSeedTime = 10;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                      .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                 },
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
-                    FullSeason = true
+                    FullVolume = true
                 }
             });
 
@@ -88,12 +88,12 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_season_ratio_for_season_packs_when_set()
+        public void should_return_volume_ratio_for_volume_packs_when_set()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseSeasonPackSeedGoal;
+            settings.SeedCriteria.VolumePackSeedGoal = (int)VolumePackSeedGoal.UseVolumePackSeedGoal;
             settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.SeasonPackSeedRatio = 10.0;
+            settings.SeedCriteria.VolumePackSeedRatio = 10.0;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                 .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                 },
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
-                    FullSeason = true
+                    FullVolume = true
                 }
             });
 
@@ -121,12 +121,12 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_standard_ratio_for_season_packs_when_not_set()
+        public void should_return_standard_ratio_for_volume_packs_when_not_set()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseStandardSeedGoal;
+            settings.SeedCriteria.VolumePackSeedGoal = (int)VolumePackSeedGoal.UseStandardSeedGoal;
             settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.SeasonPackSeedRatio = 10.0;
+            settings.SeedCriteria.VolumePackSeedRatio = 10.0;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                 .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                 },
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
-                    FullSeason = true
+                    FullVolume = true
                 }
             });
 

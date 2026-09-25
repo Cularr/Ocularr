@@ -36,10 +36,10 @@ namespace NzbDrone.Core.ImportLists.Trakt.User
                 switch (_settings.TraktWatchedListType)
                 {
                     case (int)TraktUserWatchedListType.InProgress:
-                        traktSeries = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) < c.Show.AiredEpisodes).SelectList(c => c.Show);
+                        traktSeries = jsonWatchedResponse.Where(c => c.Volumes.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) < c.Show.AiredEpisodes).SelectList(c => c.Show);
                         break;
                     case (int)TraktUserWatchedListType.CompletelyWatched:
-                        traktSeries = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) == c.Show.AiredEpisodes).SelectList(c => c.Show);
+                        traktSeries = jsonWatchedResponse.Where(c => c.Volumes.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) == c.Show.AiredEpisodes).SelectList(c => c.Show);
                         break;
                     default:
                         traktSeries = jsonWatchedResponse.SelectList(c => c.Show);

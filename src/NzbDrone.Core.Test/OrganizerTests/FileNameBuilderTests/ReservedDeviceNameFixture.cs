@@ -8,7 +8,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1 = Builder<Episode>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
+                            .With(e => e.VolumeNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
@@ -65,12 +65,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         [TestCase("Con Game", "Con_Game")]
         [TestCase("Com1 Sat", "Com1_Sat")]
-        public void should_replace_reserved_device_name_in_season_folder(string title, string expected)
+        public void should_replace_reserved_device_name_in_volume_folder(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.SeasonFolderFormat = "{Series.Title} - Season {Season:00}";
+            _namingConfig.VolumeFolderFormat = "{Series.Title} - Volume {Volume:00}";
 
-            Subject.GetSeasonFolder(_series, 1).Should().Be($"{expected} - Season 01");
+            Subject.GetVolumeFolder(_series, 1).Should().Be($"{expected} - Volume 01");
         }
 
         [TestCase("Con Game", "Con_Game")]
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_reserved_device_name_in_file_name(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series.Title} - S{Season:00}E{Episode:00}";
+            _namingConfig.StandardEpisodeFormat = "{Series.Title} - S{Volume:00}E{Episode:00}";
 
             Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile).Should().Be($"{expected} - S15E06");
         }

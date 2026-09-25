@@ -9,7 +9,7 @@ using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
@@ -27,26 +27,26 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                                  .With(l => l.FileEpisodeInfo =
                                                      Builder<ParsedEpisodeInfo>.CreateNew()
                                                                                .With(p => p.EpisodeNumbers = new[] { 5 })
-                                                                               .With(p => p.SeasonNumber == 1)
-                                                                               .With(p => p.FullSeason = false)
+                                                                               .With(p => p.VolumeNumber == 1)
+                                                                               .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .With(l => l.FolderEpisodeInfo =
                                                      Builder<ParsedEpisodeInfo>.CreateNew()
                                                                                .With(p => p.EpisodeNumbers = new[] { 1 })
-                                                                               .With(p => p.SeasonNumber == 1)
-                                                                               .With(p => p.FullSeason = false)
+                                                                               .With(p => p.VolumeNumber == 1)
+                                                                               .With(p => p.FullVolume = false)
                                                                                .Build())
                                                  .Build();
         }
 
         private void GivenEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, int[] episodeNumbers)
         {
-            var seasonNumber = parsedEpisodeInfo.SeasonNumber.Value;
+            var volumeNumber = parsedEpisodeInfo.VolumeNumber.Value;
 
             var episodes = episodeNumbers.Select(n =>
                 Builder<Episode>.CreateNew()
-                                .With(e => e.Id = (seasonNumber * 10) + n)
-                                .With(e => e.SeasonNumber = seasonNumber)
+                                .With(e => e.Id = (volumeNumber * 10) + n)
+                                .With(e => e.VolumeNumber = volumeNumber)
                                 .With(e => e.EpisodeNumber = n)
                                 .Build())
             .ToList();
@@ -83,11 +83,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_should_be_accepted_for_full_season()
+        public void should_should_be_accepted_for_full_volume()
         {
             _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
+            _localEpisode.FolderEpisodeInfo.FullVolume = true;
 
             GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
             GivenEpisodes(_localEpisode.FolderEpisodeInfo, new[] { 1, 2, 3, 4, 5 });
@@ -159,13 +159,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_season()
+        public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_volume()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumber = 2;
+            _localEpisode.FileEpisodeInfo.VolumeNumber = 2;
             _localEpisode.FileEpisodeInfo.EpisodeNumbers = new[] { 1 };
 
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
-            _localEpisode.FolderEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FolderEpisodeInfo.FullVolume = true;
+            _localEpisode.FolderEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = new[] { 1, 2 };
 
             GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
@@ -177,12 +177,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_partial_season()
+        public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_partial_volume()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumber = 2;
+            _localEpisode.FileEpisodeInfo.VolumeNumber = 2;
             _localEpisode.FileEpisodeInfo.EpisodeNumbers = new[] { 1 };
 
-            _localEpisode.FolderEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FolderEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = new[] { 1, 2 };
 
             GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
@@ -194,13 +194,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_be_accepted_if_file_and_folder_have_episodes_from_the_same_season()
+        public void should_be_accepted_if_file_and_folder_have_episodes_from_the_same_volume()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FileEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FileEpisodeInfo.EpisodeNumbers = new[] { 1 };
 
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
-            _localEpisode.FolderEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FolderEpisodeInfo.FullVolume = true;
+            _localEpisode.FolderEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = new[] { 1, 2 };
 
             GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
@@ -246,10 +246,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_be_accepted_if_file_has_absolute_episode_number_and_folder_uses_standard()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FileEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FileEpisodeInfo.AbsoluteEpisodeNumbers = new[] { 1 };
 
-            _localEpisode.FolderEpisodeInfo.SeasonNumber = 1;
+            _localEpisode.FolderEpisodeInfo.VolumeNumber = 1;
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = new[] { 1, 2 };
 
             GivenEpisodes(_localEpisode.FileEpisodeInfo, new[] { 1 });
@@ -261,16 +261,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_be_accepted_if_scene_season_number_matches_but_season_number_does_not()
+        public void should_be_accepted_if_scene_volume_number_matches_but_volume_number_does_not()
         {
             _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
             _localEpisode.FolderEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
+            _localEpisode.FolderEpisodeInfo.FullVolume = true;
 
             var episode = Builder<Episode>.CreateNew()
                 .With(e => e.Id = (1 * 10) + 5)
-                .With(e => e.SeasonNumber = 5)
-                .With(e => e.SceneSeasonNumber = 1)
+                .With(e => e.VolumeNumber = 5)
+                .With(e => e.SceneVolumeNumber = 1)
                 .With(e => e.EpisodeNumber = 5)
                 .Build();
 

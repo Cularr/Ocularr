@@ -32,15 +32,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
                 if (remoteEpisodes.Any())
                 {
-                    var episodes = remoteEpisode.Episodes.OrderBy(v => v.SeasonNumber).ThenBy(v => v.EpisodeNumber).ToList();
+                    var episodes = remoteEpisode.Episodes.OrderBy(v => v.VolumeNumber).ThenBy(v => v.EpisodeNumber).ToList();
 
                     if (episodes.Count > 1)
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, $"Episode wasn't requested: {episodes.First().SeasonNumber}x{episodes.First().EpisodeNumber}-{episodes.Last().EpisodeNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, $"Episode wasn't requested: {episodes.First().VolumeNumber}x{episodes.First().EpisodeNumber}-{episodes.Last().EpisodeNumber}");
                     }
                     else
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, $"Episode wasn't requested: {episodes.First().SeasonNumber}x{episodes.First().EpisodeNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, $"Episode wasn't requested: {episodes.First().VolumeNumber}x{episodes.First().EpisodeNumber}");
                     }
                 }
                 else

@@ -113,15 +113,15 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     {
         var seriesStats = _seriesStatisticsService.SeriesStatistics();
         var seriesResources = new List<SeriesResource>();
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var includeVolumeImages = includeSubresources.Contains(SeriesSubresource.VolumeImages);
 
         if (tvdbId.HasValue)
         {
-            seriesResources.AddIfNotNull(_seriesService.FindByTvdbId(tvdbId.Value)?.ToResource(includeSeasonImages));
+            seriesResources.AddIfNotNull(_seriesService.FindByTvdbId(tvdbId.Value)?.ToResource(includeVolumeImages));
         }
         else
         {
-            seriesResources.AddRange(_seriesService.GetAllSeries().Select(s => s.ToResource(includeSeasonImages)));
+            seriesResources.AddRange(_seriesService.GetAllSeries().Select(s => s.ToResource(includeVolumeImages)));
         }
 
         MapCoversToLocal(seriesResources.ToArray());
@@ -142,11 +142,11 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [Produces("application/json")]
     public Results<Ok<SeriesResource>, NotFound> GetResourceByIdWithErrorHandler(int id, [FromQuery] SeriesSubresource[]? includeSubresources = null)
     {
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var includeVolumeImages = includeSubresources.Contains(SeriesSubresource.VolumeImages);
 
         try
         {
-            var series = GetSeriesResourceById(id, includeSeasonImages);
+            var series = GetSeriesResourceById(id, includeVolumeImages);
 
             return series == null ? TypedResults.NotFound() : TypedResults.Ok(series);
         }
@@ -168,16 +168,16 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             throw new BadRequestException($"The value '{v}' is not valid.");
         }) ?? [];
 
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var includeVolumeImages = includeSubresources.Contains(SeriesSubresource.VolumeImages);
 
-        return GetSeriesResourceById(id, includeSeasonImages);
+        return GetSeriesResourceById(id, includeVolumeImages);
     }
 
-    private SeriesResource? GetSeriesResourceById(int id, bool includeSeasonImages)
+    private SeriesResource? GetSeriesResourceById(int id, bool includeVolumeImages)
     {
         var series = _seriesService.GetSeries(id);
 
-        return GetSeriesResource(series, includeSeasonImages);
+        return GetSeriesResource(series, includeVolumeImages);
     }
 
     [RestPostById]
@@ -220,28 +220,28 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         return TypedAccepted(seriesResource.Id);
     }
 
-    [HttpPut("{id:int}/season")]
+    [HttpPut("{id:int}/volume")]
     [Consumes("application/json")]
     [Produces("application/json")]
-    public Results<Ok<SeasonResource>, NotFound> UpdateSeasonMonitored([FromRoute] int id, [FromBody] SeasonResource seasonResource)
+    public Results<Ok<VolumeResource>, NotFound> UpdateVolumeMonitored([FromRoute] int id, [FromBody] VolumeResource volumeResource)
     {
         lock (_seriesLockPool.GetLock(id))
         {
             var series = _seriesService.GetSeries(id);
-            var season = series.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonResource.SeasonNumber);
+            var volume = series.Volumes.FirstOrDefault(s => s.VolumeNumber == volumeResource.VolumeNumber);
 
-            if (season == null)
+            if (volume == null)
             {
                 return TypedResults.NotFound();
             }
 
-            season.Monitored = seasonResource.Monitored;
+            volume.Monitored = volumeResource.Monitored;
 
             _seriesService.UpdateSeries(series);
 
             BroadcastResourceChange(ModelAction.Updated, GetSeriesResource(series, false)!);
 
-            return TypedResults.Ok(season.ToResource());
+            return TypedResults.Ok(volume.ToResource());
         }
     }
 
@@ -253,14 +253,14 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         return TypedResults.NoContent();
     }
 
-    private SeriesResource? GetSeriesResource(NzbDrone.Core.Comic.Series? series, bool includeSeasonImages)
+    private SeriesResource? GetSeriesResource(NzbDrone.Core.Comic.Series? series, bool includeVolumeImages)
     {
         if (series == null)
         {
             return null;
         }
 
-        var resource = series.ToResource(includeSeasonImages);
+        var resource = series.ToResource(includeVolumeImages);
         MapCoversToLocal(resource);
         FetchAndLinkSeriesStatistics(resource);
         PopulateAlternateTitles(resource);
@@ -300,13 +300,13 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
         resource.PreviousAiring = seriesStatistics.PreviousAiring;
         resource.NextAiring = seriesStatistics.NextAiring;
-        resource.Statistics = seriesStatistics.ToResource(resource.Seasons);
+        resource.Statistics = seriesStatistics.ToResource(resource.Volumes);
 
-        if (seriesStatistics.SeasonStatistics != null)
+        if (seriesStatistics.VolumeStatistics != null)
         {
-            foreach (var season in resource.Seasons)
+            foreach (var volume in resource.Volumes)
             {
-                season.Statistics = seriesStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber)?.ToResource();
+                volume.Statistics = seriesStatistics.VolumeStatistics?.SingleOrDefault(s => s.VolumeNumber == volume.VolumeNumber)?.ToResource();
             }
         }
     }

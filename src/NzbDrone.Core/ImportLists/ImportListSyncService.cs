@@ -255,15 +255,15 @@ namespace NzbDrone.Core.ImportLists
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
                         SeriesType = importList.SeriesType,
-                        SeasonFolder = importList.SeasonFolder,
-                        Seasons = item.Seasons,
+                        VolumeFolder = importList.VolumeFolder,
+                        Volumes = item.Volumes,
                         Tags = importList.Tags,
                         AddOptions = new AddSeriesOptions
                         {
                             SearchForMissingEpisodes = importList.SearchForMissingEpisodes,
 
-                            // If seasons are provided use them for syncing monitored status, otherwise use the list setting.
-                            Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
+                            // If volumes are provided use them for syncing monitored status, otherwise use the list setting.
+                            Monitor = item.Volumes.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
                         }
                     });
                 }

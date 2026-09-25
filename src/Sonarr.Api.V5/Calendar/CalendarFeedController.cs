@@ -58,7 +58,7 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (episode.SeasonNumber == 0 || episode.EpisodeNumber != 1))
+            if (premieresOnly && (episode.VolumeNumber == 0 || episode.EpisodeNumber != 1))
             {
                 continue;
             }
@@ -90,7 +90,7 @@ public class CalendarFeedController : Controller
                     occurrence.Summary = $"{series.Title} - {episode.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{series.Title} - {episode.SeasonNumber}x{episode.EpisodeNumber:00} - {episode.Title}";
+                    occurrence.Summary = $"{series.Title} - {episode.VolumeNumber}x{episode.EpisodeNumber:00} - {episode.Title}";
                     break;
             }
         }

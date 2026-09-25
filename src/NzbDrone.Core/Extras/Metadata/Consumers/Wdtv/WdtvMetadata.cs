@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             _logger = logger;
         }
 
-        private static readonly Regex SeasonImagesRegex = new Regex(@"^(season (?<season>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex VolumeImagesRegex = new Regex(@"^(volume (?<volume>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public override string Name => "WDTV";
 
@@ -69,22 +69,22 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                                RelativePath = series.Path.GetRelativePath(path)
                            };
 
-            // Series and season images are both named folder.jpg, only season ones sit in season folders
+            // Series and volume images are both named folder.jpg, only volume ones sit in volume folders
             if (Path.GetFileName(filename).Equals("folder.jpg", StringComparison.InvariantCultureIgnoreCase))
             {
                 var parentdir = Directory.GetParent(path);
-                var seasonMatch = SeasonImagesRegex.Match(parentdir.Name);
-                if (seasonMatch.Success)
+                var volumeMatch = VolumeImagesRegex.Match(parentdir.Name);
+                if (volumeMatch.Success)
                 {
-                    metadata.Type = MetadataType.SeasonImage;
+                    metadata.Type = MetadataType.VolumeImage;
 
-                    if (seasonMatch.Groups["specials"].Success)
+                    if (volumeMatch.Groups["specials"].Success)
                     {
-                        metadata.SeasonNumber = 0;
+                        metadata.VolumeNumber = 0;
                     }
                     else
                     {
-                        metadata.SeasonNumber = Convert.ToInt32(seasonMatch.Groups["season"].Value);
+                        metadata.VolumeNumber = Convert.ToInt32(volumeMatch.Groups["volume"].Value);
                     }
 
                     return metadata;
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             var parseResult = Parser.Parser.ParseTitle(filename);
 
             if (parseResult != null &&
-                !parseResult.FullSeason)
+                !parseResult.FullVolume)
             {
                 switch (Path.GetExtension(filename).ToLowerInvariant())
                 {
@@ -142,10 +142,10 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
                     var details = new XElement("details");
                     details.Add(new XElement("id", series.Id));
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, episode.SeasonNumber, episode.EpisodeNumber, episode.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
                     details.Add(new XElement("series_name", series.Title));
                     details.Add(new XElement("episode_name", episode.Title));
-                    details.Add(new XElement("season_number", episode.SeasonNumber.ToString("00")));
+                    details.Add(new XElement("volume_number", episode.VolumeNumber.ToString("00")));
                     details.Add(new XElement("episode_number", episode.EpisodeNumber.ToString("00")));
                     details.Add(new XElement("firstaired", episode.AirDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
@@ -193,31 +193,31 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                    };
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
         {
-            if (!Settings.SeasonImages)
+            if (!Settings.VolumeImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var seasonFolders = GetSeasonFolders(series);
+            var volumeFolders = GetVolumeFolders(series);
 
-            // Work out the path to this season - if we don't have a matching path then skip this season.
-            if (!seasonFolders.TryGetValue(season.SeasonNumber, out var seasonFolder))
+            // Work out the path to this volume - if we don't have a matching path then skip this volume.
+            if (!volumeFolders.TryGetValue(volume.VolumeNumber, out var volumeFolder))
             {
-                _logger.Trace("Failed to find season folder for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find volume folder for series {0}, volume {1}.", series.Title, volume.VolumeNumber);
                 return new List<ImageFileResult>();
             }
 
-            // WDTV only supports one season image, so first of all try for poster otherwise just use whatever is first in the collection
-            var image = season.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? season.Images.FirstOrDefault();
+            // WDTV only supports one volume image, so first of all try for poster otherwise just use whatever is first in the collection
+            var image = volume.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? volume.Images.FirstOrDefault();
             if (image == null)
             {
-                _logger.Trace("Failed to find suitable season image for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find suitable volume image for series {0}, volume {1}.", series.Title, volume.VolumeNumber);
                 return new List<ImageFileResult>();
             }
 
-            var path = Path.Combine(seasonFolder, "folder.jpg");
+            var path = Path.Combine(volumeFolder, "folder.jpg");
 
             return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
         }
@@ -250,32 +250,32 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             return Path.ChangeExtension(episodeFilePath, "metathumb");
         }
 
-        private Dictionary<int, string> GetSeasonFolders(Series series)
+        private Dictionary<int, string> GetVolumeFolders(Series series)
         {
-            var seasonFolderMap = new Dictionary<int, string>();
+            var volumeFolderMap = new Dictionary<int, string>();
 
             foreach (var folder in _diskProvider.GetDirectories(series.Path))
             {
                 var directoryinfo = new DirectoryInfo(folder);
-                var seasonMatch = SeasonImagesRegex.Match(directoryinfo.Name);
+                var volumeMatch = VolumeImagesRegex.Match(directoryinfo.Name);
 
-                if (seasonMatch.Success)
+                if (volumeMatch.Success)
                 {
-                    var seasonNumber = seasonMatch.Groups["season"].Value;
+                    var volumeNumber = volumeMatch.Groups["volume"].Value;
 
-                    if (seasonNumber.Contains("specials"))
+                    if (volumeNumber.Contains("specials"))
                     {
-                        seasonFolderMap[0] = folder;
+                        volumeFolderMap[0] = folder;
                     }
                     else
                     {
-                        if (int.TryParse(seasonNumber, out var matchedSeason))
+                        if (int.TryParse(volumeNumber, out var matchedVolume))
                         {
-                            seasonFolderMap[matchedSeason] = folder;
+                            volumeFolderMap[matchedVolume] = folder;
                         }
                         else
                         {
-                            _logger.Debug("Failed to parse season number from {0} for series {1}.", folder, series.Title);
+                            _logger.Debug("Failed to parse volume number from {0} for series {1}.", folder, series.Title);
                         }
                     }
                 }
@@ -285,7 +285,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 }
             }
 
-            return seasonFolderMap;
+            return volumeFolderMap;
         }
     }
 }

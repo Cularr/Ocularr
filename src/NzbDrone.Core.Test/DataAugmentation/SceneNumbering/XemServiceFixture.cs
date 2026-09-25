@@ -8,8 +8,8 @@ using NUnit.Framework;
 using NzbDrone.Core.DataAugmentation.Xem;
 using NzbDrone.Core.DataAugmentation.Xem.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Events;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
@@ -41,15 +41,15 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
                   .Returns(_theXemTvdbMappings);
 
             _episodes = new List<Episode>();
-            _episodes.Add(new Episode { SeasonNumber = 1, EpisodeNumber = 1 });
-            _episodes.Add(new Episode { SeasonNumber = 1, EpisodeNumber = 2 });
-            _episodes.Add(new Episode { SeasonNumber = 2, EpisodeNumber = 1 });
-            _episodes.Add(new Episode { SeasonNumber = 2, EpisodeNumber = 2 });
-            _episodes.Add(new Episode { SeasonNumber = 2, EpisodeNumber = 3 });
-            _episodes.Add(new Episode { SeasonNumber = 2, EpisodeNumber = 4 });
-            _episodes.Add(new Episode { SeasonNumber = 2, EpisodeNumber = 5 });
-            _episodes.Add(new Episode { SeasonNumber = 3, EpisodeNumber = 1 });
-            _episodes.Add(new Episode { SeasonNumber = 3, EpisodeNumber = 2 });
+            _episodes.Add(new Episode { VolumeNumber = 1, EpisodeNumber = 1 });
+            _episodes.Add(new Episode { VolumeNumber = 1, EpisodeNumber = 2 });
+            _episodes.Add(new Episode { VolumeNumber = 2, EpisodeNumber = 1 });
+            _episodes.Add(new Episode { VolumeNumber = 2, EpisodeNumber = 2 });
+            _episodes.Add(new Episode { VolumeNumber = 2, EpisodeNumber = 3 });
+            _episodes.Add(new Episode { VolumeNumber = 2, EpisodeNumber = 4 });
+            _episodes.Add(new Episode { VolumeNumber = 2, EpisodeNumber = 5 });
+            _episodes.Add(new Episode { VolumeNumber = 3, EpisodeNumber = 1 });
+            _episodes.Add(new Episode { VolumeNumber = 3, EpisodeNumber = 2 });
 
             Mocker.GetMock<IEpisodeService>()
                   .Setup(v => v.GetEpisodeBySeries(It.IsAny<int>()))
@@ -73,28 +73,28 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         {
             _series.UseSceneNumbering = true;
 
-            _episodes[0].SceneSeasonNumber = 1;
+            _episodes[0].SceneVolumeNumber = 1;
             _episodes[0].SceneEpisodeNumber = 1;
-            _episodes[1].SceneSeasonNumber = 1;
+            _episodes[1].SceneVolumeNumber = 1;
             _episodes[1].SceneEpisodeNumber = 2;
-            _episodes[2].SceneSeasonNumber = 2;
+            _episodes[2].SceneVolumeNumber = 2;
             _episodes[2].SceneEpisodeNumber = 1;
-            _episodes[3].SceneSeasonNumber = 2;
+            _episodes[3].SceneVolumeNumber = 2;
             _episodes[3].SceneEpisodeNumber = 2;
-            _episodes[4].SceneSeasonNumber = 2;
+            _episodes[4].SceneVolumeNumber = 2;
             _episodes[4].SceneEpisodeNumber = 3;
-            _episodes[5].SceneSeasonNumber = 3;
+            _episodes[5].SceneVolumeNumber = 3;
             _episodes[5].SceneEpisodeNumber = 1;
-            _episodes[6].SceneSeasonNumber = 3;
+            _episodes[6].SceneVolumeNumber = 3;
             _episodes[6].SceneEpisodeNumber = 1;
         }
 
-        private void AddTvdbMapping(int sceneAbsolute, int sceneSeason, int sceneEpisode, int tvdbAbsolute, int tvdbSeason, int tvdbEpisode)
+        private void AddTvdbMapping(int sceneAbsolute, int sceneVolume, int sceneEpisode, int tvdbAbsolute, int tvdbVolume, int tvdbEpisode)
         {
             _theXemTvdbMappings.Add(new XemSceneTvdbMapping
             {
-                Scene = new XemValues { Absolute = sceneAbsolute, Season = sceneSeason, Episode = sceneEpisode },
-                Tvdb  = new XemValues { Absolute = tvdbAbsolute, Season = tvdbSeason, Episode = tvdbEpisode },
+                Scene = new XemValues { Absolute = sceneAbsolute, Volume = sceneVolume, Episode = sceneEpisode },
+                Tvdb  = new XemValues { Absolute = tvdbAbsolute, Volume = tvdbVolume, Episode = tvdbEpisode },
             });
         }
 
@@ -165,39 +165,39 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         }
 
         [Test]
-        public void should_flag_unknown_future_episodes_if_existing_season_is_mapped()
+        public void should_flag_unknown_future_episodes_if_existing_volume_is_mapped()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Season == 2 && v.Tvdb.Episode == 5);
+            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Episode == 5);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 5);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 5);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
         }
 
         [Test]
-        public void should_flag_unknown_future_season_if_future_season_is_shifted()
+        public void should_flag_unknown_future_volume_if_future_volume_is_shifted()
         {
             GivenTvdbMappings();
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 3 && v.EpisodeNumber == 1);
+            var episode = _episodes.First(v => v.VolumeNumber == 3 && v.EpisodeNumber == 1);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
         }
 
         [Test]
-        public void should_not_flag_unknown_future_season_if_future_season_is_not_shifted()
+        public void should_not_flag_unknown_future_volume_if_future_volume_is_not_shifted()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Season == 3);
+            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 3);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 3 && v.EpisodeNumber == 1);
+            var episode = _episodes.First(v => v.VolumeNumber == 3 && v.EpisodeNumber == 1);
 
             episode.UnverifiedSceneNumbering.Should().BeFalse();
         }
@@ -206,11 +206,11 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         public void should_not_flag_past_episodes_if_not_causing_overlaps()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Season == 2);
+            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 2);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 1);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 1);
 
             episode.UnverifiedSceneNumbering.Should().BeFalse();
         }
@@ -219,92 +219,92 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         public void should_flag_past_episodes_if_causing_overlap()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Season == 2 && v.Tvdb.Episode <= 1);
-            _theXemTvdbMappings.First(v => v.Scene.Season == 2 && v.Scene.Episode == 2).Scene.Episode = 1;
+            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 2 && v.Tvdb.Episode <= 1);
+            _theXemTvdbMappings.First(v => v.Scene.Volume == 2 && v.Scene.Episode == 2).Scene.Episode = 1;
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 1);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 1);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
         }
 
         [Test]
-        public void should_not_extrapolate_season_with_specials()
+        public void should_not_extrapolate_volume_with_specials()
         {
             GivenTvdbMappings();
-            var specialMapping = _theXemTvdbMappings.First(v => v.Tvdb.Season == 2 && v.Tvdb.Episode == 5);
-            specialMapping.Tvdb.Season = 0;
+            var specialMapping = _theXemTvdbMappings.First(v => v.Tvdb.Volume == 2 && v.Tvdb.Episode == 5);
+            specialMapping.Tvdb.Volume = 0;
             specialMapping.Tvdb.Episode = 1;
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 5);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 5);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
-            episode.SceneSeasonNumber.Should().NotHaveValue();
+            episode.SceneVolumeNumber.Should().NotHaveValue();
             episode.SceneEpisodeNumber.Should().NotHaveValue();
         }
 
         [Test]
-        public void should_extrapolate_season_with_future_episodes()
+        public void should_extrapolate_volume_with_future_episodes()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Season == 2 && v.Tvdb.Episode == 5);
+            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Episode == 5);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 5);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 5);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
-            episode.SceneSeasonNumber.Should().Be(3);
+            episode.SceneVolumeNumber.Should().Be(3);
             episode.SceneEpisodeNumber.Should().Be(2);
         }
 
         [Test]
-        public void should_extrapolate_season_with_shifted_episodes()
+        public void should_extrapolate_volume_with_shifted_episodes()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Season == 2 && v.Tvdb.Episode == 5);
-            var dualMapping = _theXemTvdbMappings.First(v => v.Tvdb.Season == 2 && v.Tvdb.Episode == 4);
-            dualMapping.Scene.Season = 2;
+            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Episode == 5);
+            var dualMapping = _theXemTvdbMappings.First(v => v.Tvdb.Volume == 2 && v.Tvdb.Episode == 4);
+            dualMapping.Scene.Volume = 2;
             dualMapping.Scene.Episode = 3;
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 2 && v.EpisodeNumber == 5);
+            var episode = _episodes.First(v => v.VolumeNumber == 2 && v.EpisodeNumber == 5);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
-            episode.SceneSeasonNumber.Should().Be(2);
+            episode.SceneVolumeNumber.Should().Be(2);
             episode.SceneEpisodeNumber.Should().Be(4);
         }
 
         [Test]
-        public void should_extrapolate_shifted_future_seasons()
+        public void should_extrapolate_shifted_future_volumes()
         {
             GivenTvdbMappings();
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 3 && v.EpisodeNumber == 2);
+            var episode = _episodes.First(v => v.VolumeNumber == 3 && v.EpisodeNumber == 2);
 
             episode.UnverifiedSceneNumbering.Should().BeTrue();
-            episode.SceneSeasonNumber.Should().Be(4);
+            episode.SceneVolumeNumber.Should().Be(4);
             episode.SceneEpisodeNumber.Should().Be(2);
         }
 
         [Test]
-        public void should_not_extrapolate_matching_future_seasons()
+        public void should_not_extrapolate_matching_future_volumes()
         {
             GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Season != 1);
+            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume != 1);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
-            var episode = _episodes.First(v => v.SeasonNumber == 3 && v.EpisodeNumber == 2);
+            var episode = _episodes.First(v => v.VolumeNumber == 3 && v.EpisodeNumber == 2);
 
             episode.UnverifiedSceneNumbering.Should().BeFalse();
-            episode.SceneSeasonNumber.Should().NotHaveValue();
+            episode.SceneVolumeNumber.Should().NotHaveValue();
             episode.SceneEpisodeNumber.Should().NotHaveValue();
         }
 
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
             Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(e => e.Any(c => c.SceneAbsoluteEpisodeNumber == 0 && c.SceneSeasonNumber == 0 && c.SceneEpisodeNumber == 0))), Times.Never());
+                  .Verify(v => v.UpdateEpisodes(It.Is<List<Episode>>(e => e.Any(c => c.SceneAbsoluteEpisodeNumber == 0 && c.SceneVolumeNumber == 0 && c.SceneEpisodeNumber == 0))), Times.Never());
         }
     }
 }

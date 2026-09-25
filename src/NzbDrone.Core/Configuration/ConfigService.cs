@@ -274,16 +274,16 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("UserRejectedExtensions", value); }
         }
 
-        public SeasonPackUpgradeType SeasonPackUpgrade
+        public VolumePackUpgradeType VolumePackUpgrade
         {
-            get { return GetValueEnum("SeasonPackUpgrade", SeasonPackUpgradeType.All); }
-            set { SetValue("SeasonPackUpgrade", value); }
+            get { return GetValueEnum("VolumePackUpgrade", VolumePackUpgradeType.All); }
+            set { SetValue("VolumePackUpgrade", value); }
         }
 
-        public double SeasonPackUpgradeThreshold
+        public double VolumePackUpgradeThreshold
         {
-            get { return GetValueDouble("SeasonPackUpgradeThreshold", 100.0); }
-            set { SetValue("SeasonPackUpgradeThreshold", value); }
+            get { return GetValueDouble("VolumePackUpgradeThreshold", 100.0); }
+            set { SetValue("VolumePackUpgradeThreshold", value); }
         }
 
         public bool SetPermissionsLinux

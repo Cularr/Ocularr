@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The_Big_Series_Title_-_6x12_-_The_Code_Review_Equivalency_[HDTV-720p]", "The Big Series Title", 6, 12)]
         [TestCase("Series_Title.19x06.720p_HDTV_x264-FoV", "Series Title", 19, 6)]
         [TestCase("Series.S03E10.Alexandra.720p.WEB-DL.AAC2.0.H.264-CROM.mkv", "Series", 3, 10)]
-        [TestCase("(Series of Title s03 e - \"Series of Title Season 3 Episode 10\"", "Series of Title", 3, 10)]
+        [TestCase("(Series of Title s03 e - \"Series of Title Volume 3 Episode 10\"", "Series of Title", 3, 10)]
         [TestCase("Series.Hunters.Galatic.S05E607.720p.hdtv.x264", "Series Hunters Galatic", 5, 607)]
         [TestCase("Series.Time.With.Dev1.And.Dev2.S01E20.720p.BluRay.x264-DEiMOS", "Series Time With Dev1 And Dev2", 1, 20)]
         [TestCase("Series.S01E04.2-45.PM.[HDTV-720p].mkv", "Series", 1, 4)]
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.S010E16.720p.HDTV.X264-DIMENSION", "Series", 10, 16)]
         [TestCase("[ www.Torrenting.com ] - Series.2012.S02E17.720p.HDTV.X264-DIMENSION", "Series 2012", 2, 17)]
         [TestCase("Series.2012.S02E18.720p.HDTV.X264-DIMENSION.mkv", "Series 2012", 2, 18)]
-        [TestCase("Series - Season 1 - Episode 01 (Resolution).avi", "Series", 1, 1)]
+        [TestCase("Series - Volume 1 - Episode 01 (Resolution).avi", "Series", 1, 1)]
         [TestCase("5x09 - 100 [720p WEB-DL].mkv", "", 5, 9)]
         [TestCase("1x03 - 274 [1080p BluRay].mkv", "", 1, 3)]
         [TestCase("1x03 - The 112th Congress [1080p BluRay].mkv", "", 1, 3)]
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The Series And the Show - S42 E10591 - 2015-01-27", "The Series And the Show", 42, 10591)]
         [TestCase("Series Title [1x05] Episode Title", "Series Title", 1, 5)]
         [TestCase("Series Title [S01E05] Episode Title", "Series Title", 1, 5)]
-        [TestCase("Series Title Season 01 Episode 05 720p", "Series Title", 1, 5)]
+        [TestCase("Series Title Volume 01 Episode 05 720p", "Series Title", 1, 5)]
 
         // [TestCase("Off the Series - 101 - Developers (460p.x264.vorbis-2.0) [449].mkv", "Off the Series", 1, 1)]
         [TestCase("The Series And the Show - S42 E10713 - 2015-07-20.mp4", "The Series And the Show", 42, 10713)]
@@ -193,62 +193,62 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series - S03E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
 
         // [TestCase("", "", 0, 0)]
-        public void should_parse_single_episode(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_single_episode(string postTitle, string title, int volumeNumber, int episodeNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumber.Should().Be(seasonNumber);
+            result.VolumeNumber.Should().Be(volumeNumber);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
+            result.FullVolume.Should().BeFalse();
         }
 
-        [TestCase("221208 ABC123 Series Title Season 39 ep11.mp4", "ABC123 Series Title", 39, 11)]
+        [TestCase("221208 ABC123 Series Title Volume 39 ep11.mp4", "ABC123 Series Title", 39, 11)]
         [TestCase("221208 ABC123 Series Title ep34[1080p60 H264].mp4", "ABC123 Series Title", 1, 34)]
         [TestCase("221205 ABC123 17研究所！ #17.ts", "ABC123 17研究所！", 1, 17)]
         [TestCase("221201 Series Title! ABC123 ep219[720p.h264].mp4", "Series Title! ABC123", 1, 219)]
         [TestCase("221206 Series Title! ep08(Tanaka Miku).ts", "Series Title!", 1, 8)]
         [TestCase("210810 ABC123 Series Title ep05.mp4", "ABC123 Series Title", 1, 5)]
         [TestCase("221204 乃木坂工事中 ep389.mp4", "乃木坂工事中", 1, 389)]
-        public void should_parse_japanese_variety_show_format(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_japanese_variety_show_format(string postTitle, string title, int volumeNumber, int episodeNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumber.Should().Be(seasonNumber);
+            result.VolumeNumber.Should().Be(volumeNumber);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
+            result.FullVolume.Should().BeFalse();
         }
 
         [TestCase("Series Title S01E11.5 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11)]
-        public void should_parse_decimal_number_as_special(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_decimal_number_as_special(string postTitle, string title, int volumeNumber, int episodeNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumber.Should().Be(seasonNumber);
+            result.VolumeNumber.Should().Be(volumeNumber);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
+            result.FullVolume.Should().BeFalse();
             result.Special.Should().BeTrue();
         }
 
         [TestCase("Series.Title.S06E01b.Fade.Out.Fade.in.Part.2.1080p.DSNP.WEB-DL.AAC2.0.H.264-FLUX", "Series Title", 6, 1)]
-        public void should_parse_split_episode(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_split_episode(string postTitle, string title, int volumeNumber, int episodeNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumber.Should().Be(seasonNumber);
+            result.VolumeNumber.Should().Be(volumeNumber);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
+            result.FullVolume.Should().BeFalse();
             result.IsSplitEpisode.Should().BeTrue();
         }
     }

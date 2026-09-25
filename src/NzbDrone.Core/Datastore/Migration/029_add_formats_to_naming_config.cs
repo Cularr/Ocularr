@@ -119,28 +119,28 @@ namespace NzbDrone.Core.Datastore.Migration
                                                                                     {
                                                                                         Id = 0,
                                                                                         Name = "1x05",
-                                                                                        Pattern = "{season}x{episode:00}",
+                                                                                        Pattern = "{volume}x{episode:00}",
                                                                                         EpisodeSeparator = "x"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 1,
                                                                                         Name = "01x05",
-                                                                                        Pattern = "{season:00}x{episode:00}",
+                                                                                        Pattern = "{volume:00}x{episode:00}",
                                                                                         EpisodeSeparator = "x"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 2,
                                                                                         Name = "S01E05",
-                                                                                        Pattern = "S{season:00}E{episode:00}",
+                                                                                        Pattern = "S{volume:00}E{episode:00}",
                                                                                         EpisodeSeparator = "E"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 3,
                                                                                         Name = "s01e05",
-                                                                                        Pattern = "s{season:00}e{episode:00}",
+                                                                                        Pattern = "s{volume:00}e{episode:00}",
                                                                                         EpisodeSeparator = "e"
                                                                                     }
                                                                             };

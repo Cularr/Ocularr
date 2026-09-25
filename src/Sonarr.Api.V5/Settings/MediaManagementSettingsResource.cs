@@ -32,8 +32,8 @@ public class MediaManagementSettingsResource : RestResource
     public string? ExtraFileExtensions { get; set; }
     public bool EnableMediaInfo { get; set; }
     public string? UserRejectedExtensions { get; set; }
-    public SeasonPackUpgradeType SeasonPackUpgrade { get; set; }
-    public double SeasonPackUpgradeThreshold { get; set; }
+    public VolumePackUpgradeType VolumePackUpgrade { get; set; }
+    public double VolumePackUpgradeThreshold { get; set; }
 }
 
 public static class MediaManagementConfigResourceMapper
@@ -66,8 +66,8 @@ public static class MediaManagementConfigResourceMapper
             ExtraFileExtensions = model.ExtraFileExtensions,
             EnableMediaInfo = model.EnableMediaInfo,
             UserRejectedExtensions = model.UserRejectedExtensions,
-            SeasonPackUpgrade = model.SeasonPackUpgrade,
-            SeasonPackUpgradeThreshold = model.SeasonPackUpgradeThreshold
+            VolumePackUpgrade = model.VolumePackUpgrade,
+            VolumePackUpgradeThreshold = model.VolumePackUpgradeThreshold
         };
     }
 }

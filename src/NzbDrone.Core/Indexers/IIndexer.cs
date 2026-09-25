@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Indexers
         DownloadProtocol Protocol { get; }
 
         Task<IList<ReleaseInfo>> FetchRecent();
-        Task<IList<ReleaseInfo>> Fetch(SeasonSearchCriteria searchCriteria);
+        Task<IList<ReleaseInfo>> Fetch(VolumeSearchCriteria searchCriteria);
         Task<IList<ReleaseInfo>> Fetch(SingleEpisodeSearchCriteria searchCriteria);
         Task<IList<ReleaseInfo>> Fetch(DailyEpisodeSearchCriteria searchCriteria);
-        Task<IList<ReleaseInfo>> Fetch(DailySeasonSearchCriteria searchCriteria);
+        Task<IList<ReleaseInfo>> Fetch(DailyVolumeSearchCriteria searchCriteria);
         Task<IList<ReleaseInfo>> Fetch(AnimeEpisodeSearchCriteria searchCriteria);
-        Task<IList<ReleaseInfo>> Fetch(AnimeSeasonSearchCriteria searchCriteria);
+        Task<IList<ReleaseInfo>> Fetch(AnimeVolumeSearchCriteria searchCriteria);
         Task<IList<ReleaseInfo>> Fetch(SpecialEpisodeSearchCriteria searchCriteria);
         HttpRequest GetDownloadRequest(string link);
     }

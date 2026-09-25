@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Datastore.Migration
             deleteCmd.CommandText = string.Format("DELETE FROM \"Episodes\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"Seasons\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"Volumes\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
             deleteCmd.ExecuteNonQuery();
 
             deleteCmd.CommandText = string.Format("DELETE FROM \"History\" WHERE \"SeriesId\" = {0}", seriesId.ToString());

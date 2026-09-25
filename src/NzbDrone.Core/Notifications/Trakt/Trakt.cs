@@ -191,10 +191,10 @@ namespace NzbDrone.Core.Notifications.Trakt
                 });
             }
 
-            var payloadSeasons = new List<TraktSeasonResource>();
-            payloadSeasons.Add(new TraktSeasonResource
+            var payloadVolumes = new List<TraktVolumeResource>();
+            payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = episodeFile.SeasonNumber,
+                Number = episodeFile.VolumeNumber,
                 Episodes = payloadEpisodes
             });
 
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                     Tvdb = series.TvdbId,
                     Imdb = series.ImdbId ?? "",
                 },
-                Seasons = payloadSeasons,
+                Volumes = payloadVolumes,
             });
 
             _proxy.AddToCollection(payload, settings.AccessToken);
@@ -230,10 +230,10 @@ namespace NzbDrone.Core.Notifications.Trakt
                 });
             }
 
-            var payloadSeasons = new List<TraktSeasonResource>();
-            payloadSeasons.Add(new TraktSeasonResource
+            var payloadVolumes = new List<TraktVolumeResource>();
+            payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = episodeFile.SeasonNumber,
+                Number = episodeFile.VolumeNumber,
                 Episodes = payloadEpisodes
             });
 
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                     Tvdb = series.TvdbId,
                     Imdb = series.ImdbId ?? "",
                 },
-                Seasons = payloadSeasons,
+                Volumes = payloadVolumes,
             });
 
             _proxy.RemoveFromCollection(payload, settings.AccessToken);

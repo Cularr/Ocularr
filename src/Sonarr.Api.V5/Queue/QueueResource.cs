@@ -14,7 +14,7 @@ namespace Sonarr.Api.V5.Queue
     {
         public int? SeriesId { get; set; }
         public IEnumerable<int> EpisodeIds { get; set; } = [];
-        public List<int> SeasonNumbers { get; set; } = [];
+        public List<int> VolumeNumbers { get; set; } = [];
         public SeriesResource? Series { get; set; }
         public List<EpisodeResource>? Episodes { get; set; }
         public List<Language> Languages { get; set; } = [];
@@ -39,7 +39,7 @@ namespace Sonarr.Api.V5.Queue
         public string? Indexer { get; set; }
         public string? OutputPath { get; set; }
         public int EpisodesWithFilesCount { get; set; }
-        public bool IsFullSeason { get; set; }
+        public bool IsFullVolume { get; set; }
     }
 
     public static class QueueResourceMapper
@@ -54,7 +54,7 @@ namespace Sonarr.Api.V5.Queue
                 Id = model.Id,
                 SeriesId = model.Series?.Id,
                 EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
-                SeasonNumbers = model.SeasonNumber.HasValue ? [model.SeasonNumber.Value] : [],
+                VolumeNumbers = model.VolumeNumber.HasValue ? [model.VolumeNumber.Value] : [],
                 Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
                 Episodes = includeEpisodes ? model.Episodes?.ToResource() : null,
                 Languages = model.Languages,
@@ -79,7 +79,7 @@ namespace Sonarr.Api.V5.Queue
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
                 EpisodesWithFilesCount = model.Episodes?.Count(e => e.HasFile) ?? 0,
-                IsFullSeason = model.RemoteEpisode?.ParsedEpisodeInfo?.FullSeason ?? false
+                IsFullVolume = model.RemoteEpisode?.ParsedEpisodeInfo?.FullVolume ?? false
             };
         }
 

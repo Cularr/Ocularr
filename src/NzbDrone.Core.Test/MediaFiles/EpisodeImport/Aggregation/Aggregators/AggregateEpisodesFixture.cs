@@ -8,7 +8,7 @@ using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_not_use_folder_for_full_season()
+        public void should_not_use_folder_for_full_volume()
         {
             var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
             var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01");

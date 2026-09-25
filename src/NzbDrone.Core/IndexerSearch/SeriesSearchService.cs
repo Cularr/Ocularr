@@ -37,9 +37,9 @@ namespace NzbDrone.Core.IndexerSearch
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var profile = series.QualityProfile.Value;
 
-            if (series.Seasons.None(s => s.Monitored))
+            if (series.Volumes.None(s => s.Monitored))
             {
-                _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);
+                _logger.Debug("No volumes of {0} are monitored, searching for all monitored episodes", series.Title);
 
                 var episodes = _episodeService.GetEpisodeBySeries(series.Id)
                     .Where(e => e.Monitored &&
@@ -57,15 +57,15 @@ namespace NzbDrone.Core.IndexerSearch
             }
             else
             {
-                foreach (var season in series.Seasons.OrderBy(s => s.SeasonNumber))
+                foreach (var volume in series.Volumes.OrderBy(s => s.VolumeNumber))
                 {
-                    if (!season.Monitored)
+                    if (!volume.Monitored)
                     {
-                        _logger.Debug("Season {0} of {1} is not monitored, skipping search", season.SeasonNumber, series.Title);
+                        _logger.Debug("Volume {0} of {1} is not monitored, skipping search", volume.VolumeNumber, series.Title);
                         continue;
                     }
 
-                    var decisions = _releaseSearchService.SeasonSearch(message.SeriesId, season.SeasonNumber, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.VolumeSearch(message.SeriesId, volume.VolumeNumber, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }

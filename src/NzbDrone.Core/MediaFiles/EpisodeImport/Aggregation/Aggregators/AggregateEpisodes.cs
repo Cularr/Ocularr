@@ -35,13 +35,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             if (!localEpisode.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localEpisode.Path)))
             {
                 if (downloadClientEpisodeInfo != null &&
-                    !downloadClientEpisodeInfo.FullSeason &&
+                    !downloadClientEpisodeInfo.FullVolume &&
                     PreferOtherEpisodeInfo(parsedEpisodeInfo, downloadClientEpisodeInfo))
                 {
                     parsedEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
                 }
                 else if (folderEpisodeInfo != null &&
-                         !folderEpisodeInfo.FullSeason &&
+                         !folderEpisodeInfo.FullVolume &&
                          PreferOtherEpisodeInfo(parsedEpisodeInfo, folderEpisodeInfo))
                 {
                     parsedEpisodeInfo = localEpisode.FolderEpisodeInfo;

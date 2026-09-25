@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Queue
     {
         public Series Series { get; set; }
 
-        public int? SeasonNumber { get; set; }
+        public int? VolumeNumber { get; set; }
 
         [Obsolete]
         public Episode Episode { get; set; }

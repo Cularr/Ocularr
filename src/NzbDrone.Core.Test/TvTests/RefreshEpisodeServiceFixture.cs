@@ -8,7 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests
             _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361); // Game of thrones
 
             // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.SeasonNumber == 0);
+            _gameOfThrones.Item2.RemoveAll(v => v.VolumeNumber == 0);
         }
 
         private List<Episode> GetEpisodes()
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_delete_duplicated_episodes_based_on_season_episode_number()
+        public void should_delete_duplicated_episodes_based_on_volume_episode_number()
         {
             var duplicateEpisodes = GetEpisodes().Skip(5).Take(2).ToList();
 
@@ -129,8 +129,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_change_monitored_status_for_existing_episodes()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
+            series.Volumes = new List<Volume>();
+            series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = false });
 
             var episodes = GetEpisodes();
 
@@ -149,10 +149,10 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_set_monitored_status_for_old_episodes_to_false_if_episodes_existed()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
+            series.Volumes = new List<Volume>();
+            series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = true });
 
-            var episodes = GetEpisodes().OrderBy(v => v.SeasonNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
+            var episodes = GetEpisodes().OrderBy(v => v.VolumeNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
 
             episodes[1].AirDateUtc = DateTime.UtcNow.AddDays(-15);
             episodes[2].AirDateUtc = DateTime.UtcNow.AddDays(-10);
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Episode>.CreateListOfSize(5)
                                            .TheFirst(2)
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .With(e => e.EpisodeNumber = 1)
                                            .Build()
                                            .ToList();
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Episode>.CreateListOfSize(2)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.AirDateUtc = now)
                                            .Build()
@@ -326,7 +326,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Episode>.CreateListOfSize(4)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.AirDateUtc = now)
                                            .Build()
@@ -338,19 +338,19 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_match_anime_episodes_by_season_and_episode_numbers()
+        public void should_match_anime_episodes_by_volume_and_episode_numbers()
         {
             var episodes = Builder<Episode>.CreateListOfSize(2)
                 .Build()
                 .ToList();
 
             episodes[0].AbsoluteEpisodeNumber = null;
-            episodes[0].SeasonNumber.Should().NotBe(episodes[1].SeasonNumber);
+            episodes[0].VolumeNumber.Should().NotBe(episodes[1].VolumeNumber);
             episodes[0].EpisodeNumber.Should().NotBe(episodes[1].EpisodeNumber);
 
             var existingEpisode = new Episode
             {
-                SeasonNumber = episodes[0].SeasonNumber,
+                VolumeNumber = episodes[0].VolumeNumber,
                 EpisodeNumber = episodes[0].EpisodeNumber,
                 AbsoluteEpisodeNumber = episodes[1].AbsoluteEpisodeNumber
             };
@@ -360,11 +360,11 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
 
-            _updatedEpisodes.First().SeasonNumber.Should().Be(episodes[0].SeasonNumber);
+            _updatedEpisodes.First().VolumeNumber.Should().Be(episodes[0].VolumeNumber);
             _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[0].EpisodeNumber);
             _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[0].AbsoluteEpisodeNumber);
 
-            _insertedEpisodes.First().SeasonNumber.Should().Be(episodes[1].SeasonNumber);
+            _insertedEpisodes.First().VolumeNumber.Should().Be(episodes[1].VolumeNumber);
             _insertedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
             _insertedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[1].AbsoluteEpisodeNumber);
         }
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
 
-            _updatedEpisodes.First().SeasonNumber.Should().Be(episodes[1].SeasonNumber);
+            _updatedEpisodes.First().VolumeNumber.Should().Be(episodes[1].VolumeNumber);
             _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
             _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().NotBeNull();
             _updatedEpisodes.First().AbsoluteEpisodeNumberAdded.Should().BeTrue();
@@ -398,21 +398,21 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_monitor_new_episode_if_season_is_monitored()
+        public void should_monitor_new_episode_if_volume_is_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
+            series.Volumes = new List<Volume>();
+            series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = true });
 
             var episodes = Builder<Episode>.CreateListOfSize(2)
                 .All()
-                .With(e => e.SeasonNumber = 1)
+                .With(e => e.VolumeNumber = 1)
                 .Build()
                 .ToList();
 
             var existingEpisode = new Episode
             {
-                SeasonNumber = episodes[0].SeasonNumber,
+                VolumeNumber = episodes[0].VolumeNumber,
                 EpisodeNumber = episodes[0].EpisodeNumber,
                 Monitored = true
             };
@@ -428,21 +428,21 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_monitor_new_episode_if_season_is_not_monitored()
+        public void should_not_monitor_new_episode_if_volume_is_not_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
+            series.Volumes = new List<Volume>();
+            series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = false });
 
             var episodes = Builder<Episode>.CreateListOfSize(2)
                 .All()
-                .With(e => e.SeasonNumber = 1)
+                .With(e => e.VolumeNumber = 1)
                 .Build()
                 .ToList();
 
             var existingEpisode = new Episode
             {
-                SeasonNumber = episodes[0].SeasonNumber,
+                VolumeNumber = episodes[0].VolumeNumber,
                 EpisodeNumber = episodes[0].EpisodeNumber,
                 Monitored = true
             };

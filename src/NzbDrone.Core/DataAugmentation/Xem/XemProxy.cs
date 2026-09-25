@@ -75,7 +75,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
             var request = _xemRequestBuilder.Create()
                                             .Resource("/allNames")
-                                            .AddQueryParam("seasonNumbers", true)
+                                            .AddQueryParam("volumeNumbers", true)
                                             .Build();
 
             var response = _httpClient.Get<XemResult<Dictionary<int, List<JObject>>>>(request).Resource;
@@ -88,23 +88,23 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 {
                     foreach (var n in name)
                     {
-                        if (!int.TryParse(n.Value.ToString(), out var seasonNumber))
+                        if (!int.TryParse(n.Value.ToString(), out var volumeNumber))
                         {
                             continue;
                         }
 
                         // hack to deal with Fate/Zero
-                        if (series.Key == 79151 && seasonNumber > 1)
+                        if (series.Key == 79151 && volumeNumber > 1)
                         {
                             continue;
                         }
 
                         result.Add(new SceneMapping
                                    {
-                                       MappingId = $"x-{series.Key}_S{seasonNumber}_{n.Key.Replace(' ', '_')}",
+                                       MappingId = $"x-{series.Key}_S{volumeNumber}_{n.Key.Replace(' ', '_')}",
                                        Title = n.Key,
                                        SearchTerm = n.Key,
-                                       SceneSeasonNumber = seasonNumber,
+                                       SceneVolumeNumber = volumeNumber,
                                        TvdbId = series.Key
                                    });
                     }

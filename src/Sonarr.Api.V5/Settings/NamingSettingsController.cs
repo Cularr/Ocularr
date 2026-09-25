@@ -31,7 +31,7 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         SharedValidator.RuleFor(c => c.DailyEpisodeFormat).ValidDailyEpisodeFormat();
         SharedValidator.RuleFor(c => c.AnimeEpisodeFormat).ValidAnimeEpisodeFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
-        SharedValidator.RuleFor(c => c.SeasonFolderFormat).ValidSeasonFolderFormat();
+        SharedValidator.RuleFor(c => c.VolumeFolderFormat).ValidVolumeFolderFormat();
         SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
     }
@@ -102,9 +102,9 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
             ? null
             : _filenameSampleService.GetSeriesFolderSample(nameSpec);
 
-        sampleResource.SeasonFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
+        sampleResource.VolumeFolderExample = nameSpec.VolumeFolderFormat.IsNullOrWhiteSpace()
             ? null
-            : _filenameSampleService.GetSeasonFolderSample(nameSpec);
+            : _filenameSampleService.GetVolumeFolderSample(nameSpec);
 
         sampleResource.SpecialsFolderExample = nameSpec.SpecialsFolderFormat.IsNullOrWhiteSpace()
             ? null

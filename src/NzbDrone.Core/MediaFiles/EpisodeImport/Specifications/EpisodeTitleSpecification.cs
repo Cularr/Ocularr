@@ -52,17 +52,17 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             var episodes = localEpisode.Episodes;
             var firstEpisode = episodes.First();
-            var episodesInSeason = _episodeService.GetEpisodesBySeason(firstEpisode.SeriesId, firstEpisode.EpisodeNumber);
+            var episodesInVolume = _episodeService.GetEpisodesByVolume(firstEpisode.SeriesId, firstEpisode.EpisodeNumber);
             var allEpisodesOnTheSameDay = firstEpisode.AirDateUtc.HasValue && episodes.All(e =>
                                               !e.AirDateUtc.HasValue ||
                                               e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value);
 
-            if (episodeTitleRequired == EpisodeTitleRequiredType.BulkSeasonReleases &&
+            if (episodeTitleRequired == EpisodeTitleRequiredType.BulkVolumeReleases &&
                 allEpisodesOnTheSameDay &&
-                episodesInSeason.Count(e => !e.AirDateUtc.HasValue ||
+                episodesInVolume.Count(e => !e.AirDateUtc.HasValue ||
                                             e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value) < 4)
             {
-                _logger.Debug("Episode title only required for bulk season releases");
+                _logger.Debug("Episode title only required for bulk volume releases");
                 return ImportSpecDecision.Accept();
             }
 

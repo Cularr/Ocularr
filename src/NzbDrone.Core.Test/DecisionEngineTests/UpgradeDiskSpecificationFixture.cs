@@ -18,7 +18,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -440,7 +440,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_reject_season_pack_when_mode_is_all_and_not_all_are_upgradable()
+        public void should_reject_volume_pack_when_mode_is_all_and_not_all_are_upgradable()
         {
             GivenProfile(new QualityProfile
             {
@@ -450,10 +450,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.All);
+                  .SetupGet(s => s.VolumePackUpgrade)
+                  .Returns(VolumePackUpgradeType.All);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
+            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
             _parseResultMulti.Episodes = new List<Episode>
                                          {
                                              new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
@@ -468,7 +468,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_reject_for_season_pack_not_meeting_threshold()
+        public void should_reject_for_volume_pack_not_meeting_threshold()
         {
             GivenProfile(new QualityProfile
             {
@@ -478,14 +478,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgrade)
-                .Returns(SeasonPackUpgradeType.Threshold);
+                .SetupGet(s => s.VolumePackUpgrade)
+                .Returns(VolumePackUpgradeType.Threshold);
 
             Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgradeThreshold)
+                .SetupGet(s => s.VolumePackUpgradeThreshold)
                 .Returns(90);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
+            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
             _parseResultMulti.Episodes = new List<Episode>
                                          {
                                              new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
@@ -509,7 +509,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_accept_season_pack_when_mode_is_any_and_at_least_one_upgradable()
+        public void should_accept_volume_pack_when_mode_is_any_and_at_least_one_upgradable()
         {
             GivenProfile(new QualityProfile
             {
@@ -519,10 +519,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.Any);
+                  .SetupGet(s => s.VolumePackUpgrade)
+                  .Returns(VolumePackUpgradeType.Any);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
+            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
             _parseResultMulti.Episodes = new List<Episode>
                                          {
                                              new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },

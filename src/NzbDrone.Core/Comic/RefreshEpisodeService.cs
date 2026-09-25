@@ -33,12 +33,12 @@ namespace NzbDrone.Core.Comic
             var failCount = 0;
 
             var existingEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
-            var seasons = series.Seasons;
+            var volumes = series.Volumes;
             var hasExisting = existingEpisodes.Any();
 
             var updateList = new List<Episode>();
             var newList = new List<Episode>();
-            var dupeFreeRemoteEpisodes = remoteEpisodes.DistinctBy(m => new { m.SeasonNumber, m.EpisodeNumber }).ToList();
+            var dupeFreeRemoteEpisodes = remoteEpisodes.DistinctBy(m => new { m.VolumeNumber, m.EpisodeNumber }).ToList();
 
             if (series.SeriesType == SeriesTypes.Anime)
             {
@@ -46,14 +46,14 @@ namespace NzbDrone.Core.Comic
             }
 
             var orderedEpisodes = OrderEpisodes(series, dupeFreeRemoteEpisodes).ToList();
-            var episodesPerSeason = orderedEpisodes.GroupBy(s => s.SeasonNumber).ToDictionary(g => g.Key, g => g.Count());
-            var latestSeason = seasons.MaxBy(s => s.SeasonNumber);
+            var episodesPerVolume = orderedEpisodes.GroupBy(s => s.VolumeNumber).ToDictionary(g => g.Key, g => g.Count());
+            var latestVolume = volumes.MaxBy(s => s.VolumeNumber);
 
             foreach (var episode in orderedEpisodes)
             {
                 try
                 {
-                    var episodeToUpdate = existingEpisodes.FirstOrDefault(e => e.SeasonNumber == episode.SeasonNumber && e.EpisodeNumber == episode.EpisodeNumber);
+                    var episodeToUpdate = existingEpisodes.FirstOrDefault(e => e.VolumeNumber == episode.VolumeNumber && e.EpisodeNumber == episode.EpisodeNumber);
 
                     if (episodeToUpdate != null)
                     {
@@ -71,17 +71,17 @@ namespace NzbDrone.Core.Comic
                     else
                     {
                         episodeToUpdate = new Episode();
-                        episodeToUpdate.Monitored = GetMonitoredStatus(episode, seasons, series);
+                        episodeToUpdate.Monitored = GetMonitoredStatus(episode, volumes, series);
                         newList.Add(episodeToUpdate);
                     }
 
                     episodeToUpdate.SeriesId = series.Id;
                     episodeToUpdate.TvdbId = episode.TvdbId;
                     episodeToUpdate.EpisodeNumber = episode.EpisodeNumber;
-                    episodeToUpdate.SeasonNumber = episode.SeasonNumber;
+                    episodeToUpdate.VolumeNumber = episode.VolumeNumber;
                     episodeToUpdate.AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
-                    episodeToUpdate.AiredAfterSeasonNumber = episode.AiredAfterSeasonNumber;
-                    episodeToUpdate.AiredBeforeSeasonNumber = episode.AiredBeforeSeasonNumber;
+                    episodeToUpdate.AiredAfterVolumeNumber = episode.AiredAfterVolumeNumber;
+                    episodeToUpdate.AiredBeforeVolumeNumber = episode.AiredBeforeVolumeNumber;
                     episodeToUpdate.AiredBeforeEpisodeNumber = episode.AiredBeforeEpisodeNumber;
                     episodeToUpdate.Title = episode.Title ?? "TBA";
                     episodeToUpdate.Overview = episode.Overview;
@@ -92,16 +92,16 @@ namespace NzbDrone.Core.Comic
                     episodeToUpdate.Ratings = episode.Ratings;
                     episodeToUpdate.Images = episode.Images;
 
-                    // TheTVDB has a severe lack of season/series finales, this helps smooth out that limitation so they can be displayed in the UI
+                    // TheTVDB has a severe lack of volume/series finales, this helps smooth out that limitation so they can be displayed in the UI
                     if (series.Status == SeriesStatusType.Ended &&
                         episodeToUpdate.FinaleType == null &&
-                        episodeToUpdate.SeasonNumber > 0 &&
-                        episodeToUpdate.SeasonNumber == latestSeason.SeasonNumber &&
+                        episodeToUpdate.VolumeNumber > 0 &&
+                        episodeToUpdate.VolumeNumber == latestVolume.VolumeNumber &&
                         episodeToUpdate.EpisodeNumber > 1 &&
-                        episodeToUpdate.EpisodeNumber == episodesPerSeason[episodeToUpdate.SeasonNumber] &&
+                        episodeToUpdate.EpisodeNumber == episodesPerVolume[episodeToUpdate.VolumeNumber] &&
                         episodeToUpdate.AirDateUtc.HasValue &&
                         episodeToUpdate.AirDateUtc.Value.After(DateTime.UtcNow.AddDays(-14)) &&
-                        orderedEpisodes.None(e => e.SeasonNumber == latestSeason.SeasonNumber && e.FinaleType != null))
+                        orderedEpisodes.None(e => e.VolumeNumber == latestVolume.VolumeNumber && e.FinaleType != null))
                     {
                         episodeToUpdate.FinaleType = "series";
                     }
@@ -143,15 +143,15 @@ namespace NzbDrone.Core.Comic
             }
         }
 
-        private bool GetMonitoredStatus(Episode episode, IEnumerable<Season> seasons, Series series)
+        private bool GetMonitoredStatus(Episode episode, IEnumerable<Volume> volumes, Series series)
         {
-            if (episode.EpisodeNumber == 0 && episode.SeasonNumber != 1)
+            if (episode.EpisodeNumber == 0 && episode.VolumeNumber != 1)
             {
                 return false;
             }
 
-            var season = seasons.SingleOrDefault(c => c.SeasonNumber == episode.SeasonNumber);
-            return season == null || season.Monitored;
+            var volume = volumes.SingleOrDefault(c => c.VolumeNumber == episode.VolumeNumber);
+            return volume == null || volume.Monitored;
         }
 
         private void UnmonitorReaddedEpisodes(Series series, List<Episode> episodes, bool hasExisting)
@@ -191,21 +191,21 @@ namespace NzbDrone.Core.Comic
         private void AdjustMultiEpisodeAirTime(Series series, IEnumerable<Episode> allEpisodes)
         {
             var groups = allEpisodes.Where(c => c.AirDateUtc.HasValue)
-                                    .GroupBy(e => new { e.SeasonNumber, e.AirDate })
+                                    .GroupBy(e => new { e.VolumeNumber, e.AirDate })
                                     .Where(g => g.Count() > 1)
                                     .ToList();
 
             foreach (var group in groups)
             {
-                if (group.Key.SeasonNumber != 0 && group.Count() > 3)
+                if (group.Key.VolumeNumber != 0 && group.Count() > 3)
                 {
-                    _logger.Debug("Not adjusting multi-episode air times for series {0} season {1} since more than 3 episodes 'aired' on the same day", series.Title, group.Key.SeasonNumber);
+                    _logger.Debug("Not adjusting multi-episode air times for series {0} volume {1} since more than 3 episodes 'aired' on the same day", series.Title, group.Key.VolumeNumber);
                     continue;
                 }
 
                 var episodeCount = 0;
 
-                foreach (var episode in group.OrderBy(e => e.SeasonNumber).ThenBy(e => e.EpisodeNumber))
+                foreach (var episode in group.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber))
                 {
                     episode.AirDateUtc = episode.AirDateUtc.Value.AddMinutes(series.Runtime * episodeCount);
                     episodeCount++;
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Comic
         {
             // Return all episodes with no abs number, but distinct for those with abs number
             return remoteEpisodes.Where(e => e.AbsoluteEpisodeNumber.HasValue)
-                                 .OrderByDescending(e => e.SeasonNumber)
+                                 .OrderByDescending(e => e.VolumeNumber)
                                  .DistinctBy(e => e.AbsoluteEpisodeNumber.Value)
                                  .Concat(remoteEpisodes.Where(e => !e.AbsoluteEpisodeNumber.HasValue))
                                  .ToList();
@@ -243,13 +243,13 @@ namespace NzbDrone.Core.Comic
                                       .OrderBy(e => e.AbsoluteEpisodeNumber);
 
                 var withoutAbs = episodes.Where(e => !e.AbsoluteEpisodeNumber.HasValue)
-                                         .OrderBy(e => e.SeasonNumber)
+                                         .OrderBy(e => e.VolumeNumber)
                                          .ThenBy(e => e.EpisodeNumber);
 
                 return withAbs.Concat(withoutAbs);
             }
 
-            return episodes.OrderBy(e => e.SeasonNumber).ThenBy(e => e.EpisodeNumber);
+            return episodes.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber);
         }
     }
 }

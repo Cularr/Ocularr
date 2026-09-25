@@ -52,8 +52,8 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters.Category = "Episode";
                     parameters.Name = episode.EpisodeNumber is > 0 and < 100
-                        ? $"S{episode.SeasonNumber:00}%E%{episode.EpisodeNumber:00}%"
-                        : $"S{episode.SeasonNumber:00}%E{episode.EpisodeNumber:00}%";
+                        ? $"S{episode.VolumeNumber:00}%E%{episode.EpisodeNumber:00}%"
+                        : $"S{episode.VolumeNumber:00}%E{episode.EpisodeNumber:00}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -62,24 +62,24 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(VolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Episodes.Select(v => v.VolumeNumber).Distinct())
                 {
-                    parameters.Category = "Season";
-                    parameters.Name = $"Season {seasonNumber}%";
+                    parameters.Category = "Volume";
+                    parameters.Name = $"Volume {volumeNumber}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
 
                     parameters = parameters.Clone();
 
                     parameters.Category = "Episode";
-                    parameters.Name = $"S{seasonNumber:00}E%";
+                    parameters.Name = $"S{volumeNumber:00}E%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     parameters = parameters.Clone();
 
                     parameters.Category = "Episode";
-                    parameters.Name = $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                    parameters.Name = $"S{episode.VolumeNumber:00}E{episode.EpisodeNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     parameters = parameters.Clone();
 
                     parameters.Category = "Episode";
-                    parameters.Name = $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                    parameters.Name = $"S{episode.VolumeNumber:00}E{episode.EpisodeNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -157,18 +157,18 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters.Category = "Episode";
                     parameters.Name = episode.EpisodeNumber is > 0 and < 100
-                        ? $"S{episode.SeasonNumber:00}E%{episode.EpisodeNumber:00}"
-                        : $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                        ? $"S{episode.VolumeNumber:00}E%{episode.EpisodeNumber:00}"
+                        : $"S{episode.VolumeNumber:00}E{episode.EpisodeNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
 
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Episodes.Select(v => v.VolumeNumber).Distinct())
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Season";
-                    parameters.Name = $"Season {seasonNumber}%";
+                    parameters.Category = "Volume";
+                    parameters.Name = $"Volume {volumeNumber}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -177,24 +177,24 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeSeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Episodes.Select(v => v.VolumeNumber).Distinct())
                 {
-                    parameters.Category = "Season";
-                    parameters.Name = $"Season {seasonNumber}%";
+                    parameters.Category = "Volume";
+                    parameters.Name = $"Volume {volumeNumber}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
 
                     parameters = parameters.Clone();
 
                     parameters.Category = "Episode";
-                    parameters.Name = $"S{seasonNumber:00}E%";
+                    parameters.Name = $"S{volumeNumber:00}E%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }

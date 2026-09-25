@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Comic
         Dictionary<int, List<int>> GetAllSeriesTags();
         List<Series> AllForTag(int tagId);
         Dictionary<int, int> GetAllSeriesQualityProfiles();
-        Series UpdateSeries(Series series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true);
+        Series UpdateSeries(Series series, bool updateEpisodesToMatchVolume = true, bool publishUpdatedEvent = true);
         List<Series> UpdateSeries(List<Series> series, bool useExistingRelativeFolder);
         bool SeriesPathExists(string folder);
         void RemoveAddOptions(Series series);
@@ -199,23 +199,23 @@ namespace NzbDrone.Core.Comic
                                  .ToList();
         }
 
-        // updateEpisodesToMatchSeason is an override for EpisodeMonitoredService to use so a change via Season pass doesn't get nuked by the seasons loop.
-        // TODO: Remove when seasons are split from series (or we come up with a better way to address this)
-        public Series UpdateSeries(Series series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true)
+        // updateEpisodesToMatchVolume is an override for EpisodeMonitoredService to use so a change via Volume pass doesn't get nuked by the volumes loop.
+        // TODO: Remove when volumes are split from series (or we come up with a better way to address this)
+        public Series UpdateSeries(Series series, bool updateEpisodesToMatchVolume = true, bool publishUpdatedEvent = true)
         {
             var storedSeries = GetSeries(series.Id);
 
             var episodeMonitoredChanged = false;
 
-            if (updateEpisodesToMatchSeason)
+            if (updateEpisodesToMatchVolume)
             {
-                foreach (var season in series.Seasons)
+                foreach (var volume in series.Volumes)
                 {
-                    var storedSeason = storedSeries.Seasons.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber);
+                    var storedVolume = storedSeries.Volumes.SingleOrDefault(s => s.VolumeNumber == volume.VolumeNumber);
 
-                    if (storedSeason != null && season.Monitored != storedSeason.Monitored)
+                    if (storedVolume != null && volume.Monitored != storedVolume.Monitored)
                     {
-                        _episodeService.SetEpisodeMonitoredBySeason(series.Id, season.SeasonNumber, season.Monitored);
+                        _episodeService.SetEpisodeMonitoredByVolume(series.Id, volume.VolumeNumber, volume.Monitored);
                         episodeMonitoredChanged = true;
                     }
                 }

@@ -8,7 +8,7 @@ using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
                                                 .All()
                                                 .With(e => e.SeriesId = _series.Id)
-                                                .With(e => e.SeasonNumber = 1)
+                                                .With(e => e.VolumeNumber = 1)
                                                 .Build()
                                                 .ToList();
 

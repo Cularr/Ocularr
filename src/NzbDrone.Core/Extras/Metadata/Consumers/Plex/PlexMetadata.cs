@@ -69,9 +69,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
                 foreach (var episodeFile in episodeFiles)
                 {
                     var episodesInFile = episodes.Where(e => e.EpisodeFileId == episodeFile.Id);
-                    var episodeFormat = $"S{episodeFile.SeasonNumber:00}{string.Join("-", episodesInFile.Select(e => $"E{e.EpisodeNumber:00}"))}";
+                    var episodeFormat = $"S{episodeFile.VolumeNumber:00}{string.Join("-", episodesInFile.Select(e => $"E{e.EpisodeNumber:00}"))}";
 
-                    if (episodeFile.SeasonNumber == 0)
+                    if (episodeFile.VolumeNumber == 0)
                     {
                         episodeFormat = $"SP{episodesInFile.First().EpisodeNumber:00}";
                     }
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> VolumeImages(Series series, Volume volume)
         {
             return new List<ImageFileResult>();
         }

@@ -252,7 +252,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             series.Actors = show.Actors.Select(MapActors).ToList();
-            series.Seasons = show.Seasons.Select(MapSeason).ToList();
+            series.Volumes = show.Volumes.Select(MapVolume).ToList();
             series.Images = show.Images.Select(MapImage).ToList();
             series.Monitored = true;
 
@@ -283,12 +283,12 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             var episode = new Episode();
             episode.TvdbId = oracleEpisode.TvdbId;
             episode.Overview = oracleEpisode.Overview;
-            episode.SeasonNumber = oracleEpisode.SeasonNumber;
+            episode.VolumeNumber = oracleEpisode.VolumeNumber;
             episode.EpisodeNumber = oracleEpisode.EpisodeNumber;
             episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
             episode.Title = oracleEpisode.Title;
-            episode.AiredAfterSeasonNumber = oracleEpisode.AiredAfterSeasonNumber;
-            episode.AiredBeforeSeasonNumber = oracleEpisode.AiredBeforeSeasonNumber;
+            episode.AiredAfterVolumeNumber = oracleEpisode.AiredAfterVolumeNumber;
+            episode.AiredBeforeVolumeNumber = oracleEpisode.AiredBeforeVolumeNumber;
             episode.AiredBeforeEpisodeNumber = oracleEpisode.AiredBeforeEpisodeNumber;
 
             episode.AirDate = oracleEpisode.AirDate;
@@ -307,13 +307,13 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return episode;
         }
 
-        private static Season MapSeason(SeasonResource seasonResource)
+        private static Volume MapVolume(VolumeResource volumeResource)
         {
-            return new Season
+            return new Volume
             {
-                SeasonNumber = seasonResource.SeasonNumber,
-                Images = seasonResource.Images.Select(MapImage).ToList(),
-                Monitored = seasonResource.SeasonNumber > 0
+                VolumeNumber = volumeResource.VolumeNumber,
+                Images = volumeResource.Images.Select(MapImage).ToList(),
+                Monitored = volumeResource.VolumeNumber > 0
             };
         }
 

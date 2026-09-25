@@ -54,9 +54,9 @@ public class SeriesEditorController : Controller
                 series.SeriesType = resource.SeriesType.Value;
             }
 
-            if (resource.SeasonFolder.HasValue)
+            if (resource.VolumeFolder.HasValue)
             {
-                series.SeasonFolder = resource.SeasonFolder.Value;
+                series.VolumeFolder = resource.VolumeFolder.Value;
             }
 
             if (resource.RootFolderPath.IsNotNullOrWhiteSpace())

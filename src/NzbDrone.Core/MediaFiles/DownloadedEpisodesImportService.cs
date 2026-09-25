@@ -203,13 +203,13 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            if (downloadClientItemInfo is { IsMultiSeason: true })
+            if (downloadClientItemInfo is { IsMultiVolume: true })
             {
-                _logger.Debug("Download client item is marked as multi-season, not processing automatically to avoid importing incorrect files");
+                _logger.Debug("Download client item is marked as multi-volume, not processing automatically to avoid importing incorrect files");
 
                 return new List<ImportResult>
                 {
-                    RejectionResult(ImportRejectionReason.MultiSeason, "Multi-season download, unable to import automatically")
+                    RejectionResult(ImportRejectionReason.MultiVolume, "Multi-volume download, unable to import automatically")
                 };
             }
 

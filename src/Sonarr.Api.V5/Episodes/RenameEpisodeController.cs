@@ -19,11 +19,11 @@ public class RenameEpisodeController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<RenameEpisodeResource>> GetEpisodes(int seriesId, int? seasonNumber)
+    public Ok<List<RenameEpisodeResource>> GetEpisodes(int seriesId, int? volumeNumber)
     {
-        if (seasonNumber.HasValue)
+        if (volumeNumber.HasValue)
         {
-            return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesId, seasonNumber.Value).ToResource());
+            return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesId, volumeNumber.Value).ToResource());
         }
 
         return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesId).ToResource());

@@ -7,7 +7,7 @@ using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -112,16 +112,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_episode_is_monitored_for_season_search()
+        public void should_return_true_if_episode_is_monitored_for_volume_search()
         {
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SeasonSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_episode_is_not_monitored_for_season_search()
+        public void should_return_false_if_episode_is_not_monitored_for_volume_search()
         {
             WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SeasonSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -139,12 +139,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_all_episodes_are_not_monitored_for_season_pack_release()
+        public void should_return_false_if_all_episodes_are_not_monitored_for_volume_pack_release()
         {
             WithSecondEpisodeUnmonitored();
             _parseResultMulti.ParsedEpisodeInfo = new ParsedEpisodeInfo
                                                   {
-                                                    FullSeason = true
+                                                    FullVolume = true
                                                   };
 
             _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();

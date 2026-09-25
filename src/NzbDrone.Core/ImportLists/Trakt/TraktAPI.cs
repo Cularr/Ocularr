@@ -31,7 +31,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public int? Plays { get; set; }
     }
 
-    public class TraktWatchedSeasonResource
+    public class TraktWatchedVolumeResource
     {
         public int? Number { get; set; }
         public List<TraktWatchedEpisodeResource> Episodes { get; set; }
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
 
     public class TraktWatchedResponse : TraktResponse
     {
-        public List<TraktWatchedSeasonResource> Seasons { get; set; }
+        public List<TraktWatchedVolumeResource> Volumes { get; set; }
     }
 
     public class RefreshRequestResponse

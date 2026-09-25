@@ -23,8 +23,8 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             c.Insert.IntoTable("EpisodeFiles").Row(new
             {
                 SeriesId = 1,
-                SeasonNumber = 1,
-                RelativePath = "Season 01/S01E05.mkv",
+                VolumeNumber = 1,
+                RelativePath = "Volume 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
                 OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr.mkv",
@@ -48,8 +48,8 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             c.Insert.IntoTable("EpisodeFiles").Row(new
             {
                 SeriesId = 1,
-                SeasonNumber = 1,
-                RelativePath = "Season 01/S01E05.mkv",
+                VolumeNumber = 1,
+                RelativePath = "Volume 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
                 OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr.mkv",
@@ -105,8 +105,8 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             c.Insert.IntoTable("EpisodeFiles").Row(new
             {
                 SeriesId = 1,
-                SeasonNumber = 1,
-                RelativePath = "Season 01/S01E05.mkv",
+                VolumeNumber = 1,
+                RelativePath = "Volume 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
                 OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr.mkv",
@@ -162,8 +162,8 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             c.Insert.IntoTable("EpisodeFiles").Row(new
             {
                 SeriesId = 1,
-                SeasonNumber = 1,
-                RelativePath = "Season 01/S01E05.mkv",
+                VolumeNumber = 1,
+                RelativePath = "Volume 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
                 OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Sonarr.mkv",

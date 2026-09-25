@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public WebhookEpisode(Episode episode)
         {
             Id = episode.Id;
-            SeasonNumber = episode.SeasonNumber;
+            VolumeNumber = episode.VolumeNumber;
             EpisodeNumber = episode.EpisodeNumber;
             Title = episode.Title;
             Overview = episode.Overview;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         public int Id { get; set; }
         public int EpisodeNumber { get; set; }
-        public int SeasonNumber { get; set; }
+        public int VolumeNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
         public string AirDate { get; set; }

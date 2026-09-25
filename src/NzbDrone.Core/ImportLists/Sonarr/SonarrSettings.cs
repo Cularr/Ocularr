@@ -34,8 +34,8 @@ namespace NzbDrone.Core.ImportLists.Sonarr
         [FieldDefinition(1, Label = "ApiKey", HelpText = "ImportListsSonarrSettingsApiKeyHelpText")]
         public string ApiKey { get; set; }
 
-        [FieldDefinition(2, Label = "ImportListsSonarrSettingsSyncSeasonMonitoring", HelpText = "ImportListsSonarrSettingsSyncSeasonMonitoringHelpText", Type = FieldType.Checkbox)]
-        public bool SyncSeasonMonitoring { get; set; }
+        [FieldDefinition(2, Label = "ImportListsSonarrSettingsSyncVolumeMonitoring", HelpText = "ImportListsSonarrSettingsSyncVolumeMonitoringHelpText", Type = FieldType.Checkbox)]
+        public bool SyncVolumeMonitoring { get; set; }
 
         [FieldDefinition(3, Type = FieldType.Select, SelectOptionsProviderAction = "getProfiles", Label = "QualityProfiles", HelpText = "ImportListsSonarrSettingsQualityProfilesHelpText")]
         public IEnumerable<int> ProfileIds { get; set; }

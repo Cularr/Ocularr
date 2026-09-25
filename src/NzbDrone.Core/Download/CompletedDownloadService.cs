@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Download
                     return;
                 }
 
-                if (firstResult.ImportDecision.Rejections.FirstOrDefault()?.Reason == ImportRejectionReason.MultiSeason)
+                if (firstResult.ImportDecision.Rejections.FirstOrDefault()?.Reason == ImportRejectionReason.MultiVolume)
                 {
                     trackedDownload.Warn(new TrackedDownloadStatusMessage(trackedDownload.DownloadItem.Title, firstResult.Errors));
                     SetStateToImportBlocked(trackedDownload);

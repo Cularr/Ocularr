@@ -73,7 +73,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(episodes, series, episodeFile, Path.GetExtension(episodeFile.RelativePath));
 
-            EnsureEpisodeFolder(episodeFile, series, episodes.Select(v => v.SeasonNumber).First(), filePath);
+            EnsureEpisodeFolder(episodeFile, series, episodes.Select(v => v.VolumeNumber).First(), filePath);
 
             _logger.Debug("Renaming episode file: {0} to {1}", episodeFile, filePath);
 
@@ -157,11 +157,11 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _mediaFileAttributeService.SetFolderLastWriteTime(series.Path, episodeFile.DateAdded);
 
-                if (series.SeasonFolder)
+                if (series.VolumeFolder)
                 {
-                    var seasonFolder = Path.GetDirectoryName(destinationFilePath);
+                    var volumeFolder = Path.GetDirectoryName(destinationFilePath);
 
-                    _mediaFileAttributeService.SetFolderLastWriteTime(seasonFolder, episodeFile.DateAdded);
+                    _mediaFileAttributeService.SetFolderLastWriteTime(volumeFolder, episodeFile.DateAdded);
                 }
             }
             catch (Exception ex)
@@ -176,13 +176,13 @@ namespace NzbDrone.Core.MediaFiles
 
         private void EnsureEpisodeFolder(EpisodeFile episodeFile, LocalEpisode localEpisode, string filePath)
         {
-            EnsureEpisodeFolder(episodeFile, localEpisode.Series, localEpisode.SeasonNumber, filePath);
+            EnsureEpisodeFolder(episodeFile, localEpisode.Series, localEpisode.VolumeNumber, filePath);
         }
 
-        private void EnsureEpisodeFolder(EpisodeFile episodeFile, Series series, int seasonNumber, string filePath)
+        private void EnsureEpisodeFolder(EpisodeFile episodeFile, Series series, int volumeNumber, string filePath)
         {
             var episodeFolder = Path.GetDirectoryName(filePath);
-            var seasonFolder = _buildFileNames.BuildSeasonPath(series, seasonNumber);
+            var volumeFolder = _buildFileNames.BuildVolumePath(series, volumeNumber);
             var seriesFolder = series.Path;
             var rootFolder = _rootFolderService.GetBestRootFolderPath(seriesFolder);
 
@@ -206,14 +206,14 @@ namespace NzbDrone.Core.MediaFiles
                 changed = true;
             }
 
-            if (seriesFolder != seasonFolder && !_diskProvider.FolderExists(seasonFolder))
+            if (seriesFolder != volumeFolder && !_diskProvider.FolderExists(volumeFolder))
             {
-                CreateFolder(seasonFolder);
-                newEvent.SeasonFolder = seasonFolder;
+                CreateFolder(volumeFolder);
+                newEvent.VolumeFolder = volumeFolder;
                 changed = true;
             }
 
-            if (seasonFolder != episodeFolder && !_diskProvider.FolderExists(episodeFolder))
+            if (volumeFolder != episodeFolder && !_diskProvider.FolderExists(episodeFolder))
             {
                 CreateFolder(episodeFolder);
                 newEvent.EpisodeFolder = episodeFolder;

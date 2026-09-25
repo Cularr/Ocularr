@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Download.Clients.Pneumatic
             var url = remoteEpisode.Release.DownloadUrl;
             var title = remoteEpisode.Release.Title;
 
-            if (remoteEpisode.ParsedEpisodeInfo.FullSeason)
+            if (remoteEpisode.ParsedEpisodeInfo.FullVolume)
             {
-                throw new NotSupportedException("Full season releases are not supported with Pneumatic.");
+                throw new NotSupportedException("Full volume releases are not supported with Pneumatic.");
             }
 
             title = FileNameBuilder.CleanFileName(title);

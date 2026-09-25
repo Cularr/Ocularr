@@ -20,6 +20,6 @@ namespace NzbDrone.Core.SeriesStats
         public List<string> ReleaseGroups { get; set; }
         public List<ReleaseType> ReleaseTypes { get; set; }
         public List<Quality> EpisodeFileQualities { get; set; }
-        public List<SeasonStatistics> SeasonStatistics { get; set; }
+        public List<VolumeStatistics> VolumeStatistics { get; set; }
     }
 }

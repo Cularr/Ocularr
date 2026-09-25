@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("ScheduledTasks").Row(new
                 {
-                    TypeName = "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+                    TypeName = "NzbDrone.Core.Comic.Commands.RefreshSeriesCommand",
                     Interval = 10,
                     LastExecution = "2000-01-01 00:00:00"
                 });
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var jobs = db.Query<ScheduledTasks75>("SELECT \"TypeName\", \"LastExecution\" FROM \"ScheduledTasks\"");
 
-            jobs.Single(c => c.TypeName == "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand")
+            jobs.Single(c => c.TypeName == "NzbDrone.Core.Comic.Commands.RefreshSeriesCommand")
                 .LastExecution.Year.Should()
                 .Be(2014);
 
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Images = "",
                     Path = "c:\\test",
                     Monitored = true,
-                    SeasonFolder = true,
+                    VolumeFolder = true,
                     Runtime = 0,
                     SeriesType = 0,
                     UseSceneNumbering = false,
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Images = "",
                     Path = "c:\\test2",
                     Monitored = true,
-                    SeasonFolder = true,
+                    VolumeFolder = true,
                     Runtime = 0,
                     SeriesType = 0,
                     UseSceneNumbering = false,

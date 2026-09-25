@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Comic
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
             Actors = new List<Actor>();
-            Seasons = new List<Season>();
+            Volumes = new List<Volume>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
             MalIds = new HashSet<int>();
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Comic
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
-        public bool SeasonFolder { get; set; }
+        public bool VolumeFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
         public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Comic
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
         public Language OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }
-        public List<Season> Seasons { get; set; }
+        public List<Volume> Volumes { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
 
@@ -71,11 +71,11 @@ namespace NzbDrone.Core.Comic
         {
             TvdbId = otherSeries.TvdbId;
 
-            Seasons = otherSeries.Seasons;
+            Volumes = otherSeries.Volumes;
             Path = otherSeries.Path;
             QualityProfileId = otherSeries.QualityProfileId;
 
-            SeasonFolder = otherSeries.SeasonFolder;
+            VolumeFolder = otherSeries.VolumeFolder;
             Monitored = otherSeries.Monitored;
             MonitorNewItems = otherSeries.MonitorNewItems;
 

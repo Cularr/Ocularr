@@ -15,7 +15,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
         public int QualityProfileId { get; set; }
         public int LanguageProfileId { get; set; }
         public string RootFolderPath { get; set; }
-        public List<SonarrSeason> Seasons { get; set; }
+        public List<SonarrVolume> Volumes { get; set; }
         public HashSet<int> Tags { get; set; }
     }
 
@@ -37,9 +37,9 @@ namespace NzbDrone.Core.ImportLists.Sonarr
         public int Id { get; set; }
     }
 
-    public class SonarrSeason
+    public class SonarrVolume
     {
-        public int SeasonNumber { get; set; }
+        public int VolumeNumber { get; set; }
         public bool Monitored { get; set; }
     }
 }

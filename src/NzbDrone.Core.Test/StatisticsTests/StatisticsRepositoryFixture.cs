@@ -11,7 +11,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Statistics;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.StatisticsTests;
@@ -49,11 +49,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int seasonNumber = 1)
+    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int volumeNumber = 1)
     {
         var episode = Builder<Episode>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
-                                      .With(e => e.SeasonNumber = seasonNumber)
+                                      .With(e => e.VolumeNumber = volumeNumber)
                                       .With(e => e.EpisodeNumber = _nextEpisodeNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.AirDateUtc = airDateUtc)
@@ -67,7 +67,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var episodeFile = Builder<EpisodeFile>.CreateNew()
                                               .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Season 1\\Episode {_nextEpisodeFileNumber++}.mkv")
+                                              .With(f => f.RelativePath = $"Volume 1\\Episode {_nextEpisodeFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
                                               .With(f => f.Languages = new List<Language> { Language.English })
@@ -106,8 +106,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.SeriesCount.Should().Be(0);
         stats.MonitoredSeriesCount.Should().Be(0);
         stats.CompletedSeriesCount.Should().Be(0);
-        stats.SeasonCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
+        stats.VolumeCount.Should().Be(0);
+        stats.CompletedVolumeCount.Should().Be(0);
         stats.ContinuingSeriesCount.Should().Be(0);
         stats.EndedSeriesCount.Should().Be(0);
         stats.UpcomingSeriesCount.Should().Be(0);
@@ -181,19 +181,19 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
-    public void should_count_seasons_excluding_specials()
+    public void should_count_volumes_excluding_specials()
     {
         var series = GivenSeries();
         var aired = DateTime.UtcNow.AddDays(-5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 0);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 1);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, seasonNumber: 2);
+        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, volumeNumber: 0);
+        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, volumeNumber: 1);
+        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, volumeNumber: 2);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeasonCount.Should().Be(2);
-        stats.CompletedSeasonCount.Should().Be(1);
+        stats.VolumeCount.Should().Be(2);
+        stats.CompletedVolumeCount.Should().Be(1);
     }
 
     [Test]
@@ -330,9 +330,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         stats.TotalEpisodeCount.Should().Be(1);
         stats.MissingEpisodeCount.Should().Be(1);
-        stats.SeasonCount.Should().Be(1);
+        stats.VolumeCount.Should().Be(1);
         stats.CompletedSeriesCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
+        stats.CompletedVolumeCount.Should().Be(0);
         stats.EpisodeFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);

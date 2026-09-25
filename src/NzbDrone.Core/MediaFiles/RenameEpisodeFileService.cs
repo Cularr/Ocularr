@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IRenameEpisodeFileService
     {
         List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId);
-        List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int seasonNumber);
+        List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int volumeNumber);
         List<RenameEpisodeFilePreview> GetRenamePreviews(List<int> seriesIds);
     }
 
@@ -61,16 +61,16 @@ namespace NzbDrone.Core.MediaFiles
             var files = _mediaFileService.GetFilesBySeries(seriesId);
 
             return GetPreviews(series, episodes, files)
-                .OrderByDescending(e => e.SeasonNumber)
+                .OrderByDescending(e => e.VolumeNumber)
                 .ThenByDescending(e => e.EpisodeNumbers.First())
                 .ToList();
         }
 
-        public List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int seasonNumber)
+        public List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int volumeNumber)
         {
             var series = _seriesService.GetSeries(seriesId);
-            var episodes = _episodeService.GetEpisodesBySeason(seriesId, seasonNumber);
-            var files = _mediaFileService.GetFilesBySeason(seriesId, seasonNumber);
+            var episodes = _episodeService.GetEpisodesByVolume(seriesId, volumeNumber);
+            var files = _mediaFileService.GetFilesByVolume(seriesId, volumeNumber);
 
             return GetPreviews(series, episodes, files)
                 .OrderByDescending(e => e.EpisodeNumbers.First()).ToList();
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.MediaFiles
                     return GetPreviews(series, episodes, files);
                 })
                 .OrderByDescending(e => e.SeriesId)
-                .ThenByDescending(e => e.SeasonNumber)
+                .ThenByDescending(e => e.VolumeNumber)
                 .ThenByDescending(e => e.EpisodeNumbers.First())
                 .ToList();
         }
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var seasonNumber = episodesInFile.First().SeasonNumber;
+                var volumeNumber = episodesInFile.First().VolumeNumber;
                 var newPath = _filenameBuilder.BuildFilePath(episodesInFile, series, file, Path.GetExtension(episodeFilePath));
 
                 if (!episodeFilePath.PathEquals(newPath, StringComparison.Ordinal))
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.MediaFiles
                     yield return new RenameEpisodeFilePreview
                     {
                         SeriesId = series.Id,
-                        SeasonNumber = seasonNumber,
+                        VolumeNumber = volumeNumber,
                         EpisodeNumbers = episodesInFile.Select(e => e.EpisodeNumber).ToList(),
                         EpisodeFileId = file.Id,
                         ExistingPath = file.RelativePath,

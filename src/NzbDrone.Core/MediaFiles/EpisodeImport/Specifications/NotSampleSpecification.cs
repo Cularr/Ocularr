@@ -38,9 +38,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     return ImportSpecDecision.Reject(ImportRejectionReason.SampleIndeterminate, "Unable to determine if file is a sample");
                 }
             }
-            catch (InvalidSeasonException e)
+            catch (InvalidVolumeException e)
             {
-                _logger.Warn(e, "Invalid season detected during sample check");
+                _logger.Warn(e, "Invalid volume detected during sample check");
             }
 
             return ImportSpecDecision.Accept();

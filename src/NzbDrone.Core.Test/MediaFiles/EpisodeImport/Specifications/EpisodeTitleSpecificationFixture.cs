@@ -10,7 +10,7 @@ using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Comic;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             var episodes = Builder<Episode>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.VolumeNumber = 1)
                                            .With(e => e.AirDateUtc = DateTime.UtcNow)
                                            .Build()
                                            .ToList();
@@ -105,28 +105,28 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_accept_if_episode_title_is_required_for_bulk_season_releases_and_not_bulk_season()
+        public void should_accept_if_episode_title_is_required_for_bulk_volume_releases_and_not_bulk_volume()
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.EpisodeTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(EpisodeTitleRequiredType.BulkVolumeReleases);
 
             Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5).BuildList());
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_accept_if_episode_title_is_required_for_bulk_season_releases()
+        public void should_accept_if_episode_title_is_required_for_bulk_volume_releases()
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.EpisodeTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(EpisodeTitleRequiredType.BulkVolumeReleases);
 
             Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc == _localEpisode.Episodes.First().AirDateUtc)
@@ -136,16 +136,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_reject_if_episode_title_is_required_for_bulk_season_releases_and_it_is_missing()
+        public void should_reject_if_episode_title_is_required_for_bulk_volume_releases_and_it_is_missing()
         {
             _localEpisode.Episodes.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.EpisodeTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(EpisodeTitleRequiredType.BulkVolumeReleases);
 
             Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc = _localEpisode.Episodes.First().AirDateUtc)
@@ -155,16 +155,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         }
 
         [Test]
-        public void should_reject_if_episode_title_is_required_for_bulk_season_releases_and_some_episodes_do_not_have_air_date()
+        public void should_reject_if_episode_title_is_required_for_bulk_volume_releases_and_some_episodes_do_not_have_air_date()
         {
             _localEpisode.Episodes.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.EpisodeTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(EpisodeTitleRequiredType.BulkVolumeReleases);
 
             Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.Title  = "TBA")
