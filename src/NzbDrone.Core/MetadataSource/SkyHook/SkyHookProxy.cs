@@ -33,18 +33,18 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                             Logger logger)
         {
             _httpClient = httpClient;
-            _requestBuilder = requestBuilder.SkyHookTvdb;
+            _requestBuilder = requestBuilder.SkyHookBaka;
             _logger = logger;
             _seriesService = seriesService;
             _dailySeriesService = dailySeriesService;
-            _requestBuilder = requestBuilder.SkyHookTvdb;
+            _requestBuilder = requestBuilder.SkyHookBaka;
         }
 
-        public Tuple<Series, List<Chapter>> GetSeriesInfo(int tvdbSeriesId)
+        public Tuple<Series, List<Chapter>> GetSeriesInfo(int bakaSeriesId)
         {
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource(tvdbSeriesId.ToString())
+                                             .Resource(bakaSeriesId.ToString())
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             {
                 if (httpResponse.StatusCode == HttpStatusCode.NotFound)
                 {
-                    throw new SeriesNotFoundException(tvdbSeriesId);
+                    throw new SeriesNotFoundException(bakaSeriesId);
                 }
                 else
                 {
@@ -116,24 +116,24 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             {
                 var lowerTitle = title.ToLowerInvariant();
 
-                if (lowerTitle.StartsWith("tvdb:") || lowerTitle.StartsWith("tvdbid:"))
+                if (lowerTitle.StartsWith("baka:") || lowerTitle.StartsWith("bakaid:"))
                 {
                     var slug = lowerTitle.Split(':')[1].Trim();
 
-                    if (slug.IsNullOrWhiteSpace() || slug.Any(char.IsWhiteSpace) || !int.TryParse(slug, out var tvdbId) || tvdbId <= 0)
+                    if (slug.IsNullOrWhiteSpace() || slug.Any(char.IsWhiteSpace) || !int.TryParse(slug, out var bakaId) || bakaId <= 0)
                     {
                         return new List<Series>();
                     }
 
                     try
                     {
-                        var existingSeries = _seriesService.FindByTvdbId(tvdbId);
+                        var existingSeries = _seriesService.FindByBakaId(bakaId);
                         if (existingSeries != null)
                         {
                             return new List<Series> { existingSeries };
                         }
 
-                        return new List<Series> { GetSeriesInfo(tvdbId).Item1 };
+                        return new List<Series> { GetSeriesInfo(bakaId).Item1 };
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         private Series MapSearchResult(ShowResource show)
         {
-            var series = _seriesService.FindByTvdbId(show.TvdbId);
+            var series = _seriesService.FindByBakaId(show.BakaId);
 
             if (series == null)
             {
@@ -179,11 +179,11 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return series;
         }
 
-        public List<ExternalLink> GetExternalLinks(int tvdbSeriesId)
+        public List<ExternalLink> GetExternalLinks(int bakaSeriesId)
         {
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource(tvdbSeriesId.ToString())
+                                             .Resource(bakaSeriesId.ToString())
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -252,11 +252,11 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
         private Series MapSeries(ShowResource show)
         {
             var series = new Series();
-            series.TvdbId = show.TvdbId;
+            series.BakaId = show.BakaId;
 
             series.Title = show.Title;
             series.CleanTitle = Parser.Parser.CleanSeriesTitle(show.Title);
-            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
+            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.BakaId);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
                 IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
@@ -295,7 +295,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 series.ContentRating = show.ContentRating.ToUpper();
             }
 
-            if (_dailySeriesService.IsDailySeries(series.TvdbId))
+            if (_dailySeriesService.IsDailySeries(series.BakaId))
             {
                 series.Ordering = Order.Chronological;
             }
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
         private static Chapter MapChapter(ChapterResource oracleChapter)
         {
             var chapter = new Chapter();
-            chapter.TvdbId = oracleChapter.TvdbId;
+            chapter.BakaId = oracleChapter.BakaId;
             chapter.Overview = oracleChapter.Overview;
             chapter.VolumeNumber = oracleChapter.VolumeNumber;
             chapter.ChapterNumber = oracleChapter.ChapterNumber;

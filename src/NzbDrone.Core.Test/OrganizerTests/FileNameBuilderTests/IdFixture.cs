@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                       .CreateNew()
                       .With(s => s.Title = "Series Title")
                       .With(s => s.ImdbId = "tt12345")
-                      .With(s => s.TvdbId = 12345)
+                      .With(s => s.BakaId = 12345)
                       .With(s => s.TvRageId = 54321)
                       .Build();
 
@@ -40,12 +40,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_add_tvdb_id()
+        public void should_add_baka_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TvdbId})";
+            _namingConfig.SeriesFolderFormat = "{Series Title} ({BakaId})";
 
             Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.TvdbId})");
+                   .Should().Be($"Series Title ({_series.BakaId})");
         }
 
         [Test]

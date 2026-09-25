@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         {
             _remoteChapter.ParsedChapterInfo.VolumeNumber = 10;
             _remoteChapter.MappedVolumeNumber = 5; // 10 -> 5 mapping
-            _searchCriteria.VolumeNumber = 10; // searching by tvdb 5 = 10 scene
+            _searchCriteria.VolumeNumber = 10; // searching by baka 5 = 10 scene
 
             Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
         }
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         {
             _remoteChapter.ParsedChapterInfo.VolumeNumber = 10;
             _remoteChapter.MappedVolumeNumber = 6; // 9 -> 5 mapping
-            _searchCriteria.VolumeNumber = 9; // searching by tvdb 5 = 9 scene
+            _searchCriteria.VolumeNumber = 9; // searching by baka 5 = 9 scene
 
             Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeFalse();
         }

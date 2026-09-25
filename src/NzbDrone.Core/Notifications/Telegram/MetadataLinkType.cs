@@ -12,9 +12,9 @@ namespace NzbDrone.Core.Notifications.Telegram
         [FieldOption(Label = "IMDb")]
         Imdb = 0,
 
-        // No preview data is supported for TheTVDB at this time
+        // No preview data is supported for TheBAKA at this time
         // [FieldOption(Label = "TVDb")]
-        // Tvdb = 1,
+        // Baka = 1,
 
         [FieldOption(Label = "TVMaze")]
         Tvmaze = 2,

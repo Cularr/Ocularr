@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Returns<int, int>((i, j) => _xemChapters.Where(d => d.VolumeNumber == j).ToList());
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
+                  .Setup(s => s.FindByBakaId(It.IsAny<int>()))
                   .Returns(new List<SceneMapping>());
 
             Mocker.GetMock<ISceneMappingService>()
@@ -596,12 +596,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             // Volume 1 chapters map to scene volume 2 (see WithChapters), so the scene
             // mapping must target scene volume 2 to survive the volume filter.
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
+                  .Setup(s => s.FindByBakaId(It.IsAny<int>()))
                   .Returns(new List<SceneMapping>
                   {
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
+                          BakaId = _xemSeries.BakaId,
                           SearchTerm = "Sonarrs Volume Title",
                           ParseTerm = "sonarrsvolumetitle",
                           VolumeNumber = 2,
@@ -628,12 +628,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
+                  .Setup(s => s.FindByBakaId(It.IsAny<int>()))
                   .Returns(new List<SceneMapping>
                   {
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
+                          BakaId = _xemSeries.BakaId,
                           SearchTerm = "Sonarrs Volume Title",
                           ParseTerm = "sonarrsvolumetitle",
                           VolumeNumber = 2,
@@ -641,7 +641,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       },
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
+                          BakaId = _xemSeries.BakaId,
                           SearchTerm = "Sonarrs Series Alias",
                           ParseTerm = "sonarrsseriesalias",
                           SearchMode = SearchMode.SearchTitle
@@ -732,7 +732,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.VolumeSearch(_xemSeries.Id, 7, false, false, true, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                  .Verify(v => v.FindByBakaId(_xemSeries.Id), Times.Once());
 
             allCriteria.Should().HaveCount(1);
             allCriteria.First().Should().BeOfType<VolumeSearchCriteria>();
@@ -745,18 +745,18 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             WithChapter(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
+                .Setup(s => s.FindByBakaId(It.IsAny<int>()))
                 .Returns(new List<SceneMapping>
                 {
                     new SceneMapping
                     {
-                        TvdbId = _xemSeries.TvdbId,
+                        BakaId = _xemSeries.BakaId,
                         SearchTerm = _xemSeries.Title,
                         ParseTerm = _xemSeries.Title,
                         FilterRegex = "(?i)-(BTN)$",
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
-                        SceneOrigin = "tvdb",
+                        SceneOrigin = "baka",
                         Type = "ServicesProvider"
                     }
                 });
@@ -766,7 +766,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.ChapterSearch(_xemChapters.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                .Verify(v => v.FindByBakaId(_xemSeries.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 
@@ -788,17 +788,17 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             WithChapter(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
+                .Setup(s => s.FindByBakaId(It.IsAny<int>()))
                 .Returns(new List<SceneMapping>
                 {
                     new SceneMapping
                     {
-                        TvdbId = _xemSeries.TvdbId,
+                        BakaId = _xemSeries.BakaId,
                         SearchTerm = "Sonarrs Title",
                         ParseTerm = _xemSeries.CleanTitle,
                         VolumeNumber = 1,
                         SceneVolumeNumber = 1,
-                        SceneOrigin = "tvdb",
+                        SceneOrigin = "baka",
                         Type = "ServicesProvider"
                     }
                 });
@@ -808,7 +808,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.ChapterSearch(_xemChapters.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                .Verify(v => v.FindByBakaId(_xemSeries.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 

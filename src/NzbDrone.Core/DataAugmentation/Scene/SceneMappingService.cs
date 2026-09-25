@@ -14,9 +14,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 {
     public interface ISceneMappingService
     {
-        List<string> GetSceneNames(int tvdbId, List<int> volumeNumbers, List<int> sceneVolumeNumbers);
-        int? FindTvdbId(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
-        List<SceneMapping> FindByTvdbId(int tvdbId);
+        List<string> GetSceneNames(int bakaId, List<int> volumeNumbers, List<int> sceneVolumeNumbers);
+        int? FindBakaId(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
+        List<SceneMapping> FindByBakaId(int bakaId);
         SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneVolumeNumber);
         int? GetSceneVolumeNumber(string seriesTitle, string releaseTitle);
     }
@@ -31,8 +31,8 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         private readonly IEnumerable<ISceneMappingProvider> _sceneMappingProviders;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
-        private readonly ICachedDictionary<List<SceneMapping>> _getTvdbIdCache;
-        private readonly ICachedDictionary<List<SceneMapping>> _findByTvdbIdCache;
+        private readonly ICachedDictionary<List<SceneMapping>> _getBakaIdCache;
+        private readonly ICachedDictionary<List<SceneMapping>> _findByBakaIdCache;
         private bool _updatedAfterStartup;
 
         public SceneMappingService(ISceneMappingRepository repository,
@@ -46,13 +46,13 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             _eventAggregator = eventAggregator;
             _logger = logger;
 
-            _getTvdbIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "tvdb_id");
-            _findByTvdbIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "find_tvdb_id");
+            _getBakaIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "baka_id");
+            _findByBakaIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "find_baka_id");
         }
 
-        public List<string> GetSceneNames(int tvdbId, List<int> volumeNumbers, List<int> sceneVolumeNumbers)
+        public List<string> GetSceneNames(int bakaId, List<int> volumeNumbers, List<int> sceneVolumeNumbers)
         {
-            var mappings = FindByTvdbId(tvdbId);
+            var mappings = FindByBakaId(bakaId);
 
             if (mappings == null)
             {
@@ -70,19 +70,19 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return names;
         }
 
-        public int? FindTvdbId(string seriesTitle, string releaseTitle, int sceneVolumeNumber)
+        public int? FindBakaId(string seriesTitle, string releaseTitle, int sceneVolumeNumber)
         {
-            return FindSceneMapping(seriesTitle, releaseTitle, sceneVolumeNumber)?.TvdbId;
+            return FindSceneMapping(seriesTitle, releaseTitle, sceneVolumeNumber)?.BakaId;
         }
 
-        public List<SceneMapping> FindByTvdbId(int tvdbId)
+        public List<SceneMapping> FindByBakaId(int bakaId)
         {
-            if (_findByTvdbIdCache.Count == 0)
+            if (_findByBakaIdCache.Count == 0)
             {
                 RefreshCache();
             }
 
-            var mappings = _findByTvdbIdCache.Find(tvdbId.ToString());
+            var mappings = _findByBakaIdCache.Find(bakaId.ToString());
 
             if (mappings == null)
             {
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
             mappings = FilterSceneMappings(mappings, sceneVolumeNumber);
 
-            var distinctMappings = mappings.DistinctBy(v => v.TvdbId).ToList();
+            var distinctMappings = mappings.DistinctBy(v => v.BakaId).ToList();
 
             if (distinctMappings.Count == 0)
             {
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             if (distinctMappings.Count == 1)
             {
                 var mapping = distinctMappings.First();
-                _logger.Debug("Found scene mapping for: {0}. TVDB ID for mapping: {1}", seriesTitle, mapping.TvdbId);
+                _logger.Debug("Found scene mapping for: {0}. BAKA ID for mapping: {1}", seriesTitle, mapping.BakaId);
                 return distinctMappings.First();
             }
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                             if (sceneMapping.Title.IsNullOrWhiteSpace() ||
                                 sceneMapping.SearchTerm.IsNullOrWhiteSpace())
                             {
-                                _logger.Warn("Invalid scene mapping found for: {0}, skipping", sceneMapping.TvdbId);
+                                _logger.Warn("Invalid scene mapping found for: {0}, skipping", sceneMapping.BakaId);
                                 return true;
                             }
 
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                         {
                             if (mapping.MappingId.IsNullOrWhiteSpace())
                             {
-                                _logger.Warn("Scene mapping with missing MappingId found for: {0} {1}, skipping", mapping.TvdbId, mapping.Title);
+                                _logger.Warn("Scene mapping with missing MappingId found for: {0} {1}, skipping", mapping.BakaId, mapping.Title);
                                 continue;
                             }
 
@@ -219,12 +219,12 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
         private List<SceneMapping> FindMappings(string seriesTitle, string releaseTitle)
         {
-            if (_getTvdbIdCache.Count == 0)
+            if (_getBakaIdCache.Count == 0)
             {
                 RefreshCache();
             }
 
-            var candidates = _getTvdbIdCache.Find(seriesTitle.CleanSeriesTitle());
+            var candidates = _getBakaIdCache.Find(seriesTitle.CleanSeriesTitle());
 
             if (candidates == null)
             {
@@ -258,8 +258,8 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         {
             var mappings = _repository.All().ToList();
 
-            _getTvdbIdCache.Update(mappings.GroupBy(v => v.ParseTerm).ToDictionary(v => v.Key, v => v.ToList()));
-            _findByTvdbIdCache.Update(mappings.GroupBy(v => v.TvdbId).ToDictionary(v => v.Key.ToString(), v => v.ToList()));
+            _getBakaIdCache.Update(mappings.GroupBy(v => v.ParseTerm).ToDictionary(v => v.Key, v => v.ToList()));
+            _findByBakaIdCache.Update(mappings.GroupBy(v => v.BakaId).ToDictionary(v => v.Key.ToString(), v => v.ToList()));
         }
 
         private List<SceneMapping> FilterSceneMappings(List<SceneMapping> candidates, string releaseTitle)
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
         public void Handle(SeriesRefreshStartingEvent message)
         {
-            if (message.ManualTrigger && (_findByTvdbIdCache.IsExpired(TimeSpan.FromMinutes(1)) || !_updatedAfterStartup))
+            if (message.ManualTrigger && (_findByBakaIdCache.IsExpired(TimeSpan.FromMinutes(1)) || !_updatedAfterStartup))
             {
                 UpdateMappings();
             }

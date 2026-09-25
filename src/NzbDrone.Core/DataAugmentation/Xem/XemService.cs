@@ -28,7 +28,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             _xemProxy = xemProxy;
             _seriesService = seriesService;
             _logger = logger;
-            _cache = cacheManager.GetCacheDictionary<bool>(GetType(), "mappedTvdbid");
+            _cache = cacheManager.GetCacheDictionary<bool>(GetType(), "mappedBakaid");
         }
 
         private void PerformUpdate(Series series)
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
             try
             {
-                var mappings = _xemProxy.GetSceneTvdbMappings(series.TvdbId);
+                var mappings = _xemProxy.GetSceneBakaMappings(series.BakaId);
 
                 if (!mappings.Any() && !series.UseSceneNumbering)
                 {
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
                 foreach (var mapping in mappings)
                 {
-                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", series, mapping.Tvdb.Volume, mapping.Tvdb.Chapter);
+                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", series, mapping.Baka.Volume, mapping.Baka.Chapter);
 
-                    var chapter = chapters.SingleOrDefault(e => e.VolumeNumber == mapping.Tvdb.Volume && e.ChapterNumber == mapping.Tvdb.Chapter);
+                    var chapter = chapters.SingleOrDefault(e => e.VolumeNumber == mapping.Baka.Volume && e.ChapterNumber == mapping.Baka.Chapter);
 
                     if (chapter == null)
                     {
-                        _logger.Debug("Information hasn't been added to TheTVDB yet, skipping");
+                        _logger.Debug("Information hasn't been added to TheBAKA yet, skipping");
                         continue;
                     }
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                         mapping.Scene.Volume == 0 &&
                         mapping.Scene.Chapter == 0)
                     {
-                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", series, mapping.Tvdb.Volume, mapping.Tvdb.Chapter);
+                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", series, mapping.Baka.Volume, mapping.Baka.Chapter);
                         continue;
                     }
 
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             }
         }
 
-        private void ExtrapolateMappings(Series series, List<Chapter> chapters, List<Model.XemSceneTvdbMapping> mappings)
+        private void ExtrapolateMappings(Series series, List<Chapter> chapters, List<Model.XemSceneBakaMapping> mappings)
         {
             var mappedChapters = chapters.Where(v => v.VolumeNumber != 0 && v.SceneChapterNumber.HasValue).ToList();
             var mappedVolumes = new HashSet<int>(mappedChapters.Select(v => v.VolumeNumber).Distinct());
@@ -105,11 +105,11 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             var sceneChapterMappings = mappings.ToLookup(v => v.Scene.Volume)
                                                .ToDictionary(v => v.Key, e => new HashSet<int>(e.Select(v => v.Scene.Chapter)));
 
-            var firstTvdbChapterByVolume = mappings.ToLookup(v => v.Tvdb.Volume)
-                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Tvdb.Chapter));
+            var firstBakaChapterByVolume = mappings.ToLookup(v => v.Baka.Volume)
+                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Baka.Chapter));
 
             var lastSceneVolume = mappings.Select(v => v.Scene.Volume).Max();
-            var lastTvdbVolume = mappings.Select(v => v.Tvdb.Volume).Max();
+            var lastBakaVolume = mappings.Select(v => v.Baka.Volume).Max();
 
             // Mark all chapters not on the xem as unverified.
             foreach (var chapter in chapters)
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 if (mappedVolumes.Contains(chapter.VolumeNumber))
                 {
                     // Mark if a mapping exists for an earlier chapter in this volume.
-                    if (firstTvdbChapterByVolume[chapter.VolumeNumber] <= chapter.ChapterNumber)
+                    if (firstBakaChapterByVolume[chapter.VolumeNumber] <= chapter.ChapterNumber)
                     {
                         chapter.UnverifiedSceneNumbering = true;
                         continue;
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                         continue;
                     }
                 }
-                else if (lastSceneVolume != lastTvdbVolume && chapter.VolumeNumber > lastTvdbVolume)
+                else if (lastSceneVolume != lastBakaVolume && chapter.VolumeNumber > lastBakaVolume)
                 {
                     chapter.UnverifiedSceneNumbering = true;
                 }
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                     continue;
                 }
 
-                if (chapter.VolumeNumber < lastTvdbVolume)
+                if (chapter.VolumeNumber < lastBakaVolume)
                 {
                     continue;
                 }
@@ -169,31 +169,31 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                     continue;
                 }
 
-                var volumeMappings = mappings.Where(v => v.Tvdb.Volume == chapter.VolumeNumber).ToList();
-                if (volumeMappings.Any(v => v.Tvdb.Chapter >= chapter.ChapterNumber))
+                var volumeMappings = mappings.Where(v => v.Baka.Volume == chapter.VolumeNumber).ToList();
+                if (volumeMappings.Any(v => v.Baka.Chapter >= chapter.ChapterNumber))
                 {
                     continue;
                 }
 
                 if (volumeMappings.Any())
                 {
-                    var lastChapterMapping = volumeMappings.OrderBy(v => v.Tvdb.Chapter).Last();
+                    var lastChapterMapping = volumeMappings.OrderBy(v => v.Baka.Chapter).Last();
                     var lastSceneVolumeMapping = mappings.Where(v => v.Scene.Volume == lastChapterMapping.Scene.Volume).OrderBy(v => v.Scene.Chapter).Last();
 
-                    if (lastSceneVolumeMapping.Tvdb.Volume == 0)
+                    if (lastSceneVolumeMapping.Baka.Volume == 0)
                     {
                         continue;
                     }
 
-                    var offset = chapter.ChapterNumber - lastChapterMapping.Tvdb.Chapter;
+                    var offset = chapter.ChapterNumber - lastChapterMapping.Baka.Chapter;
 
                     chapter.SceneVolumeNumber = lastChapterMapping.Scene.Volume;
                     chapter.SceneChapterNumber = lastChapterMapping.Scene.Chapter + offset;
                     chapter.SceneAbsoluteChapterNumber = lastChapterMapping.Scene.Absolute + offset;
                 }
-                else if (lastTvdbVolume != lastSceneVolume)
+                else if (lastBakaVolume != lastSceneVolume)
                 {
-                    var offset = chapter.VolumeNumber - lastTvdbVolume;
+                    var offset = chapter.VolumeNumber - lastBakaVolume;
 
                     chapter.SceneVolumeNumber = lastSceneVolume + offset;
                     chapter.SceneChapterNumber = chapter.ChapterNumber;
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
         public List<SceneMapping> GetSceneMappings()
         {
-            var mappings = _xemProxy.GetSceneTvdbNames();
+            var mappings = _xemProxy.GetSceneBakaNames();
 
             return mappings;
         }
@@ -245,9 +245,9 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 return;
             }
 
-            if (!_cache.Find(message.Series.TvdbId.ToString()) && !message.Series.UseSceneNumbering)
+            if (!_cache.Find(message.Series.BakaId.ToString()) && !message.Series.UseSceneNumbering)
             {
-                _logger.Debug("Scene numbering is not available for {0} [{1}]", message.Series.Title, message.Series.TvdbId);
+                _logger.Debug("Scene numbering is not available for {0} [{1}]", message.Series.Title, message.Series.BakaId);
                 return;
             }
 

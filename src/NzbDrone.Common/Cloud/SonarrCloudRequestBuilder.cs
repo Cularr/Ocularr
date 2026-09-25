@@ -5,7 +5,7 @@ namespace NzbDrone.Common.Cloud
     public interface ISonarrCloudRequestBuilder
     {
         IHttpRequestBuilderFactory Services { get; }
-        IHttpRequestBuilderFactory SkyHookTvdb { get; }
+        IHttpRequestBuilderFactory SkyHookBaka { get; }
     }
 
     public class SonarrCloudRequestBuilder : ISonarrCloudRequestBuilder
@@ -15,13 +15,13 @@ namespace NzbDrone.Common.Cloud
             Services = new HttpRequestBuilder("https://services.sonarr.tv/v1/")
                 .CreateFactory();
 
-            SkyHookTvdb = new HttpRequestBuilder("https://skyhook.sonarr.tv/v1/tvdb/{route}/{language}/")
+            SkyHookBaka = new HttpRequestBuilder("https://skyhook.sonarr.tv/v1/baka/{route}/{language}/")
                 .SetSegment("language", "en")
                 .CreateFactory();
         }
 
         public IHttpRequestBuilderFactory Services { get; }
 
-        public IHttpRequestBuilderFactory SkyHookTvdb { get; }
+        public IHttpRequestBuilderFactory SkyHookBaka { get; }
     }
 }

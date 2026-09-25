@@ -164,7 +164,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var dict = new Dictionary<SceneVolumeMapping, SceneVolumeMapping>();
 
-            var sceneMappings = _sceneMapping.FindByTvdbId(series.TvdbId);
+            var sceneMappings = _sceneMapping.FindByBakaId(series.BakaId);
 
             // Group the chapter by SceneVolumeNumber/VolumeNumber, in 99% of cases this will result in 1 groupedChapter
             var groupedChapters = chapters.ToLookup(v => ((v.SceneVolumeNumber ?? v.VolumeNumber) * 100000) + v.VolumeNumber);
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var dict = new Dictionary<SceneChapterMapping, SceneChapterMapping>();
 
-            var sceneMappings = _sceneMapping.FindByTvdbId(series.TvdbId);
+            var sceneMappings = _sceneMapping.FindByBakaId(series.BakaId);
 
             var chapterMappings = GetSceneChapterMappings(series, chapter, sceneMappings);
 
@@ -253,13 +253,13 @@ namespace NzbDrone.Core.IndexerSearch
                 var mappingSceneVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative();
                 var mappingVolumeNumber = sceneMapping.VolumeNumber.NonNegative();
 
-                // Select scene or tvdb on the chapter
+                // Select scene or baka on the chapter
                 var mappedVolumeNumber = ignoreSceneNumbering ? chapter.VolumeNumber : (chapter.SceneVolumeNumber ?? chapter.VolumeNumber);
                 var releaseVolumeNumber = sceneMapping.SceneVolumeNumber.NonNegative() ?? mappedVolumeNumber;
 
                 if (mappingSceneVolumeNumber.HasValue)
                 {
-                    // Apply the alternative mapping (release to scene/tvdb)
+                    // Apply the alternative mapping (release to scene/baka)
                     var mappedAltVolumeNumber = sceneMapping.VolumeNumber.NonNegative() ?? sceneMapping.SceneVolumeNumber.NonNegative() ?? mappedVolumeNumber;
 
                     // Check if the mapping applies to the current volume
@@ -498,7 +498,7 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Series = series;
-            spec.SceneTitles = _sceneMapping.GetSceneNames(series.TvdbId,
+            spec.SceneTitles = _sceneMapping.GetSceneNames(series.BakaId,
                                                            chapters.Select(e => e.VolumeNumber).Distinct().ToList(),
                                                            chapters.Select(e => e.SceneVolumeNumber ?? e.VolumeNumber).Distinct().ToList());
 

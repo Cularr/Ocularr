@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            // FileList has absolute releases in E01 format but also release sin S01E01 format, likely by imdb numbering but we only have tvdb numbering... so we try those as fallback to abs.
+            // FileList has absolute releases in E01 format but also release sin S01E01 format, likely by imdb numbering but we only have baka numbering... so we try those as fallback to abs.
             pageableRequests.AddTier();
 
             pageableRequests.AddTier();

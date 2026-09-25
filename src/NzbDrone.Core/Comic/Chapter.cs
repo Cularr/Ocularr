@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Comic
         public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
 
         public int SeriesId { get; set; }
-        public int TvdbId { get; set; } // Rename to MBId or ForeignId
+        public int BakaId { get; set; } // Rename to MBId or ForeignId
 
         // Remap to chapter file id
         public int ChapterFileId { get; set; }

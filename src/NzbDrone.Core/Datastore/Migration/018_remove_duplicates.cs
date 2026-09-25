@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void RemoveDuplicates(IDbConnection conn, IDbTransaction tran)
         {
-            RemoveDuplicateSeries<int>(conn, tran, "TvdbId");
+            RemoveDuplicateSeries<int>(conn, tran, "BakaId");
             RemoveDuplicateSeries<string>(conn, tran, "TitleSlug");
 
             var duplicatedChapters = GetDuplicates<int>(conn, tran, "Chapters", "TvDbChapterId");

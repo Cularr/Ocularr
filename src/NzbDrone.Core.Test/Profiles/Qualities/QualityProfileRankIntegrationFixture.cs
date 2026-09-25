@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.Qualities
                 SortTitle = slug,
                 TitleSlug = slug,
                 Path = $"/series/{slug}",
-                TvdbId = RandomNumber,
+                BakaId = RandomNumber,
                 QualityProfileId = profileId
             };
 

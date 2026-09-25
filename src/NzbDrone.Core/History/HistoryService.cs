@@ -169,7 +169,7 @@ namespace NzbDrone.Core.History
                 history.Data.Add("Size", message.Chapter.Release.Size.ToString());
                 history.Data.Add("DownloadUrl", message.Chapter.Release.DownloadUrl);
                 history.Data.Add("Guid", message.Chapter.Release.Guid);
-                history.Data.Add("TvdbId", message.Chapter.Release.TvdbId.ToString());
+                history.Data.Add("BakaId", message.Chapter.Release.BakaId.ToString());
                 history.Data.Add("TvRageId", message.Chapter.Release.TvRageId.ToString());
                 history.Data.Add("ImdbId", message.Chapter.Release.ImdbId);
                 history.Data.Add("Protocol", ((int)message.Chapter.Release.DownloadProtocol).ToString());

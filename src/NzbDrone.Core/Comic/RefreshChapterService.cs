@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Comic
                     }
 
                     chapterToUpdate.SeriesId = series.Id;
-                    chapterToUpdate.TvdbId = chapter.TvdbId;
+                    chapterToUpdate.BakaId = chapter.BakaId;
                     chapterToUpdate.ChapterNumber = chapter.ChapterNumber;
                     chapterToUpdate.VolumeNumber = chapter.VolumeNumber;
                     chapterToUpdate.AbsoluteChapterNumber = chapter.AbsoluteChapterNumber;
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Comic
                     chapterToUpdate.Ratings = chapter.Ratings;
                     chapterToUpdate.Images = chapter.Images;
 
-                    // TheTVDB has a severe lack of volume/series finales, this helps smooth out that limitation so they can be displayed in the UI
+                    // TheBAKA has a severe lack of volume/series finales, this helps smooth out that limitation so they can be displayed in the UI
                     if (series.Status == SeriesStatusType.Ended &&
                         chapterToUpdate.FinaleType == null &&
                         chapterToUpdate.VolumeNumber > 0 &&
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Comic
             {
                 if (hasExisting)
                 {
-                    _logger.Warn("Show {0} ({1}) had {2} old chapters appear, please check monitored status.", series.TvdbId, series.Title, oldChapters.Count);
+                    _logger.Warn("Show {0} ({1}) had {2} old chapters appear, please check monitored status.", series.BakaId, series.Title, oldChapters.Count);
                 }
                 else
                 {
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Comic
                         }
                     }
 
-                    _logger.Warn("Show {0} ({1}) had {2} old chapters appear, unmonitored released chapters to prevent unexpected downloads.", series.TvdbId, series.Title, oldChapters.Count);
+                    _logger.Warn("Show {0} ({1}) had {2} old chapters appear, unmonitored released chapters to prevent unexpected downloads.", series.BakaId, series.Title, oldChapters.Count);
                 }
             }
         }

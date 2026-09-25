@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 
             Subject.PageSize = 100;
 
-            _series = new Series { TvdbId = 433335 };
+            _series = new Series { BakaId = 433335 };
         }
 
         private SingleChapterSearchCriteria SingleChapter(int volumeNumber, params int[] chapterNumbers)
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         }
 
         [Test]
-        public void should_not_search_without_a_tvdb_or_tvrage_id()
+        public void should_not_search_without_a_baka_or_tvrage_id()
         {
-            _series.TvdbId = 0;
+            _series.BakaId = 0;
 
             var results = Subject.GetSearchRequests(SingleChapter(1, 99));
 

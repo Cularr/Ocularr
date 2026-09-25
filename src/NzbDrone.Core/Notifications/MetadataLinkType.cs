@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Notifications
         Imdb = 0,
 
         [FieldOption(Label = "TVDb")]
-        Tvdb = 1,
+        Baka = 1,
 
         [FieldOption(Label = "TVMaze")]
         Tvmaze = 2,

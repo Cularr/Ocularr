@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("ImportListItems")
                 .WithColumn("ImportListId").AsInt32()
                 .WithColumn("Title").AsString()
-                .WithColumn("TvdbId").AsInt32()
+                .WithColumn("BakaId").AsInt32()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("TmdbId").AsInt32().Nullable()
                 .WithColumn("ImdbId").AsString().Nullable()

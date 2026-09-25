@@ -12,8 +12,8 @@ namespace NzbDrone.Core.DataAugmentation.Xem
     public interface IXemProxy
     {
         List<int> GetXemSeriesIds();
-        List<XemSceneTvdbMapping> GetSceneTvdbMappings(int id);
-        List<SceneMapping> GetSceneTvdbNames();
+        List<XemSceneBakaMapping> GetSceneBakaMappings(int id);
+        List<SceneMapping> GetSceneBakaNames();
     }
 
     public class XemProxy : IXemProxy
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
         private readonly IHttpClient _httpClient;
         private readonly IHttpRequestBuilderFactory _xemRequestBuilder;
 
-        private static readonly string[] IgnoredErrors = { "no single connection", "no show with the tvdb_id" };
+        private static readonly string[] IgnoredErrors = { "no single connection", "no show with the baka_id" };
 
         public XemProxy(IHttpClient httpClient, Logger logger)
         {
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             _logger = logger;
 
             _xemRequestBuilder = new HttpRequestBuilder(ROOT_URL)
-                .AddSuffixQueryParam("origin", "tvdb")
+                .AddSuffixQueryParam("origin", "baka")
                 .CreateFactory();
         }
 
@@ -49,13 +49,13 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
             return response.Data.Select(d =>
             {
-                int.TryParse(d, out var tvdbId);
+                int.TryParse(d, out var bakaId);
 
-                return tvdbId;
+                return bakaId;
             }).Where(t => t > 0).ToList();
         }
 
-        public List<XemSceneTvdbMapping> GetSceneTvdbMappings(int id)
+        public List<XemSceneBakaMapping> GetSceneBakaMappings(int id)
         {
             _logger.Debug("Fetching Mappings for: {0}", id);
 
@@ -64,12 +64,12 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                                             .AddQueryParam("id", id)
                                             .Build();
 
-            var response = _httpClient.Get<XemResult<List<XemSceneTvdbMapping>>>(request).Resource;
+            var response = _httpClient.Get<XemResult<List<XemSceneBakaMapping>>>(request).Resource;
 
             return response.Data.Where(c => c.Scene != null).ToList();
         }
 
-        public List<SceneMapping> GetSceneTvdbNames()
+        public List<SceneMapping> GetSceneBakaNames()
         {
             _logger.Debug("Fetching alternate names");
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                                        Title = n.Key,
                                        SearchTerm = n.Key,
                                        SceneVolumeNumber = volumeNumber,
-                                       TvdbId = series.Key
+                                       BakaId = series.Key
                                    });
                     }
                 }

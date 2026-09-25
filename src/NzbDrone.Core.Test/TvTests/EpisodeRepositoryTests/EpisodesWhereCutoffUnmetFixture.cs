@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
                                               .BuildNew();
 
             _unmonitoredSeries = Builder<Series>.CreateNew()
-                                                .With(s => s.TvdbId = RandomNumber)
+                                                .With(s => s.BakaId = RandomNumber)
                                                 .With(s => s.Runtime = 30)
                                                 .With(s => s.Monitored = false)
                                                 .With(s => s.TitleSlug = "Title2")

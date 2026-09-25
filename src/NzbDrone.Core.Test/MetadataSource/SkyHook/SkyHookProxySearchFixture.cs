@@ -29,9 +29,9 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("M*A*S*H", "M*A*S*H")]
 
         // [TestCase("imdb:tt0436992", "Doctor Who (2005)")]
-        [TestCase("tvdb:78804", "Doctor Who (2005)")]
-        [TestCase("tvdbid:78804", "Doctor Who (2005)")]
-        [TestCase("tvdbid: 78804 ", "Doctor Who (2005)")]
+        [TestCase("baka:78804", "Doctor Who (2005)")]
+        [TestCase("bakaid:78804", "Doctor Who (2005)")]
+        [TestCase("bakaid: 78804 ", "Doctor Who (2005)")]
         public void successful_search(string title, string expected)
         {
             var result = Subject.SearchForNewSeries(title);
@@ -67,11 +67,11 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             ExceptionVerification.IgnoreWarns();
         }
 
-        [TestCase("tvdbid:")]
-        [TestCase("tvdbid: 99999999999999999999")]
-        [TestCase("tvdbid: 0")]
-        [TestCase("tvdbid: -12")]
-        [TestCase("tvdbid:289578")]
+        [TestCase("bakaid:")]
+        [TestCase("bakaid: 99999999999999999999")]
+        [TestCase("bakaid: 0")]
+        [TestCase("bakaid: -12")]
+        [TestCase("bakaid:289578")]
         [TestCase("adjalkwdjkalwdjklawjdlKAJD")]
         public void no_search_result(string term)
         {
@@ -81,22 +81,22 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             ExceptionVerification.IgnoreWarns();
         }
 
-        [TestCase("tvdbid:78804")]
+        [TestCase("bakaid:78804")]
         [TestCase("Doctor Who")]
         public void should_return_existing_series_if_found(string term)
         {
-            const int tvdbId = 78804;
+            const int bakaId = 78804;
             var existingSeries = new Series
             {
-                TvdbId = tvdbId
+                BakaId = bakaId
             };
 
-            Mocker.GetMock<ISeriesService>().Setup(c => c.FindByTvdbId(tvdbId)).Returns(existingSeries);
+            Mocker.GetMock<ISeriesService>().Setup(c => c.FindByBakaId(bakaId)).Returns(existingSeries);
 
-            var result = Subject.SearchForNewSeries("tvdbid: " + tvdbId);
+            var result = Subject.SearchForNewSeries("bakaid: " + bakaId);
 
             result.Should().Contain(existingSeries);
-            result.Should().ContainSingle(c => c.TvdbId == tvdbId);
+            result.Should().ContainSingle(c => c.BakaId == bakaId);
         }
     }
 }

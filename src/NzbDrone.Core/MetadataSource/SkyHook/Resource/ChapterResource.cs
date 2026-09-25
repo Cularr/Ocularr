@@ -4,7 +4,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
 {
     public class ChapterResource
     {
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
         public int VolumeNumber { get; set; }
         public int ChapterNumber { get; set; }
         public int? AbsoluteChapterNumber { get; set; }

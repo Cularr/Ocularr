@@ -11,7 +11,7 @@ namespace Sonarr.Api.V5.Chapters
     public class ChapterResource : RestResource
     {
         public int SeriesId { get; set; }
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
         public int ChapterFileId { get; set; }
         public int VolumeNumber { get; set; }
         public int ChapterNumber { get; set; }
@@ -50,7 +50,7 @@ namespace Sonarr.Api.V5.Chapters
                 Id = model.Id,
 
                 SeriesId = model.SeriesId,
-                TvdbId = model.TvdbId,
+                BakaId = model.BakaId,
                 ChapterFileId = model.ChapterFileId,
                 VolumeNumber = model.VolumeNumber,
                 ChapterNumber = model.ChapterNumber,

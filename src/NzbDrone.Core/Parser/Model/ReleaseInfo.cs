@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Parser.Model
         public int IndexerPriority { get; set; }
         public int VolumeSearchMaximumSingleChapterAge { get; set; }
         public DownloadProtocol DownloadProtocol { get; set; }
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
         public int TvRageId { get; set; }
         public string ImdbId { get; set; }
         public DateTime PublishDate { get; set; }
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Parser.Model
                     stringBuilder.AppendLine("Indexer: " + Indexer ?? "Empty");
                     stringBuilder.AppendLine("CommentUrl: " + CommentUrl ?? "Empty");
                     stringBuilder.AppendLine("DownloadProtocol: " + DownloadProtocol ?? "Empty");
-                    stringBuilder.AppendLine("TvdbId: " + TvdbId ?? "Empty");
+                    stringBuilder.AppendLine("BakaId: " + BakaId ?? "Empty");
                     stringBuilder.AppendLine("TvRageId: " + TvRageId ?? "Empty");
                     stringBuilder.AppendLine("ImdbId: " + ImdbId ?? "Empty");
                     stringBuilder.AppendLine("PublishDate: " + PublishDate ?? "Empty");

@@ -165,10 +165,10 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 tvShow.Add(new XElement("plot", series.Overview));
                 tvShow.Add(new XElement("mpaa", series.ContentRating));
-                tvShow.Add(new XElement("id", series.TvdbId));
+                tvShow.Add(new XElement("id", series.BakaId));
 
-                var uniqueId = new XElement("uniqueid", series.TvdbId);
-                uniqueId.SetAttributeValue("type", "tvdb");
+                var uniqueId = new XElement("uniqueid", series.BakaId);
+                uniqueId.SetAttributeValue("type", "baka");
                 uniqueId.SetAttributeValue("default", true);
                 tvShow.Add(uniqueId);
 
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     xmlResult += Environment.NewLine;
                 }
 
-                xmlResult += "https://www.thetvdb.com/?tab=series&id=" + series.TvdbId;
+                xmlResult += "https://www.thebaka.com/?tab=series&id=" + series.BakaId;
             }
 
             return xmlResult.IsNullOrWhiteSpace() ? null : new MetadataFileResult("tvshow.nfo", xmlResult);
@@ -326,10 +326,10 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     details.Add(new XElement("displaychapter", chapter.ReleasedBeforeChapterNumber ?? -1));
                 }
 
-                var tvdbId = new XElement("uniqueid", chapter.TvdbId);
-                tvdbId.SetAttributeValue("type", "tvdb");
-                tvdbId.SetAttributeValue("default", true);
-                details.Add(tvdbId);
+                var bakaId = new XElement("uniqueid", chapter.BakaId);
+                bakaId.SetAttributeValue("type", "baka");
+                bakaId.SetAttributeValue("default", true);
+                details.Add(bakaId);
 
                 var sonarrId = new XElement("uniqueid", chapter.Id);
                 sonarrId.SetAttributeValue("type", "sonarr");
@@ -417,8 +417,8 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 }
 
                 // Todo: get guest stars, writer and director
-                // details.Add(new XElement("credits", tvdbChapter.Writer.FirstOrDefault()));
-                // details.Add(new XElement("director", tvdbChapter.Directors.FirstOrDefault()));
+                // details.Add(new XElement("credits", bakaChapter.Writer.FirstOrDefault()));
+                // details.Add(new XElement("director", bakaChapter.Directors.FirstOrDefault()));
 
                 details.WriteTo(xw);
             }

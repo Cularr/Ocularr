@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Delete.Table("SceneMappings");
 
             Create.TableForModel("SceneMappings")
-                  .WithColumn("TvdbId").AsInt32()
+                  .WithColumn("BakaId").AsInt32()
                   .WithColumn("VolumeNumber").AsInt32()
                   .WithColumn("SearchTerm").AsString()
                   .WithColumn("ParseTerm").AsString();

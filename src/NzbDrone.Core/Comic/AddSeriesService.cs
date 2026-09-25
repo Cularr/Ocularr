@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Comic
         {
             var added = DateTime.UtcNow;
             var seriesToAdd = new List<Series>();
-            var existingSeriesTvdbIds = _seriesService.AllSeriesTvdbIds();
+            var existingSeriesBakaIds = _seriesService.AllSeriesBakaIds();
 
             foreach (var s in newSeries)
             {
@@ -76,22 +76,22 @@ namespace NzbDrone.Core.Comic
                     var series = AddSkyhookData(s);
                     series = SetPropertiesAndValidate(series);
                     series.Added = added;
-                    if (existingSeriesTvdbIds.ContainsValue(series.TvdbId))
+                    if (existingSeriesBakaIds.ContainsValue(series.BakaId))
                     {
-                        _logger.Debug("TVDB ID {0} was not added due to validation failure: Series {1} already exists in database", s.TvdbId, s);
+                        _logger.Debug("BAKA ID {0} was not added due to validation failure: Series {1} already exists in database", s.BakaId, s);
                         continue;
                     }
 
-                    if (seriesToAdd.Any(f => f.TvdbId == series.TvdbId))
+                    if (seriesToAdd.Any(f => f.BakaId == series.BakaId))
                     {
-                        _logger.Trace("TVDB ID {0} was already added from another import list, not adding series {1} again", s.TvdbId, s);
+                        _logger.Trace("BAKA ID {0} was already added from another import list, not adding series {1} again", s.BakaId, s);
                         continue;
                     }
 
                     var duplicateSlug = seriesToAdd.FirstOrDefault(f => f.TitleSlug == series.TitleSlug);
                     if (duplicateSlug != null)
                     {
-                        _logger.Debug("TVDB ID {0} was not added due to validation failure: Duplicate Slug {1} used by series {2}", s.TvdbId, s.TitleSlug, duplicateSlug.TvdbId);
+                        _logger.Debug("BAKA ID {0} was not added due to validation failure: Duplicate Slug {1} used by series {2}", s.BakaId, s.TitleSlug, duplicateSlug.BakaId);
                         continue;
                     }
 
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Comic
                         throw;
                     }
 
-                    _logger.Debug("Series {0} with TVDB ID {1} was not added due to validation failures. {2}", s, s.TvdbId, ex.Message);
+                    _logger.Debug("Series {0} with BAKA ID {1} was not added due to validation failures. {2}", s, s.BakaId, ex.Message);
                 }
             }
 
@@ -117,15 +117,15 @@ namespace NzbDrone.Core.Comic
 
             try
             {
-                tuple = _seriesInfo.GetSeriesInfo(newSeries.TvdbId);
+                tuple = _seriesInfo.GetSeriesInfo(newSeries.BakaId);
             }
             catch (SeriesNotFoundException)
             {
-                _logger.Error("Series {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newSeries, newSeries.TvdbId, newSeries.Path);
+                _logger.Error("Series {0} with BAKA ID {1} was not found, it may have been removed from TheBAKA. Path: {2}", newSeries, newSeries.BakaId, newSeries.Path);
 
                 throw new ValidationException(new List<ValidationFailure>
                                               {
-                                                  new ValidationFailure("TvdbId", $"A series with this ID was not found. Path: {newSeries.Path}", newSeries.TvdbId)
+                                                  new ValidationFailure("BakaId", $"A series with this ID was not found. Path: {newSeries.Path}", newSeries.BakaId)
                                               });
             }
 
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Comic
             }
 
             newSeries.CleanTitle = newSeries.Title.CleanSeriesTitle();
-            newSeries.SortTitle = SeriesTitleNormalizer.Normalize(newSeries.Title, newSeries.TvdbId);
+            newSeries.SortTitle = SeriesTitleNormalizer.Normalize(newSeries.Title, newSeries.BakaId);
             newSeries.Added = DateTime.UtcNow;
 
             if (newSeries.AddOptions != null && newSeries.AddOptions.Monitor == MonitorTypes.None)

@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("LastSyncListInfo").AsString().Nullable();
 
             Create.TableForModel("ImportListExclusions")
-                  .WithColumn("TvdbId").AsString().NotNullable().Unique()
+                  .WithColumn("BakaId").AsString().NotNullable().Unique()
                   .WithColumn("Title").AsString().NotNullable();
         }
     }

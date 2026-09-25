@@ -50,14 +50,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_parse_concatenated_title()
         {
-            var series = new Series { TvdbId = 100 };
+            var series = new Series { BakaId = 100 };
             Mocker.GetMock<ISeriesService>().Setup(v => v.FindByTitle("Welcome")).Returns(series);
-            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
+            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindBakaId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
 
             var result = Subject.GetSeries("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
 
             result.Should().NotBeNull();
-            result.TvdbId.Should().Be(100);
+            result.BakaId.Should().Be(100);
         }
     }
 }

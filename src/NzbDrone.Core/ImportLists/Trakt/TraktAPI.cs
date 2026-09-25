@@ -9,7 +9,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public string Slug { get; set; }
         public string Imdb { get; set; }
         public int? Tmdb { get; set; }
-        public int? Tvdb { get; set; }
+        public int? Baka { get; set; }
     }
 
     public class TraktSeriesResource

@@ -80,7 +80,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedChapterInfo == null || parsedChapterInfo.IsPossibleSpecialChapter)
                     {
-                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
+                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, report.Title, report.BakaId, report.TvRageId, report.ImdbId, searchCriteria);
 
                         if (specialChapterInfo != null)
                         {
@@ -96,17 +96,17 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedChapterInfo != null && !parsedChapterInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
+                        var remoteChapter = _parsingService.Map(parsedChapterInfo, report.BakaId, report.TvRageId, report.ImdbId, searchCriteria);
                         remoteChapter.Release = report;
                         remoteChapter.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
                         if (remoteChapter.Series == null)
                         {
-                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
+                            var matchingBakaId = _sceneMappingService.FindBakaId(parsedChapterInfo.SeriesTitle, parsedChapterInfo.ReleaseTitle, parsedChapterInfo.VolumeNumber ?? -1);
 
-                            if (matchingTvdbId.HasValue)
+                            if (matchingBakaId.HasValue)
                             {
-                                decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedChapterInfo.SeriesTitle} matches an alias for series with TVDB ID: {matchingTvdbId}"));
+                                decision = new DownloadDecision(remoteChapter, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedChapterInfo.SeriesTitle} matches an alias for series with BAKA ID: {matchingBakaId}"));
                             }
                             else
                             {

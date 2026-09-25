@@ -236,13 +236,13 @@ namespace NzbDrone.Integration.Test
             Assert.Fail("Timed on wait");
         }
 
-        public SeriesResource EnsureSeries(int tvdbId, string seriesTitle, bool? monitored = null)
+        public SeriesResource EnsureSeries(int bakaId, string seriesTitle, bool? monitored = null)
         {
-            var result = Series.All().FirstOrDefault(v => v.TvdbId == tvdbId);
+            var result = Series.All().FirstOrDefault(v => v.BakaId == bakaId);
 
             if (result == null)
             {
-                var lookup = Series.Lookup("tvdb:" + tvdbId);
+                var lookup = Series.Lookup("baka:" + bakaId);
                 var series = lookup.First();
                 series.QualityProfileId = 1;
                 series.Path = Path.Combine(SeriesRootFolder, series.Title);
@@ -285,9 +285,9 @@ namespace NzbDrone.Integration.Test
             return result;
         }
 
-        public void EnsureNoSeries(int tvdbId, string seriesTitle)
+        public void EnsureNoSeries(int bakaId, string seriesTitle)
         {
-            var result = Series.All().FirstOrDefault(v => v.TvdbId == tvdbId);
+            var result = Series.All().FirstOrDefault(v => v.BakaId == bakaId);
 
             if (result != null)
             {

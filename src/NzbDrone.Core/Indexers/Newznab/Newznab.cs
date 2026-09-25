@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 }
 
                 if (capabilities.SupportedTvSearchParameters != null &&
-                    new[] { "q", "tvdbid", "rid" }.Any(v => capabilities.SupportedTvSearchParameters.Contains(v)) &&
+                    new[] { "q", "bakaid", "rid" }.Any(v => capabilities.SupportedTvSearchParameters.Contains(v)) &&
                     new[] { "volume", "ep" }.All(v => capabilities.SupportedTvSearchParameters.Contains(v)))
                 {
                     return null;

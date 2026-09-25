@@ -19,14 +19,14 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
     {
         private Series _series;
         private List<int> _theXemSeriesIds;
-        private List<XemSceneTvdbMapping> _theXemTvdbMappings;
+        private List<XemSceneBakaMapping> _theXemBakaMappings;
         private List<Chapter> _chapters;
 
         [SetUp]
         public void SetUp()
         {
             _series = Builder<Series>.CreateNew()
-                .With(v => v.TvdbId = 10)
+                .With(v => v.BakaId = 10)
                 .With(v => v.UseSceneNumbering = false)
                 .BuildNew();
 
@@ -35,10 +35,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
                   .Setup(v => v.GetXemSeriesIds())
                   .Returns(_theXemSeriesIds);
 
-            _theXemTvdbMappings = new List<XemSceneTvdbMapping>();
+            _theXemBakaMappings = new List<XemSceneBakaMapping>();
             Mocker.GetMock<IXemProxy>()
-                  .Setup(v => v.GetSceneTvdbMappings(10))
-                  .Returns(_theXemTvdbMappings);
+                  .Setup(v => v.GetSceneBakaMappings(10))
+                  .Returns(_theXemBakaMappings);
 
             _chapters = new List<Chapter>();
             _chapters.Add(new Chapter { VolumeNumber = 1, ChapterNumber = 1 });
@@ -56,17 +56,17 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
                   .Returns(_chapters);
         }
 
-        private void GivenTvdbMappings()
+        private void GivenBakaMappings()
         {
             _theXemSeriesIds.Add(10);
 
-            AddTvdbMapping(1, 1, 1, 1, 1, 1); // 1x01 -> 1x01
-            AddTvdbMapping(2, 1, 2, 2, 1, 2); // 1x02 -> 1x02
-            AddTvdbMapping(3, 2, 1, 3, 2, 1); // 2x01 -> 2x01
-            AddTvdbMapping(4, 2, 2, 4, 2, 2); // 2x02 -> 2x02
-            AddTvdbMapping(5, 2, 3, 5, 2, 3); // 2x03 -> 2x03
-            AddTvdbMapping(6, 3, 1, 6, 2, 4); // 3x01 -> 2x04
-            AddTvdbMapping(7, 3, 2, 7, 2, 5); // 3x02 -> 2x05
+            AddBakaMapping(1, 1, 1, 1, 1, 1); // 1x01 -> 1x01
+            AddBakaMapping(2, 1, 2, 2, 1, 2); // 1x02 -> 1x02
+            AddBakaMapping(3, 2, 1, 3, 2, 1); // 2x01 -> 2x01
+            AddBakaMapping(4, 2, 2, 4, 2, 2); // 2x02 -> 2x02
+            AddBakaMapping(5, 2, 3, 5, 2, 3); // 2x03 -> 2x03
+            AddBakaMapping(6, 3, 1, 6, 2, 4); // 3x01 -> 2x04
+            AddBakaMapping(7, 3, 2, 7, 2, 5); // 3x02 -> 2x05
         }
 
         private void GivenExistingMapping()
@@ -89,12 +89,12 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
             _chapters[6].SceneChapterNumber = 1;
         }
 
-        private void AddTvdbMapping(int sceneAbsolute, int sceneVolume, int sceneChapter, int tvdbAbsolute, int tvdbVolume, int tvdbChapter)
+        private void AddBakaMapping(int sceneAbsolute, int sceneVolume, int sceneChapter, int bakaAbsolute, int bakaVolume, int bakaChapter)
         {
-            _theXemTvdbMappings.Add(new XemSceneTvdbMapping
+            _theXemBakaMappings.Add(new XemSceneBakaMapping
             {
                 Scene = new XemValues { Absolute = sceneAbsolute, Volume = sceneVolume, Chapter = sceneChapter },
-                Tvdb  = new XemValues { Absolute = tvdbAbsolute, Volume = tvdbVolume, Chapter = tvdbChapter },
+                Baka  = new XemValues { Absolute = bakaAbsolute, Volume = bakaVolume, Chapter = bakaChapter },
             });
         }
 
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
             Mocker.GetMock<IXemProxy>()
-                  .Verify(v => v.GetSceneTvdbMappings(10), Times.Never());
+                  .Verify(v => v.GetSceneBakaMappings(10), Times.Never());
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_fetch_scenenumbering()
         {
-            GivenTvdbMappings();
+            GivenBakaMappings();
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -167,8 +167,8 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_flag_unknown_future_chapters_if_existing_volume_is_mapped()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Chapter == 5);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Baka.Volume == 2 && v.Baka.Chapter == 5);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_flag_unknown_future_volume_if_future_volume_is_shifted()
         {
-            GivenTvdbMappings();
+            GivenBakaMappings();
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -192,8 +192,8 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_not_flag_unknown_future_volume_if_future_volume_is_not_shifted()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 3);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Scene.Volume == 3);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -205,8 +205,8 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_not_flag_past_chapters_if_not_causing_overlaps()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 2);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Scene.Volume == 2);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -218,9 +218,9 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_flag_past_chapters_if_causing_overlap()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume == 2 && v.Tvdb.Chapter <= 1);
-            _theXemTvdbMappings.First(v => v.Scene.Volume == 2 && v.Scene.Chapter == 2).Scene.Chapter = 1;
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Scene.Volume == 2 && v.Baka.Chapter <= 1);
+            _theXemBakaMappings.First(v => v.Scene.Volume == 2 && v.Scene.Chapter == 2).Scene.Chapter = 1;
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -232,10 +232,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_not_extrapolate_volume_with_specials()
         {
-            GivenTvdbMappings();
-            var specialMapping = _theXemTvdbMappings.First(v => v.Tvdb.Volume == 2 && v.Tvdb.Chapter == 5);
-            specialMapping.Tvdb.Volume = 0;
-            specialMapping.Tvdb.Chapter = 1;
+            GivenBakaMappings();
+            var specialMapping = _theXemBakaMappings.First(v => v.Baka.Volume == 2 && v.Baka.Chapter == 5);
+            specialMapping.Baka.Volume = 0;
+            specialMapping.Baka.Chapter = 1;
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -249,8 +249,8 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_extrapolate_volume_with_future_chapters()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Chapter == 5);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Baka.Volume == 2 && v.Baka.Chapter == 5);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -264,9 +264,9 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_extrapolate_volume_with_shifted_chapters()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Tvdb.Volume == 2 && v.Tvdb.Chapter == 5);
-            var dualMapping = _theXemTvdbMappings.First(v => v.Tvdb.Volume == 2 && v.Tvdb.Chapter == 4);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Baka.Volume == 2 && v.Baka.Chapter == 5);
+            var dualMapping = _theXemBakaMappings.First(v => v.Baka.Volume == 2 && v.Baka.Chapter == 4);
             dualMapping.Scene.Volume = 2;
             dualMapping.Scene.Chapter = 3;
 
@@ -282,7 +282,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_extrapolate_shifted_future_volumes()
         {
-            GivenTvdbMappings();
+            GivenBakaMappings();
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -296,8 +296,8 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_not_extrapolate_matching_future_volumes()
         {
-            GivenTvdbMappings();
-            _theXemTvdbMappings.RemoveAll(v => v.Scene.Volume != 1);
+            GivenBakaMappings();
+            _theXemBakaMappings.RemoveAll(v => v.Scene.Volume != 1);
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 
@@ -311,10 +311,10 @@ namespace NzbDrone.Core.Test.DataAugmentation.SceneNumbering
         [Test]
         public void should_skip_mapping_when_scene_information_is_all_zero()
         {
-            GivenTvdbMappings();
+            GivenBakaMappings();
 
-            AddTvdbMapping(0, 0, 0, 8, 3, 1); // 3x01 -> 3x01
-            AddTvdbMapping(0, 0, 0, 9, 3, 2); // 3x02 -> 3x02
+            AddBakaMapping(0, 0, 0, 8, 3, 1); // 3x01 -> 3x01
+            AddBakaMapping(0, 0, 0, 9, 3, 2); // 3x02 -> 3x02
 
             Subject.Handle(new SeriesUpdatedEvent(_series));
 

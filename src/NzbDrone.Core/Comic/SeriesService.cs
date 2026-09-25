@@ -15,14 +15,14 @@ namespace NzbDrone.Core.Comic
         List<Series> GetSeries(IEnumerable<int> seriesIds);
         Series AddSeries(Series newSeries);
         List<Series> AddSeries(List<Series> newSeries);
-        Series FindByTvdbId(int tvdbId);
+        Series FindByBakaId(int bakaId);
         Series FindByTitle(string title);
         Series FindByTitle(string title, int year);
         Series FindByTitleInexact(string title);
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
         List<Series> GetAllSeries();
-        Dictionary<int, int> AllSeriesTvdbIds();
+        Dictionary<int, int> AllSeriesBakaIds();
         Dictionary<int, string> GetAllSeriesPaths();
         Dictionary<int, List<int>> GetAllSeriesTags();
         List<Series> AllForTag(int tagId);
@@ -85,9 +85,9 @@ namespace NzbDrone.Core.Comic
             return newSeries;
         }
 
-        public Series FindByTvdbId(int tvdbId)
+        public Series FindByBakaId(int bakaId)
         {
-            return _seriesRepository.FindByTvdbId(tvdbId);
+            return _seriesRepository.FindByBakaId(bakaId);
         }
 
         public Series FindByTitle(string title)
@@ -161,9 +161,9 @@ namespace NzbDrone.Core.Comic
             return _seriesRepository.All().ToList();
         }
 
-        public Dictionary<int, int> AllSeriesTvdbIds()
+        public Dictionary<int, int> AllSeriesBakaIds()
         {
-            return _seriesRepository.AllSeriesTvdbIds();
+            return _seriesRepository.AllSeriesBakaIds();
         }
 
         public Dictionary<int, string> GetAllSeriesPaths()

@@ -46,7 +46,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
 
                 existingItem.Title = item.Title;
                 existingItem.Year = item.Year;
-                existingItem.TvdbId = item.TvdbId;
+                existingItem.BakaId = item.BakaId;
                 existingItem.ImdbId = item.ImdbId;
                 existingItem.TmdbId = item.TmdbId;
                 existingItem.MalId = item.MalId;
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
         {
             return existingItems.FirstOrDefault(e =>
             {
-                if (e.TvdbId > 0 && item.TvdbId > 0 && e.TvdbId == item.TvdbId)
+                if (e.BakaId > 0 && item.BakaId > 0 && e.BakaId == item.BakaId)
                 {
                     return true;
                 }

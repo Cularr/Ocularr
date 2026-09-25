@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            releaseInfo.TvdbId = GetTvdbId(item);
+            releaseInfo.BakaId = GetBakaId(item);
             releaseInfo.TvRageId = GetTvRageId(item);
             releaseInfo.ImdbId = GetImdbId(item);
             releaseInfo.IndexerFlags = GetFlags(item);
@@ -160,13 +160,13 @@ namespace NzbDrone.Core.Indexers.Newznab
             return base.GetPublishDate(item);
         }
 
-        protected virtual int GetTvdbId(XElement item)
+        protected virtual int GetBakaId(XElement item)
         {
-            var tvdbIdString = TryGetNewznabAttribute(item, "tvdbid");
+            var bakaIdString = TryGetNewznabAttribute(item, "bakaid");
 
-            if (!tvdbIdString.IsNullOrWhiteSpace() && int.TryParse(tvdbIdString, out var tvdbId))
+            if (!bakaIdString.IsNullOrWhiteSpace() && int.TryParse(bakaIdString, out var bakaId))
             {
-                return tvdbId;
+                return bakaId;
             }
 
             return 0;

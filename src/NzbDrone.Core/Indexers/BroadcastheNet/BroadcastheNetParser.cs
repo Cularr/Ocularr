@@ -85,9 +85,9 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     IndexerFlags = GetIndexerFlags(torrent)
                 };
 
-                if (torrent.TvdbID is > 0)
+                if (torrent.BakaID is > 0)
                 {
-                    torrentInfo.TvdbId = torrent.TvdbID.Value;
+                    torrentInfo.BakaId = torrent.BakaID.Value;
                 }
 
                 if (torrent.TvrageID is > 0)

@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             ReleaseDate = chapter.ReleaseDate;
             ReleaseDateUtc = chapter.ReleaseDateUtc;
             SeriesId = chapter.SeriesId;
-            TvdbId = chapter.TvdbId;
+            BakaId = chapter.BakaId;
             FinaleType = chapter.FinaleType;
         }
 
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public string ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
         public int SeriesId { get; set; }
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
         public string FinaleType { get; set; }
     }
 }

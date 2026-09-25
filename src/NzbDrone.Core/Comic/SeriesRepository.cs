@@ -12,9 +12,9 @@ namespace NzbDrone.Core.Comic
         Series FindByTitle(string cleanTitle);
         Series FindByTitle(string cleanTitle, int year);
         List<Series> FindByTitleInexact(string cleanTitle);
-        Series FindByTvdbId(int tvdbId);
+        Series FindByBakaId(int bakaId);
         Series FindByPath(string path);
-        Dictionary<int, int> AllSeriesTvdbIds();
+        Dictionary<int, int> AllSeriesBakaIds();
         Dictionary<int, string> AllSeriesPaths();
         Dictionary<int, List<int>> AllSeriesTags();
         Dictionary<int, int> AllSeriesQualityProfiles();
@@ -63,9 +63,9 @@ namespace NzbDrone.Core.Comic
             return Query(builder).ToList();
         }
 
-        public Series FindByTvdbId(int tvdbId)
+        public Series FindByBakaId(int bakaId)
         {
-            return Query(s => s.TvdbId == tvdbId).SingleOrDefault();
+            return Query(s => s.BakaId == bakaId).SingleOrDefault();
         }
 
         public Series FindByPath(string path)
@@ -74,11 +74,11 @@ namespace NzbDrone.Core.Comic
                         .FirstOrDefault();
         }
 
-        public Dictionary<int, int> AllSeriesTvdbIds()
+        public Dictionary<int, int> AllSeriesBakaIds()
         {
             using (var conn = _database.OpenConnection())
             {
-                var strSql = "SELECT \"Id\" AS Key, \"TvdbId\" AS Value FROM \"Series\"";
+                var strSql = "SELECT \"Id\" AS Key, \"BakaId\" AS Value FROM \"Series\"";
                 return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }

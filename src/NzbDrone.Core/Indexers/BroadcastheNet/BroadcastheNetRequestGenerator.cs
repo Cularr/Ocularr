@@ -230,13 +230,13 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
         private bool AddSeriesSearchParameters(BroadcastheNetTorrentQuery parameters, SearchCriteriaBase searchCriteria)
         {
-            if (searchCriteria.Series.TvdbId != 0)
+            if (searchCriteria.Series.BakaId != 0)
             {
-                parameters.Tvdb = $"{searchCriteria.Series.TvdbId}";
+                parameters.Baka = $"{searchCriteria.Series.BakaId}";
                 return true;
             }
 
-            // BTN is very neatly managed, so it's unlikely they map tvrage/tvdb wrongly.
+            // BTN is very neatly managed, so it's unlikely they map tvrage/baka wrongly.
             return false;
         }
 

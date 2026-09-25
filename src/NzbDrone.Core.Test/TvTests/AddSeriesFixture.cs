@@ -30,10 +30,10 @@ namespace NzbDrone.Core.Test.TvTests
                 .Build();
         }
 
-        private void GivenValidSeries(int tvdbId)
+        private void GivenValidSeries(int bakaId)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(tvdbId))
+                  .Setup(s => s.GetSeriesInfo(bakaId))
                   .Returns(new Tuple<Series, List<Chapter>>(_fakeSeries, new List<Chapter>()));
         }
 
@@ -53,11 +53,11 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var newSeries = new Series
             {
-                TvdbId = 1,
+                BakaId = 1,
                 RootFolderPath = @"C:\Test\TV"
             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidSeries(newSeries.BakaId);
             GivenValidPath();
 
             var series = Subject.AddSeries(newSeries);
@@ -70,11 +70,11 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var newSeries = new Series
                             {
-                                TvdbId = 1,
+                                BakaId = 1,
                                 RootFolderPath = @"C:\Test\TV"
                             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidSeries(newSeries.BakaId);
             GivenValidPath();
 
             var series = Subject.AddSeries(newSeries);
@@ -87,11 +87,11 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var newSeries = new Series
             {
-                TvdbId = 1,
+                BakaId = 1,
                 Path = @"C:\Test\TV\Title1"
             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidSeries(newSeries.BakaId);
 
             Mocker.GetMock<IAddSeriesValidator>()
                   .Setup(s => s.Validate(It.IsAny<Series>()))
@@ -108,13 +108,13 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var newSeries = new Series
             {
-                TvdbId = 1,
+                BakaId = 1,
                 Path = @"C:\Test\TV\Title1"
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newSeries.TvdbId))
-                  .Throws(new SeriesNotFoundException(newSeries.TvdbId));
+                  .Setup(s => s.GetSeriesInfo(newSeries.BakaId))
+                  .Throws(new SeriesNotFoundException(newSeries.BakaId));
 
             Mocker.GetMock<IAddSeriesValidator>()
                   .Setup(s => s.Validate(It.IsAny<Series>()))

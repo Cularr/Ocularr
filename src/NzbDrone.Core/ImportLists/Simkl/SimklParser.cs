@@ -37,13 +37,13 @@ namespace NzbDrone.Core.ImportLists.Simkl
             {
                 foreach (var show in jsonResponse.Anime)
                 {
-                    if (int.TryParse(show.Show.Ids.Tvdb, out var tvdbId) && tvdbId > 0 && show.AnimeType is SimklAnimeType.Tv or SimklAnimeType.Ona or SimklAnimeType.Ova or SimklAnimeType.Special)
+                    if (int.TryParse(show.Show.Ids.Baka, out var bakaId) && bakaId > 0 && show.AnimeType is SimklAnimeType.Tv or SimklAnimeType.Ona or SimklAnimeType.Ova or SimklAnimeType.Special)
                     {
                         series.AddIfNotNull(new ImportListItemInfo
                         {
                             Title = show.Show.Title,
                             ImdbId = show.Show.Ids.Imdb,
-                            TvdbId = tvdbId,
+                            BakaId = bakaId,
                             MalId = int.TryParse(show.Show.Ids.Mal, out var malId) ? malId : 0,
                         });
                     }
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.ImportLists.Simkl
                     series.AddIfNotNull(new ImportListItemInfo
                     {
                         Title = show.Show.Title,
-                        TvdbId = int.TryParse(show.Show.Ids.Tvdb, out var tvdbId) ? tvdbId : 0,
+                        BakaId = int.TryParse(show.Show.Ids.Baka, out var bakaId) ? bakaId : 0,
                         ImdbId = show.Show.Ids.Imdb,
                     });
                 }

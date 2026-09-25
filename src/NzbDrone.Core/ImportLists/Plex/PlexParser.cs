@@ -32,16 +32,16 @@ namespace NzbDrone.Core.ImportLists.Plex
 
             foreach (var item in items)
             {
-                var tvdbIdString = FindGuid(item.Guids, "tvdb");
+                var bakaIdString = FindGuid(item.Guids, "baka");
                 var tmdbIdString = FindGuid(item.Guids, "tmdb");
                 var imdbId = FindGuid(item.Guids, "imdb");
 
-                int.TryParse(tvdbIdString, out var tvdbId);
+                int.TryParse(bakaIdString, out var bakaId);
                 int.TryParse(tmdbIdString, out var tmdbId);
 
                 series.Add(new ImportListItemInfo
                 {
-                    TvdbId = tvdbId,
+                    BakaId = bakaId,
                     TmdbId = tmdbId,
                     ImdbId = imdbId,
                     Title = item.Title,

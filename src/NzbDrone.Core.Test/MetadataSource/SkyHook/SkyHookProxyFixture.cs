@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase(75978, "Family Guy")]
         [TestCase(83462, "Castle (2009)")]
         [TestCase(266189, "The Blacklist")]
-        public void should_be_able_to_get_series_detail(int tvdbId, string title)
+        public void should_be_able_to_get_series_detail(int bakaId, string title)
         {
-            var details = Subject.GetSeriesInfo(tvdbId);
+            var details = Subject.GetSeriesInfo(bakaId);
 
             ValidateSeries(details.Item1);
             ValidateChapters(details.Item2);
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.Should().NotBeNull();
             series.Title.Should().NotBeNullOrWhiteSpace();
             series.CleanTitle.Should().Be(Parser.Parser.CleanSeriesTitle(series.Title));
-            series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.TvdbId));
+            series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.BakaId));
             series.Overview.Should().NotBeNullOrWhiteSpace();
             series.ReleaseSchedule.Should().BeDefined();
             series.FirstReleased.Should().HaveValue();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.TitleSlug.Should().NotBeNullOrWhiteSpace();
 
             // series.TvRageId.Should().BeGreaterThan(0);
-            series.TvdbId.Should().BeGreaterThan(0);
+            series.BakaId.Should().BeGreaterThan(0);
         }
 
         private void ValidateChapters(List<Chapter> chapters)

@@ -17,9 +17,9 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        public void lookup_new_series_by_tvdbid()
+        public void lookup_new_series_by_bakaid()
         {
-            var series = Series.Lookup("tvdb:266189");
+            var series = Series.Lookup("baka:266189");
 
             series.Should().NotBeEmpty();
             series.Should().Contain(c => c.Title == "The Blacklist");

@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
     [TestFixture]
     public class UpdateFixture : CoreTest<XbmcService>
     {
-        private const int TVDB_ID = 5;
+        private const int BAKA_ID = 5;
         private XbmcSettings _settings;
         private List<TvShow> _xbmcSeries;
 
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
 
             _xbmcSeries = Builder<TvShow>.CreateListOfSize(3)
                                          .TheFirst(1)
-                                         .With(s => s.ImdbNumber = TVDB_ID.ToString())
+                                         .With(s => s.ImdbNumber = BAKA_ID.ToString())
                                          .Build()
                                          .ToList();
 
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         public void should_update_using_series_path()
         {
             var series = Builder<Series>.CreateNew()
-                                        .With(s => s.TvdbId = TVDB_ID)
+                                        .With(s => s.BakaId = BAKA_ID)
                                         .Build();
 
             Subject.Update(_settings, series);
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         public void should_update_all_paths_when_series_path_not_found()
         {
             var fakeSeries = Builder<Series>.CreateNew()
-                                            .With(s => s.TvdbId = 1000)
+                                            .With(s => s.BakaId = 1000)
                                             .With(s => s.Title = "Not 30 Rock")
                                             .Build();
 

@@ -12,7 +12,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         [JsonProperty("searchTitle")]
         public string SearchTerm { get; set; }
 
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
 
         [JsonProperty("volume")]
         public int? VolumeNumber { get; set; }

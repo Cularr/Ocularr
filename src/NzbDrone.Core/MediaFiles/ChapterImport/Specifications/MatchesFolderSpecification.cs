@@ -32,12 +32,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
             if (fileInfo != null && fileInfo.IsPossibleSceneVolumeSpecial)
             {
-                fileInfo = _parsingService.ParseSpecialChapterTitle(fileInfo, fileInfo.ReleaseTitle, localChapter.Series.TvdbId, 0, null);
+                fileInfo = _parsingService.ParseSpecialChapterTitle(fileInfo, fileInfo.ReleaseTitle, localChapter.Series.BakaId, 0, null);
             }
 
             if (folderInfo != null && folderInfo.IsPossibleSceneVolumeSpecial)
             {
-                folderInfo = _parsingService.ParseSpecialChapterTitle(folderInfo, folderInfo.ReleaseTitle, localChapter.Series.TvdbId, 0, null);
+                folderInfo = _parsingService.ParseSpecialChapterTitle(folderInfo, folderInfo.ReleaseTitle, localChapter.Series.BakaId, 0, null);
             }
 
             if (folderInfo == null)

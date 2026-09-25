@@ -107,20 +107,20 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .SetValidator(qualityProfileExistsValidator);
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
-        PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(seriesExistsValidator);
+        PostValidator.RuleFor(s => s.BakaId).GreaterThan(0).SetValidator(seriesExistsValidator);
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<SeriesResource>> AllSeries(int? tvdbId, [FromQuery] SeriesSubresource[]? includeSubresources = null)
+    public Ok<List<SeriesResource>> AllSeries(int? bakaId, [FromQuery] SeriesSubresource[]? includeSubresources = null)
     {
         var seriesStats = _seriesStatisticsService.SeriesStatistics();
         var seriesResources = new List<SeriesResource>();
         var includeVolumeImages = includeSubresources.Contains(SeriesSubresource.VolumeImages);
 
-        if (tvdbId.HasValue)
+        if (bakaId.HasValue)
         {
-            seriesResources.AddIfNotNull(_seriesService.FindByTvdbId(tvdbId.Value)?.ToResource(includeVolumeImages));
+            seriesResources.AddIfNotNull(_seriesService.FindByBakaId(bakaId.Value)?.ToResource(includeVolumeImages));
         }
         else
         {
@@ -326,7 +326,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
     private void PopulateAlternateTitles(SeriesResource resource)
     {
-        var mappings = _sceneMappingService.FindByTvdbId(resource.TvdbId);
+        var mappings = _sceneMappingService.FindByBakaId(resource.BakaId);
 
         if (mappings == null)
         {

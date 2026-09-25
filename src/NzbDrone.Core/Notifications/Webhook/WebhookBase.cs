@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                     Id = 1,
                     Title = "Test Title",
                     Path = "C:\\testpath",
-                    TvdbId = 1234,
+                    BakaId = 1234,
                     Tags = new List<string> { "test-tag" }
                 },
                 Chapters = new List<WebhookChapter>

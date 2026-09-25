@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenNewSeriesInfo(Series series)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_series.TvdbId))
+                  .Setup(s => s.GetSeriesInfo(_series.BakaId))
                   .Returns(new Tuple<Series, List<Chapter>>(series, new List<Chapter>()));
         }
 
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_log_error_if_tvdb_id_not_found()
+        public void should_log_error_if_baka_id_not_found()
         {
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_mark_as_deleted_if_tvdb_id_not_found()
+        public void should_mark_as_deleted_if_baka_id_not_found()
         {
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -174,7 +174,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_remark_as_deleted_if_tvdb_id_not_found()
+        public void should_not_remark_as_deleted_if_baka_id_not_found()
         {
             _series.Status = SeriesStatusType.Deleted;
 
@@ -187,17 +187,17 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_if_tvdb_id_changed()
+        public void should_update_if_baka_id_changed()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.TvdbId = _series.TvdbId + 1;
+            newSeriesInfo.BakaId = _series.BakaId + 1;
 
             GivenNewSeriesInfo(newSeriesInfo);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.TvdbId == newSeriesInfo.TvdbId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.BakaId == newSeriesInfo.BakaId), It.IsAny<bool>(), It.IsAny<bool>()));
 
             ExceptionVerification.ExpectedWarns(1);
         }

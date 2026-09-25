@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Year = series.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
+                    Baka = series.BakaId,
                     Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
                 Volumes = payloadVolumes,
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Year = series.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
+                    Baka = series.BakaId,
                     Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
                 Volumes = payloadVolumes,
@@ -267,7 +267,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Year = series.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
+                    Baka = series.BakaId,
                     Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 }
             });
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Notifications.Trakt
                 Year = series.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
+                    Baka = series.BakaId,
                     Imdb = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId ?? string.Empty,
                 },
             });

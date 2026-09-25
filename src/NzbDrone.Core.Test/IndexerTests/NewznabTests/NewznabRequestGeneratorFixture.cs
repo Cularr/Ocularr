@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
-                Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 1,
                 ChapterNumber = 2
@@ -44,14 +44,14 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _volumeSearchCriteria = new VolumeSearchCriteria
             {
-                Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 1,
             };
 
             _animeSearchCriteria = new AnimeChapterSearchCriteria()
             {
-                Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string>() { "Monkey+Island" },
                 AbsoluteChapterNumber = 100,
                 VolumeNumber = 5,
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
             {
-                Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Series = new Comic.Series { TvRageId = 10, BakaId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 3,
             };
@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_not_search_by_tvdbid_if_not_supported()
+        public void should_not_search_by_bakaid_if_not_supported()
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
 
@@ -273,16 +273,16 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_search_by_tvdbid_if_supported()
+        public void should_search_by_bakaid_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("tvdbid=20");
+            page.Url.Query.Should().Contain("bakaid=20");
         }
 
         [Test]
@@ -325,23 +325,23 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_prefer_search_by_tvdbid_if_rid_supported()
+        public void should_prefer_search_by_bakaid_if_rid_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("tvdbid=20");
+            page.Url.Query.Should().Contain("bakaid=20");
             page.Url.Query.Should().NotContain("rid=10");
         }
 
         [Test]
         public void should_use_aggregrated_id_search_if_supported()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -349,7 +349,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var page = results.GetTier(0).First().First();
 
-            page.Url.Query.Should().Contain("tvdbid=20");
+            page.Url.Query.Should().Contain("bakaid=20");
             page.Url.Query.Should().Contain("rid=10");
         }
 
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -394,7 +394,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("tvdbid=20");
+            pageTier2.Url.Query.Should().NotContain("bakaid=20");
             pageTier2.Url.Query.Should().NotContain("rid=10");
             pageTier2.Url.Query.Should().NotContain("q=");
             pageTier2.Url.Query.Should().Contain("title=Monkey%20Island");
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_url_encode_title()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleChapterSearchCriteria.SceneTitles[0] = "Elith & Little";
@@ -413,7 +413,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("tvdbid=20");
+            pageTier2.Url.Query.Should().NotContain("bakaid=20");
             pageTier2.Url.Query.Should().NotContain("rid=10");
             pageTier2.Url.Query.Should().NotContain("q=");
             pageTier2.Url.Query.Should().Contain("title=Elith%20%26%20Little");
@@ -422,7 +422,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_q()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -430,7 +430,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pageTier2 = results.GetTier(1).First().First();
 
-            pageTier2.Url.Query.Should().NotContain("tvdbid=20");
+            pageTier2.Url.Query.Should().NotContain("bakaid=20");
             pageTier2.Url.Query.Should().NotContain("rid=10");
             pageTier2.Url.Query.Should().Contain("q=");
         }
@@ -473,20 +473,20 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_allow_volume_search_even_if_chapter_search_is_not_allowed()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid", "volume" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("tvdbid=20");
+            page.Url.Query.Should().Contain("bakaid=20");
         }
 
         [Test]
         public void should_not_allow_volume_search_if_volume_param_is_not_allowed()
         {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid" };
+            _capabilities.SupportedTvSearchParameters = new[] { "q", "bakaid" };
 
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
             results.GetTier(0).Should().HaveCount(0);

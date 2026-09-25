@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
             Chapters = new List<ChapterResource>();
         }
 
-        public int TvdbId { get; set; }
+        public int BakaId { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
 

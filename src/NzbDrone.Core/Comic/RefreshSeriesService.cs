@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Comic
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId);
+                var tuple = _seriesInfo.GetSeriesInfo(series.BakaId);
                 seriesInfo = tuple.Item1;
                 chapters = tuple.Item2;
             }
@@ -79,17 +79,17 @@ namespace NzbDrone.Core.Comic
                 {
                     series.Status = SeriesStatusType.Deleted;
                     _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
-                    _logger.Debug("Series marked as deleted on tvdb for {0}", series.Title);
+                    _logger.Debug("Series marked as deleted on baka for {0}", series.Title);
                     _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
                 }
 
                 throw;
             }
 
-            if (series.TvdbId != seriesInfo.TvdbId)
+            if (series.BakaId != seriesInfo.BakaId)
             {
-                _logger.Warn("Series '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", series.Title, series.TvdbId, seriesInfo.Title, seriesInfo.TvdbId);
-                series.TvdbId = seriesInfo.TvdbId;
+                _logger.Warn("Series '{0}' (bakaid {1}) was replaced with '{2}' (bakaid {3}), because the original was a duplicate.", series.Title, series.BakaId, seriesInfo.Title, seriesInfo.BakaId);
+                series.BakaId = seriesInfo.BakaId;
             }
 
             series.Title = seriesInfo.Title;
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Comic
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
 
-            var externalLinks = _externalLinksProvider.GetExternalLinks(series.TvdbId);
+            var externalLinks = _externalLinksProvider.GetExternalLinks(series.BakaId);
             _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
 
             _refreshChapterService.RefreshChapterInfo(series, chapters);
@@ -150,14 +150,14 @@ namespace NzbDrone.Core.Comic
                 {
                     if (volume.VolumeNumber == 0)
                     {
-                        _logger.Debug("Ignoring volume 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
+                        _logger.Debug("Ignoring volume 0 for series [{0}] {1} by default", series.BakaId, series.Title);
                         volume.Monitored = false;
                         continue;
                     }
 
                     var monitorNewVolumes = series.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New volume ({0}) for series: [{1}] {2}, setting monitored to {3}", volume.VolumeNumber, series.TvdbId, series.Title, monitorNewVolumes.ToString().ToLowerInvariant());
+                    _logger.Debug("New volume ({0}) for series: [{1}] {2}, setting monitored to {3}", volume.VolumeNumber, series.BakaId, series.Title, monitorNewVolumes.ToString().ToLowerInvariant());
                     volume.Monitored = monitorNewVolumes;
                 }
                 else
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.Comic
                     }
                     catch (SeriesNotFoundException)
                     {
-                        _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", series.Title, series.TvdbId);
+                        _logger.Error("Series '{0}' (bakaid {1}) was not found, it may have been removed from TheBAKA.", series.Title, series.BakaId);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other series if needed.
@@ -265,7 +265,7 @@ namespace NzbDrone.Core.Comic
                         }
                         catch (SeriesNotFoundException)
                         {
-                            _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", seriesLocal.Title, seriesLocal.TvdbId);
+                            _logger.Error("Series '{0}' (bakaid {1}) was not found, it may have been removed from TheBAKA.", seriesLocal.Title, seriesLocal.BakaId);
                             continue;
                         }
                         catch (Exception e)

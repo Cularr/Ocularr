@@ -9,9 +9,9 @@ namespace NzbDrone.Core.Comic
             { 281588, "a to z" },
         };
 
-        public static string Normalize(string title, int tvdbId)
+        public static string Normalize(string title, int bakaId)
         {
-            if (PreComputedTitles.TryGetValue(tvdbId, out var value))
+            if (PreComputedTitles.TryGetValue(bakaId, out var value))
             {
                 return value;
             }

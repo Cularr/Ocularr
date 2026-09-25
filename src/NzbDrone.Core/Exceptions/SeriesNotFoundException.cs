@@ -4,24 +4,24 @@ namespace NzbDrone.Core.Exceptions
 {
     public class SeriesNotFoundException : NzbDroneException
     {
-        public int TvdbSeriesId { get; set; }
+        public int BakaSeriesId { get; set; }
 
-        public SeriesNotFoundException(int tvdbSeriesId)
-            : base(string.Format("Series with tvdbid {0} was not found, it may have been removed from TheTVDB.", tvdbSeriesId))
+        public SeriesNotFoundException(int bakaSeriesId)
+            : base(string.Format("Series with bakaid {0} was not found, it may have been removed from TheBAKA.", bakaSeriesId))
         {
-            TvdbSeriesId = tvdbSeriesId;
+            BakaSeriesId = bakaSeriesId;
         }
 
-        public SeriesNotFoundException(int tvdbSeriesId, string message, params object[] args)
+        public SeriesNotFoundException(int bakaSeriesId, string message, params object[] args)
             : base(message, args)
         {
-            TvdbSeriesId = tvdbSeriesId;
+            BakaSeriesId = bakaSeriesId;
         }
 
-        public SeriesNotFoundException(int tvdbSeriesId, string message)
+        public SeriesNotFoundException(int bakaSeriesId, string message)
             : base(message)
         {
-            TvdbSeriesId = tvdbSeriesId;
+            BakaSeriesId = bakaSeriesId;
         }
     }
 }

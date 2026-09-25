@@ -34,7 +34,7 @@ namespace NzbDrone.Core.DataAugmentation.DailySeries
                                                         .Build();
 
                 var response = _httpClient.Get<List<DailySeries>>(dailySeriesRequest);
-                return response.Resource.Select(c => c.TvdbId);
+                return response.Resource.Select(c => c.BakaId);
             }
             catch (Exception ex)
             {

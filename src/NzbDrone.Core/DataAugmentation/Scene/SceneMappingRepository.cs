@@ -6,7 +6,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 {
     public interface ISceneMappingRepository : IBasicRepository<SceneMapping>
     {
-        List<SceneMapping> FindByTvdbid(int tvdbId);
+        List<SceneMapping> FindByBakaid(int bakaId);
         List<SceneMapping> GetAllByType(string providerName);
         void ClearByProvider(string providerName);
     }
@@ -18,9 +18,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         {
         }
 
-        public List<SceneMapping> FindByTvdbid(int tvdbId)
+        public List<SceneMapping> FindByBakaid(int bakaId)
         {
-            return Query(x => x.TvdbId == tvdbId);
+            return Query(x => x.BakaId == bakaId);
         }
 
         public List<SceneMapping> GetAllByType(string providerName)
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
         public void ClearById(int id)
         {
-            Delete(s => s.TvdbId == id);
+            Delete(s => s.BakaId == id);
         }
     }
 }

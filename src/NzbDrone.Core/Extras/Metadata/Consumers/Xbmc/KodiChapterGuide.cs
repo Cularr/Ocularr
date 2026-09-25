@@ -5,8 +5,8 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 {
     public class KodiChapterGuide
     {
-        [JsonPropertyName("tvdb")]
-        public string Tvdb { get; set; }
+        [JsonPropertyName("baka")]
+        public string Baka { get; set; }
 
         [JsonPropertyName("tvmaze")]
         public string TvMaze { get; set; }
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
         public KodiChapterGuide(Series series, IExternalLinkService externalLinkService)
         {
-            Tvdb = series.TvdbId.ToString();
+            Baka = series.BakaId.ToString();
             TvMaze = externalLinkService.FindBySeriesIdAndName(series.Id, "TVMaze")?.ExternalId;
             TvRage = externalLinkService.FindBySeriesIdAndName(series.Id, "TVRage")?.ExternalId;
             Tmdb = externalLinkService.FindBySeriesIdAndName(series.Id, "TMDB")?.ExternalId;

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Path").AsString().Unique();
 
             Create.TableForModel("Series")
-                .WithColumn("TvdbId").AsInt32().Unique()
+                .WithColumn("BakaId").AsInt32().Unique()
                 .WithColumn("TvRageId").AsInt32().Unique()
                 .WithColumn("ImdbId").AsString().Unique()
                 .WithColumn("Title").AsString()
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("SceneMappings")
                   .WithColumn("CleanTitle").AsString()
                   .WithColumn("SceneName").AsString()
-                  .WithColumn("TvdbId").AsInt32()
+                  .WithColumn("BakaId").AsInt32()
                   .WithColumn("VolumeNumber").AsInt32();
 
             Create.TableForModel("NamingConfig")

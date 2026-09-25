@@ -64,7 +64,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
 
                     var info = new ImportListItemInfo
                     {
-                        TvdbId = item.TvdbId,
+                        BakaId = item.BakaId,
                         Title = item.Title
                     };
 

@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
                 c.Insert.IntoTable("Series").Row(new
                 {
-                    TvdbId = 1,
+                    BakaId = 1,
                     TvRageId =1,
                     Title ="Title1",
                     CleanTitle ="CleanTitle1",
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
                 c.Insert.IntoTable("Series").Row(new
                 {
-                    TvdbId = 2,
+                    BakaId = 2,
                     TvRageId = 2,
                     Title = "Title2",
                     CleanTitle = "CleanTitle2",

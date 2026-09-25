@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_set_link_preview_to_first_metadata_link_when_not_tvdb()
+        public void should_set_link_preview_to_first_metadata_link_when_not_baka()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_set_link_preview_to_first_metadata_link_that_is_not_tvdb()
+        public void should_set_link_preview_to_first_metadata_link_that_is_not_baka()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_set_link_preview_to_none_when_only_metadata_link_is_tvdb()
+        public void should_set_link_preview_to_none_when_only_metadata_link_is_baka()
         {
             var db = WithMigrationTestDb(c =>
             {

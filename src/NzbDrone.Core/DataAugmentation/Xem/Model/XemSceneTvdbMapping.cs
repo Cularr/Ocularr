@@ -1,8 +1,8 @@
 ﻿namespace NzbDrone.Core.DataAugmentation.Xem.Model
 {
-    public class XemSceneTvdbMapping
+    public class XemSceneBakaMapping
     {
         public XemValues Scene { get; set; }
-        public XemValues Tvdb { get; set; }
+        public XemValues Baka { get; set; }
     }
 }

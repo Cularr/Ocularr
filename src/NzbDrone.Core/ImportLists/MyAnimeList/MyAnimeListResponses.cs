@@ -35,8 +35,8 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
         [JsonProperty("mal_id")]
         public int MalId { get; set; }
 
-        [JsonProperty("thetvdb_id")]
-        public int TvdbId { get; set; }
+        [JsonProperty("thebaka_id")]
+        public int BakaId { get; set; }
     }
 
     public class MyAnimeListAuthToken

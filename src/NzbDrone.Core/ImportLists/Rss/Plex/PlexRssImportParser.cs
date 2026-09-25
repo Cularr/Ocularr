@@ -41,9 +41,9 @@ namespace NzbDrone.Core.ImportLists.Rss.Plex
                     info.ImdbId = ParseImdbId(guid.Replace("imdb://", ""));
                 }
 
-                if (int.TryParse(guid.Replace("tvdb://", ""), out var tvdbId))
+                if (int.TryParse(guid.Replace("baka://", ""), out var bakaId))
                 {
-                    info.TvdbId = tvdbId;
+                    info.BakaId = bakaId;
                 }
 
                 if (int.TryParse(guid.Replace("tmdb://", ""), out var tmdbId))
@@ -52,9 +52,9 @@ namespace NzbDrone.Core.ImportLists.Rss.Plex
                 }
             }
 
-            if (info.ImdbId.IsNullOrWhiteSpace() && info.TvdbId == 0 && info.TmdbId == 0)
+            if (info.ImdbId.IsNullOrWhiteSpace() && info.BakaId == 0 && info.TmdbId == 0)
             {
-                _logger.Warn("Each item in the RSS feed must have a guid element with a IMDB ID, TVDB ID or TMDB ID: '{0}'", info.Title);
+                _logger.Warn("Each item in the RSS feed must have a guid element with a IMDB ID, BAKA ID or TMDB ID: '{0}'", info.Title);
 
                 return null;
             }

@@ -70,9 +70,9 @@ namespace NzbDrone.Core.Notifications.Xbmc
 
             var matchingSeries = allSeries.FirstOrDefault(s =>
             {
-                int.TryParse(s.ImdbNumber, out var tvdbId);
+                int.TryParse(s.ImdbNumber, out var bakaId);
 
-                return tvdbId == series.TvdbId || s.Label == series.Title;
+                return bakaId == series.BakaId || s.Label == series.Title;
             });
 
             if (matchingSeries != null)

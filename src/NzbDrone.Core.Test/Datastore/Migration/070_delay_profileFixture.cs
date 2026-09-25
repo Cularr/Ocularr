@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
                 c.Insert.IntoTable("Series").Row(new
                                                  {
-                                                     TvdbId = 0,
+                                                     BakaId = 0,
                                                      TvRageId = 0,
                                                      Title = "Series",
                                                      TitleSlug = "series",

@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
     [TestFixture]
     public class GetSeriesPathFixture : CoreTest<XbmcService>
     {
-        private const int TVDB_ID = 5;
+        private const int BAKA_ID = 5;
         private XbmcSettings _settings;
         private Series _series;
         private List<TvShow> _xbmcSeries;
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
                                          .All()
                                          .With(s => s.ImdbNumber = "0")
                                          .TheFirst(1)
-                                         .With(s => s.ImdbNumber = TVDB_ID.ToString())
+                                         .With(s => s.ImdbNumber = BAKA_ID.ToString())
                                          .Build()
                                          .ToList();
 
@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
                   .Returns(_xbmcSeries);
         }
 
-        private void GivenMatchingTvdbId()
+        private void GivenMatchingBakaId()
         {
             _series = new Series
                           {
-                              TvdbId = TVDB_ID,
+                              BakaId = BAKA_ID,
                               Title = "TV Show"
                           };
         }
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         {
             _series = new Series
             {
-                TvdbId = 1000,
+                BakaId = 1000,
                 Title = _xbmcSeries.First().Label
             };
         }
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         {
             _series = new Series
             {
-                TvdbId = 1000,
+                BakaId = 1000,
                 Title = "Does not exist"
             };
         }
@@ -73,9 +73,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         }
 
         [Test]
-        public void should_return_path_when_tvdbId_matches()
+        public void should_return_path_when_bakaId_matches()
         {
-            GivenMatchingTvdbId();
+            GivenMatchingBakaId();
 
             Subject.GetSeriesPath(_settings, _series).Should().Be(_xbmcSeries.First().File);
         }
@@ -91,10 +91,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         [Test]
         public void should_not_throw_when_imdb_number_is_not_a_number()
         {
-            GivenMatchingTvdbId();
+            GivenMatchingBakaId();
 
             _xbmcSeries.ForEach(s => s.ImdbNumber = "tt12345");
-            _xbmcSeries.Last().ImdbNumber = TVDB_ID.ToString();
+            _xbmcSeries.Last().ImdbNumber = BAKA_ID.ToString();
 
             Mocker.GetMock<IXbmcJsonApiProxy>()
                   .Setup(s => s.GetSeries(_settings))

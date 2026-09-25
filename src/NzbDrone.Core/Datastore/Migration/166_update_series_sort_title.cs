@@ -18,16 +18,16 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var getSeriesCmd = conn.CreateCommand())
             {
                 getSeriesCmd.Transaction = tran;
-                getSeriesCmd.CommandText = "SELECT \"Id\", \"TvdbId\", \"Title\" FROM \"Series\"";
+                getSeriesCmd.CommandText = "SELECT \"Id\", \"BakaId\", \"Title\" FROM \"Series\"";
                 using (var seriesReader = getSeriesCmd.ExecuteReader())
                 {
                     while (seriesReader.Read())
                     {
                         var id = seriesReader.GetInt32(0);
-                        var tvdbId = seriesReader.GetInt32(1);
+                        var bakaId = seriesReader.GetInt32(1);
                         var title = seriesReader.GetString(2);
 
-                        var sortTitle = SeriesTitleNormalizer.Normalize(title, tvdbId);
+                        var sortTitle = SeriesTitleNormalizer.Normalize(title, bakaId);
 
                         using (var updateCmd = conn.CreateCommand())
                         {

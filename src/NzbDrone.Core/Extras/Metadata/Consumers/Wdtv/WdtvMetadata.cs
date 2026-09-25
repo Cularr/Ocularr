@@ -153,8 +153,8 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                     details.Add(new XElement("overview", chapter.Overview));
 
                     // Todo: get guest stars, writer and director
-                    // details.Add(new XElement("credits", tvdbChapter.Writer.FirstOrDefault()));
-                    // details.Add(new XElement("director", tvdbChapter.Directors.FirstOrDefault()));
+                    // details.Add(new XElement("credits", bakaChapter.Writer.FirstOrDefault()));
+                    // details.Add(new XElement("director", bakaChapter.Directors.FirstOrDefault()));
 
                     doc.Add(details);
                     doc.Save(xw);

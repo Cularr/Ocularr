@@ -32,8 +32,8 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = chapter.VolumeNumber;
-                    query.TvdbInfo.Chapter = chapter.ChapterNumber;
+                    query.BakaInfo.Volume = chapter.VolumeNumber;
+                    query.BakaInfo.Chapter = chapter.ChapterNumber;
                 }
             }
 
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = volumeNumber;
+                    query.BakaInfo.Volume = volumeNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = volumeNumber;
+                    query.BakaInfo.Volume = volumeNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }
@@ -126,8 +126,8 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = chapter.VolumeNumber;
-                    query.TvdbInfo.Chapter = chapter.ChapterNumber;
+                    query.BakaInfo.Volume = chapter.VolumeNumber;
+                    query.BakaInfo.Chapter = chapter.ChapterNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }
@@ -138,10 +138,10 @@ namespace NzbDrone.Core.Indexers.HDBits
 
         private bool TryAddSearchParameters(TorrentQuery query, SearchCriteriaBase searchCriteria)
         {
-            if (searchCriteria.Series.TvdbId != 0)
+            if (searchCriteria.Series.BakaId != 0)
             {
-                query.TvdbInfo ??= new TvdbInfo();
-                query.TvdbInfo.Id = searchCriteria.Series.TvdbId;
+                query.BakaInfo ??= new BakaInfo();
+                query.BakaInfo.Id = searchCriteria.Series.BakaId;
 
                 return true;
             }

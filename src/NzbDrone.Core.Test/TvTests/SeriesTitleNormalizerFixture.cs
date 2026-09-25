@@ -8,9 +8,9 @@ namespace NzbDrone.Core.Test.TvTests
     public class SeriesTitleNormalizerFixture
     {
         [TestCase("A to Z", 281588, "a to z")]
-        public void should_use_precomputed_title(string title, int tvdbId, string expected)
+        public void should_use_precomputed_title(string title, int bakaId, string expected)
         {
-            SeriesTitleNormalizer.Normalize(title, tvdbId).Should().Be(expected);
+            SeriesTitleNormalizer.Normalize(title, bakaId).Should().Be(expected);
         }
 
         [TestCase("2 Broke Girls", "2 broke girls")]

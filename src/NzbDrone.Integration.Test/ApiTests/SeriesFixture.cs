@@ -16,7 +16,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             EnsureNoSeries(266189, "The Blacklist");
             var tag = EnsureTag("abc");
 
-            var series = Series.Lookup("tvdb:266189").Single();
+            var series = Series.Lookup("baka:266189").Single();
 
             series.QualityProfileId = 1;
             series.Path = Path.Combine(SeriesRootFolder, series.Title);
@@ -35,7 +35,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             EnsureNoSeries(266189, "The Blacklist");
 
-            var series = Series.Lookup("tvdb:266189").Single();
+            var series = Series.Lookup("baka:266189").Single();
 
             series.Path = Path.Combine(SeriesRootFolder, series.Title);
 
@@ -48,7 +48,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             EnsureNoSeries(266189, "The Blacklist");
 
-            var series = Series.Lookup("tvdb:266189").Single();
+            var series = Series.Lookup("baka:266189").Single();
 
             series.QualityProfileId = 1;
 
@@ -61,7 +61,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             EnsureNoSeries(266189, "The Blacklist");
 
-            var series = Series.Lookup("tvdb:266189").Single();
+            var series = Series.Lookup("baka:266189").Single();
 
             series.QualityProfileId = 1;
             series.Path = Path.Combine(SeriesRootFolder, series.Title);
@@ -82,8 +82,8 @@ namespace NzbDrone.Integration.Test.ApiTests
             EnsureSeries(73065, "Archer");
 
             Series.All().Should().NotBeNullOrEmpty();
-            Series.All().Should().Contain(v => v.TvdbId == 73065);
-            Series.All().Should().Contain(v => v.TvdbId == 266189);
+            Series.All().Should().Contain(v => v.BakaId == 73065);
+            Series.All().Should().Contain(v => v.BakaId == 266189);
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace NzbDrone.Integration.Test.ApiTests
 
             var result = Series.Get(series.Id);
 
-            result.TvdbId.Should().Be(266189);
+            result.BakaId.Should().Be(266189);
         }
 
         [Test]
@@ -176,7 +176,7 @@ namespace NzbDrone.Integration.Test.ApiTests
 
             Series.Delete(series.Id);
 
-            Series.All().Should().NotContain(v => v.TvdbId == 266189);
+            Series.All().Should().NotContain(v => v.BakaId == 266189);
         }
     }
 }

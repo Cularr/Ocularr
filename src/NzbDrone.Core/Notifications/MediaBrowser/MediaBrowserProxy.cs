@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Notifications.Emby
             {
                 var paths = ProcessGetRequest<MediaBrowserItems>(request).Items.GroupBy(item =>
                 {
-                    if (item is { ProviderIds.Tvdb: int tvdbid } && tvdbid != 0 && tvdbid == series.TvdbId)
+                    if (item is { ProviderIds.Baka: int bakaid } && bakaid != 0 && bakaid == series.BakaId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }

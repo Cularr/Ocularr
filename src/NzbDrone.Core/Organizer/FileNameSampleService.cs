@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Hierarchical,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345
+                BakaId = 12345
             };
 
             _dailySeries = new Series
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Chronological,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345
+                BakaId = 12345
             };
 
             _animeSeries = new Series
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Sequential,
                 Title = "The Series Title's!",
                 Year = 2010,
-                TvdbId = 12345
+                BakaId = 12345
             };
 
             _chapter1 = new Chapter

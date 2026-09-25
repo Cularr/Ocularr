@@ -29,7 +29,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 return new HealthCheck(GetType());
             }
 
-            var seriesText = deletedSeries.Select(s => $"{s.Title} (tvdbid {s.TvdbId})").Join(", ");
+            var seriesText = deletedSeries.Select(s => $"{s.Title} (bakaid {s.BakaId})").Join(", ");
 
             if (deletedSeries.Count == 1)
             {
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     {
                         { "series", seriesText }
                     }),
-                    "#series-removed-from-thetvdb");
+                    "#series-removed-from-thebaka");
             }
 
             return new HealthCheck(GetType(),
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 {
                     { "series", seriesText }
                 }),
-                "#series-removed-from-thetvdb");
+                "#series-removed-from-thebaka");
         }
 
         public bool ShouldCheckOnEvent(SeriesDeletedEvent deletedEvent)

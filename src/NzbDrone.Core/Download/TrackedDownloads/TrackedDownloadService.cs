@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         trackedDownload.RemoteChapter.Chapters.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
-                        // TODO: Pass the TVDB ID and TVRage IDs in as well so we have a better chance for finding the item
+                        // TODO: Pass the BAKA ID and TVRage IDs in as well so we have a better chance for finding the item
                         parsedChapterInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
                                             _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, 0, 0, null);
 
@@ -321,7 +321,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteChapter?.Series == null ||
-                    message.Series?.TvdbId == t.RemoteChapter.Series.TvdbId)
+                    message.Series?.BakaId == t.RemoteChapter.Series.BakaId)
                 .ToList();
 
             if (cachedItems.Any())
@@ -337,7 +337,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteChapter?.Series != null &&
-                    (t.RemoteChapter.Series.Id == message.Series?.Id || t.RemoteChapter.Series.TvdbId == message.Series?.TvdbId))
+                    (t.RemoteChapter.Series.Id == message.Series?.Id || t.RemoteChapter.Series.BakaId == message.Series?.BakaId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteChapter?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.TvdbId == t.RemoteChapter.Series.TvdbId))
+                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.BakaId == t.RemoteChapter.Series.BakaId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteChapter?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.TvdbId == t.RemoteChapter.Series.TvdbId))
+                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.BakaId == t.RemoteChapter.Series.BakaId))
                 .ToList();
 
             if (cachedItems.Any())

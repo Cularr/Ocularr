@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = "Chapter Grabbed",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = isUpgrade ? "Chapter Upgraded" : "Chapter Imported",
                 Title = GetTitle(series, chapters),
                 Color = isUpgrade ? (int)DiscordColors.Upgrade : (int)DiscordColors.Success,
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Description = "Import Complete",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Success,
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = GetTitle(series, chapters),
                 Description = "Chapter Deleted",
                 Color = (int)DiscordColors.Danger,
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = series.Title,
                 Description = "Series Added",
                 Color = (int)DiscordColors.Success,
@@ -435,7 +435,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
                 Title = series.Title,
                 Description = deleteMessage.DeletedFilesMessage,
                 Color = (int)DiscordColors.Danger,
@@ -547,7 +547,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = series?.TvdbId > 0 ? $"http://thetvdb.com/?tab=series&id={series.TvdbId}" : null,
+                Url = series?.BakaId > 0 ? $"http://thebaka.com/?tab=series&id={series.BakaId}" : null,
                 Description = "Manual interaction needed",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
@@ -698,8 +698,8 @@ namespace NzbDrone.Core.Notifications.Discord
 
             var links = new List<string>
             {
-                $"[The TVDB](https://thetvdb.com/?tab=series&id={series.TvdbId})",
-                $"[Trakt](https://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show)"
+                $"[The BAKA](https://thebaka.com/?tab=series&id={series.BakaId})",
+                $"[Trakt](https://trakt.tv/search/baka/{series.BakaId}?id_type=show)"
             };
 
             var imdbId = _externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId;

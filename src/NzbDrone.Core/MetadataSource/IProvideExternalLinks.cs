@@ -5,6 +5,6 @@ namespace NzbDrone.Core.MetadataSource
 {
     public interface IProvideExternalLinks
     {
-        List<ExternalLink> GetExternalLinks(int tvdbSeriesId);
+        List<ExternalLink> GetExternalLinks(int bakaSeriesId);
     }
 }

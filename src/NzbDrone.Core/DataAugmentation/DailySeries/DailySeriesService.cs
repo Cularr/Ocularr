@@ -7,7 +7,7 @@ namespace NzbDrone.Core.DataAugmentation.DailySeries
 {
     public interface IDailySeriesService
     {
-        bool IsDailySeries(int tvdbid);
+        bool IsDailySeries(int bakaid);
     }
 
     public class DailySeriesService : IDailySeriesService
@@ -21,10 +21,10 @@ namespace NzbDrone.Core.DataAugmentation.DailySeries
             _cache = cacheManager.GetCache<List<int>>(GetType());
         }
 
-        public bool IsDailySeries(int tvdbid)
+        public bool IsDailySeries(int bakaid)
         {
             var dailySeries = _cache.Get("all", () => _proxy.GetDailySeriesIds().ToList(), TimeSpan.FromHours(1));
-            return dailySeries.Any(i => i == tvdbid);
+            return dailySeries.Any(i => i == bakaid);
         }
     }
 }
