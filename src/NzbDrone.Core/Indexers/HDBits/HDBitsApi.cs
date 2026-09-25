@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Indexers.HDBits
     {
         public int? Id { get; set; }
         public int? Volume { get; set; }
-        public int? Episode { get; set; }
+        public int? Chapter { get; set; }
     }
 
     public enum StatusCode

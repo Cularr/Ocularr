@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     RelativePath = @"Volume 01\metadata\S01E01.jpg",
                     LastUpdated = "2023-01-21 00:00:00.000",
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     Added = "2023-01-21 00:00:00.000",
                     Extension = ".jpg"
                 });
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     RelativePath = @"Volume 01\S01E01.jpg",
                     LastUpdated = "2023-01-21 00:00:00.000",
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     Added = "2023-01-21 00:00:00.000",
                     Extension = ".jpg"
                 });
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     {
         public int Id { get; set; }
         public int SeriesId { get; set; }
-        public int? EpisodeFileId { get; set; }
+        public int? ChapterFileId { get; set; }
         public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }

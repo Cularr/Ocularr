@@ -18,41 +18,41 @@ namespace NzbDrone.Core.Test.Extras.Others
     public class OtherExtraServiceFixture : CoreTest<OtherExtraService>
     {
         private Series _series;
-        private EpisodeFile _episodeFile;
-        private LocalEpisode _localEpisode;
+        private ChapterFile _chapterFile;
+        private LocalChapter _localChapter;
 
         private string _seriesFolder;
-        private string _episodeFolder;
+        private string _chapterFolder;
 
         [SetUp]
         public void Setup()
         {
             _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
-            _episodeFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
+            _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
-            _episodeFile = Builder<EpisodeFile>.CreateNew()
+            _chapterFile = Builder<ChapterFile>.CreateNew()
                                                .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
                                                .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv")
                                                .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Series = _series)
-                                                 .With(l => l.Episodes = episodes)
-                                                 .With(l => l.Path = Path.Combine(_episodeFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
-                                                 .With(l => l.FileEpisodeInfo = new ParsedEpisodeInfo
+                                                 .With(l => l.Chapters = chapters)
+                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.FileChapterInfo = new ParsedChapterInfo
                                                  {
                                                      VolumeNumber = 1,
-                                                     EpisodeNumbers = new[] { 1 }
+                                                     ChapterNumbers = new[] { 1 }
                                                  })
                                                  .Build();
         }
@@ -67,9 +67,9 @@ namespace NzbDrone.Core.Test.Extras.Others
         [TestCase(@"Series.Title.S01E01\thumb.jpg", "Series Title - S01E01.jpg")]
         public void should_import_matching_file(string filePath, string expectedOutputPath)
         {
-            var files = new List<string> { Path.Combine(_episodeFolder, filePath).AsOsAgnostic() };
+            var files = new List<string> { Path.Combine(_chapterFolder, filePath).AsOsAgnostic() };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
 
@@ -81,11 +81,11 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.nfo").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series_Title_S01E01.nfo").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series_Title_S01E01.nfo").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
         }
@@ -96,11 +96,11 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, firstExtraFilePath).AsOsAgnostic(),
-                Path.Combine(_episodeFolder, secondExtraFilePath).AsOsAgnostic()
+                Path.Combine(_chapterFolder, firstExtraFilePath).AsOsAgnostic(),
+                Path.Combine(_chapterFolder, secondExtraFilePath).AsOsAgnostic()
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
 
@@ -113,12 +113,12 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, @"audio_folder_1\Series Title S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, @"audio_folder_2\Series Title S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, @"audio_folder_3\Series Title S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_1\Series Title S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_2\Series Title S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"audio_folder_3\Series Title S01E01.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(3);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -131,11 +131,11 @@ namespace NzbDrone.Core.Test.Extras.Others
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.commentary.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.commentary.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -143,15 +143,15 @@ namespace NzbDrone.Core.Test.Extras.Others
         }
 
         [Test]
-        public void should_suffix_files_matched_by_both_filename_and_episode_info()
+        public void should_suffix_files_matched_by_both_filename_and_chapter_info()
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, @"extras\S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.behind_scenes.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, @"extras\S01E01.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(2);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.1.mka").AsOsAgnostic()).Should().Be(true);
@@ -159,15 +159,15 @@ namespace NzbDrone.Core.Test.Extras.Others
         }
 
         [Test]
-        public void should_not_suffix_when_other_files_do_not_match_episode()
+        public void should_not_suffix_when_other_files_do_not_match_chapter()
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.mka").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E02.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.mka").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E02.mka").AsOsAgnostic(),
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - S01E01.mka").AsOsAgnostic()).Should().Be(true);

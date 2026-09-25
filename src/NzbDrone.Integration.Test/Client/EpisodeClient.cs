@@ -1,27 +1,27 @@
 ﻿using System.Collections.Generic;
 using RestSharp;
-using Sonarr.Api.V3.Episodes;
+using Sonarr.Api.V3.Chapters;
 
 namespace NzbDrone.Integration.Test.Client
 {
-    public class EpisodeClient : ClientBase<EpisodeResource>
+    public class ChapterClient : ClientBase<ChapterResource>
     {
-        public EpisodeClient(IRestClient restClient, string apiKey)
-            : base(restClient, apiKey, "episode")
+        public ChapterClient(IRestClient restClient, string apiKey)
+            : base(restClient, apiKey, "chapter")
         {
         }
 
-        public List<EpisodeResource> GetEpisodesInSeries(int seriesId)
+        public List<ChapterResource> GetChaptersInSeries(int seriesId)
         {
             var request = BuildRequest("?seriesId=" + seriesId.ToString());
-            return Get<List<EpisodeResource>>(request);
+            return Get<List<ChapterResource>>(request);
         }
 
-        public EpisodeResource SetMonitored(EpisodeResource episode)
+        public ChapterResource SetMonitored(ChapterResource chapter)
         {
-            var request = BuildRequest(episode.Id.ToString());
-            request.AddJsonBody(episode);
-            return Put<EpisodeResource>(request);
+            var request = BuildRequest(chapter.Id.ToString());
+            request.AddJsonBody(chapter);
+            return Put<ChapterResource>(request);
         }
     }
 }

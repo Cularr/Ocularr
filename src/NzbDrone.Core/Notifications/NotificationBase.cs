@@ -10,10 +10,10 @@ namespace NzbDrone.Core.Notifications
     public abstract class NotificationBase<TSettings> : INotification
         where TSettings : NotificationSettingsBase<TSettings>, new()
     {
-        protected const string EPISODE_GRABBED_TITLE = "Episode Grabbed";
-        protected const string EPISODE_DOWNLOADED_TITLE = "Episode Downloaded";
+        protected const string CHAPTER_GRABBED_TITLE = "Chapter Grabbed";
+        protected const string CHAPTER_DOWNLOADED_TITLE = "Chapter Downloaded";
         protected const string IMPORT_COMPLETE_TITLE = "Import Complete";
-        protected const string EPISODE_DELETED_TITLE = "Episode Deleted";
+        protected const string CHAPTER_DELETED_TITLE = "Chapter Deleted";
         protected const string SERIES_ADDED_TITLE = "Series Added";
         protected const string SERIES_DELETED_TITLE = "Series Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
@@ -21,10 +21,10 @@ namespace NzbDrone.Core.Notifications
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE = "Manual Interaction";
 
-        protected const string EPISODE_GRABBED_TITLE_BRANDED = "Sonarr - " + EPISODE_GRABBED_TITLE;
-        protected const string EPISODE_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + EPISODE_DOWNLOADED_TITLE;
+        protected const string CHAPTER_GRABBED_TITLE_BRANDED = "Sonarr - " + CHAPTER_GRABBED_TITLE;
+        protected const string CHAPTER_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + CHAPTER_DOWNLOADED_TITLE;
         protected const string IMPORT_COMPLETE_TITLE_BRANDED = "Sonarr - " + IMPORT_COMPLETE_TITLE;
-        protected const string EPISODE_DELETED_TITLE_BRANDED = "Sonarr - " + EPISODE_DELETED_TITLE;
+        protected const string CHAPTER_DELETED_TITLE_BRANDED = "Sonarr - " + CHAPTER_DELETED_TITLE;
         protected const string SERIES_ADDED_TITLE_BRANDED = "Sonarr - " + SERIES_ADDED_TITLE;
         protected const string SERIES_DELETED_TITLE_BRANDED = "Sonarr - " + SERIES_DELETED_TITLE;
         protected const string HEALTH_ISSUE_TITLE_BRANDED = "Sonarr - " + HEALTH_ISSUE_TITLE;
@@ -57,11 +57,11 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public virtual void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
         {
         }
 
-        public virtual void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public virtual void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
         }
 
@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnImportComplete => HasConcreteImplementation("OnImportComplete");
         public bool SupportsOnSeriesAdd => HasConcreteImplementation("OnSeriesAdd");
         public bool SupportsOnSeriesDelete => HasConcreteImplementation("OnSeriesDelete");
-        public bool SupportsOnEpisodeFileDelete => HasConcreteImplementation("OnEpisodeFileDelete");
-        public bool SupportsOnEpisodeFileDeleteForUpgrade => SupportsOnEpisodeFileDelete;
+        public bool SupportsOnChapterFileDelete => HasConcreteImplementation("OnChapterFileDelete");
+        public bool SupportsOnChapterFileDeleteForUpgrade => SupportsOnChapterFileDelete;
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
         public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
         public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");

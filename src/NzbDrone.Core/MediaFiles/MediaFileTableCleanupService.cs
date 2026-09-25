@@ -16,69 +16,69 @@ namespace NzbDrone.Core.MediaFiles
     public class MediaFileTableCleanupService : IMediaFileTableCleanupService
     {
         private readonly IMediaFileService _mediaFileService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly Logger _logger;
 
         public MediaFileTableCleanupService(IMediaFileService mediaFileService,
-                                            IEpisodeService episodeService,
+                                            IChapterService chapterService,
                                             Logger logger)
         {
             _mediaFileService = mediaFileService;
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _logger = logger;
         }
 
         public void Clean(Series series, List<string> filesOnDisk)
         {
             var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var chapters = _chapterService.GetChapterBySeries(series.Id);
 
             var filesOnDiskKeys = new HashSet<string>(filesOnDisk, PathEqualityComparer.Instance);
 
             foreach (var seriesFile in seriesFiles)
             {
-                var episodeFile = seriesFile;
-                var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+                var chapterFile = seriesFile;
+                var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
 
                 try
                 {
-                    if (!filesOnDiskKeys.Contains(episodeFilePath))
+                    if (!filesOnDiskKeys.Contains(chapterFilePath))
                     {
-                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", episodeFilePath);
+                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", chapterFilePath);
                         _mediaFileService.Delete(seriesFile, DeleteMediaFileReason.MissingFromDisk);
                         continue;
                     }
 
-                    if (episodes.None(e => e.EpisodeFileId == episodeFile.Id))
+                    if (chapters.None(e => e.ChapterFileId == chapterFile.Id))
                     {
-                        _logger.Debug("File [{0}] is not assigned to any episodes, removing from db", episodeFilePath);
-                        _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.NoLinkedEpisodes);
+                        _logger.Debug("File [{0}] is not assigned to any chapters, removing from db", chapterFilePath);
+                        _mediaFileService.Delete(chapterFile, DeleteMediaFileReason.NoLinkedChapters);
                         continue;
                     }
 
-// var localEpsiode = _parsingService.GetLocalEpisode(episodeFile.Path, series);
+// var localEpsiode = _parsingService.GetLocalChapter(chapterFile.Path, series);
 //
-//                    if (localEpsiode == null || episodes.Count != localEpsiode.Episodes.Count)
+//                    if (localEpsiode == null || chapters.Count != localEpsiode.Chapters.Count)
 //                    {
-//                        _logger.Debug("File [{0}] parsed episodes has changed, removing from db", episodeFile.Path);
-//                        _mediaFileService.Delete(episodeFile);
+//                        _logger.Debug("File [{0}] parsed chapters has changed, removing from db", chapterFile.Path);
+//                        _mediaFileService.Delete(chapterFile);
 //                        continue;
 //                    }
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error(ex, "Unable to cleanup EpisodeFile in DB: {0}", episodeFile.Id);
+                    _logger.Error(ex, "Unable to cleanup ChapterFile in DB: {0}", chapterFile.Id);
                 }
             }
 
-            foreach (var e in episodes)
+            foreach (var e in chapters)
             {
-                var episode = e;
+                var chapter = e;
 
-                if (episode.EpisodeFileId > 0 && seriesFiles.None(f => f.Id == episode.EpisodeFileId))
+                if (chapter.ChapterFileId > 0 && seriesFiles.None(f => f.Id == chapter.ChapterFileId))
                 {
-                    episode.EpisodeFileId = 0;
-                    _episodeService.UpdateEpisode(episode);
+                    chapter.ChapterFileId = 0;
+                    _chapterService.UpdateChapter(chapter);
                 }
             }
         }

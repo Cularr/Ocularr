@@ -6,7 +6,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class SingleEpisodeParserFixture : CoreTest
+    public class SingleChapterParserFixture : CoreTest
     {
         [TestCase("Series.With.Title.S02E15", "Series With Title", 2, 15)]
         [TestCase("Series.and.a.Title.103.720p.HDTV.X264-DIMENSION", "Series and a Title", 1, 3)]
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.1995.S03E20.HDTV.XviD-LOL", "Series Title 1995", 3, 20)]
         [TestCase("Series.Title.S03E115.DVDRip.XviD-OSiTV", "Series Title", 3, 115)]
         [TestCase(@"Series Title - S02E21 - 94 Meetings - 720p TV.mkv", "Series Title", 2, 21)]
-        [TestCase(@"24-7 Series - Title - Road to the Sonarr - S01E03 - Episode 3.mkv", "24-7 Series - Title - Road to the Sonarr", 1, 3)]
+        [TestCase(@"24-7 Series - Title - Road to the Sonarr - S01E03 - Chapter 3.mkv", "24-7 Series - Title - Road to the Sonarr", 1, 3)]
         [TestCase("Series.Title.Inc.S03E19.DVDRip.\"XviD\"-OSiTV", "Series Title Inc", 3, 19)]
         [TestCase("Series Title-0 (2010) - 1x05 - Missing Title", "Series Title-0 (2010)", 1, 5)]
         [TestCase("Series Title-0 (2010) - 1x05 - Title", "Series Title-0 (2010)", 1, 5)]
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The_Big_Series_Title_-_6x12_-_The_Code_Review_Equivalency_[HDTV-720p]", "The Big Series Title", 6, 12)]
         [TestCase("Series_Title.19x06.720p_HDTV_x264-FoV", "Series Title", 19, 6)]
         [TestCase("Series.S03E10.Alexandra.720p.WEB-DL.AAC2.0.H.264-CROM.mkv", "Series", 3, 10)]
-        [TestCase("(Series of Title s03 e - \"Series of Title Volume 3 Episode 10\"", "Series of Title", 3, 10)]
+        [TestCase("(Series of Title s03 e - \"Series of Title Volume 3 Chapter 10\"", "Series of Title", 3, 10)]
         [TestCase("Series.Hunters.Galatic.S05E607.720p.hdtv.x264", "Series Hunters Galatic", 5, 607)]
         [TestCase("Series.Time.With.Dev1.And.Dev2.S01E20.720p.BluRay.x264-DEiMOS", "Series Time With Dev1 And Dev2", 1, 20)]
         [TestCase("Series.S01E04.2-45.PM.[HDTV-720p].mkv", "Series", 1, 4)]
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.S010E16.720p.HDTV.X264-DIMENSION", "Series", 10, 16)]
         [TestCase("[ www.Torrenting.com ] - Series.2012.S02E17.720p.HDTV.X264-DIMENSION", "Series 2012", 2, 17)]
         [TestCase("Series.2012.S02E18.720p.HDTV.X264-DIMENSION.mkv", "Series 2012", 2, 18)]
-        [TestCase("Series - Volume 1 - Episode 01 (Resolution).avi", "Series", 1, 1)]
+        [TestCase("Series - Volume 1 - Chapter 01 (Resolution).avi", "Series", 1, 1)]
         [TestCase("5x09 - 100 [720p WEB-DL].mkv", "", 5, 9)]
         [TestCase("1x03 - 274 [1080p BluRay].mkv", "", 1, 3)]
         [TestCase("1x03 - The 112th Congress [1080p BluRay].mkv", "", 1, 3)]
@@ -101,15 +101,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("20-1.2014.S02E01.720p.HDTV.x264-CROOKS", "20-1 2014", 2, 1)]
         [TestCase("Series - S01E09 - Debate 109", "Series", 1, 9)]
         [TestCase("Series - S02E02 - My Maserati Does 185", "Series", 2, 2)]
-        [TestCase("6x13 - The Series Show 100th Episode Special", "", 6, 13)]
+        [TestCase("6x13 - The Series Show 100th Chapter Special", "", 6, 13)]
 
         // [TestCase("Series - S01E01 - Genesis 101 [HDTV-720p]", "Series", 1, 1)]
         // [TestCase("The Series S02E01 HDTV x264-KILLERS [eztv]", "The Series", 2, 1)]
         [TestCase("The Series And the Show - S41 E10478 - 2014-08-15", "The Series And the Show", 41, 10478)]
         [TestCase("The Series And the Show - S42 E10591 - 2015-01-27", "The Series And the Show", 42, 10591)]
-        [TestCase("Series Title [1x05] Episode Title", "Series Title", 1, 5)]
-        [TestCase("Series Title [S01E05] Episode Title", "Series Title", 1, 5)]
-        [TestCase("Series Title Volume 01 Episode 05 720p", "Series Title", 1, 5)]
+        [TestCase("Series Title [1x05] Chapter Title", "Series Title", 1, 5)]
+        [TestCase("Series Title [S01E05] Chapter Title", "Series Title", 1, 5)]
+        [TestCase("Series Title Volume 01 Chapter 05 720p", "Series Title", 1, 5)]
 
         // [TestCase("Off the Series - 101 - Developers (460p.x264.vorbis-2.0) [449].mkv", "Off the Series", 1, 1)]
         [TestCase("The Series And the Show - S42 E10713 - 2015-07-20.mp4", "The Series And the Show", 42, 10713)]
@@ -143,20 +143,20 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S01EP01.English.AC3.DL.1080p.BluRay-Sonarr", "Series Title", 1, 1)]
         [TestCase("tvs-amgo-dd51-dl-7p-azhd-x264-103", "tvs-amgo-dd51-dl-7p-azhd", 1, 3)]
         [TestCase("Series Title - S01E01 [AC3 5.1 Castellano][www.descargas2020.org]", "Series Title", 1, 1)]
-        [TestCase("Series Title - [02x01] - Episode 1", "Series Title", 2, 1)]
+        [TestCase("Series Title - [02x01] - Chapter 1", "Series Title", 2, 1)]
         [TestCase("Series.Title.Of.S01E01.xyz", "Series Title Of", 1, 1)]
         [TestCase("[RlsGrp] Series Title - S01E27 - 24-Hour", "Series Title", 1, 27)]
         [TestCase("Series Title - S02E01 1920x910", "Series Title", 2, 1)]
-        [TestCase("Anime Title - S2020E1527 [1527] [2020-10-11] - Episode Title", "Anime Title", 2020, 1527)]
-        [TestCase("Anime Title - S2010E994 [0994] [2010-02-28] - Episode Title [x264 720p][AAC 2ch][HS][Shion+GakiDave]", "Anime Title", 2010, 994)]
+        [TestCase("Anime Title - S2020E1527 [1527] [2020-10-11] - Chapter Title", "Anime Title", 2020, 1527)]
+        [TestCase("Anime Title - S2010E994 [0994] [2010-02-28] - Chapter Title [x264 720p][AAC 2ch][HS][Shion+GakiDave]", "Anime Title", 2010, 994)]
         [TestCase("Series Title - Temporada 2 [HDTV 720p][Cap.201][AC3 5.1 Castellano][www.pctnew.com]", "Series Title", 2, 1)]
         [TestCase("Series Title - Temporada 2 [HDTV 720p][Cap.1901][AC3 5.1 Castellano][www.pctnew.com]", "Series Title", 19, 1)]
         [TestCase("Series Title 1x1", "Series Title", 1, 1)]
         [TestCase("1x1", "", 1, 1)]
         [TestCase("Series Title [2022] [S25E13] [PL] [720p] [WEB-DL-CZRG] [x264] ", "Series Title [2022]", 25, 13)]
         [TestCase("Series T Se.3 afl.3", "Series T", 3, 3)]
-        [TestCase("[Anime Chap] Anime Title! S01E09 [WEB 1080p] {OP & ED Lyrics} - Episode 9 (The Eminence in Shadow)", "Anime Title!", 1, 9)]
-        [TestCase("[Anime Chap] Anime Title! S01E12 [WEB 1080p] {OP & ED Lyrics} - Episode 12 (The Eminence in Shadow)", "Anime Title!", 1, 12)]
+        [TestCase("[Anime Chap] Anime Title! S01E09 [WEB 1080p] {OP & ED Lyrics} - Chapter 9 (The Eminence in Shadow)", "Anime Title!", 1, 9)]
+        [TestCase("[Anime Chap] Anime Title! S01E12 [WEB 1080p] {OP & ED Lyrics} - Chapter 12 (The Eminence in Shadow)", "Anime Title!", 1, 12)]
         [TestCase("SeriesTitle-S16E08-10426008-0.mkv", "SeriesTitle", 16, 8)]
         [TestCase("Series-S07E12-31st_Century_Fox-[Bluray-1080p].mkv", "Series", 7, 12)]
         [TestCase("TheTitle-S12E13-3_Acts_of_God.mkv", "TheTitle", 12, 13)]
@@ -189,19 +189,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series S87E136 1080p WEB-DL x264-NGP", "Series", 87, 136)]
         [TestCase("Series S092E001 1080p ALL4 WEB-DL AAC2 0 H 264-JJunahJameson", "Series", 92, 1)]
         [TestCase("Series s90 e43 1080p HDTV AAC H264", "Series", 90, 43)]
-        [TestCase("Series - S3E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
-        [TestCase("Series - S03E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
+        [TestCase("Series - S3E10 - Chapter #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
+        [TestCase("Series - S03E10 - Chapter #3.10 - rus 720p WEBDL (LostFilm)", "Series", 3, 10)]
 
         // [TestCase("", "", 0, 0)]
-        public void should_parse_single_episode(string postTitle, string title, int volumeNumber, int episodeNumber)
+        public void should_parse_single_chapter(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -212,44 +212,44 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("221206 Series Title! ep08(Tanaka Miku).ts", "Series Title!", 1, 8)]
         [TestCase("210810 ABC123 Series Title ep05.mp4", "ABC123 Series Title", 1, 5)]
         [TestCase("221204 乃木坂工事中 ep389.mp4", "乃木坂工事中", 1, 389)]
-        public void should_parse_japanese_variety_show_format(string postTitle, string title, int volumeNumber, int episodeNumber)
+        public void should_parse_japanese_variety_show_format(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
 
         [TestCase("Series Title S01E11.5 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11)]
-        public void should_parse_decimal_number_as_special(string postTitle, string title, int volumeNumber, int episodeNumber)
+        public void should_parse_decimal_number_as_special(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
             result.Special.Should().BeTrue();
         }
 
         [TestCase("Series.Title.S06E01b.Fade.Out.Fade.in.Part.2.1080p.DSNP.WEB-DL.AAC2.0.H.264-FLUX", "Series Title", 6, 1)]
-        public void should_parse_split_episode(string postTitle, string title, int volumeNumber, int episodeNumber)
+        public void should_parse_split_chapter(string postTitle, string title, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
-            result.IsSplitEpisode.Should().BeTrue();
+            result.IsSplitChapter.Should().BeTrue();
         }
     }
 }

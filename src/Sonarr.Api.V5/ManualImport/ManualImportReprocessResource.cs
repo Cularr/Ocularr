@@ -2,7 +2,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.ManualImport;
@@ -13,8 +13,8 @@ public class ManualImportReprocessResource : RestResource
     public string? RelativePath { get; set; }
     public int SeriesId { get; set; }
     public int? VolumeNumber { get; set; }
-    public List<EpisodeResource> Episodes { get; set; } = [];
-    public List<int>? EpisodeIds { get; set; }
+    public List<ChapterResource> Chapters { get; set; } = [];
+    public List<int>? ChapterIds { get; set; }
     public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
     public string? ReleaseGroup { get; set; }

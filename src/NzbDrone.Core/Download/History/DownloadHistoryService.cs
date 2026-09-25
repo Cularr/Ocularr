@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Download.History
     }
 
     public class DownloadHistoryService : IDownloadHistoryService,
-                                          IHandle<EpisodeGrabbedEvent>,
-                                          IHandle<EpisodeImportedEvent>,
+                                          IHandle<ChapterGrabbedEvent>,
+                                          IHandle<ChapterImportedEvent>,
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Download.History
                               .FirstOrDefault(d => d.EventType == DownloadHistoryEventType.DownloadGrabbed);
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(ChapterGrabbedEvent message)
         {
             // Don't store grabbed events for clients that don't download IDs
             if (message.DownloadId.IsNullOrWhiteSpace())
@@ -103,25 +103,25 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                SeriesId = message.Episode.Series.Id,
+                SeriesId = message.Chapter.Series.Id,
                 DownloadId = message.DownloadId,
-                SourceTitle = message.Episode.Release.Title,
+                SourceTitle = message.Chapter.Release.Title,
                 Date = DateTime.UtcNow,
-                Protocol = message.Episode.Release.DownloadProtocol,
-                IndexerId = message.Episode.Release.IndexerId,
+                Protocol = message.Chapter.Release.DownloadProtocol,
+                IndexerId = message.Chapter.Release.IndexerId,
                 DownloadClientId = message.DownloadClientId,
-                Release =  message.Episode.Release
+                Release =  message.Chapter.Release
             };
 
-            history.Data.Add("Indexer", message.Episode.Release.Indexer);
+            history.Data.Add("Indexer", message.Chapter.Release.Indexer);
             history.Data.Add("DownloadClient", message.DownloadClient);
             history.Data.Add("DownloadClientName", message.DownloadClientName);
-            history.Data.Add("CustomFormatScore", message.Episode.CustomFormatScore.ToString());
+            history.Data.Add("CustomFormatScore", message.Chapter.CustomFormatScore.ToString());
 
             _repository.Insert(history);
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(ChapterImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.FileImported,
-                SeriesId = message.ImportedEpisode.SeriesId,
+                SeriesId = message.ImportedChapter.SeriesId,
                 DownloadId = downloadId,
-                SourceTitle = message.EpisodeInfo.Path,
+                SourceTitle = message.ChapterInfo.Path,
                 Date = DateTime.UtcNow,
                 Protocol = message.DownloadClientInfo.Protocol,
                 DownloadClientId = message.DownloadClientInfo.Id
@@ -156,8 +156,8 @@ namespace NzbDrone.Core.Download.History
 
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
-            history.Data.Add("SourcePath", message.EpisodeInfo.Path);
-            history.Data.Add("DestinationPath", Path.Combine(message.EpisodeInfo.Series.Path, message.ImportedEpisode.RelativePath));
+            history.Data.Add("SourcePath", message.ChapterInfo.Path);
+            history.Data.Add("DestinationPath", Path.Combine(message.ChapterInfo.Series.Path, message.ImportedChapter.RelativePath));
 
             _repository.Insert(history);
         }

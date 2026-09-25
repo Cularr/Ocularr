@@ -28,46 +28,46 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            if (subject.ParsedEpisodeInfo.FullVolume)
+            if (subject.ParsedChapterInfo.FullVolume)
             {
-                var totalEpisodesInPack = subject.Episodes.Count;
+                var totalChaptersInPack = subject.Chapters.Count;
 
-                if (totalEpisodesInPack == 0)
+                if (totalChaptersInPack == 0)
                 {
                     // Should not happen, but good to guard against it.
                     return DownloadSpecDecision.Accept();
                 }
 
-                // Count missing episodes as upgradable
-                var missingEpisodesCount = subject.Episodes.Count(c => c.EpisodeFileId == 0);
-                var upgradedCount = missingEpisodesCount;
-                _logger.Debug("{0} episodes are missing from disk and are considered upgradable.", upgradedCount);
+                // Count missing chapters as upgradable
+                var missingChaptersCount = subject.Chapters.Count(c => c.ChapterFileId == 0);
+                var upgradedCount = missingChaptersCount;
+                _logger.Debug("{0} chapters are missing from disk and are considered upgradable.", upgradedCount);
 
-                // Filter for episodes that already exist on disk to check for quality upgrades
-                var existingEpisodeFiles = subject.Episodes.Where(c => c.EpisodeFileId != 0)
-                                                           .Select(c => c.EpisodeFile.Value)
+                // Filter for chapters that already exist on disk to check for quality upgrades
+                var existingChapterFiles = subject.Chapters.Where(c => c.ChapterFileId != 0)
+                                                           .Select(c => c.ChapterFile.Value)
                                                            .ToList();
 
-                // If all episodes in the pack are missing, accept it immediately.
-                if (!existingEpisodeFiles.Any())
+                // If all chapters in the pack are missing, accept it immediately.
+                if (!existingChapterFiles.Any())
                 {
-                    _logger.Debug("All episodes in volume pack are missing, accepting.");
+                    _logger.Debug("All chapters in volume pack are missing, accepting.");
                     return DownloadSpecDecision.Accept();
                 }
 
                 // Check if any of the existing files can also be upgraded
-                foreach (var file in existingEpisodeFiles)
+                foreach (var file in existingChapterFiles)
                 {
                     _logger.Debug("Comparing file quality with report. Existing file is {0}.", file.Quality);
 
                     if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                             file.Quality,
                             _formatService.ParseCustomFormat(file),
-                            subject.ParsedEpisodeInfo.Quality))
+                            subject.ParsedChapterInfo.Quality))
                     {
                         _logger.Debug("Cutoff already met for existing file, not an upgrade.");
                         continue;
@@ -78,20 +78,20 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                         file.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality,
+                        subject.ParsedChapterInfo.Quality,
                         subject.CustomFormats);
 
                     if (upgradeableRejectReason == UpgradeableRejectReason.None)
                     {
-                        _logger.Debug("Existing episode is upgradable.");
+                        _logger.Debug("Existing chapter is upgradable.");
                         upgradedCount++;
                     }
                 }
 
                 var volumePackUpgrade = _configService.VolumePackUpgrade;
                 var volumePackUpgradeThreshold = _configService.VolumePackUpgradeThreshold;
-                _logger.Debug("Total upgradable episodes: {0} out of {1}. Volume import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, volumePackUpgrade, volumePackUpgradeThreshold);
-                var upgradablePercentage = (double)upgradedCount / totalEpisodesInPack * 100;
+                _logger.Debug("Total upgradable chapters: {0} out of {1}. Volume import setting: {2}, Threshold: {3}%", upgradedCount, totalChaptersInPack, volumePackUpgrade, volumePackUpgradeThreshold);
+                var upgradablePercentage = (double)upgradedCount / totalChaptersInPack * 100;
                 if (volumePackUpgrade == VolumePackUpgradeType.Any)
                 {
                     if (upgradedCount > 0)
@@ -110,10 +110,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     }
                 }
 
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Volume pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {volumePackUpgrade}, Threshold: {volumePackUpgradeThreshold}%");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Volume pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalChaptersInPack} ({upgradablePercentage:0.##}%), Mode: {volumePackUpgrade}, Threshold: {volumePackUpgradeThreshold}%");
             }
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
             {
                 var decision = CheckUpgradeSpecification(file, qualityProfile, subject);
                 if (decision != null)
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.EpisodeFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteEpisode subject)
+        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.ChapterFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteChapter subject)
         {
             if (file == null)
             {
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                     file.Quality,
                     _formatService.ParseCustomFormat(file),
-                    subject.ParsedEpisodeInfo.Quality))
+                    subject.ParsedChapterInfo.Quality))
             {
                 _logger.Debug("Cutoff already met, rejecting.");
                 var cutoff = qualityProfile.UpgradeAllowed ? qualityProfile.Cutoff : qualityProfile.FirststAllowedQuality().Id;
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                 file.Quality,
                 customFormats,
-                subject.ParsedEpisodeInfo.Quality,
+                subject.ParsedChapterInfo.Quality,
                 subject.CustomFormats);
 
             switch (upgradeableRejectReason)

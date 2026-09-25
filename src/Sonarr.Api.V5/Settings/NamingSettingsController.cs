@@ -26,10 +26,10 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         _filenameSampleService = filenameSampleService;
         _filenameValidationService = filenameValidationService;
 
-        SharedValidator.RuleFor(c => c.MultiEpisodeStyle).InclusiveBetween(0, 5);
-        SharedValidator.RuleFor(c => c.HierarchicalEpisodeFormat).ValidEpisodeFormat();
-        SharedValidator.RuleFor(c => c.ChronologicalEpisodeFormat).ValidDailyEpisodeFormat();
-        SharedValidator.RuleFor(c => c.SequentialEpisodeFormat).ValidAnimeEpisodeFormat();
+        SharedValidator.RuleFor(c => c.MultiChapterStyle).InclusiveBetween(0, 5);
+        SharedValidator.RuleFor(c => c.HierarchicalChapterFormat).ValidChapterFormat();
+        SharedValidator.RuleFor(c => c.ChronologicalChapterFormat).ValidDailyChapterFormat();
+        SharedValidator.RuleFor(c => c.SequentialChapterFormat).ValidAnimeChapterFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
         SharedValidator.RuleFor(c => c.VolumeFolderFormat).ValidVolumeFolderFormat();
         SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
@@ -72,31 +72,31 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         var nameSpec = settings.ToModel();
         var sampleResource = new NamingExampleResource();
 
-        var singleEpisodeSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiEpisodeSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
-        var dailyEpisodeSampleResult = _filenameSampleService.GetDailySample(nameSpec);
-        var animeEpisodeSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
-        var animeMultiEpisodeSampleResult = _filenameSampleService.GetAnimeMultiEpisodeSample(nameSpec);
+        var singleChapterSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var multiChapterSampleResult = _filenameSampleService.GetMultiChapterSample(nameSpec);
+        var dailyChapterSampleResult = _filenameSampleService.GetDailySample(nameSpec);
+        var animeChapterSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
+        var animeMultiChapterSampleResult = _filenameSampleService.GetAnimeMultiChapterSample(nameSpec);
 
-        sampleResource.SingleEpisodeExample = _filenameValidationService.ValidateStandardFilename(singleEpisodeSampleResult) != null
+        sampleResource.SingleChapterExample = _filenameValidationService.ValidateStandardFilename(singleChapterSampleResult) != null
                 ? null
-                : singleEpisodeSampleResult.FileName;
+                : singleChapterSampleResult.FileName;
 
-        sampleResource.MultiEpisodeExample = _filenameValidationService.ValidateStandardFilename(multiEpisodeSampleResult) != null
+        sampleResource.MultiChapterExample = _filenameValidationService.ValidateStandardFilename(multiChapterSampleResult) != null
                 ? null
-                : multiEpisodeSampleResult.FileName;
+                : multiChapterSampleResult.FileName;
 
-        sampleResource.DailyEpisodeExample = _filenameValidationService.ValidateDailyFilename(dailyEpisodeSampleResult) != null
+        sampleResource.DailyChapterExample = _filenameValidationService.ValidateDailyFilename(dailyChapterSampleResult) != null
                 ? null
-                : dailyEpisodeSampleResult.FileName;
+                : dailyChapterSampleResult.FileName;
 
-        sampleResource.AnimeEpisodeExample = _filenameValidationService.ValidateAnimeFilename(animeEpisodeSampleResult) != null
+        sampleResource.AnimeChapterExample = _filenameValidationService.ValidateAnimeFilename(animeChapterSampleResult) != null
                 ? null
-                : animeEpisodeSampleResult.FileName;
+                : animeChapterSampleResult.FileName;
 
-        sampleResource.AnimeMultiEpisodeExample = _filenameValidationService.ValidateAnimeFilename(animeMultiEpisodeSampleResult) != null
+        sampleResource.AnimeMultiChapterExample = _filenameValidationService.ValidateAnimeFilename(animeMultiChapterSampleResult) != null
                 ? null
-                : animeMultiEpisodeSampleResult.FileName;
+                : animeMultiChapterSampleResult.FileName;
 
         sampleResource.SeriesFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
             ? null
@@ -115,25 +115,25 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
 
     private void ValidateFormatResult(NamingConfig nameSpec)
     {
-        var singleEpisodeSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiEpisodeSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
-        var dailyEpisodeSampleResult = _filenameSampleService.GetDailySample(nameSpec);
-        var animeEpisodeSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
-        var animeMultiEpisodeSampleResult = _filenameSampleService.GetAnimeMultiEpisodeSample(nameSpec);
+        var singleChapterSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var multiChapterSampleResult = _filenameSampleService.GetMultiChapterSample(nameSpec);
+        var dailyChapterSampleResult = _filenameSampleService.GetDailySample(nameSpec);
+        var animeChapterSampleResult = _filenameSampleService.GetAnimeSample(nameSpec);
+        var animeMultiChapterSampleResult = _filenameSampleService.GetAnimeMultiChapterSample(nameSpec);
 
-        var singleEpisodeValidationResult = _filenameValidationService.ValidateStandardFilename(singleEpisodeSampleResult);
-        var multiEpisodeValidationResult = _filenameValidationService.ValidateStandardFilename(multiEpisodeSampleResult);
-        var dailyEpisodeValidationResult = _filenameValidationService.ValidateDailyFilename(dailyEpisodeSampleResult);
-        var animeEpisodeValidationResult = _filenameValidationService.ValidateAnimeFilename(animeEpisodeSampleResult);
-        var animeMultiEpisodeValidationResult = _filenameValidationService.ValidateAnimeFilename(animeMultiEpisodeSampleResult);
+        var singleChapterValidationResult = _filenameValidationService.ValidateStandardFilename(singleChapterSampleResult);
+        var multiChapterValidationResult = _filenameValidationService.ValidateStandardFilename(multiChapterSampleResult);
+        var dailyChapterValidationResult = _filenameValidationService.ValidateDailyFilename(dailyChapterSampleResult);
+        var animeChapterValidationResult = _filenameValidationService.ValidateAnimeFilename(animeChapterSampleResult);
+        var animeMultiChapterValidationResult = _filenameValidationService.ValidateAnimeFilename(animeMultiChapterSampleResult);
 
         var validationFailures = new List<ValidationFailure>();
 
-        validationFailures.AddIfNotNull(singleEpisodeValidationResult);
-        validationFailures.AddIfNotNull(multiEpisodeValidationResult);
-        validationFailures.AddIfNotNull(dailyEpisodeValidationResult);
-        validationFailures.AddIfNotNull(animeEpisodeValidationResult);
-        validationFailures.AddIfNotNull(animeMultiEpisodeValidationResult);
+        validationFailures.AddIfNotNull(singleChapterValidationResult);
+        validationFailures.AddIfNotNull(multiChapterValidationResult);
+        validationFailures.AddIfNotNull(dailyChapterValidationResult);
+        validationFailures.AddIfNotNull(animeChapterValidationResult);
+        validationFailures.AddIfNotNull(animeMultiChapterValidationResult);
 
         if (validationFailures.Any())
         {

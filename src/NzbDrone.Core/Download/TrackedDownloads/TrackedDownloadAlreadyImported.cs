@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 {
     public interface ITrackedDownloadAlreadyImported
     {
-        bool IsImported(TrackedDownload trackedDownload, List<EpisodeHistory> historyItems);
+        bool IsImported(TrackedDownload trackedDownload, List<ChapterHistory> historyItems);
     }
 
     public class TrackedDownloadAlreadyImported : ITrackedDownloadAlreadyImported
@@ -20,9 +20,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             _logger = logger;
         }
 
-        public bool IsImported(TrackedDownload trackedDownload, List<EpisodeHistory> historyItems)
+        public bool IsImported(TrackedDownload trackedDownload, List<ChapterHistory> historyItems)
         {
-            _logger.Trace("Checking if all episodes for '{0}' have been imported", trackedDownload.DownloadItem.Title);
+            _logger.Trace("Checking if all chapters for '{0}' have been imported", trackedDownload.DownloadItem.Title);
 
             if (historyItems.Empty())
             {
@@ -30,24 +30,24 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            var allEpisodesImportedInHistory = trackedDownload.RemoteEpisode.Episodes.All(e =>
+            var allChaptersImportedInHistory = trackedDownload.RemoteChapter.Chapters.All(e =>
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.EpisodeId == e.Id);
+                var lastHistoryItem = historyItems.FirstOrDefault(h => h.ChapterId == e.Id);
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace("No history for episode: S{0:00}E{1:00} [{2}]", e.VolumeNumber, e.EpisodeNumber, e.Id);
+                    _logger.Trace("No history for chapter: S{0:00}E{1:00} [{2}]", e.VolumeNumber, e.ChapterNumber, e.Id);
                     return false;
                 }
 
-                _logger.Trace("Last event for episode: S{0:00}E{1:00} [{2}] is: {3}", e.VolumeNumber, e.EpisodeNumber, e.Id, lastHistoryItem.EventType);
+                _logger.Trace("Last event for chapter: S{0:00}E{1:00} [{2}] is: {3}", e.VolumeNumber, e.ChapterNumber, e.Id, lastHistoryItem.EventType);
 
-                return lastHistoryItem.EventType == EpisodeHistoryEventType.DownloadFolderImported;
+                return lastHistoryItem.EventType == ChapterHistoryEventType.DownloadFolderImported;
             });
 
-            _logger.Trace("All episodes for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allEpisodesImportedInHistory);
+            _logger.Trace("All chapters for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allChaptersImportedInHistory);
 
-            return allEpisodesImportedInHistory;
+            return allChaptersImportedInHistory;
         }
     }
 }

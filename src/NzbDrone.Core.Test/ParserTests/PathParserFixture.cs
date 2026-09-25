@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase(@"C:\Test\Series\Volume 01\1 Pilot (1080p HD).mkv", 1, 1)]
         [TestCase(@"C:\Test\Series\Volume 1\02 Honor Thy Father (1080p HD).m4v", 1, 2)]
         [TestCase(@"C:\Test\Series\Volume 1\2 Honor Thy Developer (1080p HD).m4v", 1, 2)]
-        [TestCase(@"C:\Test\Series\Volume 2 - Total Series Action\01. Total Series Action - Episode 1 - Monster Cash.mkv", 2, 1)]
-        [TestCase(@"C:\Test\Series\Volume 2\01. Total Series Action - Episode 1 - Monster Cash.mkv", 2, 1)]
+        [TestCase(@"C:\Test\Series\Volume 2 - Total Series Action\01. Total Series Action - Chapter 1 - Monster Cash.mkv", 2, 1)]
+        [TestCase(@"C:\Test\Series\Volume 2\01. Total Series Action - Chapter 1 - Monster Cash.mkv", 2, 1)]
         [TestCase(@"C:\Test\Series\Volume 1\02.04.24 - S01E01 - The Rabbit Hole", 1, 1)]
         [TestCase(@"C:\Test\Series\Volume 1\8 Series Rules - S01E01 - Pilot", 1, 1)]
         [TestCase(@"C:\Test\Series Title\Series Title S02 01.mkv", 2, 1)]
@@ -40,31 +40,31 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase(@"C:\Test\Series Title\Series Title S02 10.mkv", 2, 10)]
         [TestCase(@"C:\Test\Series Title S01 02\Series Title S02 01 1080p WEB-DL.mkv", 2, 1)]
 
-        // [TestCase(@"C:\series.state.S02E04.720p.WEB-DL.DD5.1.H.264\73696S02-04.mkv", 2, 4)] //Gets treated as S01E04 (because it gets parsed as anime); 2020-01 broken test case: Expected result.EpisodeNumbers to contain 1 item(s), but found 0
-        public void should_parse_from_path(string path, int volume, int episode)
+        // [TestCase(@"C:\series.state.S02E04.720p.WEB-DL.DD5.1.H.264\73696S02-04.mkv", 2, 4)] //Gets treated as S01E04 (because it gets parsed as anime); 2020-01 broken test case: Expected result.ChapterNumbers to contain 1 item(s), but found 0
+        public void should_parse_from_path(string path, int volume, int chapter)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volume);
-            result.EpisodeNumbers[0].Should().Be(episode);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers[0].Should().Be(chapter);
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
         }
 
-        [TestCase("01-03\\The Series Title (2010) - 1x01-02-03 - Episode Title HDTV-720p Proper", "The Series Title (2010)", 1, new[] { 1, 2, 3 })]
-        [TestCase("Volume 2\\E05-06 - Episode Title HDTV-720p Proper", "", 2, new[] { 5, 6 })]
-        public void should_parse_multi_episode_from_path(string path, string title, int volume, int[] episodes)
+        [TestCase("01-03\\The Series Title (2010) - 1x01-02-03 - Chapter Title HDTV-720p Proper", "The Series Title (2010)", 1, new[] { 1, 2, 3 })]
+        [TestCase("Volume 2\\E05-06 - Chapter Title HDTV-720p Proper", "", 2, new[] { 5, 6 })]
+        public void should_parse_multi_chapter_from_path(string path, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().HaveCount(episodes.Length);
+            result.ChapterNumbers.Should().HaveCount(chapters.Length);
             result.VolumeNumber.Should().Be(volume);
-            result.EpisodeNumbers.Should().BeEquivalentTo(episodes);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEquivalentTo(chapters);
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();

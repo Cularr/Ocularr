@@ -35,19 +35,19 @@ namespace NzbDrone.Core.Download
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        protected abstract string AddFromNzbFile(RemoteEpisode remoteEpisode, string filename, byte[] fileContent);
+        protected abstract string AddFromNzbFile(RemoteChapter remoteChapter, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteEpisode remoteEpisode, IIndexer indexer)
+        public override async Task<string> Download(RemoteChapter remoteChapter, IIndexer indexer)
         {
-            var url = remoteEpisode.Release.DownloadUrl;
-            var filename =  FileNameBuilder.CleanFileName(remoteEpisode.Release.Title) + ".nzb";
+            var url = remoteChapter.Release.DownloadUrl;
+            var filename =  FileNameBuilder.CleanFileName(remoteChapter.Release.Title) + ".nzb";
 
             byte[] nzbData;
 
             try
             {
                 var request = indexer?.GetDownloadRequest(url) ?? new HttpRequest(url);
-                request.RateLimitKey = remoteEpisode?.Release?.IndexerId.ToString();
+                request.RateLimitKey = remoteChapter?.Release?.IndexerId.ToString();
                 request.AllowAutoRedirect = true;
 
                 var response = await RetryStrategy
@@ -56,14 +56,14 @@ namespace NzbDrone.Core.Download
 
                 nzbData = response.ResponseData;
 
-                _logger.Debug("Downloaded nzb for episode '{0}' finished ({1} bytes from {2})", remoteEpisode.Release.Title, nzbData.Length, url);
+                _logger.Debug("Downloaded nzb for chapter '{0}' finished ({1} bytes from {2})", remoteChapter.Release.Title, nzbData.Length, url);
             }
             catch (HttpException ex)
             {
                 if (ex.Response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
                 {
-                    _logger.Error(ex, "Downloading nzb file for episode '{0}' failed since it no longer exists ({1})", remoteEpisode.Release.Title, url);
-                    throw new ReleaseUnavailableException(remoteEpisode.Release, "Downloading nzb failed", ex);
+                    _logger.Error(ex, "Downloading nzb file for chapter '{0}' failed since it no longer exists ({1})", remoteChapter.Release.Title, url);
+                    throw new ReleaseUnavailableException(remoteChapter.Release, "Downloading nzb failed", ex);
                 }
 
                 if ((int)ex.Response.StatusCode == 429)
@@ -72,22 +72,22 @@ namespace NzbDrone.Core.Download
                 }
                 else
                 {
-                    _logger.Error(ex, "Downloading nzb for episode '{0}' failed ({1})", remoteEpisode.Release.Title, url);
+                    _logger.Error(ex, "Downloading nzb for chapter '{0}' failed ({1})", remoteChapter.Release.Title, url);
                 }
 
-                throw new ReleaseDownloadException(remoteEpisode.Release, "Downloading nzb failed", ex);
+                throw new ReleaseDownloadException(remoteChapter.Release, "Downloading nzb failed", ex);
             }
             catch (WebException ex)
             {
-                _logger.Error(ex, "Downloading nzb for episode '{0}' failed ({1})", remoteEpisode.Release.Title, url);
+                _logger.Error(ex, "Downloading nzb for chapter '{0}' failed ({1})", remoteChapter.Release.Title, url);
 
-                throw new ReleaseDownloadException(remoteEpisode.Release, "Downloading nzb failed", ex);
+                throw new ReleaseDownloadException(remoteChapter.Release, "Downloading nzb failed", ex);
             }
 
             _nzbValidationService.Validate(filename, nzbData);
 
-            _logger.Info("Adding report [{0}] to the queue.", remoteEpisode.Release.Title);
-            return AddFromNzbFile(remoteEpisode, filename, nzbData);
+            _logger.Info("Adding report [{0}] to the queue.", remoteChapter.Release.Title);
+            return AddFromNzbFile(remoteChapter, filename, nzbData);
         }
     }
 }

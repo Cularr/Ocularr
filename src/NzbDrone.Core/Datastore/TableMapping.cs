@@ -95,8 +95,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(i => i.SupportsOnRename)
                   .Ignore(i => i.SupportsOnSeriesAdd)
                   .Ignore(i => i.SupportsOnSeriesDelete)
-                  .Ignore(i => i.SupportsOnEpisodeFileDelete)
-                  .Ignore(i => i.SupportsOnEpisodeFileDeleteForUpgrade)
+                  .Ignore(i => i.SupportsOnChapterFileDelete)
+                  .Ignore(i => i.SupportsOnChapterFileDeleteForUpgrade)
                   .Ignore(i => i.SupportsOnHealthIssue)
                   .Ignore(i => i.SupportsOnHealthRestored)
                   .Ignore(i => i.SupportsOnApplicationUpdate)
@@ -112,25 +112,25 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<SceneMapping>("SceneMappings").RegisterModel();
 
-            Mapper.Entity<EpisodeHistory>("History").RegisterModel();
+            Mapper.Entity<ChapterHistory>("History").RegisterModel();
 
             Mapper.Entity<Series>("Series").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
-            Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
+            Mapper.Entity<ChapterFile>("ChapterFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
-                  .LazyLoad(x => x.Episodes,
-                            (db, parent) => db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(c => c.EpisodeFileId == parent.Id)).ToList(),
+                  .LazyLoad(x => x.Chapters,
+                            (db, parent) => db.Query<Chapter>(new SqlBuilder(db.DatabaseType).Where<Chapter>(c => c.ChapterFileId == parent.Id)).ToList(),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
-            Mapper.Entity<Episode>("Episodes").RegisterModel()
+            Mapper.Entity<Chapter>("Chapters").RegisterModel()
                   .Ignore(e => e.SeriesTitle)
                   .Ignore(e => e.Series)
                   .Ignore(e => e.HasFile)
-                  .Ignore(e => e.AbsoluteEpisodeNumberAdded)
-                  .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);
+                  .Ignore(e => e.AbsoluteChapterNumberAdded)
+                  .HasOne(s => s.ChapterFile, s => s.ChapterFileId);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<OtherExtraFile>("ExtraFiles").RegisterModel();
 
             Mapper.Entity<PendingRelease>("PendingReleases").RegisterModel()
-                  .Ignore(e => e.RemoteEpisode);
+                  .Ignore(e => e.RemoteChapter);
 
             Mapper.Entity<RemotePathMapping>("RemotePathMappings").RegisterModel();
             Mapper.Entity<Tag>("Tags").RegisterModel();
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new DapperLanguageIntConverter());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<Language>>(new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new StringListConverter<List<string>>());
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo>(new QualityIntConverter(), new LanguageIntConverter()));
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedChapterInfo>(new QualityIntConverter(), new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ReleaseInfo>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<PendingReleaseAdditionalInfo>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<HashSet<int>>());

@@ -3,18 +3,18 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
+using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
     [TestFixture]
     public class NotSampleSpecificationFixture : CoreTest<NotSampleSpecification>
     {
         private Series _series;
-        private LocalEpisode _localEpisode;
+        private LocalChapter _localChapter;
 
         [SetUp]
         public void Setup()
@@ -23,16 +23,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
-            _localEpisode = new LocalEpisode
+            _localChapter = new LocalChapter
                                 {
                                     Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Episodes = episodes,
+                                    Chapters = chapters,
                                     Series = _series,
                                     Quality = new QualityModel(Quality.HDTV720p)
                                 };
@@ -41,8 +41,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_for_existing_file()
         {
-            _localEpisode.ExistingFile = true;
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            _localChapter.ExistingFile = true;
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
     }
 }

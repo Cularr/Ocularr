@@ -24,13 +24,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class HistorySpecificationFixture : CoreTest<HistorySpecification>
     {
-        private const int FIRST_EPISODE_ID = 1;
-        private const int SECOND_EPISODE_ID = 2;
+        private const int FIRST_CHAPTER_ID = 1;
+        private const int SECOND_CHAPTER_ID = 2;
 
         private HistorySpecification _upgradeHistory;
 
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
         private Tuple<QualityModel, Language> _upgradableQuality;
         private Tuple<QualityModel, Language> _notupgradableQuality;
         private Series _fakeSeries;
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            var singleEpisodeList = new List<Episode> { new Episode { Id = FIRST_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 3 } };
-            var doubleEpisodeList = new List<Episode>
+            var singleChapterList = new List<Chapter> { new Chapter { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 3 } };
+            var doubleChapterList = new List<Chapter>
             {
-                                                            new Episode { Id = FIRST_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 3 },
-                                                            new Episode { Id = SECOND_EPISODE_ID, VolumeNumber = 12, EpisodeNumber = 4 },
-                                                            new Episode { Id = 3, VolumeNumber = 12, EpisodeNumber = 5 }
+                                                            new Chapter { Id = FIRST_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 3 },
+                                                            new Chapter { Id = SECOND_CHAPTER_ID, VolumeNumber = 12, ChapterNumber = 4 },
+                                                            new Chapter { Id = 3, VolumeNumber = 12, ChapterNumber = 5 }
             };
 
             _fakeSeries = Builder<Series>.CreateNew()
@@ -62,19 +62,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 })
                 .Build();
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = _fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = doubleEpisodeList,
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
             {
                 Series = _fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = singleEpisodeList,
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -87,14 +87,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Returns(true);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<EpisodeHistory>(), It.IsAny<Series>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<ChapterHistory>(), It.IsAny<Series>()))
                   .Returns(new List<CustomFormat>());
         }
 
-        private void GivenMostRecentForEpisode(int episodeId, string downloadId, Tuple<QualityModel, Language> quality, DateTime date, EpisodeHistoryEventType eventType)
+        private void GivenMostRecentForChapter(int chapterId, string downloadId, Tuple<QualityModel, Language> quality, DateTime date, ChapterHistoryEventType eventType)
         {
-            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForEpisode(episodeId))
-                  .Returns(new EpisodeHistory { DownloadId = downloadId, Quality = quality.Item1, Date = date, EventType = eventType, Languages = new List<Language> { quality.Item2 } });
+            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForChapter(chapterId))
+                  .Returns(new ChapterHistory { DownloadId = downloadId, Quality = quality.Item1, Date = date, EventType = eventType, Languages = new List<Language> { quality.Item2 } });
         }
 
         private void GivenCdhDisabled()
@@ -113,78 +113,78 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_if_latest_history_item_is_null()
         {
-            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForEpisode(It.IsAny<int>())).Returns((EpisodeHistory)null);
+            Mocker.GetMock<IHistoryService>().Setup(s => s.MostRecentForChapter(It.IsAny<int>())).Returns((ChapterHistory)null);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_latest_history_item_is_not_grabbed()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.DownloadFailed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.DownloadFailed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
 // [Test]
 //        public void should_return_true_if_latest_history_has_a_download_id_and_cdh_is_enabled()
 //        {
-//            GivenMostRecentForEpisode(FIRST_EPISODE_ID, "test", _notupgradableQuality, DateTime.UtcNow, HistoryEventType.Grabbed);
+//            GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _notupgradableQuality, DateTime.UtcNow, HistoryEventType.Grabbed);
 //            _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
 //        }
 
         [Test]
         public void should_return_true_if_latest_history_item_is_older_than_twelve_hours()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow.AddHours(-13), EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow.AddHours(-13), ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_upgradable_if_only_episode_is_upgradable()
+        public void should_be_upgradable_if_only_chapter_is_upgradable()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_upgradable_if_both_episodes_are_upgradable()
+        public void should_be_upgradable_if_both_chapters_are_upgradable()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
-            GivenMostRecentForEpisode(SECOND_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(SECOND_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_not_be_upgradable_if_both_episodes_are_not_upgradable()
+        public void should_not_be_upgradable_if_both_chapters_are_not_upgradable()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
-            GivenMostRecentForEpisode(SECOND_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(SECOND_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_first_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_first_chapters_is_upgradable()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_second_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_second_chapters_is_upgradable()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
-            GivenMostRecentForEpisode(SECOND_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(SECOND_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_not_be_upgradable_if_episode_is_of_same_quality_as_existing()
+        public void should_not_be_upgradable_if_chapter_is_of_same_quality_as_existing()
         {
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(version: 1));
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)), Language.English);
 
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
 
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
@@ -193,10 +193,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_not_be_upgradable_if_cutoff_already_met()
         {
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.WEBDL1080p.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(version: 1));
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)), Language.Spanish);
 
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, ChapterHistoryEventType.Grabbed);
 
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_false_if_latest_history_item_is_only_one_hour_old()
         {
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow.AddHours(-1), EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, string.Empty, _notupgradableQuality, DateTime.UtcNow.AddHours(-1), ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_return_false_if_latest_history_has_a_download_id_and_cdh_is_disabled()
         {
             GivenCdhDisabled();
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
@@ -221,19 +221,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             GivenCdhDisabled();
             _fakeSeries.QualityProfile = new QualityProfile { Cutoff = Quality.WEBDL1080p.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1));
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1));
             _upgradableQuality = new Tuple<QualityModel, Language>(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)), Language.Spanish);
 
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), ChapterHistoryEventType.Grabbed);
 
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_only_episode_is_not_upgradable_and_cdh_is_disabled()
+        public void should_return_false_if_only_chapter_is_not_upgradable_and_cdh_is_disabled()
         {
             GivenCdhDisabled();
-            GivenMostRecentForEpisode(FIRST_EPISODE_ID, "test", _notupgradableQuality, DateTime.UtcNow.AddDays(-100), EpisodeHistoryEventType.Grabbed);
+            GivenMostRecentForChapter(FIRST_CHAPTER_ID, "test", _notupgradableQuality, DateTime.UtcNow.AddDays(-100), ChapterHistoryEventType.Grabbed);
             _upgradeHistory.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
     }

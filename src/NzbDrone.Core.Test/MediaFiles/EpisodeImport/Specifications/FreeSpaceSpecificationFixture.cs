@@ -8,18 +8,18 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
+using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
     [TestFixture]
     public class FreeSpaceSpecificationFixture : CoreTest<FreeSpaceSpecification>
     {
         private Series _series;
-        private LocalEpisode _localEpisode;
+        private LocalChapter _localChapter;
         private string _rootFolder;
 
         [SetUp]
@@ -32,23 +32,23 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                      .With(s => s.Path = Path.Combine(_rootFolder, "30 Rock"))
                                      .Build();
 
-             var episodes = Builder<Episode>.CreateListOfSize(1)
+             var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
-             _localEpisode = new LocalEpisode
+             _localChapter = new LocalChapter
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = episodes,
+                                    Chapters = chapters,
                                     Series = _series
                                 };
         }
 
         private void GivenFileSize(long size)
         {
-            _localEpisode.Size = size;
+            _localChapter.Size = size;
         }
 
         private void GivenFreeSpace(long? size)
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(80.Megabytes());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(150.Megabytes());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(1.Gigabytes());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(1.Gigabytes());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IDiskProvider>()
                 .Verify(v => v.GetAvailableSpace(_rootFolder), Times.Once());
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(null);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -120,16 +120,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetAvailableSpace(It.IsAny<string>()))
                   .Throws(new TestException());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
         public void should_skip_check_for_files_under_series_folder()
         {
-            _localEpisode.ExistingFile = true;
+            _localChapter.ExistingFile = true;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(s => s.GetAvailableSpace(It.IsAny<string>()), Times.Never());
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetAvailableSpace(It.IsAny<string>()))
                   .Returns(freeSpace);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.SkipFreeSpaceCheckWhenImporting)
                   .Returns(true);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
     }
 }

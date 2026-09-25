@@ -47,25 +47,25 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
         private static readonly Regex SeriesImagesRegex = new Regex(@"^(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex VolumeImagesRegex = new Regex(@"^volume(?<volume>\d{2,}|-all|-specials)-(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex EpisodeImageRegex = new Regex(@"-thumb\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex ChapterImageRegex = new Regex(@"-thumb\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public override string Name => "Kodi (XBMC) / Emby";
 
-        public override string GetFilenameAfterMove(Series series, EpisodeFile episodeFile, MetadataFile metadataFile)
+        public override string GetFilenameAfterMove(Series series, ChapterFile chapterFile, MetadataFile metadataFile)
         {
-            var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+            var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
 
-            if (metadataFile.Type == MetadataType.EpisodeImage)
+            if (metadataFile.Type == MetadataType.ChapterImage)
             {
-                return GetEpisodeImageFilename(episodeFilePath);
+                return GetChapterImageFilename(chapterFilePath);
             }
 
-            if (metadataFile.Type == MetadataType.EpisodeMetadata)
+            if (metadataFile.Type == MetadataType.ChapterMetadata)
             {
-                return GetEpisodeMetadataFilename(episodeFilePath);
+                return GetChapterMetadataFilename(chapterFilePath);
             }
 
-            _logger.Debug("Unknown episode file metadata: {0}", metadataFile.RelativePath);
+            _logger.Debug("Unknown chapter file metadata: {0}", metadataFile.RelativePath);
             return Path.Combine(series.Path, metadataFile.RelativePath);
         }
 
@@ -115,9 +115,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 return metadata;
             }
 
-            if (EpisodeImageRegex.IsMatch(filename))
+            if (ChapterImageRegex.IsMatch(filename))
             {
-                metadata.Type = MetadataType.EpisodeImage;
+                metadata.Type = MetadataType.ChapterImage;
                 return metadata;
             }
 
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 Path.GetExtension(filename).Equals(".nfo", StringComparison.OrdinalIgnoreCase) &&
                 _detectNfo.IsXbmcNfoFile(path))
             {
-                metadata.Type = MetadataType.EpisodeMetadata;
+                metadata.Type = MetadataType.ChapterMetadata;
                 return metadata;
             }
 
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
         public override MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason)
         {
-            if (reason == SeriesMetadataReason.EpisodesImported)
+            if (reason == SeriesMetadataReason.ChaptersImported)
             {
                 return null;
             }
@@ -241,13 +241,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     tvShow.Add(xmlActor);
                 }
 
-                if (Settings.SeriesMetadataEpisodeGuide)
+                if (Settings.SeriesMetadataChapterGuide)
                 {
-                    var episodeGuide = new KodiEpisodeGuide(series, _externalLinkService);
+                    var chapterGuide = new KodiChapterGuide(series, _externalLinkService);
                     var serializerSettings = STJson.GetSerializerSettings();
                     serializerSettings.WriteIndented = false;
 
-                    tvShow.Add(new XElement("episodeguide", JsonSerializer.Serialize(episodeGuide, serializerSettings)));
+                    tvShow.Add(new XElement("chapterguide", JsonSerializer.Serialize(chapterGuide, serializerSettings)));
                 }
 
                 var doc = new XDocument(tvShow)
@@ -282,16 +282,16 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return xmlResult.IsNullOrWhiteSpace() ? null : new MetadataFileResult("tvshow.nfo", xmlResult);
         }
 
-        public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile)
+        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
         {
-            if (!Settings.EpisodeMetadata)
+            if (!Settings.ChapterMetadata)
             {
                 return null;
             }
 
-            _logger.Debug("Generating Episode Metadata for: {0}", Path.Combine(series.Path, episodeFile.RelativePath));
+            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
 
-            var watched = GetExistingWatchedStatus(series, episodeFile.RelativePath);
+            var watched = GetExistingWatchedStatus(series, chapterFile.RelativePath);
 
             var xws = new XmlWriterSettings
             {
@@ -305,33 +305,33 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
             xw.WriteProcessingInstruction("xml", "version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"");
 
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var chapter in chapterFile.Chapters.Value)
             {
-                var image = episode.Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
+                var image = chapter.Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
-                var details = new XElement("episodedetails");
-                details.Add(new XElement("title", episode.Title));
-                details.Add(new XElement("volume", episode.VolumeNumber));
-                details.Add(new XElement("episode", episode.EpisodeNumber));
-                details.Add(new XElement("released", episode.ReleaseDate));
-                details.Add(new XElement("plot", episode.Overview));
+                var details = new XElement("chapterdetails");
+                details.Add(new XElement("title", chapter.Title));
+                details.Add(new XElement("volume", chapter.VolumeNumber));
+                details.Add(new XElement("chapter", chapter.ChapterNumber));
+                details.Add(new XElement("released", chapter.ReleaseDate));
+                details.Add(new XElement("plot", chapter.Overview));
 
-                if (episode.VolumeNumber == 0 && episode.ReleasedAfterVolumeNumber.HasValue)
+                if (chapter.VolumeNumber == 0 && chapter.ReleasedAfterVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayaftervolume", episode.ReleasedAfterVolumeNumber));
+                    details.Add(new XElement("displayaftervolume", chapter.ReleasedAfterVolumeNumber));
                 }
-                else if (episode.VolumeNumber == 0 && episode.ReleasedBeforeVolumeNumber.HasValue)
+                else if (chapter.VolumeNumber == 0 && chapter.ReleasedBeforeVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayvolume", episode.ReleasedBeforeVolumeNumber));
-                    details.Add(new XElement("displayepisode", episode.ReleasedBeforeEpisodeNumber ?? -1));
+                    details.Add(new XElement("displayvolume", chapter.ReleasedBeforeVolumeNumber));
+                    details.Add(new XElement("displaychapter", chapter.ReleasedBeforeChapterNumber ?? -1));
                 }
 
-                var tvdbId = new XElement("uniqueid", episode.TvdbId);
+                var tvdbId = new XElement("uniqueid", chapter.TvdbId);
                 tvdbId.SetAttributeValue("type", "tvdb");
                 tvdbId.SetAttributeValue("default", true);
                 details.Add(tvdbId);
 
-                var sonarrId = new XElement("uniqueid", episode.Id);
+                var sonarrId = new XElement("uniqueid", chapter.Id);
                 sonarrId.SetAttributeValue("type", "sonarr");
                 details.Add(sonarrId);
 
@@ -339,59 +339,59 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 {
                     details.Add(new XElement("thumb"));
                 }
-                else if (Settings.EpisodeImageThumb)
+                else if (Settings.ChapterImageThumb)
                 {
                     details.Add(new XElement("thumb", image.RemoteUrl));
                 }
 
                 details.Add(new XElement("watched", watched));
 
-                if (episode.Ratings != null && episode.Ratings.Votes > 0)
+                if (chapter.Ratings != null && chapter.Ratings.Votes > 0)
                 {
-                    details.Add(new XElement("rating", episode.Ratings.Value));
+                    details.Add(new XElement("rating", chapter.Ratings.Value));
                 }
 
-                if (episodeFile.MediaInfo != null)
+                if (chapterFile.MediaInfo != null)
                 {
-                    var sceneName = episodeFile.GetSceneOrFileName();
+                    var sceneName = chapterFile.GetSceneOrFileName();
 
                     var fileInfo = new XElement("fileinfo");
                     var streamDetails = new XElement("streamdetails");
 
                     var video = new XElement("video");
-                    video.Add(new XElement("aspect", episodeFile.MediaInfo.Width / (float)episodeFile.MediaInfo.Height));
-                    video.Add(new XElement("bitrate", episodeFile.MediaInfo.VideoBitrate));
-                    video.Add(new XElement("codec", episodeFile.MediaInfo.VideoFormat));
-                    video.Add(new XElement("framerate", episodeFile.MediaInfo.VideoFps.ToString("0.###")));
-                    video.Add(new XElement("height", episodeFile.MediaInfo.Height));
-                    video.Add(new XElement("scantype", episodeFile.MediaInfo.ScanType));
-                    video.Add(new XElement("width", episodeFile.MediaInfo.Width));
+                    video.Add(new XElement("aspect", chapterFile.MediaInfo.Width / (float)chapterFile.MediaInfo.Height));
+                    video.Add(new XElement("bitrate", chapterFile.MediaInfo.VideoBitrate));
+                    video.Add(new XElement("codec", chapterFile.MediaInfo.VideoFormat));
+                    video.Add(new XElement("framerate", chapterFile.MediaInfo.VideoFps.ToString("0.###")));
+                    video.Add(new XElement("height", chapterFile.MediaInfo.Height));
+                    video.Add(new XElement("scantype", chapterFile.MediaInfo.ScanType));
+                    video.Add(new XElement("width", chapterFile.MediaInfo.Width));
 
-                    video.Add(new XElement("duration", episodeFile.MediaInfo.RunTime.TotalMinutes));
-                    video.Add(new XElement("durationinseconds", Math.Round(episodeFile.MediaInfo.RunTime.TotalSeconds)));
+                    video.Add(new XElement("duration", chapterFile.MediaInfo.RunTime.TotalMinutes));
+                    video.Add(new XElement("durationinseconds", Math.Round(chapterFile.MediaInfo.RunTime.TotalSeconds)));
 
-                    if (episodeFile.MediaInfo.VideoHdrFormat is HdrFormat.DolbyVision or HdrFormat.DolbyVisionHdr10 or HdrFormat.DolbyVisionHdr10Plus or HdrFormat.DolbyVisionHlg or HdrFormat.DolbyVisionSdr)
+                    if (chapterFile.MediaInfo.VideoHdrFormat is HdrFormat.DolbyVision or HdrFormat.DolbyVisionHdr10 or HdrFormat.DolbyVisionHdr10Plus or HdrFormat.DolbyVisionHlg or HdrFormat.DolbyVisionSdr)
                     {
                         video.Add(new XElement("hdrtype", "dolbyvision"));
                     }
-                    else if (episodeFile.MediaInfo.VideoHdrFormat is HdrFormat.Hdr10 or HdrFormat.Hdr10Plus or HdrFormat.Pq10)
+                    else if (chapterFile.MediaInfo.VideoHdrFormat is HdrFormat.Hdr10 or HdrFormat.Hdr10Plus or HdrFormat.Pq10)
                     {
                         video.Add(new XElement("hdrtype", "hdr10"));
                     }
-                    else if (episodeFile.MediaInfo.VideoHdrFormat == HdrFormat.Hlg10)
+                    else if (chapterFile.MediaInfo.VideoHdrFormat == HdrFormat.Hlg10)
                     {
                         video.Add(new XElement("hdrtype", "hlg"));
                     }
-                    else if (episodeFile.MediaInfo.VideoHdrFormat == HdrFormat.None)
+                    else if (chapterFile.MediaInfo.VideoHdrFormat == HdrFormat.None)
                     {
                         video.Add(new XElement("hdrtype", ""));
                     }
 
                     streamDetails.Add(video);
 
-                    if (episodeFile.MediaInfo.AudioStreams is { Count: > 0 })
+                    if (chapterFile.MediaInfo.AudioStreams is { Count: > 0 })
                     {
-                        foreach (var audioStream in episodeFile.MediaInfo.AudioStreams)
+                        foreach (var audioStream in chapterFile.MediaInfo.AudioStreams)
                         {
                             var audio = new XElement("audio");
                             audio.Add(new XElement("bitrate", audioStream.Bitrate));
@@ -402,9 +402,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                         }
                     }
 
-                    if (episodeFile.MediaInfo.SubtitleStreams is { Count: > 0 })
+                    if (chapterFile.MediaInfo.SubtitleStreams is { Count: > 0 })
                     {
-                        foreach (var subtitleStream in episodeFile.MediaInfo.SubtitleStreams)
+                        foreach (var subtitleStream in chapterFile.MediaInfo.SubtitleStreams)
                         {
                             var subtitle = new XElement("subtitle");
                             subtitle.Add(new XElement("language", subtitleStream.Language));
@@ -417,8 +417,8 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 }
 
                 // Todo: get guest stars, writer and director
-                // details.Add(new XElement("credits", tvdbEpisode.Writer.FirstOrDefault()));
-                // details.Add(new XElement("director", tvdbEpisode.Directors.FirstOrDefault()));
+                // details.Add(new XElement("credits", tvdbChapter.Writer.FirstOrDefault()));
+                // details.Add(new XElement("director", tvdbChapter.Directors.FirstOrDefault()));
 
                 details.WriteTo(xw);
             }
@@ -426,7 +426,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             xw.Flush();
             var xmlResult = sw.ToString();
 
-            return new MetadataFileResult(GetEpisodeMetadataFilename(episodeFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
+            return new MetadataFileResult(GetChapterMetadataFilename(chapterFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
         }
 
         public override List<ImageFileResult> SeriesImages(Series series)
@@ -449,39 +449,39 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return ProcessVolumeImages(series, volume).ToList();
         }
 
-        public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
+        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
         {
-            if (!Settings.EpisodeImages)
+            if (!Settings.ChapterImages)
             {
                 return new List<ImageFileResult>();
             }
 
             try
             {
-                var firstEpisode = episodeFile.Episodes.Value.FirstOrDefault();
+                var firstChapter = chapterFile.Chapters.Value.FirstOrDefault();
 
-                if (firstEpisode == null)
+                if (firstChapter == null)
                 {
-                    _logger.Debug("Episode file has no associated episodes, potentially a duplicate file");
+                    _logger.Debug("Chapter file has no associated chapters, potentially a duplicate file");
                     return new List<ImageFileResult>();
                 }
 
-                var screenshot = firstEpisode.Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
+                var screenshot = firstChapter.Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
                 if (screenshot == null)
                 {
-                    _logger.Debug("Episode screenshot not available");
+                    _logger.Debug("Chapter screenshot not available");
                     return new List<ImageFileResult>();
                 }
 
                 return new List<ImageFileResult>
                    {
-                       new ImageFileResult(GetEpisodeImageFilename(episodeFile.RelativePath), screenshot.RemoteUrl)
+                       new ImageFileResult(GetChapterImageFilename(chapterFile.RelativePath), screenshot.RemoteUrl)
                    };
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Unable to process episode image for file: {0}", Path.Combine(series.Path, episodeFile.RelativePath));
+                _logger.Error(ex, "Unable to process chapter image for file: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
 
                 return new List<ImageFileResult>();
             }
@@ -513,19 +513,19 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             }
         }
 
-        private string GetEpisodeMetadataFilename(string episodeFilePath)
+        private string GetChapterMetadataFilename(string chapterFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "nfo");
+            return Path.ChangeExtension(chapterFilePath, "nfo");
         }
 
-        private string GetEpisodeImageFilename(string episodeFilePath)
+        private string GetChapterImageFilename(string chapterFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "").Trim('.') + "-thumb.jpg";
+            return Path.ChangeExtension(chapterFilePath, "").Trim('.') + "-thumb.jpg";
         }
 
-        private bool GetExistingWatchedStatus(Series series, string episodeFilePath)
+        private bool GetExistingWatchedStatus(Series series, string chapterFilePath)
         {
-            var fullPath = Path.Combine(series.Path, GetEpisodeMetadataFilename(episodeFilePath));
+            var fullPath = Path.Combine(series.Path, GetChapterMetadataFilename(chapterFilePath));
 
             if (!_diskProvider.FileExists(fullPath))
             {

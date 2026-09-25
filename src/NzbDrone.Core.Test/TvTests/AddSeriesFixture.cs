@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(tvdbId))
-                  .Returns(new Tuple<Series, List<Episode>>(_fakeSeries, new List<Episode>()));
+                  .Returns(new Tuple<Series, List<Chapter>>(_fakeSeries, new List<Chapter>()));
         }
 
         private void GivenValidPath()

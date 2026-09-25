@@ -23,11 +23,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Chapters.Where(c => c.ChapterFileId != 0).Select(c => c.ChapterFile.Value))
             {
                 if (file == null)
                 {
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 if (!_upgradableSpecification.IsUpgradeAllowed(qualityProfile,
                                                                file.Quality,
                                                                fileCustomFormats,
-                                                               subject.ParsedEpisodeInfo.Quality,
+                                                               subject.ParsedChapterInfo.Quality,
                                                                subject.CustomFormats))
                 {
                     _logger.Debug("Upgrading is not allowed by the quality profile");

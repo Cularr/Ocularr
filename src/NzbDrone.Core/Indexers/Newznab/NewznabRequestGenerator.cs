@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        private bool SupportsEpisodeSearch
+        private bool SupportsChapterSearch
         {
             get
             {
@@ -213,11 +213,11 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsEpisodeSearch)
+            if (!SupportsChapterSearch)
             {
                 _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no Standard series search possible: {0}", Definition.Name);
 
@@ -238,7 +238,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTvIdPageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.EpisodeNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
             }
 
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTitlePageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.EpisodeNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
             }
 
             pageableRequests.AddTier();
@@ -256,7 +256,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTitlePageableRequests(pageableRequests,
                     categories,
                     searchCriteria,
-                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.EpisodeNumber}");
+                    $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
             }
 
             return pageableRequests;
@@ -309,11 +309,11 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsEpisodeSearch)
+            if (!SupportsChapterSearch)
             {
                 _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no Daily series search possible: {0}", Definition.Name);
 
@@ -360,7 +360,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsEpisodeSearch)
+            if (!SupportsChapterSearch)
             {
                 _logger.Debug("Indexer capabilities lacking volume query parameter, no Daily series search possible: {0}", Definition.Name);
 
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -412,18 +412,18 @@ namespace NzbDrone.Core.Indexers.Newznab
                 AddTvIdPageableRequests(pageableRequests,
                     Settings.AnimeCategories,
                     searchCriteria,
-                    $"&q={searchCriteria.AbsoluteEpisodeNumber:00}");
+                    $"&q={searchCriteria.AbsoluteChapterNumber:00}");
 
                 var includeAnimeStandardFormatSearch = Settings.AnimeStandardFormatSearch &&
                                                        searchCriteria.VolumeNumber > 0 &&
-                                                       searchCriteria.EpisodeNumber > 0;
+                                                       searchCriteria.ChapterNumber > 0;
 
-                if (includeAnimeStandardFormatSearch && SupportsEpisodeSearch)
+                if (includeAnimeStandardFormatSearch && SupportsChapterSearch)
                 {
                     AddTvIdPageableRequests(pageableRequests,
                         Settings.AnimeCategories,
                         searchCriteria,
-                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.EpisodeNumber}");
+                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}");
                 }
 
                 var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
@@ -433,14 +433,14 @@ namespace NzbDrone.Core.Indexers.Newznab
                     pageableRequests.Add(GetPagedRequests(MaxPages,
                         Settings.AnimeCategories,
                         "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.AbsoluteEpisodeNumber:00}"));
+                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.AbsoluteChapterNumber:00}"));
 
-                    if (includeAnimeStandardFormatSearch && SupportsEpisodeSearch)
+                    if (includeAnimeStandardFormatSearch && SupportsChapterSearch)
                     {
                         pageableRequests.Add(GetPagedRequests(MaxPages,
                             Settings.AnimeCategories,
                             "tvsearch",
-                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.EpisodeNumber}"));
+                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber}"));
                     }
                 }
             }
@@ -490,7 +490,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -498,7 +498,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var categories = GetSearchCategories(searchCriteria);
 
-                foreach (var queryTitle in searchCriteria.EpisodeQueryTitles)
+                foreach (var queryTitle in searchCriteria.ChapterQueryTitles)
                 {
                     var query = queryTitle.Replace('+', ' ');
                     query = System.Web.HttpUtility.UrlEncode(query);

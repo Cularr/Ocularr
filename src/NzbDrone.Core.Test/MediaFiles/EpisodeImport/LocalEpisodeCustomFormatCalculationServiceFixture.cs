@@ -7,7 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles;
@@ -16,14 +16,14 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 {
     [TestFixture]
-    public class LocalEpisodeCustomFormatCalculationServiceFixture : CoreTest<LocalEpisodeCustomFormatCalculationService>
+    public class LocalChapterCustomFormatCalculationServiceFixture : CoreTest<LocalChapterCustomFormatCalculationService>
     {
         private const int EnglishCustomFormatScore = 10;
         private const int SpanishCustomFormatScore = 2;
-        private LocalEpisode _localEpisode;
+        private LocalChapter _localChapter;
         private Series _series;
         private QualityModel _quality;
         private CustomFormat _englishCustomFormat;
@@ -48,21 +48,21 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             _quality = new QualityModel(Quality.DVD);
 
-            _localEpisode = new LocalEpisode
+            _localChapter = new LocalChapter
             {
                 Series = _series,
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
-                Episodes = new List<Episode> { new Episode() },
+                Chapters = new List<Chapter> { new Chapter() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalEpisode>(), It.Is<string>(x => x.Contains("English"))))
+                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalChapter>(), It.Is<string>(x => x.Contains("English"))))
                 .Returns([_englishCustomFormat]);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalEpisode>(), It.Is<string>(x => x.Contains("Spanish"))))
+                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalChapter>(), It.Is<string>(x => x.Contains("Spanish"))))
                 .Returns([_spanishCustomFormat]);
         }
 
@@ -72,29 +72,29 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Episode>>(), It.IsAny<Series>(), It.IsAny<EpisodeFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
                 .Returns(renamedFileName);
 
-            Subject.ParseEpisodeCustomFormats(_localEpisode).Should().BeEquivalentTo([_englishCustomFormat]);
+            Subject.ParseChapterCustomFormats(_localChapter).Should().BeEquivalentTo([_englishCustomFormat]);
         }
 
         [Test]
-        public void should_update_custom_formats_on_local_episode()
+        public void should_update_custom_formats_on_local_chapter()
         {
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Episode>>(), It.IsAny<Series>(), It.IsAny<EpisodeFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Chapter>>(), It.IsAny<Series>(), It.IsAny<ChapterFile>(), "", null, null))
                 .Returns(renamedFileName);
 
-            Subject.UpdateEpisodeCustomFormats(_localEpisode);
-            _localEpisode.FileNameUsedForCustomFormatCalculation.Should().Be(renamedFileName);
+            Subject.UpdateChapterCustomFormats(_localChapter);
+            _localChapter.FileNameUsedForCustomFormatCalculation.Should().Be(renamedFileName);
 
-            _localEpisode.OriginalFileNameCustomFormats.Should().BeEquivalentTo([_spanishCustomFormat]);
-            _localEpisode.OriginalFileNameCustomFormatScore.Should().Be(SpanishCustomFormatScore);
+            _localChapter.OriginalFileNameCustomFormats.Should().BeEquivalentTo([_spanishCustomFormat]);
+            _localChapter.OriginalFileNameCustomFormatScore.Should().Be(SpanishCustomFormatScore);
 
-            _localEpisode.CustomFormats.Should().BeEquivalentTo([_englishCustomFormat]);
-            _localEpisode.CustomFormatScore.Should().Be(EnglishCustomFormatScore);
+            _localChapter.CustomFormats.Should().BeEquivalentTo([_englishCustomFormat]);
+            _localChapter.CustomFormatScore.Should().Be(EnglishCustomFormatScore);
         }
     }
 }

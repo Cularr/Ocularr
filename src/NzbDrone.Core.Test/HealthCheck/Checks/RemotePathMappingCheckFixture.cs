@@ -173,82 +173,82 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_ok_on_episode_imported_event()
+        public void should_return_ok_on_chapter_imported_event()
         {
             GivenFolderExists(_downloadRootPath);
-            var importEvent = new EpisodeImportedEvent(new LocalEpisode(), new EpisodeFile(), new List<DeletedEpisodeFile>(), true, new DownloadClientItem());
+            var importEvent = new ChapterImportedEvent(new LocalChapter(), new ChapterFile(), new List<DeletedChapterFile>(), true, new DownloadClientItem());
 
             Subject.Check(importEvent).ShouldBeOk();
         }
 
         [Test]
-        public void should_return_permissions_error_on_episode_import_failed_event_if_file_exists()
+        public void should_return_permissions_error_on_chapter_import_failed_event_if_file_exists()
         {
-            var localEpisode = new LocalEpisode
+            var localChapter = new LocalChapter
             {
                 Path = Path.Combine(_downloadItemPath, "file.mkv")
             };
-            GivenFileExists(localEpisode.Path);
+            GivenFileExists(localChapter.Path);
 
-            var importEvent = new EpisodeImportFailedEvent(new Exception(), localEpisode, true, new DownloadClientItem());
+            var importEvent = new ChapterImportFailedEvent(new Exception(), localChapter, true, new DownloadClientItem());
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "permissions-error");
         }
 
         [Test]
-        public void should_return_permissions_error_on_episode_import_failed_event_if_folder_exists()
+        public void should_return_permissions_error_on_chapter_import_failed_event_if_folder_exists()
         {
             GivenFolderExists(_downloadItemPath);
 
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "permissions-error");
         }
 
         [Test]
-        public void should_return_permissions_error_on_episode_import_failed_event_for_local_client_if_folder_does_not_exist()
+        public void should_return_permissions_error_on_chapter_import_failed_event_for_local_client_if_folder_does_not_exist()
         {
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "permissions-error");
         }
 
         [Test]
-        public void should_return_mapping_error_on_episode_import_failed_event_for_remote_client_if_folder_does_not_exist()
+        public void should_return_mapping_error_on_chapter_import_failed_event_for_remote_client_if_folder_does_not_exist()
         {
             _clientStatus.IsLocalhost = false;
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "bad-remote-path-mapping");
         }
 
         [Test]
-        public void should_return_mapping_error_on_episode_import_failed_event_for_remote_client_if_path_invalid()
+        public void should_return_mapping_error_on_chapter_import_failed_event_for_remote_client_if_path_invalid()
         {
             _clientStatus.IsLocalhost = false;
             _downloadItem.OutputPath = new OsPath("an invalid path");
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "bad-remote-path-mapping");
         }
 
         [Test]
-        public void should_return_download_client_error_on_episode_import_failed_event_for_remote_client_if_path_invalid()
+        public void should_return_download_client_error_on_chapter_import_failed_event_for_remote_client_if_path_invalid()
         {
             _clientStatus.IsLocalhost = true;
             _downloadItem.OutputPath = new OsPath("an invalid path");
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "bad-download-client-settings");
         }
 
         [Test]
-        public void should_return_docker_mapping_error_on_episode_import_failed_event_inside_docker_if_folder_does_not_exist()
+        public void should_return_docker_mapping_error_on_chapter_import_failed_event_inside_docker_if_folder_does_not_exist()
         {
             GivenDocker();
 
             _clientStatus.IsLocalhost = false;
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeError(wikiFragment: "docker-bad-remote-path-mapping");
         }
@@ -260,7 +260,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             _downloadClient.Setup(s => s.GetStatus())
                 .Throws(ex);
 
-            var importEvent = new EpisodeImportFailedEvent(null, null, true, _downloadItem);
+            var importEvent = new ChapterImportFailedEvent(null, null, true, _downloadItem);
 
             Subject.Check(importEvent).ShouldBeOk();
 

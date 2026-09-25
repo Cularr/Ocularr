@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnGrab(GrabMessage message)
         {
             var series = message.Series;
-            var episodes = message.Episode.Episodes;
+            var chapters = message.Chapter.Chapters;
 
             var embed = new Embed
             {
@@ -46,8 +46,8 @@ namespace NzbDrone.Core.Notifications.Discord
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
                 Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
-                Description = "Episode Grabbed",
-                Title = GetTitle(series, episodes),
+                Description = "Chapter Grabbed",
+                Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
                 Fields = new List<DiscordField>(),
                 Timestamp = DateTime.UtcNow.ToString("O")
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 switch ((DiscordGrabFieldType)field)
                 {
                     case DiscordGrabFieldType.Overview:
-                        var overview = episodes.First().Overview ?? "";
+                        var overview = chapters.First().Overview ?? "";
                         discordField.Name = "Overview";
                         discordField.Value = overview.Length <= 300 ? overview : $"{overview.AsSpan(0, 300)}...";
                         break;
@@ -95,16 +95,16 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordGrabFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.Episode.ParsedEpisodeInfo.ReleaseGroup;
+                        discordField.Value = message.Chapter.ParsedChapterInfo.ReleaseGroup;
                         break;
                     case DiscordGrabFieldType.Size:
                         discordField.Name = "Size";
-                        discordField.Value = BytesToString(message.Episode.Release.Size);
+                        discordField.Value = BytesToString(message.Chapter.Release.Size);
                         discordField.Inline = true;
                         break;
                     case DiscordGrabFieldType.Release:
                         discordField.Name = "Release";
-                        discordField.Value = string.Format("```{0}```", message.Episode.Release.Title);
+                        discordField.Value = string.Format("```{0}```", message.Chapter.Release.Title);
                         break;
                     case DiscordGrabFieldType.Links:
                         discordField.Name = "Links";
@@ -112,15 +112,15 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordGrabFieldType.CustomFormats:
                         discordField.Name = "Custom Formats";
-                        discordField.Value = string.Join("|", message.Episode.CustomFormats);
+                        discordField.Value = string.Join("|", message.Chapter.CustomFormats);
                         break;
                     case DiscordGrabFieldType.CustomFormatScore:
                         discordField.Name = "Custom Format Score";
-                        discordField.Value = message.Episode.CustomFormatScore.ToString();
+                        discordField.Value = message.Chapter.CustomFormatScore.ToString();
                         break;
                     case DiscordGrabFieldType.Indexer:
                         discordField.Name = "Indexer";
-                        discordField.Value = message.Episode.Release.Indexer;
+                        discordField.Value = message.Chapter.Release.Indexer;
                         break;
                 }
 
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnDownload(DownloadMessage message)
         {
             var series = message.Series;
-            var episodes = message.EpisodeFile.Episodes.Value;
+            var chapters = message.ChapterFile.Chapters.Value;
             var isUpgrade = message.OldFiles.Count > 0;
 
             var embed = new Embed
@@ -149,8 +149,8 @@ namespace NzbDrone.Core.Notifications.Discord
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
                 Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
-                Description = isUpgrade ? "Episode Upgraded" : "Episode Imported",
-                Title = GetTitle(series, episodes),
+                Description = isUpgrade ? "Chapter Upgraded" : "Chapter Imported",
+                Title = GetTitle(series, chapters),
                 Color = isUpgrade ? (int)DiscordColors.Upgrade : (int)DiscordColors.Success,
                 Fields = new List<DiscordField>(),
                 Timestamp = DateTime.UtcNow.ToString("O")
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 switch ((DiscordImportFieldType)field)
                 {
                     case DiscordImportFieldType.Overview:
-                        var overview = episodes.First().Overview ?? "";
+                        var overview = chapters.First().Overview ?? "";
                         discordField.Name = "Overview";
                         discordField.Value = overview.Length <= 300 ? overview : $"{overview.AsSpan(0, 300)}...";
                         break;
@@ -194,36 +194,36 @@ namespace NzbDrone.Core.Notifications.Discord
                     case DiscordImportFieldType.Quality:
                         discordField.Name = "Quality";
                         discordField.Inline = true;
-                        discordField.Value = message.EpisodeFile.Quality.Quality.Name;
+                        discordField.Value = message.ChapterFile.Quality.Quality.Name;
                         break;
                     case DiscordImportFieldType.Codecs:
                         discordField.Name = "Codecs";
                         discordField.Inline = true;
                         discordField.Value = string.Format("{0} / {1} {2}",
-                            MediaInfoFormatter.FormatVideoCodec(message.EpisodeFile.MediaInfo, null),
-                            MediaInfoFormatter.FormatAudioCodec(message.EpisodeFile.MediaInfo.PrimaryAudioStream, null),
-                            MediaInfoFormatter.FormatAudioChannels(message.EpisodeFile.MediaInfo.PrimaryAudioStream));
+                            MediaInfoFormatter.FormatVideoCodec(message.ChapterFile.MediaInfo, null),
+                            MediaInfoFormatter.FormatAudioCodec(message.ChapterFile.MediaInfo.PrimaryAudioStream, null),
+                            MediaInfoFormatter.FormatAudioChannels(message.ChapterFile.MediaInfo.PrimaryAudioStream));
                         break;
                     case DiscordImportFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.EpisodeFile.ReleaseGroup;
+                        discordField.Value = message.ChapterFile.ReleaseGroup;
                         break;
                     case DiscordImportFieldType.Size:
                         discordField.Name = "Size";
-                        discordField.Value = BytesToString(message.EpisodeFile.Size);
+                        discordField.Value = BytesToString(message.ChapterFile.Size);
                         discordField.Inline = true;
                         break;
                     case DiscordImportFieldType.Languages:
                         discordField.Name = "Languages";
-                        discordField.Value = message.EpisodeFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString("/");
+                        discordField.Value = message.ChapterFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString("/");
                         break;
                     case DiscordImportFieldType.Subtitles:
                         discordField.Name = "Subtitles";
-                        discordField.Value = message.EpisodeFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString("/");
+                        discordField.Value = message.ChapterFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString("/");
                         break;
                     case DiscordImportFieldType.Release:
                         discordField.Name = "Release";
-                        discordField.Value = string.Format("```{0}```", message.EpisodeFile.SceneName);
+                        discordField.Value = string.Format("```{0}```", message.ChapterFile.SceneName);
                         break;
                     case DiscordImportFieldType.Links:
                         discordField.Name = "Links";
@@ -231,11 +231,11 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordImportFieldType.CustomFormats:
                         discordField.Name = "Custom Formats";
-                        discordField.Value = string.Join("|", message.EpisodeInfo.CustomFormats);
+                        discordField.Value = string.Join("|", message.ChapterInfo.CustomFormats);
                         break;
                     case DiscordImportFieldType.CustomFormatScore:
                         discordField.Name = "Custom Format Score";
-                        discordField.Value = message.EpisodeInfo.CustomFormatScore.ToString();
+                        discordField.Value = message.ChapterInfo.CustomFormatScore.ToString();
                         break;
                 }
 
@@ -253,7 +253,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnImportComplete(ImportCompleteMessage message)
         {
             var series = message.Series;
-            var episodes = message.Episodes;
+            var chapters = message.Chapters;
 
             var embed = new Embed
             {
@@ -264,7 +264,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 },
                 Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
                 Description = "Import Complete",
-                Title = GetTitle(series, episodes),
+                Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Success,
                 Fields = new List<DiscordField>(),
                 Timestamp = DateTime.UtcNow.ToString("O")
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 switch ((DiscordImportFieldType)field)
                 {
                     case DiscordImportFieldType.Overview:
-                        var overview = episodes.First().Overview ?? "";
+                        var overview = chapters.First().Overview ?? "";
                         discordField.Name = "Overview";
                         discordField.Value = overview.Length <= 300 ? overview : $"{overview.AsSpan(0, 300)}...";
                         break;
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordImportFieldType.Size:
                         discordField.Name = "Size";
-                        discordField.Value = BytesToString(message.Release?.Size ?? message.EpisodeFiles.Sum(f => f.Size));
+                        discordField.Value = BytesToString(message.Release?.Size ?? message.ChapterFiles.Sum(f => f.Size));
                         discordField.Inline = true;
                         break;
                     case DiscordImportFieldType.Release:
@@ -340,7 +340,7 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
@@ -355,11 +355,11 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var series = deleteMessage.Series;
-            var episodes = deleteMessage.EpisodeFile.Episodes;
-            var deletedFile = deleteMessage.EpisodeFile.Path;
+            var chapters = deleteMessage.ChapterFile.Chapters;
+            var deletedFile = deleteMessage.ChapterFile.Path;
             var reason = deleteMessage.Reason;
 
             var embed = new Embed
@@ -370,8 +370,8 @@ namespace NzbDrone.Core.Notifications.Discord
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
                 Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
-                Title = GetTitle(series, episodes),
-                Description = "Episode Deleted",
+                Title = GetTitle(series, chapters),
+                Description = "Chapter Deleted",
                 Color = (int)DiscordColors.Danger,
                 Fields = new List<DiscordField>
                 {
@@ -538,7 +538,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
             var series = message.Series;
-            var episodes = message.Episode.Episodes;
+            var chapters = message.Chapter.Chapters;
 
             var embed = new Embed
             {
@@ -549,7 +549,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 },
                 Url = series?.TvdbId > 0 ? $"http://thetvdb.com/?tab=series&id={series.TvdbId}" : null,
                 Description = "Manual interaction needed",
-                Title = GetTitle(series, episodes),
+                Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
                 Fields = new List<DiscordField>(),
                 Timestamp = DateTime.UtcNow.ToString("O")
@@ -578,7 +578,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 switch ((DiscordManualInteractionFieldType)field)
                 {
                     case DiscordManualInteractionFieldType.Overview:
-                        var overview = episodes.FirstOrDefault()?.Overview ?? "";
+                        var overview = chapters.FirstOrDefault()?.Overview ?? "";
                         discordField.Name = "Overview";
                         discordField.Value = overview.Length <= 300 ? overview : $"{overview.AsSpan(0, 300)}...";
                         break;
@@ -597,7 +597,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordManualInteractionFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.Episode?.ParsedEpisodeInfo?.ReleaseGroup;
+                        discordField.Value = message.Chapter?.ParsedChapterInfo?.ReleaseGroup;
                         break;
                     case DiscordManualInteractionFieldType.Size:
                         discordField.Name = "Size";
@@ -711,30 +711,30 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Join(" / ", links);
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Series series, List<Chapter> chapters)
         {
             if (series == null)
             {
                 return null;
             }
 
-            if (episodes.Empty())
+            if (chapters.Empty())
             {
                 return series.Title.Replace("`", "\\`");
             }
 
             if (series.Ordering == Order.Chronological)
             {
-                var episode = episodes.First();
+                var chapter = chapters.First();
 
-                return $"{series.Title} - {episode.ReleaseDate} - {episode.Title}".Replace("`", "\\`");
+                return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}".Replace("`", "\\`");
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.ChapterNumber:00}"));
 
-            var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
+            var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 
-            var title = $"{series.Title} - {episodes.First().VolumeNumber}{episodeNumbers} - {episodeTitles}".Replace("`", "\\`");
+            var title = $"{series.Title} - {chapters.First().VolumeNumber}{chapterNumbers} - {chapterTitles}".Replace("`", "\\`");
 
             return title.Length > 256 ? $"{title.AsSpan(0, 253).TrimEnd('\\')}..." : title;
         }

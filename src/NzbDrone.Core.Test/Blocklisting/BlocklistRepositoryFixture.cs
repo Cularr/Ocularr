@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _blocklist = new Blocklist
                      {
                          SeriesId = 12345,
-                         EpisodeIds = new List<int> { 1 },
+                         ChapterIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
                          Languages = new List<Language> { Language.English },
                          SourceTitle = "series.title.s01e01",
@@ -49,11 +49,11 @@ namespace NzbDrone.Core.Test.Blocklisting
         }
 
         [Test]
-        public void should_should_have_episode_ids()
+        public void should_should_have_chapter_ids()
         {
             Subject.Insert(_blocklist);
 
-            Subject.All().First().EpisodeIds.Should().Contain(_blocklist.EpisodeIds);
+            Subject.All().First().ChapterIds.Should().Contain(_blocklist.ChapterIds);
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Blocklisting
                 .All()
                 .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
-                .With(c => c.EpisodeIds = new List<int> { 1 })
+                .With(c => c.ChapterIds = new List<int> { 1 })
                 .BuildListOfNew();
 
             Db.InsertMany(blocklistItems);

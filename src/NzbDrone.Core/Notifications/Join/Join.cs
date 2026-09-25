@@ -19,12 +19,12 @@ namespace NzbDrone.Core.Notifications.Join
 
         public override void OnGrab(GrabMessage message)
         {
-            _proxy.SendNotification(EPISODE_GRABBED_TITLE_BRANDED, message.Message, Settings);
+            _proxy.SendNotification(CHAPTER_GRABBED_TITLE_BRANDED, message.Message, Settings);
         }
 
         public override void OnDownload(DownloadMessage message)
         {
-            _proxy.SendNotification(EPISODE_DOWNLOADED_TITLE_BRANDED, message.Message, Settings);
+            _proxy.SendNotification(CHAPTER_DOWNLOADED_TITLE_BRANDED, message.Message, Settings);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
@@ -32,9 +32,9 @@ namespace NzbDrone.Core.Notifications.Join
             _proxy.SendNotification(IMPORT_COMPLETE_TITLE_BRANDED, message.Message, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(EPISODE_DELETED_TITLE_BRANDED, deleteMessage.Message, Settings);
+            _proxy.SendNotification(CHAPTER_DELETED_TITLE_BRANDED, deleteMessage.Message, Settings);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

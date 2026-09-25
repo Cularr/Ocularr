@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "Series.Title.S01E01",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "Series.Title.S01E01.en.srt",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "Series.Title.S01E01.nfo-orig",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",

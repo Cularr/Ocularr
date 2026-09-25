@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Delete.Table("History");
 
             Create.TableForModel("History")
-                  .WithColumn("EpisodeId").AsInt32()
+                  .WithColumn("ChapterId").AsInt32()
                   .WithColumn("SeriesId").AsInt32()
                   .WithColumn("SourceTitle").AsString()
                   .WithColumn("Date").AsDateTime()

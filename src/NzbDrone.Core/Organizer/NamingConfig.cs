@@ -6,27 +6,27 @@ namespace NzbDrone.Core.Organizer
     {
         public static NamingConfig Default => new NamingConfig
         {
-            RenameEpisodes = false,
+            RenameChapters = false,
             ReplaceIllegalCharacters = true,
             ColonReplacementFormat = ColonReplacementFormat.Smart,
             CustomColonReplacementFormat = string.Empty,
-            MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange,
-            HierarchicalEpisodeFormat = "{Series Title} - Vol{volume:00} Ch{episode:00} - {Episode Title} {Quality Full}",
-            ChronologicalEpisodeFormat = "{Series Title} - {Release-Date} - {Episode Title} {Quality Full}",
-            SequentialEpisodeFormat = "{Series Title} - Vol{volume:00}Ch{episode:00} - {Episode Title} {Quality Full}",
+            MultiChapterStyle = MultiChapterStyle.PrefixedRange,
+            HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} - {Chapter Title} {Quality Full}",
+            ChronologicalChapterFormat = "{Series Title} - {Release-Date} - {Chapter Title} {Quality Full}",
+            SequentialChapterFormat = "{Series Title} - Vol{volume:00}Ch{chapter:00} - {Chapter Title} {Quality Full}",
             SeriesFolderFormat = "{Series Title}",
             VolumeFolderFormat = "Volume {volume}",
             SpecialsFolderFormat = "Specials"
         };
 
-        public bool RenameEpisodes { get; set; }
+        public bool RenameChapters { get; set; }
         public bool ReplaceIllegalCharacters { get; set; }
         public ColonReplacementFormat ColonReplacementFormat { get; set; }
         public string CustomColonReplacementFormat { get; set; }
-        public MultiEpisodeStyle MultiEpisodeStyle { get; set; }
-        public string HierarchicalEpisodeFormat { get; set; }
-        public string ChronologicalEpisodeFormat { get; set; }
-        public string SequentialEpisodeFormat { get; set; }
+        public MultiChapterStyle MultiChapterStyle { get; set; }
+        public string HierarchicalChapterFormat { get; set; }
+        public string ChronologicalChapterFormat { get; set; }
+        public string SequentialChapterFormat { get; set; }
         public string SeriesFolderFormat { get; set; }
         public string VolumeFolderFormat { get; set; }
         public string SpecialsFolderFormat { get; set; }

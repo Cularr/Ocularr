@@ -12,7 +12,7 @@ public class IndexerResource : ProviderResource<IndexerResource>
     public bool SupportsSearch { get; set; }
     public DownloadProtocol Protocol { get; set; }
     public int Priority { get; set; }
-    public int VolumeSearchMaximumSingleEpisodeAge { get; set; }
+    public int VolumeSearchMaximumSingleChapterAge { get; set; }
     public int DownloadClientId { get; set; }
 }
 
@@ -29,7 +29,7 @@ public class IndexerResourceMapper : ProviderResourceMapper<IndexerResource, Ind
         resource.SupportsSearch = definition.SupportsSearch;
         resource.Protocol = definition.Protocol;
         resource.Priority = definition.Priority;
-        resource.VolumeSearchMaximumSingleEpisodeAge = definition.VolumeSearchMaximumSingleEpisodeAge;
+        resource.VolumeSearchMaximumSingleChapterAge = definition.VolumeSearchMaximumSingleChapterAge;
         resource.DownloadClientId = definition.DownloadClientId;
 
         return resource;
@@ -43,7 +43,7 @@ public class IndexerResourceMapper : ProviderResourceMapper<IndexerResource, Ind
         definition.EnableAutomaticSearch = resource.EnableAutomaticSearch;
         definition.EnableInteractiveSearch = resource.EnableInteractiveSearch;
         definition.Priority = resource.Priority;
-        definition.VolumeSearchMaximumSingleEpisodeAge = resource.VolumeSearchMaximumSingleEpisodeAge;
+        definition.VolumeSearchMaximumSingleChapterAge = resource.VolumeSearchMaximumSingleChapterAge;
         definition.DownloadClientId = resource.DownloadClientId;
 
         return definition;

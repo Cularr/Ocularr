@@ -6,7 +6,7 @@ namespace NzbDrone.Core.DecisionEngine
 {
     public class DownloadDecision
     {
-        public RemoteEpisode RemoteEpisode { get; private set; }
+        public RemoteChapter RemoteChapter { get; private set; }
         public IEnumerable<DownloadRejection> Rejections { get; private set; }
 
         public bool Approved => !Rejections.Any();
@@ -27,9 +27,9 @@ namespace NzbDrone.Core.DecisionEngine
             }
         }
 
-        public DownloadDecision(RemoteEpisode episode, params DownloadRejection[] rejections)
+        public DownloadDecision(RemoteChapter chapter, params DownloadRejection[] rejections)
         {
-            RemoteEpisode = episode;
+            RemoteChapter = chapter;
             Rejections = rejections.ToList();
         }
 
@@ -37,10 +37,10 @@ namespace NzbDrone.Core.DecisionEngine
         {
             if (Approved)
             {
-                return "[OK] " + RemoteEpisode;
+                return "[OK] " + RemoteChapter;
             }
 
-            return "[Rejected " + Rejections.Count() + "]" + RemoteEpisode;
+            return "[Rejected " + Rejections.Count() + "]" + RemoteChapter;
         }
     }
 }

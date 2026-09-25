@@ -7,7 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.Extras.Subtitles;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Extras.Metadata
@@ -58,19 +58,19 @@ namespace NzbDrone.Core.Extras.Metadata
                         continue;
                     }
 
-                    if (metadata.Type == MetadataType.EpisodeImage ||
-                        metadata.Type == MetadataType.EpisodeMetadata)
+                    if (metadata.Type == MetadataType.ChapterImage ||
+                        metadata.Type == MetadataType.ChapterMetadata)
                     {
-                        var localEpisode = new LocalEpisode
+                        var localChapter = new LocalChapter
                         {
-                            FileEpisodeInfo = Parser.Parser.ParsePath(possibleMetadataFile),
+                            FileChapterInfo = Parser.Parser.ParsePath(possibleMetadataFile),
                             Series = series,
                             Path = possibleMetadataFile
                         };
 
                         try
                         {
-                            _aggregationService.Augment(localEpisode, null);
+                            _aggregationService.Augment(localChapter, null);
                         }
                         catch (AugmentingFailedException)
                         {
@@ -78,20 +78,20 @@ namespace NzbDrone.Core.Extras.Metadata
                             continue;
                         }
 
-                        if (localEpisode.Episodes.Empty())
+                        if (localChapter.Chapters.Empty())
                         {
-                            _logger.Debug("Cannot find related episodes for: {0}", possibleMetadataFile);
+                            _logger.Debug("Cannot find related chapters for: {0}", possibleMetadataFile);
                             continue;
                         }
 
-                        if (localEpisode.Episodes.DistinctBy(e => e.EpisodeFileId).Count() > 1)
+                        if (localChapter.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
                         {
                             _logger.Debug("Extra file: {0} does not match existing files.", possibleMetadataFile);
                             continue;
                         }
 
-                        metadata.VolumeNumber = localEpisode.VolumeNumber;
-                        metadata.EpisodeFileId = localEpisode.Episodes.First().EpisodeFileId;
+                        metadata.VolumeNumber = localChapter.VolumeNumber;
+                        metadata.ChapterFileId = localChapter.Chapters.First().ChapterFileId;
                     }
 
                     metadata.Extension = Path.GetExtension(possibleMetadataFile);

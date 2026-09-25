@@ -18,61 +18,61 @@ namespace NzbDrone.Core.Extras
 {
     public interface IExtraService
     {
-        void MoveFilesAfterRename(Series series, EpisodeFile episodeFile);
-        void ImportEpisode(LocalEpisode localEpisode, EpisodeFile episodeFile, bool isReadOnly);
+        void MoveFilesAfterRename(Series series, ChapterFile chapterFile);
+        void ImportChapter(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly);
     }
 
     public class ExtraService : IExtraService,
                                 IHandle<MediaCoversUpdatedEvent>,
-                                IHandle<EpisodeFolderCreatedEvent>,
+                                IHandle<ChapterFolderCreatedEvent>,
                                 IHandle<SeriesScannedEvent>,
                                 IHandle<SeriesRenamedEvent>,
                                 IHandle<DownloadsProcessedEvent>
     {
         private readonly IMediaFileService _mediaFileService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly List<IManageExtraFiles> _extraFileManagers;
         private readonly Dictionary<int, Series> _seriesWithImportedFiles;
 
         public ExtraService(IMediaFileService mediaFileService,
-                            IEpisodeService episodeService,
+                            IChapterService chapterService,
                             IDiskProvider diskProvider,
                             IConfigService configService,
                             IEnumerable<IManageExtraFiles> extraFileManagers,
                             Logger logger)
         {
             _mediaFileService = mediaFileService;
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _diskProvider = diskProvider;
             _configService = configService;
             _extraFileManagers = extraFileManagers.OrderBy(e => e.Order).ToList();
             _seriesWithImportedFiles = new Dictionary<int, Series>();
         }
 
-        public void ImportEpisode(LocalEpisode localEpisode, EpisodeFile episodeFile, bool isReadOnly)
+        public void ImportChapter(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly)
         {
-            ImportExtraFiles(localEpisode, episodeFile, isReadOnly);
+            ImportExtraFiles(localChapter, chapterFile, isReadOnly);
 
-            CreateAfterEpisodeImport(localEpisode.Series, episodeFile);
+            CreateAfterChapterImport(localChapter.Series, chapterFile);
         }
 
-        private void ImportExtraFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, bool isReadOnly)
+        private void ImportExtraFiles(LocalChapter localChapter, ChapterFile chapterFile, bool isReadOnly)
         {
             if (!_configService.ImportExtraFiles)
             {
                 return;
             }
 
-            var folderSearchOption = localEpisode.FolderEpisodeInfo != null;
+            var folderSearchOption = localChapter.FolderChapterInfo != null;
 
             var wantedExtensions = _configService.ExtraFileExtensions.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                                      .Select(e => e.Trim(' ', '.')
                                                                      .Insert(0, "."))
                                                                      .ToList();
 
-            var sourceFolder = _diskProvider.GetParentFolder(localEpisode.Path);
+            var sourceFolder = _diskProvider.GetParentFolder(localChapter.Path);
             var files = _diskProvider.GetFiles(sourceFolder, folderSearchOption);
             var managedFiles = _extraFileManagers.Select((i) => new List<string>()).ToArray();
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Extras
 
                 for (var i = 0; i < _extraFileManagers.Count; i++)
                 {
-                    if (_extraFileManagers[i].CanImportFile(localEpisode, episodeFile, file, extension, isReadOnly))
+                    if (_extraFileManagers[i].CanImportFile(localChapter, chapterFile, file, extension, isReadOnly))
                     {
                         managedFiles[i].Add(file);
                         break;
@@ -98,11 +98,11 @@ namespace NzbDrone.Core.Extras
 
             for (var i = 0; i < _extraFileManagers.Count; i++)
             {
-                _extraFileManagers[i].ImportFiles(localEpisode, episodeFile, managedFiles[i], isReadOnly);
+                _extraFileManagers[i].ImportFiles(localChapter, chapterFile, managedFiles[i], isReadOnly);
             }
         }
 
-        private void CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile)
+        private void CreateAfterChapterImport(Series series, ChapterFile chapterFile)
         {
             lock (_seriesWithImportedFiles)
             {
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Extras
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterEpisodeImport(series, episodeFile);
+                extraFileManager.CreateAfterChapterImport(series, chapterFile);
             }
         }
 
@@ -131,42 +131,42 @@ namespace NzbDrone.Core.Extras
         public void Handle(SeriesScannedEvent message)
         {
             var series = message.Series;
-            var episodeFiles = GetEpisodeFiles(series.Id);
+            var chapterFiles = GetChapterFiles(series.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterSeriesScan(series, episodeFiles);
+                extraFileManager.CreateAfterSeriesScan(series, chapterFiles);
             }
         }
 
-        public void Handle(EpisodeFolderCreatedEvent message)
+        public void Handle(ChapterFolderCreatedEvent message)
         {
             var series = message.Series;
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterEpisodeFolder(series, message.SeriesFolder, message.VolumeFolder);
+                extraFileManager.CreateAfterChapterFolder(series, message.SeriesFolder, message.VolumeFolder);
             }
         }
 
-        public void MoveFilesAfterRename(Series series, EpisodeFile episodeFile)
+        public void MoveFilesAfterRename(Series series, ChapterFile chapterFile)
         {
-            var episodeFiles = new List<EpisodeFile> { episodeFile };
+            var chapterFiles = new List<ChapterFile> { chapterFile };
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(series, episodeFiles);
+                extraFileManager.MoveFilesAfterRename(series, chapterFiles);
             }
         }
 
         public void Handle(SeriesRenamedEvent message)
         {
             var series = message.Series;
-            var episodeFiles = GetEpisodeFiles(series.Id);
+            var chapterFiles = GetChapterFiles(series.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(series, episodeFiles);
+                extraFileManager.MoveFilesAfterRename(series, chapterFiles);
             }
         }
 
@@ -185,23 +185,23 @@ namespace NzbDrone.Core.Extras
             {
                 foreach (var extraFileManager in _extraFileManagers)
                 {
-                    extraFileManager.CreateAfterEpisodesImported(series);
+                    extraFileManager.CreateAfterChaptersImported(series);
                 }
             }
         }
 
-        private List<EpisodeFile> GetEpisodeFiles(int seriesId)
+        private List<ChapterFile> GetChapterFiles(int seriesId)
         {
-            var episodeFiles = _mediaFileService.GetFilesBySeries(seriesId);
-            var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var chapterFiles = _mediaFileService.GetFilesBySeries(seriesId);
+            var chapters = _chapterService.GetChapterBySeries(seriesId);
 
-            foreach (var episodeFile in episodeFiles)
+            foreach (var chapterFile in chapterFiles)
             {
-                var localEpisodeFile = episodeFile;
-                episodeFile.Episodes = new List<Episode>(episodes.Where(e => e.EpisodeFileId == localEpisodeFile.Id));
+                var localChapterFile = chapterFile;
+                chapterFile.Chapters = new List<Chapter>(chapters.Where(e => e.ChapterFileId == localChapterFile.Id));
             }
 
-            return episodeFiles;
+            return chapterFiles;
         }
     }
 }

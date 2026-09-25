@@ -28,19 +28,19 @@ namespace NzbDrone.Core.Test.NotificationTests
             {
                 Series = _series,
 
-                EpisodeFile = new EpisodeFile
+                ChapterFile = new ChapterFile
                 {
                     RelativePath = "file1.S01E01E02.mkv"
                 },
 
-                OldFiles = new List<DeletedEpisodeFile>
+                OldFiles = new List<DeletedChapterFile>
                 {
-                    new DeletedEpisodeFile(new EpisodeFile
+                    new DeletedChapterFile(new ChapterFile
                     {
                         RelativePath = "file1.S01E01.mkv"
                     },
                         null),
-                    new DeletedEpisodeFile(new EpisodeFile
+                    new DeletedChapterFile(new ChapterFile
                     {
                         RelativePath = "file1.S01E02.mkv"
                     },
@@ -62,14 +62,14 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             (Subject.Definition.Settings as SynologyIndexerSettings).UpdateLibrary = false;
 
-            Subject.OnRename(_series, new List<RenamedEpisodeFile>());
+            Subject.OnRename(_series, new List<RenamedChapterFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(_series.Path), Times.Never());
         }
 
         [Test]
-        public void should_remove_old_episodes_on_upgrade()
+        public void should_remove_old_chapters_on_upgrade()
         {
             Subject.OnDownload(_upgrade);
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_add_new_episode_on_upgrade()
+        public void should_add_new_chapter_on_upgrade()
         {
             Subject.OnDownload(_upgrade);
 
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.NotificationTests
         [Test]
         public void should_update_entire_series_folder_on_rename()
         {
-            Subject.OnRename(_series, new List<RenamedEpisodeFile>());
+            Subject.OnRename(_series, new List<RenamedChapterFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(@"C:\Test\".AsOsAgnostic()), Times.Once());

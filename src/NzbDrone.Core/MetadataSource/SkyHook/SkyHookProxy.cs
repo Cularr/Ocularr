@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
-        public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId)
+        public Tuple<Series, List<Chapter>> GetSeriesInfo(int tvdbSeriesId)
         {
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
@@ -64,10 +64,10 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 }
             }
 
-            var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
+            var chapters = httpResponse.Resource.Chapters.Select(MapChapter);
             var series = MapSeries(httpResponse.Resource);
 
-            return new Tuple<Series, List<Episode>>(series, episodes.ToList());
+            return new Tuple<Series, List<Chapter>>(series, chapters.ToList());
         }
 
         public List<Series> SearchForNewSeriesByImdbId(string imdbId)
@@ -329,33 +329,33 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return newCreator;
         }
 
-        private static Episode MapEpisode(EpisodeResource oracleEpisode)
+        private static Chapter MapChapter(ChapterResource oracleChapter)
         {
-            var episode = new Episode();
-            episode.TvdbId = oracleEpisode.TvdbId;
-            episode.Overview = oracleEpisode.Overview;
-            episode.VolumeNumber = oracleEpisode.VolumeNumber;
-            episode.EpisodeNumber = oracleEpisode.EpisodeNumber;
-            episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
-            episode.Title = oracleEpisode.Title;
-            episode.ReleasedAfterVolumeNumber = oracleEpisode.ReleasedAfterVolumeNumber;
-            episode.ReleasedBeforeVolumeNumber = oracleEpisode.ReleasedBeforeVolumeNumber;
-            episode.ReleasedBeforeEpisodeNumber = oracleEpisode.ReleasedBeforeEpisodeNumber;
+            var chapter = new Chapter();
+            chapter.TvdbId = oracleChapter.TvdbId;
+            chapter.Overview = oracleChapter.Overview;
+            chapter.VolumeNumber = oracleChapter.VolumeNumber;
+            chapter.ChapterNumber = oracleChapter.ChapterNumber;
+            chapter.AbsoluteChapterNumber = oracleChapter.AbsoluteChapterNumber;
+            chapter.Title = oracleChapter.Title;
+            chapter.ReleasedAfterVolumeNumber = oracleChapter.ReleasedAfterVolumeNumber;
+            chapter.ReleasedBeforeVolumeNumber = oracleChapter.ReleasedBeforeVolumeNumber;
+            chapter.ReleasedBeforeChapterNumber = oracleChapter.ReleasedBeforeChapterNumber;
 
-            episode.ReleaseDate = oracleEpisode.ReleaseDate;
-            episode.ReleaseDateUtc = oracleEpisode.ReleaseDateUtc;
-            episode.PageCount = oracleEpisode.Runtime;
-            episode.FinaleType = oracleEpisode.FinaleType;
+            chapter.ReleaseDate = oracleChapter.ReleaseDate;
+            chapter.ReleaseDateUtc = oracleChapter.ReleaseDateUtc;
+            chapter.PageCount = oracleChapter.Runtime;
+            chapter.FinaleType = oracleChapter.FinaleType;
 
-            episode.Ratings = MapRatings(oracleEpisode.Rating);
+            chapter.Ratings = MapRatings(oracleChapter.Rating);
 
-            // Don't include series fanart images as episode screenshot
-            if (oracleEpisode.Image != null)
+            // Don't include series fanart images as chapter screenshot
+            if (oracleChapter.Image != null)
             {
-                episode.Images.Add(new MediaCover.MediaCover(MediaCoverTypes.Screenshot, oracleEpisode.Image));
+                chapter.Images.Add(new MediaCover.MediaCover(MediaCoverTypes.Screenshot, oracleChapter.Image));
             }
 
-            return episode;
+            return chapter;
         }
 
         private static Volume MapVolume(VolumeResource volumeResource)

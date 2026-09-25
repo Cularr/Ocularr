@@ -4,11 +4,11 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(58)]
-    public class drop_episode_file_path : NzbDroneMigrationBase
+    public class drop_chapter_file_path : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Delete.Column("Path").FromTable("EpisodeFiles");
+            Delete.Column("Path").FromTable("ChapterFiles");
         }
     }
 }

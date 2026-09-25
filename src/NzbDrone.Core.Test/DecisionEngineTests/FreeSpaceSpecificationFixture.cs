@@ -15,12 +15,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     public class FreeSpaceSpecificationFixture : CoreTest<FreeSpaceSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteChapter _remoteChapter;
 
         [SetUp]
         public void Setup()
         {
-            _remoteEpisode = new RemoteEpisode() { Release = new ReleaseInfo(), Series = new Series { Path = @"C:\Test\TV\Series".AsOsAgnostic() } };
+            _remoteChapter = new RemoteChapter() { Release = new ReleaseInfo(), Series = new Series { Path = @"C:\Test\TV\Series".AsOsAgnostic() } };
         }
 
         private void WithMinimumFreeSpace(int size)
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void WithSize(int size)
         {
-            _remoteEpisode.Release.Size = size.Megabytes();
+            _remoteChapter.Release.Size = size.Megabytes();
         }
 
         [Test]
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithAvailableSpace(200);
             WithSize(100);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithAvailableSpace(200);
             WithSize(100);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithAvailableSpace(200);
             WithSize(1000);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithAvailableSpace(200);
             WithSize(100);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithAvailableSpace(200);
             WithSize(100);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetAvailableSpace(It.IsAny<string>())).Throws<DirectoryNotFoundException>();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
     }
 }

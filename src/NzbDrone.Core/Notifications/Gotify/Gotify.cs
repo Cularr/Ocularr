@@ -33,12 +33,12 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         public override void OnGrab(GrabMessage message)
         {
-            SendNotification(EPISODE_GRABBED_TITLE, message.Message, message.Series);
+            SendNotification(CHAPTER_GRABBED_TITLE, message.Message, message.Series);
         }
 
         public override void OnDownload(DownloadMessage message)
         {
-            SendNotification(EPISODE_DOWNLOADED_TITLE, message.Message, message.Series);
+            SendNotification(CHAPTER_DOWNLOADED_TITLE, message.Message, message.Series);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
@@ -46,9 +46,9 @@ namespace NzbDrone.Core.Notifications.Gotify
             SendNotification(IMPORT_COMPLETE_TITLE, message.Message, message.Series);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage message)
+        public override void OnChapterFileDelete(ChapterDeleteMessage message)
         {
-            SendNotification(EPISODE_DELETED_TITLE, message.Message, message.Series);
+            SendNotification(CHAPTER_DELETED_TITLE, message.Message, message.Series);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

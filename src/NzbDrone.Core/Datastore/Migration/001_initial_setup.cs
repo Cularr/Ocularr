@@ -46,22 +46,22 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("VolumeNumber").AsInt32()
                 .WithColumn("Ignored").AsBoolean();
 
-            Create.TableForModel("Episodes")
-                .WithColumn("TvDbEpisodeId").AsInt32().Unique()
+            Create.TableForModel("Chapters")
+                .WithColumn("TvDbChapterId").AsInt32().Unique()
                 .WithColumn("SeriesId").AsInt32()
                 .WithColumn("VolumeNumber").AsInt32()
-                .WithColumn("EpisodeNumber").AsInt32()
+                .WithColumn("ChapterNumber").AsInt32()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Ignored").AsBoolean().Nullable()
-                .WithColumn("EpisodeFileId").AsInt32().Nullable()
+                .WithColumn("ChapterFileId").AsInt32().Nullable()
                 .WithColumn("ReleaseDate").AsDateTime().Nullable()
-                .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
-                .WithColumn("SceneAbsoluteEpisodeNumber").AsInt32().Nullable()
+                .WithColumn("AbsoluteChapterNumber").AsInt32().Nullable()
+                .WithColumn("SceneAbsoluteChapterNumber").AsInt32().Nullable()
                 .WithColumn("SceneVolumeNumber").AsInt32().Nullable()
-                .WithColumn("SceneEpisodeNumber").AsInt32().Nullable();
+                .WithColumn("SceneChapterNumber").AsInt32().Nullable();
 
-            Create.TableForModel("EpisodeFiles")
+            Create.TableForModel("ChapterFiles")
                   .WithColumn("SeriesId").AsInt32()
                   .WithColumn("Path").AsString().Unique()
                   .WithColumn("Quality").AsString()
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("ReleaseGroup").AsString().Nullable();
 
             Create.TableForModel("History")
-                  .WithColumn("EpisodeId").AsInt32()
+                  .WithColumn("ChapterId").AsInt32()
                   .WithColumn("SeriesId").AsInt32()
                   .WithColumn("NzbTitle").AsString()
                   .WithColumn("Date").AsDateTime()
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Separator").AsString()
                   .WithColumn("NumberStyle").AsInt32()
                   .WithColumn("IncludeSeriesTitle").AsBoolean()
-                  .WithColumn("MultiEpisodeStyle").AsInt32()
-                  .WithColumn("IncludeEpisodeTitle").AsBoolean()
+                  .WithColumn("MultiChapterStyle").AsInt32()
+                  .WithColumn("IncludeChapterTitle").AsBoolean()
                   .WithColumn("IncludeQuality").AsBoolean()
                   .WithColumn("ReplaceSpaces").AsBoolean()
                   .WithColumn("VolumeFolderFormat").AsString();

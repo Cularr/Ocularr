@@ -21,23 +21,23 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
-            if (subject.ParsedEpisodeInfo.FullVolume && !AllowedWithoutAllEpisodesReleased(subject))
+            if (subject.ParsedChapterInfo.FullVolume && !AllowedWithoutAllChaptersReleased(subject))
             {
-                _logger.Debug("Checking if all episodes in full volume release have released. {0}", subject.Release.Title);
+                _logger.Debug("Checking if all chapters in full volume release have released. {0}", subject.Release.Title);
 
-                if (subject.Episodes.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
+                if (subject.Chapters.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {
-                    _logger.Debug("Full volume release {0} rejected. All episodes haven't released yet.", subject.Release.Title);
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotReleased, "Full volume release rejected. All episodes haven't released yet.");
+                    _logger.Debug("Full volume release {0} rejected. All chapters haven't released yet.", subject.Release.Title);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotReleased, "Full volume release rejected. All chapters haven't released yet.");
                 }
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private bool AllowedWithoutAllEpisodesReleased(RemoteEpisode subject)
+        private bool AllowedWithoutAllChaptersReleased(RemoteChapter subject)
         {
             var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
 
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             // If multiple Release Profiles apply, the most restrictive one (i.e. the one that still
-            // requires all episodes to have released) wins.
-            var bestProfile = releaseProfiles.OrderBy(p => p.AllowVolumePackWithoutAllEpisodesReleased).First();
+            // requires all chapters to have released) wins.
+            var bestProfile = releaseProfiles.OrderBy(p => p.AllowVolumePackWithoutAllChaptersReleased).First();
 
-            return bestProfile.AllowVolumePackWithoutAllEpisodesReleased;
+            return bestProfile.AllowVolumePackWithoutAllChaptersReleased;
         }
     }
 }

@@ -28,10 +28,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private UpgradeDiskSpecification _upgradeDisk;
 
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
+        private ChapterFile _firstFile;
+        private ChapterFile _secondFile;
 
         [SetUp]
         public void Setup()
@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _firstFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-            _secondFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _firstFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _secondFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
 
-            var singleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = null } };
-            var doubleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = _secondFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = null } };
+            var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
+            var doubleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 }, new Chapter { ChapterFile = _secondFile, ChapterFileId = 1 }, new Chapter { ChapterFile = null } };
 
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
@@ -58,24 +58,24 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 })
                 .Build();
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = doubleEpisodeList,
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Chapters = doubleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = singleEpisodeList,
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Chapters = singleChapterList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<ChapterFile>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -98,14 +98,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenNewQuality(QualityModel quality)
         {
-            _parseResultMulti.ParsedEpisodeInfo.Quality = quality;
-            _parseResultSingle.ParsedEpisodeInfo.Quality = quality;
+            _parseResultMulti.ParsedChapterInfo.Quality = quality;
+            _parseResultSingle.ParsedChapterInfo.Quality = quality;
         }
 
         private void GivenOldCustomFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(x => x.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                .Setup(x => x.ParseCustomFormat(It.IsAny<ChapterFile>()))
                 .Returns(formats);
         }
 
@@ -126,29 +126,29 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_episode_has_no_existing_file()
+        public void should_return_true_if_chapter_has_no_existing_file()
         {
-            _parseResultSingle.Episodes.ForEach(c => c.EpisodeFileId = 0);
+            _parseResultSingle.Chapters.ForEach(c => c.ChapterFileId = 0);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_single_episode_doesnt_exist_on_disk()
+        public void should_return_true_if_single_chapter_doesnt_exist_on_disk()
         {
-            _parseResultSingle.Episodes = new List<Episode>();
+            _parseResultSingle.Chapters = new List<Chapter>();
 
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_upgradable_if_only_episode_is_upgradable()
+        public void should_be_upgradable_if_only_chapter_is_upgradable()
         {
             WithFirstFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_upgradable_if_both_episodes_are_upgradable()
+        public void should_be_upgradable_if_both_chapters_are_upgradable()
         {
             WithFirstFileUpgradable();
             WithSecondFileUpgradable();
@@ -156,20 +156,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_not_upgradable_if_both_episodes_are_not_upgradable()
+        public void should_be_not_upgradable_if_both_chapters_are_not_upgradable()
         {
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_first_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_first_chapters_is_upgradable()
         {
             WithFirstFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_second_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_second_chapters_is_upgradable()
         {
             WithSecondFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_qualities_are_the_same()
         {
             _firstFile.Quality = new QualityModel(Quality.WEBDL1080p);
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -187,18 +187,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_revision_downgrade_and_preferred_word_upgrade_if_propers_are_preferred()
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<ChapterFile>()))
                   .Returns(new List<CustomFormat>());
 
             _parseResultSingle.CustomFormatScore = 10;
 
             _firstFile.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2));
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL1080p);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_current_episode_is_equal_to_cutoff()
+        public void should_return_false_if_current_chapter_is_equal_to_cutoff()
         {
             GivenProfile(new QualityProfile
             {
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_current_episode_is_greater_than_cutoff()
+        public void should_return_false_if_current_chapter_is_greater_than_cutoff()
         {
             GivenProfile(new QualityProfile
             {
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_when_new_episode_is_proper_but_existing_is_not()
+        public void should_return_true_when_new_chapter_is_proper_but_existing_is_not()
         {
             GivenProfile(new QualityProfile
             {
@@ -453,14 +453,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.VolumePackUpgrade)
                   .Returns(VolumePackUpgradeType.All);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
-            _parseResultMulti.Episodes = new List<Episode>
+            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -485,22 +485,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .SetupGet(s => s.VolumePackUpgradeThreshold)
                 .Returns(90);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
-            _parseResultMulti.Episodes = new List<Episode>
+            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 2 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 3 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 4 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 5 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 6 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 7 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 8 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 9 },
-                                             new Episode { EpisodeFile = null, EpisodeFileId = 0 }
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 2 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 3 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 4 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 5 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 6 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 7 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 8 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 9 },
+                                             new Chapter { ChapterFile = null, ChapterFileId = 0 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -522,14 +522,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.VolumePackUpgrade)
                   .Returns(VolumePackUpgradeType.Any);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullVolume = true;
-            _parseResultMulti.Episodes = new List<Episode>
+            _parseResultMulti.ParsedChapterInfo.FullVolume = true;
+            _parseResultMulti.Chapters = new List<Chapter>
                                          {
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Episode { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.SDTV) }, ChapterFileId = 1 },
+                                             new Chapter { ChapterFile = new ChapterFile { Quality = new QualityModel(Quality.Bluray1080p) }, ChapterFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedChapterInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 

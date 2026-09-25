@@ -11,11 +11,11 @@ namespace NzbDrone.Core.Datastore.Migration
             // During an earlier version of drone, the indexes weren't recreated during alter table.
             Execute.Sql("DROP INDEX IF EXISTS \"IX_Series_TvdbId\"");
             Execute.Sql("DROP INDEX IF EXISTS \"IX_Series_TitleSlug\"");
-            Execute.Sql("DROP INDEX IF EXISTS \"IX_Episodes_TvDbEpisodeId\"");
+            Execute.Sql("DROP INDEX IF EXISTS \"IX_Chapters_TvDbChapterId\"");
 
             Create.Index().OnTable("Series").OnColumn("TvdbId").Unique();
             Create.Index().OnTable("Series").OnColumn("TitleSlug").Unique();
-            Create.Index().OnTable("Episodes").OnColumn("TvDbEpisodeId").Unique();
+            Create.Index().OnTable("Chapters").OnColumn("TvDbChapterId").Unique();
         }
     }
 }

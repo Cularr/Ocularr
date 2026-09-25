@@ -14,7 +14,7 @@ public class ReleaseGrabResource
 public class OverrideReleaseResource
 {
     public int? SeriesId { get; set; }
-    public List<int> EpisodeIds { get; set; } = [];
+    public List<int> ChapterIds { get; set; } = [];
     public int? DownloadClientId { get; set; }
     public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
@@ -24,5 +24,5 @@ public class SearchInfoResource
 {
     public int? SeriesId { get; set; }
     public int? VolumeNumber { get; set; }
-    public int? EpisodeId { get; set; }
+    public int? ChapterId { get; set; }
 }

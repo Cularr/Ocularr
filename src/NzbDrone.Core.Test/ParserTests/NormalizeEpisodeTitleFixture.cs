@@ -5,17 +5,17 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class NormalizeEpisodeTitleFixture : CoreTest
+    public class NormalizeChapterTitleFixture : CoreTest
     {
-        [TestCase("Episode Title", "episode title")]
+        [TestCase("Chapter Title", "chapter title")]
         [TestCase("A.B,C;", "a b c")]
-        [TestCase("Episode  Title", "episode title")]
+        [TestCase("Chapter  Title", "chapter title")]
         [TestCase("French Title (1)", "french title")]
-        [TestCase("Series.Title.S01.Special.Episode.Title.720p.HDTV.x264-Sonarr", "episode title")]
-        [TestCase("Series.Title.S01E00.Episode.Title.720p.HDTV.x264-Sonarr", "episode title")]
-        public void should_normalize_episode_title(string input, string expected)
+        [TestCase("Series.Title.S01.Special.Chapter.Title.720p.HDTV.x264-Sonarr", "chapter title")]
+        [TestCase("Series.Title.S01E00.Chapter.Title.720p.HDTV.x264-Sonarr", "chapter title")]
+        public void should_normalize_chapter_title(string input, string expected)
         {
-            var result = Parser.Parser.NormalizeEpisodeTitle(input);
+            var result = Parser.Parser.NormalizeChapterTitle(input);
 
             result.Should().Be(expected);
         }

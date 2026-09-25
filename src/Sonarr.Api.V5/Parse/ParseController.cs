@@ -6,7 +6,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Parser;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http;
 
@@ -16,11 +16,11 @@ namespace Sonarr.Api.V5.Parse;
 public class ParseController : Controller
 {
     private readonly IParsingService _parsingService;
-    private readonly IRemoteEpisodeAggregationService _aggregationService;
+    private readonly IRemoteChapterAggregationService _aggregationService;
     private readonly ICustomFormatCalculationService _formatCalculator;
 
     public ParseController(IParsingService parsingService,
-                           IRemoteEpisodeAggregationService aggregationService,
+                           IRemoteChapterAggregationService aggregationService,
                            ICustomFormatCalculationService formatCalculator)
     {
         _parsingService = parsingService;
@@ -40,15 +40,15 @@ public class ParseController : Controller
             });
         }
 
-        var parsedEpisodeInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
+        var parsedChapterInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
         // Try to parse a volume title if previous parsing failed and we're not dealing with a path.
-        if (parsedEpisodeInfo == null && path.IsNullOrWhiteSpace())
+        if (parsedChapterInfo == null && path.IsNullOrWhiteSpace())
         {
-            parsedEpisodeInfo = Parser.ParseVolumeTitle(title);
+            parsedChapterInfo = Parser.ParseVolumeTitle(title);
         }
 
-        if (parsedEpisodeInfo == null)
+        if (parsedChapterInfo == null)
         {
             return TypedResults.Ok(new ParseResource
             {
@@ -56,24 +56,24 @@ public class ParseController : Controller
             });
         }
 
-        var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, 0, 0, null);
+        var remoteChapter = _parsingService.Map(parsedChapterInfo, 0, 0, null);
 
-        if (remoteEpisode != null)
+        if (remoteChapter != null)
         {
-            _aggregationService.Augment(remoteEpisode);
+            _aggregationService.Augment(remoteChapter);
 
-            remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, 0);
-            remoteEpisode.CustomFormatScore = remoteEpisode.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+            remoteChapter.CustomFormats = _formatCalculator.ParseCustomFormat(remoteChapter, 0);
+            remoteChapter.CustomFormatScore = remoteChapter.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteChapter.CustomFormats) ?? 0;
 
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
-                Series = remoteEpisode.Series?.ToResource(),
-                Episodes = remoteEpisode.Episodes.ToResource(),
-                Languages = remoteEpisode.Languages,
-                CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-                CustomFormatScore = remoteEpisode.CustomFormatScore
+                ParsedChapterInfo = remoteChapter.ParsedChapterInfo,
+                Series = remoteChapter.Series?.ToResource(),
+                Chapters = remoteChapter.Chapters.ToResource(),
+                Languages = remoteChapter.Languages,
+                CustomFormats = remoteChapter.CustomFormats?.ToResource(false),
+                CustomFormatScore = remoteChapter.CustomFormatScore
             });
         }
         else
@@ -81,7 +81,7 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = parsedEpisodeInfo
+                ParsedChapterInfo = parsedChapterInfo
             });
         }
     }

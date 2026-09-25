@@ -9,9 +9,9 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Update.Table("Episodes").Set(new { AbsoluteEpisodeNumber = DBNull.Value }).Where(new { AbsoluteEpisodeNumber = 0 });
-            Update.Table("Episodes").Set(new { SceneAbsoluteEpisodeNumber = DBNull.Value }).Where(new { SceneAbsoluteEpisodeNumber = 0 });
-            Update.Table("Episodes").Set(new { SceneVolumeNumber = DBNull.Value, SceneEpisodeNumber = DBNull.Value }).Where(new { SceneVolumeNumber = 0, SceneEpisodeNumber = 0 });
+            Update.Table("Chapters").Set(new { AbsoluteChapterNumber = DBNull.Value }).Where(new { AbsoluteChapterNumber = 0 });
+            Update.Table("Chapters").Set(new { SceneAbsoluteChapterNumber = DBNull.Value }).Where(new { SceneAbsoluteChapterNumber = 0 });
+            Update.Table("Chapters").Set(new { SceneVolumeNumber = DBNull.Value, SceneChapterNumber = DBNull.Value }).Where(new { SceneVolumeNumber = 0, SceneChapterNumber = 0 });
         }
     }
 }

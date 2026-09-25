@@ -12,19 +12,19 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileService
     {
-        EpisodeFile Add(EpisodeFile episodeFile);
-        void Update(EpisodeFile episodeFile);
-        void Update(List<EpisodeFile> episodeFiles);
-        void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason);
-        List<EpisodeFile> GetFilesBySeries(int seriesId);
-        List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber);
-        List<EpisodeFile> GetFiles(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithoutMediaInfo();
+        ChapterFile Add(ChapterFile chapterFile);
+        void Update(ChapterFile chapterFile);
+        void Update(List<ChapterFile> chapterFiles);
+        void Delete(ChapterFile chapterFile, DeleteMediaFileReason reason);
+        List<ChapterFile> GetFilesBySeries(int seriesId);
+        List<ChapterFile> GetFilesBySeriesIds(List<int> seriesIds);
+        List<ChapterFile> GetFilesByVolume(int seriesId, int volumeNumber);
+        List<ChapterFile> GetFiles(IEnumerable<int> ids);
+        List<ChapterFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Series series);
-        EpisodeFile Get(int id);
-        List<EpisodeFile> Get(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        ChapterFile Get(int id);
+        List<ChapterFile> Get(IEnumerable<int> ids);
+        List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath);
     }
 
     public class MediaFileService : IMediaFileService, IHandleAsync<SeriesDeletedEvent>
@@ -40,54 +40,54 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public EpisodeFile Add(EpisodeFile episodeFile)
+        public ChapterFile Add(ChapterFile chapterFile)
         {
-            var addedFile = _mediaFileRepository.Insert(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileAddedEvent(addedFile));
+            var addedFile = _mediaFileRepository.Insert(chapterFile);
+            _eventAggregator.PublishEvent(new ChapterFileAddedEvent(addedFile));
             return addedFile;
         }
 
-        public void Update(EpisodeFile episodeFile)
+        public void Update(ChapterFile chapterFile)
         {
-            _mediaFileRepository.Update(episodeFile);
+            _mediaFileRepository.Update(chapterFile);
         }
 
-        public void Update(List<EpisodeFile> episodeFiles)
+        public void Update(List<ChapterFile> chapterFiles)
         {
-            _mediaFileRepository.UpdateMany(episodeFiles);
+            _mediaFileRepository.UpdateMany(chapterFiles);
         }
 
-        public void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason)
+        public void Delete(ChapterFile chapterFile, DeleteMediaFileReason reason)
         {
-            // Little hack so we have the episodes and series attached for the event consumers
-            episodeFile.Episodes.LazyLoad();
-            episodeFile.Path = Path.Combine(episodeFile.Series.Value.Path, episodeFile.RelativePath);
+            // Little hack so we have the chapters and series attached for the event consumers
+            chapterFile.Chapters.LazyLoad();
+            chapterFile.Path = Path.Combine(chapterFile.Series.Value.Path, chapterFile.RelativePath);
 
-            _mediaFileRepository.Delete(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileDeletedEvent(episodeFile, reason));
+            _mediaFileRepository.Delete(chapterFile);
+            _eventAggregator.PublishEvent(new ChapterFileDeletedEvent(chapterFile, reason));
         }
 
-        public List<EpisodeFile> GetFilesBySeries(int seriesId)
+        public List<ChapterFile> GetFilesBySeries(int seriesId)
         {
             return _mediaFileRepository.GetFilesBySeries(seriesId);
         }
 
-        public List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<ChapterFile> GetFilesBySeriesIds(List<int> seriesIds)
         {
             return _mediaFileRepository.GetFilesBySeriesIds(seriesIds);
         }
 
-        public List<EpisodeFile> GetFilesByVolume(int seriesId, int volumeNumber)
+        public List<ChapterFile> GetFilesByVolume(int seriesId, int volumeNumber)
         {
             return _mediaFileRepository.GetFilesByVolume(seriesId, volumeNumber);
         }
 
-        public List<EpisodeFile> GetFiles(IEnumerable<int> ids)
+        public List<ChapterFile> GetFiles(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithoutMediaInfo()
+        public List<ChapterFile> GetFilesWithoutMediaInfo()
         {
             return _mediaFileRepository.GetFilesWithoutMediaInfo();
         }
@@ -99,17 +99,17 @@ namespace NzbDrone.Core.MediaFiles
             return FilterExistingFiles(files, seriesFiles, series);
         }
 
-        public EpisodeFile Get(int id)
+        public ChapterFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
         }
 
-        public List<EpisodeFile> Get(IEnumerable<int> ids)
+        public List<ChapterFile> Get(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<ChapterFile> GetFilesWithRelativePath(int seriesId, string relativePath)
         {
             return _mediaFileRepository.GetFilesWithRelativePath(seriesId, relativePath);
         }
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileRepository.DeleteForSeries(message.Series.Select(s => s.Id).ToList());
         }
 
-        public static List<string> FilterExistingFiles(List<string> files, List<EpisodeFile> seriesFiles, Series series)
+        public static List<string> FilterExistingFiles(List<string> files, List<ChapterFile> seriesFiles, Series series)
         {
             var seriesFilePaths = seriesFiles.Select(f => Path.Combine(series.Path, f.RelativePath)).ToList();
 

@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<ChapterFile> chapterFiles)
         {
             var metadataFiles = _metadataFileService.GetFilesBySeries(series.Id);
             _cleanMetadataService.Clean(series);
@@ -103,10 +103,10 @@ namespace NzbDrone.Core.Extras.Metadata
                 files.AddRange(ProcessSeriesImages(consumer, series, consumerFiles));
                 files.AddRange(ProcessVolumeImages(consumer, series, consumerFiles));
 
-                foreach (var episodeFile in episodeFiles)
+                foreach (var chapterFile in chapterFiles)
                 {
-                    files.AddIfNotNull(ProcessEpisodeMetadata(consumer, series, episodeFile, consumerFiles));
-                    files.AddRange(ProcessEpisodeImages(consumer, series, episodeFile, consumerFiles));
+                    files.AddIfNotNull(ProcessChapterMetadata(consumer, series, chapterFile, consumerFiles));
+                    files.AddRange(ProcessChapterImages(consumer, series, chapterFile, consumerFiles));
                 }
             }
 
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodesImported(Series series)
+        public override IEnumerable<ExtraFile> CreateAfterChaptersImported(Series series)
         {
             var metadataFiles = _metadataFileService.GetFilesBySeries(series.Id);
             _cleanMetadataService.Clean(series);
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Extras.Metadata
             {
                 var consumerFiles = GetMetadataFilesForConsumer(consumer, metadataFiles);
 
-                files.AddIfNotNull(ProcessSeriesMetadata(consumer, series, consumerFiles, SeriesMetadataReason.EpisodesImported));
+                files.AddIfNotNull(ProcessSeriesMetadata(consumer, series, consumerFiles, SeriesMetadataReason.ChaptersImported));
             }
 
             _metadataFileService.Upsert(files);
@@ -140,14 +140,14 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile)
+        public override IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile)
         {
             var files = new List<MetadataFile>();
 
             foreach (var consumer in _metadataFactory.Enabled())
             {
-                files.AddIfNotNull(ProcessEpisodeMetadata(consumer, series, episodeFile, new List<MetadataFile>()));
-                files.AddRange(ProcessEpisodeImages(consumer, series, episodeFile, new List<MetadataFile>()));
+                files.AddIfNotNull(ProcessChapterMetadata(consumer, series, chapterFile, new List<MetadataFile>()));
+                files.AddRange(ProcessChapterImages(consumer, series, chapterFile, new List<MetadataFile>()));
             }
 
             _metadataFileService.Upsert(files);
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string volumeFolder)
+        public override IEnumerable<ExtraFile> CreateAfterChapterFolder(Series series, string seriesFolder, string volumeFolder)
         {
             var metadataFiles = _metadataFileService.GetFilesBySeries(series.Id);
 
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Extras.Metadata
 
                 if (seriesFolder.IsNotNullOrWhiteSpace())
                 {
-                    files.AddIfNotNull(ProcessSeriesMetadata(consumer, series, consumerFiles, SeriesMetadataReason.EpisodeFolderCreated));
+                    files.AddIfNotNull(ProcessSeriesMetadata(consumer, series, consumerFiles, SeriesMetadataReason.ChapterFolderCreated));
                     files.AddRange(ProcessSeriesImages(consumer, series, consumerFiles));
                 }
 
@@ -187,23 +187,23 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles)
         {
             var metadataFiles = _metadataFileService.GetFilesBySeries(series.Id);
             var movedFiles = new List<MetadataFile>();
 
-            // TODO: Move EpisodeImage and EpisodeMetadata metadata files, instead of relying on consumers to do it
-            // (Xbmc's EpisodeImage is more than just the extension)
+            // TODO: Move ChapterImage and ChapterMetadata metadata files, instead of relying on consumers to do it
+            // (Xbmc's ChapterImage is more than just the extension)
 
             foreach (var consumer in _metadataFactory.GetAvailableProviders())
             {
-                foreach (var episodeFile in episodeFiles)
+                foreach (var chapterFile in chapterFiles)
                 {
-                    var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles).Where(m => m.EpisodeFileId == episodeFile.Id).ToList();
+                    var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles).Where(m => m.ChapterFileId == chapterFile.Id).ToList();
 
                     foreach (var metadataFile in metadataFilesForConsumer)
                     {
-                        var newFileName = consumer.GetFilenameAfterMove(series, episodeFile, metadataFile);
+                        var newFileName = consumer.GetFilenameAfterMove(series, chapterFile, metadataFile);
                         var existingFileName = Path.Combine(series.Path, metadataFile.RelativePath);
 
                         if (newFileName.PathNotEquals(existingFileName))
@@ -228,12 +228,12 @@ namespace NzbDrone.Core.Extras.Metadata
             return movedFiles;
         }
 
-        public override bool CanImportFile(LocalEpisode localEpisode, EpisodeFile episodeFile, string path, string extension, bool readOnly)
+        public override bool CanImportFile(LocalChapter localChapter, ChapterFile chapterFile, string path, string extension, bool readOnly)
         {
             return false;
         }
 
-        public override IEnumerable<ExtraFile> ImportFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, List<string> files, bool isReadOnly)
+        public override IEnumerable<ExtraFile> ImportFiles(LocalChapter localChapter, ChapterFile chapterFile, List<string> files, bool isReadOnly)
         {
             return Enumerable.Empty<ExtraFile>();
         }
@@ -286,21 +286,21 @@ namespace NzbDrone.Core.Extras.Metadata
             return metadata;
         }
 
-        private MetadataFile ProcessEpisodeMetadata(IMetadata consumer, Series series, EpisodeFile episodeFile, List<MetadataFile> existingMetadataFiles)
+        private MetadataFile ProcessChapterMetadata(IMetadata consumer, Series series, ChapterFile chapterFile, List<MetadataFile> existingMetadataFiles)
         {
-            var episodeMetadata = consumer.EpisodeMetadata(series, episodeFile);
+            var chapterMetadata = consumer.ChapterMetadata(series, chapterFile);
 
-            if (episodeMetadata == null)
+            if (chapterMetadata == null)
             {
                 return null;
             }
 
-            var fullPath = Path.Combine(series.Path, episodeMetadata.RelativePath);
+            var fullPath = Path.Combine(series.Path, chapterMetadata.RelativePath);
 
             _otherExtraFileRenamer.RenameOtherExtraFile(series, fullPath);
 
-            var existingMetadata = GetMetadataFile(series, existingMetadataFiles, c => c.Type == MetadataType.EpisodeMetadata &&
-                                                                                  c.EpisodeFileId == episodeFile.Id);
+            var existingMetadata = GetMetadataFile(series, existingMetadataFiles, c => c.Type == MetadataType.ChapterMetadata &&
+                                                                                  c.ChapterFileId == chapterFile.Id);
 
             if (existingMetadata != null)
             {
@@ -308,21 +308,21 @@ namespace NzbDrone.Core.Extras.Metadata
                 if (fullPath.PathNotEquals(existingFullPath))
                 {
                     _diskTransferService.TransferFile(existingFullPath, fullPath, TransferMode.Move);
-                    existingMetadata.RelativePath = episodeMetadata.RelativePath;
+                    existingMetadata.RelativePath = chapterMetadata.RelativePath;
                 }
             }
 
-            var hash = episodeMetadata.Contents.SHA256Hash();
+            var hash = chapterMetadata.Contents.SHA256Hash();
 
             var metadata = existingMetadata ??
                            new MetadataFile
                            {
                                SeriesId = series.Id,
-                               VolumeNumber = episodeFile.VolumeNumber,
-                               EpisodeFileId = episodeFile.Id,
+                               VolumeNumber = chapterFile.VolumeNumber,
+                               ChapterFileId = chapterFile.Id,
                                Consumer = consumer.GetType().Name,
-                               Type = MetadataType.EpisodeMetadata,
-                               RelativePath = episodeMetadata.RelativePath,
+                               Type = MetadataType.ChapterMetadata,
+                               RelativePath = chapterMetadata.RelativePath,
                                Extension = Path.GetExtension(fullPath)
                            };
 
@@ -331,8 +331,8 @@ namespace NzbDrone.Core.Extras.Metadata
                 return null;
             }
 
-            _logger.Debug("Writing Episode Metadata to: {0}", fullPath);
-            SaveMetadataFile(fullPath, episodeMetadata.Contents);
+            _logger.Debug("Writing Chapter Metadata to: {0}", fullPath);
+            SaveMetadataFile(fullPath, chapterMetadata.Contents);
 
             metadata.Hash = hash;
 
@@ -414,24 +414,24 @@ namespace NzbDrone.Core.Extras.Metadata
             return result;
         }
 
-        private List<MetadataFile> ProcessEpisodeImages(IMetadata consumer, Series series, EpisodeFile episodeFile, List<MetadataFile> existingMetadataFiles)
+        private List<MetadataFile> ProcessChapterImages(IMetadata consumer, Series series, ChapterFile chapterFile, List<MetadataFile> existingMetadataFiles)
         {
             var result = new List<MetadataFile>();
 
-            foreach (var image in consumer.EpisodeImages(series, episodeFile))
+            foreach (var image in consumer.ChapterImages(series, chapterFile))
             {
                 var fullPath = Path.Combine(series.Path, image.RelativePath);
 
                 if (_diskProvider.FileExists(fullPath))
                 {
-                    _logger.Debug("Episode image already exists: {0}", fullPath);
+                    _logger.Debug("Chapter image already exists: {0}", fullPath);
                     continue;
                 }
 
                 _otherExtraFileRenamer.RenameOtherExtraFile(series, fullPath);
 
-                var existingMetadata = GetMetadataFile(series, existingMetadataFiles, c => c.Type == MetadataType.EpisodeImage &&
-                                                                                      c.EpisodeFileId == episodeFile.Id);
+                var existingMetadata = GetMetadataFile(series, existingMetadataFiles, c => c.Type == MetadataType.ChapterImage &&
+                                                                                      c.ChapterFileId == chapterFile.Id);
 
                 if (existingMetadata != null)
                 {
@@ -449,10 +449,10 @@ namespace NzbDrone.Core.Extras.Metadata
                                new MetadataFile
                                {
                                    SeriesId = series.Id,
-                                   VolumeNumber = episodeFile.VolumeNumber,
-                                   EpisodeFileId = episodeFile.Id,
+                                   VolumeNumber = chapterFile.VolumeNumber,
+                                   ChapterFileId = chapterFile.Id,
                                    Consumer = consumer.GetType().Name,
-                                   Type = MetadataType.EpisodeImage,
+                                   Type = MetadataType.ChapterImage,
                                    RelativePath = image.RelativePath,
                                    Extension = Path.GetExtension(fullPath)
                                };

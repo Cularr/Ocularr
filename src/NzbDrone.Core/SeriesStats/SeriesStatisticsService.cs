@@ -64,14 +64,14 @@ namespace NzbDrone.Core.SeriesStats
             {
                 VolumeStatistics = volumeStatistics,
                 SeriesId = volumeStatistics.First().SeriesId,
-                EpisodeFileCount = volumeStatistics.Sum(s => s.EpisodeFileCount),
-                EpisodeCount = volumeStatistics.Sum(s => s.EpisodeCount),
-                TotalEpisodeCount = volumeStatistics.Sum(s => s.TotalEpisodeCount),
-                MonitoredEpisodeCount = volumeStatistics.Sum(s => s.MonitoredEpisodeCount),
+                ChapterFileCount = volumeStatistics.Sum(s => s.ChapterFileCount),
+                ChapterCount = volumeStatistics.Sum(s => s.ChapterCount),
+                TotalChapterCount = volumeStatistics.Sum(s => s.TotalChapterCount),
+                MonitoredChapterCount = volumeStatistics.Sum(s => s.MonitoredChapterCount),
                 SizeOnDisk = volumeStatistics.Sum(s => s.SizeOnDisk),
                 ReleaseGroups = volumeStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
                 ReleaseTypes = volumeStatistics.SelectMany(s => s.ReleaseTypes).Distinct().OrderBy(s => s).ToList(),
-                EpisodeFileQualities = SortQualities(volumeStatistics.SelectMany(s => s.EpisodeFileQualities).Distinct().ToList(), profile)
+                ChapterFileQualities = SortQualities(volumeStatistics.SelectMany(s => s.ChapterFileQualities).Distinct().ToList(), profile)
             };
 
             var nextReleasing = volumeStatistics.Where(s => s.NextReleasing != null).MinBy(s => s.NextReleasing);

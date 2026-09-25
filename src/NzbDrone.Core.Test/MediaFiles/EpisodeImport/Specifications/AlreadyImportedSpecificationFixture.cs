@@ -8,19 +8,19 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
+using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
     [TestFixture]
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
         private Series _series;
-        private Episode _episode;
-        private LocalEpisode _localEpisode;
+        private Chapter _chapter;
+        private LocalChapter _localChapter;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
@@ -31,15 +31,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                      .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                 .With(e => e.VolumeNumber = 1)
                 .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                 .Build();
 
-            _localEpisode = new LocalEpisode
+            _localChapter = new LocalChapter
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = new List<Episode> { _episode },
+                                    Chapters = new List<Chapter> { _chapter },
                                     Series = _series
                                 };
 
@@ -47,83 +47,83 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                 .Build();
         }
 
-        private void GivenHistory(List<EpisodeHistory> history)
+        private void GivenHistory(List<ChapterHistory> history)
         {
             Mocker.GetMock<IHistoryService>()
-                .Setup(s => s.FindByEpisodeId(It.IsAny<int>()))
+                .Setup(s => s.FindByChapterId(It.IsAny<int>()))
                 .Returns(history);
         }
 
         [Test]
         public void should_accepted_if_download_client_item_is_null()
         {
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_accept_if_episode_does_not_have_file()
+        public void should_accept_if_chapter_does_not_have_file()
         {
-            _episode.EpisodeFileId = 0;
+            _chapter.ChapterFileId = 0;
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_accept_if_episode_has_not_been_imported()
+        public void should_accept_if_chapter_has_not_been_imported()
         {
-            var history = Builder<EpisodeHistory>.CreateListOfSize(1)
+            var history = Builder<ChapterHistory>.CreateListOfSize(1)
                 .All()
-                .With(h => h.EpisodeId = _episode.Id)
-                .With(h => h.EventType = EpisodeHistoryEventType.Grabbed)
+                .With(h => h.ChapterId = _chapter.Id)
+                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .Build()
                 .ToList();
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_accept_if_episode_was_grabbed_after_being_imported()
+        public void should_accept_if_chapter_was_grabbed_after_being_imported()
         {
-            var history = Builder<EpisodeHistory>.CreateListOfSize(3)
+            var history = Builder<ChapterHistory>.CreateListOfSize(3)
                 .All()
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.ChapterId = _chapter.Id)
                 .TheFirst(1)
-                .With(h => h.EventType = EpisodeHistoryEventType.Grabbed)
+                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow)
                 .TheNext(1)
-                .With(h => h.EventType = EpisodeHistoryEventType.DownloadFolderImported)
+                .With(h => h.EventType = ChapterHistoryEventType.DownloadFolderImported)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-1))
                 .TheNext(1)
-                .With(h => h.EventType = EpisodeHistoryEventType.Grabbed)
+                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-2))
                 .Build()
                 .ToList();
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_reject_if_episode_imported_after_being_grabbed()
+        public void should_reject_if_chapter_imported_after_being_grabbed()
         {
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.ChapterId = _chapter.Id)
                 .TheFirst(1)
-                .With(h => h.EventType = EpisodeHistoryEventType.DownloadFolderImported)
+                .With(h => h.EventType = ChapterHistoryEventType.DownloadFolderImported)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-1))
                 .TheNext(1)
-                .With(h => h.EventType = EpisodeHistoryEventType.Grabbed)
+                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-2))
                 .Build()
                 .ToList();
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeFalse();
         }
     }
 }

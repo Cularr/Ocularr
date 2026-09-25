@@ -38,20 +38,20 @@ namespace NzbDrone.Core.Notifications.Trakt
         public override void OnDownload(DownloadMessage message)
         {
             RefreshTokenIfNecessary();
-            AddEpisodeToCollection(Settings, message.Series, message.EpisodeFile);
+            AddChapterToCollection(Settings, message.Series, message.ChapterFile);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
             RefreshTokenIfNecessary();
 
-            message.EpisodeFiles.ForEach(f => AddEpisodeToCollection(Settings, message.Series, f));
+            message.ChapterFiles.ForEach(f => AddChapterToCollection(Settings, message.Series, f));
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             RefreshTokenIfNecessary();
-            RemoveEpisodeFromCollection(Settings, deleteMessage.Series, deleteMessage.EpisodeFile);
+            RemoveChapterFromCollection(Settings, deleteMessage.Series, deleteMessage.ChapterFile);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)
@@ -164,26 +164,26 @@ namespace NzbDrone.Core.Notifications.Trakt
             }
         }
 
-        private void AddEpisodeToCollection(TraktSettings settings, Series series, EpisodeFile episodeFile)
+        private void AddChapterToCollection(TraktSettings settings, Series series, ChapterFile chapterFile)
         {
             var payload = new TraktCollectShowsResource
             {
                 Shows = new List<TraktCollectShow>()
             };
 
-            var traktResolution = MapResolution(episodeFile.Quality.Quality.Tier, episodeFile.MediaInfo?.ScanType);
-            var hdr = MapHdr(episodeFile);
-            var mediaType = MapMediaType(episodeFile.Quality.Quality.Source);
-            var audio = MapAudio(episodeFile);
-            var audioChannels = MapAudioChannels(episodeFile, audio);
+            var traktResolution = MapResolution(chapterFile.Quality.Quality.Tier, chapterFile.MediaInfo?.ScanType);
+            var hdr = MapHdr(chapterFile);
+            var mediaType = MapMediaType(chapterFile.Quality.Quality.Source);
+            var audio = MapAudio(chapterFile);
+            var audioChannels = MapAudioChannels(chapterFile, audio);
 
-            var payloadEpisodes = new List<TraktEpisodeResource>();
+            var payloadChapters = new List<TraktChapterResource>();
 
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var chapter in chapterFile.Chapters.Value)
             {
-                payloadEpisodes.Add(new TraktEpisodeResource
+                payloadChapters.Add(new TraktChapterResource
                 {
-                    Number = episode.EpisodeNumber,
+                    Number = chapter.ChapterNumber,
                     CollectedAt = DateTime.Now,
                     Resolution = traktResolution,
                     Hdr = hdr,
@@ -196,8 +196,8 @@ namespace NzbDrone.Core.Notifications.Trakt
             var payloadVolumes = new List<TraktVolumeResource>();
             payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = episodeFile.VolumeNumber,
-                Episodes = payloadEpisodes
+                Number = chapterFile.VolumeNumber,
+                Chapters = payloadChapters
             });
 
             payload.Shows.Add(new TraktCollectShow
@@ -215,28 +215,28 @@ namespace NzbDrone.Core.Notifications.Trakt
             _proxy.AddToCollection(payload, settings.AccessToken);
         }
 
-        private void RemoveEpisodeFromCollection(TraktSettings settings, Series series, EpisodeFile episodeFile)
+        private void RemoveChapterFromCollection(TraktSettings settings, Series series, ChapterFile chapterFile)
         {
             var payload = new TraktCollectShowsResource
             {
                 Shows = new List<TraktCollectShow>()
             };
 
-            var payloadEpisodes = new List<TraktEpisodeResource>();
+            var payloadChapters = new List<TraktChapterResource>();
 
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var chapter in chapterFile.Chapters.Value)
             {
-                payloadEpisodes.Add(new TraktEpisodeResource
+                payloadChapters.Add(new TraktChapterResource
                 {
-                    Number = episode.EpisodeNumber
+                    Number = chapter.ChapterNumber
                 });
             }
 
             var payloadVolumes = new List<TraktVolumeResource>();
             payloadVolumes.Add(new TraktVolumeResource
             {
-                Number = episodeFile.VolumeNumber,
-                Episodes = payloadEpisodes
+                Number = chapterFile.VolumeNumber,
+                Chapters = payloadChapters
             });
 
             payload.Shows.Add(new TraktCollectShow
@@ -329,9 +329,9 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktResolution;
         }
 
-        private string MapHdr(EpisodeFile episodeFile)
+        private string MapHdr(ChapterFile chapterFile)
         {
-            var traktHdr = episodeFile.MediaInfo?.VideoHdrFormat switch
+            var traktHdr = chapterFile.MediaInfo?.VideoHdrFormat switch
             {
                 HdrFormat.DolbyVision or HdrFormat.DolbyVisionSdr => "dolby_vision",
                 HdrFormat.Hdr10 or HdrFormat.DolbyVisionHdr10 => "hdr10",
@@ -343,9 +343,9 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktHdr;
         }
 
-        private string MapAudio(EpisodeFile episodeFile)
+        private string MapAudio(ChapterFile chapterFile)
         {
-            var audioCodec = episodeFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioCodec(episodeFile.MediaInfo.PrimaryAudioStream, episodeFile.SceneName) : string.Empty;
+            var audioCodec = chapterFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioCodec(chapterFile.MediaInfo.PrimaryAudioStream, chapterFile.SceneName) : string.Empty;
 
             var traktAudioFormat = audioCodec switch
             {
@@ -373,9 +373,9 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktAudioFormat;
         }
 
-        private string MapAudioChannels(EpisodeFile episodeFile, string audioFormat)
+        private string MapAudioChannels(ChapterFile chapterFile, string audioFormat)
         {
-            var audioChannels = episodeFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioChannels(episodeFile.MediaInfo.PrimaryAudioStream).ToString("0.0") : string.Empty;
+            var audioChannels = chapterFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioChannels(chapterFile.MediaInfo.PrimaryAudioStream).ToString("0.0") : string.Empty;
 
             return audioChannels;
         }

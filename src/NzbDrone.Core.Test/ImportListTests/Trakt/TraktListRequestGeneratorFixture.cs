@@ -31,7 +31,7 @@ public class TraktListRequestGeneratorFixture : CoreTest
         var requests = generator.GetListItems().GetAllTiers().First().ToList();
 
         requests.Should().HaveCount(1);
-        requests[0].Url.Path.Should().Be("/users/testuser/lists/my-list/items/show,volume,episode");
+        requests[0].Url.Path.Should().Be("/users/testuser/lists/my-list/items/show,volume,chapter");
     }
 
     [Test]

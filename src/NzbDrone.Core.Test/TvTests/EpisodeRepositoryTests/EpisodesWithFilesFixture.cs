@@ -9,75 +9,75 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithFilesFixture : DbTest<EpisodeRepository, Episode>
+    public class ChaptersWithFilesFixture : DbTest<ChapterRepository, Chapter>
     {
         private const int SERIES_ID = 1;
-        private List<Episode> _episodes;
-        private List<EpisodeFile> _episodeFiles;
+        private List<Chapter> _chapters;
+        private List<ChapterFile> _chapterFiles;
 
         [SetUp]
         public void Setup()
         {
-            _episodeFiles = Builder<EpisodeFile>.CreateListOfSize(5)
+            _chapterFiles = Builder<ChapterFile>.CreateListOfSize(5)
                                                 .All()
                                                 .With(c => c.Quality = new QualityModel())
                                                 .With(c => c.Languages = new List<Language> { Language.English })
                                                 .BuildListOfNew();
 
-            Db.InsertMany(_episodeFiles);
+            Db.InsertMany(_chapterFiles);
 
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _chapters = Builder<Chapter>.CreateListOfSize(10)
                                         .All()
-                                        .With(e => e.EpisodeFileId = 0)
+                                        .With(e => e.ChapterFileId = 0)
                                         .With(e => e.SeriesId = SERIES_ID)
                                         .BuildListOfNew()
                                         .ToList();
 
-            for (var i = 0; i < _episodeFiles.Count; i++)
+            for (var i = 0; i < _chapterFiles.Count; i++)
             {
-                _episodes[i].EpisodeFileId = _episodeFiles[i].Id;
+                _chapters[i].ChapterFileId = _chapterFiles[i].Id;
             }
 
-            Db.InsertMany(_episodes);
+            Db.InsertMany(_chapters);
         }
 
         [Test]
-        public void should_only_get_files_that_have_episode_files()
+        public void should_only_get_files_that_have_chapter_files()
         {
-            var result = Subject.EpisodesWithFiles(SERIES_ID);
+            var result = Subject.ChaptersWithFiles(SERIES_ID);
 
-            result.Should().OnlyContain(e => e.EpisodeFileId > 0);
-            result.Should().HaveCount(_episodeFiles.Count);
+            result.Should().OnlyContain(e => e.ChapterFileId > 0);
+            result.Should().HaveCount(_chapterFiles.Count);
         }
 
         [Test]
-        public void should_only_contain_episodes_for_the_given_series()
+        public void should_only_contain_chapters_for_the_given_series()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                                                   .With(f => f.RelativePath = "another path")
                                                   .With(c => c.Quality = new QualityModel())
                                                   .With(c => c.Languages = new List<Language> { Language.English })
                                                   .BuildNew();
 
-            Db.Insert(episodeFile);
+            Db.Insert(chapterFile);
 
-            var episode = Builder<Episode>.CreateNew()
+            var chapter = Builder<Chapter>.CreateNew()
                                           .With(e => e.SeriesId = SERIES_ID + 10)
-                                          .With(e => e.EpisodeFileId = episodeFile.Id)
+                                          .With(e => e.ChapterFileId = chapterFile.Id)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(chapter);
 
-            Subject.EpisodesWithFiles(episode.SeriesId).Should().OnlyContain(e => e.SeriesId == episode.SeriesId);
+            Subject.ChaptersWithFiles(chapter.SeriesId).Should().OnlyContain(e => e.SeriesId == chapter.SeriesId);
         }
 
         [Test]
-        public void should_have_episode_file_loaded()
+        public void should_have_chapter_file_loaded()
         {
-            Subject.EpisodesWithFiles(SERIES_ID).Should().OnlyContain(e => e.EpisodeFile.IsLoaded);
+            Subject.ChaptersWithFiles(SERIES_ID).Should().OnlyContain(e => e.ChapterFile.IsLoaded);
         }
     }
 }

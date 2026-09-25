@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteOrphanedBySeries();
-            DeleteOrphanedByEpisodeFile();
-            DeleteWhereEpisodeFileIsZero();
+            DeleteOrphanedByChapterFile();
+            DeleteWhereChapterFileIsZero();
         }
 
         private void DeleteOrphanedBySeries()
@@ -30,25 +30,25 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByEpisodeFile()
+        private void DeleteOrphanedByChapterFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""SubtitleFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""SubtitleFiles"".""Id"" FROM ""SubtitleFiles""
-                                     LEFT OUTER JOIN ""EpisodeFiles""
-                                     ON ""SubtitleFiles"".""EpisodeFileId"" = ""EpisodeFiles"".""Id""
-                                     WHERE ""SubtitleFiles"".""EpisodeFileId"" > 0
-                                     AND ""EpisodeFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""ChapterFiles""
+                                     ON ""SubtitleFiles"".""ChapterFileId"" = ""ChapterFiles"".""Id""
+                                     WHERE ""SubtitleFiles"".""ChapterFileId"" > 0
+                                     AND ""ChapterFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereEpisodeFileIsZero()
+        private void DeleteWhereChapterFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""SubtitleFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""SubtitleFiles""
-                                     WHERE ""EpisodeFileId"" = 0)");
+                                     WHERE ""ChapterFileId"" = 0)");
         }
     }
 }

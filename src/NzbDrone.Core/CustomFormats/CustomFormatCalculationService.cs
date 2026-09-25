@@ -14,12 +14,12 @@ namespace NzbDrone.Core.CustomFormats
 {
     public interface ICustomFormatCalculationService
     {
-        List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size);
-        List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series);
-        List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile);
+        List<CustomFormat> ParseCustomFormat(RemoteChapter remoteChapter, long size);
+        List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series);
+        List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
-        List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Series series);
-        List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName);
+        List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series);
+        List<CustomFormat> ParseCustomFormat(LocalChapter localChapter, string fileName);
     }
 
     public class CustomFormatCalculationService : ICustomFormatCalculationService
@@ -33,36 +33,36 @@ namespace NzbDrone.Core.CustomFormats
             _logger = logger;
         }
 
-        public List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size)
+        public List<CustomFormat> ParseCustomFormat(RemoteChapter remoteChapter, long size)
         {
             var input = new CustomFormatInput
             {
-                EpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
-                Series = remoteEpisode.Series,
+                ChapterInfo = remoteChapter.ParsedChapterInfo,
+                Series = remoteChapter.Series,
                 Size = size,
-                Languages = remoteEpisode.Languages,
-                IndexerFlags = remoteEpisode.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteEpisode.ParsedEpisodeInfo.ReleaseType
+                Languages = remoteChapter.Languages,
+                IndexerFlags = remoteChapter.Release?.IndexerFlags ?? 0,
+                ReleaseType = remoteChapter.ParsedChapterInfo.ReleaseType
             };
 
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series)
+        public List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series)
         {
-            return ParseCustomFormat(episodeFile, series, _formatService.All());
+            return ParseCustomFormat(chapterFile, series, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile)
+        public List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile)
         {
-            return ParseCustomFormat(episodeFile, episodeFile.Series.Value, _formatService.All());
+            return ParseCustomFormat(chapterFile, chapterFile.Series.Value, _formatService.All());
         }
 
         public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series)
         {
             var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var chapterInfo = new ParsedChapterInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ChapterInfo = chapterInfo,
                 Series = series,
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Series series)
+        public List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series)
         {
             var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
 
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.CustomFormats
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
             Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var chapterInfo = new ParsedChapterInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ChapterInfo = chapterInfo,
                 Series = series,
                 Size = size,
                 Languages = history.Languages,
@@ -114,25 +114,25 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName)
+        public List<CustomFormat> ParseCustomFormat(LocalChapter localChapter, string fileName)
         {
-            var episodeInfo = new ParsedEpisodeInfo
+            var chapterInfo = new ParsedChapterInfo
             {
-                SeriesTitle = localEpisode.Series.Title,
-                ReleaseTitle = localEpisode.SceneName.IsNotNullOrWhiteSpace() ? localEpisode.SceneName : Path.GetFileName(localEpisode.Path),
-                Quality = localEpisode.Quality,
-                Languages = localEpisode.Languages,
-                ReleaseGroup = localEpisode.ReleaseGroup
+                SeriesTitle = localChapter.Series.Title,
+                ReleaseTitle = localChapter.SceneName.IsNotNullOrWhiteSpace() ? localChapter.SceneName : Path.GetFileName(localChapter.Path),
+                Quality = localChapter.Quality,
+                Languages = localChapter.Languages,
+                ReleaseGroup = localChapter.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = localEpisode.Series,
-                Size = localEpisode.Size,
-                Languages = localEpisode.Languages,
-                IndexerFlags = localEpisode.IndexerFlags,
-                ReleaseType = localEpisode.ReleaseType,
+                ChapterInfo = chapterInfo,
+                Series = localChapter.Series,
+                Size = localChapter.Size,
+                Languages = localChapter.Languages,
+                IndexerFlags = localChapter.IndexerFlags,
+                ReleaseType = localChapter.ReleaseType,
                 Filename = fileName
             };
 
@@ -167,44 +167,44 @@ namespace NzbDrone.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(ChapterFile chapterFile, Series series, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
-            if (episodeFile.SceneName.IsNotNullOrWhiteSpace())
+            if (chapterFile.SceneName.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using scene name for release title: {0}", episodeFile.SceneName);
-                releaseTitle = episodeFile.SceneName;
+                _logger.Trace("Using scene name for release title: {0}", chapterFile.SceneName);
+                releaseTitle = chapterFile.SceneName;
             }
-            else if (episodeFile.OriginalFilePath.IsNotNullOrWhiteSpace())
+            else if (chapterFile.OriginalFilePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(episodeFile.OriginalFilePath));
-                releaseTitle = Path.GetFileName(episodeFile.OriginalFilePath);
+                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(chapterFile.OriginalFilePath));
+                releaseTitle = Path.GetFileName(chapterFile.OriginalFilePath);
             }
-            else if (episodeFile.RelativePath.IsNotNullOrWhiteSpace())
+            else if (chapterFile.RelativePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(episodeFile.RelativePath));
-                releaseTitle = Path.GetFileName(episodeFile.RelativePath);
+                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(chapterFile.RelativePath));
+                releaseTitle = Path.GetFileName(chapterFile.RelativePath);
             }
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var chapterInfo = new ParsedChapterInfo
             {
                 SeriesTitle = series.Title,
                 ReleaseTitle = releaseTitle,
-                Quality = episodeFile.Quality,
-                Languages = episodeFile.Languages,
-                ReleaseGroup = episodeFile.ReleaseGroup,
+                Quality = chapterFile.Quality,
+                Languages = chapterFile.Languages,
+                ReleaseGroup = chapterFile.ReleaseGroup,
             };
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ChapterInfo = chapterInfo,
                 Series = series,
-                Size = episodeFile.Size,
-                Languages = episodeFile.Languages,
-                IndexerFlags = episodeFile.IndexerFlags,
-                ReleaseType = episodeFile.ReleaseType,
-                Filename = Path.GetFileName(episodeFile.RelativePath),
+                Size = chapterFile.Size,
+                Languages = chapterFile.Languages,
+                IndexerFlags = chapterFile.IndexerFlags,
+                ReleaseType = chapterFile.ReleaseType,
+                Filename = Path.GetFileName(chapterFile.RelativePath),
             };
 
             return ParseCustomFormat(input, allCustomFormats);

@@ -8,14 +8,14 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithoutFilesFixture : DbTest<EpisodeRepository, Episode>
+    public class ChaptersWithoutFilesFixture : DbTest<ChapterRepository, Chapter>
     {
         private Series _monitoredSeries;
         private Series _unmonitoredSeries;
-        private PagingSpec<Episode> _pagingSpec;
+        private PagingSpec<Chapter> _pagingSpec;
 
         [SetUp]
         public void Setup()
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _monitoredSeries.Id = Db.Insert(_monitoredSeries).Id;
             _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
 
-            _pagingSpec = new PagingSpec<Episode>
+            _pagingSpec = new PagingSpec<Chapter>
                               {
                                   Page = 1,
                                   PageSize = 10,
@@ -49,11 +49,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                   SortDirection = SortDirection.Ascending
                               };
 
-            var monitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var monitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.EpisodeFileId = 0)
+                                           .With(e => e.ChapterFileId = 0)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .TheFirst(1)
@@ -62,11 +62,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var unmonitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
-                                           .With(e => e.EpisodeFileId = 0)
+                                           .With(e => e.ChapterFileId = 0)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .TheFirst(1)
@@ -75,18 +75,18 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            var unreleasedEpisodes           = Builder<Episode>.CreateListOfSize(1)
+            var unreleasedChapters           = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.EpisodeFileId = 0)
+                                           .With(e => e.ChapterFileId = 0)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
                                            .Build();
 
-            Db.InsertMany(monitoredSeriesEpisodes);
-            Db.InsertMany(unmonitoredSeriesEpisodes);
-            Db.InsertMany(unreleasedEpisodes);
+            Db.InsertMany(monitoredSeriesChapters);
+            Db.InsertMany(unmonitoredSeriesChapters);
+            Db.InsertMany(unreleasedChapters);
         }
 
         private void GivenMonitoredFilterExpression()
@@ -100,32 +100,32 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_get_monitored_episodes()
+        public void should_get_monitored_chapters()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().HaveCount(1);
+            chapters.Records.Should().HaveCount(1);
         }
 
         [Test]
         [Ignore("Specials not implemented")]
-        public void should_get_episode_including_specials()
+        public void should_get_chapter_including_specials()
         {
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, true);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, true);
 
-            episodes.Records.Should().HaveCount(2);
+            chapters.Records.Should().HaveCount(2);
         }
 
         [Test]
-        public void should_not_include_unmonitored_episodes()
+        public void should_not_include_unmonitored_chapters()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().NotContain(e => e.Monitored == false);
+            chapters.Records.Should().NotContain(e => e.Monitored == false);
         }
 
         [Test]
@@ -133,36 +133,36 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().NotContain(e => e.SeriesId == _unmonitoredSeries.Id);
+            chapters.Records.Should().NotContain(e => e.SeriesId == _unmonitoredSeries.Id);
         }
 
         [Test]
         public void should_not_return_unreleased()
         {
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            episodes.TotalRecords.Should().Be(4);
+            chapters.TotalRecords.Should().Be(4);
         }
 
         [Test]
-        public void should_not_return_episodes_on_air()
+        public void should_not_return_chapters_on_air()
         {
-            var onAirEpisode = Builder<Episode>.CreateNew()
+            var onAirChapter = Builder<Chapter>.CreateNew()
                                                .With(e => e.Id = 0)
                                                .With(e => e.SeriesId = _monitoredSeries.Id)
-                                               .With(e => e.EpisodeFileId = 0)
+                                               .With(e => e.ChapterFileId = 0)
                                                .With(e => e.ReleaseDateUtc = DateTime.Now.AddMinutes(-15))
                                                .With(e => e.Monitored = true)
                                                .Build();
 
-            Db.Insert(onAirEpisode);
+            Db.Insert(onAirChapter);
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false);
 
-            episodes.TotalRecords.Should().Be(4);
-            episodes.Records.Where(e => e.Id == onAirEpisode.Id).Should().BeEmpty();
+            chapters.TotalRecords.Should().Be(4);
+            chapters.Records.Where(e => e.Id == onAirChapter.Id).Should().BeEmpty();
         }
 
         [Test]
@@ -170,10 +170,10 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
 
-            episodes.Records.Should().NotBeEmpty();
-            episodes.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
+            chapters.Records.Should().NotBeEmpty();
+            chapters.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
         }
 
         [Test]
@@ -181,9 +181,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenUnmonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
 
-            episodes.Records.Should().OnlyContain(e => e.SeriesId == _unmonitoredSeries.Id);
+            chapters.Records.Should().OnlyContain(e => e.SeriesId == _unmonitoredSeries.Id);
         }
 
         [Test]
@@ -191,9 +191,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
+            var chapters = Subject.ChaptersWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
 
-            episodes.Records.Should().BeEmpty();
+            chapters.Records.Should().BeEmpty();
         }
 
         [Test]
@@ -201,8 +201,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withFilter = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int>());
-            var withNull = Subject.EpisodesWithoutFiles(_pagingSpec, false, null);
+            var withFilter = Subject.ChaptersWithoutFiles(_pagingSpec, false, new HashSet<int>());
+            var withNull = Subject.ChaptersWithoutFiles(_pagingSpec, false, null);
 
             withFilter.TotalRecords.Should().Be(withNull.TotalRecords);
         }

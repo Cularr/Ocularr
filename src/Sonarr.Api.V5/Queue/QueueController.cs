@@ -143,11 +143,11 @@ namespace Sonarr.Api.V5.Queue
                 {
                     "added",
                     "downloadClient",
-                    "episode",
-                    "episode.releaseDateUtc",
-                    "episode.title",
-                    "episodes.releaseDateUtc",
-                    "episodes.title",
+                    "chapter",
+                    "chapter.releaseDateUtc",
+                    "chapter.title",
+                    "chapters.releaseDateUtc",
+                    "chapters.title",
                     "estimatedCompletionTime",
                     "indexer",
                     "language",
@@ -165,9 +165,9 @@ namespace Sonarr.Api.V5.Queue
                 SortDirection.Ascending);
 
             var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
+            var includeChapters = includeSubresources.Contains(QueueSubresource.Chapters);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeEpisodes)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeChapters)));
         }
 
         private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> seriesIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownSeriesItems)
@@ -297,14 +297,14 @@ namespace Sonarr.Api.V5.Queue
                     return q => q.Series?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
-                case "episode":
-                    return q => q.Episodes.FirstOrDefault();
-                case "episode.releaseDateUtc":
-                case "episodes.releaseDateUtc":
-                    return q => q.Episodes.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
-                case "episode.title":
-                case "episodes.title":
-                    return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;
+                case "chapter":
+                    return q => q.Chapters.FirstOrDefault();
+                case "chapter.releaseDateUtc":
+                case "chapters.releaseDateUtc":
+                    return q => q.Chapters.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
+                case "chapter.title":
+                case "chapters.title":
+                    return q => q.Chapters.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
                     return q => q.Languages;
@@ -324,7 +324,7 @@ namespace Sonarr.Api.V5.Queue
         {
             if (blocklist)
             {
-                _blocklistService.Block(pendingRelease.RemoteEpisode, message ?? "Pending release manually blocklisted", Request.GetSource());
+                _blocklistService.Block(pendingRelease.RemoteChapter, message ?? "Pending release manually blocklisted", Request.GetSource());
             }
 
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);
@@ -390,9 +390,9 @@ namespace Sonarr.Api.V5.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeEpisodes)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeChapters)
         {
-            return queueItem.ToResource(includeSeries, includeEpisodes);
+            return queueItem.ToResource(includeSeries, includeChapters);
         }
 
         [NonAction]

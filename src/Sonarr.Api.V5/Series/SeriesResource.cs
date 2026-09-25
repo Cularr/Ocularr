@@ -51,7 +51,7 @@ public class SeriesResource : RestResource
     public AddSeriesOptions? AddOptions { get; set; }
     public Ratings? Ratings { get; set; }
     public SeriesStatisticsResource? Statistics { get; set; }
-    public bool? EpisodesChanged { get; set; }
+    public bool? ChaptersChanged { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }

@@ -35,21 +35,21 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
         public override string Name => "WDTV";
 
-        public override string GetFilenameAfterMove(Series series, EpisodeFile episodeFile, MetadataFile metadataFile)
+        public override string GetFilenameAfterMove(Series series, ChapterFile chapterFile, MetadataFile metadataFile)
         {
-            var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+            var chapterFilePath = Path.Combine(series.Path, chapterFile.RelativePath);
 
-            if (metadataFile.Type == MetadataType.EpisodeImage)
+            if (metadataFile.Type == MetadataType.ChapterImage)
             {
-                return GetEpisodeImageFilename(episodeFilePath);
+                return GetChapterImageFilename(chapterFilePath);
             }
 
-            if (metadataFile.Type == MetadataType.EpisodeMetadata)
+            if (metadataFile.Type == MetadataType.ChapterMetadata)
             {
-                return GetEpisodeMetadataFilename(episodeFilePath);
+                return GetChapterMetadataFilename(chapterFilePath);
             }
 
-            _logger.Debug("Unknown episode file metadata: {0}", metadataFile.RelativePath);
+            _logger.Debug("Unknown chapter file metadata: {0}", metadataFile.RelativePath);
             return Path.Combine(series.Path, metadataFile.RelativePath);
         }
 
@@ -102,10 +102,10 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 switch (Path.GetExtension(filename).ToLowerInvariant())
                 {
                     case ".xml":
-                        metadata.Type = MetadataType.EpisodeMetadata;
+                        metadata.Type = MetadataType.ChapterMetadata;
                         return metadata;
                     case ".metathumb":
-                        metadata.Type = MetadataType.EpisodeImage;
+                        metadata.Type = MetadataType.ChapterImage;
                         return metadata;
                 }
             }
@@ -119,17 +119,17 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             return null;
         }
 
-        public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile)
+        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
         {
-            if (!Settings.EpisodeMetadata)
+            if (!Settings.ChapterMetadata)
             {
                 return null;
             }
 
-            _logger.Debug("Generating Episode Metadata for: {0}", Path.Combine(series.Path, episodeFile.RelativePath));
+            _logger.Debug("Generating Chapter Metadata for: {0}", Path.Combine(series.Path, chapterFile.RelativePath));
 
             var xmlResult = string.Empty;
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var chapter in chapterFile.Chapters.Value)
             {
                 var sb = new StringBuilder();
                 var xws = new XmlWriterSettings();
@@ -142,19 +142,19 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
                     var details = new XElement("details");
                     details.Add(new XElement("id", series.Id));
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", series.Title, chapter.VolumeNumber, chapter.ChapterNumber, chapter.Title)));
                     details.Add(new XElement("series_name", series.Title));
-                    details.Add(new XElement("episode_name", episode.Title));
-                    details.Add(new XElement("volume_number", episode.VolumeNumber.ToString("00")));
-                    details.Add(new XElement("episode_number", episode.EpisodeNumber.ToString("00")));
-                    details.Add(new XElement("firstreleased", episode.ReleaseDate));
+                    details.Add(new XElement("chapter_name", chapter.Title));
+                    details.Add(new XElement("volume_number", chapter.VolumeNumber.ToString("00")));
+                    details.Add(new XElement("chapter_number", chapter.ChapterNumber.ToString("00")));
+                    details.Add(new XElement("firstreleased", chapter.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
                     details.Add(new XElement("actor", string.Join(" / ", series.Creators.ConvertAll(c => c.Name)))); // Note: Keeping MetadataServices for now, even if not usefull.
-                    details.Add(new XElement("overview", episode.Overview));
+                    details.Add(new XElement("overview", chapter.Overview));
 
                     // Todo: get guest stars, writer and director
-                    // details.Add(new XElement("credits", tvdbEpisode.Writer.FirstOrDefault()));
-                    // details.Add(new XElement("director", tvdbEpisode.Directors.FirstOrDefault()));
+                    // details.Add(new XElement("credits", tvdbChapter.Writer.FirstOrDefault()));
+                    // details.Add(new XElement("director", tvdbChapter.Directors.FirstOrDefault()));
 
                     doc.Add(details);
                     doc.Save(xw);
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 }
             }
 
-            var filename = GetEpisodeMetadataFilename(episodeFile.RelativePath);
+            var filename = GetChapterMetadataFilename(chapterFile.RelativePath);
 
             return new MetadataFileResult(filename, xmlResult.Trim(Environment.NewLine.ToCharArray()));
         }
@@ -222,32 +222,32 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
         }
 
-        public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
+        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
         {
-            if (!Settings.EpisodeImages)
+            if (!Settings.ChapterImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var screenshot = episodeFile.Episodes.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
+            var screenshot = chapterFile.Chapters.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
             if (screenshot == null)
             {
-                _logger.Trace("Episode screenshot not available");
+                _logger.Trace("Chapter screenshot not available");
                 return new List<ImageFileResult>();
             }
 
-            return new List<ImageFileResult> { new ImageFileResult(GetEpisodeImageFilename(episodeFile.RelativePath), screenshot.RemoteUrl) };
+            return new List<ImageFileResult> { new ImageFileResult(GetChapterImageFilename(chapterFile.RelativePath), screenshot.RemoteUrl) };
         }
 
-        private string GetEpisodeMetadataFilename(string episodeFilePath)
+        private string GetChapterMetadataFilename(string chapterFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "xml");
+            return Path.ChangeExtension(chapterFilePath, "xml");
         }
 
-        private string GetEpisodeImageFilename(string episodeFilePath)
+        private string GetChapterImageFilename(string chapterFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "metathumb");
+            return Path.ChangeExtension(chapterFilePath, "metathumb");
         }
 
         private Dictionary<int, string> GetVolumeFolders(Series series)

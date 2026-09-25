@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
             Genres = new List<string>();
             Images = new List<ImageResource>();
             Volumes = new List<VolumeResource>();
-            Episodes = new List<EpisodeResource>();
+            Chapters = new List<ChapterResource>();
         }
 
         public int TvdbId { get; set; }
@@ -44,6 +44,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook.Resource
 
         public List<ImageResource> Images { get; set; }
         public List<VolumeResource> Volumes { get; set; }
-        public List<EpisodeResource> Episodes { get; set; }
+        public List<ChapterResource> Chapters { get; set; }
     }
 }

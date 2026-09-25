@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_delete_metadata_files_that_dont_have_a_coresponding_series()
         {
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.EpisodeFileId = null)
+                                                    .With(m => m.ChapterFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = null)
+                                                    .With(m => m.ChapterFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_metadata_files_that_dont_have_a_coresponding_episode_file()
+        public void should_delete_metadata_files_that_dont_have_a_coresponding_chapter_file()
         {
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = 10)
+                                                    .With(m => m.ChapterFileId = 10)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -65,22 +65,22 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_that_have_a_coresponding_episode_file()
+        public void should_not_delete_metadata_files_that_have_a_coresponding_chapter_file()
         {
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
 
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
             Db.Insert(series);
-            Db.Insert(episodeFile);
+            Db.Insert(chapterFile);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = episodeFile.Id)
+                                                    .With(m => m.ChapterFileId = chapterFile.Id)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_episode_metadata_files_that_have_episodefileid_of_zero()
+        public void should_delete_chapter_metadata_files_that_have_chapterfileid_of_zero()
         {
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                  .With(m => m.SeriesId = series.Id)
-                                                 .With(m => m.Type = MetadataType.EpisodeMetadata)
-                                                 .With(m => m.EpisodeFileId = 0)
+                                                 .With(m => m.Type = MetadataType.ChapterMetadata)
+                                                 .With(m => m.ChapterFileId = 0)
                                                  .BuildNew();
 
             Db.Insert(metadataFile);
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_episode_image_files_that_have_episodefileid_of_zero()
+        public void should_delete_chapter_image_files_that_have_chapterfileid_of_zero()
         {
             var series = Builder<Series>.CreateNew()
                                         .BuildNew();
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.Type = MetadataType.EpisodeImage)
-                                                    .With(m => m.EpisodeFileId = 0)
+                                                    .With(m => m.Type = MetadataType.ChapterImage)
+                                                    .With(m => m.ChapterFileId = 0)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);

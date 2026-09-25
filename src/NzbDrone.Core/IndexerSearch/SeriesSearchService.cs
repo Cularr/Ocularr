@@ -12,19 +12,19 @@ namespace NzbDrone.Core.IndexerSearch
     public class SeriesSearchService : IExecute<SeriesSearchCommand>
     {
         private readonly ISeriesService _seriesService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
         private readonly Logger _logger;
 
         public SeriesSearchService(ISeriesService seriesService,
-                                   IEpisodeService episodeService,
+                                   IChapterService chapterService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
                                    Logger logger)
         {
             _seriesService = seriesService;
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
             _logger = logger;
@@ -39,18 +39,18 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.Volumes.None(s => s.Monitored))
             {
-                _logger.Debug("No volumes of {0} are monitored, searching for all monitored episodes", series.Title);
+                _logger.Debug("No volumes of {0} are monitored, searching for all monitored chapters", series.Title);
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id)
+                var chapters = _chapterService.GetChapterBySeries(series.Id)
                     .Where(e => e.Monitored &&
                                 !e.HasFile &&
                                 e.ReleaseDateUtc.HasValue &&
                                 e.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
                     .ToList();
 
-                foreach (var episode in episodes)
+                foreach (var chapter in chapters)
                 {
-                    var decisions = _releaseSearchService.EpisodeSearch(episode, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.ChapterSearch(chapter, userInvokedSearch, false).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }

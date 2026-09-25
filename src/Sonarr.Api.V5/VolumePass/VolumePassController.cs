@@ -10,12 +10,12 @@ namespace Sonarr.Api.V5.VolumePass;
 public class VolumePassController : Controller
 {
     private readonly ISeriesService _seriesService;
-    private readonly IEpisodeMonitoredService _episodeMonitoredService;
+    private readonly IChapterMonitoredService _chapterMonitoredService;
 
-    public VolumePassController(ISeriesService seriesService, IEpisodeMonitoredService episodeMonitoredService)
+    public VolumePassController(ISeriesService seriesService, IChapterMonitoredService chapterMonitoredService)
     {
         _seriesService = seriesService;
-        _episodeMonitoredService = episodeMonitoredService;
+        _chapterMonitoredService = chapterMonitoredService;
     }
 
     [HttpPost]
@@ -51,7 +51,7 @@ public class VolumePassController : Controller
                 series.Monitored = false;
             }
 
-            _episodeMonitoredService.SetEpisodeMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _chapterMonitoredService.SetChapterMonitoredStatus(series, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

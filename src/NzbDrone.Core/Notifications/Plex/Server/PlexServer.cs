@@ -42,12 +42,12 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             UpdateIfEnabled(message.Series);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
         {
             UpdateIfEnabled(series);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             UpdateIfEnabled(deleteMessage.Series);
         }

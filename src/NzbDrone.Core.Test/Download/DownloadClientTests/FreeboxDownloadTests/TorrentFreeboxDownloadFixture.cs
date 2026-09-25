@@ -132,13 +132,13 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
                   .Callback(PrepareClientToReturnQueuedItem);
         }
 
-        protected override RemoteEpisode CreateRemoteEpisode()
+        protected override RemoteChapter CreateRemoteChapter()
         {
-            var episode = base.CreateRemoteEpisode();
+            var chapter = base.CreateRemoteChapter();
 
-            episode.Release.DownloadUrl = _downloadURL;
+            chapter.Release.DownloadUrl = _downloadURL;
 
-            return episode;
+            return chapter;
         }
 
         [Test]
@@ -147,9 +147,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenDestinationDirectory();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $"{_destinationDirectory}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());
@@ -162,9 +162,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenCategory();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $"{_defaultDestination}/{_category}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());
@@ -176,9 +176,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenDownloadConfiguration();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), $"{_defaultDestination}/Droned.S01E01.Pilot.1080p.WEB-DL-DRONE".EncodeBase64(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());
@@ -193,9 +193,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenDownloadConfiguration();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), It.IsAny<string>(), toBePausedFlag, It.IsAny<bool>(), It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());
@@ -217,16 +217,16 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenDownloadConfiguration();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            var episode = new Comic.Episode()
+            var chapter = new Comic.Chapter()
             {
                 ReleaseDateUtc = DateTime.UtcNow.Date.AddDays(-ageDay)
             };
 
-            remoteEpisode.Episodes.Add(episode);
+            remoteChapter.Chapters.Add(chapter);
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), toBeQueuedFirstFlag, It.IsAny<double?>(), It.IsAny<FreeboxDownloadSettings>()), Times.Once());
@@ -239,12 +239,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
             GivenDownloadConfiguration();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteChapter = CreateRemoteChapter();
 
-            remoteEpisode.SeedConfiguration = new TorrentSeedConfiguration();
-            remoteEpisode.SeedConfiguration.Ratio = providerSeedRatio;
+            remoteChapter.SeedConfiguration = new TorrentSeedConfiguration();
+            remoteChapter.SeedConfiguration.Ratio = providerSeedRatio;
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteChapter, CreateIndexer());
 
             Mocker.GetMock<IFreeboxDownloadProxy>()
                   .Verify(v => v.AddTaskFromUrl(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), expectedSeedRatio, It.IsAny<FreeboxDownloadSettings>()), Times.Once());

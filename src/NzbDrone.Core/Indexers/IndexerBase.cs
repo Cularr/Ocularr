@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Indexers
         public abstract string Name { get; }
         public abstract DownloadProtocol Protocol { get; }
         public int Priority { get; set; }
-        public int VolumeSearchMaximumSingleEpisodeAge { get; set; }
+        public int VolumeSearchMaximumSingleChapterAge { get; set; }
 
         public abstract bool SupportsRss { get; }
         public abstract bool SupportsSearch { get; }
@@ -75,12 +75,12 @@ namespace NzbDrone.Core.Indexers
 
         public abstract Task<IList<ReleaseInfo>> FetchRecent();
         public abstract Task<IList<ReleaseInfo>> Fetch(VolumeSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(SingleEpisodeSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(DailyEpisodeSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(SingleChapterSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(DailyChapterSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(DailyVolumeSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(AnimeEpisodeSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(AnimeChapterSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(AnimeVolumeSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(SpecialEpisodeSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(SpecialChapterSearchCriteria searchCriteria);
         public abstract HttpRequest GetDownloadRequest(string link);
 
         protected virtual IList<ReleaseInfo> CleanupReleases(IEnumerable<ReleaseInfo> releases)
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Indexers
                 c.Indexer = Definition.Name;
                 c.DownloadProtocol = Protocol;
                 c.IndexerPriority = ((IndexerDefinition)Definition).Priority;
-                c.VolumeSearchMaximumSingleEpisodeAge = ((IndexerDefinition)Definition).VolumeSearchMaximumSingleEpisodeAge;
+                c.VolumeSearchMaximumSingleChapterAge = ((IndexerDefinition)Definition).VolumeSearchMaximumSingleChapterAge;
             });
 
             return result;

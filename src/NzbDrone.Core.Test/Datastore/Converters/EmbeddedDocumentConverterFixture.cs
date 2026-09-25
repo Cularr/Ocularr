@@ -11,33 +11,33 @@ namespace NzbDrone.Core.Test.Datastore.Converters
     [TestFixture]
     public class EmbeddedDocumentConverterFixture : CoreTest
     {
-        private static string Serialize(ParsedEpisodeInfo parsedEpisodeInfo)
+        private static string Serialize(ParsedChapterInfo parsedChapterInfo)
         {
-            var converter = new EmbeddedDocumentConverter<ParsedEpisodeInfo>();
+            var converter = new EmbeddedDocumentConverter<ParsedChapterInfo>();
             var parameter = new Mock<IDbDataParameter>();
             parameter.SetupProperty(p => p.Value);
 
-            converter.SetValue(parameter.Object, parsedEpisodeInfo);
+            converter.SetValue(parameter.Object, parsedChapterInfo);
 
             return (string)parameter.Object.Value;
         }
 
-        private static ParsedEpisodeInfo Deserialize(string json)
+        private static ParsedChapterInfo Deserialize(string json)
         {
-            return new EmbeddedDocumentConverter<ParsedEpisodeInfo>().Parse(json);
+            return new EmbeddedDocumentConverter<ParsedChapterInfo>().Parse(json);
         }
 
         [Test]
         public void should_round_trip_volume_numbers_for_a_multi_volume_pack()
         {
-            var parsedEpisodeInfo = new ParsedEpisodeInfo
+            var parsedChapterInfo = new ParsedChapterInfo
             {
                 SeriesTitle = "Series Title",
                 VolumeNumbers = [1, 2, 3],
                 FullVolume = true
             };
 
-            var json = Serialize(parsedEpisodeInfo);
+            var json = Serialize(parsedChapterInfo);
             var result = Deserialize(json);
 
             result.VolumeNumbers.Should().Equal(1, 2, 3);

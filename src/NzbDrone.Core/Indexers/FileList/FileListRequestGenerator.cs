@@ -21,20 +21,20 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(SingleChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
             if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&episode={searchCriteria.EpisodeNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber}");
             }
 
             pageableRequests.AddTier();
 
             if (searchCriteria.SearchMode == SearchMode.Default)
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&episode={searchCriteria.EpisodeNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber}");
             }
 
             return pageableRequests;
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Indexers.FileList
             return new IndexerPageableRequestChain();
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -78,11 +78,11 @@ namespace NzbDrone.Core.Indexers.FileList
 
             pageableRequests.AddTier();
 
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&episode={searchCriteria.AbsoluteEpisodeNumber}");
+            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&chapter={searchCriteria.AbsoluteChapterNumber}");
             pageableRequests.AddTier();
-            foreach (var eps in searchCriteria.Episodes)
+            foreach (var eps in searchCriteria.Chapters)
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={eps.VolumeNumber}&episode={eps.EpisodeNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={eps.VolumeNumber}&chapter={eps.ChapterNumber}");
             }
 
             return pageableRequests;
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(SpecialChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }

@@ -15,7 +15,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
@@ -26,9 +26,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
             _logger.Debug("Checking if series matches searched series");
 
-            if (remoteEpisode.Series.Id != searchCriteria.Series.Id)
+            if (remoteChapter.Series.Id != searchCriteria.Series.Id)
             {
-                _logger.Debug("Series {0} does not match {1}", remoteEpisode.Series, searchCriteria.Series);
+                _logger.Debug("Series {0} does not match {1}", remoteChapter.Series, searchCriteria.Series);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeries, "Wrong series");
             }
 

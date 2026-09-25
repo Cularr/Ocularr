@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("SeriesId").AsInt32()
                   .WithColumn("Title").AsString()
                   .WithColumn("Added").AsDateTime()
-                  .WithColumn("ParsedEpisodeInfo").AsString()
+                  .WithColumn("ParsedChapterInfo").AsString()
                   .WithColumn("Release").AsString();
         }
     }

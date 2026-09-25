@@ -10,25 +10,25 @@ namespace NzbDrone.Core.Comic
     public class SeriesScannedHandler : IHandle<SeriesScannedEvent>,
                                         IHandle<SeriesScanSkippedEvent>
     {
-        private readonly IEpisodeMonitoredService _episodeMonitoredService;
+        private readonly IChapterMonitoredService _chapterMonitoredService;
         private readonly ISeriesService _seriesService;
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IEpisodeRefreshedService _episodeRefreshedService;
+        private readonly IChapterRefreshedService _chapterRefreshedService;
         private readonly IEventAggregator _eventAggregator;
 
         private readonly Logger _logger;
 
-        public SeriesScannedHandler(IEpisodeMonitoredService episodeMonitoredService,
+        public SeriesScannedHandler(IChapterMonitoredService chapterMonitoredService,
                                     ISeriesService seriesService,
                                     IManageCommandQueue commandQueueManager,
-                                    IEpisodeRefreshedService episodeRefreshedService,
+                                    IChapterRefreshedService chapterRefreshedService,
                                     IEventAggregator eventAggregator,
                                     Logger logger)
         {
-            _episodeMonitoredService = episodeMonitoredService;
+            _chapterMonitoredService = chapterMonitoredService;
             _seriesService = seriesService;
             _commandQueueManager = commandQueueManager;
-            _episodeRefreshedService = episodeRefreshedService;
+            _chapterRefreshedService = chapterRefreshedService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -39,33 +39,33 @@ namespace NzbDrone.Core.Comic
 
             if (addOptions == null)
             {
-                _episodeRefreshedService.Search(series);
+                _chapterRefreshedService.Search(series);
                 return;
             }
 
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
-            _episodeMonitoredService.SetEpisodeMonitoredStatus(series, addOptions);
+            _chapterMonitoredService.SetChapterMonitoredStatus(series, addOptions);
 
             _eventAggregator.PublishEvent(new SeriesAddCompletedEvent(series));
 
-            // If both options are enabled search for the whole series, which will only include monitored episodes.
+            // If both options are enabled search for the whole series, which will only include monitored chapters.
             // This way multiple searches for the same volume are skipped, though a volume that can't be upgraded may be
             // searched, but the logs will be more explicit.
 
-            if (addOptions.SearchForMissingEpisodes && addOptions.SearchForCutoffUnmetEpisodes)
+            if (addOptions.SearchForMissingChapters && addOptions.SearchForCutoffUnmetChapters)
             {
                 _commandQueueManager.Push(new SeriesSearchCommand(series.Id));
             }
             else
             {
-                if (addOptions.SearchForMissingEpisodes)
+                if (addOptions.SearchForMissingChapters)
                 {
-                    _commandQueueManager.Push(new MissingEpisodeSearchCommand(series.Id));
+                    _commandQueueManager.Push(new MissingChapterSearchCommand(series.Id));
                 }
 
-                if (addOptions.SearchForCutoffUnmetEpisodes)
+                if (addOptions.SearchForCutoffUnmetChapters)
                 {
-                    _commandQueueManager.Push(new CutoffUnmetEpisodeSearchCommand(series.Id));
+                    _commandQueueManager.Push(new CutoffUnmetChapterSearchCommand(series.Id));
                 }
             }
 

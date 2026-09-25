@@ -191,30 +191,30 @@ namespace NzbDrone.Core.Datastore.Migration
 
                 using (var namingConfigReader = namingConfigCmd.ExecuteReader())
                 {
-                    var standardEpisodeFormatIndex = namingConfigReader.GetOrdinal("StandardEpisodeFormat");
-                    var dailyEpisodeFormatIndex = namingConfigReader.GetOrdinal("DailyEpisodeFormat");
-                    var animeEpisodeFormatIndex = namingConfigReader.GetOrdinal("AnimeEpisodeFormat");
+                    var standardChapterFormatIndex = namingConfigReader.GetOrdinal("StandardChapterFormat");
+                    var dailyChapterFormatIndex = namingConfigReader.GetOrdinal("DailyChapterFormat");
+                    var animeChapterFormatIndex = namingConfigReader.GetOrdinal("AnimeChapterFormat");
 
                     while (namingConfigReader.Read())
                     {
-                        var standardEpisodeFormat = NameReplace(namingConfigReader.GetString(standardEpisodeFormatIndex));
-                        var dailyEpisodeFormat = NameReplace(namingConfigReader.GetString(dailyEpisodeFormatIndex));
-                        var animeEpisodeFormat = NameReplace(namingConfigReader.GetString(animeEpisodeFormatIndex));
+                        var standardChapterFormat = NameReplace(namingConfigReader.GetString(standardChapterFormatIndex));
+                        var dailyChapterFormat = NameReplace(namingConfigReader.GetString(dailyChapterFormatIndex));
+                        var animeChapterFormat = NameReplace(namingConfigReader.GetString(animeChapterFormatIndex));
 
                         updatedNamingConfigs.Add(new
                         {
-                            StandardEpisodeFormat = standardEpisodeFormat,
-                            DailyEpisodeFormat = dailyEpisodeFormat,
-                            AnimeEpisodeFormat = animeEpisodeFormat
+                            StandardChapterFormat = standardChapterFormat,
+                            DailyChapterFormat = dailyChapterFormat,
+                            AnimeChapterFormat = animeChapterFormat
                         });
                     }
                 }
             }
 
             var updateNamingSql = "UPDATE \"NamingConfig\" " +
-                                    "SET \"StandardEpisodeFormat\" = @StandardEpisodeFormat, " +
-                                    "\"DailyEpisodeFormat\" = @DailyEpisodeFormat, " +
-                                    "\"AnimeEpisodeFormat\" = @AnimeEpisodeFormat";
+                                    "SET \"StandardChapterFormat\" = @StandardChapterFormat, " +
+                                    "\"DailyChapterFormat\" = @DailyChapterFormat, " +
+                                    "\"AnimeChapterFormat\" = @AnimeChapterFormat";
             conn.Execute(updateNamingSql, updatedNamingConfigs, transaction: tran);
         }
 

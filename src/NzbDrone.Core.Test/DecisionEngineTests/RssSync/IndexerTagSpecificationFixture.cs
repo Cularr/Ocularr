@@ -19,11 +19,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private IndexerTagSpecification _specification;
 
-        private RemoteEpisode _parseResultMulti;
+        private RemoteChapter _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Series _fakeSeries;
-        private Episode _firstEpisode;
-        private Episode _secondEpisode;
+        private Chapter _firstChapter;
+        private Chapter _secondChapter;
         private ReleaseInfo _fakeRelease;
 
         [SetUp]
@@ -56,15 +56,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 IndexerId = 1
             };
 
-            _firstEpisode = new Episode { Monitored = true };
-            _secondEpisode = new Episode { Monitored = true };
+            _firstChapter = new Chapter { Monitored = true };
+            _secondChapter = new Chapter { Monitored = true };
 
-            var doubleEpisodeList = new List<Episode> { _firstEpisode, _secondEpisode };
+            var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = _fakeSeries,
-                Episodes = doubleEpisodeList,
+                Chapters = doubleChapterList,
                 Release = _fakeRelease
             };
         }
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int>();
             _fakeSeries.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123 };
             _fakeSeries.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int>();
             _fakeSeries.Tags = new HashSet<int> { 123 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123, 456 };
             _fakeSeries.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 456 };
             _fakeSeries.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeSeries.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 0;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _fakeSeries.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 2;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeTrue();
         }
     }
 }

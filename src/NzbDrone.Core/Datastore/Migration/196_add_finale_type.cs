@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Episodes").AddColumn("FinaleType").AsString().Nullable();
+            Alter.Table("Chapters").AddColumn("FinaleType").AsString().Nullable();
         }
     }
 }

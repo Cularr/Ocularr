@@ -6,27 +6,27 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Http;
 using Sonarr.Http.Extensions;
 
 namespace Sonarr.Api.V5.Wanted;
 
 [V5ApiController("wanted/missing")]
-public class MissingController : EpisodeControllerWithSignalR
+public class MissingController : ChapterControllerWithSignalR
 {
-    public MissingController(IEpisodeService episodeService,
+    public MissingController(IChapterService chapterService,
                          ISeriesService seriesService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<EpisodeResource>> GetMissingEpisodes(
+    public Ok<PagingResource<ChapterResource>> GetMissingChapters(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] bool includeSpecials = true,
@@ -36,15 +36,15 @@ public class MissingController : EpisodeControllerWithSignalR
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
-        var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+        var pagingResource = new PagingResource<ChapterResource>(paging);
+        var pagingSpec = pagingResource.MapToPagingSpec<ChapterResource, Chapter>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "episodes.releaseDateUtc",
-                "episodes.lastSearchTime",
+                "chapters.releaseDateUtc",
+                "chapters.lastSearchTime",
                 "series.sortTitle"
             },
-            "episodes.releaseDateUtc",
+            "chapters.releaseDateUtc",
             SortDirection.Ascending);
 
         if (monitored)
@@ -74,7 +74,7 @@ public class MissingController : EpisodeControllerWithSignalR
         var includeSeries = includeSubresources.Contains(MissingSubresource.Series);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeService.EpisodesWithoutFiles(spec, includeSpecials, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _chapterService.ChaptersWithoutFiles(spec, includeSpecials, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

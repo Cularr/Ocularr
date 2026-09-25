@@ -10,7 +10,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Subtitles;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -21,41 +21,41 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
     public class SubtitleServiceFixture : CoreTest<SubtitleService>
     {
         private Series _series;
-        private EpisodeFile _episodeFile;
-        private LocalEpisode _localEpisode;
+        private ChapterFile _chapterFile;
+        private LocalChapter _localChapter;
 
         private string _seriesFolder;
-        private string _episodeFolder;
+        private string _chapterFolder;
 
         [SetUp]
         public void Setup()
         {
             _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
-            _episodeFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
+            _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
-            _episodeFile = Builder<EpisodeFile>.CreateNew()
+            _chapterFile = Builder<ChapterFile>.CreateNew()
                                                .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
                                                .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv".AsOsAgnostic())
                                                .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Series = _series)
-                                                 .With(l => l.Episodes = episodes)
-                                                 .With(l => l.Path = Path.Combine(_episodeFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
-                                                 .With(l => l.FileEpisodeInfo = new ParsedEpisodeInfo
+                                                 .With(l => l.Chapters = chapters)
+                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.FileChapterInfo = new ParsedChapterInfo
                                                  {
                                                      VolumeNumber = 1,
-                                                     EpisodeNumbers = new[] { 1 }
+                                                     ChapterNumbers = new[] { 1 }
                                                  })
                                                  .Build();
 
@@ -70,9 +70,9 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [TestCase("Series.Title.S01E01.en.nfo")]
         public void should_not_import_non_subtitle_file(string filePath)
         {
-            var files = new List<string> { Path.Combine(_episodeFolder, filePath).AsOsAgnostic() };
+            var files = new List<string> { Path.Combine(_chapterFolder, filePath).AsOsAgnostic() };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(0);
         }
@@ -88,9 +88,9 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [TestCase(@"Subs\Series.Title.S01E01\2_en.srt", "Series Title - S01E01.en.srt")]
         public void should_import_matching_subtitle_file(string filePath, string expectedOutputPath)
         {
-            var files = new List<string> { Path.Combine(_episodeFolder, filePath).AsOsAgnostic() };
+            var files = new List<string> { Path.Combine(_chapterFolder, filePath).AsOsAgnostic() };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(1);
 
@@ -102,10 +102,10 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.eng.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Subs", "Series_Title_S01E01_en_forced.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Subs", "Series.Title.S01E01", "2_fr.srt").AsOsAgnostic()
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.eng.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Subs", "Series_Title_S01E01_en_forced.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Subs", "Series.Title.S01E01", "2_fr.srt").AsOsAgnostic()
             };
 
             var expectedOutputs = new string[]
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
                 "Series Title - S01E01.fr.srt",
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(expectedOutputs.Length);
 
@@ -131,10 +131,10 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         {
             var files = new List<string>
             {
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.en.forced.cc.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.other.en.forced.cc.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.en.forced.sdh.srt").AsOsAgnostic(),
-                Path.Combine(_episodeFolder, "Series.Title.S01E01.en.forced.default.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.en.forced.cc.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.other.en.forced.cc.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.en.forced.sdh.srt").AsOsAgnostic(),
+                Path.Combine(_chapterFolder, "Series.Title.S01E01.en.forced.default.srt").AsOsAgnostic(),
             };
 
             var expectedOutputs = new[]
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
                 "Series Title - S01E01.en.forced.default.srt"
             };
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, files, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, files, true).ToList();
 
             results.Count.Should().Be(expectedOutputs.Length);
 
@@ -158,15 +158,15 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [Test]
         [TestCase("sub.srt", "Series Title - S01E01.srt")]
         [TestCase(@"Subs\2_en.srt", "Series Title - S01E01.en.srt")]
-        public void should_import_unmatching_subtitle_file_if_only_episode(string filePath, string expectedOutputPath)
+        public void should_import_unmatching_subtitle_file_if_only_chapter(string filePath, string expectedOutputPath)
         {
-            var subtitleFile = Path.Combine(_episodeFolder, filePath).AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, filePath).AsOsAgnostic();
 
             var sampleFile = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic();
 
             var videoFiles = new string[]
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 sampleFile
             };
 
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
             Mocker.GetMock<IDetectSample>().Setup(s => s.IsSample(It.IsAny<Series>(), sampleFile, It.IsAny<bool>()))
                   .Returns(DetectSampleResult.Sample);
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, new List<string> { subtitleFile }, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, new List<string> { subtitleFile }, true).ToList();
 
             results.Count.Should().Be(1);
 
@@ -188,20 +188,20 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [Test]
         [TestCase("sub.srt")]
         [TestCase(@"Subs\2_en.srt")]
-        public void should_not_import_unmatching_subtitle_file_if_multiple_episodes(string filePath)
+        public void should_not_import_unmatching_subtitle_file_if_multiple_chapters(string filePath)
         {
-            var subtitleFile = Path.Combine(_episodeFolder, filePath).AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, filePath).AsOsAgnostic();
 
             var videoFiles = new string[]
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.sample.mkv").AsOsAgnostic()
             };
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(It.IsAny<string>(), true))
                   .Returns(videoFiles);
 
-            var results = Subject.ImportFiles(_localEpisode, _episodeFile, new List<string> { subtitleFile }, true).ToList();
+            var results = Subject.ImportFiles(_localChapter, _chapterFile, new List<string> { subtitleFile }, true).ToList();
 
             results.Count.Should().Be(0);
         }

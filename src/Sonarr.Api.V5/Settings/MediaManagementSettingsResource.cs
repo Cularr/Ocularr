@@ -1,6 +1,6 @@
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Qualities;
 using Sonarr.Http.REST;
 
@@ -8,7 +8,7 @@ namespace Sonarr.Api.V5.Settings;
 
 public class MediaManagementSettingsResource : RestResource
 {
-    public bool AutoUnmonitorPreviouslyDownloadedEpisodes { get; set; }
+    public bool AutoUnmonitorPreviouslyDownloadedChapters { get; set; }
     public string? RecycleBin { get; set; }
     public int RecycleBinCleanupDays { get; set; }
     public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
@@ -21,7 +21,7 @@ public class MediaManagementSettingsResource : RestResource
     public string? ChmodFolder { get; set; }
     public string? ChownGroup { get; set; }
 
-    public EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
+    public ChapterTitleRequiredType ChapterTitleRequired { get; set; }
     public bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
     public bool SkipFreeSpaceCheckWhenImporting { get; set; }
     public int MinimumFreeSpaceWhenImporting { get; set; }
@@ -42,7 +42,7 @@ public static class MediaManagementConfigResourceMapper
     {
         return new MediaManagementSettingsResource
         {
-            AutoUnmonitorPreviouslyDownloadedEpisodes = model.AutoUnmonitorPreviouslyDownloadedEpisodes,
+            AutoUnmonitorPreviouslyDownloadedChapters = model.AutoUnmonitorPreviouslyDownloadedChapters,
             RecycleBin = model.RecycleBin,
             RecycleBinCleanupDays = model.RecycleBinCleanupDays,
             DownloadPropersAndRepacks = model.DownloadPropersAndRepacks,
@@ -55,7 +55,7 @@ public static class MediaManagementConfigResourceMapper
             ChmodFolder = model.ChmodFolder,
             ChownGroup = model.ChownGroup,
 
-            EpisodeTitleRequired = model.EpisodeTitleRequired,
+            ChapterTitleRequired = model.ChapterTitleRequired,
             SkipFreeSpaceCheckWhenImporting = model.SkipFreeSpaceCheckWhenImporting,
             SkipFreeSpaceCheckWhenGrabbing = model.SkipFreeSpaceCheckWhenGrabbing,
             MinimumFreeSpaceWhenImporting = model.MinimumFreeSpaceWhenImporting,

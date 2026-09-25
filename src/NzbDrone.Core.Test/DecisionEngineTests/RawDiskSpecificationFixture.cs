@@ -11,12 +11,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class RawDiskSpecificationFixture : CoreTest<RawDiskSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteChapter _remoteChapter;
 
         [SetUp]
         public void Setup()
         {
-            _remoteEpisode = new RemoteEpisode
+            _remoteChapter = new RemoteChapter
             {
                 Release = new ReleaseInfo
                           {
@@ -28,48 +28,48 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void WithContainer(string container)
         {
-            _remoteEpisode.Release.Container = container;
+            _remoteChapter.Release.Container = container;
         }
 
         [Test]
         public void should_return_true_if_no_container_specified_and_does_not_match_disc_release_pattern()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_mkv()
         {
             WithContainer("MKV");
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_vob()
         {
             WithContainer("VOB");
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_iso()
         {
             WithContainer("ISO");
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_m2ts()
         {
             WithContainer("M2TS");
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_compare_case_insensitive()
         {
             WithContainer("vob");
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [TestCase("Series Title S02 Disc 1 1080i Blu-ray DTS-HD MA 2.0 AVC-TrollHD")]
@@ -83,16 +83,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase("Series.of.Desire.2000.S1_D01.NTSC.DVD5")]
         public void should_return_false_if_matches_disc_format(string title)
         {
-            _remoteEpisode.Release.Title = title;
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteChapter.Release.Title = title;
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [TestCase("Series Title EP50 USLT NTSC DVDRemux DD2.0")]
         [TestCase("Series.Title.S01.NTSC.DVDRip.DD2.0.x264-PLAiD")]
         public void should_return_true_if_dvdrip(string title)
         {
-            _remoteEpisode.Release.Title = title;
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteChapter.Release.Title = title;
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
     }
 }

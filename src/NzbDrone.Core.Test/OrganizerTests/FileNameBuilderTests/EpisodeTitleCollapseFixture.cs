@@ -13,13 +13,13 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-    public class EpisodeTitleCollapseFixture : CoreTest<FileNameBuilder>
+    public class ChapterTitleCollapseFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode1;
-        private Episode _episode2;
-        private Episode _episode3;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter1;
+        private Chapter _chapter2;
+        private Chapter _chapter3;
+        private ChapterFile _chapterFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -31,33 +31,33 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _chapter1 = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _chapter2 = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 7)
-                            .With(e => e.AbsoluteEpisodeNumber = 101)
+                            .With(e => e.ChapterNumber = 7)
+                            .With(e => e.AbsoluteChapterNumber = 101)
                             .Build();
 
-            _episode3 = Builder<Episode>.CreateNew()
+            _chapter3 = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 8)
-                            .With(e => e.AbsoluteEpisodeNumber = 102)
+                            .With(e => e.ChapterNumber = 8)
+                            .With(e => e.AbsoluteChapterNumber = 102)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -76,39 +76,39 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("Meet the Guys and Girls of Cycle 20 part 1", "Meet the Guys and Girls of Cycle 20 part 2", "Meet the Guys and Girls of Cycle 20")]
         [TestCase("Meet the Guys and Girls of Cycle 20 pt 1", "Meet the Guys and Girls of Cycle 20 pt 2", "Meet the Guys and Girls of Cycle 20")]
         [TestCase("Meet the Guys and Girls of Cycle 20 pt. 1", "Meet the Guys and Girls of Cycle 20 pt. 2", "Meet the Guys and Girls of Cycle 20")]
-        public void should_collapse_episode_titles_when_episode_titles_are_the_same(string title1, string title2, string expected)
+        public void should_collapse_chapter_titles_when_chapter_titles_are_the_same(string title1, string title2, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = "{Episode Title}";
+            _namingConfig.StandardChapterFormat = "{Chapter Title}";
 
-            _episode1.Title = title1;
-            _episode2.Title = title2;
+            _chapter1.Title = title1;
+            _chapter2.Title = title2;
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be(expected);
         }
 
         [Test]
-        public void should_not_collapse_episode_titles_when_episode_titles_are_not_the_same()
+        public void should_not_collapse_chapter_titles_when_chapter_titles_are_not_the_same()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Episode Title}";
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Scene;
+            _namingConfig.StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title}";
+            _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
-            _episode1.Title = "Hello";
-            _episode2.Title = "World";
+            _chapter1.Title = "Hello";
+            _chapter2.Title = "World";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be("South Park - S15E06-E07 - Hello + World");
         }
 
         [Test]
         public void should_not_collaspe_when_result_is_empty()
         {
-            _namingConfig.StandardEpisodeFormat = "{Episode Title}";
+            _namingConfig.StandardChapterFormat = "{Chapter Title}";
 
-            _episode1.Title = "Part 1";
-            _episode2.Title = "Part 2";
+            _chapter1.Title = "Part 1";
+            _chapter2.Title = "Part 2";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
                    .Should().Be("Part 1 + Part 2");
         }
     }

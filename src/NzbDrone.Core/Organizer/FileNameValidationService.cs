@@ -20,17 +20,17 @@ namespace NzbDrone.Core.Organizer
 
         public ValidationFailure ValidateStandardFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("StandardEpisodeFormat", ERROR_MESSAGE);
-            var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
+            var validationFailure = new ValidationFailure("StandardChapterFormat", ERROR_MESSAGE);
+            var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedChapterInfo == null)
             {
                 return validationFailure;
             }
 
-            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedChapterInfo))
             {
                 return validationFailure;
             }
@@ -40,19 +40,19 @@ namespace NzbDrone.Core.Organizer
 
         public ValidationFailure ValidateDailyFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("DailyEpisodeFormat", ERROR_MESSAGE);
-            var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
+            var validationFailure = new ValidationFailure("DailyChapterFormat", ERROR_MESSAGE);
+            var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedChapterInfo == null)
             {
                 return validationFailure;
             }
 
-            if (parsedEpisodeInfo.IsDaily)
+            if (parsedChapterInfo.IsDaily)
             {
-                if (!parsedEpisodeInfo.ReleaseDate.Equals(sampleResult.Episodes.Single().ReleaseDate))
+                if (!parsedChapterInfo.ReleaseDate.Equals(sampleResult.Chapters.Single().ReleaseDate))
                 {
                     return validationFailure;
                 }
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedChapterInfo))
             {
                 return validationFailure;
             }
@@ -70,19 +70,19 @@ namespace NzbDrone.Core.Organizer
 
         public ValidationFailure ValidateAnimeFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("AnimeEpisodeFormat", ERROR_MESSAGE);
-            var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
+            var validationFailure = new ValidationFailure("AnimeChapterFormat", ERROR_MESSAGE);
+            var parsedChapterInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedChapterInfo == null)
             {
                 return validationFailure;
             }
 
-            if (parsedEpisodeInfo.AbsoluteEpisodeNumbers.Any())
+            if (parsedChapterInfo.AbsoluteChapterNumbers.Any())
             {
-                if (!parsedEpisodeInfo.AbsoluteEpisodeNumbers.First().Equals(sampleResult.Episodes.First().AbsoluteEpisodeNumber))
+                if (!parsedChapterInfo.AbsoluteChapterNumbers.First().Equals(sampleResult.Chapters.First().AbsoluteChapterNumber))
                 {
                     return validationFailure;
                 }
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateVolumeAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateVolumeAndChapterNumbers(sampleResult.Chapters, parsedChapterInfo))
             {
                 return validationFailure;
             }
@@ -98,10 +98,10 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        private bool ValidateVolumeAndEpisodeNumbers(List<Episode> episodes, ParsedEpisodeInfo parsedEpisodeInfo)
+        private bool ValidateVolumeAndChapterNumbers(List<Chapter> chapters, ParsedChapterInfo parsedChapterInfo)
         {
-            if (parsedEpisodeInfo.VolumeNumber != episodes.First().VolumeNumber ||
-                !parsedEpisodeInfo.EpisodeNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.EpisodeNumber).OrderBy(e => e)))
+            if (parsedChapterInfo.VolumeNumber != chapters.First().VolumeNumber ||
+                !parsedChapterInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => e.ChapterNumber).OrderBy(e => e)))
             {
                 return false;
             }

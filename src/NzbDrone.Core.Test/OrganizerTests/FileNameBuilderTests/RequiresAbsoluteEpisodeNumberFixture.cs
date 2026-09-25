@@ -8,10 +8,10 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-    public class RequiresAbsoluteEpisodeNumberFixture : CoreTest<FileNameBuilder>
+    public class RequiresAbsoluteChapterNumberFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
+        private Chapter _chapter;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -23,32 +23,32 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
         }
 
         [Test]
-        public void should_return_false_when_absolute_episode_number_is_not_part_of_the_pattern()
+        public void should_return_false_when_absolute_chapter_number_is_not_part_of_the_pattern()
         {
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
-            Subject.RequiresAbsoluteEpisodeNumber().Should().BeFalse();
+            _namingConfig.AnimeChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            Subject.RequiresAbsoluteChapterNumber().Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_when_absolute_episode_number_is_part_of_the_pattern()
+        public void should_return_true_when_absolute_chapter_number_is_part_of_the_pattern()
         {
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00}";
-            Subject.RequiresAbsoluteEpisodeNumber().Should().BeTrue();
+            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00}";
+            Subject.RequiresAbsoluteChapterNumber().Should().BeTrue();
         }
     }
 }

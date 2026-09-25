@@ -11,8 +11,8 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("NamingConfig").AddColumn("StandardEpisodeFormat").AsString().Nullable();
-            Alter.Table("NamingConfig").AddColumn("DailyEpisodeFormat").AsString().Nullable();
+            Alter.Table("NamingConfig").AddColumn("StandardChapterFormat").AsString().Nullable();
+            Alter.Table("NamingConfig").AddColumn("DailyChapterFormat").AsString().Nullable();
 
             Execute.WithConnection(ConvertConfig);
         }
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Datastore.Migration
                     var separatorIndex = namingConfigReader.GetOrdinal("Separator");
                     var numberStyleIndex = namingConfigReader.GetOrdinal("NumberStyle");
                     var includeSeriesTitleIndex = namingConfigReader.GetOrdinal("IncludeSeriesTitle");
-                    var includeEpisodeTitleIndex = namingConfigReader.GetOrdinal("IncludeEpisodeTitle");
+                    var includeChapterTitleIndex = namingConfigReader.GetOrdinal("IncludeChapterTitle");
                     var includeQualityIndex = namingConfigReader.GetOrdinal("IncludeQuality");
                     var replaceSpacesIndex = namingConfigReader.GetOrdinal("ReplaceSpaces");
 
@@ -37,14 +37,14 @@ namespace NzbDrone.Core.Datastore.Migration
                         var separator = namingConfigReader.GetString(separatorIndex);
                         var numberStyle = namingConfigReader.GetInt32(numberStyleIndex);
                         var includeSeriesTitle = namingConfigReader.GetBoolean(includeSeriesTitleIndex);
-                        var includeEpisodeTitle = namingConfigReader.GetBoolean(includeEpisodeTitleIndex);
+                        var includeChapterTitle = namingConfigReader.GetBoolean(includeChapterTitleIndex);
                         var includeQuality = namingConfigReader.GetBoolean(includeQualityIndex);
                         var replaceSpaces = namingConfigReader.GetBoolean(replaceSpacesIndex);
 
                         // Output settings
                         var seriesTitlePattern = "";
-                        var episodeTitlePattern = "";
-                        var dailyEpisodePattern = "{Air-Date}";
+                        var chapterTitlePattern = "";
+                        var dailyChapterPattern = "{Air-Date}";
                         var qualityFormat = " [{Quality Title}]";
 
                         if (includeSeriesTitle)
@@ -61,29 +61,29 @@ namespace NzbDrone.Core.Datastore.Migration
                             seriesTitlePattern += separator;
                         }
 
-                        if (includeEpisodeTitle)
+                        if (includeChapterTitle)
                         {
-                            episodeTitlePattern = separator;
+                            chapterTitlePattern = separator;
 
                             if (replaceSpaces)
                             {
-                                episodeTitlePattern += "{Episode.Title}";
+                                chapterTitlePattern += "{Chapter.Title}";
                             }
                             else
                             {
-                                episodeTitlePattern += "{Episode Title}";
+                                chapterTitlePattern += "{Chapter Title}";
                             }
                         }
 
-                        var standardEpisodeFormat = string.Format("{0}{1}{2}",
+                        var standardChapterFormat = string.Format("{0}{1}{2}",
                             seriesTitlePattern,
                             GetNumberStyle(numberStyle).Pattern,
-                            episodeTitlePattern);
+                            chapterTitlePattern);
 
-                        var dailyEpisodeFormat = string.Format("{0}{1}{2}",
+                        var dailyChapterFormat = string.Format("{0}{1}{2}",
                             seriesTitlePattern,
-                            dailyEpisodePattern,
-                            episodeTitlePattern);
+                            dailyChapterPattern,
+                            chapterTitlePattern);
 
                         if (includeQuality)
                         {
@@ -92,17 +92,17 @@ namespace NzbDrone.Core.Datastore.Migration
                                 qualityFormat = ".[{Quality.Title}]";
                             }
 
-                            standardEpisodeFormat += qualityFormat;
-                            dailyEpisodeFormat += qualityFormat;
+                            standardChapterFormat += qualityFormat;
+                            dailyChapterFormat += qualityFormat;
                         }
 
                         using (var updateCmd = conn.CreateCommand())
                         {
                             var text = string.Format("UPDATE \"NamingConfig\" " +
-                                                     "SET \"StandardEpisodeFormat\" = '{0}', " +
-                                                     "\"DailyEpisodeFormat\" = '{1}'",
-                                                     standardEpisodeFormat,
-                                                     dailyEpisodeFormat);
+                                                     "SET \"StandardChapterFormat\" = '{0}', " +
+                                                     "\"DailyChapterFormat\" = '{1}'",
+                                                     standardChapterFormat,
+                                                     dailyChapterFormat);
 
                             updateCmd.Transaction = tran;
                             updateCmd.CommandText = text;
@@ -119,29 +119,29 @@ namespace NzbDrone.Core.Datastore.Migration
                                                                                     {
                                                                                         Id = 0,
                                                                                         Name = "1x05",
-                                                                                        Pattern = "{volume}x{episode:00}",
-                                                                                        EpisodeSeparator = "x"
+                                                                                        Pattern = "{volume}x{chapter:00}",
+                                                                                        ChapterSeparator = "x"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 1,
                                                                                         Name = "01x05",
-                                                                                        Pattern = "{volume:00}x{episode:00}",
-                                                                                        EpisodeSeparator = "x"
+                                                                                        Pattern = "{volume:00}x{chapter:00}",
+                                                                                        ChapterSeparator = "x"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 2,
                                                                                         Name = "S01E05",
-                                                                                        Pattern = "S{volume:00}E{episode:00}",
-                                                                                        EpisodeSeparator = "E"
+                                                                                        Pattern = "S{volume:00}E{chapter:00}",
+                                                                                        ChapterSeparator = "E"
                                                                                     },
                                                                                 new
                                                                                     {
                                                                                         Id = 3,
                                                                                         Name = "s01e05",
-                                                                                        Pattern = "s{volume:00}e{episode:00}",
-                                                                                        EpisodeSeparator = "e"
+                                                                                        Pattern = "s{volume:00}e{chapter:00}",
+                                                                                        ChapterSeparator = "e"
                                                                                     }
                                                                             };
 

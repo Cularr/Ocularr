@@ -32,13 +32,13 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
     private readonly IDownloadService _downloadService;
     private readonly ISeriesService _seriesService;
-    private readonly IEpisodeService _episodeService;
+    private readonly IChapterService _chapterService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
     private readonly Logger _logger;
 
     private readonly QualityProfile _qualityProfile;
-    private readonly ICached<RemoteEpisode> _remoteEpisodeCache;
+    private readonly ICached<RemoteChapter> _remoteChapterCache;
 
     public ReleaseController(IFetchAndParseRss rssFetcherAndParser,
                          ISearchForReleases releaseSearchService,
@@ -46,7 +46,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IPrioritizeDownloadDecision prioritizeDownloadDecision,
                          IDownloadService downloadService,
                          ISeriesService seriesService,
-                         IEpisodeService episodeService,
+                         IChapterService chapterService,
                          IParsingService parsingService,
                          IHistoryService historyService,
                          ICacheManager cacheManager,
@@ -59,13 +59,13 @@ public class ReleaseController : RestController<ReleaseResource>
         _prioritizeDownloadDecision = prioritizeDownloadDecision;
         _downloadService = downloadService;
         _seriesService = seriesService;
-        _episodeService = episodeService;
+        _chapterService = chapterService;
         _parsingService = parsingService;
         _historyService = historyService;
         _logger = logger;
 
         _qualityProfile = qualityProfileService.GetDefaultProfile(string.Empty);
-        _remoteEpisodeCache = cacheManager.GetCache<RemoteEpisode>(GetType(), "remoteEpisodes");
+        _remoteChapterCache = cacheManager.GetCache<RemoteChapter>(GetType(), "remoteChapters");
 
         PostValidator.RuleFor(s => s.Release).NotNull();
         PostValidator.RuleFor(s => s.Release!.IndexerId).ValidId();
@@ -87,9 +87,9 @@ public class ReleaseController : RestController<ReleaseResource>
     [Consumes("application/json")]
     public async Task<Results<Ok<ReleaseGrabResource>, NotFound>> DownloadRelease([FromBody] ReleaseGrabResource release)
     {
-        var remoteEpisode = _remoteEpisodeCache.Find(GetCacheKey(release));
+        var remoteChapter = _remoteChapterCache.Find(GetCacheKey(release));
 
-        if (remoteEpisode == null)
+        if (remoteChapter == null)
         {
             _logger.Debug("Couldn't find requested release in cache, cache timeout probably expired.");
 
@@ -103,80 +103,80 @@ public class ReleaseController : RestController<ReleaseResource>
                 var overrideInfo = release.Override;
 
                 Ensure.That(overrideInfo.SeriesId, () => release.Override.SeriesId).IsNotNull();
-                Ensure.That(overrideInfo.EpisodeIds, () => overrideInfo.EpisodeIds).IsNotNull();
-                Ensure.That(overrideInfo.EpisodeIds, () => overrideInfo.EpisodeIds).HasItems();
+                Ensure.That(overrideInfo.ChapterIds, () => overrideInfo.ChapterIds).IsNotNull();
+                Ensure.That(overrideInfo.ChapterIds, () => overrideInfo.ChapterIds).HasItems();
                 Ensure.That(overrideInfo.Quality, () => overrideInfo.Quality).IsNotNull();
                 Ensure.That(overrideInfo.Languages, () => overrideInfo.Languages).IsNotNull();
 
-                // Clone the remote episode so we don't overwrite anything on the original
-                remoteEpisode = new RemoteEpisode
+                // Clone the remote chapter so we don't overwrite anything on the original
+                remoteChapter = new RemoteChapter
                 {
-                    Release = remoteEpisode.Release,
-                    ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo.JsonClone(),
-                    SceneMapping = remoteEpisode.SceneMapping,
-                    MappedVolumeNumber = remoteEpisode.MappedVolumeNumber,
-                    EpisodeRequested = remoteEpisode.EpisodeRequested,
-                    DownloadAllowed = remoteEpisode.DownloadAllowed,
-                    SeedConfiguration = remoteEpisode.SeedConfiguration,
-                    CustomFormats = remoteEpisode.CustomFormats,
-                    CustomFormatScore = remoteEpisode.CustomFormatScore,
-                    SeriesMatchType = remoteEpisode.SeriesMatchType,
-                    ReleaseSource = remoteEpisode.ReleaseSource
+                    Release = remoteChapter.Release,
+                    ParsedChapterInfo = remoteChapter.ParsedChapterInfo.JsonClone(),
+                    SceneMapping = remoteChapter.SceneMapping,
+                    MappedVolumeNumber = remoteChapter.MappedVolumeNumber,
+                    ChapterRequested = remoteChapter.ChapterRequested,
+                    DownloadAllowed = remoteChapter.DownloadAllowed,
+                    SeedConfiguration = remoteChapter.SeedConfiguration,
+                    CustomFormats = remoteChapter.CustomFormats,
+                    CustomFormatScore = remoteChapter.CustomFormatScore,
+                    SeriesMatchType = remoteChapter.SeriesMatchType,
+                    ReleaseSource = remoteChapter.ReleaseSource
                 };
 
-                remoteEpisode.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
-                remoteEpisode.Episodes = _episodeService.GetEpisodes(overrideInfo.EpisodeIds);
-                remoteEpisode.ParsedEpisodeInfo.Quality = overrideInfo.Quality;
-                remoteEpisode.Languages = overrideInfo.Languages;
+                remoteChapter.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
+                remoteChapter.Chapters = _chapterService.GetChapters(overrideInfo.ChapterIds);
+                remoteChapter.ParsedChapterInfo.Quality = overrideInfo.Quality;
+                remoteChapter.Languages = overrideInfo.Languages;
             }
 
-            if (remoteEpisode.Series == null)
+            if (remoteChapter.Series == null)
             {
-                if (release.SearchInfo?.EpisodeId.HasValue == true)
+                if (release.SearchInfo?.ChapterId.HasValue == true)
                 {
-                    var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
+                    var chapter = _chapterService.GetChapter(release.SearchInfo.ChapterId.Value);
 
-                    remoteEpisode.Series = _seriesService.GetSeries(episode.SeriesId);
-                    remoteEpisode.Episodes = new List<Episode> { episode };
+                    remoteChapter.Series = _seriesService.GetSeries(chapter.SeriesId);
+                    remoteChapter.Chapters = new List<Chapter> { chapter };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
                 {
                     var series = _seriesService.GetSeries(release.SearchInfo.SeriesId.Value);
-                    var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, series, true);
+                    var chapters = _parsingService.GetChapters(remoteChapter.ParsedChapterInfo, series, true);
 
-                    if (episodes.Empty())
+                    if (chapters.Empty())
                     {
-                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse episodes in the release, will need to be manually provided");
+                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse chapters in the release, will need to be manually provided");
                     }
 
-                    remoteEpisode.Series = series;
-                    remoteEpisode.Episodes = episodes;
+                    remoteChapter.Series = series;
+                    remoteChapter.Chapters = chapters;
                 }
                 else
                 {
-                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and episodes, will need to be manually provided");
+                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and chapters, will need to be manually provided");
                 }
             }
-            else if (remoteEpisode.Episodes.Empty())
+            else if (remoteChapter.Chapters.Empty())
             {
-                var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, remoteEpisode.Series, true);
+                var chapters = _parsingService.GetChapters(remoteChapter.ParsedChapterInfo, remoteChapter.Series, true);
 
-                if (episodes.Empty() && release.SearchInfo?.EpisodeId.HasValue == true)
+                if (chapters.Empty() && release.SearchInfo?.ChapterId.HasValue == true)
                 {
-                    var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
+                    var chapter = _chapterService.GetChapter(release.SearchInfo.ChapterId.Value);
 
-                    episodes = new List<Episode> { episode };
+                    chapters = new List<Chapter> { chapter };
                 }
 
-                remoteEpisode.Episodes = episodes;
+                remoteChapter.Chapters = chapters;
             }
 
-            if (remoteEpisode.Episodes.Empty())
+            if (remoteChapter.Chapters.Empty())
             {
-                throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse episodes in the release, will need to be manually provided");
+                throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse chapters in the release, will need to be manually provided");
             }
 
-            await _downloadService.DownloadReport(remoteEpisode, release.Override?.DownloadClientId);
+            await _downloadService.DownloadReport(remoteChapter, release.Override?.DownloadClientId);
         }
         catch (ReleaseDownloadException ex)
         {
@@ -189,11 +189,11 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? episodeId, int? volumeNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? chapterId, int? volumeNumber)
     {
-        if (episodeId.HasValue)
+        if (chapterId.HasValue)
         {
-            return TypedResults.Ok(await GetEpisodeReleases(episodeId.Value));
+            return TypedResults.Ok(await GetChapterReleases(chapterId.Value));
         }
 
         if (seriesId.HasValue && volumeNumber.HasValue)
@@ -204,13 +204,13 @@ public class ReleaseController : RestController<ReleaseResource>
         return TypedResults.Ok(await GetRss());
     }
 
-    private async Task<List<ReleaseResource>> GetEpisodeReleases(int episodeId)
+    private async Task<List<ReleaseResource>> GetChapterReleases(int chapterId)
     {
         try
         {
-            var decisions = await _releaseSearchService.EpisodeSearch(episodeId, true, true);
+            var decisions = await _releaseSearchService.ChapterSearch(chapterId, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.FindByEpisodeId(episodeId);
+            var history = _historyService.FindByChapterId(chapterId);
 
             return MapDecisions(prioritizedDecisions, history);
         }
@@ -220,7 +220,7 @@ public class ReleaseController : RestController<ReleaseResource>
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "Episode search failed: " + ex.Message);
+            _logger.Error(ex, "Chapter search failed: " + ex.Message);
             throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
         }
     }
@@ -252,7 +252,7 @@ public class ReleaseController : RestController<ReleaseResource>
         var decisions = _downloadDecisionMaker.GetRssDecision(reports);
         var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
-        return MapDecisions(prioritizedDecisions, new List<EpisodeHistory>());
+        return MapDecisions(prioritizedDecisions, new List<ChapterHistory>());
     }
 
     private string GetCacheKey(ReleaseResource resource)
@@ -265,7 +265,7 @@ public class ReleaseController : RestController<ReleaseResource>
         return string.Concat(resource.IndexerId, "_", resource.Guid);
     }
 
-    private List<ReleaseResource> MapDecisions(IEnumerable<DownloadDecision> decisions, List<EpisodeHistory> history)
+    private List<ReleaseResource> MapDecisions(IEnumerable<DownloadDecision> decisions, List<ChapterHistory> history)
     {
         var result = new List<ReleaseResource>();
 
@@ -273,8 +273,8 @@ public class ReleaseController : RestController<ReleaseResource>
         {
             var release = downloadDecision.MapDecision(result.Count, _qualityProfile);
 
-            release.History = AddHistory(downloadDecision.RemoteEpisode.Release, history);
-            _remoteEpisodeCache.Set(GetCacheKey(release), downloadDecision.RemoteEpisode, TimeSpan.FromMinutes(30));
+            release.History = AddHistory(downloadDecision.RemoteChapter.Release, history);
+            _remoteChapterCache.Set(GetCacheKey(release), downloadDecision.RemoteChapter, TimeSpan.FromMinutes(30));
 
             result.Add(release);
         }
@@ -282,9 +282,9 @@ public class ReleaseController : RestController<ReleaseResource>
         return result;
     }
 
-    private ReleaseHistoryResource? AddHistory(ReleaseInfo release, List<EpisodeHistory> history)
+    private ReleaseHistoryResource? AddHistory(ReleaseInfo release, List<ChapterHistory> history)
     {
-        var grabbed = history.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed &&
+        var grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
                                                   ((h.Data.TryGetValue("guid", out var guid) && guid == release.Guid) ||
                                                    (h.Data.TryGetValue("nzbInfoUrl", out var infoUrl) && infoUrl.IsNotNullOrWhiteSpace() && infoUrl.Equals(release.InfoUrl, StringComparison.Ordinal))));
 
@@ -297,14 +297,14 @@ public class ReleaseController : RestController<ReleaseResource>
 
             if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
             {
-                grabbed = history.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed &&
+                grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
                                                       ReleaseComparer.SameTorrent(new ReleaseComparerModel(h),
                                                           torrentInfo));
             }
 
             if (grabbed == null)
             {
-                grabbed = history.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed &&
+                grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
                                                       h.SourceTitle == release.Title &&
                                                       (DownloadProtocol)Convert.ToInt32(
                                                           h.Data.GetValueOrDefault("protocol")) ==
@@ -315,7 +315,7 @@ public class ReleaseController : RestController<ReleaseResource>
         }
         else if (grabbed == null)
         {
-            grabbed = history.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed &&
+            grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
                                                   ReleaseComparer.SameNzb(new ReleaseComparerModel(h),
                                                       release));
         }
@@ -327,7 +327,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 Grabbed = grabbed.Date,
             };
 
-            var failedHistory = history.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.DownloadFailed &&
+            var failedHistory = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.DownloadFailed &&
                                                             h.DownloadId == grabbed.DownloadId);
 
             if (failedHistory != null)

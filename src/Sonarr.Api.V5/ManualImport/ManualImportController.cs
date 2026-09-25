@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Qualities;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -65,10 +65,10 @@ public class ManualImportController : Controller
 
         foreach (var item in items)
         {
-            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.VolumeNumber, item.EpisodeIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.VolumeNumber, item.ChapterIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
             // Only use the processed item's languages, quality, and release group if the user hasn't specified them.
-            // Languages won't be returned when reprocessing if the volume/episode isn't filled in yet and we don't want to return no languages to the client.
+            // Languages won't be returned when reprocessing if the volume/chapter isn't filled in yet and we don't want to return no languages to the client.
             if (processedItem.Languages.Empty() || item.Languages.Count > 1 || (item.Languages.SingleOrDefault() ?? Language.Unknown) == Language.Unknown)
             {
                 processedItem.Languages = item.Languages;

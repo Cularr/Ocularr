@@ -1,12 +1,12 @@
 using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 
@@ -21,8 +21,8 @@ public class ManualImportResource : RestResource
     public long Size { get; set; }
     public SeriesResource? Series { get; set; }
     public int? VolumeNumber { get; set; }
-    public List<EpisodeResource> Episodes { get; set; } = [];
-    public int? EpisodeFileId { get; set; }
+    public List<ChapterResource> Chapters { get; set; } = [];
+    public int? ChapterFileId { get; set; }
     public string? ReleaseGroup { get; set; }
     public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
@@ -52,8 +52,8 @@ public static class ManualImportResourceMapper
             Size = model.Size,
             Series = model.Series?.ToResource(),
             VolumeNumber = model.VolumeNumber,
-            Episodes = model.Episodes?.ToResource() ?? [],
-            EpisodeFileId = model.EpisodeFileId,
+            Chapters = model.Chapters?.ToResource() ?? [],
+            ChapterFileId = model.ChapterFileId,
             ReleaseGroup = model.ReleaseGroup,
             Quality = model.Quality,
             Languages = model.Languages,

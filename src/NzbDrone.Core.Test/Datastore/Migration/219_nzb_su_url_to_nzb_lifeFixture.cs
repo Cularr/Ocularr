@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         public bool EnableInteractiveSearch { get; set; }
         public HashSet<int> Tags { get; set; }
         public int DownloadClientId { get; set; }
-        public int VolumeSearchMaximumSingleEpisodeAge { get; set; }
+        public int VolumeSearchMaximumSingleChapterAge { get; set; }
     }
 
     internal class NewznabSettings219

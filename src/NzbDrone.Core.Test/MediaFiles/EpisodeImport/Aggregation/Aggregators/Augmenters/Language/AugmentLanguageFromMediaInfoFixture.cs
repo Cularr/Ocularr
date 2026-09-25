@@ -1,12 +1,12 @@
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Language;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Language;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Language
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Language
 {
     [TestFixture]
     public class AugmentLanguageFromMediaInfoFixture : CoreTest<AugmentLanguageFromMediaInfo>
@@ -14,11 +14,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
         [Test]
         public void should_return_null_if_media_info_is_null()
         {
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = null)
                                                     .Build();
 
-            Subject.AugmentLanguage(localEpisode, null).Should().Be(null);
+            Subject.AugmentLanguage(localChapter, null).Should().Be(null);
         }
 
         [Test]
@@ -30,11 +30,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    ])
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentLanguage(localEpisode, null);
+            var result = Subject.AugmentLanguage(localChapter, null);
 
             result.Languages.Count.Should().Be(1);
             result.Languages.Should().Contain(Core.Languages.Language.English);
@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    ])
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentLanguage(localEpisode, null);
+            var result = Subject.AugmentLanguage(localChapter, null);
 
             result.Languages.Count.Should().Be(1);
             result.Languages.Should().Contain(Core.Languages.Language.English);
@@ -70,11 +70,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    ])
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentLanguage(localEpisode, null);
+            var result = Subject.AugmentLanguage(localChapter, null);
 
             result.Should().BeNull();
         }
@@ -89,11 +89,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    ])
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentLanguage(localEpisode, null);
+            var result = Subject.AugmentLanguage(localChapter, null);
 
             result.Languages.Count.Should().Be(1);
             result.Languages.Should().Contain(Core.Languages.Language.English);
@@ -109,11 +109,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    ])
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localChapter = Builder<LocalChapter>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentLanguage(localEpisode, null);
+            var result = Subject.AugmentLanguage(localChapter, null);
 
             result.Languages.Count.Should().Be(2);
             result.Languages.Should().Contain(Core.Languages.Language.English);

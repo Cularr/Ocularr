@@ -263,7 +263,7 @@ namespace NzbDrone.Core.ImportLists
                         Tags = importList.Tags,
                         AddOptions = new AddSeriesOptions
                         {
-                            SearchForMissingEpisodes = importList.SearchForMissingEpisodes,
+                            SearchForMissingChapters = importList.SearchForMissingChapters,
 
                             // If volumes are provided use them for syncing monitored status, otherwise use the list setting.
                             Monitor = item.Volumes.Any() ? MonitorTypes.Skip : importList.ShouldMonitor

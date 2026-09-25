@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Episodes").AddColumn("UnverifiedSceneNumbering").AsBoolean().WithDefaultValue(false);
+            Alter.Table("Chapters").AddColumn("UnverifiedSceneNumbering").AsBoolean().WithDefaultValue(false);
         }
     }
 }

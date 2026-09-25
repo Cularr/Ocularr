@@ -8,6 +8,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         SpecificationPriority Priority { get; }
 
-        DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information);
+        DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information);
     }
 }

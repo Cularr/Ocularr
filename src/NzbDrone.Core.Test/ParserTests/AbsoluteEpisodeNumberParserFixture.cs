@@ -8,7 +8,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class AbsoluteEpisodeNumberParserFixture : CoreTest
+    public class AbsoluteChapterNumberParserFixture : CoreTest
     {
         [TestCase("[SubDESU]_Show_One_07_(1280x720_x264-AAC)_[6B7FD717]", "Show One", 7, 0, 0)]
         [TestCase("[Chihiro]_Show!!_-_06_[848x480_H.264_AAC][859EEAFA]", "Show!!", 6, 0, 0)]
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Ep04_(0b0e2c10).mkv", "Series Title", 4, 0, 0)]
         [TestCase("[Jumonji-Giri]_[F-B]_Series_Title_Ep08_(8246e542).mkv", "Series Title", 8, 0, 0)]
         [TestCase("Knights Series Title - 01 [1080p 10b DTSHD-MA eng sub].mkv", "Knights Series Title", 1, 0, 0)]
-        [TestCase("Series Title (2010) {01} Episode Title (1).hdtv-720p", "Series Title (2010)", 1, 0, 0)]
+        [TestCase("Series Title (2010) {01} Chapter Title (1).hdtv-720p", "Series Title (2010)", 1, 0, 0)]
         [TestCase("[HorribleSubs] Series Title - 20 [720p].mkv", "Series Title", 20, 0, 0)]
         [TestCase("[Hatsuyuki] Series Title (2014) - 017 (115) [1280x720][B2CFBC0F]", "Series Title (2014)", 17, 0, 0)]
         [TestCase("[Hatsuyuki] Series Title (2014) - 018 (116) [1280x720][C4A3B16E]", "Series Title (2014)", 18, 0, 0)]
@@ -83,22 +83,22 @@ namespace NzbDrone.Core.Test.ParserTests
 
         // [TestCase("Series.Title.-.03.(1280x720.HEVC.AAC)", "Series Title", 3, 0, 0)]
         [TestCase("[Cthuyuu] Series Title - 03 [720p H264 AAC][8AD82C3A]", "Series Title", 3, 0, 0)]
-        [TestCase("Series Title Episode 56 [VOSTFR V2][720p][AAC]-Mystic Z-Team", "Series Title", 56, 0, 0)]
-        [TestCase("[Mystic Z-Team] Series Title Episode 69 [VOSTFR_Finale][1080p][AAC].mp4", "Series Title", 69, 0, 0)]
+        [TestCase("Series Title Chapter 56 [VOSTFR V2][720p][AAC]-Mystic Z-Team", "Series Title", 56, 0, 0)]
+        [TestCase("[Mystic Z-Team] Series Title Chapter 69 [VOSTFR_Finale][1080p][AAC].mp4", "Series Title", 69, 0, 0)]
         [TestCase("[Shark-Raws] Series Title #957 (NBN 1280x720 x264 AAC).mp4", "Series Title", 957, 0, 0)]
         [TestCase("Series Title EP06 720p x265 AOZ.mp4", "Series Title", 6, 0, 0)]
         [TestCase("Series Title 2018 EP06 720p x265 AOZ.mp4", "Series Title 2018", 6, 0, 0)]
         [TestCase("Series Title 2018 06 720p x265 AOZ.mp4", "Series Title 2018", 6, 0, 0)]
         [TestCase("Series Title S03 - EP14 VOSTFR [1080p] [HardSub] Yass'Kun", "Series Title S03", 14, 0, 0)]
         [TestCase("Series Title S3 -  15 VOSTFR [720p]", "Series Title S3", 15, 0, 0)]
-        [TestCase("A Series: RE S2 - Episode 4 VOSTFR (1080p)", "A Series: RE S2", 4, 0, 0)]
-        [TestCase("To Another Series III - Episode 5 VOSTFR (1080p)", "To Another Series III", 5, 0, 0)]
-        [TestCase("[Prout] Show;Title 0 - Episode 5 VOSTFR (BDRip 1920x1080 x264 FLAC)", "Show;Title 0", 5, 0, 0)]
+        [TestCase("A Series: RE S2 - Chapter 4 VOSTFR (1080p)", "A Series: RE S2", 4, 0, 0)]
+        [TestCase("To Another Series III - Chapter 5 VOSTFR (1080p)", "To Another Series III", 5, 0, 0)]
+        [TestCase("[Prout] Show;Title 0 - Chapter 5 VOSTFR (BDRip 1920x1080 x264 FLAC)", "Show;Title 0", 5, 0, 0)]
         [TestCase("[BakedFish] Some Show [Anime] - 01 [720p][AAC].mp4", "Some Show [Anime]", 1, 0, 0)]
         [TestCase("Abc x Abc (2011) - 141 - Magician [KaiDubs] [1080p]", "Abc x Abc (2011)", 141, 0, 0)]
         [TestCase("Abc Abc 484 VOSTFR par Abc-Abc (1280*720) - version MQ", "Abc Abc", 484, 0, 0)]
         [TestCase("Abc - Abc Abc Abc - 107 VOSTFR par Fansub-Miracle Sharingan (1920x1080) - HQ_Draft", "Abc - Abc Abc Abc", 107, 0, 0)]
-        [TestCase("Abc Abc Abc Abc Episode 10 VOSTFR (1920x1080) Miracle Sharingan Fansub.MKV - Team - (� suivre)", "Abc Abc Abc Abc", 10, 0, 0)]
+        [TestCase("Abc Abc Abc Abc Chapter 10 VOSTFR (1920x1080) Miracle Sharingan Fansub.MKV - Team - (� suivre)", "Abc Abc Abc Abc", 10, 0, 0)]
         [TestCase("[Glenn] Series! 3 - 11 (1080p AAC)[C34B2B3B].mkv", "Series! 3", 11, 0, 0)]
         [TestCase("SeriesTitle.E1135.Lasst.den.Mond.am.Himmel.stehen.GERMAN.1080p.WEBRip.x264-Group", "SeriesTitle", 1135, 0, 0)]
         [TestCase("SeriesTitle E1135 Lasst den Mond am Himmel stehen GERMAN 1080p WEBRip x264-Group", "SeriesTitle", 1135, 0, 0)]
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Naruto-Kun.Hu] Dr Series S3 - 21 [1080p]", "Dr Series S3", 21, 0, 0)]
         [TestCase("[Naruto-Kun.Hu] Series Title - 12 [1080p].mkv", "Series Title", 12, 0, 0)]
         [TestCase("[Naruto-Kun.Hu] Anime Triangle - 08 [1080p].mkv", "Anime Triangle", 8, 0, 0)]
-        [TestCase("[Mystic Z-Team] Series Title Super - Episode 013 VF - Non-censuré [720p].mp4", "Series Title Super", 13, 0, 0)]
+        [TestCase("[Mystic Z-Team] Series Title Super - Chapter 013 VF - Non-censuré [720p].mp4", "Series Title Super", 13, 0, 0)]
         [TestCase("Series Title Kai Episodio 13 Audio Latino", "Series Title Kai", 13, 0, 0)]
         [TestCase("Series_Title_2_[01]_[AniLibria_TV]_[WEBRip_1080p]", "Series Title 2", 1, 0, 0)]
         [TestCase("[SubsPlease] Series Title - 100 Years Quest - 01 (1080p) [1107F3A9].mkv", "Series Title - 100 Years Quest", 1, 0, 0)]
@@ -141,13 +141,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Kaleido-subs] Animation - 12 (S01E12) - (WEB 1080p HEVC x265 10-bit E-AC3 2.0) [1ADD8F6D]", "Animation", 12, 1, 12)]
 
         // [TestCase("", "", 0, 0, 0)]
-        public void should_parse_absolute_numbers(string postTitle, string title, int absoluteEpisodeNumber, int volumeNumber, int episodeNumber)
+        public void should_parse_absolute_numbers(string postTitle, string title, int absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Single().Should().Be(absoluteEpisodeNumber);
+            result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.SingleOrDefault().Should().Be(episodeNumber);
+            result.ChapterNumbers.SingleOrDefault().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
         }
@@ -155,13 +155,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[DeadFish] Another Anime Show - 01 - Special [BD][720p][AAC]", "Another Anime Show", 1)]
         [TestCase("[DeadFish] Another Anime Show - 01 - OVA [BD][720p][AAC]", "Another Anime Show", 1)]
         [TestCase("[DeadFish] Another Anime Show - 01 - OVD [BD][720p][AAC]", "Another Anime Show", 1)]
-        public void should_parse_absolute_specials(string postTitle, string title, int absoluteEpisodeNumber)
+        public void should_parse_absolute_specials(string postTitle, string title, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Single().Should().Be(absoluteEpisodeNumber);
+            result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
             result.VolumeNumber.Should().Be(0);
-            result.EpisodeNumbers.SingleOrDefault().Should().Be(0);
+            result.ChapterNumbers.SingleOrDefault().Should().Be(0);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
             result.Special.Should().BeTrue();
@@ -170,13 +170,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Underwater] Another OVA - The Other -Karma- (BD 1080p) [3A561D0E].mkv", "Another", 0)]
         [TestCase("[sam] Long Series - NCOP [BD 1080p FLAC] [BBC3BC68].mkv", "Long Series", 0)]
         [TestCase("[sam] Long Series - NCED [BD 1080p FLAC] [BBC3BC68].mkv", "Long Series", 0)]
-        public void should_parse_absolute_specials_without_absolute_number(string postTitle, string title, int absoluteEpisodeNumber)
+        public void should_parse_absolute_specials_without_absolute_number(string postTitle, string title, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.VolumeNumber.Should().Be(0);
-            result.EpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
             result.Special.Should().BeTrue();
@@ -184,12 +184,12 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[ANBU-AonE]_SeriesTitle_26-27_[F224EF26].avi", "SeriesTitle", 26, 27)]
         [TestCase("[Doutei] Some Good, Anime Show - 01-12 [BD][720p-AAC]", "Some Good, Anime Show", 1, 12)]
-        [TestCase("Series Title (2010) - 01-02-03 - Episode Title (1) HDTV-720p", "Series Title (2010)", 1, 3)]
-        [TestCase("[RlsGrp] Series Title (2010) - S01E01-02-03 - 001-002-003 - Episode Title HDTV-720p v2", "Series Title (2010)", 1, 3)]
-        [TestCase("[RlsGrp] Series Title (2010) - S01E01-02 - 001-002 - Episode Title HDTV-720p v2", "Series Title (2010)", 1, 2)]
-        [TestCase("Series Title (2010) - S01E01-02 (001-002) - Episode Title (1) HDTV-720p v2 [RlsGrp]", "Series Title (2010)", 1, 2)]
+        [TestCase("Series Title (2010) - 01-02-03 - Chapter Title (1) HDTV-720p", "Series Title (2010)", 1, 3)]
+        [TestCase("[RlsGrp] Series Title (2010) - S01E01-02-03 - 001-002-003 - Chapter Title HDTV-720p v2", "Series Title (2010)", 1, 3)]
+        [TestCase("[RlsGrp] Series Title (2010) - S01E01-02 - 001-002 - Chapter Title HDTV-720p v2", "Series Title (2010)", 1, 2)]
+        [TestCase("Series Title (2010) - S01E01-02 (001-002) - Chapter Title (1) HDTV-720p v2 [RlsGrp]", "Series Title (2010)", 1, 2)]
         [TestCase("[HorribleSubs] Some Anime Show!! (01-25) [1080p] (Batch)", "Some Anime Show!!", 1, 25)]
-        [TestCase("Some Anime Show (2011) Episode 99-100 [1080p] [Dual.Audio] [x265]", "Some Anime Show (2011)", 99, 100)]
+        [TestCase("Some Anime Show (2011) Chapter 99-100 [1080p] [Dual.Audio] [x265]", "Some Anime Show (2011)", 99, 100)]
         [TestCase("Some Anime Show 1-13 (English Dub) [720p]", "Some Anime Show", 1, 13)]
         [TestCase("Series.Title.Ep01-12.Complete.English.AC3.DL.1080p.BluRay.x264", "Series Title", 1, 12)]
         [TestCase("[Judas] Some Anime Show 091-123 [1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs]", "Some Anime Show", 91, 123)]
@@ -205,13 +205,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[HatSubs] One Series 1017-1088 (WEB 1080p)", "One Series", 1017, 1088)]
 
         // [TestCase("", "", 1, 2)]
-        public void should_parse_multi_episode_absolute_numbers(string postTitle, string title, int firstAbsoluteEpisodeNumber, int lastAbsoluteEpisodeNumber)
+        public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
         {
-            var absoluteEpisodeNumbers = Enumerable.Range(firstAbsoluteEpisodeNumber, lastAbsoluteEpisodeNumber - firstAbsoluteEpisodeNumber + 1)
+            var absoluteChapterNumbers = Enumerable.Range(firstAbsoluteChapterNumber, lastAbsoluteChapterNumber - firstAbsoluteChapterNumber + 1)
                                                         .ToArray();
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Should().BeEquivalentTo(absoluteEpisodeNumbers);
+            result.AbsoluteChapterNumbers.Should().BeEquivalentTo(absoluteChapterNumbers);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
         }
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeTrue();
             result.VolumeNumber.Should().Be(volumeNumber);
@@ -233,25 +233,25 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Anime Time] Series no Mayo - 12.5.mkv", "Series no Mayo", 12.5)]
         [TestCase("[SubsPlease] Series Title - 26.5.1 (1080p) [29AF1C23].mkv", "Series Title", 26.5)]
         [TestCase("[HorribleSubs] Show Slayer - 10.5 [1080p].mkv", "Show Slayer", 10.5)]
-        public void should_handle_anime_recap_numbering(string postTitle, string title, double specialEpisodeNumber)
+        public void should_handle_anime_recap_numbering(string postTitle, string title, double specialChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
-            result.SpecialAbsoluteEpisodeNumbers.Should().NotBeEmpty();
-            result.SpecialAbsoluteEpisodeNumbers.Should().BeEquivalentTo(new[] { (decimal)specialEpisodeNumber });
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.SpecialAbsoluteChapterNumbers.Should().NotBeEmpty();
+            result.SpecialAbsoluteChapterNumbers.Should().BeEquivalentTo(new[] { (decimal)specialChapterNumber });
             result.FullVolume.Should().BeFalse();
         }
 
         [TestCase("Series Title 921-928 [English Dub][1080p][onepiecedubb]", "921.mkv", "Series Title", 921)]
-        public void should_handle_ambiguously_named_anime_files_in_batch_release(string releaseName, string filename, string title, int absoluteEpisodeNumber)
+        public void should_handle_ambiguously_named_anime_files_in_batch_release(string releaseName, string filename, string title, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParsePath(Path.Combine(@"C:\Test".AsOsAgnostic(), releaseName, filename));
             result.Should().NotBeNull();
-            result.AbsoluteEpisodeNumbers.Single().Should().Be(absoluteEpisodeNumber);
+            result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
             result.VolumeNumber.Should().Be(0);
-            result.EpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
         }
@@ -260,18 +260,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Thighs] Anime Reincarnation - 17.5 (S00E01) (BD 1080p FLAC AAC) [Dual-Audio] [A6E2110E]", "Anime Reincarnation", 17.5, 0, 1)]
         [TestCase("[sam] Anime - 15.5 (S00E01) [BD 1080p FLAC] [3E8D676D]",  "Anime", 15.5, 0, 1)]
         [TestCase("[Kaleido-subs] Sky Series - 07.5 (S00E01) - (BD 1080p HEVC x265 10-bit Opus 2.0) [A548C980].mkv", "Sky Series", 7.5, 0, 1)]
-        public void should_parse_absolute_followed_by_standard_as_standard(string releaseName, string title, decimal specialEpisodeNumber, int volumeNumber, int episodeNumber)
+        public void should_parse_absolute_followed_by_standard_as_standard(string releaseName, string title, decimal specialChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(releaseName);
 
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(volumeNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.SpecialAbsoluteEpisodeNumbers.Should().HaveCount(1);
-            result.SpecialAbsoluteEpisodeNumbers.First().Should().Be(specialEpisodeNumber);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.SpecialAbsoluteChapterNumbers.Should().HaveCount(1);
+            result.SpecialAbsoluteChapterNumbers.First().Should().Be(specialChapterNumber);
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
     }

@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteOrphanedBySeries();
-            DeleteOrphanedByEpisodeFile();
-            DeleteWhereEpisodeFileIsZero();
+            DeleteOrphanedByChapterFile();
+            DeleteWhereChapterFileIsZero();
         }
 
         private void DeleteOrphanedBySeries()
@@ -30,26 +30,26 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByEpisodeFile()
+        private void DeleteOrphanedByChapterFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                                     LEFT OUTER JOIN ""EpisodeFiles""
-                                     ON ""MetadataFiles"".""EpisodeFileId"" = ""EpisodeFiles"".""Id""
-                                     WHERE ""MetadataFiles"".""EpisodeFileId"" > 0
-                                     AND ""EpisodeFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""ChapterFiles""
+                                     ON ""MetadataFiles"".""ChapterFileId"" = ""ChapterFiles"".""Id""
+                                     WHERE ""MetadataFiles"".""ChapterFileId"" > 0
+                                     AND ""ChapterFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereEpisodeFileIsZero()
+        private void DeleteWhereChapterFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""MetadataFiles""
                                      WHERE ""Type"" IN (2, 5)
-                                     AND ""EpisodeFileId"" = 0)");
+                                     AND ""ChapterFileId"" = 0)");
         }
     }
 }

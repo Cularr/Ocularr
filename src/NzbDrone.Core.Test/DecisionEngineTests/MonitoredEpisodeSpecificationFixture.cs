@@ -13,141 +13,141 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
 
-    public class MonitoredEpisodeSpecificationFixture : CoreTest<MonitoredEpisodeSpecification>
+    public class MonitoredChapterSpecificationFixture : CoreTest<MonitoredChapterSpecification>
     {
-        private MonitoredEpisodeSpecification _monitoredEpisodeSpecification;
+        private MonitoredChapterSpecification _monitoredChapterSpecification;
 
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
         private Series _fakeSeries;
-        private Episode _firstEpisode;
-        private Episode _secondEpisode;
+        private Chapter _firstChapter;
+        private Chapter _secondChapter;
 
         [SetUp]
         public void Setup()
         {
-            _monitoredEpisodeSpecification = Mocker.Resolve<MonitoredEpisodeSpecification>();
+            _monitoredChapterSpecification = Mocker.Resolve<MonitoredChapterSpecification>();
 
             _fakeSeries = Builder<Series>.CreateNew()
                 .With(c => c.Monitored = true)
                 .Build();
 
-            _firstEpisode = new Episode { Monitored = true };
-            _secondEpisode = new Episode { Monitored = true };
+            _firstChapter = new Chapter { Monitored = true };
+            _secondChapter = new Chapter { Monitored = true };
 
-            var singleEpisodeList = new List<Episode> { _firstEpisode };
-            var doubleEpisodeList = new List<Episode> { _firstEpisode, _secondEpisode };
+            var singleChapterList = new List<Chapter> { _firstChapter };
+            var doubleChapterList = new List<Chapter> { _firstChapter, _secondChapter };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = _fakeSeries,
-                Episodes = doubleEpisodeList
+                Chapters = doubleChapterList
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
             {
                 Series = _fakeSeries,
-                Episodes = singleEpisodeList
+                Chapters = singleChapterList
             };
         }
 
-        private void WithFirstEpisodeUnmonitored()
+        private void WithFirstChapterUnmonitored()
         {
-            _firstEpisode.Monitored = false;
+            _firstChapter.Monitored = false;
         }
 
-        private void WithSecondEpisodeUnmonitored()
+        private void WithSecondChapterUnmonitored()
         {
-            _secondEpisode.Monitored = false;
+            _secondChapter.Monitored = false;
         }
 
         [Test]
-        public void setup_should_return_monitored_episode_should_return_true()
+        public void setup_should_return_monitored_chapter_should_return_true()
         {
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void not_monitored_series_should_be_skipped()
         {
             _fakeSeries.Monitored = false;
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void only_episode_not_monitored_should_return_false()
+        public void only_chapter_not_monitored_should_return_false()
         {
-            WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
+            WithFirstChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void both_episodes_not_monitored_should_return_false()
+        public void both_chapters_not_monitored_should_return_false()
         {
-            WithFirstEpisodeUnmonitored();
-            WithSecondEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            WithFirstChapterUnmonitored();
+            WithSecondChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void only_first_episode_not_monitored_should_return_false()
+        public void only_first_chapter_not_monitored_should_return_false()
         {
-            WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            WithFirstChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void only_second_episode_not_monitored_should_return_false()
+        public void only_second_chapter_not_monitored_should_return_false()
         {
-            WithSecondEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            WithSecondChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_for_single_episode_search()
+        public void should_return_true_for_single_chapter_search()
         {
             _fakeSeries.Monitored = false;
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_episode_is_monitored_for_volume_search()
+        public void should_return_true_if_chapter_is_monitored_for_volume_search()
         {
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_episode_is_not_monitored_for_volume_search()
+        public void should_return_false_if_chapter_is_not_monitored_for_volume_search()
         {
-            WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            WithFirstChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new VolumeSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_episode_is_not_monitored_and_monitoredEpisodesOnly_flag_is_false()
+        public void should_return_true_if_chapter_is_not_monitored_and_monitoredChaptersOnly_flag_is_false()
         {
-            WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = false })).Accepted.Should().BeTrue();
+            WithFirstChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = false })).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_episode_is_not_monitored_and_monitoredEpisodesOnly_flag_is_true()
+        public void should_return_false_if_chapter_is_not_monitored_and_monitoredChaptersOnly_flag_is_true()
         {
-            WithFirstEpisodeUnmonitored();
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            WithFirstChapterUnmonitored();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria { MonitoredChaptersOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_all_episodes_are_not_monitored_for_volume_pack_release()
+        public void should_return_false_if_all_chapters_are_not_monitored_for_volume_pack_release()
         {
-            WithSecondEpisodeUnmonitored();
-            _parseResultMulti.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            WithSecondChapterUnmonitored();
+            _parseResultMulti.ParsedChapterInfo = new ParsedChapterInfo
                                                   {
                                                     FullVolume = true
                                                   };
 
-            _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
     }
 }

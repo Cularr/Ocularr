@@ -6,7 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Extras.Subtitles
@@ -42,9 +42,9 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                 if (SubtitleFileExtensions.Extensions.Contains(extension))
                 {
-                    var localEpisode = new LocalEpisode
+                    var localChapter = new LocalChapter
                     {
-                        FileEpisodeInfo = Parser.Parser.ParsePath(possibleSubtitleFile),
+                        FileChapterInfo = Parser.Parser.ParsePath(possibleSubtitleFile),
                         Series = series,
                         Path = possibleSubtitleFile,
                         FileNameBeforeRename = fileNameBeforeRename
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                     try
                     {
-                        _aggregationService.Augment(localEpisode, null);
+                        _aggregationService.Augment(localChapter, null);
                     }
                     catch (AugmentingFailedException)
                     {
@@ -60,31 +60,31 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    if (localEpisode.Episodes.Empty())
+                    if (localChapter.Chapters.Empty())
                     {
-                        _logger.Debug("Cannot find related episodes for: {0}", possibleSubtitleFile);
+                        _logger.Debug("Cannot find related chapters for: {0}", possibleSubtitleFile);
                         continue;
                     }
 
-                    if (localEpisode.Episodes.DistinctBy(e => e.EpisodeFileId).Count() > 1)
+                    if (localChapter.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
                     {
                         _logger.Debug("Subtitle file: {0} does not match existing files.", possibleSubtitleFile);
                         continue;
                     }
 
-                    var firstEpisode = localEpisode.Episodes.First();
+                    var firstChapter = localChapter.Chapters.First();
 
                     var subtitleFile = new SubtitleFile
                                        {
                                            SeriesId = series.Id,
-                                           VolumeNumber = localEpisode.VolumeNumber,
-                                           EpisodeFileId = firstEpisode.EpisodeFileId,
+                                           VolumeNumber = localChapter.VolumeNumber,
+                                           ChapterFileId = firstChapter.ChapterFileId,
                                            RelativePath = series.Path.GetRelativePath(possibleSubtitleFile),
-                                           Language = localEpisode.SubtitleInfo?.Language ?? Language.Unknown,
-                                           LanguageTags = localEpisode.SubtitleInfo?.LanguageTags ?? new List<string>(),
-                                           Title = localEpisode.SubtitleInfo?.Title,
+                                           Language = localChapter.SubtitleInfo?.Language ?? Language.Unknown,
+                                           LanguageTags = localChapter.SubtitleInfo?.LanguageTags ?? new List<string>(),
+                                           Title = localChapter.SubtitleInfo?.Title,
                                            Extension = extension,
-                                           Copy = localEpisode.SubtitleInfo?.Copy ?? 0
+                                           Copy = localChapter.SubtitleInfo?.Copy ?? 0
                                        };
 
                     subtitleFiles.Add(subtitleFile);

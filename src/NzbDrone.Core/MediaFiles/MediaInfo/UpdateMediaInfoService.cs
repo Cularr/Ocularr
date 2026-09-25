@@ -12,8 +12,8 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
     public interface IUpdateMediaInfo
     {
-        bool Update(EpisodeFile episodeFile, Series series);
-        bool UpdateMediaInfo(EpisodeFile episodeFile, Series series);
+        bool Update(ChapterFile chapterFile, Series series);
+        bool UpdateMediaInfo(ChapterFile chapterFile, Series series);
     }
 
     public class UpdateMediaInfoService : IUpdateMediaInfo, IHandle<SeriesScannedEvent>
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
         }
 
-        public bool Update(EpisodeFile episodeFile, Series series)
+        public bool Update(ChapterFile chapterFile, Series series)
         {
             if (!_configService.EnableMediaInfo)
             {
@@ -64,12 +64,12 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return false;
             }
 
-            return UpdateMediaInfo(episodeFile, series);
+            return UpdateMediaInfo(chapterFile, series);
         }
 
-        public bool UpdateMediaInfo(EpisodeFile episodeFile, Series series)
+        public bool UpdateMediaInfo(ChapterFile chapterFile, Series series)
         {
-            var path = episodeFile.Path.IsNotNullOrWhiteSpace() ? episodeFile.Path : Path.Combine(series.Path, episodeFile.RelativePath);
+            var path = chapterFile.Path.IsNotNullOrWhiteSpace() ? chapterFile.Path : Path.Combine(series.Path, chapterFile.RelativePath);
 
             if (!_diskProvider.FileExists(path))
             {
@@ -84,11 +84,11 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return false;
             }
 
-            episodeFile.MediaInfo = updatedMediaInfo;
+            chapterFile.MediaInfo = updatedMediaInfo;
 
-            if (episodeFile.Id != 0)
+            if (chapterFile.Id != 0)
             {
-                _mediaFileService.Update(episodeFile);
+                _mediaFileService.Update(chapterFile);
             }
 
             _logger.Debug("Updated MediaInfo for '{0}'", path);

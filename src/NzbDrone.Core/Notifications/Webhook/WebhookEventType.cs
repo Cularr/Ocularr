@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         Rename,
         SeriesAdd,
         SeriesDelete,
-        EpisodeFileDelete,
+        ChapterFileDelete,
         Health,
         ApplicationUpdate,
         HealthRestored,

@@ -8,6 +8,6 @@ public class add_volume_pack_release_date_to_release_profiles : NzbDroneMigratio
 {
     protected override void MainDbUpgrade()
     {
-        Alter.Table("ReleaseProfiles").AddColumn("AllowVolumePackWithoutAllEpisodesReleased").AsBoolean().WithDefaultValue(false);
+        Alter.Table("ReleaseProfiles").AddColumn("AllowVolumePackWithoutAllChaptersReleased").AsBoolean().WithDefaultValue(false);
     }
 }

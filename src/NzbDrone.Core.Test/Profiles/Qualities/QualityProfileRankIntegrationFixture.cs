@@ -36,17 +36,17 @@ namespace NzbDrone.Core.Test.Qualities
             var seriesA = AddSeries("a", profileA.Id);
             var seriesB = AddSeries("b", profileB.Id);
 
-            var episodeA = AddEpisode(seriesA.Id, 1, 1);
-            var episodeB1 = AddEpisode(seriesB.Id, 1, 1);
-            var episodeB2 = AddEpisode(seriesB.Id, 1, 2);
+            var chapterA = AddChapter(seriesA.Id, 1, 1);
+            var chapterB1 = AddChapter(seriesB.Id, 1, 1);
+            var chapterB2 = AddChapter(seriesB.Id, 1, 2);
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
 
-            InsertHistory(seriesA.Id, episodeA.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, episodeB1.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, episodeB2.Id, Quality.Bluray1080p);
+            InsertHistory(seriesA.Id, chapterA.Id, Quality.HDTV720p);
+            InsertHistory(seriesB.Id, chapterB1.Id, Quality.HDTV720p);
+            InsertHistory(seriesB.Id, chapterB2.Id, Quality.Bluray1080p);
 
-            var spec = new PagingSpec<EpisodeHistory>
+            var spec = new PagingSpec<ChapterHistory>
             {
                 Page = 1,
                 PageSize = 10,
@@ -105,20 +105,20 @@ namespace NzbDrone.Core.Test.Qualities
             var profile = AddProfile("A", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
             var series = AddSeries("a", profile.Id);
 
-            var sdFile = InsertEpisodeFile(Quality.SDTV);
-            var hdFile = InsertEpisodeFile(Quality.HDTV720p);
-            var webFile = InsertEpisodeFile(Quality.WEBDL1080p);
+            var sdFile = InsertChapterFile(Quality.SDTV);
+            var hdFile = InsertChapterFile(Quality.HDTV720p);
+            var webFile = InsertChapterFile(Quality.WEBDL1080p);
 
-            AddEpisode(series.Id, 1, 1, sdFile.Id);
-            AddEpisode(series.Id, 1, 2, hdFile.Id);
-            AddEpisode(series.Id, 1, 3, webFile.Id);
+            AddChapter(series.Id, 1, 1, sdFile.Id);
+            AddChapter(series.Id, 1, 2, hdFile.Id);
+            AddChapter(series.Id, 1, 3, webFile.Id);
 
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
                 new(profile.Id, new[] { Quality.SDTV.Id, Quality.HDTV720p.Id, Quality.WEBDL1080p.Id })
             };
 
-            var spec = new PagingSpec<Episode>
+            var spec = new PagingSpec<Chapter>
             {
                 Page = 1,
                 PageSize = 10,
@@ -126,9 +126,9 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<EpisodeRepository>().EpisodesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
+            var result = Mocker.Resolve<ChapterRepository>().ChaptersWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
 
-            result.Records.Select(e => e.EpisodeFileId)
+            result.Records.Select(e => e.ChapterFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);
         }
 
@@ -164,27 +164,27 @@ namespace NzbDrone.Core.Test.Qualities
             return series;
         }
 
-        private Episode AddEpisode(int seriesId, int volumeNumber, int episodeNumber, int episodeFileId = 0)
+        private Chapter AddChapter(int seriesId, int volumeNumber, int chapterNumber, int chapterFileId = 0)
         {
-            var episode = new Episode
+            var chapter = new Chapter
             {
                 SeriesId = seriesId,
                 VolumeNumber = volumeNumber,
-                EpisodeNumber = episodeNumber,
-                Title = $"s{volumeNumber}e{episodeNumber}",
-                EpisodeFileId = episodeFileId,
+                ChapterNumber = chapterNumber,
+                Title = $"s{volumeNumber}e{chapterNumber}",
+                ChapterFileId = chapterFileId,
                 Monitored = true,
                 ReleaseDateUtc = DateTime.UtcNow.AddDays(-1)
             };
 
-            episode.Id = Db.Insert(episode).Id;
+            chapter.Id = Db.Insert(chapter).Id;
 
-            return episode;
+            return chapter;
         }
 
-        private EpisodeFile InsertEpisodeFile(Quality quality)
+        private ChapterFile InsertChapterFile(Quality quality)
         {
-            return Mocker.Resolve<MediaFileRepository>().Insert(new EpisodeFile
+            return Mocker.Resolve<MediaFileRepository>().Insert(new ChapterFile
             {
                 RelativePath = $"file-{quality.Id}",
                 Quality = new QualityModel(quality),
@@ -192,16 +192,16 @@ namespace NzbDrone.Core.Test.Qualities
             });
         }
 
-        private void InsertHistory(int seriesId, int episodeId, Quality quality)
+        private void InsertHistory(int seriesId, int chapterId, Quality quality)
         {
-            Mocker.Resolve<IHistoryRepository>().Insert(new EpisodeHistory
+            Mocker.Resolve<IHistoryRepository>().Insert(new ChapterHistory
             {
                 SeriesId = seriesId,
-                EpisodeId = episodeId,
+                ChapterId = chapterId,
                 SourceTitle = "test",
                 Date = DateTime.UtcNow,
                 Quality = new QualityModel(quality),
-                EventType = EpisodeHistoryEventType.Grabbed,
+                EventType = ChapterHistoryEventType.Grabbed,
                 Languages = new List<Language> { Language.English }
             });
         }
@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Test.Qualities
             Mocker.Resolve<BlocklistRepository>().Insert(new Blocklist
             {
                 SeriesId = seriesId,
-                EpisodeIds = new List<int>(),
+                ChapterIds = new List<int>(),
                 SourceTitle = "test",
                 Quality = new QualityModel(quality),
                 Date = DateTime.UtcNow,

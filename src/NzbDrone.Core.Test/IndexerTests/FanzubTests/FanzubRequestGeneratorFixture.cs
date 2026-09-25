@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
     public class FanzubRequestGeneratorFixture : CoreTest<FanzubRequestGenerator>
     {
         private VolumeSearchCriteria _volumeSearchCriteria;
-        private AnimeEpisodeSearchCriteria _animeSearchCriteria;
+        private AnimeChapterSearchCriteria _animeSearchCriteria;
         private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
 
         [SetUp]
@@ -28,12 +28,12 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
                 VolumeNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
+            _animeSearchCriteria = new AnimeChapterSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                AbsoluteEpisodeNumber = 9,
+                AbsoluteChapterNumber = 9,
                 VolumeNumber = 1,
-                EpisodeNumber = 9
+                ChapterNumber = 9
             };
 
             _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()

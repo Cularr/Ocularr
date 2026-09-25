@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
-                .Returns(() => CreateRemoteEpisode());
+                .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns(() => CreateRemoteChapter());
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.GetAsync(It.IsAny<HttpRequest>()))
@@ -46,22 +46,22 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns<string, OsPath>((h, r) => r);
         }
 
-        protected virtual RemoteEpisode CreateRemoteEpisode()
+        protected virtual RemoteChapter CreateRemoteChapter()
         {
-            var remoteEpisode = new RemoteEpisode();
-            remoteEpisode.Release = new ReleaseInfo();
-            remoteEpisode.Release.Title = _title;
-            remoteEpisode.Release.DownloadUrl = _downloadUrl;
-            remoteEpisode.Release.DownloadProtocol = Subject.Protocol;
+            var remoteChapter = new RemoteChapter();
+            remoteChapter.Release = new ReleaseInfo();
+            remoteChapter.Release.Title = _title;
+            remoteChapter.Release.DownloadUrl = _downloadUrl;
+            remoteChapter.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
+            remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
+            remoteChapter.ParsedChapterInfo.FullVolume = false;
 
-            remoteEpisode.Episodes = new List<Episode>();
+            remoteChapter.Chapters = new List<Chapter>();
 
-            remoteEpisode.Series = new Series();
+            remoteChapter.Series = new Series();
 
-            return remoteEpisode;
+            return remoteChapter;
         }
 
         protected virtual IIndexer CreateIndexer()

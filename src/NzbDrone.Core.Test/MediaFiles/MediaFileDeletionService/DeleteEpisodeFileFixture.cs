@@ -13,11 +13,11 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
 {
     [TestFixture]
-    public class DeleteEpisodeFileFixture : CoreTest<Core.MediaFiles.MediaFileDeletionService>
+    public class DeleteChapterFileFixture : CoreTest<Core.MediaFiles.MediaFileDeletionService>
     {
         private const string ROOT_FOLDER = @"C:\Test\TV";
         private Series _series;
-        private EpisodeFile _episodeFile;
+        private ChapterFile _chapterFile;
 
         [SetUp]
         public void Setup()
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                                      .With(s => s.Path = Path.Combine(ROOT_FOLDER, "Series Title"))
                                      .Build();
 
-            _episodeFile = Builder<EpisodeFile>.CreateNew()
+            _chapterFile = Builder<ChapterFile>.CreateNew()
                                                .With(f => f.RelativePath = "Series Title - S01E01")
                                                .With(f => f.Path = Path.Combine(_series.Path, "Series Title - S01E01"))
                                                .Build();
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                   .Returns(ROOT_FOLDER);
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.GetParentFolder(_episodeFile.Path))
+                  .Setup(s => s.GetParentFolder(_chapterFile.Path))
                   .Returns(_series.Path);
         }
 
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         [Test]
         public void should_throw_if_root_folder_does_not_exist()
         {
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteEpisodeFile(_series, _episodeFile));
+            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteChapterFile(_series, _chapterFile));
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         {
             GivenRootFolderExists();
 
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteEpisodeFile(_series, _episodeFile));
+            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteChapterFile(_series, _chapterFile));
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -87,62 +87,62 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             GivenRootFolderExists();
             GivenRootFolderHasFolders();
 
-            Subject.DeleteEpisodeFile(_series, _episodeFile);
+            Subject.DeleteChapterFile(_series, _chapterFile);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_episodeFile, DeleteMediaFileReason.Manual), Times.Once());
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_episodeFile.Path, It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_chapterFile, DeleteMediaFileReason.Manual), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_chapterFile.Path, It.IsAny<string>()), Times.Never());
         }
 
         [Test]
-        public void should_delete_from_db_if_episode_file_does_not_exist()
+        public void should_delete_from_db_if_chapter_file_does_not_exist()
         {
             GivenRootFolderExists();
             GivenRootFolderHasFolders();
             GivenSeriesFolderExists();
 
-            Subject.DeleteEpisodeFile(_series, _episodeFile);
+            Subject.DeleteChapterFile(_series, _chapterFile);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_episodeFile, DeleteMediaFileReason.Manual), Times.Once());
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_episodeFile.Path, It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_chapterFile, DeleteMediaFileReason.Manual), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_chapterFile.Path, It.IsAny<string>()), Times.Never());
         }
 
         [Test]
-        public void should_delete_from_disk_and_db_if_episode_file_exists()
+        public void should_delete_from_disk_and_db_if_chapter_file_exists()
         {
             GivenRootFolderExists();
             GivenRootFolderHasFolders();
             GivenSeriesFolderExists();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.FileExists(_episodeFile.Path))
+                  .Setup(s => s.FileExists(_chapterFile.Path))
                   .Returns(true);
 
-            Subject.DeleteEpisodeFile(_series, _episodeFile);
+            Subject.DeleteChapterFile(_series, _chapterFile);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_episodeFile.Path, "Series Title"), Times.Once());
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_episodeFile, DeleteMediaFileReason.Manual), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_chapterFile.Path, "Series Title"), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_chapterFile, DeleteMediaFileReason.Manual), Times.Once());
         }
 
         [Test]
-        public void should_handle_error_deleting_episode_file()
+        public void should_handle_error_deleting_chapter_file()
         {
             GivenRootFolderExists();
             GivenRootFolderHasFolders();
             GivenSeriesFolderExists();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.FileExists(_episodeFile.Path))
+                  .Setup(s => s.FileExists(_chapterFile.Path))
                   .Returns(true);
 
             Mocker.GetMock<IRecycleBinProvider>()
-                  .Setup(s => s.DeleteFile(_episodeFile.Path, "Series Title"))
+                  .Setup(s => s.DeleteFile(_chapterFile.Path, "Series Title"))
                   .Throws(new IOException());
 
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteEpisodeFile(_series, _episodeFile));
+            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteChapterFile(_series, _chapterFile));
 
             ExceptionVerification.ExpectedErrors(1);
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_episodeFile.Path, "Series Title"), Times.Once());
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_episodeFile, DeleteMediaFileReason.Manual), Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_chapterFile.Path, "Series Title"), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_chapterFile, DeleteMediaFileReason.Manual), Times.Never());
         }
     }
 }

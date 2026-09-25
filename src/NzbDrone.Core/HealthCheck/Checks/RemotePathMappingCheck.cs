@@ -21,7 +21,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(ProviderUpdatedEvent<IDownloadClient>))]
     [CheckOn(typeof(ProviderDeletedEvent<IDownloadClient>))]
     [CheckOn(typeof(ModelEvent<RemotePathMapping>))]
-    [CheckOn(typeof(EpisodeImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
+    [CheckOn(typeof(ChapterImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RemotePathMappingCheck : HealthCheckBase, IProvideHealthCheck
     {
         private readonly IDiskProvider _diskProvider;
@@ -189,14 +189,14 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 return new HealthCheck(GetType());
             }
 
-            if (message is EpisodeImportFailedEvent failureMessage)
+            if (message is ChapterImportFailedEvent failureMessage)
             {
                 // if we can see the file exists but the import failed then likely a permissions issue
-                if (failureMessage.EpisodeInfo != null)
+                if (failureMessage.ChapterInfo != null)
                 {
-                    var episodePath = failureMessage.EpisodeInfo.Path;
+                    var chapterPath = failureMessage.ChapterInfo.Path;
 
-                    if (_diskProvider.FileExists(episodePath))
+                    if (_diskProvider.FileExists(chapterPath))
                     {
                         return new HealthCheck(GetType(),
                             HealthCheckResult.Error,
@@ -205,13 +205,13 @@ namespace NzbDrone.Core.HealthCheck.Checks
                                 "RemotePathMappingDownloadPermissionsEpisodeHealthCheckMessage",
                                 new Dictionary<string, object>
                                 {
-                                    { "path", episodePath }
+                                    { "path", chapterPath }
                                 }),
                             "#permissions-error");
                     }
 
-                    // If the file doesn't exist but EpisodeInfo is not null then the message is coming from
-                    // ImportApprovedEpisodes and the file must have been removed part way through processing
+                    // If the file doesn't exist but ChapterInfo is not null then the message is coming from
+                    // ImportApprovedChapters and the file must have been removed part way through processing
                     return new HealthCheck(GetType(),
                         HealthCheckResult.Error,
                         HealthCheckReason.RemotePathMappingFileRemoved,
@@ -219,12 +219,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
                             "RemotePathMappingFileRemovedHealthCheckMessage",
                             new Dictionary<string, object>
                             {
-                                { "path", episodePath }
+                                { "path", chapterPath }
                             }),
                         "#remote-path-file-removed");
                 }
 
-                // If the previous case did not match then the failure occurred in DownloadedEpisodeImportService,
+                // If the previous case did not match then the failure occurred in DownloadedChapterImportService,
                 // while trying to locate the files reported by the download client
                 // Only check clients not in failure status, those get another message
                 var client = _downloadClientProvider.GetDownloadClients(true).FirstOrDefault(x => x.Definition.Name == failureMessage.DownloadClientInfo.Name);
@@ -246,8 +246,8 @@ namespace NzbDrone.Core.HealthCheck.Checks
                         return new HealthCheck(
                             GetType(),
                             HealthCheckResult.Error,
-                            HealthCheckReason.RemotePathMappingImportEpisodeFailed,
-                            _localizationService.GetLocalizedString("RemotePathMappingImportEpisodeFailedHealthCheckMessage"),
+                            HealthCheckReason.RemotePathMappingImportChapterFailed,
+                            _localizationService.GetLocalizedString("RemotePathMappingImportChapterFailedHealthCheckMessage"),
                             "#remote-path-import-failed");
                     }
 

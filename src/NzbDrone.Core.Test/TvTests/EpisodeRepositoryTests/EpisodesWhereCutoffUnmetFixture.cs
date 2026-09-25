@@ -12,16 +12,16 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWhereCutoffUnmetFixture : DbTest<EpisodeRepository, Episode>
+    public class ChaptersWhereCutoffUnmetFixture : DbTest<ChapterRepository, Chapter>
     {
         private Series _monitoredSeries;
         private Series _unmonitoredSeries;
-        private PagingSpec<Episode> _pagingSpec;
+        private PagingSpec<Chapter> _pagingSpec;
         private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
-        private List<Episode> _unreleasedEpisodes;
+        private List<Chapter> _unreleasedChapters;
 
         [SetUp]
         public void Setup()
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _monitoredSeries.Id = Db.Insert(_monitoredSeries).Id;
             _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
 
-            _pagingSpec = new PagingSpec<Episode>
+            _pagingSpec = new PagingSpec<Chapter>
                               {
                                   Page = 1,
                                   PageSize = 10,
@@ -72,15 +72,15 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                         new QualitiesBelowCutoff(profile.Id, new[] { Quality.SDTV.Id })
                                     };
 
-            var qualityMetLanguageUnmet = new EpisodeFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
-            var qualityMetLanguageMet = new EpisodeFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
-            var qualityMetLanguageExceed = new EpisodeFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
-            var qualityUnmetLanguageUnmet = new EpisodeFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.English } };
-            var qualityUnmetLanguageMet = new EpisodeFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.Spanish } };
-            var qualityUnmetLanguageExceed = new EpisodeFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.French } };
-            var qualityRawHDLanguageUnmet = new EpisodeFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.English } };
-            var qualityRawHDLanguageMet = new EpisodeFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityRawHDLanguageExceed = new EpisodeFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.French } };
+            var qualityMetLanguageUnmet = new ChapterFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
+            var qualityMetLanguageMet = new ChapterFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
+            var qualityMetLanguageExceed = new ChapterFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
+            var qualityUnmetLanguageUnmet = new ChapterFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.English } };
+            var qualityUnmetLanguageMet = new ChapterFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.Spanish } };
+            var qualityUnmetLanguageExceed = new ChapterFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.French } };
+            var qualityRawHDLanguageUnmet = new ChapterFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.English } };
+            var qualityRawHDLanguageMet = new ChapterFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.Spanish } };
+            var qualityRawHDLanguageExceed = new ChapterFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.French } };
 
             var fileRepository = Mocker.Resolve<MediaFileRepository>();
 
@@ -94,48 +94,48 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             qualityRawHDLanguageMet = fileRepository.Insert(qualityRawHDLanguageMet);
             qualityRawHDLanguageExceed = fileRepository.Insert(qualityRawHDLanguageExceed);
 
-            var monitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(4)
+            var monitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
+                                           .With(e => e.ChapterFileId = qualityUnmetLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
-                                           .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
+                                           .With(e => e.ChapterFileId = qualityMetLanguageMet.Id)
                                            .TheNext(1)
-                                           .With(e => e.EpisodeFileId = qualityRawHDLanguageExceed.Id)
+                                           .With(e => e.ChapterFileId = qualityRawHDLanguageExceed.Id)
                                            .TheLast(1)
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var unmonitoredSeriesChapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityRawHDLanguageUnmet.Id)
+                                           .With(e => e.ChapterFileId = qualityRawHDLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
-                                           .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
+                                           .With(e => e.ChapterFileId = qualityMetLanguageMet.Id)
                                            .TheLast(1)
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            _unreleasedEpisodes             = Builder<Episode>.CreateListOfSize(1)
+            _unreleasedChapters             = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
                                            .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
+                                           .With(e => e.ChapterFileId = qualityUnmetLanguageUnmet.Id)
                                            .Build()
                                            .ToList();
 
-            Db.InsertMany(monitoredSeriesEpisodes);
-            Db.InsertMany(unmonitoredSeriesEpisodes);
+            Db.InsertMany(monitoredSeriesChapters);
+            Db.InsertMany(unmonitoredSeriesChapters);
         }
 
         private void GivenMonitoredFilterExpression()
@@ -149,46 +149,46 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_include_episodes_where_cutoff_has_not_be_met()
+        public void should_include_chapters_where_cutoff_has_not_be_met()
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
-            spec.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
+            spec.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.SDTV);
         }
 
         [Test]
-        public void should_only_contain_monitored_episodes()
+        public void should_only_contain_monitored_chapters()
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
             spec.Records.Should().OnlyContain(e => e.Monitored);
         }
 
         [Test]
-        public void should_only_contain_episode_with_monitored_series()
+        public void should_only_contain_chapter_with_monitored_series()
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
             spec.Records.Should().OnlyContain(e => e.Series.Monitored);
         }
 
         [Test]
-        public void should_contain_unreleased_episodes_if_file_does_not_meet_cutoff()
+        public void should_contain_unreleased_chapters_if_file_does_not_meet_cutoff()
         {
-            Db.InsertMany(_unreleasedEpisodes);
+            Db.InsertMany(_unreleasedChapters);
 
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Series.Monitored);
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int> { 10 });
+            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int> { 10 });
 
             result.Records.Should().NotBeEmpty();
             result.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
@@ -210,10 +210,10 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.SDTV.Id });
+            var result = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.SDTV.Id });
 
             result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
+            result.Records.Should().OnlyContain(e => e.ChapterFile.Value.Quality.Quality == Quality.SDTV);
         }
 
         [Test]
@@ -221,9 +221,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withEmpty = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int>(), new List<int>());
+            var withEmpty = Subject.ChaptersWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int>(), new List<int>());
 
-            var freshSpec = new PagingSpec<Episode>
+            var freshSpec = new PagingSpec<Chapter>
             {
                 Page = 1,
                 PageSize = 10,
@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Series.Monitored == true);
-            var withNull = Subject.EpisodesWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
+            var withNull = Subject.ChaptersWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);
         }

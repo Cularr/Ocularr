@@ -39,27 +39,27 @@ namespace Sonarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> episodeIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> chapterIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var queue = _queueService.GetQueue();
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = queue.Concat(pending);
             var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
+            var includeChapters = includeSubresources.Contains(QueueSubresource.Chapters);
 
             if (seriesId.HasValue)
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeEpisodes));
+                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeChapters));
             }
 
-            if (episodeIds.Any())
+            if (chapterIds.Any())
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Episodes.Any() &&
-                                            episodeIds.IntersectBy(e => e, q.Episodes, e => e.Id, null).Any())
-                    .ToResource(includeSeries, includeEpisodes));
+                return TypedResults.Ok(fullQueue.Where(q => q.Chapters.Any() &&
+                                            chapterIds.IntersectBy(e => e, q.Chapters, e => e.Id, null).Any())
+                    .ToResource(includeSeries, includeChapters));
             }
 
-            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeEpisodes));
+            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeChapters));
         }
 
         [NonAction]

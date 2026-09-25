@@ -17,14 +17,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemovePendingObsoleteFixture : CoreTest<PendingReleaseService>
     {
         private List<PendingRelease> _pending;
-        private Episode _episode;
+        private Chapter _chapter;
 
         [SetUp]
         public void Setup()
         {
             _pending = new List<PendingRelease>();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                                        .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()
@@ -44,21 +44,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { new Series() });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Episode> { _episode } });
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>()))
+                  .Returns(new RemoteChapter { Chapters = new List<Chapter> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null))
-                  .Returns(new List<Episode> { _episode });
+                  .Setup(s => s.GetChapters(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null))
+                  .Returns(new List<Chapter> { _chapter });
         }
 
-        private void AddPending(int id, int volumeNumber, int[] episodes)
+        private void AddPending(int id, int volumeNumber, int[] chapters)
         {
             _pending.Add(new PendingRelease
              {
                  Id = id,
                  Title = "Series.Title.S01E05.abc-Sonarr",
-                 ParsedEpisodeInfo = new ParsedEpisodeInfo { VolumeNumber = volumeNumber, EpisodeNumbers = episodes },
+                 ParsedChapterInfo = new ParsedChapterInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters },
                  Release = Builder<ReleaseInfo>.CreateNew().Build()
              });
         }
@@ -71,9 +71,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_same_release()
         {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 3 });
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 3 });
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _episode.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _chapter.Id));
 
             InitializeReleases();
             Subject.RemovePendingQueueItemsObsolete(queueId);
@@ -84,12 +84,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_multiple_releases_release()
         {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, volumeNumber: 2, episodes: new[] { 2 });
-            AddPending(id: 3, volumeNumber: 2, episodes: new[] { 3 });
-            AddPending(id: 4, volumeNumber: 2, episodes: new[] { 3 });
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 2, volumeNumber: 2, chapters: new[] { 2 });
+            AddPending(id: 3, volumeNumber: 2, chapters: new[] { 3 });
+            AddPending(id: 4, volumeNumber: 2, chapters: new[] { 3 });
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 3, _episode.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 3, _chapter.Id));
 
             InitializeReleases();
             Subject.RemovePendingQueueItemsObsolete(queueId);
@@ -100,28 +100,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_not_remove_different_volume()
         {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 3, volumeNumber: 3, episodes: new[] { 1 });
-            AddPending(id: 4, volumeNumber: 3, episodes: new[] { 1 });
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 2, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 3, volumeNumber: 3, chapters: new[] { 1 });
+            AddPending(id: 4, volumeNumber: 3, chapters: new[] { 1 });
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _episode.Id));
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItemsObsolete(queueId);
-
-            AssertRemoved(1, 2);
-        }
-
-        [Test]
-        public void should_not_remove_different_episodes()
-        {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 3, volumeNumber: 2, episodes: new[] { 2 });
-            AddPending(id: 4, volumeNumber: 2, episodes: new[] { 3 });
-
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _episode.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _chapter.Id));
 
             InitializeReleases();
             Subject.RemovePendingQueueItemsObsolete(queueId);
@@ -130,12 +114,28 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_multiepisodes()
+        public void should_not_remove_different_chapters()
         {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, volumeNumber: 2, episodes: new[] { 1, 2 });
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 2, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 3, volumeNumber: 2, chapters: new[] { 2 });
+            AddPending(id: 4, volumeNumber: 2, chapters: new[] { 3 });
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _episode.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _chapter.Id));
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItemsObsolete(queueId);
+
+            AssertRemoved(1, 2);
+        }
+
+        [Test]
+        public void should_not_remove_multichapters()
+        {
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 2, volumeNumber: 2, chapters: new[] { 1, 2 });
+
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _chapter.Id));
 
             InitializeReleases();
             Subject.RemovePendingQueueItemsObsolete(queueId);
@@ -144,12 +144,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_singleepisodes()
+        public void should_not_remove_singlechapters()
         {
-            AddPending(id: 1, volumeNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, volumeNumber: 2, episodes: new[] { 1, 2 });
+            AddPending(id: 1, volumeNumber: 2, chapters: new[] { 1 });
+            AddPending(id: 2, volumeNumber: 2, chapters: new[] { 1, 2 });
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 2, _episode.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 2, _chapter.Id));
 
             InitializeReleases();
             Subject.RemovePendingQueueItemsObsolete(queueId);

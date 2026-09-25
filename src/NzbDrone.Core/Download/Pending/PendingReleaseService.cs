@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Download.Pending
         void Add(DownloadDecision decision, PendingReleaseReason reason);
         void AddMany(List<Tuple<DownloadDecision, PendingReleaseReason>> decisions);
         List<ReleaseInfo> GetPending();
-        List<RemoteEpisode> GetPendingRemoteEpisodes(int seriesId);
+        List<RemoteChapter> GetPendingRemoteChapters(int seriesId);
         List<Queue.Queue> GetPendingQueue();
         Queue.Queue FindPendingQueueItem(int queueId);
         void RemovePendingQueueItems(int queueId);
-        RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds);
+        RemoteChapter OldestPendingRelease(int seriesId, int[] chapterIds);
         List<Queue.Queue> GetPendingQueueObsolete();
         Queue.Queue FindPendingQueueItemObsolete(int queueId);
         void RemovePendingQueueItemsObsolete(int queueId);
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Download.Pending
                                          IHandle<SeriesEditedEvent>,
                                          IHandle<SeriesUpdatedEvent>,
                                          IHandle<SeriesDeletedEvent>,
-                                         IHandle<EpisodeGrabbedEvent>,
+                                         IHandle<ChapterGrabbedEvent>,
                                          IHandle<RssSyncCompleteEvent>,
                                          IHandle<QualityProfileUpdatedEvent>,
                                          IHandle<ConfigSavedEvent>,
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Download.Pending
         private readonly ITaskManager _taskManager;
         private readonly IConfigService _configService;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteChapterAggregationService _aggregationService;
         private readonly IDownloadClientFactory _downloadClientFactory;
         private readonly IIndexerFactory _indexerFactory;
         private readonly IEventAggregator _eventAggregator;
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Download.Pending
                                     ITaskManager taskManager,
                                     IConfigService configService,
                                     ICustomFormatCalculationService formatCalculator,
-                                    IRemoteEpisodeAggregationService aggregationService,
+                                    IRemoteChapterAggregationService aggregationService,
                                     IDownloadClientFactory downloadClientFactory,
                                     IIndexerFactory indexerFactory,
                                     IEventAggregator eventAggregator,
@@ -101,26 +101,26 @@ namespace NzbDrone.Core.Download.Pending
 
         public void AddMany(List<Tuple<DownloadDecision, PendingReleaseReason>> decisions)
         {
-            foreach (var seriesDecisions in decisions.GroupBy(v => v.Item1.RemoteEpisode.Series.Id))
+            foreach (var seriesDecisions in decisions.GroupBy(v => v.Item1.RemoteChapter.Series.Id))
             {
-                var series = seriesDecisions.First().Item1.RemoteEpisode.Series;
+                var series = seriesDecisions.First().Item1.RemoteChapter.Series;
                 var alreadyPending = _pendingReleases.Where(p => p.SeriesId == series.Id).SelectList(s => s.Clone());
 
-                // TODO: Do we need IncludeRemoteEpisodes?
-                alreadyPending = IncludeRemoteEpisodes(alreadyPending, seriesDecisions.ToDictionaryIgnoreDuplicates(v => v.Item1.RemoteEpisode.Release.Title, v => v.Item1.RemoteEpisode));
-                var alreadyPendingByEpisode = CreateEpisodeLookup(alreadyPending);
+                // TODO: Do we need IncludeRemoteChapters?
+                alreadyPending = IncludeRemoteChapters(alreadyPending, seriesDecisions.ToDictionaryIgnoreDuplicates(v => v.Item1.RemoteChapter.Release.Title, v => v.Item1.RemoteChapter));
+                var alreadyPendingByChapter = CreateChapterLookup(alreadyPending);
 
                 foreach (var pair in seriesDecisions)
                 {
                     var decision = pair.Item1;
                     var reason = pair.Item2;
 
-                    var episodeIds = decision.RemoteEpisode.Episodes.Select(e => e.Id);
+                    var chapterIds = decision.RemoteChapter.Chapters.Select(e => e.Id);
 
-                    var existingReports = episodeIds.SelectMany(v => alreadyPendingByEpisode[v])
+                    var existingReports = chapterIds.SelectMany(v => alreadyPendingByChapter[v])
                                                     .Distinct().ToList();
 
-                    var matchingReports = existingReports.Where(MatchingReleasePredicate(decision.RemoteEpisode.Release)).ToList();
+                    var matchingReports = existingReports.Where(MatchingReleasePredicate(decision.RemoteChapter.Release)).ToList();
 
                     if (matchingReports.Any())
                     {
@@ -130,36 +130,36 @@ namespace NzbDrone.Core.Download.Pending
                         {
                             if (matchingReport.Reason == PendingReleaseReason.DownloadClientUnavailable)
                             {
-                                _logger.Debug("The release {0} is already pending with reason {1}, not changing reason", decision.RemoteEpisode, matchingReport.Reason);
+                                _logger.Debug("The release {0} is already pending with reason {1}, not changing reason", decision.RemoteChapter, matchingReport.Reason);
                             }
                             else
                             {
-                                _logger.Debug("The release {0} is already pending with reason {1}, changing to {2}", decision.RemoteEpisode, matchingReport.Reason, reason);
+                                _logger.Debug("The release {0} is already pending with reason {1}, changing to {2}", decision.RemoteChapter, matchingReport.Reason, reason);
                                 matchingReport.Reason = reason;
                                 _repository.Update(matchingReport);
                             }
                         }
                         else
                         {
-                            _logger.Debug("The release {0} is already pending with reason {1}, not adding again", decision.RemoteEpisode, reason);
+                            _logger.Debug("The release {0} is already pending with reason {1}, not adding again", decision.RemoteChapter, reason);
                         }
 
                         if (matchingReports.Count > 1)
                         {
-                            _logger.Debug("The release {0} had {1} duplicate pending, removing duplicates.", decision.RemoteEpisode, matchingReports.Count - 1);
+                            _logger.Debug("The release {0} had {1} duplicate pending, removing duplicates.", decision.RemoteChapter, matchingReports.Count - 1);
 
                             foreach (var duplicate in matchingReports.Skip(1))
                             {
                                 _repository.Delete(duplicate.Id);
                                 alreadyPending.Remove(duplicate);
-                                alreadyPendingByEpisode = CreateEpisodeLookup(alreadyPending);
+                                alreadyPendingByChapter = CreateChapterLookup(alreadyPending);
                             }
                         }
 
                         continue;
                     }
 
-                    _logger.Debug("Adding release {0} to pending releases with reason {1}", decision.RemoteEpisode, reason);
+                    _logger.Debug("Adding release {0} to pending releases with reason {1}", decision.RemoteChapter, reason);
                     Insert(decision, reason);
                 }
             }
@@ -186,9 +186,9 @@ namespace NzbDrone.Core.Download.Pending
             return releases;
         }
 
-        public List<RemoteEpisode> GetPendingRemoteEpisodes(int seriesId)
+        public List<RemoteChapter> GetPendingRemoteChapters(int seriesId)
         {
-            return _pendingReleases.Where(p => p.SeriesId == seriesId).Select(p => p.RemoteEpisode).ToList();
+            return _pendingReleases.Where(p => p.SeriesId == seriesId).Select(p => p.RemoteChapter).ToList();
         }
 
         public List<Queue.Queue> GetPendingQueue()
@@ -199,22 +199,22 @@ namespace NzbDrone.Core.Download.Pending
 
             foreach (var pendingRelease in pendingReleases)
             {
-                if (pendingRelease.RemoteEpisode.Episodes.Empty())
+                if (pendingRelease.RemoteChapter.Chapters.Empty())
                 {
-                    var noEpisodeItem = GetQueueItem(pendingRelease, nextRssSync, []);
+                    var noChapterItem = GetQueueItem(pendingRelease, nextRssSync, []);
 
-                    noEpisodeItem.ErrorMessage = "Unable to find matching episode(s)";
+                    noChapterItem.ErrorMessage = "Unable to find matching chapter(s)";
 
-                    queued.Add(noEpisodeItem);
+                    queued.Add(noChapterItem);
 
                     continue;
                 }
 
-                queued.Add(GetQueueItem(pendingRelease, nextRssSync, pendingRelease.RemoteEpisode.Episodes));
+                queued.Add(GetQueueItem(pendingRelease, nextRssSync, pendingRelease.RemoteChapter.Chapters));
             }
 
-            // Return best quality release for each episode group, this may result in multiple for the same episode if the episodes in each release differ
-            var deduped = queued.Where(q => q.Episodes.Any()).GroupBy(q => q.Episodes.Select(e => e.Id)).Select(g =>
+            // Return best quality release for each chapter group, this may result in multiple for the same chapter if the chapters in each release differ
+            var deduped = queued.Where(q => q.Chapters.Any()).GroupBy(q => q.Chapters.Select(e => e.Id)).Select(g =>
             {
                 var series = g.First().Series;
 
@@ -234,27 +234,27 @@ namespace NzbDrone.Core.Download.Pending
 
             foreach (var pendingRelease in pendingReleases)
             {
-                if (pendingRelease.RemoteEpisode.Episodes.Empty())
+                if (pendingRelease.RemoteChapter.Chapters.Empty())
                 {
-                    var noEpisodeItem = GetQueueItem(pendingRelease, nextRssSync, (Episode)null);
+                    var noChapterItem = GetQueueItem(pendingRelease, nextRssSync, (Chapter)null);
 
-                    noEpisodeItem.ErrorMessage = "Unable to find matching episode(s)";
+                    noChapterItem.ErrorMessage = "Unable to find matching chapter(s)";
 
-                    queued.Add(noEpisodeItem);
+                    queued.Add(noChapterItem);
 
                     continue;
                 }
 
-                foreach (var episode in pendingRelease.RemoteEpisode.Episodes)
+                foreach (var chapter in pendingRelease.RemoteChapter.Chapters)
                 {
-                    queued.Add(GetQueueItem(pendingRelease, nextRssSync, episode));
+                    queued.Add(GetQueueItem(pendingRelease, nextRssSync, chapter));
                 }
             }
 
 #pragma warning disable CS0612
 
-            // Return best quality release for each episode
-            var deduped = queued.Where(q => q.Episode != null).GroupBy(q => q.Episode.Id).Select(g =>
+            // Return best quality release for each chapter
+            var deduped = queued.Where(q => q.Chapter != null).GroupBy(q => q.Chapter.Id).Select(g =>
             {
                 var series = g.First().Series;
 
@@ -283,8 +283,8 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedEpisodeInfo.VolumeNumber == targetItem.ParsedEpisodeInfo.VolumeNumber &&
-                     c.ParsedEpisodeInfo.EpisodeNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.EpisodeNumbers));
+                c => c.ParsedChapterInfo.VolumeNumber == targetItem.ParsedChapterInfo.VolumeNumber &&
+                     c.ParsedChapterInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedChapterInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
         }
@@ -295,26 +295,26 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedEpisodeInfo.VolumeNumber == targetItem.ParsedEpisodeInfo.VolumeNumber &&
-                     c.ParsedEpisodeInfo.EpisodeNumbers.SequenceEqual(targetItem.ParsedEpisodeInfo.EpisodeNumbers));
+                c => c.ParsedChapterInfo.VolumeNumber == targetItem.ParsedChapterInfo.VolumeNumber &&
+                     c.ParsedChapterInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedChapterInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
         }
 
-        public RemoteEpisode OldestPendingRelease(int seriesId, int[] episodeIds)
+        public RemoteChapter OldestPendingRelease(int seriesId, int[] chapterIds)
         {
             var seriesReleases = GetPendingReleases(seriesId);
 
-            return seriesReleases.Select(r => r.RemoteEpisode)
-                                 .Where(r => r.Episodes.Select(e => e.Id).Intersect(episodeIds).Any())
+            return seriesReleases.Select(r => r.RemoteChapter)
+                                 .Where(r => r.Chapters.Select(e => e.Id).Intersect(chapterIds).Any())
                                  .MaxBy(p => p.Release.AgeHours);
         }
 
-        private ILookup<int, PendingRelease> CreateEpisodeLookup(IEnumerable<PendingRelease> alreadyPending)
+        private ILookup<int, PendingRelease> CreateChapterLookup(IEnumerable<PendingRelease> alreadyPending)
         {
-            return alreadyPending.SelectMany(v => v.RemoteEpisode.Episodes
-                                                   .Select(d => new { Episode = d, PendingRelease = v }))
-                                 .ToLookup(v => v.Episode.Id, v => v.PendingRelease);
+            return alreadyPending.SelectMany(v => v.RemoteChapter.Chapters
+                                                   .Select(d => new { Chapter = d, PendingRelease = v }))
+                                 .ToLookup(v => v.Chapter.Id, v => v.PendingRelease);
         }
 
         private List<ReleaseInfo> FilterBlockedIndexers(List<ReleaseInfo> releases)
@@ -334,15 +334,15 @@ namespace NzbDrone.Core.Download.Pending
             return _pendingReleases.Where(p => p.SeriesId == seriesId).ToList();
         }
 
-        private List<PendingRelease> IncludeRemoteEpisodes(List<PendingRelease> releases, Dictionary<string, RemoteEpisode> knownRemoteEpisodes = null)
+        private List<PendingRelease> IncludeRemoteChapters(List<PendingRelease> releases, Dictionary<string, RemoteChapter> knownRemoteChapters = null)
         {
             var result = new List<PendingRelease>();
 
             var seriesMap = new Dictionary<int, Series>();
 
-            if (knownRemoteEpisodes != null)
+            if (knownRemoteChapters != null)
             {
-                foreach (var series in knownRemoteEpisodes.Values.Select(v => v.Series))
+                foreach (var series in knownRemoteChapters.Values.Select(v => v.Series))
                 {
                     seriesMap.TryAdd(series.Id, series);
                 }
@@ -364,50 +364,50 @@ namespace NzbDrone.Core.Download.Pending
                 }
 
                 // Languages will be empty if added before upgrading to v4, reparsing the languages if they're empty will set it to Unknown or better.
-                if (release.ParsedEpisodeInfo.Languages.Empty())
+                if (release.ParsedChapterInfo.Languages.Empty())
                 {
-                    release.ParsedEpisodeInfo.Languages = LanguageParser.ParseLanguages(release.Title);
+                    release.ParsedChapterInfo.Languages = LanguageParser.ParseLanguages(release.Title);
                 }
 
-                release.RemoteEpisode = new RemoteEpisode
+                release.RemoteChapter = new RemoteChapter
                 {
                     Series = series,
                     SeriesMatchType = release.AdditionalInfo?.SeriesMatchType ?? SeriesMatchType.Unknown,
                     ReleaseSource = release.AdditionalInfo?.ReleaseSource ?? ReleaseSourceType.Unknown,
-                    ParsedEpisodeInfo = release.ParsedEpisodeInfo,
+                    ParsedChapterInfo = release.ParsedChapterInfo,
                     Release = release.Release
                 };
 
-                if (knownRemoteEpisodes != null && knownRemoteEpisodes.TryGetValue(release.Release.Title, out var knownRemoteEpisode))
+                if (knownRemoteChapters != null && knownRemoteChapters.TryGetValue(release.Release.Title, out var knownRemoteChapter))
                 {
-                    release.RemoteEpisode.MappedVolumeNumber = knownRemoteEpisode.MappedVolumeNumber;
-                    release.RemoteEpisode.Episodes = knownRemoteEpisode.Episodes;
+                    release.RemoteChapter.MappedVolumeNumber = knownRemoteChapter.MappedVolumeNumber;
+                    release.RemoteChapter.Chapters = knownRemoteChapter.Chapters;
                 }
-                else if (ValidateParsedEpisodeInfo.ValidateForSeriesType(release.ParsedEpisodeInfo, series))
+                else if (ValidateParsedChapterInfo.ValidateForSeriesType(release.ParsedChapterInfo, series))
                 {
                     try
                     {
-                        var remoteEpisode = _parsingService.Map(release.ParsedEpisodeInfo, series);
+                        var remoteChapter = _parsingService.Map(release.ParsedChapterInfo, series);
 
-                        release.RemoteEpisode.MappedVolumeNumber = remoteEpisode.MappedVolumeNumber;
-                        release.RemoteEpisode.Episodes = remoteEpisode.Episodes;
+                        release.RemoteChapter.MappedVolumeNumber = remoteChapter.MappedVolumeNumber;
+                        release.RemoteChapter.Chapters = remoteChapter.Chapters;
                     }
                     catch (InvalidOperationException ex)
                     {
                         _logger.Debug(ex, ex.Message);
 
-                        release.RemoteEpisode.MappedVolumeNumber = release.ParsedEpisodeInfo.VolumeNumber;
-                        release.RemoteEpisode.Episodes = new List<Episode>();
+                        release.RemoteChapter.MappedVolumeNumber = release.ParsedChapterInfo.VolumeNumber;
+                        release.RemoteChapter.Chapters = new List<Chapter>();
                     }
                 }
                 else
                 {
-                    release.RemoteEpisode.MappedVolumeNumber = release.ParsedEpisodeInfo.VolumeNumber;
-                    release.RemoteEpisode.Episodes = new List<Episode>();
+                    release.RemoteChapter.MappedVolumeNumber = release.ParsedChapterInfo.VolumeNumber;
+                    release.RemoteChapter.Chapters = new List<Chapter>();
                 }
 
-                _aggregationService.Augment(release.RemoteEpisode);
-                release.RemoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(release.RemoteEpisode, release.Release.Size);
+                _aggregationService.Augment(release.RemoteChapter);
+                release.RemoteChapter.CustomFormats = _formatCalculator.ParseCustomFormat(release.RemoteChapter, release.Release.Size);
 
                 result.Add(release);
             }
@@ -415,9 +415,9 @@ namespace NzbDrone.Core.Download.Pending
             return result;
         }
 
-        private Queue.Queue GetQueueItem(PendingRelease pendingRelease, Lazy<DateTime> nextRssSync, List<Episode> episodes)
+        private Queue.Queue GetQueueItem(PendingRelease pendingRelease, Lazy<DateTime> nextRssSync, List<Chapter> chapters)
         {
-            var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteEpisode));
+            var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteChapter));
 
             if (ect < nextRssSync.Value)
             {
@@ -448,29 +448,29 @@ namespace NzbDrone.Core.Download.Pending
             var queue = new Queue.Queue
             {
                 Id = GetQueueId(pendingRelease),
-                Series = pendingRelease.RemoteEpisode.Series,
-                Episodes = episodes,
-                Languages = pendingRelease.RemoteEpisode.Languages,
-                Quality = pendingRelease.RemoteEpisode.ParsedEpisodeInfo.Quality,
+                Series = pendingRelease.RemoteChapter.Series,
+                Chapters = chapters,
+                Languages = pendingRelease.RemoteChapter.Languages,
+                Quality = pendingRelease.RemoteChapter.ParsedChapterInfo.Quality,
                 Title = pendingRelease.Title,
-                Size = pendingRelease.RemoteEpisode.Release.Size,
-                SizeLeft = pendingRelease.RemoteEpisode.Release.Size,
-                RemoteEpisode = pendingRelease.RemoteEpisode,
+                Size = pendingRelease.RemoteChapter.Release.Size,
+                SizeLeft = pendingRelease.RemoteChapter.Release.Size,
+                RemoteChapter = pendingRelease.RemoteChapter,
                 TimeLeft = timeLeft,
                 EstimatedCompletionTime = ect,
                 Added = pendingRelease.Added,
                 Status = Enum.TryParse(pendingRelease.Reason.ToString(), out QueueStatus outValue) ? outValue : QueueStatus.Unknown,
-                Protocol = pendingRelease.RemoteEpisode.Release.DownloadProtocol,
-                Indexer = pendingRelease.RemoteEpisode.Release.Indexer,
+                Protocol = pendingRelease.RemoteChapter.Release.DownloadProtocol,
+                Indexer = pendingRelease.RemoteChapter.Release.Indexer,
                 DownloadClient = downloadClientName
             };
 
             return queue;
         }
 
-        private Queue.Queue GetQueueItem(PendingRelease pendingRelease, Lazy<DateTime> nextRssSync, Episode episode)
+        private Queue.Queue GetQueueItem(PendingRelease pendingRelease, Lazy<DateTime> nextRssSync, Chapter chapter)
         {
-            var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteEpisode));
+            var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteChapter));
 
             if (ect < nextRssSync.Value)
             {
@@ -500,25 +500,25 @@ namespace NzbDrone.Core.Download.Pending
 
             var queue = new Queue.Queue
             {
-                Id = GetQueueId(pendingRelease, episode),
-                Series = pendingRelease.RemoteEpisode.Series,
+                Id = GetQueueId(pendingRelease, chapter),
+                Series = pendingRelease.RemoteChapter.Series,
 
 #pragma warning disable CS0612
-                Episode = episode,
+                Chapter = chapter,
 #pragma warning restore CS0612
 
-                Languages = pendingRelease.RemoteEpisode.Languages,
-                Quality = pendingRelease.RemoteEpisode.ParsedEpisodeInfo.Quality,
+                Languages = pendingRelease.RemoteChapter.Languages,
+                Quality = pendingRelease.RemoteChapter.ParsedChapterInfo.Quality,
                 Title = pendingRelease.Title,
-                Size = pendingRelease.RemoteEpisode.Release.Size,
-                SizeLeft = pendingRelease.RemoteEpisode.Release.Size,
-                RemoteEpisode = pendingRelease.RemoteEpisode,
+                Size = pendingRelease.RemoteChapter.Release.Size,
+                SizeLeft = pendingRelease.RemoteChapter.Release.Size,
+                RemoteChapter = pendingRelease.RemoteChapter,
                 TimeLeft = timeLeft,
                 EstimatedCompletionTime = ect,
                 Added = pendingRelease.Added,
                 Status = Enum.TryParse(pendingRelease.Reason.ToString(), out QueueStatus outValue) ? outValue : QueueStatus.Unknown,
-                Protocol = pendingRelease.RemoteEpisode.Release.DownloadProtocol,
-                Indexer = pendingRelease.RemoteEpisode.Release.Indexer,
+                Protocol = pendingRelease.RemoteChapter.Release.DownloadProtocol,
+                Indexer = pendingRelease.RemoteChapter.Release.Indexer,
                 DownloadClient = downloadClientName
             };
 
@@ -529,16 +529,16 @@ namespace NzbDrone.Core.Download.Pending
         {
             _repository.Insert(new PendingRelease
             {
-                SeriesId = decision.RemoteEpisode.Series.Id,
-                ParsedEpisodeInfo = decision.RemoteEpisode.ParsedEpisodeInfo,
-                Release = decision.RemoteEpisode.Release,
-                Title = decision.RemoteEpisode.Release.Title,
+                SeriesId = decision.RemoteChapter.Series.Id,
+                ParsedChapterInfo = decision.RemoteChapter.ParsedChapterInfo,
+                Release = decision.RemoteChapter.Release,
+                Title = decision.RemoteChapter.Release.Title,
                 Added = DateTime.UtcNow,
                 Reason = reason,
                 AdditionalInfo = new PendingReleaseAdditionalInfo
                 {
-                    SeriesMatchType = decision.RemoteEpisode.SeriesMatchType,
-                    ReleaseSource = decision.RemoteEpisode.ReleaseSource
+                    SeriesMatchType = decision.RemoteChapter.SeriesMatchType,
+                    ReleaseSource = decision.RemoteChapter.ReleaseSource
                 }
             });
 
@@ -551,22 +551,22 @@ namespace NzbDrone.Core.Download.Pending
             _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
         }
 
-        private int GetDelay(RemoteEpisode remoteEpisode)
+        private int GetDelay(RemoteChapter remoteChapter)
         {
-            var delayProfile = _delayProfileService.AllForTags(remoteEpisode.Series.Tags).OrderBy(d => d.Order).First();
-            var delay = delayProfile.GetProtocolDelay(remoteEpisode.Release.DownloadProtocol);
+            var delayProfile = _delayProfileService.AllForTags(remoteChapter.Series.Tags).OrderBy(d => d.Order).First();
+            var delay = delayProfile.GetProtocolDelay(remoteChapter.Release.DownloadProtocol);
             var minimumAge = _configService.MinimumAge;
 
             return new[] { delay, minimumAge }.Max();
         }
 
-        private void RemoveGrabbed(RemoteEpisode remoteEpisode)
+        private void RemoveGrabbed(RemoteChapter remoteChapter)
         {
-            var pendingReleases = GetPendingReleases(remoteEpisode.Series.Id);
-            var episodeIds = remoteEpisode.Episodes.Select(e => e.Id);
+            var pendingReleases = GetPendingReleases(remoteChapter.Series.Id);
+            var chapterIds = remoteChapter.Chapters.Select(e => e.Id);
 
-            var existingReports = pendingReleases.Where(r => r.RemoteEpisode.Episodes.Select(e => e.Id)
-                                                             .Intersect(episodeIds)
+            var existingReports = pendingReleases.Where(r => r.RemoteChapter.Chapters.Select(e => e.Id)
+                                                             .Intersect(chapterIds)
                                                              .Any())
                                                              .ToList();
 
@@ -575,12 +575,12 @@ namespace NzbDrone.Core.Download.Pending
                 return;
             }
 
-            var profile = remoteEpisode.Series.QualityProfile;
+            var profile = remoteChapter.Series.QualityProfile;
 
             foreach (var existingReport in existingReports)
             {
-                var compare = new QualityModelComparer(profile).Compare(remoteEpisode.ParsedEpisodeInfo.Quality,
-                                                                        existingReport.RemoteEpisode.ParsedEpisodeInfo.Quality);
+                var compare = new QualityModelComparer(profile).Compare(remoteChapter.ParsedChapterInfo.Quality,
+                                                                        existingReport.RemoteChapter.ParsedChapterInfo.Quality);
 
                 // Only remove lower/equal quality pending releases
                 // It is safer to retry these releases on the next round than remove it and try to re-add it (if its still in the feed)
@@ -599,7 +599,7 @@ namespace NzbDrone.Core.Download.Pending
 
             foreach (var rejectedRelease in rejected)
             {
-                var matching = pending.Where(MatchingReleasePredicate(rejectedRelease.RemoteEpisode.Release));
+                var matching = pending.Where(MatchingReleasePredicate(rejectedRelease.RemoteChapter.Release));
 
                 foreach (var pendingRelease in matching)
                 {
@@ -616,7 +616,7 @@ namespace NzbDrone.Core.Download.Pending
 
         private PendingRelease FindPendingReleaseObsolete(int queueId)
         {
-            return GetPendingReleases().First(p => p.RemoteEpisode.Episodes.Any(e => queueId == GetQueueId(p, e)));
+            return GetPendingReleases().First(p => p.RemoteChapter.Chapters.Any(e => queueId == GetQueueId(p, e)));
         }
 
         private int GetQueueId(PendingRelease pendingRelease)
@@ -624,9 +624,9 @@ namespace NzbDrone.Core.Download.Pending
             return HashConverter.GetHashInt31(string.Format("pending-{0}", pendingRelease.Id));
         }
 
-        private int GetQueueId(PendingRelease pendingRelease, Episode episode)
+        private int GetQueueId(PendingRelease pendingRelease, Chapter chapter)
         {
-            return HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", pendingRelease.Id, episode?.Id ?? 0));
+            return HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", pendingRelease.Id, chapter?.Id ?? 0));
         }
 
         private int PrioritizeDownloadProtocol(Series series, DownloadProtocol downloadProtocol)
@@ -643,7 +643,7 @@ namespace NzbDrone.Core.Download.Pending
 
         private void UpdatePendingReleases()
         {
-            _pendingReleases = IncludeRemoteEpisodes(_repository.All().ToList());
+            _pendingReleases = IncludeRemoteChapters(_repository.All().ToList());
         }
 
         public void Handle(SeriesEditedEvent message)
@@ -662,9 +662,9 @@ namespace NzbDrone.Core.Download.Pending
             UpdatePendingReleases();
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(ChapterGrabbedEvent message)
         {
-            RemoveGrabbed(message.Episode);
+            RemoveGrabbed(message.Chapter);
             UpdatePendingReleases();
         }
 

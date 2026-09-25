@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
     public class History72
     {
-        public int EpisodeId { get; set; }
+        public int ChapterId { get; set; }
         public int SeriesId { get; set; }
         public string SourceTitle { get; set; }
         public string Quality { get; set; }

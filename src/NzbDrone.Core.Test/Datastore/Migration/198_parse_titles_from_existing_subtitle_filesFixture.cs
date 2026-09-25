@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].eng.forced.3.ass", "Name (2020)/Volume 1/Name (2020) - S01E20 - [AAC 2.0].mkv", null, 3)]
         [TestCase("Name (2020) - S01E20 - [AAC 2.0].fra.default.3.forced.ass", "Name (2020)/Volume 1/Name (2020) - S01E20 - [AAC 2.0].mkv", null, 3)]
         [TestCase("Name (2020) - Name.2020.S01E03.REAL.PROPER.1080p.HEVC.x265-MeGusta - 0609901d2ea34acd81c9030980406065.en.forced.srt", "Name (2020)/Volume 1/Name (2020) - Name.2020.S01E03.REAL.PROPER.1080p.HEVC.x265-MeGusta - 0609901d2ea34acd81c9030980406065.mkv", null, 0)]
-        public void should_process_file_with_missing_title(string subtitlePath, string episodePath, string title, int copy)
+        public void should_process_file_with_missing_title(string subtitlePath, string chapterPath, string title, int copy)
         {
             var now = DateTime.UtcNow;
 
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = subtitlePath,
                     Added = now,
                     LastUpdated = now,
@@ -58,10 +58,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     LanguageTags = new List<string> { "sdh" }.ToJson()
                 });
 
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
-                    RelativePath = episodePath,
+                    RelativePath = chapterPath,
                     Quality = new { }.ToJson(),
                     Size = 0,
                     DateAdded = now,
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     {
         public int Id { get; set; }
         public int SeriesId { get; set; }
-        public int? EpisodeFileId { get; set; }
+        public int? ChapterFileId { get; set; }
         public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }

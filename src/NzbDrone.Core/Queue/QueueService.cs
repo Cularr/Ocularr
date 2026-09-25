@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteEpisode?.Episodes != null && trackedDownload.RemoteEpisode.Episodes.Any())
+            if (trackedDownload.RemoteChapter?.Chapters != null && trackedDownload.RemoteChapter.Chapters.Any())
             {
-                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteEpisode.Episodes);
+                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteChapter.Chapters);
             }
             else
             {
@@ -55,15 +55,15 @@ namespace NzbDrone.Core.Queue
             }
         }
 
-        private Queue MapQueueItem(TrackedDownload trackedDownload, List<Episode> episodes)
+        private Queue MapQueueItem(TrackedDownload trackedDownload, List<Chapter> chapters)
         {
             var queue = new Queue
             {
-                Series = trackedDownload.RemoteEpisode?.Series,
-                VolumeNumber = trackedDownload.RemoteEpisode?.MappedVolumeNumber,
-                Episodes = episodes,
-                Languages = trackedDownload.RemoteEpisode?.Languages ?? new List<Language> { Language.Unknown },
-                Quality = trackedDownload.RemoteEpisode?.ParsedEpisodeInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Series = trackedDownload.RemoteChapter?.Series,
+                VolumeNumber = trackedDownload.RemoteChapter?.MappedVolumeNumber,
+                Chapters = chapters,
+                Languages = trackedDownload.RemoteChapter?.Languages ?? new List<Language> { Language.Unknown },
+                Quality = trackedDownload.RemoteChapter?.ParsedChapterInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = FileExtensions.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 SizeLeft = trackedDownload.DownloadItem.RemainingSize,
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Queue
                 TrackedDownloadState = trackedDownload.State,
                 StatusMessages = trackedDownload.StatusMessages.ToList(),
                 ErrorMessage = trackedDownload.DownloadItem.Message,
-                RemoteEpisode = trackedDownload.RemoteEpisode,
+                RemoteChapter = trackedDownload.RemoteChapter,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,
                 Protocol = trackedDownload.Protocol,
                 DownloadClient = trackedDownload.DownloadItem.DownloadClientInfo.Name,

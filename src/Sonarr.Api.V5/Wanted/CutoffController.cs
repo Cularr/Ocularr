@@ -6,31 +6,31 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Http;
 using Sonarr.Http.Extensions;
 
 namespace Sonarr.Api.V5.Wanted;
 
 [V5ApiController("wanted/cutoff")]
-public class CutoffController : EpisodeControllerWithSignalR
+public class CutoffController : ChapterControllerWithSignalR
 {
-    private readonly IEpisodeCutoffService _episodeCutoffService;
+    private readonly IChapterCutoffService _chapterCutoffService;
 
-    public CutoffController(IEpisodeCutoffService episodeCutoffService,
-                        IEpisodeService episodeService,
+    public CutoffController(IChapterCutoffService chapterCutoffService,
+                        IChapterService chapterService,
                         ISeriesService seriesService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
                         IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(chapterService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
-        _episodeCutoffService = episodeCutoffService;
+        _chapterCutoffService = chapterCutoffService;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<EpisodeResource>> GetCutoffUnmetEpisodes(
+    public Ok<PagingResource<ChapterResource>> GetCutoffUnmetChapters(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] List<int>? seriesIds = null,
@@ -40,16 +40,16 @@ public class CutoffController : EpisodeControllerWithSignalR
         [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
     {
-        var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+        var pagingResource = new PagingResource<ChapterResource>(paging);
+        var pagingSpec = pagingResource.MapToPagingSpec<ChapterResource, Chapter>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "episodes.releaseDateUtc",
-                "episodes.lastSearchTime",
+                "chapters.releaseDateUtc",
+                "chapters.lastSearchTime",
                 "series.sortTitle",
                 "quality"
             },
-            "episodes.releaseDateUtc",
+            "chapters.releaseDateUtc",
             SortDirection.Ascending);
 
         if (monitored)
@@ -77,10 +77,10 @@ public class CutoffController : EpisodeControllerWithSignalR
         }
 
         var includeSeries = includeSubresources.Contains(CutoffSubresource.Series);
-        var includeEpisodeFile = includeSubresources.Contains(CutoffSubresource.EpisodeFile);
+        var includeChapterFile = includeSubresources.Contains(CutoffSubresource.ChapterFile);
         var includeImages = includeSubresources.Contains(CutoffSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeCutoffService.EpisodesWhereCutoffUnmet(spec, seriesTags, quality), v => MapToResource(v, includeSeries, includeEpisodeFile, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _chapterCutoffService.ChaptersWhereCutoffUnmet(spec, seriesTags, quality), v => MapToResource(v, includeSeries, includeChapterFile, includeImages));
 
         return TypedResults.Ok(resource);
     }

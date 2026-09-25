@@ -8,10 +8,10 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class EpisodesRepositoryReadFixture : DbTest<EpisodeRepository, Episode>
+    public class ChaptersRepositoryReadFixture : DbTest<ChapterRepository, Chapter>
     {
         private Series _series;
 
@@ -26,25 +26,25 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_get_episodes_by_file()
+        public void should_get_chapters_by_file()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
-            Db.Insert(episodeFile);
+            Db.Insert(chapterFile);
 
-            var episode = Builder<Episode>.CreateListOfSize(2)
+            var chapter = Builder<Chapter>.CreateListOfSize(2)
                                         .All()
                                         .With(e => e.SeriesId = _series.Id)
-                                        .With(e => e.EpisodeFileId = episodeFile.Id)
+                                        .With(e => e.ChapterFileId = chapterFile.Id)
                                         .BuildListOfNew();
 
-            Db.InsertMany(episode);
+            Db.InsertMany(chapter);
 
-            var episodes = Subject.GetEpisodeByFileId(episodeFile.Id);
-            episodes.Should().HaveCount(2);
+            var chapters = Subject.GetChapterByFileId(chapterFile.Id);
+            chapters.Should().HaveCount(2);
         }
     }
 }

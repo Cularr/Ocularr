@@ -12,9 +12,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 {
     public class NewznabRequestGeneratorFixture : CoreTest<NewznabRequestGenerator>
     {
-        private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
+        private SingleChapterSearchCriteria _singleChapterSearchCriteria;
         private VolumeSearchCriteria _volumeSearchCriteria;
-        private AnimeEpisodeSearchCriteria _animeSearchCriteria;
+        private AnimeChapterSearchCriteria _animeSearchCriteria;
         private AnimeVolumeSearchCriteria _animeVolumeSearchCriteria;
         private NewznabCapabilities _capabilities;
 
@@ -34,12 +34,12 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 ApiKey = "abcd",
             };
 
-            _singleEpisodeSearchCriteria = new SingleEpisodeSearchCriteria
+            _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
                 Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 VolumeNumber = 1,
-                EpisodeNumber = 2
+                ChapterNumber = 2
             };
 
             _volumeSearchCriteria = new VolumeSearchCriteria
@@ -49,13 +49,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 VolumeNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
+            _animeSearchCriteria = new AnimeChapterSearchCriteria()
             {
                 Series = new Comic.Series { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string>() { "Monkey+Island" },
-                AbsoluteEpisodeNumber = 100,
+                AbsoluteChapterNumber = 100,
                 VolumeNumber = 5,
-                EpisodeNumber = 4
+                ChapterNumber = 4
             };
 
             _animeVolumeSearchCriteria = new AnimeVolumeSearchCriteria()
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_rid_if_supported()
         {
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -277,7 +277,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -290,7 +290,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvmazeid", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "imdbid", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tmdbid", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -329,7 +329,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -344,7 +344,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetTier(0).First().First();
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(1);
             results.GetTier(0).Should().HaveCount(1);
 
@@ -374,9 +374,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true; // Turns true if indexer supplies supportedParams.
 
-            _singleEpisodeSearchCriteria.Series.TvRageId = 0;
+            _singleChapterSearchCriteria.Series.TvRageId = 0;
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
 
             var page = results.GetTier(0).First().First();
 
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(2);
 
             var pageTier2 = results.GetTier(1).First().First();
@@ -406,9 +406,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "title", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
-            _singleEpisodeSearchCriteria.SceneTitles[0] = "Elith & Little";
+            _singleChapterSearchCriteria.SceneTitles[0] = "Elith & Little";
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(2);
 
             var pageTier2 = results.GetTier(1).First().First();
@@ -425,7 +425,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "rid", "volume", "ep" };
             _capabilities.SupportsAggregateIdSearch = true;
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(2);
 
             var pageTier2 = results.GetTier(1).First().First();
@@ -440,9 +440,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.TvTextSearchEngine = "raw";
-            _singleEpisodeSearchCriteria.SceneTitles[0] = "Edith & Little";
+            _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(1);
 
             var pageTier = results.GetTier(0).First().First();
@@ -457,9 +457,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "volume", "ep" };
             _capabilities.TvTextSearchEngine = "sphinx";
-            _singleEpisodeSearchCriteria.SceneTitles[0] = "Edith & Little";
+            _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.Tiers.Should().Be(1);
 
             var pageTier = results.GetTier(0).First().First();
@@ -471,7 +471,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         }
 
         [Test]
-        public void should_allow_volume_search_even_if_episode_search_is_not_allowed()
+        public void should_allow_volume_search_even_if_chapter_search_is_not_allowed()
         {
             _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "volume" };
 

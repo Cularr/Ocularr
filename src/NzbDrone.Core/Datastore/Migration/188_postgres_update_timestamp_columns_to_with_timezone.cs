@@ -19,9 +19,9 @@ namespace NzbDrone.Core.Datastore.Migration
             Alter.Table("DownloadClientStatus").AlterColumn("MostRecentFailure").AsDateTimeOffset().Nullable();
             Alter.Table("DownloadClientStatus").AlterColumn("DisabledTill").AsDateTimeOffset().Nullable();
             Alter.Table("DownloadHistory").AlterColumn("Date").AsDateTimeOffset().NotNullable();
-            Alter.Table("EpisodeFiles").AlterColumn("DateAdded").AsDateTimeOffset().NotNullable();
-            Alter.Table("Episodes").AlterColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable();
-            Alter.Table("Episodes").AlterColumn("LastSearchTime").AsDateTimeOffset().Nullable();
+            Alter.Table("ChapterFiles").AlterColumn("DateAdded").AsDateTimeOffset().NotNullable();
+            Alter.Table("Chapters").AlterColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable();
+            Alter.Table("Chapters").AlterColumn("LastSearchTime").AsDateTimeOffset().Nullable();
             Alter.Table("ExtraFiles").AlterColumn("Added").AsDateTimeOffset().NotNullable();
             Alter.Table("ExtraFiles").AlterColumn("LastUpdated").AsDateTimeOffset().NotNullable();
             Alter.Table("History").AlterColumn("Date").AsDateTimeOffset().NotNullable();

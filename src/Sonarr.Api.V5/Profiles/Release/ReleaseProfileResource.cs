@@ -11,7 +11,7 @@ public class ReleaseProfileResource : RestResource
     public List<string> Ignored { get; set; } = [];
     public bool ReleaseDateRestriction { get; set; }
     public int ReleaseDateGracePeriod { get; set; }
-    public bool AllowVolumePackWithoutAllEpisodesReleased { get; set; }
+    public bool AllowVolumePackWithoutAllChaptersReleased { get; set; }
     public List<int> IndexerIds { get; set; } = [];
     public HashSet<int> Tags { get; set; } = [];
     public HashSet<int> ExcludedTags { get; set; } = [];
@@ -30,7 +30,7 @@ public static class RestrictionResourceMapper
             Ignored = model.Ignored ?? [],
             ReleaseDateRestriction = model.ReleaseDateRestriction,
             ReleaseDateGracePeriod = model.ReleaseDateGracePeriod,
-            AllowVolumePackWithoutAllEpisodesReleased = model.AllowVolumePackWithoutAllEpisodesReleased,
+            AllowVolumePackWithoutAllChaptersReleased = model.AllowVolumePackWithoutAllChaptersReleased,
             IndexerIds = model.IndexerIds ?? [],
             Tags = model.Tags ?? [],
             ExcludedTags = model.ExcludedTags ?? [],
@@ -48,7 +48,7 @@ public static class RestrictionResourceMapper
             Ignored = resource.Ignored,
             ReleaseDateRestriction = resource.ReleaseDateRestriction,
             ReleaseDateGracePeriod = resource.ReleaseDateGracePeriod,
-            AllowVolumePackWithoutAllEpisodesReleased = resource.AllowVolumePackWithoutAllEpisodesReleased,
+            AllowVolumePackWithoutAllChaptersReleased = resource.AllowVolumePackWithoutAllChaptersReleased,
             IndexerIds = resource.IndexerIds,
             Tags = resource.Tags,
             ExcludedTags = resource.ExcludedTags

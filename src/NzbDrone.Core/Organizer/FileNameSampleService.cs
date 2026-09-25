@@ -10,10 +10,10 @@ namespace NzbDrone.Core.Organizer
     public interface IFilenameSampleService
     {
         SampleResult GetStandardSample(NamingConfig nameSpec);
-        SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
+        SampleResult GetMultiChapterSample(NamingConfig nameSpec);
         SampleResult GetDailySample(NamingConfig nameSpec);
         SampleResult GetAnimeSample(NamingConfig nameSpec);
-        SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec);
+        SampleResult GetAnimeMultiChapterSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
         string GetVolumeFolderSample(NamingConfig nameSpec);
         string GetSpecialsFolderSample(NamingConfig nameSpec);
@@ -25,16 +25,16 @@ namespace NzbDrone.Core.Organizer
         private static Series _standardSeries;
         private static Series _dailySeries;
         private static Series _animeSeries;
-        private static Episode _episode1;
-        private static Episode _episode2;
-        private static Episode _episode3;
-        private static List<Episode> _singleEpisode;
-        private static List<Episode> _multiEpisodes;
-        private static EpisodeFile _singleEpisodeFile;
-        private static EpisodeFile _multiEpisodeFile;
-        private static EpisodeFile _dailyEpisodeFile;
-        private static EpisodeFile _animeEpisodeFile;
-        private static EpisodeFile _animeMultiEpisodeFile;
+        private static Chapter _chapter1;
+        private static Chapter _chapter2;
+        private static Chapter _chapter3;
+        private static List<Chapter> _singleChapter;
+        private static List<Chapter> _multiChapters;
+        private static ChapterFile _singleChapterFile;
+        private static ChapterFile _multiChapterFile;
+        private static ChapterFile _dailyChapterFile;
+        private static ChapterFile _animeChapterFile;
+        private static ChapterFile _animeMultiChapterFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
@@ -65,33 +65,33 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345
             };
 
-            _episode1 = new Episode
+            _chapter1 = new Chapter
             {
                 VolumeNumber = 1,
-                EpisodeNumber = 1,
-                Title = "Episode Title (1)",
+                ChapterNumber = 1,
+                Title = "Chapter Title (1)",
                 ReleaseDate = "2013-10-30",
-                AbsoluteEpisodeNumber = 1,
+                AbsoluteChapterNumber = 1,
             };
 
-            _episode2 = new Episode
+            _chapter2 = new Chapter
             {
                 VolumeNumber = 1,
-                EpisodeNumber = 2,
-                Title = "Episode Title (2)",
-                AbsoluteEpisodeNumber = 2
+                ChapterNumber = 2,
+                Title = "Chapter Title (2)",
+                AbsoluteChapterNumber = 2
             };
 
-            _episode3 = new Episode
+            _chapter3 = new Chapter
             {
                 VolumeNumber = 1,
-                EpisodeNumber = 3,
-                Title = "Episode Title (3)",
-                AbsoluteEpisodeNumber = 3
+                ChapterNumber = 3,
+                Title = "Chapter Title (3)",
+                AbsoluteChapterNumber = 3
             };
 
-            _singleEpisode = new List<Episode> { _episode1 };
-            _multiEpisodes = new List<Episode> { _episode1, _episode2, _episode3 };
+            _singleChapter = new List<Chapter> { _chapter1 };
+            _multiChapters = new List<Chapter> { _chapter1, _chapter2, _chapter3 };
 
             var mediaInfo = new MediaInfoModel
             {
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _singleEpisodeFile = new EpisodeFile
+            _singleChapterFile = new ChapterFile
             {
                 Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01.FHD.Digital.cbz",
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfo
             };
 
-            _multiEpisodeFile = new EpisodeFile
+            _multiChapterFile = new ChapterFile
             {
                 Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
                 RelativePath = "The.Series.Title's!.C01-C03.FHD.Digital.cbz",
@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfo,
             };
 
-            _dailyEpisodeFile = new EpisodeFile
+            _dailyChapterFile = new ChapterFile
             {
                 Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
                 RelativePath = "The.Series.Title's!.2013.10.30.FHD.Digital.cbz",
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfo
             };
 
-            _animeEpisodeFile = new EpisodeFile
+            _animeChapterFile = new ChapterFile
             {
                 Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 [FHD].cbz",
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfoAnime
             };
 
-            _animeMultiEpisodeFile = new EpisodeFile
+            _animeMultiChapterFile = new ChapterFile
             {
                 Quality = new QualityModel(Quality.DigitalFHD, new Revision(2)),
                 RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [FHD].cbz",
@@ -203,23 +203,23 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _standardSeries, _singleEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _standardSeries, _singleChapterFile, nameSpec, _customFormats),
                 Series = _standardSeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _singleEpisodeFile
+                Chapters = _singleChapter,
+                ChapterFile = _singleChapterFile
             };
 
             return result;
         }
 
-        public SampleResult GetMultiEpisodeSample(NamingConfig nameSpec)
+        public SampleResult GetMultiChapterSample(NamingConfig nameSpec)
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiEpisodes, _standardSeries, _multiEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_multiChapters, _standardSeries, _multiChapterFile, nameSpec, _customFormats),
                 Series = _standardSeries,
-                Episodes = _multiEpisodes,
-                EpisodeFile = _multiEpisodeFile
+                Chapters = _multiChapters,
+                ChapterFile = _multiChapterFile
             };
 
             return result;
@@ -229,10 +229,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _dailySeries, _dailyEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _dailySeries, _dailyChapterFile, nameSpec, _customFormats),
                 Series = _dailySeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _dailyEpisodeFile
+                Chapters = _singleChapter,
+                ChapterFile = _dailyChapterFile
             };
 
             return result;
@@ -242,23 +242,23 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _animeSeries, _animeEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleChapter, _animeSeries, _animeChapterFile, nameSpec, _customFormats),
                 Series = _animeSeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _animeEpisodeFile
+                Chapters = _singleChapter,
+                ChapterFile = _animeChapterFile
             };
 
             return result;
         }
 
-        public SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec)
+        public SampleResult GetAnimeMultiChapterSample(NamingConfig nameSpec)
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiEpisodes, _animeSeries, _animeMultiEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_multiChapters, _animeSeries, _animeMultiChapterFile, nameSpec, _customFormats),
                 Series = _animeSeries,
-                Episodes = _multiEpisodes,
-                EpisodeFile = _animeMultiEpisodeFile
+                Chapters = _multiChapters,
+                ChapterFile = _animeMultiChapterFile
             };
 
             return result;
@@ -271,7 +271,7 @@ namespace NzbDrone.Core.Organizer
 
         public string GetVolumeFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetVolumeFolder(_standardSeries, _episode1.VolumeNumber, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_standardSeries, _chapter1.VolumeNumber, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
@@ -279,11 +279,11 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetVolumeFolder(_standardSeries, 0, nameSpec);
         }
 
-        private string BuildSample(List<Episode> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Chapter> chapters, Series series, ChapterFile chapterFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {
-                return _buildFileNames.BuildFileName(episodes, series, episodeFile, "", nameSpec, customFormats);
+                return _buildFileNames.BuildFileName(chapters, series, chapterFile, "", nameSpec, customFormats);
             }
             catch (NamingFormatException)
             {

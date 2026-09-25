@@ -8,9 +8,9 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Episodes").AddColumn("ReleaseDateUtc").AsDateTime().Nullable();
+            Alter.Table("Chapters").AddColumn("ReleaseDateUtc").AsDateTime().Nullable();
 
-            Execute.Sql("UPDATE \"Episodes\" SET \"ReleaseDateUtc\" = \"ReleaseDate\"");
+            Execute.Sql("UPDATE \"Chapters\" SET \"ReleaseDateUtc\" = \"ReleaseDate\"");
         }
     }
 }

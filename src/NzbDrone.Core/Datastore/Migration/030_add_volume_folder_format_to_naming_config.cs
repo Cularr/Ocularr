@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Datastore.Migration
                                                    .Replace("%s.n", "{Series.Title}")
                                                    .Replace("%s", "{volume}")
                                                    .Replace("%0s", "{volume:00}")
-                                                   .Replace("%e", "{episode}")
-                                                   .Replace("%0e", "{episode:00}");
+                                                   .Replace("%e", "{chapter}")
+                                                   .Replace("%0e", "{chapter:00}");
                     }
                 }
 

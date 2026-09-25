@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Datastore.Migration
                 "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
             IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
-                "CREATE INDEX \"IX_EpisodeFiles_QualityId\" ON \"EpisodeFiles\" (json_extract(\"Quality\", '$.quality'));");
+                "CREATE INDEX \"IX_ChapterFiles_QualityId\" ON \"ChapterFiles\" (json_extract(\"Quality\", '$.quality'));");
             IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
-                "CREATE INDEX \"IX_EpisodeFiles_QualityId\" ON \"EpisodeFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
+                "CREATE INDEX \"IX_ChapterFiles_QualityId\" ON \"ChapterFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
             IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (json_extract(\"Quality\", '$.quality'));");

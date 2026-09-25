@@ -23,7 +23,7 @@ public class ReleaseProfileController : RestController<ReleaseProfileResource>
 
         SharedValidator.RuleFor(d => d).Custom((restriction, context) =>
         {
-            if (restriction.Required.Empty() && restriction.Ignored.Empty() && !restriction.ReleaseDateRestriction && !restriction.AllowVolumePackWithoutAllEpisodesReleased)
+            if (restriction.Required.Empty() && restriction.Ignored.Empty() && !restriction.ReleaseDateRestriction && !restriction.AllowVolumePackWithoutAllChaptersReleased)
             {
                 context.AddFailure(nameof(ReleaseProfileResource.Required), "'Must contain' or 'Must not contain' is required");
             }

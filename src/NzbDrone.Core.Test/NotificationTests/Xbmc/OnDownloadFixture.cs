@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
             var series = Builder<Series>.CreateNew()
                                         .Build();
 
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                                                    .Build();
 
             _downloadMessage = Builder<DownloadMessage>.CreateNew()
                                                        .With(d => d.Series = series)
-                                                       .With(d => d.EpisodeFile = episodeFile)
-                                                       .With(d => d.OldFiles = new List<DeletedEpisodeFile>())
+                                                       .With(d => d.ChapterFile = chapterFile)
+                                                       .With(d => d.OldFiles = new List<DeletedChapterFile>())
                                                        .Build();
 
             Subject.Definition = new NotificationDefinition();
@@ -41,10 +41,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
 
         private void GivenOldFiles()
         {
-            _downloadMessage.OldFiles = Builder<DeletedEpisodeFile>
+            _downloadMessage.OldFiles = Builder<DeletedChapterFile>
                 .CreateListOfSize(1)
                 .All()
-                .WithFactory(() => new DeletedEpisodeFile(Builder<EpisodeFile>.CreateNew().Build(), null))
+                .WithFactory(() => new DeletedChapterFile(Builder<ChapterFile>.CreateNew().Build(), null))
                 .Build()
                 .ToList();
 
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
         }
 
         [Test]
-        public void should_not_clean_if_no_episode_was_replaced()
+        public void should_not_clean_if_no_chapter_was_replaced()
         {
             Subject.OnDownload(_downloadMessage);
             Subject.ProcessQueue();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
         }
 
         [Test]
-        public void should_clean_if_episode_was_replaced()
+        public void should_clean_if_chapter_was_replaced()
         {
             GivenOldFiles();
             Subject.OnDownload(_downloadMessage);

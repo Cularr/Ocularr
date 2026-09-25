@@ -21,8 +21,8 @@ using RestSharp;
 using Sonarr.Api.V3.Blocklist;
 using Sonarr.Api.V3.Config;
 using Sonarr.Api.V3.DownloadClient;
-using Sonarr.Api.V3.EpisodeFiles;
-using Sonarr.Api.V3.Episodes;
+using Sonarr.Api.V3.ChapterFiles;
+using Sonarr.Api.V3.Chapters;
 using Sonarr.Api.V3.History;
 using Sonarr.Api.V3.Profiles.Quality;
 using Sonarr.Api.V3.RootFolders;
@@ -41,7 +41,7 @@ namespace NzbDrone.Integration.Test
         public CommandClient Commands;
         public ClientBase<TaskResource> Tasks;
         public DownloadClientClient DownloadClients;
-        public EpisodeClient Episodes;
+        public ChapterClient Chapters;
         public ClientBase<HistoryResource> History;
         public ClientBase<HostConfigResource> HostConfig;
         public IndexerClient Indexers;
@@ -55,8 +55,8 @@ namespace NzbDrone.Integration.Test
         public ClientBase<RootFolderResource> RootFolders;
         public SeriesClient Series;
         public ClientBase<TagResource> Tags;
-        public ClientBase<EpisodeResource> WantedMissing;
-        public ClientBase<EpisodeResource> WantedCutoffUnmet;
+        public ClientBase<ChapterResource> WantedMissing;
+        public ClientBase<ChapterResource> WantedCutoffUnmet;
         public QueueClient Queue;
 
         private List<SignalRMessage> _signalRReceived;
@@ -107,7 +107,7 @@ namespace NzbDrone.Integration.Test
             Commands = new CommandClient(RestClient, ApiKey);
             Tasks = new ClientBase<TaskResource>(RestClient, ApiKey, "system/task");
             DownloadClients = new DownloadClientClient(RestClient, ApiKey);
-            Episodes = new EpisodeClient(RestClient, ApiKey);
+            Chapters = new ChapterClient(RestClient, ApiKey);
             History = new ClientBase<HistoryResource>(RestClient, ApiKey);
             HostConfig = new ClientBase<HostConfigResource>(RestClient, ApiKey, "config/host");
             Indexers = new IndexerClient(RestClient, ApiKey);
@@ -120,8 +120,8 @@ namespace NzbDrone.Integration.Test
             RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
             Series = new SeriesClient(RestClient, ApiKey);
             Tags = new ClientBase<TagResource>(RestClient, ApiKey);
-            WantedMissing = new ClientBase<EpisodeResource>(RestClient, ApiKey, "wanted/missing");
-            WantedCutoffUnmet = new ClientBase<EpisodeResource>(RestClient, ApiKey, "wanted/cutoff");
+            WantedMissing = new ClientBase<ChapterResource>(RestClient, ApiKey, "wanted/missing");
+            WantedCutoffUnmet = new ClientBase<ChapterResource>(RestClient, ApiKey, "wanted/cutoff");
             Queue = new QueueClient(RestClient, ApiKey);
         }
 
@@ -253,7 +253,7 @@ namespace NzbDrone.Integration.Test
 
                 result = Series.Post(series);
                 Commands.WaitAll();
-                WaitForCompletion(() => Episodes.GetEpisodesInSeries(result.Id).Count > 0);
+                WaitForCompletion(() => Chapters.GetChaptersInSeries(result.Id).Count > 0);
             }
 
             if (monitored.HasValue)
@@ -295,27 +295,27 @@ namespace NzbDrone.Integration.Test
             }
         }
 
-        public EpisodeFileResource EnsureEpisodeFile(SeriesResource series, int volume, int episode, Quality quality)
+        public ChapterFileResource EnsureChapterFile(SeriesResource series, int volume, int chapter, Quality quality)
         {
-            var result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.EpisodeNumber == episode);
+            var result = Chapters.GetChaptersInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.ChapterNumber == chapter);
 
-            if (result.EpisodeFile == null)
+            if (result.ChapterFile == null)
             {
-                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", volume, episode, quality.Name));
+                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", volume, chapter, quality.Name));
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, "Fake Episode");
+                File.WriteAllText(path, "Fake Chapter");
 
                 Commands.PostAndWait(new RefreshSeriesCommand(new List<int> { series.Id }));
 
                 Commands.WaitAll();
 
-                result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.EpisodeNumber == episode);
+                result = Chapters.GetChaptersInSeries(series.Id).Single(v => v.VolumeNumber == volume && v.ChapterNumber == chapter);
 
-                result.EpisodeFileId.Should().NotBe(0);
+                result.ChapterFileId.Should().NotBe(0);
             }
 
-            return result.EpisodeFile;
+            return result.ChapterFile;
         }
 
         public QualityProfileResource EnsureQualityProfileCutoff(int profileId, Quality cutoff, bool upgradeAllowed)

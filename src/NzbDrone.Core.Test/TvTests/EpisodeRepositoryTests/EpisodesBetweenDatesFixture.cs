@@ -5,10 +5,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class EpisodesBetweenDatesFixture : DbTest<EpisodeRepository, Episode>
+    public class ChaptersBetweenDatesFixture : DbTest<ChapterRepository, Chapter>
     {
         [SetUp]
         public void Setup()
@@ -21,20 +21,20 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             series.Id = Db.Insert(series).Id;
 
-            var episode = Builder<Episode>.CreateNew()
+            var chapter = Builder<Chapter>.CreateNew()
                                           .With(e => e.Id = 0)
                                           .With(e => e.SeriesId = series.Id)
                                           .With(e => e.Monitored = true)
                                           .Build();
 
-            Db.Insert(episode);
+            Db.Insert(chapter);
         }
 
         [Test]
-        public void should_get_episodes()
+        public void should_get_chapters()
         {
-            var episodes = Subject.EpisodesBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
-            episodes.Should().HaveCount(1);
+            var chapters = Subject.ChaptersBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
+            chapters.Should().HaveCount(1);
         }
     }
 }

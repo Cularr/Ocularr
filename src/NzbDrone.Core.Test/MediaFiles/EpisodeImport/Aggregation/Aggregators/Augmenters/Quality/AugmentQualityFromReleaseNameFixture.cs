@@ -4,35 +4,35 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.History;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augmenters.Quality
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality
 {
     [TestFixture]
     public class AugmentQualityFromReleaseNameFixture : CoreTest<AugmentQualityFromReleaseName>
     {
-        private LocalEpisode _localEpisode;
+        private LocalChapter _localChapter;
         private DownloadClientItem _downloadClientItem;
-        private ParsedEpisodeInfo _hdtvParsedEpisodeInfo;
-        private ParsedEpisodeInfo _webdlParsedEpisodeInfo;
+        private ParsedChapterInfo _hdtvParsedChapterInfo;
+        private ParsedChapterInfo _webdlParsedChapterInfo;
 
         [SetUp]
         public void Setup()
         {
-            _hdtvParsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _hdtvParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                .With(p => p.Quality =
                                                                    new QualityModel(Core.Qualities.Quality.HDTV720p))
                                                                .Build();
 
-            _webdlParsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _webdlParsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                                 .With(p => p.Quality =
                                                                     new QualityModel(Core.Qualities.Quality.WEBDL720p))
                                                                 .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew()
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
         [Test]
         public void should_return_null_if_download_client_item_is_null()
         {
-            Subject.AugmentQuality(_localEpisode, null).Should().BeNull();
+            Subject.AugmentQuality(_localChapter, null).Should().BeNull();
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                   .Setup(s => s.GetLatestGrab(It.IsAny<string>()))
                   .Returns((DownloadHistory)null);
 
-            Subject.AugmentQuality(_localEpisode, _downloadClientItem).Should().BeNull();
+            Subject.AugmentQuality(_localChapter, _downloadClientItem).Should().BeNull();
         }
 
         [TestCase("Series.Title.S01E01.1080p.WEB.x264", QualitySource.Web, Confidence.Tag, 1080, Confidence.Tag)]
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    .With(h => h.SourceTitle = title)
                                                    .Build());
 
-            var result = Subject.AugmentQuality(_localEpisode, _downloadClientItem);
+            var result = Subject.AugmentQuality(_localChapter, _downloadClientItem);
 
             result.Should().NotBe(null);
             result.Source.Should().Be(source);

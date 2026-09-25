@@ -17,9 +17,9 @@ namespace NzbDrone.Core.Queue
         public int? VolumeNumber { get; set; }
 
         [Obsolete]
-        public Episode Episode { get; set; }
+        public Chapter Chapter { get; set; }
 
-        public List<Episode> Episodes { get; set; }
+        public List<Chapter> Chapters { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Queue
         public TrackedDownloadState? TrackedDownloadState { get; set; }
         public List<TrackedDownloadStatusMessage> StatusMessages { get; set; }
         public string DownloadId { get; set; }
-        public RemoteEpisode RemoteEpisode { get; set; }
+        public RemoteChapter RemoteChapter { get; set; }
         public DownloadProtocol Protocol { get; set; }
         public string DownloadClient { get; set; }
         public bool DownloadClientHasPostImportCategory { get; set; }

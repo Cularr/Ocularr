@@ -19,11 +19,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class AcceptableSizeSpecificationFixture : CoreTest<AcceptableSizeSpecification>
     {
-        private RemoteEpisode _parseResultMultiSet;
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteChapter _parseResultMultiSet;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Chapter> _chapters;
 
         [SetUp]
         public void Setup()
@@ -69,46 +69,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     })
                                     .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _chapters = Builder<Chapter>.CreateListOfSize(10)
                 .All()
                 .With(s => s.VolumeNumber = 1)
                 .With(s => s.Runtime = 30)
                 .BuildList();
 
-            _parseResultMultiSet = new RemoteEpisode
+            _parseResultMultiSet = new RemoteChapter
                                     {
                                         Series = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Episode>.CreateListOfSize(6)
+                                        ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Chapters = Builder<Chapter>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
                                     {
                                         Series = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Episode>.CreateListOfSize(2)
+                                        ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Chapters = Builder<Chapter>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.VolumeNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
                                     {
                                         Series = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = new List<Episode>
+                                        ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Chapters = new List<Chapter>
                                         {
-                                            Builder<Episode>.CreateNew()
+                                            Builder<Chapter>.CreateNew()
                                                 .With(s => s.VolumeNumber = 1)
-                                                .With(s => s.EpisodeNumber = 1)
+                                                .With(s => s.ChapterNumber = 1)
                                                 .With(s => s.Runtime = 30)
                                                 .Build()
                                         }
@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Setup(v => v.Get(It.IsAny<Quality>()))
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
-            Mocker.GetMock<IEpisodeService>().Setup(
-                s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
-                .Returns(_episodes);
+            Mocker.GetMock<IChapterService>().Setup(
+                s => s.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()))
+                .Returns(_chapters);
         }
 
         private void WithSize(int? minSize, int? maxSize)
@@ -135,13 +135,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(60, 100, false)]
         [TestCase(60, 500, true)]
         [TestCase(60, 1000, false)]
-        public void single_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void single_chapter(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().Runtime = runtime;
+            _parseResultSingle.Chapters.First().Id = 5;
+            _parseResultSingle.Chapters.First().Runtime = runtime;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -150,13 +150,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(30, 1000, false)]
         [TestCase(60, 250, true)]
         [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_first_episode_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void should_return_expected_result_for_first_chapter_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = _episodes.First().Id;
-            _parseResultSingle.Episodes.First().Runtime = _episodes.First().Runtime;
+            _parseResultSingle.Chapters.First().Id = _chapters.First().Id;
+            _parseResultSingle.Chapters.First().Runtime = _chapters.First().Runtime;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -165,13 +165,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(30, 1000, false)]
         [TestCase(60, 250, true)]
         [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_last_episode_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void should_return_expected_result_for_last_chapter_of_volume(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = _episodes.Last().Id;
-            _parseResultSingle.Episodes.First().Runtime = _episodes.First().Runtime;
+            _parseResultSingle.Chapters.First().Id = _chapters.Last().Id;
+            _parseResultSingle.Chapters.First().Runtime = _chapters.First().Runtime;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -182,12 +182,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(60, 100 * 2, false)]
         [TestCase(60, 500 * 2, true)]
         [TestCase(60, 1000 * 2, false)]
-        public void multi_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void multi_chapter(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e => e.Runtime = runtime);
+            _parseResultMulti.Chapters.ForEach(e => e.Runtime = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(expectedResult);
         }
@@ -198,12 +198,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(60, 100 * 6, false)]
         [TestCase(60, 500 * 6, true)]
         [TestCase(60, 1000 * 6, false)]
-        public void multiset_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
+        public void multiset_chapter(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
             _parseResultMultiSet.Series = _series;
             _parseResultMultiSet.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMultiSet.Episodes.ForEach(e => e.Runtime = runtime);
+            _parseResultMultiSet.Chapters.ForEach(e => e.Runtime = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMultiSet, new()).Accepted.Should().Be(expectedResult);
         }
@@ -216,7 +216,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.Runtime = 30;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 0;
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Chapters.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.Runtime = 30;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 18457280000;
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Chapters.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -242,19 +242,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.Runtime = 60;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 36857280000;
-            _parseResultSingle.Episodes.First().Runtime = 60;
+            _parseResultSingle.Chapters.First().Runtime = 60;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_treat_daily_series_as_single_episode()
+        public void should_treat_daily_series_as_single_chapter()
         {
             _series.Runtime = 60;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
             _parseResultSingle.Release.Size = 300.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 60;
+            _parseResultSingle.Chapters.First().Runtime = 60;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -262,13 +262,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_grouped_quality_limits()
         {
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL720p);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.WEBDL720p);
 
             _series.Runtime = 30;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
             _parseResultSingle.Release.Size = 500.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Chapters.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -276,13 +276,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_RAWHD()
         {
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.RAWHD);
+            _parseResultSingle.ParsedChapterInfo.Quality = new QualityModel(Quality.RAWHD);
 
             _series.Runtime = 45;
             _parseResultSingle.Series = _series;
             _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
             _parseResultSingle.Release.Size = 8000.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Chapters.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -290,63 +290,63 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_for_special()
         {
-            _parseResultSingle.ParsedEpisodeInfo.Special = true;
+            _parseResultSingle.ParsedChapterInfo.Special = true;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_is_not_from_first_volume()
+        public void should_return_false_if_series_runtime_is_zero_and_single_chapter_is_not_from_first_volume()
         {
             _series.Runtime = 0;
             _parseResultSingle.Series = _series;
-            _parseResultSingle.Episodes.First().Id = 5;
+            _parseResultSingle.Chapters.First().Id = 5;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().VolumeNumber = 2;
-            _parseResultSingle.Episodes.First().Runtime = 0;
+            _parseResultSingle.Chapters.First().VolumeNumber = 2;
+            _parseResultSingle.Chapters.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_released_more_than_24_hours_after_first_released_episode()
+        public void should_return_false_if_series_runtime_is_zero_and_single_chapter_released_more_than_24_hours_after_first_released_chapter()
         {
             _series.Runtime = 0;
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().VolumeNumber = 1;
-            _parseResultSingle.Episodes.First().EpisodeNumber = 2;
-            _parseResultSingle.Episodes.First().ReleaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddDays(7);
-            _parseResultSingle.Episodes.First().Runtime = 0;
+            _parseResultSingle.Chapters.First().Id = 5;
+            _parseResultSingle.Chapters.First().VolumeNumber = 1;
+            _parseResultSingle.Chapters.First().ChapterNumber = 2;
+            _parseResultSingle.Chapters.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
+            _parseResultSingle.Chapters.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
         }
 
         [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_single_episode_released_less_than_24_hours_after_first_released_episode()
+        public void should_return_true_if_series_runtime_is_zero_and_single_chapter_released_less_than_24_hours_after_first_released_chapter()
         {
             _series.Runtime = 0;
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().VolumeNumber = 1;
-            _parseResultSingle.Episodes.First().EpisodeNumber = 2;
-            _parseResultSingle.Episodes.First().ReleaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
-            _parseResultSingle.Episodes.First().Runtime = 0;
+            _parseResultSingle.Chapters.First().Id = 5;
+            _parseResultSingle.Chapters.First().VolumeNumber = 1;
+            _parseResultSingle.Chapters.First().ChapterNumber = 2;
+            _parseResultSingle.Chapters.First().ReleaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
+            _parseResultSingle.Chapters.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_is_not_from_first_volume()
+        public void should_return_false_if_series_runtime_is_zero_and_multi_chapter_is_not_from_first_volume()
         {
             _series.Runtime = 0;
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
+            _parseResultMulti.Chapters.ForEach(e =>
             {
                 e.VolumeNumber = 2;
                 e.Runtime = 0;
@@ -356,15 +356,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_released_more_than_24_hours_after_first_released_episode()
+        public void should_return_false_if_series_runtime_is_zero_and_multi_chapter_released_more_than_24_hours_after_first_released_chapter()
         {
-            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddDays(7);
+            var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddDays(7);
 
             _series.Runtime = 0;
 
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
+            _parseResultMulti.Chapters.ForEach(e =>
             {
                 e.VolumeNumber = 1;
                 e.ReleaseDateUtc = releaseDateUtc;
@@ -375,15 +375,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_multi_episode_released_less_than_24_hours_after_first_released_episode()
+        public void should_return_true_if_series_runtime_is_zero_and_multi_chapter_released_less_than_24_hours_after_first_released_chapter()
         {
-            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
+            var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
 
             _series.Runtime = 0;
 
             _parseResultMulti.Series = _series;
             _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
+            _parseResultMulti.Chapters.ForEach(e =>
             {
                 e.VolumeNumber = 1;
                 e.ReleaseDateUtc = releaseDateUtc;
@@ -394,15 +394,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_use_series_runtime_if_episode_runtime_is_not_set()
+        public void should_use_series_runtime_if_chapter_runtime_is_not_set()
         {
-            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
+            var releaseDateUtc = _chapters.First().ReleaseDateUtc.Value.AddHours(1);
 
             _series.Runtime = 30;
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.ForEach(e =>
+            _parseResultSingle.Chapters.ForEach(e =>
             {
                 e.VolumeNumber = 1;
                 e.ReleaseDateUtc = releaseDateUtc;

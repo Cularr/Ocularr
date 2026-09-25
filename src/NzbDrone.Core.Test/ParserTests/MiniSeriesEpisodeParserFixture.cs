@@ -6,24 +6,24 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class MiniSeriesEpisodeParserFixture : CoreTest
+    public class MiniSeriesChapterParserFixture : CoreTest
     {
         [TestCase("The.Big.Series.Leader.Part.2.DSR.XviD-SYS", "The Big Series Leader", 2)]
         [TestCase("kill-roy-was-here-e07-720p", "kill-roy-was-here", 7)]
         [TestCase("Series and Show 2012 Part 1 REPACK 720p HDTV x264 2HD", "Series and Show 2012", 1)]
         [TestCase("Series Show.2016.E04.Power.720p.WEB-DL.DD5.1.H.264-MARS", "Series Show 2016", 4)]
 
-        // [TestCase("Killroy.Jumped.And.Was.Here.EP02.Episode.Title.DVDRiP.XviD-DEiTY", "Killroy.Jumped.And.Was.Here", 2)]
+        // [TestCase("Killroy.Jumped.And.Was.Here.EP02.Chapter.Title.DVDRiP.XviD-DEiTY", "Killroy.Jumped.And.Was.Here", 2)]
         // [TestCase("", "", 0)]
-        public void should_parse_mini_series_episode(string postTitle, string title, int episodeNumber)
+        public void should_parse_mini_series_chapter(string postTitle, string title, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(1);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -36,15 +36,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("나는 SOLO 그 후, 사랑은 계속된다(나솔사계).E135.251016.1080p-F1RST", "나는 SOLO 그 후, 사랑은 계속된다(나솔사계)", 135, "2025-10-16")]
 
         // [TestCase("", "", 0, "")]
-        public void should_parse_korean_series_episode(string postTitle, string title, int episodeNumber, string releasedate)
+        public void should_parse_korean_series_chapter(string postTitle, string title, int chapterNumber, string releasedate)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
+            result.ChapterNumbers.Should().HaveCount(1);
             result.VolumeNumber.Should().Be(1);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
+            result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
 
             // We don't support both SxxExx and releasedate yet

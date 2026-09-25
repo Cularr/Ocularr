@@ -41,20 +41,20 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
             Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.VolumeImage);
         }
 
-        [TestCase(".xml", MetadataType.EpisodeMetadata)]
-        [TestCase(".metathumb", MetadataType.EpisodeImage)]
-        public void should_return_metadata_for_episode_if_valid_file_for_episode(string extension, MetadataType type)
+        [TestCase(".xml", MetadataType.ChapterMetadata)]
+        [TestCase(".metathumb", MetadataType.ChapterImage)]
+        public void should_return_metadata_for_chapter_if_valid_file_for_chapter(string extension, MetadataType type)
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.episode" + extension);
+            var path = Path.Combine(_series.Path, "the.series.s01e01.chapter" + extension);
 
             Subject.FindMetadataFile(_series, path).Type.Should().Be(type);
         }
 
         [TestCase(".xml")]
         [TestCase(".metathumb")]
-        public void should_return_null_if_not_valid_file_for_episode(string extension)
+        public void should_return_null_if_not_valid_file_for_chapter(string extension)
         {
-            var path = Path.Combine(_series.Path, "the.series.episode" + extension);
+            var path = Path.Combine(_series.Path, "the.series.chapter" + extension);
 
             Subject.FindMetadataFile(_series, path).Should().BeNull();
         }

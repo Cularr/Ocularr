@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Download
 
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
-            var series = trackedDownload.RemoteEpisode.Series;
+            var series = trackedDownload.RemoteChapter.Series;
 
             if (series == null)
             {
@@ -32,14 +32,14 @@ namespace NzbDrone.Core.Download
                 return false;
             }
 
-            var episodes = trackedDownload.RemoteEpisode.Episodes;
+            var chapters = trackedDownload.RemoteChapter.Chapters;
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
                                       {
                                           SeriesId = series.Id,
-                                          EpisodeIds = episodes.Select(e => e.Id).ToList(),
-                                          Languages = trackedDownload.RemoteEpisode.Languages,
-                                          Quality = trackedDownload.RemoteEpisode.ParsedEpisodeInfo.Quality,
+                                          ChapterIds = chapters.Select(e => e.Id).ToList(),
+                                          Languages = trackedDownload.RemoteChapter.Languages,
+                                          Quality = trackedDownload.RemoteChapter.ParsedChapterInfo.Quality,
                                           SourceTitle = trackedDownload.DownloadItem.Title,
                                           DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
                                           DownloadId = trackedDownload.DownloadItem.DownloadId,

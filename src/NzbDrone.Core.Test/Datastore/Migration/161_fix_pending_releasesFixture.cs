@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_fix_quality_for_pending_releases()
         {
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo162>());
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedChapterInfo162>());
 
             var db = WithDapperMigrationTestDb(c =>
             {
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     SeriesId = 1,
                     Title = "Test Series",
                     Added = DateTime.UtcNow,
-                    ParsedEpisodeInfo = @"{
+                    ParsedChapterInfo = @"{
   ""releaseTitle"": ""Nurses.2020.S02E10.720p.HDTV.x264 - SYNCOPY"",
   ""seriesTitle"": ""Nurses 2020"",
   ""seriesTitleInfo"": {
@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     }
   },
   ""volumeNumber"": 2,
-  ""episodeNumbers"": [
+  ""chapterNumbers"": [
     10
   ],
-  ""absoluteEpisodeNumbers"": [],
-  ""specialAbsoluteEpisodeNumbers"": [],
+  ""absoluteChapterNumbers"": [],
+  ""specialAbsoluteChapterNumbers"": [],
   ""language"": {
     ""id"": 1,
     ""name"": ""English""
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
   ""releaseTokens"": "".720p.HDTV.x264-SYNCOPY"",
   ""isDaily"": false,
   ""isAbsoluteNumbering"": false,
-  ""isPossibleSpecialEpisode"": false,
+  ""isPossibleSpecialChapter"": false,
   ""isPossibleSceneVolumeSpecial"": false
 }",
                     Release = "{}",
@@ -78,9 +78,9 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var json = db.Query<string>("SELECT \"ParsedEpisodeInfo\" FROM \"PendingReleases\"").First();
+            var json = db.Query<string>("SELECT \"ParsedChapterInfo\" FROM \"PendingReleases\"").First();
 
-            var pending = db.Query<ParsedEpisodeInfo162>("SELECT \"ParsedEpisodeInfo\" FROM \"PendingReleases\"").First();
+            var pending = db.Query<ParsedChapterInfo162>("SELECT \"ParsedChapterInfo\" FROM \"PendingReleases\"").First();
             pending.Quality.Quality.Should().Be(Quality.HDTV720p.Id);
             pending.Language.Should().Be(Language.English.Id);
         }
@@ -92,15 +92,15 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             public int Year { get; set; }
         }
 
-        private class ParsedEpisodeInfo162
+        private class ParsedChapterInfo162
         {
             public string SeriesTitle { get; set; }
             public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
             public QualityModel162 Quality { get; set; }
             public int VolumeNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> ChapterNumbers { get; set; }
+            public List<int> AbsoluteChapterNumbers { get; set; }
+            public List<int> SpecialAbsoluteChapterNumbers { get; set; }
             public int Language { get; set; }
             public bool FullVolume { get; set; }
             public bool IsPartialVolume { get; set; }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialChapter { get; set; }
             public bool IsPossibleSceneVolumeSpecial { get; set; }
         }
 

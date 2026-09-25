@@ -19,23 +19,23 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter remoteChapter, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria == null)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            var singleEpisodeSpec = information.SearchCriteria as VolumeSearchCriteria;
+            var singleChapterSpec = information.SearchCriteria as VolumeSearchCriteria;
 
-            if (singleEpisodeSpec == null)
+            if (singleChapterSpec == null)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            var volumeNumber = remoteEpisode.ParsedEpisodeInfo.VolumeNumber ?? remoteEpisode.MappedVolumeNumber;
+            var volumeNumber = remoteChapter.ParsedChapterInfo.VolumeNumber ?? remoteChapter.MappedVolumeNumber;
 
-            if (singleEpisodeSpec.VolumeNumber != volumeNumber)
+            if (singleChapterSpec.VolumeNumber != volumeNumber)
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");

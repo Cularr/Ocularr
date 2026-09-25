@@ -20,7 +20,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("ChapterFiles").Row(new
             {
                 SeriesId = 1,
                 VolumeNumber = 1,
@@ -34,7 +34,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<ChapterFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"ChapterFiles\"");
 
         items.Should().HaveCount(1);
         items.First().MediaInfo.Should().BeNull();
@@ -45,7 +45,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("ChapterFiles").Row(new
             {
                 SeriesId = 1,
                 VolumeNumber = 1,
@@ -72,7 +72,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<ChapterFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"ChapterFiles\"");
 
         items.Should().HaveCount(1);
 
@@ -102,7 +102,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("ChapterFiles").Row(new
             {
                 SeriesId = 1,
                 VolumeNumber = 1,
@@ -129,7 +129,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<ChapterFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"ChapterFiles\"");
 
         items.Should().HaveCount(1);
 
@@ -159,7 +159,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("ChapterFiles").Row(new
             {
                 SeriesId = 1,
                 VolumeNumber = 1,
@@ -179,7 +179,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<ChapterFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"ChapterFiles\"");
 
         items.Should().HaveCount(1);
         items.First().MediaInfo.Should().BeNull();
@@ -188,7 +188,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     }
 }
 
-internal class EpisodeFile225
+internal class ChapterFile225
 {
     public int Id { get; set; }
     public string RelativePath { get; set; }

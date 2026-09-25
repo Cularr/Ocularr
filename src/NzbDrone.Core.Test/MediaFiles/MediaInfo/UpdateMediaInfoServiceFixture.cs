@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         [Test]
         public void should_skip_up_to_date_media_info()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(3)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
                 .With(v => v.RelativePath = "media.mkv")
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(v => v.GetFilesBySeries(1))
-                  .Returns(episodeFiles);
+                  .Returns(chapterFiles);
 
             GivenFileExists();
             GivenSuccessfulScan();
@@ -79,13 +79,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                   .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(2));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Exactly(2));
+                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(2));
         }
 
         [Test]
         public void should_skip_not_yet_date_media_info()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(3)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
                 .With(v => v.RelativePath = "media.mkv")
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(v => v.GetFilesBySeries(1))
-                  .Returns(episodeFiles);
+                  .Returns(chapterFiles);
 
             GivenFileExists();
             GivenSuccessfulScan();
@@ -106,13 +106,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                   .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(2));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Exactly(2));
+                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(2));
         }
 
         [Test]
         public void should_update_outdated_media_info()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(3)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Path = null)
                 .With(v => v.RelativePath = "media.mkv")
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(v => v.GetFilesBySeries(1))
-                  .Returns(episodeFiles);
+                  .Returns(chapterFiles);
 
             GivenFileExists();
             GivenSuccessfulScan();
@@ -133,20 +133,20 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                   .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(3));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Exactly(3));
+                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(3));
         }
 
         [Test]
         public void should_ignore_missing_files()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                    .All()
                    .With(v => v.RelativePath = "media.mkv")
                    .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(v => v.GetFilesBySeries(1))
-                  .Returns(episodeFiles);
+                  .Returns(chapterFiles);
 
             GivenSuccessfulScan();
 
@@ -156,13 +156,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                   .Verify(v => v.GetMediaInfo("media.mkv"), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Never());
+                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
         }
 
         [Test]
         public void should_continue_after_failure()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                    .All()
                    .With(v => v.Path = null)
                    .With(v => v.RelativePath = "media.mkv")
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(v => v.GetFilesBySeries(1))
-                  .Returns(episodeFiles);
+                  .Returns(chapterFiles);
 
             GivenFileExists();
             GivenSuccessfulScan();
@@ -184,13 +184,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                   .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Exactly(1));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Exactly(1));
+                  .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Exactly(1));
         }
 
         [Test]
         public void should_not_update_files_if_media_info_disabled()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
+            var chapterFiles = Builder<ChapterFile>.CreateListOfSize(2)
                 .All()
                 .With(v => v.RelativePath = "media.mkv")
                 .TheFirst(1)
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(v => v.GetFilesBySeries(1))
-                .Returns(episodeFiles);
+                .Returns(chapterFiles);
 
             Mocker.GetMock<IConfigService>()
                 .SetupGet(s => s.EnableMediaInfo)
@@ -214,13 +214,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
                 .Verify(v => v.GetMediaInfo(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Never());
+                .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
         }
 
         [Test]
         public void should_not_update_if_media_info_disabled()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.RelativePath = "media.mkv")
                 .Build();
 
@@ -231,19 +231,19 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             GivenFileExists();
             GivenSuccessfulScan();
 
-            Subject.Update(episodeFile, _series);
+            Subject.Update(chapterFile, _series);
 
             Mocker.GetMock<IVideoFileInfoReader>()
                 .Verify(v => v.GetMediaInfo(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Never());
+                .Verify(v => v.Update(It.IsAny<ChapterFile>()), Times.Never());
         }
 
         [Test]
         public void should_update_media_info()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.Path = null)
                 .With(v => v.RelativePath = "media.mkv")
                 .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
@@ -252,19 +252,19 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             GivenFileExists();
             GivenSuccessfulScan();
 
-            Subject.Update(episodeFile, _series);
+            Subject.Update(chapterFile, _series);
 
             Mocker.GetMock<IVideoFileInfoReader>()
                 .Verify(v => v.GetMediaInfo(Path.Combine(_series.Path, "media.mkv")), Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Update(episodeFile), Times.Once());
+                .Verify(v => v.Update(chapterFile), Times.Once());
         }
 
         [Test]
         public void should_not_update_media_info_if_new_info_is_null()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.RelativePath = "media.mkv")
                 .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
                 .Build();
@@ -272,15 +272,15 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             GivenFileExists();
             GivenFailedScan(Path.Combine(_series.Path, "media.mkv"));
 
-            Subject.Update(episodeFile, _series);
+            Subject.Update(chapterFile, _series);
 
-            episodeFile.MediaInfo.Should().NotBeNull();
+            chapterFile.MediaInfo.Should().NotBeNull();
         }
 
         [Test]
-        public void should_not_save_episode_file_if_new_info_is_null()
+        public void should_not_save_chapter_file_if_new_info_is_null()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.RelativePath = "media.mkv")
                 .With(e => e.MediaInfo = new MediaInfoModel { SchemaRevision = 3 })
                 .Build();
@@ -288,10 +288,10 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             GivenFileExists();
             GivenFailedScan(Path.Combine(_series.Path, "media.mkv"));
 
-            Subject.Update(episodeFile, _series);
+            Subject.Update(chapterFile, _series);
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Update(episodeFile), Times.Never());
+                .Verify(v => v.Update(chapterFile), Times.Never());
         }
 
         [TestCase(".iso")]
@@ -301,20 +301,20 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         {
             var path = Path.Combine(_series.Path, "media" + extension);
 
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                 .With(v => v.Path = path)
                 .Build();
 
             GivenFileExists();
             GivenFailedScan(path);
 
-            Subject.Update(episodeFile, _series);
+            Subject.Update(chapterFile, _series);
 
             Mocker.GetMock<IVideoFileInfoReader>()
                 .Verify(v => v.GetMediaInfo(path), Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Update(episodeFile), Times.Never());
+                .Verify(v => v.Update(chapterFile), Times.Never());
         }
     }
 }

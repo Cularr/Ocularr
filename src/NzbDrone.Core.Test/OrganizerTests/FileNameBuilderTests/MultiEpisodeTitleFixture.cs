@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
 
-    public class MultiEpisodeTitleFixture : CoreTest<FileNameBuilder>
+    public class MultiChapterTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode1;
-        private Episode _episode2;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter1;
+        private Chapter _chapter2;
+        private ChapterFile _chapterFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -31,26 +31,26 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
-                            .With(e => e.Title = "Episode Title")
+            _chapter1 = Builder<Chapter>.CreateNew()
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
-                            .With(e => e.Title = "Episode Title")
+            _chapter2 = Builder<Chapter>.CreateNew()
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 7)
-                            .With(e => e.AbsoluteEpisodeNumber = 101)
+                            .With(e => e.ChapterNumber = 7)
+                            .With(e => e.AbsoluteChapterNumber = 101)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -63,21 +63,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _episodeFile.Quality.Revision.Version = 2;
+            _chapterFile.Quality.Revision.Version = 2;
         }
 
-        [TestCase("Episode Title (1)", "Episode Title (2)")]
-        [TestCase("Episode Title Part 1", "Episode Title Part 2")]
-        [TestCase("Episode Title", "Episode Title: Part 2")]
+        [TestCase("Chapter Title (1)", "Chapter Title (2)")]
+        [TestCase("Chapter Title Part 1", "Chapter Title Part 2")]
+        [TestCase("Chapter Title", "Chapter Title: Part 2")]
         public void should_replace_Series_space_Title(string firstTitle, string secondTitle)
         {
-            _episode1.Title = firstTitle;
-            _episode2.Title = secondTitle;
+            _chapter1.Title = firstTitle;
+            _chapter2.Title = secondTitle;
 
-            _namingConfig.StandardEpisodeFormat = "{Episode Title} {Quality Full}";
+            _namingConfig.StandardChapterFormat = "{Chapter Title} {Quality Full}";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
-                   .Should().Be("Episode Title HDTV-720p");
+            Subject.BuildFileName(new List<Chapter> { _chapter1, _chapter2 }, _series, _chapterFile)
+                   .Should().Be("Chapter Title HDTV-720p");
         }
     }
 }

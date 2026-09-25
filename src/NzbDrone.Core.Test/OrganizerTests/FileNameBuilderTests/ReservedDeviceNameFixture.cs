@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class ReservedDeviceNameFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode1;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter1;
+        private ChapterFile _chapterFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -30,19 +30,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _chapter1 = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -78,9 +78,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_reserved_device_name_in_file_name(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series.Title} - S{Volume:00}E{Episode:00}";
+            _namingConfig.StandardChapterFormat = "{Series.Title} - S{Volume:00}E{Chapter:00}";
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile).Should().Be($"{expected} - S15E06");
+            Subject.BuildFileName(new List<Chapter> { _chapter1 }, _series, _chapterFile).Should().Be($"{expected} - S15E06");
         }
     }
 }

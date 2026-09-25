@@ -52,8 +52,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.VolumeNumber.Should().Be(volume);
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeTrue();
         }
 
@@ -67,8 +67,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.VolumeNumber.Should().Be(volume);
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeTrue();
             result.IsVolumeExtra.Should().BeTrue();
         }
@@ -81,8 +81,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.VolumeNumber.Should().Be(volume);
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeTrue();
             result.IsVolumeExtra.Should().BeTrue();
         }
@@ -95,8 +95,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.VolumeNumber.Should().Be(volume);
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
             result.IsPartialVolume.Should().BeTrue();
             result.VolumePart.Should().Be(volumePart);
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeTrue();
             result.IsPartialVolume.Should().BeFalse();
             result.IsMultiVolume.Should().BeTrue();

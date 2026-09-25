@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.Providers
         }
 
         [TestCase(78916)]
-        public void should_filter_out_episodes_without_scene_mapping(int seriesId)
+        public void should_filter_out_chapters_without_scene_mapping(int seriesId)
         {
             var result = Subject.GetSceneTvdbMappings(seriesId);
 

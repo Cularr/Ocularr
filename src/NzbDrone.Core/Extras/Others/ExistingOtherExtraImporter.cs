@@ -5,7 +5,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Extras.Others
@@ -45,16 +45,16 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                var localEpisode = new LocalEpisode
+                var localChapter = new LocalChapter
                                    {
-                                       FileEpisodeInfo = Parser.Parser.ParsePath(possibleExtraFile),
+                                       FileChapterInfo = Parser.Parser.ParsePath(possibleExtraFile),
                                        Series = series,
                                        Path = possibleExtraFile
                                    };
 
                 try
                 {
-                    _aggregationService.Augment(localEpisode, null);
+                    _aggregationService.Augment(localChapter, null);
                 }
                 catch (AugmentingFailedException)
                 {
@@ -62,13 +62,13 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                if (localEpisode.Episodes.Empty())
+                if (localChapter.Chapters.Empty())
                 {
-                    _logger.Debug("Cannot find related episodes for: {0}", possibleExtraFile);
+                    _logger.Debug("Cannot find related chapters for: {0}", possibleExtraFile);
                     continue;
                 }
 
-                if (localEpisode.Episodes.DistinctBy(e => e.EpisodeFileId).Count() > 1)
+                if (localChapter.Chapters.DistinctBy(e => e.ChapterFileId).Count() > 1)
                 {
                     _logger.Debug("Extra file: {0} does not match existing files.", possibleExtraFile);
                     continue;
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Extras.Others
                 var extraFile = new OtherExtraFile
                 {
                     SeriesId = series.Id,
-                    VolumeNumber = localEpisode.VolumeNumber,
-                    EpisodeFileId = localEpisode.Episodes.First().EpisodeFileId,
+                    VolumeNumber = localChapter.VolumeNumber,
+                    ChapterFileId = localChapter.Chapters.First().ChapterFileId,
                     RelativePath = series.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };

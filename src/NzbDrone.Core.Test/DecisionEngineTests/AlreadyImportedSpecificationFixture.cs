@@ -19,26 +19,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
-        private const int FIRST_EPISODE_ID = 1;
+        private const int FIRST_CHAPTER_ID = 1;
         private const string TITLE = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
 
         private Series _series;
         private QualityModel _hdtv720p;
         private QualityModel _hdtv1080p;
-        private RemoteEpisode _remoteEpisode;
-        private List<EpisodeHistory> _history;
+        private RemoteChapter _remoteChapter;
+        private List<ChapterHistory> _history;
 
         [SetUp]
         public void Setup()
         {
-            var singleEpisodeList = new List<Episode>
+            var singleChapterList = new List<Chapter>
                                     {
-                                        new Episode
+                                        new Chapter
                                         {
-                                            Id = FIRST_EPISODE_ID,
+                                            Id = FIRST_CHAPTER_ID,
                                             VolumeNumber = 12,
-                                            EpisodeNumber = 3,
-                                            EpisodeFileId = 1
+                                            ChapterNumber = 3,
+                                            ChapterFileId = 1
                                         }
                                     };
 
@@ -48,23 +48,23 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _hdtv720p = new QualityModel(Quality.HDTV720p, new Revision(version: 1));
             _hdtv1080p = new QualityModel(Quality.HDTV1080p, new Revision(version: 1));
 
-            _remoteEpisode = new RemoteEpisode
+            _remoteChapter = new RemoteChapter
             {
                 Series = _series,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = _hdtv720p },
-                Episodes = singleEpisodeList,
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = _hdtv720p },
+                Chapters = singleChapterList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
             };
 
-            _history = new List<EpisodeHistory>();
+            _history = new List<ChapterHistory>();
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.EnableCompletedDownloadHandling)
                   .Returns(true);
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.FindByEpisodeId(It.IsAny<int>()))
+                  .Setup(s => s.FindByChapterId(It.IsAny<int>()))
                   .Returns(_history);
         }
 
@@ -75,9 +75,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(false);
         }
 
-        private void GivenHistoryItem(string downloadId, string sourceTitle, QualityModel quality, EpisodeHistoryEventType eventType)
+        private void GivenHistoryItem(string downloadId, string sourceTitle, QualityModel quality, ChapterHistoryEventType eventType)
         {
-            _history.Add(new EpisodeHistory
+            _history.Add(new ChapterHistory
                          {
                              DownloadId = downloadId,
                              SourceTitle = sourceTitle,
@@ -92,29 +92,29 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenCdhDisabled();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_a_file()
+        public void should_be_accepted_if_chapter_does_not_have_a_file()
         {
-            _remoteEpisode.Episodes.First().EpisodeFileId = 0;
+            _remoteChapter.Chapters.First().ChapterFileId = 0;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_grabbed_event()
+        public void should_be_accepted_if_chapter_does_not_have_grabbed_event()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_imported_event()
+        public void should_be_accepted_if_chapter_does_not_have_imported_event()
         {
-            GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
+            GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -122,10 +122,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, EpisodeHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ChapterHistoryEventType.DownloadFolderImported);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -133,15 +133,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, EpisodeHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
 
-            _remoteEpisode.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteChapter.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = null)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -149,15 +149,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(null, TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, EpisodeHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(null, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
 
-            _remoteEpisode.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteChapter.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = downloadId)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -165,15 +165,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, EpisodeHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
 
-            _remoteEpisode.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteChapter.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = downloadId)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -181,15 +181,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, EpisodeHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
 
-            _remoteEpisode.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteChapter.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = downloadId)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
     }
 }

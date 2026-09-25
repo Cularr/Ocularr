@@ -16,12 +16,12 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 {
     [TestFixture]
-    public class GetEpisodesFixture : TestBase<ParsingService>
+    public class GetChaptersFixture : TestBase<ParsingService>
     {
         private Series _series;
-        private List<Episode> _episodes;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
+        private List<Chapter> _chapters;
+        private ParsedChapterInfo _parsedChapterInfo;
+        private SingleChapterSearchCriteria _singleChapterSearchCriteria;
 
         [SetUp]
         public void Setup()
@@ -31,27 +31,27 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .With(s => s.CleanTitle = "stone")
                 .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _chapters = Builder<Chapter>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.ReleaseDate = DateTime.Today.ToString(Episode.RELEASE_DATE_FORMAT))
+                                        .With(e => e.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT))
                                         .Build()
                                         .ToList();
 
-            _parsedEpisodeInfo = new ParsedEpisodeInfo
+            _parsedChapterInfo = new ParsedChapterInfo
             {
                 SeriesTitle = _series.Title,
                 VolumeNumber = 1,
-                EpisodeNumbers = new[] { 1 },
-                AbsoluteEpisodeNumbers = Array.Empty<int>(),
+                ChapterNumbers = new[] { 1 },
+                AbsoluteChapterNumbers = Array.Empty<int>(),
                 Languages = new List<Language> { Language.English }
             };
 
-            _singleEpisodeSearchCriteria = new SingleEpisodeSearchCriteria
+            _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
                 Series = _series,
-                EpisodeNumber = _episodes.First().EpisodeNumber,
-                VolumeNumber = _episodes.First().VolumeNumber,
-                Episodes = _episodes
+                ChapterNumber = _chapters.First().ChapterNumber,
+                VolumeNumber = _chapters.First().VolumeNumber,
+                Chapters = _chapters
             };
 
             Mocker.GetMock<ISeriesService>()
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenDailyParseResult()
         {
-            _parsedEpisodeInfo.ReleaseDate = DateTime.Today.ToString(Episode.RELEASE_DATE_FORMAT);
+            _parsedChapterInfo.ReleaseDate = DateTime.Today.ToString(Chapter.RELEASE_DATE_FORMAT);
         }
 
         private void GivenSceneNumberingSeries()
@@ -76,77 +76,77 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenAbsoluteNumberingSeries()
         {
-            _parsedEpisodeInfo.AbsoluteEpisodeNumbers = new[] { 1 };
+            _parsedChapterInfo.AbsoluteChapterNumbers = new[] { 1 };
         }
 
         private void GivenFullVolume()
         {
-            _parsedEpisodeInfo.FullVolume = true;
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
+            _parsedChapterInfo.FullVolume = true;
+            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
         }
 
         [Test]
-        public void should_get_daily_episode_episode_when_search_criteria_is_null()
+        public void should_get_daily_chapter_chapter_when_search_criteria_is_null()
         {
             GivenDailySeries();
             GivenDailyParseResult();
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
         }
 
         [Test]
-        public void should_use_search_criteria_episode_when_it_matches_daily()
+        public void should_use_search_criteria_chapter_when_it_matches_daily()
         {
             GivenDailySeries();
             GivenDailyParseResult();
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
         }
 
         [Test]
-        public void should_fallback_to_daily_episode_lookup_when_search_criteria_episode_doesnt_match()
+        public void should_fallback_to_daily_chapter_lookup_when_search_criteria_chapter_doesnt_match()
         {
             GivenDailySeries();
-            _parsedEpisodeInfo.ReleaseDate = DateTime.Today.AddDays(-5).ToString(Episode.RELEASE_DATE_FORMAT);
+            _parsedChapterInfo.ReleaseDate = DateTime.Today.AddDays(-5).ToString(Chapter.RELEASE_DATE_FORMAT);
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
         }
 
         [Test]
-        public void should_get_daily_episode_episode_should_lookup_including_daily_part()
+        public void should_get_daily_chapter_chapter_should_lookup_including_daily_part()
         {
             GivenDailySeries();
             GivenDailyParseResult();
-            _parsedEpisodeInfo.DailyPart = 1;
+            _parsedChapterInfo.DailyPart = 1;
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), 1), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), 1), Times.Once());
         }
 
         [Test]
-        public void should_use_search_criteria_episode_when_it_matches_absolute()
+        public void should_use_search_criteria_chapter_when_it_matches_absolute()
         {
             GivenAbsoluteNumberingSeries();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(new List<Chapter>());
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
         }
 
         [Test]
@@ -154,10 +154,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenSceneNumberingSeries();
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -165,67 +165,67 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenSceneNumberingSeries();
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
-        public void should_fallback_to_findEpisode_when_search_criteria_match_fails_for_scene_numbering()
+        public void should_fallback_to_findChapter_when_search_criteria_match_fails_for_scene_numbering()
         {
             GivenSceneNumberingSeries();
-            _episodes.First().SceneEpisodeNumber = 10;
+            _chapters.First().SceneChapterNumber = 10;
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
-        public void should_find_episode()
+        public void should_find_chapter()
         {
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
-        public void should_match_episode_with_search_criteria()
+        public void should_match_chapter_with_search_criteria()
         {
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
-        public void should_fallback_to_findEpisode_when_search_criteria_match_fails()
+        public void should_fallback_to_findChapter_when_search_criteria_match_fails()
         {
-            _episodes.First().EpisodeNumber = 10;
+            _chapters.First().ChapterNumber = 10;
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleChapterSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
-        public void should_look_for_episode_in_volume_zero_if_absolute_special()
+        public void should_look_for_chapter_in_volume_zero_if_absolute_special()
         {
             GivenAbsoluteNumberingSeries();
 
-            _parsedEpisodeInfo.Special = true;
+            _parsedChapterInfo.Special = true;
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Once());
         }
 
         [TestCase(0)]
@@ -236,161 +236,161 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedEpisodeInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(new List<Chapter>());
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
         }
 
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
-        public void should_find_episode_by_volume_and_scene_absolute_episode_number(int volumeNumber)
+        public void should_find_chapter_by_volume_and_scene_absolute_chapter_number(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedEpisodeInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(new List<Episode> { _episodes.First() });
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
         }
 
         [TestCase(2)]
         [TestCase(20)]
-        public void should_find_episode_by_parsed_volume_and_absolute_episode_number_when_volume_number_is_2_or_higher(int volumeNumber)
+        public void should_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.VolumeNumber = volumeNumber;
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
+            _parsedChapterInfo.VolumeNumber = volumeNumber;
+            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(new List<Episode> { _episodes.First() });
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
         }
 
         [TestCase(2)]
         [TestCase(20)]
-        public void should_find_episode_by_parsed_volume_and_absolute_episode_number_when_volume_number_is_2_or_higher_and_scene_volume_number_lookup_failed(int volumeNumber)
+        public void should_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher_and_scene_volume_number_lookup_failed(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.VolumeNumber = volumeNumber;
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
+            _parsedChapterInfo.VolumeNumber = volumeNumber;
+            _parsedChapterInfo.ChapterNumbers = Array.Empty<int>();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(new List<Chapter>());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(_episodes.First());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(_chapters.First());
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
         }
 
         [TestCase(2)]
         [TestCase(20)]
-        public void should_not_find_episode_by_parsed_volume_and_absolute_episode_number_when_volume_number_is_2_or_higher_and_a_episode_number_was_parsed(int volumeNumber)
+        public void should_not_find_chapter_by_parsed_volume_and_absolute_chapter_number_when_volume_number_is_2_or_higher_and_a_chapter_number_was_parsed(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.VolumeNumber = volumeNumber;
-            _parsedEpisodeInfo.EpisodeNumbers = new[] { 1 };
+            _parsedChapterInfo.VolumeNumber = volumeNumber;
+            _parsedChapterInfo.ChapterNumbers = new[] { 1 };
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns(new List<Episode> { _episodes.First() });
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(new List<Chapter> { _chapters.First() });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
         }
 
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
-        public void should_return_episodes_when_scene_absolute_episode_number_returns_multiple_results(int volumeNumber)
+        public void should_return_chapters_when_scene_absolute_chapter_number_returns_multiple_results(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedEpisodeInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(Builder<Episode>.CreateListOfSize(5).Build().ToList());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(Builder<Chapter>.CreateListOfSize(5).Build().ToList());
 
-            var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            var result = Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
             result.Should().HaveCount(5);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Never());
         }
 
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
-        public void should_find_episode_by_volume_and_absolute_episode_number_when_scene_absolute_episode_number_returns_no_results(int volumeNumber)
+        public void should_find_chapter_by_volume_and_absolute_chapter_number_when_scene_absolute_chapter_number_returns_no_results(int volumeNumber)
         {
             GivenAbsoluteNumberingSeries();
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.GetSceneVolumeNumber(_parsedEpisodeInfo.SeriesTitle, It.IsAny<string>()))
+                  .Setup(s => s.GetSceneVolumeNumber(_parsedChapterInfo.SeriesTitle, It.IsAny<string>()))
                   .Returns(volumeNumber);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()))
+                  .Returns(new List<Chapter>());
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChaptersBySceneNumbering(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(It.IsAny<int>(), volumeNumber, It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -402,13 +402,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Returns<string, string, int>((s, r, sn) => new SceneMapping { SceneVolumeNumber = 1, VolumeNumber = tvdbVolumeNumber });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, tvdbVolumeNumber, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, tvdbVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -420,13 +420,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(v => v.FindSceneMapping(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Returns<string, string, int>((s, r, sn) => new SceneMapping { SceneVolumeNumber = 101, VolumeNumber = tvdbVolumeNumber });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, tvdbVolumeNumber, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, tvdbVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -434,13 +434,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             const int tvdbVolumeNumber = 5;
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, false, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, tvdbVolumeNumber, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, tvdbVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -449,16 +449,16 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             const int tvdbVolumeNumber = -1;
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindSceneMapping(_parsedEpisodeInfo.SeriesTitle, It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new SceneMapping { VolumeNumber = tvdbVolumeNumber, SceneVolumeNumber = _parsedEpisodeInfo.VolumeNumber });
+                  .Setup(s => s.FindSceneMapping(_parsedChapterInfo.SeriesTitle, It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns(new SceneMapping { VolumeNumber = tvdbVolumeNumber, SceneVolumeNumber = _parsedChapterInfo.VolumeNumber });
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, tvdbVolumeNumber, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, tvdbVolumeNumber, _parsedChapterInfo.ChapterNumbers.First()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisode(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.FindChapter(_series.Id, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
         }
 
         [Test]
@@ -466,17 +466,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenFullVolume();
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesByVolume(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value))
-                .Returns(_episodes);
+            Mocker.GetMock<IChapterService>()
+                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Returns(_chapters);
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -485,17 +485,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenSceneNumberingSeries();
             GivenFullVolume();
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesBySceneVolume(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value))
-                .Returns(_episodes);
+            Mocker.GetMock<IChapterService>()
+                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Returns(_chapters);
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
         }
 
         [Test]
@@ -504,61 +504,61 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenSceneNumberingSeries();
             GivenFullVolume();
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesBySceneVolume(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>()
+                .Setup(s => s.GetChaptersBySceneVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Returns(new List<Chapter>());
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesByVolume(_series.Id, _parsedEpisodeInfo.VolumeNumber.Value))
-                .Returns(_episodes);
+            Mocker.GetMock<IChapterService>()
+                .Setup(s => s.GetChaptersByVolume(_series.Id, _parsedChapterInfo.VolumeNumber.Value))
+                .Returns(_chapters);
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            Subject.GetChapters(_parsedChapterInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersByVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
+            Mocker.GetMock<IChapterService>()
+                .Verify(v => v.GetChaptersBySceneVolume(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
         }
 
         [Test]
-        public void should_use_volume_zero_when_looking_up_is_partial_special_episode_found_by_title()
+        public void should_use_volume_zero_when_looking_up_is_partial_special_chapter_found_by_title()
         {
             _series.UseSceneNumbering = false;
-            _parsedEpisodeInfo.VolumeNumber = 1;
-            _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
-            _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
+            _parsedChapterInfo.VolumeNumber = 1;
+            _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
+            _parsedChapterInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Chapter.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodeByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChapterByTitle(_series.TvdbId, 0, _parsedChapterInfo.ReleaseTitle))
                   .Returns(
-                      Builder<Episode>.CreateNew()
+                      Builder<Chapter>.CreateNew()
                                       .With(e => e.VolumeNumber = 0)
-                                      .With(e => e.EpisodeNumber = 1)
+                                      .With(e => e.ChapterNumber = 1)
                                       .Build());
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(_series.TvdbId, 0, 1), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(_series.TvdbId, 0, 1), Times.Once());
         }
 
         [Test]
-        public void should_use_original_parse_result_when_special_episode_lookup_by_title_fails()
+        public void should_use_original_parse_result_when_special_chapter_lookup_by_title_fails()
         {
             _series.UseSceneNumbering = false;
-            _parsedEpisodeInfo.VolumeNumber = 1;
-            _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
-            _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
+            _parsedChapterInfo.VolumeNumber = 1;
+            _parsedChapterInfo.ChapterNumbers = new int[] { 0 };
+            _parsedChapterInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Chapter.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodeByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
-                  .Returns((Episode)null);
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.FindChapterByTitle(_series.TvdbId, 0, _parsedChapterInfo.ReleaseTitle))
+                  .Returns((Chapter)null);
 
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+            Subject.Map(_parsedChapterInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(_series.TvdbId, _parsedEpisodeInfo.VolumeNumber.Value, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.FindChapter(_series.TvdbId, _parsedChapterInfo.VolumeNumber.Value, _parsedChapterInfo.ChapterNumbers.First()), Times.Once());
         }
     }
 }

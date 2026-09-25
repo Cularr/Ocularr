@@ -21,19 +21,19 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var queryBase = new TorrentQuery();
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var chapter in searchCriteria.Chapters)
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = episode.VolumeNumber;
-                    query.TvdbInfo.Episode = episode.EpisodeNumber;
+                    query.TvdbInfo.Volume = chapter.VolumeNumber;
+                    query.TvdbInfo.Chapter = chapter.ChapterNumber;
                 }
             }
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Episodes.Select(e => e.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Chapters.Select(e => e.VolumeNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -60,12 +60,12 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var query = new TorrentQuery();
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var volumeNumber in searchCriteria.Episodes.Select(e => e.VolumeNumber).Distinct())
+                foreach (var volumeNumber in searchCriteria.Chapters.Select(e => e.VolumeNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -115,19 +115,19 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var queryBase = new TorrentQuery();
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var chapter in searchCriteria.Chapters)
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Volume = episode.VolumeNumber;
-                    query.TvdbInfo.Episode = episode.EpisodeNumber;
+                    query.TvdbInfo.Volume = chapter.VolumeNumber;
+                    query.TvdbInfo.Chapter = chapter.ChapterNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }

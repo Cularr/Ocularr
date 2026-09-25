@@ -13,13 +13,13 @@ namespace Sonarr.Http.Extensions
         private static readonly HashSet<string> VALID_SORT_KEYS = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "series.sortname", // Workaround authors table properties not being added on isValidSortKey call
-            "episode.title", // Deprecated
-            "episode.releaseDateUtc", // Deprecated
-            "episode.language", // Deprecated
+            "chapter.title", // Deprecated
+            "chapter.releaseDateUtc", // Deprecated
+            "chapter.language", // Deprecated
             "timeleft",
             "estimatedCompletionTime",
             "protocol",
-            "episode",
+            "chapter",
             "indexer",
             "downloadClient",
             "quality",

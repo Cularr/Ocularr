@@ -19,26 +19,26 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
-            if (searchCriteria == null || searchCriteria.Episodes.Count == 1)
+            if (searchCriteria == null || searchCriteria.Chapters.Count == 1)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            if (subject.Release.VolumeSearchMaximumSingleEpisodeAge > 0)
+            if (subject.Release.VolumeSearchMaximumSingleChapterAge > 0)
             {
-                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedEpisodeInfo.FullVolume && subject.Episodes.Count >= 1)
+                if (subject.Series.Ordering == Order.Hierarchical && !subject.ParsedChapterInfo.FullVolume && subject.Chapters.Count >= 1)
                 {
-                    // test against episodes of the same volume in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Episodes.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Episodes.First().VolumeNumber).ToList();
+                    // test against chapters of the same volume in the current search, and make sure they have an air date
+                    var subset = searchCriteria.Chapters.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Chapters.First().VolumeNumber).ToList();
 
-                    if (subset.Count > 0 && subset.Max(e => e.ReleaseDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.VolumeSearchMaximumSingleEpisodeAge)))
+                    if (subset.Count > 0 && subset.Max(e => e.ReleaseDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.VolumeSearchMaximumSingleChapterAge)))
                     {
-                        _logger.Debug("Release {0}: last episode in this volume released more than {1} days ago, volume pack required.", subject.Release.Title, subject.Release.VolumeSearchMaximumSingleEpisodeAge);
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotVolumePack, "Last episode in this volume released more than {0} days ago, volume pack required.", subject.Release.VolumeSearchMaximumSingleEpisodeAge);
+                        _logger.Debug("Release {0}: last chapter in this volume released more than {1} days ago, volume pack required.", subject.Release.Title, subject.Release.VolumeSearchMaximumSingleChapterAge);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotVolumePack, "Last chapter in this volume released more than {0} days ago, volume pack required.", subject.Release.VolumeSearchMaximumSingleChapterAge);
                     }
                 }
             }

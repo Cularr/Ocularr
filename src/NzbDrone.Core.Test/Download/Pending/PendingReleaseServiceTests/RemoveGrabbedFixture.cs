@@ -22,11 +22,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     {
         private DownloadDecision _temporarilyRejected;
         private Series _series;
-        private Episode _episode;
+        private Chapter _chapter;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private RemoteEpisode _remoteEpisode;
+        private ParsedChapterInfo _parsedChapterInfo;
+        private RemoteChapter _remoteChapter;
         private List<PendingRelease> _heldReleases;
 
         [SetUp]
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -54,18 +54,18 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                            .With(h => h.Quality = new QualityModel(Quality.HDTV720p))
                                                            .With(h => h.ReleaseDate = null)
                                                            .Build();
 
-            _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Episode> { _episode };
-            _remoteEpisode.Series = _series;
-            _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
-            _remoteEpisode.Release = _release;
+            _remoteChapter = new RemoteChapter();
+            _remoteChapter.Chapters = new List<Chapter> { _chapter };
+            _remoteChapter.Series = _series;
+            _remoteChapter.ParsedChapterInfo = _parsedChapterInfo;
+            _remoteChapter.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteEpisode, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteChapter, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             _heldReleases = new List<PendingRelease>();
 
@@ -86,12 +86,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Series> { _series });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Episode> { _episode } });
+                  .Setup(s => s.Map(It.IsAny<ParsedChapterInfo>(), It.IsAny<Series>()))
+                  .Returns(new RemoteChapter { Chapters = new List<Chapter> { _chapter } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Episode> { _episode });
+                  .Setup(s => s.GetChapters(It.IsAny<ParsedChapterInfo>(), _series, true, null))
+                  .Returns(new List<Chapter> { _chapter });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -100,14 +100,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
         private void GivenHeldRelease(QualityModel quality)
         {
-            var parsedEpisodeInfo = _parsedEpisodeInfo.JsonClone();
-            parsedEpisodeInfo.Quality = quality;
+            var parsedChapterInfo = _parsedChapterInfo.JsonClone();
+            parsedChapterInfo.Quality = quality;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
                                                    .With(h => h.SeriesId = _series.Id)
                                                    .With(h => h.Release = _release.JsonClone())
-                                                   .With(h => h.ParsedEpisodeInfo = parsedEpisodeInfo)
+                                                   .With(h => h.ParsedChapterInfo = parsedChapterInfo)
                                                    .Build();
 
             _heldReleases.AddRange(heldReleases);
@@ -121,10 +121,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_delete_if_the_grabbed_quality_is_the_same()
         {
-            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+            GivenHeldRelease(_parsedChapterInfo.Quality);
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
 
             VerifyDelete();
         }
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.SDTV));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
 
             VerifyDelete();
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.Bluray720p));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ChapterGrabbedEvent(_remoteChapter));
 
             VerifyNoDelete();
         }

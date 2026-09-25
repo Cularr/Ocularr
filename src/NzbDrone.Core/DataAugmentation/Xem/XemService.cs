@@ -12,19 +12,19 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 {
     public class XemService : ISceneMappingProvider, IHandle<SeriesUpdatedEvent>, IHandle<SeriesRefreshStartingEvent>
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly IXemProxy _xemProxy;
         private readonly ISeriesService _seriesService;
         private readonly Logger _logger;
         private readonly ICachedDictionary<bool> _cache;
 
-        public XemService(IEpisodeService episodeService,
+        public XemService(IChapterService chapterService,
                            IXemProxy xemProxy,
                            ISeriesService seriesService,
                            ICacheManager cacheManager,
                            Logger logger)
         {
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _xemProxy = xemProxy;
             _seriesService = seriesService;
             _logger = logger;
@@ -45,23 +45,23 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                     return;
                 }
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+                var chapters = _chapterService.GetChapterBySeries(series.Id);
 
-                foreach (var episode in episodes)
+                foreach (var chapter in chapters)
                 {
-                    episode.SceneAbsoluteEpisodeNumber = null;
-                    episode.SceneVolumeNumber = null;
-                    episode.SceneEpisodeNumber = null;
-                    episode.UnverifiedSceneNumbering = false;
+                    chapter.SceneAbsoluteChapterNumber = null;
+                    chapter.SceneVolumeNumber = null;
+                    chapter.SceneChapterNumber = null;
+                    chapter.UnverifiedSceneNumbering = false;
                 }
 
                 foreach (var mapping in mappings)
                 {
-                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", series, mapping.Tvdb.Volume, mapping.Tvdb.Episode);
+                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", series, mapping.Tvdb.Volume, mapping.Tvdb.Chapter);
 
-                    var episode = episodes.SingleOrDefault(e => e.VolumeNumber == mapping.Tvdb.Volume && e.EpisodeNumber == mapping.Tvdb.Episode);
+                    var chapter = chapters.SingleOrDefault(e => e.VolumeNumber == mapping.Tvdb.Volume && e.ChapterNumber == mapping.Tvdb.Chapter);
 
-                    if (episode == null)
+                    if (chapter == null)
                     {
                         _logger.Debug("Information hasn't been added to TheTVDB yet, skipping");
                         continue;
@@ -69,23 +69,23 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
                     if (mapping.Scene.Absolute == 0 &&
                         mapping.Scene.Volume == 0 &&
-                        mapping.Scene.Episode == 0)
+                        mapping.Scene.Chapter == 0)
                     {
-                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", series, mapping.Tvdb.Volume, mapping.Tvdb.Episode);
+                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", series, mapping.Tvdb.Volume, mapping.Tvdb.Chapter);
                         continue;
                     }
 
-                    episode.SceneAbsoluteEpisodeNumber = mapping.Scene.Absolute;
-                    episode.SceneVolumeNumber = mapping.Scene.Volume;
-                    episode.SceneEpisodeNumber = mapping.Scene.Episode;
+                    chapter.SceneAbsoluteChapterNumber = mapping.Scene.Absolute;
+                    chapter.SceneVolumeNumber = mapping.Scene.Volume;
+                    chapter.SceneChapterNumber = mapping.Scene.Chapter;
                 }
 
-                if (episodes.Any(v => v.SceneEpisodeNumber.HasValue && v.SceneVolumeNumber != 0))
+                if (chapters.Any(v => v.SceneChapterNumber.HasValue && v.SceneVolumeNumber != 0))
                 {
-                    ExtrapolateMappings(series, episodes, mappings);
+                    ExtrapolateMappings(series, chapters, mappings);
                 }
 
-                _episodeService.UpdateEpisodes(episodes);
+                _chapterService.UpdateChapters(chapters);
                 series.UseSceneNumbering = mappings.Any();
                 _seriesService.UpdateSeries(series);
 
@@ -97,108 +97,108 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             }
         }
 
-        private void ExtrapolateMappings(Series series, List<Episode> episodes, List<Model.XemSceneTvdbMapping> mappings)
+        private void ExtrapolateMappings(Series series, List<Chapter> chapters, List<Model.XemSceneTvdbMapping> mappings)
         {
-            var mappedEpisodes = episodes.Where(v => v.VolumeNumber != 0 && v.SceneEpisodeNumber.HasValue).ToList();
-            var mappedVolumes = new HashSet<int>(mappedEpisodes.Select(v => v.VolumeNumber).Distinct());
+            var mappedChapters = chapters.Where(v => v.VolumeNumber != 0 && v.SceneChapterNumber.HasValue).ToList();
+            var mappedVolumes = new HashSet<int>(mappedChapters.Select(v => v.VolumeNumber).Distinct());
 
-            var sceneEpisodeMappings = mappings.ToLookup(v => v.Scene.Volume)
-                                               .ToDictionary(v => v.Key, e => new HashSet<int>(e.Select(v => v.Scene.Episode)));
+            var sceneChapterMappings = mappings.ToLookup(v => v.Scene.Volume)
+                                               .ToDictionary(v => v.Key, e => new HashSet<int>(e.Select(v => v.Scene.Chapter)));
 
-            var firstTvdbEpisodeByVolume = mappings.ToLookup(v => v.Tvdb.Volume)
-                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Tvdb.Episode));
+            var firstTvdbChapterByVolume = mappings.ToLookup(v => v.Tvdb.Volume)
+                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Tvdb.Chapter));
 
             var lastSceneVolume = mappings.Select(v => v.Scene.Volume).Max();
             var lastTvdbVolume = mappings.Select(v => v.Tvdb.Volume).Max();
 
-            // Mark all episodes not on the xem as unverified.
-            foreach (var episode in episodes)
+            // Mark all chapters not on the xem as unverified.
+            foreach (var chapter in chapters)
             {
-                if (episode.VolumeNumber == 0)
+                if (chapter.VolumeNumber == 0)
                 {
                     continue;
                 }
 
-                if (episode.SceneEpisodeNumber.HasValue)
+                if (chapter.SceneChapterNumber.HasValue)
                 {
                     continue;
                 }
 
-                if (mappedVolumes.Contains(episode.VolumeNumber))
+                if (mappedVolumes.Contains(chapter.VolumeNumber))
                 {
-                    // Mark if a mapping exists for an earlier episode in this volume.
-                    if (firstTvdbEpisodeByVolume[episode.VolumeNumber] <= episode.EpisodeNumber)
+                    // Mark if a mapping exists for an earlier chapter in this volume.
+                    if (firstTvdbChapterByVolume[chapter.VolumeNumber] <= chapter.ChapterNumber)
                     {
-                        episode.UnverifiedSceneNumbering = true;
+                        chapter.UnverifiedSceneNumbering = true;
                         continue;
                     }
 
-                    // Mark if a mapping exists with a scene number to this episode.
-                    if (sceneEpisodeMappings.ContainsKey(episode.VolumeNumber) &&
-                        sceneEpisodeMappings[episode.VolumeNumber].Contains(episode.EpisodeNumber))
+                    // Mark if a mapping exists with a scene number to this chapter.
+                    if (sceneChapterMappings.ContainsKey(chapter.VolumeNumber) &&
+                        sceneChapterMappings[chapter.VolumeNumber].Contains(chapter.ChapterNumber))
                     {
-                        episode.UnverifiedSceneNumbering = true;
+                        chapter.UnverifiedSceneNumbering = true;
                         continue;
                     }
                 }
-                else if (lastSceneVolume != lastTvdbVolume && episode.VolumeNumber > lastTvdbVolume)
+                else if (lastSceneVolume != lastTvdbVolume && chapter.VolumeNumber > lastTvdbVolume)
                 {
-                    episode.UnverifiedSceneNumbering = true;
+                    chapter.UnverifiedSceneNumbering = true;
                 }
             }
 
-            foreach (var episode in episodes)
+            foreach (var chapter in chapters)
             {
-                if (episode.VolumeNumber == 0)
+                if (chapter.VolumeNumber == 0)
                 {
                     continue;
                 }
 
-                if (episode.SceneEpisodeNumber.HasValue)
+                if (chapter.SceneChapterNumber.HasValue)
                 {
                     continue;
                 }
 
-                if (episode.VolumeNumber < lastTvdbVolume)
+                if (chapter.VolumeNumber < lastTvdbVolume)
                 {
                     continue;
                 }
 
-                if (!episode.UnverifiedSceneNumbering)
+                if (!chapter.UnverifiedSceneNumbering)
                 {
                     continue;
                 }
 
-                var volumeMappings = mappings.Where(v => v.Tvdb.Volume == episode.VolumeNumber).ToList();
-                if (volumeMappings.Any(v => v.Tvdb.Episode >= episode.EpisodeNumber))
+                var volumeMappings = mappings.Where(v => v.Tvdb.Volume == chapter.VolumeNumber).ToList();
+                if (volumeMappings.Any(v => v.Tvdb.Chapter >= chapter.ChapterNumber))
                 {
                     continue;
                 }
 
                 if (volumeMappings.Any())
                 {
-                    var lastEpisodeMapping = volumeMappings.OrderBy(v => v.Tvdb.Episode).Last();
-                    var lastSceneVolumeMapping = mappings.Where(v => v.Scene.Volume == lastEpisodeMapping.Scene.Volume).OrderBy(v => v.Scene.Episode).Last();
+                    var lastChapterMapping = volumeMappings.OrderBy(v => v.Tvdb.Chapter).Last();
+                    var lastSceneVolumeMapping = mappings.Where(v => v.Scene.Volume == lastChapterMapping.Scene.Volume).OrderBy(v => v.Scene.Chapter).Last();
 
                     if (lastSceneVolumeMapping.Tvdb.Volume == 0)
                     {
                         continue;
                     }
 
-                    var offset = episode.EpisodeNumber - lastEpisodeMapping.Tvdb.Episode;
+                    var offset = chapter.ChapterNumber - lastChapterMapping.Tvdb.Chapter;
 
-                    episode.SceneVolumeNumber = lastEpisodeMapping.Scene.Volume;
-                    episode.SceneEpisodeNumber = lastEpisodeMapping.Scene.Episode + offset;
-                    episode.SceneAbsoluteEpisodeNumber = lastEpisodeMapping.Scene.Absolute + offset;
+                    chapter.SceneVolumeNumber = lastChapterMapping.Scene.Volume;
+                    chapter.SceneChapterNumber = lastChapterMapping.Scene.Chapter + offset;
+                    chapter.SceneAbsoluteChapterNumber = lastChapterMapping.Scene.Absolute + offset;
                 }
                 else if (lastTvdbVolume != lastSceneVolume)
                 {
-                    var offset = episode.VolumeNumber - lastTvdbVolume;
+                    var offset = chapter.VolumeNumber - lastTvdbVolume;
 
-                    episode.SceneVolumeNumber = lastSceneVolume + offset;
-                    episode.SceneEpisodeNumber = episode.EpisodeNumber;
+                    chapter.SceneVolumeNumber = lastSceneVolume + offset;
+                    chapter.SceneChapterNumber = chapter.ChapterNumber;
 
-                    // TODO: SceneAbsoluteEpisodeNumber.
+                    // TODO: SceneAbsoluteChapterNumber.
                 }
             }
         }

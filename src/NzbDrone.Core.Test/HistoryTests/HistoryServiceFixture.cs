@@ -43,15 +43,15 @@ namespace NzbDrone.Core.Test.HistoryTests
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
             var series = Builder<Series>.CreateNew().Build();
-            var episodes = Builder<Episode>.CreateListOfSize(1).Build().ToList();
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var chapters = Builder<Chapter>.CreateListOfSize(1).Build().ToList();
+            var chapterFile = Builder<ChapterFile>.CreateNew()
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
-            var localEpisode = new LocalEpisode
+            var localChapter = new LocalChapter
                                {
                                    Series = series,
-                                   Episodes = episodes,
+                                   Chapters = chapters,
                                    Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
                                };
 
@@ -66,10 +66,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                                          DownloadId = "abcd"
                                      };
 
-            Subject.Handle(new EpisodeImportedEvent(localEpisode, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
+            Subject.Handle(new ChapterImportedEvent(localChapter, chapterFile, new List<DeletedChapterFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<EpisodeHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localEpisode.Path))));
+                .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localChapter.Path))));
         }
     }
 }

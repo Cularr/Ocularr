@@ -17,8 +17,8 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public string Title { get; set; }
         public int? Year { get; set; }
         public TraktSeriesIdsResource Ids { get; set; }
-        [JsonProperty("released_episodes")]
-        public int ReleasedEpisodes { get; set; }
+        [JsonProperty("released_chapters")]
+        public int ReleasedChapters { get; set; }
     }
 
     public class TraktResponse
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public TraktSeriesResource Show { get; set; }
     }
 
-    public class TraktWatchedEpisodeResource
+    public class TraktWatchedChapterResource
     {
         public int? Plays { get; set; }
     }
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
     public class TraktWatchedVolumeResource
     {
         public int? Number { get; set; }
-        public List<TraktWatchedEpisodeResource> Episodes { get; set; }
+        public List<TraktWatchedChapterResource> Chapters { get; set; }
     }
 
     public class TraktWatchedResponse : TraktResponse

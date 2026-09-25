@@ -20,9 +20,9 @@ namespace NzbDrone.Core.Test.TvTests
                                      .With(v => v.Status = SeriesStatusType.Continuing)
                                      .Build();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodeBySeries(_series.Id))
-                  .Returns(Builder<Episode>.CreateListOfSize(2)
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.GetChapterBySeries(_series.Id))
+                  .Returns(Builder<Chapter>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
                                            .Build()
@@ -66,9 +66,9 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenRecentlyReleased()
         {
-            Mocker.GetMock<IEpisodeService>()
-                              .Setup(s => s.GetEpisodeBySeries(_series.Id))
-                              .Returns(Builder<Episode>.CreateListOfSize(2)
+            Mocker.GetMock<IChapterService>()
+                              .Setup(s => s.GetChapterBySeries(_series.Id))
+                              .Returns(Builder<Chapter>.CreateListOfSize(2)
                                                        .TheFirst(1)
                                                        .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-7))
                                                        .TheLast(1)
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_return_true_if_episode_released_in_last_30_days()
+        public void should_return_true_if_chapter_released_in_last_30_days()
         {
             GivenSeriesIsEnded();
             GivenSeriesLastRefreshedYesterday();

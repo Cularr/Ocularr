@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _event = new DownloadFailedEvent
                      {
                          SeriesId = 12345,
-                         EpisodeIds = new List<int> { 1 },
+                         ChapterIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
                          SourceTitle = "series.title.s01e01",
                          DownloadClient = "SabnzbdClient",
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             Subject.Handle(_event);
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.EpisodeIds == _event.EpisodeIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ChapterIds == _event.ChapterIds)), Times.Once());
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _event.Data.Remove("protocol");
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.EpisodeIds == _event.EpisodeIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ChapterIds == _event.ChapterIds)), Times.Once());
         }
     }
 }

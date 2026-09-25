@@ -2,27 +2,27 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
+using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
     [TestFixture]
     public class FullVolumeSpecificationFixture : CoreTest<FullVolumeSpecification>
     {
-        private LocalEpisode _localEpisode;
+        private LocalChapter _localChapter;
 
         [SetUp]
         public void Setup()
         {
-            _localEpisode = new LocalEpisode
+            _localChapter = new LocalChapter
             {
                 Path = @"C:\Test\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build(),
-                FileEpisodeInfo = new ParsedEpisodeInfo
+                FileChapterInfo = new ParsedChapterInfo
                                     {
                                         FullVolume = false
                                     }
@@ -32,22 +32,22 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_no_fileinfo_available()
         {
-            _localEpisode.FileEpisodeInfo = null;
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            _localChapter.FileChapterInfo = null;
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_when_file_contains_the_full_volume()
         {
-            _localEpisode.FileEpisodeInfo.FullVolume = true;
+            _localChapter.FileChapterInfo.FullVolume = true;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_when_file_does_not_contain_the_full_volume()
         {
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
     }
 }

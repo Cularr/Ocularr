@@ -10,12 +10,12 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Create.Index().OnTable("Blacklist").OnColumn("SeriesId");
 
-            Create.Index().OnTable("EpisodeFiles").OnColumn("SeriesId");
+            Create.Index().OnTable("ChapterFiles").OnColumn("SeriesId");
 
-            Create.Index().OnTable("Episodes").OnColumn("EpisodeFileId");
-            Create.Index().OnTable("Episodes").OnColumn("SeriesId");
+            Create.Index().OnTable("Chapters").OnColumn("ChapterFileId");
+            Create.Index().OnTable("Chapters").OnColumn("SeriesId");
 
-            Create.Index().OnTable("History").OnColumn("EpisodeId");
+            Create.Index().OnTable("History").OnColumn("ChapterId");
             Create.Index().OnTable("History").OnColumn("Date");
 
             Create.Index().OnTable("Series").OnColumn("Path");

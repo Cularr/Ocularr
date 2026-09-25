@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
     public class ProcessFailedFixture : CoreTest<FailedDownloadService>
     {
         private TrackedDownload _trackedDownload;
-        private List<EpisodeHistory> _grabHistory;
+        private List<ChapterHistory> _grabHistory;
 
         [SetUp]
         public void Setup()
@@ -30,22 +30,22 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            _grabHistory = Builder<EpisodeHistory>.CreateListOfSize(2).BuildList();
+            _grabHistory = Builder<ChapterHistory>.CreateListOfSize(2).BuildList();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteChapter = new RemoteChapter
             {
                 Series = new Series(),
-                Episodes = new List<Episode> { new Episode { Id = 1 } }
+                Chapters = new List<Chapter> { new Chapter { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.FailedPending)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteEpisode = remoteEpisode)
+                    .With(c => c.RemoteChapter = remoteChapter)
                     .Build();
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, EpisodeHistoryEventType.Grabbed))
+                  .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, ChapterHistoryEventType.Grabbed))
                   .Returns(_grabHistory);
         }
 

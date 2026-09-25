@@ -20,24 +20,24 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
     [TestFixture]
-    public class DeletedEpisodeFileSpecificationFixture : CoreTest<DeletedEpisodeFileSpecification>
+    public class DeletedChapterFileSpecificationFixture : CoreTest<DeletedChapterFileSpecification>
     {
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
+        private ChapterFile _firstFile;
+        private ChapterFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
-            _firstFile = new EpisodeFile
+            _firstFile = new ChapterFile
             {
                 Id = 1,
                 RelativePath = "My.Series.S01E01.mkv",
                 Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
-            _secondFile = new EpisodeFile
+            _secondFile = new ChapterFile
             {
                 Id = 2,
                 RelativePath = "My.Series.S01E02.mkv",
@@ -45,11 +45,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 DateAdded = DateTime.Now
             };
 
-            var singleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 } };
-            var doubleEpisodeList = new List<Episode>
+            var singleChapterList = new List<Chapter> { new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 } };
+            var doubleChapterList = new List<Chapter>
             {
-                new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 },
-                new Episode { EpisodeFile = _secondFile, EpisodeFileId = 2 }
+                new Chapter { ChapterFile = _firstFile, ChapterFileId = 1 },
+                new Chapter { ChapterFile = _secondFile, ChapterFileId = 2 }
             };
 
             var fakeSeries = Builder<Series>.CreateNew()
@@ -57,33 +57,33 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                          .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
                          .Build();
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Episodes = doubleEpisodeList
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Chapters = doubleChapterList
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
             {
                 Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Episodes = singleEpisodeList
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Chapters = singleChapterList
             };
 
-            GivenUnmonitorDeletedEpisodes(true);
+            GivenUnmonitorDeletedChapters(true);
         }
 
-        private void GivenUnmonitorDeletedEpisodes(bool enabled)
+        private void GivenUnmonitorDeletedChapters(bool enabled)
         {
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(v => v.AutoUnmonitorPreviouslyDownloadedEpisodes)
+                  .SetupGet(v => v.AutoUnmonitorPreviouslyDownloadedChapters)
                   .Returns(enabled);
         }
 
-        private void WithExistingFile(EpisodeFile episodeFile)
+        private void WithExistingFile(ChapterFile chapterFile)
         {
-            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), episodeFile.RelativePath);
+            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), chapterFile.RelativePath);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(path))
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_unmonitor_deleted_episdes_is_off()
         {
-            GivenUnmonitorDeletedEpisodes(false);
+            GivenUnmonitorDeletedChapters(false);
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_if_both_of_multiple_episode_exist()
+        public void should_return_true_if_both_of_multiple_chapter_exist()
         {
             WithExistingFile(_firstFile);
             WithExistingFile(_secondFile);
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_if_one_of_multiple_episode_is_missing()
+        public void should_return_false_if_one_of_multiple_chapter_is_missing()
         {
             WithExistingFile(_firstFile);
 

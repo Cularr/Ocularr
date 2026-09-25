@@ -12,10 +12,10 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, EpisodeHistory>
+    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, ChapterHistory>
     {
         private Series _series;
-        private Episode _episode;
+        private Chapter _chapter;
 
         [SetUp]
         public void Setup()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             _series = Builder<Series>.CreateNew()
                                      .BuildNew();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                                        .BuildNew();
         }
 
@@ -32,20 +32,20 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Db.Insert(_series);
         }
 
-        private void GivenEpisode()
+        private void GivenChapter()
         {
-            Db.Insert(_episode);
+            Db.Insert(_chapter);
         }
 
         [Test]
         public void should_delete_orphaned_items_by_series()
         {
-            GivenEpisode();
+            GivenChapter();
 
-            var history = Builder<EpisodeHistory>.CreateNew()
+            var history = Builder<ChapterHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.ChapterId = _chapter.Id)
                 .BuildNew();
             Db.Insert(history);
 
@@ -54,11 +54,11 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_orphaned_items_by_episode()
+        public void should_delete_orphaned_items_by_chapter()
         {
             GivenSeries();
 
-            var history = Builder<EpisodeHistory>.CreateNew()
+            var history = Builder<ChapterHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.SeriesId = _series.Id)
@@ -73,13 +73,13 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_not_delete_unorphaned_data_by_series()
         {
             GivenSeries();
-            GivenEpisode();
+            GivenChapter();
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.ChapterId = _chapter.Id)
                 .TheFirst(1)
                 .With(h => h.SeriesId = _series.Id)
                 .BuildListOfNew();
@@ -92,25 +92,25 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_unorphaned_data_by_episode()
+        public void should_not_delete_unorphaned_data_by_chapter()
         {
             GivenSeries();
-            GivenEpisode();
+            GivenChapter();
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<ChapterHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.SeriesId = _series.Id)
                 .TheFirst(1)
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.ChapterId = _chapter.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.EpisodeId == _episode.Id);
+            AllStoredModels.Should().Contain(h => h.ChapterId == _chapter.Id);
         }
     }
 }

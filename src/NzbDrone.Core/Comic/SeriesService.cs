@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Comic
         Dictionary<int, List<int>> GetAllSeriesTags();
         List<Series> AllForTag(int tagId);
         Dictionary<int, int> GetAllSeriesQualityProfiles();
-        Series UpdateSeries(Series series, bool updateEpisodesToMatchVolume = true, bool publishUpdatedEvent = true);
+        Series UpdateSeries(Series series, bool updateChaptersToMatchVolume = true, bool publishUpdatedEvent = true);
         List<Series> UpdateSeries(List<Series> series, bool useExistingRelativeFolder);
         bool SeriesPathExists(string folder);
         void RemoveAddOptions(Series series);
@@ -39,21 +39,21 @@ namespace NzbDrone.Core.Comic
     {
         private readonly ISeriesRepository _seriesRepository;
         private readonly IEventAggregator _eventAggregator;
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly IBuildSeriesPaths _seriesPathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
                              IEventAggregator eventAggregator,
-                             IEpisodeService episodeService,
+                             IChapterService chapterService,
                              IBuildSeriesPaths seriesPathBuilder,
                              IAutoTaggingService autoTaggingService,
                              Logger logger)
         {
             _seriesRepository = seriesRepository;
             _eventAggregator = eventAggregator;
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _seriesPathBuilder = seriesPathBuilder;
             _autoTaggingService = autoTaggingService;
             _logger = logger;
@@ -187,15 +187,15 @@ namespace NzbDrone.Core.Comic
                                  .ToList();
         }
 
-        // updateEpisodesToMatchVolume is an override for EpisodeMonitoredService to use so a change via Volume pass doesn't get nuked by the volumes loop.
+        // updateChaptersToMatchVolume is an override for ChapterMonitoredService to use so a change via Volume pass doesn't get nuked by the volumes loop.
         // TODO: Remove when volumes are split from series (or we come up with a better way to address this)
-        public Series UpdateSeries(Series series, bool updateEpisodesToMatchVolume = true, bool publishUpdatedEvent = true)
+        public Series UpdateSeries(Series series, bool updateChaptersToMatchVolume = true, bool publishUpdatedEvent = true)
         {
             var storedSeries = GetSeries(series.Id);
 
-            var episodeMonitoredChanged = false;
+            var chapterMonitoredChanged = false;
 
-            if (updateEpisodesToMatchVolume)
+            if (updateChaptersToMatchVolume)
             {
                 foreach (var volume in series.Volumes)
                 {
@@ -203,8 +203,8 @@ namespace NzbDrone.Core.Comic
 
                     if (storedVolume != null && volume.Monitored != storedVolume.Monitored)
                     {
-                        _episodeService.SetEpisodeMonitoredByVolume(series.Id, volume.VolumeNumber, volume.Monitored);
-                        episodeMonitoredChanged = true;
+                        _chapterService.SetChapterMonitoredByVolume(series.Id, volume.VolumeNumber, volume.Monitored);
+                        chapterMonitoredChanged = true;
                     }
                 }
             }
@@ -216,7 +216,7 @@ namespace NzbDrone.Core.Comic
             var updatedSeries = _seriesRepository.Update(series);
             if (publishUpdatedEvent)
             {
-                _eventAggregator.PublishEvent(new SeriesEditedEvent(updatedSeries, storedSeries, episodeMonitoredChanged));
+                _eventAggregator.PublishEvent(new SeriesEditedEvent(updatedSeries, storedSeries, chapterMonitoredChanged));
             }
 
             return updatedSeries;

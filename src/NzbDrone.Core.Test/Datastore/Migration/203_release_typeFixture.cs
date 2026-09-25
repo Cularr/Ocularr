@@ -17,11 +17,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     public class release_typeFixture : MigrationTest<release_type>
     {
         [Test]
-        public void should_convert_single_episode_without_folder()
+        public void should_convert_single_chapter_without_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -35,19 +35,19 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleChapter);
         }
 
         [Test]
-        public void should_convert_single_episode_with_folder()
+        public void should_convert_single_chapter_with_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -61,19 +61,19 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleChapter);
         }
 
         [Test]
-        public void should_convert_multi_episode_without_folder()
+        public void should_convert_multi_chapter_without_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -87,19 +87,19 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiChapter);
         }
 
         [Test]
-        public void should_convert_multi_episode_with_folder()
+        public void should_convert_multi_chapter_with_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -113,11 +113,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiChapter);
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
@@ -147,11 +147,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_not_convert_episode_without_original_file_path()
+        public void should_not_convert_chapter_without_original_file_path()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("ChapterFiles").Row(new
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
@@ -164,14 +164,14 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<ChapterFile203>("SELECT * FROM \"ChapterFiles\"");
 
             items.Should().HaveCount(1);
 
             items.First().ReleaseType.Should().Be((int)ReleaseType.Unknown);
         }
 
-        public class EpisodeFile203
+        public class ChapterFile203
         {
             public int Id { get; set; }
             public int SeriesId { get; set; }

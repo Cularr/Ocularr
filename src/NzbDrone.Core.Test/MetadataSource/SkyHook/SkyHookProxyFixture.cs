@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             var details = Subject.GetSeriesInfo(tvdbId);
 
             ValidateSeries(details.Item1);
-            ValidateEpisodes(details.Item2);
+            ValidateChapters(details.Item2);
 
             details.Item1.Title.Should().Be(title);
         }
@@ -69,40 +69,40 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.TvdbId.Should().BeGreaterThan(0);
         }
 
-        private void ValidateEpisodes(List<Episode> episodes)
+        private void ValidateChapters(List<Chapter> chapters)
         {
-            episodes.Should().NotBeEmpty();
+            chapters.Should().NotBeEmpty();
 
-            var episodeGroup = episodes.GroupBy(e => e.VolumeNumber.ToString("000") + e.EpisodeNumber.ToString("000"));
-            episodeGroup.Should().OnlyContain(c => c.Count() == 1);
+            var chapterGroup = chapters.GroupBy(e => e.VolumeNumber.ToString("000") + e.ChapterNumber.ToString("000"));
+            chapterGroup.Should().OnlyContain(c => c.Count() == 1);
 
-            episodes.Should().Contain(c => c.VolumeNumber > 0);
-            episodes.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Overview));
+            chapters.Should().Contain(c => c.VolumeNumber > 0);
+            chapters.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Overview));
 
-            foreach (var episode in episodes)
+            foreach (var chapter in chapters)
             {
-                ValidateEpisode(episode);
+                ValidateChapter(chapter);
 
                 // if atleast one episdoe has title it means parse it working.
-                episodes.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Title));
+                chapters.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Title));
             }
         }
 
-        private void ValidateEpisode(Episode episode)
+        private void ValidateChapter(Chapter chapter)
         {
-            episode.Should().NotBeNull();
+            chapter.Should().NotBeNull();
 
-            // TODO: Is there a better way to validate that episode number or volume number is greater than zero?
-            (episode.EpisodeNumber + episode.VolumeNumber).Should().NotBe(0);
+            // TODO: Is there a better way to validate that chapter number or volume number is greater than zero?
+            (chapter.ChapterNumber + chapter.VolumeNumber).Should().NotBe(0);
 
-            episode.Should().NotBeNull();
+            chapter.Should().NotBeNull();
 
-            if (episode.ReleaseDateUtc.HasValue)
+            if (chapter.ReleaseDateUtc.HasValue)
             {
-                episode.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+                chapter.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
             }
 
-            episode.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))
+            chapter.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))
                    .Should()
                    .BeFalse();
         }

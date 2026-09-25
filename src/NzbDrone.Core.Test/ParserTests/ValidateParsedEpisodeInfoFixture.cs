@@ -10,15 +10,15 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class ValidateParsedEpisodeInfoFixture : CoreTest
+    public class ValidateParsedChapterInfoFixture : CoreTest
     {
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
+        private ParsedChapterInfo _parsedChapterInfo;
         private Series _series;
 
         [SetUp]
         public void Setup()
         {
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _parsedChapterInfo = Builder<ParsedChapterInfo>.CreateNew()
                                                            .With(p => p.ReleaseDate = null)
                                                            .Build();
 
@@ -27,9 +27,9 @@ namespace NzbDrone.Core.Test.ParserTests
                                      .Build();
         }
 
-        private void GivenDailyParsedEpisodeInfo()
+        private void GivenDailyParsedChapterInfo()
         {
-            _parsedEpisodeInfo.ReleaseDate = "2018-05-21";
+            _parsedChapterInfo.ReleaseDate = "2018-05-21";
         }
 
         private void GivenDailySeries()
@@ -38,35 +38,35 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [Test]
-        public void should_return_true_if_episode_info_is_not_daily()
+        public void should_return_true_if_chapter_info_is_not_daily()
         {
-            ValidateParsedEpisodeInfo.ValidateForSeriesType(_parsedEpisodeInfo, _series).Should().BeTrue();
+            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_episode_info_is_daily_for_daily_series()
+        public void should_return_true_if_chapter_info_is_daily_for_daily_series()
         {
-            GivenDailyParsedEpisodeInfo();
+            GivenDailyParsedChapterInfo();
             GivenDailySeries();
 
-            ValidateParsedEpisodeInfo.ValidateForSeriesType(_parsedEpisodeInfo, _series).Should().BeTrue();
+            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_episode_info_is_daily_for_standard_series()
+        public void should_return_false_if_chapter_info_is_daily_for_standard_series()
         {
-            GivenDailyParsedEpisodeInfo();
+            GivenDailyParsedChapterInfo();
 
-            ValidateParsedEpisodeInfo.ValidateForSeriesType(_parsedEpisodeInfo, _series).Should().BeFalse();
+            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series).Should().BeFalse();
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
         public void should_not_log_warning_if_warnIfInvalid_is_false()
         {
-            GivenDailyParsedEpisodeInfo();
+            GivenDailyParsedChapterInfo();
 
-            ValidateParsedEpisodeInfo.ValidateForSeriesType(_parsedEpisodeInfo, _series, false);
+            ValidateParsedChapterInfo.ValidateForSeriesType(_parsedChapterInfo, _series, false);
             ExceptionVerification.ExpectedWarns(0);
         }
     }

@@ -6,118 +6,118 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Specifications;
+using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 {
     [TestFixture]
     public class MatchesGrabSpecificationFixture : CoreTest<MatchesGrabSpecification>
     {
-        private Episode _episode1;
-        private Episode _episode2;
-        private Episode _episode3;
-        private LocalEpisode _localEpisode;
+        private Chapter _chapter1;
+        private Chapter _chapter2;
+        private Chapter _chapter3;
+        private LocalChapter _localChapter;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
         public void Setup()
         {
-            _episode1 = Builder<Episode>.CreateNew()
+            _chapter1 = Builder<Chapter>.CreateNew()
                 .With(e => e.Id = 1)
                 .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _chapter2 = Builder<Chapter>.CreateNew()
                 .With(e => e.Id = 2)
                 .Build();
 
-            _episode3 = Builder<Episode>.CreateNew()
+            _chapter3 = Builder<Chapter>.CreateNew()
                 .With(e => e.Id = 3)
                 .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
-                                                 .With(l => l.Episodes = new List<Episode> { _episode1 })
+                                                 .With(l => l.Chapters = new List<Chapter> { _chapter1 })
                                                  .With(l => l.Release = null)
                                                  .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
         }
 
-        private void GivenHistoryForEpisodes(params Episode[] episodes)
+        private void GivenHistoryForChapters(params Chapter[] chapters)
         {
-            if (episodes.Empty())
+            if (chapters.Empty())
             {
                 return;
             }
 
-            var grabbedHistories = Builder<EpisodeHistory>.CreateListOfSize(episodes.Length)
+            var grabbedHistories = Builder<ChapterHistory>.CreateListOfSize(chapters.Length)
                 .All()
-                .With(h => h.EventType == EpisodeHistoryEventType.Grabbed)
+                .With(h => h.EventType == ChapterHistoryEventType.Grabbed)
                 .BuildList();
 
             for (var i = 0; i < grabbedHistories.Count; i++)
             {
-                grabbedHistories[i].EpisodeId = episodes[i].Id;
+                grabbedHistories[i].ChapterId = chapters[i].Id;
             }
 
-            _localEpisode.Release = new GrabbedReleaseInfo(grabbedHistories);
+            _localChapter.Release = new GrabbedReleaseInfo(grabbedHistories);
         }
 
         [Test]
         public void should_be_accepted_for_existing_file()
         {
-            _localEpisode.ExistingFile = true;
+            _localChapter.ExistingFile = true;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_no_download_client_item()
         {
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_no_grabbed_release_info()
         {
-            GivenHistoryForEpisodes();
+            GivenHistoryForChapters();
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_file_episode_matches_single_grabbed_release_info()
+        public void should_be_accepted_if_file_chapter_matches_single_grabbed_release_info()
         {
-            GivenHistoryForEpisodes(_episode1);
+            GivenHistoryForChapters(_chapter1);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_file_episode_is_in_multi_episode_grabbed_release_info()
+        public void should_be_accepted_if_file_chapter_is_in_multi_chapter_grabbed_release_info()
         {
-            GivenHistoryForEpisodes(_episode1, _episode2);
+            GivenHistoryForChapters(_chapter1, _chapter2);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_rejected_if_file_episode_does_not_match_single_grabbed_release_info()
+        public void should_be_rejected_if_file_chapter_does_not_match_single_grabbed_release_info()
         {
-            GivenHistoryForEpisodes(_episode2);
+            GivenHistoryForChapters(_chapter2);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_rejected_if_file_episode_is_not_in_multi_episode_grabbed_release_info()
+        public void should_be_rejected_if_file_chapter_is_not_in_multi_chapter_grabbed_release_info()
         {
-            GivenHistoryForEpisodes(_episode2, _episode3);
+            GivenHistoryForChapters(_chapter2, _chapter3);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localChapter, _downloadClientItem).Accepted.Should().BeFalse();
         }
     }
 }

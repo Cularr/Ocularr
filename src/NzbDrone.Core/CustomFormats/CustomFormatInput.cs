@@ -7,7 +7,7 @@ namespace NzbDrone.Core.CustomFormats
 {
     public class CustomFormatInput
     {
-        public ParsedEpisodeInfo EpisodeInfo { get; set; }
+        public ParsedChapterInfo ChapterInfo { get; set; }
         public Series Series { get; set; }
         public long Size { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
@@ -20,23 +20,23 @@ namespace NzbDrone.Core.CustomFormats
             Languages = new List<Language>();
         }
 
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series)
+        // public CustomFormatInput(ParsedChapterInfo chapterInfo, Series series)
         // {
-        //     EpisodeInfo = episodeInfo;
+        //     ChapterInfo = chapterInfo;
         //     Series = series;
         // }
         //
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series, long size, List<Language> languages)
+        // public CustomFormatInput(ParsedChapterInfo chapterInfo, Series series, long size, List<Language> languages)
         // {
-        //     EpisodeInfo = episodeInfo;
+        //     ChapterInfo = chapterInfo;
         //     Series = series;
         //     Size = size;
         //     Languages = languages;
         // }
         //
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series, long size, List<Language> languages, string filename)
+        // public CustomFormatInput(ParsedChapterInfo chapterInfo, Series series, long size, List<Language> languages, string filename)
         // {
-        //     EpisodeInfo = episodeInfo;
+        //     ChapterInfo = chapterInfo;
         //     Series = series;
         //     Size = size;
         //     Languages = languages;

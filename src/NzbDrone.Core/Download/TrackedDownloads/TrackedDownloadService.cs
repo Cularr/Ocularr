@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
     }
 
     public class TrackedDownloadService : ITrackedDownloadService,
-                                          IHandle<EpisodeGrabbedEvent>,
-                                          IHandle<EpisodeInfoRefreshedEvent>,
+                                          IHandle<ChapterGrabbedEvent>,
+                                          IHandle<ChapterInfoRefreshedEvent>,
                                           IHandle<SeriesAddedEvent>,
                                           IHandle<SeriesEditedEvent>,
                                           IHandle<SeriesBulkEditedEvent>,
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private readonly IHistoryService _historyService;
         private readonly ISeriesService _seriesService;
         private readonly IDownloadHistoryService _downloadHistoryService;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteChapterAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                       IHistoryService historyService,
                                       ISeriesService seriesService,
                                       IDownloadHistoryService downloadHistoryService,
-                                      IRemoteEpisodeAggregationService aggregationService,
+                                      IRemoteChapterAggregationService aggregationService,
                                       ICustomFormatCalculationService formatCalculator,
                                       IEventAggregator eventAggregator,
                                       ICacheManager cacheManager,
@@ -127,13 +127,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.State = state;
                 }
 
-                var parsedEpisodeInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var parsedChapterInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-                if (parsedEpisodeInfo != null)
+                if (parsedChapterInfo != null)
                 {
-                    trackedDownload.RemoteEpisode = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
-                        ? _parsingService.Map(parsedEpisodeInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
-                        : _parsingService.Map(parsedEpisodeInfo, 0, 0, null);
+                    trackedDownload.RemoteChapter = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
+                        ? _parsingService.Map(parsedChapterInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
+                        : _parsingService.Map(parsedChapterInfo, 0, 0, null);
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -143,59 +143,59 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 if (historyItems.Any())
                 {
                     var firstHistoryItem = historyItems.First();
-                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == EpisodeHistoryEventType.Grabbed);
+                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == ChapterHistoryEventType.Grabbed);
 
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
                     trackedDownload.Added = grabbedEvent?.Date;
 
-                    if (parsedEpisodeInfo == null ||
-                        trackedDownload.RemoteEpisode?.Series == null ||
-                        trackedDownload.RemoteEpisode.Episodes.Empty())
+                    if (parsedChapterInfo == null ||
+                        trackedDownload.RemoteChapter?.Series == null ||
+                        trackedDownload.RemoteChapter.Chapters.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
                         // TODO: Pass the TVDB ID and TVRage IDs in as well so we have a better chance for finding the item
-                        parsedEpisodeInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
-                                            _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, firstHistoryItem.SourceTitle, 0, 0, null);
+                        parsedChapterInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
+                                            _parsingService.ParseSpecialChapterTitle(parsedChapterInfo, firstHistoryItem.SourceTitle, 0, 0, null);
 
-                        if (parsedEpisodeInfo != null)
+                        if (parsedChapterInfo != null)
                         {
-                            trackedDownload.RemoteEpisode = _parsingService.Map(parsedEpisodeInfo,
+                            trackedDownload.RemoteChapter = _parsingService.Map(parsedChapterInfo,
                                 firstHistoryItem.SeriesId,
-                                historyItems.Where(v => v.EventType == EpisodeHistoryEventType.Grabbed)
-                                    .Select(h => h.EpisodeId).Distinct());
+                                historyItems.Where(v => v.EventType == ChapterHistoryEventType.Grabbed)
+                                    .Select(h => h.ChapterId).Distinct());
                         }
                     }
 
-                    if (trackedDownload.RemoteEpisode != null)
+                    if (trackedDownload.RemoteChapter != null)
                     {
-                        trackedDownload.RemoteEpisode.Release ??= new ReleaseInfo();
-                        trackedDownload.RemoteEpisode.Release.Indexer = trackedDownload.Indexer;
-                        trackedDownload.RemoteEpisode.Release.Title = trackedDownload.RemoteEpisode.ParsedEpisodeInfo?.ReleaseTitle;
+                        trackedDownload.RemoteChapter.Release ??= new ReleaseInfo();
+                        trackedDownload.RemoteChapter.Release.Indexer = trackedDownload.Indexer;
+                        trackedDownload.RemoteChapter.Release.Title = trackedDownload.RemoteChapter.ParsedChapterInfo?.ReleaseTitle;
 
                         if (Enum.TryParse(grabbedEvent?.Data?.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {
-                            trackedDownload.RemoteEpisode.Release.IndexerFlags = flags;
+                            trackedDownload.RemoteChapter.Release.IndexerFlags = flags;
                         }
 
                         if (downloadHistory != null)
                         {
-                            trackedDownload.RemoteEpisode.Release.IndexerId = downloadHistory.IndexerId;
+                            trackedDownload.RemoteChapter.Release.IndexerId = downloadHistory.IndexerId;
                         }
                     }
                 }
 
-                if (trackedDownload.RemoteEpisode != null)
+                if (trackedDownload.RemoteChapter != null)
                 {
-                    _aggregationService.Augment(trackedDownload.RemoteEpisode);
+                    _aggregationService.Augment(trackedDownload.RemoteChapter);
 
                     // Calculate custom formats
-                    trackedDownload.RemoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteEpisode, downloadItem.TotalSize);
+                    trackedDownload.RemoteChapter.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteChapter, downloadItem.TotalSize);
                 }
 
                 // Track it so it can be displayed in the queue even though we can't determine which series it is for
-                if (trackedDownload.RemoteEpisode == null)
+                if (trackedDownload.RemoteChapter == null)
                 {
-                    _logger.Trace("No Episode found for download '{0}'", trackedDownload.DownloadItem.Title);
+                    _logger.Trace("No Chapter found for download '{0}'", trackedDownload.DownloadItem.Title);
                 }
             }
             catch (MultipleSeriesFoundException e)
@@ -206,9 +206,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
             catch (Exception e)
             {
-                _logger.Debug(e, "Failed to find episode for " + downloadItem.Title);
+                _logger.Debug(e, "Failed to find chapter for " + downloadItem.Title);
 
-                trackedDownload.Warn("Unable to parse episodes from title");
+                trackedDownload.Warn("Unable to parse chapters from title");
             }
 
             LogItemChange(trackedDownload, existingItem?.DownloadItem, trackedDownload.DownloadItem);
@@ -239,24 +239,24 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 existingItem.CanBeRemoved != downloadItem.CanBeRemoved ||
                 existingItem.CanMoveFiles != downloadItem.CanMoveFiles)
             {
-                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} SonarrStage={4} Episode='{5}' OutputPath={6}.",
+                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} SonarrStage={4} Chapter='{5}' OutputPath={6}.",
                     downloadItem.DownloadClientInfo.Name,
                     downloadItem.Title,
                     downloadItem.Status,
                     downloadItem.CanBeRemoved ? "" : downloadItem.CanMoveFiles ? " (busy)" : " (readonly)",
                     trackedDownload.State,
-                    trackedDownload.RemoteEpisode?.ParsedEpisodeInfo,
+                    trackedDownload.RemoteChapter?.ParsedChapterInfo,
                     downloadItem.OutputPath);
             }
         }
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+            var parsedChapterInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteEpisode = parsedEpisodeInfo == null ? null : _parsingService.Map(parsedEpisodeInfo, 0, 0, null);
+            trackedDownload.RemoteChapter = parsedChapterInfo == null ? null : _parsingService.Map(parsedChapterInfo, 0, 0, null);
 
-            _aggregationService.Augment(trackedDownload.RemoteEpisode);
+            _aggregationService.Augment(trackedDownload.RemoteChapter);
         }
 
         private static TrackedDownloadState GetStateFromHistory(DownloadHistoryEventType eventType)
@@ -274,7 +274,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(ChapterGrabbedEvent message)
         {
             if (message.DownloadId.IsNullOrWhiteSpace())
             {
@@ -291,15 +291,15 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(EpisodeInfoRefreshedEvent message)
+        public void Handle(ChapterInfoRefreshedEvent message)
         {
             var needsToUpdate = false;
 
-            foreach (var episode in message.Removed)
+            foreach (var chapter in message.Removed)
             {
                 var cachedItems = _cache.Values.Where(t =>
-                                            t.RemoteEpisode?.Episodes != null &&
-                                            t.RemoteEpisode.Episodes.Any(e => e.Id == episode.Id))
+                                            t.RemoteChapter?.Chapters != null &&
+                                            t.RemoteChapter.Chapters.Any(e => e.Id == chapter.Id))
                                         .ToList();
 
                 if (cachedItems.Any())
@@ -320,8 +320,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series == null ||
-                    message.Series?.TvdbId == t.RemoteEpisode.Series.TvdbId)
+                    t.RemoteChapter?.Series == null ||
+                    message.Series?.TvdbId == t.RemoteChapter.Series.TvdbId)
                 .ToList();
 
             if (cachedItems.Any())
@@ -336,8 +336,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series != null &&
-                    (t.RemoteEpisode.Series.Id == message.Series?.Id || t.RemoteEpisode.Series.TvdbId == message.Series?.TvdbId))
+                    t.RemoteChapter?.Series != null &&
+                    (t.RemoteChapter.Series.Id == message.Series?.Id || t.RemoteChapter.Series.TvdbId == message.Series?.TvdbId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -352,8 +352,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteEpisode.Series.Id || s.TvdbId == t.RemoteEpisode.Series.TvdbId))
+                    t.RemoteChapter?.Series != null &&
+                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.TvdbId == t.RemoteChapter.Series.TvdbId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -368,8 +368,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteEpisode.Series.Id || s.TvdbId == t.RemoteEpisode.Series.TvdbId))
+                    t.RemoteChapter?.Series != null &&
+                    message.Series.Any(s => s.Id == t.RemoteChapter.Series.Id || s.TvdbId == t.RemoteChapter.Series.TvdbId))
                 .ToList();
 
             if (cachedItems.Any())

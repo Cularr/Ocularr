@@ -16,13 +16,13 @@ namespace NzbDrone.Core.Extras.Files
     {
         int Order { get; }
         IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Series series);
-        IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<EpisodeFile> episodeFiles);
-        IEnumerable<ExtraFile> CreateAfterEpisodesImported(Series series);
-        IEnumerable<ExtraFile> CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile);
-        IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string volumeFolder);
-        IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<EpisodeFile> episodeFiles);
-        bool CanImportFile(LocalEpisode localEpisode, EpisodeFile episodeFile, string path, string extension, bool readOnly);
-        IEnumerable<ExtraFile> ImportFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, List<string> files, bool isReadOnly);
+        IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<ChapterFile> chapterFiles);
+        IEnumerable<ExtraFile> CreateAfterChaptersImported(Series series);
+        IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile);
+        IEnumerable<ExtraFile> CreateAfterChapterFolder(Series series, string seriesFolder, string volumeFolder);
+        IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles);
+        bool CanImportFile(LocalChapter localChapter, ChapterFile chapterFile, string path, string extension, bool readOnly);
+        IEnumerable<ExtraFile> ImportFiles(LocalChapter localChapter, ChapterFile chapterFile, List<string> files, bool isReadOnly);
     }
 
     public abstract class ExtraFileManager<TExtraFile> : IManageExtraFiles
@@ -46,18 +46,18 @@ namespace NzbDrone.Core.Extras.Files
 
         public abstract int Order { get; }
         public abstract IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Series series);
-        public abstract IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<EpisodeFile> episodeFiles);
-        public abstract IEnumerable<ExtraFile> CreateAfterEpisodesImported(Series series);
-        public abstract IEnumerable<ExtraFile> CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile);
-        public abstract IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string volumeFolder);
-        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<EpisodeFile> episodeFiles);
-        public abstract bool CanImportFile(LocalEpisode localEpisode, EpisodeFile episodeFile, string path, string extension, bool readOnly);
-        public abstract IEnumerable<ExtraFile> ImportFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, List<string> files, bool isReadOnly);
+        public abstract IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<ChapterFile> chapterFiles);
+        public abstract IEnumerable<ExtraFile> CreateAfterChaptersImported(Series series);
+        public abstract IEnumerable<ExtraFile> CreateAfterChapterImport(Series series, ChapterFile chapterFile);
+        public abstract IEnumerable<ExtraFile> CreateAfterChapterFolder(Series series, string seriesFolder, string volumeFolder);
+        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<ChapterFile> chapterFiles);
+        public abstract bool CanImportFile(LocalChapter localChapter, ChapterFile chapterFile, string path, string extension, bool readOnly);
+        public abstract IEnumerable<ExtraFile> ImportFiles(LocalChapter localChapter, ChapterFile chapterFile, List<string> files, bool isReadOnly);
 
-        protected TExtraFile ImportFile(Series series, EpisodeFile episodeFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
+        protected TExtraFile ImportFile(Series series, ChapterFile chapterFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
         {
-            var newFolder = Path.GetDirectoryName(Path.Combine(series.Path, episodeFile.RelativePath));
-            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(episodeFile.RelativePath));
+            var newFolder = Path.GetDirectoryName(Path.Combine(series.Path, chapterFile.RelativePath));
+            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(chapterFile.RelativePath));
 
             if (fileNameSuffix.IsNotNullOrWhiteSpace())
             {
@@ -79,19 +79,19 @@ namespace NzbDrone.Core.Extras.Files
             return new TExtraFile
             {
                 SeriesId = series.Id,
-                VolumeNumber = episodeFile.VolumeNumber,
-                EpisodeFileId = episodeFile.Id,
+                VolumeNumber = chapterFile.VolumeNumber,
+                ChapterFileId = chapterFile.Id,
                 RelativePath = series.Path.GetRelativePath(newFileName),
                 Extension = extension
             };
         }
 
-        protected TExtraFile MoveFile(Series series, EpisodeFile episodeFile, TExtraFile extraFile, string fileNameSuffix = null)
+        protected TExtraFile MoveFile(Series series, ChapterFile chapterFile, TExtraFile extraFile, string fileNameSuffix = null)
         {
             _logger.Trace("Renaming extra file: {0}", extraFile);
 
-            var newFolder = Path.GetDirectoryName(Path.Combine(series.Path, episodeFile.RelativePath));
-            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(episodeFile.RelativePath));
+            var newFolder = Path.GetDirectoryName(Path.Combine(series.Path, chapterFile.RelativePath));
+            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(chapterFile.RelativePath));
 
             if (fileNameSuffix.IsNotNullOrWhiteSpace())
             {

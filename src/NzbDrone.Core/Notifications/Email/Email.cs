@@ -33,28 +33,28 @@ namespace NzbDrone.Core.Notifications.Email
         {
             var body = $"{grabMessage.Message} sent to queue.";
 
-            SendEmail(Settings, EPISODE_GRABBED_TITLE_BRANDED, body);
+            SendEmail(Settings, CHAPTER_GRABBED_TITLE_BRANDED, body);
         }
 
         public override void OnDownload(DownloadMessage message)
         {
             var body = $"{message.Message} Downloaded and sorted.";
 
-            SendEmail(Settings, EPISODE_DOWNLOADED_TITLE_BRANDED, body);
+            SendEmail(Settings, CHAPTER_DOWNLOADED_TITLE_BRANDED, body);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            var body = $"All expected episode files in {message.Message} downloaded and sorted.";
+            var body = $"All expected chapter files in {message.Message} downloaded and sorted.";
 
             SendEmail(Settings, IMPORT_COMPLETE_TITLE, body);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message} deleted.";
 
-            SendEmail(Settings, EPISODE_DELETED_TITLE_BRANDED, body);
+            SendEmail(Settings, CHAPTER_DELETED_TITLE_BRANDED, body);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

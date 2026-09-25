@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_not_process_non_image_files()
         {
             _metadata.First().RelativePath = "volume\\file.xml".AsOsAgnostic();
-            _metadata.First().Type = MetadataType.EpisodeMetadata;
+            _metadata.First().Type = MetadataType.ChapterMetadata;
 
             Subject.Clean();
 

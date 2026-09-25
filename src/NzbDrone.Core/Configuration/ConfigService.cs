@@ -9,7 +9,7 @@ using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Security;
@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Configuration
 {
     public enum ConfigKey
     {
-        DownloadedEpisodesFolder
+        DownloadedChaptersFolder
     }
 
     public class ConfigService : IConfigService
@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
-        public bool AutoUnmonitorPreviouslyDownloadedEpisodes
+        public bool AutoUnmonitorPreviouslyDownloadedChapters
         {
-            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedEpisodes"); }
-            set { SetValue("AutoUnmonitorPreviouslyDownloadedEpisodes", value); }
+            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedChapters"); }
+            set { SetValue("AutoUnmonitorPreviouslyDownloadedChapters", value); }
         }
 
         public int Retention
@@ -261,11 +261,11 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("RescanAfterRefresh", value); }
         }
 
-        public EpisodeTitleRequiredType EpisodeTitleRequired
+        public ChapterTitleRequiredType ChapterTitleRequired
         {
-            get { return GetValueEnum("EpisodeTitleRequired", EpisodeTitleRequiredType.Always); }
+            get { return GetValueEnum("ChapterTitleRequired", ChapterTitleRequiredType.Always); }
 
-            set { SetValue("EpisodeTitleRequired", value); }
+            set { SetValue("ChapterTitleRequired", value); }
         }
 
         public string UserRejectedExtensions

@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .Set(new { Ratings = "{}" })
                   .AllRows();
 
-            Update.Table("Episodes")
+            Update.Table("Chapters")
                   .Set(new { Ratings = "{}" })
                   .AllRows();
         }

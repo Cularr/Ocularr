@@ -51,14 +51,14 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
         }
 
         [Test]
-        public void should_not_update_episodes_if_volume_hasnt_changed()
+        public void should_not_update_chapters_if_volume_hasnt_changed()
         {
             GivenExistingSeries();
 
             Subject.UpdateSeries(_fakeSeries);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -72,11 +72,11 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
 
             Subject.UpdateSeries(_fakeSeries);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredByVolume(_fakeSeries.Id, volumeNumber, monitored), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, volumeNumber, monitored), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredByVolume(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]

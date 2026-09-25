@@ -16,8 +16,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class CleanTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter;
+        private ChapterFile _chapterFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -28,17 +28,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -84,16 +84,16 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_get_expected_title_back(string title, string expected)
         {
             _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitle}";
+            _namingConfig.StandardChapterFormat = "{Series CleanTitle}";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be(expected);
         }
 
         [Test]
-        public void should_use_and_as_separator_for_multiple_episodes()
+        public void should_use_and_as_separator_for_multiple_chapters()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                                            .TheFirst(1)
                                            .With(e => e.Title = "Surrender Benson")
                                            .TheNext(1)
@@ -101,10 +101,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                                            .Build()
                                            .ToList();
 
-            _namingConfig.StandardEpisodeFormat = "{Episode CleanTitle}";
+            _namingConfig.StandardChapterFormat = "{Chapter CleanTitle}";
 
-            Subject.BuildFileName(episodes, _series, _episodeFile)
-                   .Should().Be(episodes.First().Title + " and " + episodes.Last().Title);
+            Subject.BuildFileName(chapters, _series, _chapterFile)
+                   .Should().Be(chapters.First().Title + " and " + chapters.Last().Title);
         }
     }
 }

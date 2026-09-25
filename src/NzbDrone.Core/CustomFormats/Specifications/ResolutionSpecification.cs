@@ -32,7 +32,7 @@ namespace NzbDrone.Core.CustomFormats
 
         protected override bool IsSatisfiedByWithoutNegate(CustomFormatInput input)
         {
-            return (int)(input.EpisodeInfo?.Quality?.Quality?.Tier ?? ResolutionTier.Unknown) == Value;
+            return (int)(input.ChapterInfo?.Quality?.Quality?.Tier ?? ResolutionTier.Unknown) == Value;
         }
 
         public override NzbDroneValidationResult Validate()

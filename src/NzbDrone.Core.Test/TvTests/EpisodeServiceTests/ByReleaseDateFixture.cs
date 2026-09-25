@@ -7,83 +7,83 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
+namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
 {
     [TestFixture]
-    public class ByReleaseDateFixture : CoreTest<EpisodeService>
+    public class ByReleaseDateFixture : CoreTest<ChapterService>
     {
         private const int SERIES_ID = 1;
         private const string RELEASE_DATE = "2014-04-02";
 
-        private Episode CreateEpisode(int volumeNumber, int episodeNumber)
+        private Chapter CreateChapter(int volumeNumber, int chapterNumber)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var chapter = Builder<Chapter>.CreateNew()
                                           .With(e => e.SeriesId = 1)
                                           .With(e => e.VolumeNumber = volumeNumber)
-                                          .With(e => e.EpisodeNumber = episodeNumber)
+                                          .With(e => e.ChapterNumber = chapterNumber)
                                           .With(e => e.ReleaseDate = RELEASE_DATE)
                                           .BuildNew();
 
-            return episode;
+            return chapter;
         }
 
-        private void GivenEpisodes(params Episode[] episodes)
+        private void GivenChapters(params Chapter[] chapters)
         {
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IChapterRepository>()
                   .Setup(s => s.Find(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(episodes.ToList());
+                  .Returns(chapters.ToList());
         }
 
         [Test]
-        public void should_throw_when_multiple_regular_episodes_are_found_and_not_part_provided()
+        public void should_throw_when_multiple_regular_chapters_are_found_and_not_part_provided()
         {
-            GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(2, 1));
+            GivenChapters(CreateChapter(1, 1), CreateChapter(2, 1));
 
-            Assert.Throws<InvalidOperationException>(() => Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null));
+            Assert.Throws<InvalidOperationException>(() => Subject.FindChapter(SERIES_ID, RELEASE_DATE, null));
         }
 
         [Test]
-        public void should_return_null_when_finds_no_episode()
+        public void should_return_null_when_finds_no_chapter()
         {
-            GivenEpisodes();
+            GivenChapters();
 
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().BeNull();
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, null).Should().BeNull();
         }
 
         [Test]
-        public void should_get_episode_when_single_episode_exists_for_release_date()
+        public void should_get_chapter_when_single_chapter_exists_for_release_date()
         {
-            GivenEpisodes(CreateEpisode(1, 1));
+            GivenChapters(CreateChapter(1, 1));
 
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_episode_when_regular_episode_and_special_share_the_same_release_date()
+        public void should_get_chapter_when_regular_chapter_and_special_share_the_same_release_date()
         {
-            GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(0, 1));
+            GivenChapters(CreateChapter(1, 1), CreateChapter(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_special_when_its_the_only_episode_for_the_date_provided()
+        public void should_get_special_when_its_the_only_chapter_for_the_date_provided()
         {
-            GivenEpisodes(CreateEpisode(0, 1));
+            GivenChapters(CreateChapter(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_episode_when_two_regular_episodes_share_the_same_release_date_and_part_is_provided()
+        public void should_get_chapter_when_two_regular_chapters_share_the_same_release_date_and_part_is_provided()
         {
-            var episode1 = CreateEpisode(1, 1);
-            var episode2 = CreateEpisode(1, 2);
+            var chapter1 = CreateChapter(1, 1);
+            var chapter2 = CreateChapter(1, 2);
 
-            GivenEpisodes(episode1, episode2);
+            GivenChapters(chapter1, chapter2);
 
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, 1).Should().Be(episode1);
-            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, 2).Should().Be(episode2);
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, 1).Should().Be(chapter1);
+            Subject.FindChapter(SERIES_ID, RELEASE_DATE, 2).Should().Be(chapter2);
         }
     }
 }

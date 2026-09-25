@@ -6,8 +6,8 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 {
     public class SceneVolumeMapping
     {
-        public List<Episode> Episodes { get; set; }
-        public SceneEpisodeMapping EpisodeMapping { get; set; }
+        public List<Chapter> Chapters { get; set; }
+        public SceneChapterMapping ChapterMapping { get; set; }
         public SearchMode SearchMode { get; set; }
         public List<string> SceneTitles { get; set; }
         public List<string> VolumeSceneTitles { get; set; }

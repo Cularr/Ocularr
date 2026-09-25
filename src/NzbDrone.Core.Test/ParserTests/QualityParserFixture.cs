@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Slayer 04 vostfr FHD.mkv", false)]
         [TestCase("[Onii-ChanSub] The.Series - 02 vostfr (FHD 1080p 10bits).mkv", false)]
         [TestCase("[Miaou] Series Title 02 VOSTFR FHD 10 bits", false)]
-        [TestCase("[mhastream.com]_Episode_05_FHD.mp4", false)]
+        [TestCase("[mhastream.com]_Chapter_05_FHD.mp4", false)]
         [TestCase("[Kousei]_One_Series_ - _609_[FHD][648A87C7].mp4", false)]
         [TestCase("Series culpable 1x02 Culpabilidad [HDTV 1080i AVC MP2 2.0 Sub][GrupoHDS]", false)]
         [TestCase("Series cómo pasó - 19x15 [344] Cuarenta años de baile [HDTV 1080i AVC MP2 2.0 Sub][GrupoHDS]", false)]
@@ -375,7 +375,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[DameDesuYo] Series Bundle - Part 1 (BD 4K 8bit FLAC)", false)]
         [TestCase("Series.Title.2014.2160p.UHD.BluRay.X265-IAMABLE.mkv", false)]
         [TestCase("Series.Title.2014.2160p.UHD.BluRay.X265-IAMABLE.mkv", false)]
-        [TestCase("Series.Title.S05EO1.Episode.Title.2160p.BDRip.AAC.7.1.HDR10.x265.10bit-Markll", false)]
+        [TestCase("Series.Title.S05EO1.Chapter.Title.2160p.BDRip.AAC.7.1.HDR10.x265.10bit-Markll", false)]
         [TestCase("Series Title S01E01 2160p UHD BluRay H266-GROUP", false)]
         public void should_parse_bluray2160p_quality(string title, bool proper)
         {
@@ -400,7 +400,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S07E11.1080i.HDTV.DD5.1.MPEG2-NTb.ts", false)]
         [TestCase("Game of Series S04E10 1080i HDTV MPEG2 DD5.1-CtrlHD.ts", false)]
         [TestCase("Series.Title.S02E05.1080i.HDTV.DD2.0.MPEG2-NTb.ts", false)]
-        [TestCase("Show - S03E01 - Episode Title Raw-HD.ts", false)]
+        [TestCase("Show - S03E01 - Chapter Title Raw-HD.ts", false)]
         [TestCase("Series.Title.S10E09.Title.1080i.UPSCALE.HDTV.DD5.1.MPEG2-zebra", false)]
         [TestCase("Series.Title.2011-08-04.1080i.HDTV.MPEG-2-CtrlHD", false)]
         public void should_parse_raw_quality(string title, bool proper)
@@ -439,7 +439,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Series - S01E01 - Title [HDTV-1080p]")]
-        [TestCase("Series.Title.S10E09.Episode.Title.1080i.UPSCALE.HDTV.DD5.1.MPEG2-zebra")]
+        [TestCase("Series.Title.S10E09.Chapter.Title.1080i.UPSCALE.HDTV.DD5.1.MPEG2-zebra")]
         [TestCase("Series.Title.S01E01.Bluray720p")]
         [TestCase("Series.Title.S01E01.Bluray1080p")]
         [TestCase("Series.Title.S01E01.Bluray2160p")]
@@ -514,7 +514,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.IsRepack.Should().Be(isRepack);
         }
 
-        [TestCase("[MTBB] Series Title - S02E02 - 027 - Episode Title [WEBDL-1080p v2][x264][AAC]", 2)]
+        [TestCase("[MTBB] Series Title - S02E02 - 027 - Chapter Title [WEBDL-1080p v2][x264][AAC]", 2)]
         public void should_be_able_to_parse_anime_version(string title, int version)
         {
             var result = QualityParser.ParseQuality(title);

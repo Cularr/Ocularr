@@ -15,12 +15,12 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class SingleEpisodeAgeDownloadDecisionFixture : CoreTest<VolumePackOnlySpecification>
+    public class SingleChapterAgeDownloadDecisionFixture : CoreTest<VolumePackOnlySpecification>
     {
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteChapter _parseResultMulti;
+        private RemoteChapter _parseResultSingle;
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Chapter> _chapters;
         private VolumeSearchCriteria _multiSearch;
         private ReleaseDecisionInformation _multiInfo;
 
@@ -32,40 +32,40 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();
 
-            _episodes = new List<Episode>();
-            _episodes.Add(CreateEpisodeStub(1, 400));
-            _episodes.Add(CreateEpisodeStub(2, 370));
-            _episodes.Add(CreateEpisodeStub(3, 340));
-            _episodes.Add(CreateEpisodeStub(4, 310));
+            _chapters = new List<Chapter>();
+            _chapters.Add(CreateChapterStub(1, 400));
+            _chapters.Add(CreateChapterStub(2, 370));
+            _chapters.Add(CreateChapterStub(3, 340));
+            _chapters.Add(CreateChapterStub(4, 310));
 
             _multiSearch = new VolumeSearchCriteria();
-            _multiSearch.Episodes = _episodes.ToList();
+            _multiSearch.Chapters = _chapters.ToList();
             _multiSearch.VolumeNumber = 1;
             _multiInfo = new ReleaseDecisionInformation(false, _multiSearch);
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteChapter
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)), FullVolume = true },
-                Episodes = _episodes.ToList()
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)), FullVolume = true },
+                Chapters = _chapters.ToList()
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteChapter
             {
                 Series = _series,
                 Release = new ReleaseInfo(),
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                Episodes = new List<Episode>()
+                ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                Chapters = new List<Chapter>()
             };
         }
 
-        private Episode CreateEpisodeStub(int number, int age)
+        private Chapter CreateChapterStub(int number, int age)
         {
-            return new Episode()
+            return new Chapter()
                    {
                         VolumeNumber = 1,
-                        EpisodeNumber = number,
+                        ChapterNumber = number,
                         ReleaseDateUtc = DateTime.UtcNow.AddDays(-age)
                    };
         }
@@ -76,11 +76,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(1, 365, true)]
         [TestCase(4, 365, true)]
         [TestCase(1, 0, true)]
-        public void single_episode_release(int episode, int volumeSearchMaximumSingleEpisodeAge, bool expectedResult)
+        public void single_chapter_release(int chapter, int volumeSearchMaximumSingleChapterAge, bool expectedResult)
         {
-            _parseResultSingle.Release.VolumeSearchMaximumSingleEpisodeAge = volumeSearchMaximumSingleEpisodeAge;
-            _parseResultSingle.Episodes.Clear();
-            _parseResultSingle.Episodes.Add(_episodes.Find(e => e.EpisodeNumber == episode));
+            _parseResultSingle.Release.VolumeSearchMaximumSingleChapterAge = volumeSearchMaximumSingleChapterAge;
+            _parseResultSingle.Chapters.Clear();
+            _parseResultSingle.Chapters.Add(_chapters.Find(e => e.ChapterNumber == chapter));
 
             Subject.IsSatisfiedBy(_parseResultSingle, _multiInfo).Accepted.Should().Be(expectedResult);
         }
@@ -90,9 +90,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(600, true)]
         [TestCase(365, true)]
         [TestCase(0, true)]
-        public void multi_episode_release(int volumeSearchMaximumSingleEpisodeAge, bool expectedResult)
+        public void multi_chapter_release(int volumeSearchMaximumSingleChapterAge, bool expectedResult)
         {
-            _parseResultMulti.Release.VolumeSearchMaximumSingleEpisodeAge = volumeSearchMaximumSingleEpisodeAge;
+            _parseResultMulti.Release.VolumeSearchMaximumSingleChapterAge = volumeSearchMaximumSingleChapterAge;
 
             Subject.IsSatisfiedBy(_parseResultMulti, _multiInfo).Accepted.Should().BeTrue();
         }

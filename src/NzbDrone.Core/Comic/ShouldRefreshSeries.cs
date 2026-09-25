@@ -12,12 +12,12 @@ namespace NzbDrone.Core.Comic
 
     public class ShouldRefreshSeries : ICheckIfSeriesShouldBeRefreshed
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly Logger _logger;
 
-        public ShouldRefreshSeries(IEpisodeService episodeService, Logger logger)
+        public ShouldRefreshSeries(IChapterService chapterService, Logger logger)
         {
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _logger = logger;
         }
 
@@ -31,16 +31,16 @@ namespace NzbDrone.Core.Comic
                     return true;
                 }
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+                var chapters = _chapterService.GetChapterBySeries(series.Id);
 
-                var atLeastOneReleasedEpisodeWithoutTitle = episodes.Any(e =>
+                var atLeastOneReleasedChapterWithoutTitle = chapters.Any(e =>
                     e.VolumeNumber > 0 &&
                     e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 
-                if (atLeastOneReleasedEpisodeWithoutTitle)
+                if (atLeastOneReleasedChapterWithoutTitle)
                 {
-                    _logger.Trace("Series {0} with at least one released episode with TBA title, should refresh.",
+                    _logger.Trace("Series {0} with at least one released chapter with TBA title, should refresh.",
                         series.Title);
                     return true;
                 }
@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Comic
                     return true;
                 }
 
-                var lastEpisode = episodes.MaxBy(e => e.ReleaseDateUtc);
+                var lastChapter = chapters.MaxBy(e => e.ReleaseDateUtc);
 
-                if (lastEpisode != null && lastEpisode.ReleaseDateUtc > DateTime.UtcNow.AddDays(-30))
+                if (lastChapter != null && lastChapter.ReleaseDateUtc > DateTime.UtcNow.AddDays(-30))
                 {
-                    _logger.Trace("Last episode in {0} released less than 30 days ago, should refresh.", series.Title);
+                    _logger.Trace("Last chapter in {0} released less than 30 days ago, should refresh.", series.Title);
                     return true;
                 }
 

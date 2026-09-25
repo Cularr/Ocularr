@@ -11,7 +11,7 @@ namespace Sonarr.Api.V5.Blocklist;
 public class BlocklistResource : RestResource
 {
     public int SeriesId { get; set; }
-    public required List<int> EpisodeIds { get; set; }
+    public required List<int> ChapterIds { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
     public required QualityModel Quality { get; set; }
@@ -33,7 +33,7 @@ public static class BlocklistResourceMapper
         {
             Id = model.Id,
             SeriesId = model.SeriesId,
-            EpisodeIds = model.EpisodeIds,
+            ChapterIds = model.ChapterIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,

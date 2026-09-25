@@ -5,79 +5,79 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class FindEpisodeFixture : DbTest<EpisodeRepository, Episode>
+    public class FindChapterFixture : DbTest<ChapterRepository, Chapter>
     {
-        private Episode _episode1;
-        private Episode _episode2;
+        private Chapter _chapter1;
+        private Chapter _chapter2;
 
         [SetUp]
         public void Setup()
         {
-            _episode1 = Builder<Episode>.CreateNew()
+            _chapter1 = Builder<Chapter>.CreateNew()
                                        .With(e => e.SeriesId = 1)
                                        .With(e => e.VolumeNumber = 1)
                                        .With(e => e.SceneVolumeNumber = 2)
-                                       .With(e => e.EpisodeNumber = 3)
-                                       .With(e => e.AbsoluteEpisodeNumber = 3)
-                                       .With(e => e.SceneEpisodeNumber = 4)
+                                       .With(e => e.ChapterNumber = 3)
+                                       .With(e => e.AbsoluteChapterNumber = 3)
+                                       .With(e => e.SceneChapterNumber = 4)
                                        .BuildNew();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _chapter2 = Builder<Chapter>.CreateNew()
                                         .With(e => e.SeriesId = 1)
                                         .With(e => e.VolumeNumber = 1)
                                         .With(e => e.SceneVolumeNumber = 2)
-                                        .With(e => e.EpisodeNumber = 4)
-                                        .With(e => e.SceneEpisodeNumber = 4)
+                                        .With(e => e.ChapterNumber = 4)
+                                        .With(e => e.SceneChapterNumber = 4)
                                         .BuildNew();
 
-            _episode1 = Db.Insert(_episode1);
+            _chapter1 = Db.Insert(_chapter1);
         }
 
         [Test]
-        public void should_find_episode_by_scene_numbering()
+        public void should_find_chapter_by_scene_numbering()
         {
-            Subject.FindEpisodesBySceneNumbering(_episode1.SeriesId, _episode1.SceneVolumeNumber.Value, _episode1.SceneEpisodeNumber.Value)
+            Subject.FindChaptersBySceneNumbering(_chapter1.SeriesId, _chapter1.SceneVolumeNumber.Value, _chapter1.SceneChapterNumber.Value)
                    .First()
                    .Id
                    .Should()
-                   .Be(_episode1.Id);
+                   .Be(_chapter1.Id);
         }
 
         [Test]
-        public void should_find_episode_by_standard_numbering()
+        public void should_find_chapter_by_standard_numbering()
         {
-            Subject.Find(_episode1.SeriesId, _episode1.VolumeNumber, _episode1.EpisodeNumber)
+            Subject.Find(_chapter1.SeriesId, _chapter1.VolumeNumber, _chapter1.ChapterNumber)
                    .Id
                    .Should()
-                   .Be(_episode1.Id);
+                   .Be(_chapter1.Id);
         }
 
         [Test]
-        public void should_not_find_episode_that_does_not_exist()
+        public void should_not_find_chapter_that_does_not_exist()
         {
-            Subject.Find(_episode1.SeriesId, _episode1.VolumeNumber + 1, _episode1.EpisodeNumber)
+            Subject.Find(_chapter1.SeriesId, _chapter1.VolumeNumber + 1, _chapter1.ChapterNumber)
                    .Should()
                    .BeNull();
         }
 
         [Test]
-        public void should_find_episode_by_absolute_numbering()
+        public void should_find_chapter_by_absolute_numbering()
         {
-            Subject.Find(_episode1.SeriesId, _episode1.AbsoluteEpisodeNumber.Value)
+            Subject.Find(_chapter1.SeriesId, _chapter1.AbsoluteChapterNumber.Value)
                 .Id
                 .Should()
-                .Be(_episode1.Id);
+                .Be(_chapter1.Id);
         }
 
         [Test]
-        public void should_return_multiple_episode_if_multiple_match_by_scene_numbering()
+        public void should_return_multiple_chapter_if_multiple_match_by_scene_numbering()
         {
-            _episode2 = Db.Insert(_episode2);
+            _chapter2 = Db.Insert(_chapter2);
 
-            Subject.FindEpisodesBySceneNumbering(_episode1.SeriesId, _episode1.SceneVolumeNumber.Value, _episode1.SceneEpisodeNumber.Value)
+            Subject.FindChaptersBySceneNumbering(_chapter1.SeriesId, _chapter1.SceneVolumeNumber.Value, _chapter1.SceneChapterNumber.Value)
                    .Should()
                    .HaveCount(2);
         }

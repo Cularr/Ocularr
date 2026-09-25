@@ -26,7 +26,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
 
@@ -37,24 +37,24 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var episode in subject.Episodes)
+            foreach (var chapter in subject.Chapters)
             {
-                if (!episode.HasFile)
+                if (!chapter.HasFile)
                 {
-                    _logger.Debug("Skipping already imported check for episode without file");
+                    _logger.Debug("Skipping already imported check for chapter without file");
                     continue;
                 }
 
-                var historyForEpisode = _historyService.FindByEpisodeId(episode.Id);
-                var lastGrabbed = historyForEpisode.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed);
+                var historyForChapter = _historyService.FindByChapterId(chapter.Id);
+                var lastGrabbed = historyForChapter.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)
                 {
                     continue;
                 }
 
-                var imported = historyForEpisode.FirstOrDefault(h =>
-                    h.EventType == EpisodeHistoryEventType.DownloadFolderImported &&
+                var imported = historyForChapter.FirstOrDefault(h =>
+                    h.EventType == ChapterHistoryEventType.DownloadFolderImported &&
                     h.DownloadId == lastGrabbed.DownloadId);
 
                 if (imported == null)

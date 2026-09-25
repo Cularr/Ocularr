@@ -20,13 +20,13 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteEpisodeFile(Series series, EpisodeFile episodeFile);
+        void DeleteChapterFile(Series series, ChapterFile chapterFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
                                             IExecute<DeleteSeriesFilesCommand>,
                                             IHandleAsync<SeriesDeletedEvent>,
-                                            IHandle<EpisodeFileDeletedEvent>
+                                            IHandle<ChapterFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
@@ -59,9 +59,9 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void DeleteEpisodeFile(Series series, EpisodeFile episodeFile)
+        public void DeleteChapterFile(Series series, ChapterFile chapterFile)
         {
-            var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
+            var fullPath = Path.Combine(series.Path, chapterFile.RelativePath);
             var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (_diskProvider.FolderExists(series.Path) && _diskProvider.FileExists(fullPath))
             {
-                _logger.Info("Deleting episode file: {0}", fullPath);
+                _logger.Info("Deleting chapter file: {0}", fullPath);
 
                 var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
@@ -88,13 +88,13 @@ namespace NzbDrone.Core.MediaFiles
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Unable to delete episode file");
-                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete episode file");
+                    _logger.Error(e, "Unable to delete chapter file");
+                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete chapter file");
                 }
             }
 
-            // Delete the episode file from the database to clean it up even if the file was already deleted
-            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+            // Delete the chapter file from the database to clean it up even if the file was already deleted
+            _mediaFileService.Delete(chapterFile, DeleteMediaFileReason.Manual);
 
             _eventAggregator.PublishEvent(new DeleteCompletedEvent());
         }
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.MediaFiles
                     var series = _seriesService.GetSeries(seriesId);
                     var mediaFiles = _mediaFileService.GetFilesBySeries(seriesId);
 
-                    _logger.ProgressDebug("{0}: Deleting episode files}", series.Title);
+                    _logger.ProgressDebug("{0}: Deleting chapter files}", series.Title);
 
                     if (mediaFiles.Count == 0)
                     {
@@ -139,13 +139,13 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-                    foreach (var episodeFile in mediaFiles)
+                    foreach (var chapterFile in mediaFiles)
                     {
-                        var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
+                        var fullPath = Path.Combine(series.Path, chapterFile.RelativePath);
 
                         if (_diskProvider.FileExists(fullPath))
                         {
-                            _logger.Info("Deleting episode file: {0}", fullPath);
+                            _logger.Info("Deleting chapter file: {0}", fullPath);
 
                             var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
@@ -155,16 +155,16 @@ namespace NzbDrone.Core.MediaFiles
                             }
                             catch (Exception e)
                             {
-                                _logger.Error(e, "Unable to delete episode file");
+                                _logger.Error(e, "Unable to delete chapter file");
                                 _commandResultReporter.Report(CommandResult.Indeterminate);
                                 continue;
                             }
 
-                            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+                            _mediaFileService.Delete(chapterFile, DeleteMediaFileReason.Manual);
                         }
                     }
 
-                    _logger.ProgressDebug("{0}: Deleted episode files", series.Title);
+                    _logger.ProgressDebug("{0}: Deleted chapter files", series.Title);
                 }
                 catch (Exception ex)
                 {
@@ -213,16 +213,16 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(ChapterFileDeletedEvent message)
         {
             if (!_configService.DeleteEmptyFolders || message.Reason == DeleteMediaFileReason.MissingFromDisk)
             {
                 return;
             }
 
-            var series = message.EpisodeFile.Series.Value;
+            var series = message.ChapterFile.Series.Value;
             var seriesPath = series.Path;
-            var folder = message.EpisodeFile.Path.GetParentPath();
+            var folder = message.ChapterFile.Path.GetParentPath();
 
             while (seriesPath.IsParentPath(folder))
             {

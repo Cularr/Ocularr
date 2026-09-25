@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Organizer
     {
         public string FileName { get; set; }
         public Series Series { get; set; }
-        public List<Episode> Episodes { get; set; }
-        public EpisodeFile EpisodeFile { get; set; }
+        public List<Chapter> Chapters { get; set; }
+        public ChapterFile ChapterFile { get; set; }
     }
 }

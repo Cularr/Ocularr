@@ -14,19 +14,19 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("EpisodeFiles").AddColumn("ReleaseHash").AsString().Nullable();
+            Alter.Table("ChapterFiles").AddColumn("ReleaseHash").AsString().Nullable();
 
-            Execute.WithConnection(UpdateEpisodeFiles);
+            Execute.WithConnection(UpdateChapterFiles);
         }
 
-        private void UpdateEpisodeFiles(IDbConnection conn, IDbTransaction tran)
+        private void UpdateChapterFiles(IDbConnection conn, IDbTransaction tran)
         {
             var updates = new List<object>();
 
             using (var cmd = conn.CreateCommand())
             {
                 cmd.Transaction = tran;
-                cmd.CommandText = "SELECT \"Id\", \"SceneName\", \"RelativePath\", \"OriginalFilePath\" FROM \"EpisodeFiles\"";
+                cmd.CommandText = "SELECT \"Id\", \"SceneName\", \"RelativePath\", \"OriginalFilePath\" FROM \"ChapterFiles\"";
 
                 using var reader = cmd.ExecuteReader();
                 while (reader.Read())
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Datastore.Migration
                     var relativePath = reader[2] as string;
                     var originalFilePath = reader[3] as string;
 
-                    ParsedEpisodeInfo parsedEpisodeInfo = null;
+                    ParsedChapterInfo parsedChapterInfo = null;
 
                     var originalTitle = sceneName;
 
@@ -47,20 +47,20 @@ namespace NzbDrone.Core.Datastore.Migration
 
                     if (originalTitle.IsNotNullOrWhiteSpace())
                     {
-                        parsedEpisodeInfo = Parser.Parser.ParseTitle(originalTitle);
+                        parsedChapterInfo = Parser.Parser.ParseTitle(originalTitle);
                     }
 
-                    if (parsedEpisodeInfo == null || parsedEpisodeInfo.ReleaseHash.IsNullOrWhiteSpace())
+                    if (parsedChapterInfo == null || parsedChapterInfo.ReleaseHash.IsNullOrWhiteSpace())
                     {
-                        parsedEpisodeInfo = Parser.Parser.ParseTitle(Path.GetFileNameWithoutExtension(relativePath));
+                        parsedChapterInfo = Parser.Parser.ParseTitle(Path.GetFileNameWithoutExtension(relativePath));
                     }
 
-                    if (parsedEpisodeInfo != null && parsedEpisodeInfo.ReleaseHash.IsNotNullOrWhiteSpace())
+                    if (parsedChapterInfo != null && parsedChapterInfo.ReleaseHash.IsNotNullOrWhiteSpace())
                     {
                         updates.Add(new
                         {
                             Id = id,
-                            ReleaseHash = parsedEpisodeInfo.ReleaseHash
+                            ReleaseHash = parsedChapterInfo.ReleaseHash
                         });
                     }
                 }
@@ -68,8 +68,8 @@ namespace NzbDrone.Core.Datastore.Migration
 
             if (updates.Count > 0)
             {
-                var updateEpisodeFilesSql = "UPDATE \"EpisodeFiles\" SET \"ReleaseHash\" = @ReleaseHash WHERE \"Id\" = @Id";
-                conn.Execute(updateEpisodeFilesSql, updates, transaction: tran);
+                var updateChapterFilesSql = "UPDATE \"ChapterFiles\" SET \"ReleaseHash\" = @ReleaseHash WHERE \"Id\" = @Id";
+                conn.Execute(updateChapterFilesSql, updates, transaction: tran);
             }
         }
     }

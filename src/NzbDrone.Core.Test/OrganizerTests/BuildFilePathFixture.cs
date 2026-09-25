@@ -26,19 +26,19 @@ namespace NzbDrone.Core.Test.OrganizerTests
         }
 
         [Test]
-        [TestCase("30 Rock - S01E05 - Episode Title", 1, true, "Volume {volume:00}", @"C:\Test\30 Rock\Volume 01\30 Rock - S01E05 - Episode Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Episode Title", 1, true, "Volume {volume}", @"C:\Test\30 Rock\Volume 1\30 Rock - S01E05 - Episode Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Episode Title", 1, false, "Volume {volume:00}", @"C:\Test\30 Rock\30 Rock - S01E05 - Episode Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Episode Title", 1, false, "Volume {volume}", @"C:\Test\30 Rock\30 Rock - S01E05 - Episode Title.mkv")]
-        [TestCase("30 Rock - S01E05 - Episode Title", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\30 Rock\ReallyUglyVolumeFolder 1\30 Rock - S01E05 - Episode Title.mkv")]
-        [TestCase("30 Rock - S00E05 - Episode Title", 0, true, "Volume {volume}", @"C:\Test\30 Rock\MySpecials\30 Rock - S00E05 - Episode Title.mkv")]
+        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "Volume {volume:00}", @"C:\Test\30 Rock\Volume 01\30 Rock - S01E05 - Chapter Title.mkv")]
+        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "Volume {volume}", @"C:\Test\30 Rock\Volume 1\30 Rock - S01E05 - Chapter Title.mkv")]
+        [TestCase("30 Rock - S01E05 - Chapter Title", 1, false, "Volume {volume:00}", @"C:\Test\30 Rock\30 Rock - S01E05 - Chapter Title.mkv")]
+        [TestCase("30 Rock - S01E05 - Chapter Title", 1, false, "Volume {volume}", @"C:\Test\30 Rock\30 Rock - S01E05 - Chapter Title.mkv")]
+        [TestCase("30 Rock - S01E05 - Chapter Title", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\30 Rock\ReallyUglyVolumeFolder 1\30 Rock - S01E05 - Chapter Title.mkv")]
+        [TestCase("30 Rock - S00E05 - Chapter Title", 0, true, "Volume {volume}", @"C:\Test\30 Rock\MySpecials\30 Rock - S00E05 - Chapter Title.mkv")]
         public void CalculateFilePath_VolumeFolder_SingleNumber(string filename, int volumeNumber, bool useVolumeFolder, string volumeFolderFormat, string expectedPath)
         {
-            var fakeEpisodes = Builder<Episode>.CreateListOfSize(1)
+            var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
                 .All()
-                .With(s => s.Title = "Episode Title")
+                .With(s => s.Title = "Chapter Title")
                 .With(s => s.VolumeNumber = volumeNumber)
-                .With(s => s.EpisodeNumber = 5)
+                .With(s => s.ChapterNumber = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(s => s.Title = "30 Rock")
@@ -46,28 +46,28 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.VolumeFolder = useVolumeFolder)
                 .With(s => s.SeriesType = SeriesTypes.Standard)
                 .Build();
-            var fakeEpisodeFile = Builder<EpisodeFile>.CreateNew()
+            var fakeChapterFile = Builder<ChapterFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.VolumeFolderFormat = volumeFolderFormat;
             _namingConfig.SpecialsFolderFormat = "MySpecials";
 
-            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeEpisodeFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
         }
 
         [Test]
         public void should_clean_volume_folder_when_it_contains_illegal_characters_in_series_title()
         {
-            var filename = @"S01E05 - Episode Title";
+            var filename = @"S01E05 - Chapter Title";
             var volumeNumber = 1;
-            var expectedPath = @"C:\Test\NCIS - Los Angeles\NCIS - Los Angeles Volume 1\S01E05 - Episode Title.mkv";
+            var expectedPath = @"C:\Test\NCIS - Los Angeles\NCIS - Los Angeles Volume 1\S01E05 - Chapter Title.mkv";
 
-            var fakeEpisodes = Builder<Episode>.CreateListOfSize(1)
+            var fakeChapters = Builder<Chapter>.CreateListOfSize(1)
                 .All()
-                .With(s => s.Title = "Episode Title")
+                .With(s => s.Title = "Chapter Title")
                 .With(s => s.VolumeNumber = volumeNumber)
-                .With(s => s.EpisodeNumber = 5)
+                .With(s => s.ChapterNumber = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
                 .With(s => s.Title = "NCIS: Los Angeles")
@@ -75,13 +75,13 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.VolumeFolder = true)
                 .With(s => s.SeriesType = SeriesTypes.Standard)
                 .Build();
-            var fakeEpisodeFile = Builder<EpisodeFile>.CreateNew()
+            var fakeChapterFile = Builder<ChapterFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.VolumeFolderFormat = "{Series Title} Volume {volume:0}";
 
-            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeEpisodeFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeChapters, fakeSeries, fakeChapterFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

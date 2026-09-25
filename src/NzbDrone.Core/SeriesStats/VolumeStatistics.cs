@@ -16,15 +16,15 @@ namespace NzbDrone.Core.SeriesStats
         public string NextReleasingString { get; set; }
         public string PreviousReleasingString { get; set; }
         public string LastReleasedString { get; set; }
-        public int EpisodeFileCount { get; set; }
-        public int EpisodeCount { get; set; }
-        public int AvailableEpisodeCount { get; set; }
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
+        public int ChapterFileCount { get; set; }
+        public int ChapterCount { get; set; }
+        public int AvailableChapterCount { get; set; }
+        public int TotalChapterCount { get; set; }
+        public int MonitoredChapterCount { get; set; }
         public long SizeOnDisk { get; set; }
         public string ReleaseGroupsString { get; set; }
         public string ReleaseTypesString { get; set; }
-        public string EpisodeFileQualitiesString { get; set; }
+        public string ChapterFileQualitiesString { get; set; }
 
         public DateTime? NextReleasing
         {
@@ -134,16 +134,16 @@ namespace NzbDrone.Core.SeriesStats
             }
         }
 
-        public List<Quality> EpisodeFileQualities
+        public List<Quality> ChapterFileQualities
         {
             get
             {
-                if (EpisodeFileQualitiesString.IsNullOrWhiteSpace())
+                if (ChapterFileQualitiesString.IsNullOrWhiteSpace())
                 {
                     return new List<Quality>();
                 }
 
-                return EpisodeFileQualitiesString
+                return ChapterFileQualitiesString
                     .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(int.Parse)
                     .Distinct()

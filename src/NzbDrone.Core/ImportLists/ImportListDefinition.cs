@@ -10,7 +10,7 @@ namespace NzbDrone.Core.ImportLists
         private static readonly MemberwiseEqualityComparer<ImportListDefinition> Comparer = MemberwiseEqualityComparer<ImportListDefinition>.ByProperties;
 
         public bool EnableAutomaticAdd { get; set; }
-        public bool SearchForMissingEpisodes { get; set; }
+        public bool SearchForMissingChapters { get; set; }
         public MonitorTypes ShouldMonitor { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }

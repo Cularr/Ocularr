@@ -33,9 +33,9 @@ namespace NzbDrone.Core.Notifications.Twitter
             _twitterService.SendNotification($"Imported: {message.Message}", Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            _twitterService.SendNotification($"Episode Deleted: {deleteMessage.Message}", Settings);
+            _twitterService.SendNotification($"Chapter Deleted: {deleteMessage.Message}", Settings);
         }
 
         public override void OnSeriesAdd(SeriesAddMessage message)

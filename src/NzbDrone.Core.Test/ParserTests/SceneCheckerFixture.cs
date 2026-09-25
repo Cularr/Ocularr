@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S04E17.720p.HDTV.X264", Description = "no group")]
         [TestCase("S04E17.720p.HDTV.X264-DIMENSION", Description = "no series title")]
         [TestCase("Series.Title.S04E17-DIMENSION", Description = "no quality")]
-        [TestCase("Series.Title.720p.HDTV.X264-DIMENSION", Description = "no episode")]
+        [TestCase("Series.Title.720p.HDTV.X264-DIMENSION", Description = "no chapter")]
         public void should_return_false_for_non_scene_names(string title)
         {
             SceneChecker.IsSceneTitle(title).Should().BeFalse();

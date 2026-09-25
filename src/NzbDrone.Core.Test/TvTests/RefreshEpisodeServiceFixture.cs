@@ -14,12 +14,12 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests
 {
     [TestFixture]
-    public class RefreshEpisodeServiceFixture : CoreTest<RefreshEpisodeService>
+    public class RefreshChapterServiceFixture : CoreTest<RefreshChapterService>
     {
-        private List<Episode> _insertedEpisodes;
-        private List<Episode> _updatedEpisodes;
-        private List<Episode> _deletedEpisodes;
-        private Tuple<Series, List<Episode>> _gameOfThrones;
+        private List<Chapter> _insertedChapters;
+        private List<Chapter> _updatedChapters;
+        private List<Chapter> _deletedChapters;
+        private Tuple<Series, List<Chapter>> _gameOfThrones;
 
         [OneTimeSetUp]
         public void TestFixture()
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.TvTests
             _gameOfThrones.Item2.RemoveAll(v => v.VolumeNumber == 0);
         }
 
-        private List<Episode> GetEpisodes()
+        private List<Chapter> GetChapters()
         {
             return _gameOfThrones.Item2.JsonClone();
         }
@@ -55,199 +55,199 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            _insertedEpisodes = new List<Episode>();
-            _updatedEpisodes = new List<Episode>();
-            _deletedEpisodes = new List<Episode>();
+            _insertedChapters = new List<Chapter>();
+            _updatedChapters = new List<Chapter>();
+            _deletedChapters = new List<Chapter>();
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.InsertMany(It.IsAny<List<Episode>>()))
-                .Callback<List<Episode>>(e => _insertedEpisodes = e);
+            Mocker.GetMock<IChapterService>().Setup(c => c.InsertMany(It.IsAny<List<Chapter>>()))
+                .Callback<List<Chapter>>(e => _insertedChapters = e);
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.UpdateMany(It.IsAny<List<Episode>>()))
-                .Callback<List<Episode>>(e => _updatedEpisodes = e);
+            Mocker.GetMock<IChapterService>().Setup(c => c.UpdateMany(It.IsAny<List<Chapter>>()))
+                .Callback<List<Chapter>>(e => _updatedChapters = e);
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.DeleteMany(It.IsAny<List<Episode>>()))
-                .Callback<List<Episode>>(e => _deletedEpisodes = e);
+            Mocker.GetMock<IChapterService>().Setup(c => c.DeleteMany(It.IsAny<List<Chapter>>()))
+                .Callback<List<Chapter>>(e => _deletedChapters = e);
         }
 
         [Test]
-        public void should_create_all_when_no_existing_episodes()
+        public void should_create_all_when_no_existing_chapters()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
+            Subject.RefreshChapterInfo(GetSeries(), GetChapters());
 
-            _insertedEpisodes.Should().HaveSameCount(GetEpisodes());
-            _updatedEpisodes.Should().BeEmpty();
-            _deletedEpisodes.Should().BeEmpty();
+            _insertedChapters.Should().HaveSameCount(GetChapters());
+            _updatedChapters.Should().BeEmpty();
+            _deletedChapters.Should().BeEmpty();
 
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
-        public void should_update_all_when_all_existing_episodes()
+        public void should_update_all_when_all_existing_chapters()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(GetEpisodes());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(GetChapters());
 
-            Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
+            Subject.RefreshChapterInfo(GetSeries(), GetChapters());
 
-            _insertedEpisodes.Should().BeEmpty();
-            _updatedEpisodes.Should().HaveSameCount(GetEpisodes());
-            _deletedEpisodes.Should().BeEmpty();
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.Should().HaveSameCount(GetChapters());
+            _deletedChapters.Should().BeEmpty();
         }
 
         [Test]
-        public void should_delete_all_when_all_existing_episodes_are_gone_from_datasource()
+        public void should_delete_all_when_all_existing_chapters_are_gone_from_datasource()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(GetEpisodes());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(GetChapters());
 
-            Subject.RefreshEpisodeInfo(GetSeries(), new List<Episode>());
+            Subject.RefreshChapterInfo(GetSeries(), new List<Chapter>());
 
-            _insertedEpisodes.Should().BeEmpty();
-            _updatedEpisodes.Should().BeEmpty();
-            _deletedEpisodes.Should().HaveSameCount(GetEpisodes());
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.Should().BeEmpty();
+            _deletedChapters.Should().HaveSameCount(GetChapters());
         }
 
         [Test]
-        public void should_delete_duplicated_episodes_based_on_volume_episode_number()
+        public void should_delete_duplicated_chapters_based_on_volume_chapter_number()
         {
-            var duplicateEpisodes = GetEpisodes().Skip(5).Take(2).ToList();
+            var duplicateChapters = GetChapters().Skip(5).Take(2).ToList();
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(GetEpisodes().Union(duplicateEpisodes).ToList());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(GetChapters().Union(duplicateChapters).ToList());
 
-            Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
+            Subject.RefreshChapterInfo(GetSeries(), GetChapters());
 
-            _insertedEpisodes.Should().BeEmpty();
-            _updatedEpisodes.Should().HaveSameCount(GetEpisodes());
-            _deletedEpisodes.Should().HaveSameCount(duplicateEpisodes);
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.Should().HaveSameCount(GetChapters());
+            _deletedChapters.Should().HaveSameCount(duplicateChapters);
         }
 
         [Test]
-        public void should_not_change_monitored_status_for_existing_episodes()
+        public void should_not_change_monitored_status_for_existing_chapters()
         {
             var series = GetSeries();
             series.Volumes = new List<Volume>();
             series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = false });
 
-            var episodes = GetEpisodes();
+            var chapters = GetChapters();
 
-            episodes.ForEach(e => e.Monitored = true);
+            chapters.ForEach(e => e.Monitored = true);
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(episodes);
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(chapters);
 
-            Subject.RefreshEpisodeInfo(series, GetEpisodes());
+            Subject.RefreshChapterInfo(series, GetChapters());
 
-            _updatedEpisodes.Should().HaveSameCount(GetEpisodes());
-            _updatedEpisodes.Should().OnlyContain(e => e.Monitored == true);
+            _updatedChapters.Should().HaveSameCount(GetChapters());
+            _updatedChapters.Should().OnlyContain(e => e.Monitored == true);
         }
 
         [Test]
-        public void should_not_set_monitored_status_for_old_episodes_to_false_if_episodes_existed()
+        public void should_not_set_monitored_status_for_old_chapters_to_false_if_chapters_existed()
         {
             var series = GetSeries();
             series.Volumes = new List<Volume>();
             series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = true });
 
-            var episodes = GetEpisodes().OrderBy(v => v.VolumeNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
+            var chapters = GetChapters().OrderBy(v => v.VolumeNumber).ThenBy(v => v.ChapterNumber).Take(5).ToList();
 
-            episodes[1].ReleaseDateUtc = DateTime.UtcNow.AddDays(-15);
-            episodes[2].ReleaseDateUtc = DateTime.UtcNow.AddDays(-10);
-            episodes[3].ReleaseDateUtc = DateTime.UtcNow.AddDays(1);
+            chapters[1].ReleaseDateUtc = DateTime.UtcNow.AddDays(-15);
+            chapters[2].ReleaseDateUtc = DateTime.UtcNow.AddDays(-10);
+            chapters[3].ReleaseDateUtc = DateTime.UtcNow.AddDays(1);
 
-            var existingEpisodes = episodes.Skip(4).ToList();
+            var existingChapters = chapters.Skip(4).ToList();
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(existingEpisodes);
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(existingChapters);
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            _insertedEpisodes = _insertedEpisodes.OrderBy(v => v.EpisodeNumber).ToList();
+            _insertedChapters = _insertedChapters.OrderBy(v => v.ChapterNumber).ToList();
 
-            _insertedEpisodes.Should().HaveCount(4);
-            _insertedEpisodes[0].Monitored.Should().Be(true);
-            _insertedEpisodes[1].Monitored.Should().Be(true);
-            _insertedEpisodes[2].Monitored.Should().Be(true);
-            _insertedEpisodes[3].Monitored.Should().Be(true);
+            _insertedChapters.Should().HaveCount(4);
+            _insertedChapters[0].Monitored.Should().Be(true);
+            _insertedChapters[1].Monitored.Should().Be(true);
+            _insertedChapters[2].Monitored.Should().Be(true);
+            _insertedChapters[3].Monitored.Should().Be(true);
 
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
-        public void should_remove_duplicate_remote_episodes_before_processing()
+        public void should_remove_duplicate_remote_chapters_before_processing()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            var episodes = Builder<Episode>.CreateListOfSize(5)
+            var chapters = Builder<Chapter>.CreateListOfSize(5)
                                            .TheFirst(2)
                                            .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.EpisodeNumber = 1)
+                                           .With(e => e.ChapterNumber = 1)
                                            .Build()
                                            .ToList();
 
-            Subject.RefreshEpisodeInfo(GetSeries(), episodes);
+            Subject.RefreshChapterInfo(GetSeries(), chapters);
 
-            _insertedEpisodes.Should().HaveCount(episodes.Count - 1);
-            _updatedEpisodes.Should().BeEmpty();
-            _deletedEpisodes.Should().BeEmpty();
+            _insertedChapters.Should().HaveCount(chapters.Count - 1);
+            _updatedChapters.Should().BeEmpty();
+            _deletedChapters.Should().BeEmpty();
         }
 
         [Test]
-        public void should_set_absolute_episode_number_for_anime()
+        public void should_set_absolute_chapter_number_for_anime()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(3).Build().ToList();
+            var chapters = Builder<Chapter>.CreateListOfSize(3).Build().ToList();
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
+            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
 
-            _insertedEpisodes.All(e => e.AbsoluteEpisodeNumber.HasValue).Should().BeTrue();
-            _updatedEpisodes.Should().BeEmpty();
-            _deletedEpisodes.Should().BeEmpty();
+            _insertedChapters.All(e => e.AbsoluteChapterNumber.HasValue).Should().BeTrue();
+            _updatedChapters.Should().BeEmpty();
+            _deletedChapters.Should().BeEmpty();
         }
 
         [Test]
-        public void should_set_absolute_episode_number_even_if_not_previously_set_for_anime()
+        public void should_set_absolute_chapter_number_even_if_not_previously_set_for_anime()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(3).Build().ToList();
+            var chapters = Builder<Chapter>.CreateListOfSize(3).Build().ToList();
 
-            var existingEpisodes = episodes.JsonClone();
-            existingEpisodes.ForEach(e => e.AbsoluteEpisodeNumber = null);
+            var existingChapters = chapters.JsonClone();
+            existingChapters.ForEach(e => e.AbsoluteChapterNumber = null);
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(existingEpisodes);
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(existingChapters);
 
-            Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
+            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
 
-            _insertedEpisodes.Should().BeEmpty();
-            _updatedEpisodes.All(e => e.AbsoluteEpisodeNumber.HasValue).Should().BeTrue();
-            _deletedEpisodes.Should().BeEmpty();
+            _insertedChapters.Should().BeEmpty();
+            _updatedChapters.All(e => e.AbsoluteChapterNumber.HasValue).Should().BeTrue();
+            _deletedChapters.Should().BeEmpty();
         }
 
         [Test]
-        public void should_ignore_episodes_with_no_absolute_episode_in_distinct_by_absolute()
+        public void should_ignore_chapters_with_no_absolute_chapter_in_distinct_by_absolute()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(10)
+            var chapters = Builder<Chapter>.CreateListOfSize(10)
                                            .Build()
                                            .ToList();
 
-            episodes[0].AbsoluteEpisodeNumber = null;
-            episodes[1].AbsoluteEpisodeNumber = null;
-            episodes[2].AbsoluteEpisodeNumber = null;
-            episodes[3].AbsoluteEpisodeNumber = null;
-            episodes[4].AbsoluteEpisodeNumber = null;
+            chapters[0].AbsoluteChapterNumber = null;
+            chapters[1].AbsoluteChapterNumber = null;
+            chapters[2].AbsoluteChapterNumber = null;
+            chapters[3].AbsoluteChapterNumber = null;
+            chapters[4].AbsoluteChapterNumber = null;
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
+            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
 
-            _insertedEpisodes.Should().HaveCount(episodes.Count);
+            _insertedChapters.Should().HaveCount(chapters.Count);
         }
 
         [Test]
@@ -256,52 +256,52 @@ namespace NzbDrone.Core.Test.TvTests
             var series = GetSeries();
             series.Status = SeriesStatusType.Ended;
 
-            var episodes = Builder<Episode>.CreateListOfSize(10)
+            var chapters = Builder<Chapter>.CreateListOfSize(10)
                                            .All()
                                            .With(v => v.ReleaseDateUtc = null)
                                            .BuildListOfNew();
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            List<Episode> updateEpisodes = null;
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.InsertMany(It.IsAny<List<Episode>>()))
-                .Callback<List<Episode>>(c => updateEpisodes = c);
+            List<Chapter> updateChapters = null;
+            Mocker.GetMock<IChapterService>().Setup(c => c.InsertMany(It.IsAny<List<Chapter>>()))
+                .Callback<List<Chapter>>(c => updateChapters = c);
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            updateEpisodes.Should().NotBeNull();
-            updateEpisodes.Should().NotBeEmpty();
-            updateEpisodes.All(v => v.ReleaseDateUtc.HasValue).Should().BeTrue();
+            updateChapters.Should().NotBeNull();
+            updateChapters.Should().NotBeEmpty();
+            updateChapters.All(v => v.ReleaseDateUtc.HasValue).Should().BeTrue();
         }
 
         [Test]
-        public void should_use_tba_for_episode_title_when_null()
+        public void should_use_tba_for_chapter_title_when_null()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Title = null)
                                            .Build()
                                            .ToList();
 
-            Subject.RefreshEpisodeInfo(GetSeries(), episodes);
+            Subject.RefreshChapterInfo(GetSeries(), chapters);
 
-            _insertedEpisodes.First().Title.Should().Be("TBA");
+            _insertedChapters.First().Title.Should().Be("TBA");
         }
 
         [Test]
-        public void should_update_release_date_when_multiple_episodes_air_on_the_same_day()
+        public void should_update_release_date_when_multiple_chapters_air_on_the_same_day()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
             var now = DateTime.UtcNow;
             var series = GetSeries();
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .With(e => e.ReleaseDate = now.ToShortDateString())
@@ -309,22 +309,22 @@ namespace NzbDrone.Core.Test.TvTests
                                            .Build()
                                            .ToList();
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            _insertedEpisodes.First().ReleaseDateUtc.Value.ToString("s").Should().Be(episodes.First().ReleaseDateUtc.Value.ToString("s"));
-            _insertedEpisodes.Last().ReleaseDateUtc.Value.ToString("s").Should().Be(episodes.First().ReleaseDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
+            _insertedChapters.First().ReleaseDateUtc.Value.ToString("s").Should().Be(chapters.First().ReleaseDateUtc.Value.ToString("s"));
+            _insertedChapters.Last().ReleaseDateUtc.Value.ToString("s").Should().Be(chapters.First().ReleaseDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
         }
 
         [Test]
-        public void should_not_update_release_date_when_more_than_three_episodes_air_on_the_same_day()
+        public void should_not_update_release_date_when_more_than_three_chapters_air_on_the_same_day()
         {
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode>());
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter>());
 
             var now = DateTime.UtcNow;
             var series = GetSeries();
 
-            var episodes = Builder<Episode>.CreateListOfSize(4)
+            var chapters = Builder<Chapter>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .With(e => e.ReleaseDate = now.ToShortDateString())
@@ -332,129 +332,129 @@ namespace NzbDrone.Core.Test.TvTests
                                            .Build()
                                            .ToList();
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            _insertedEpisodes.Should().OnlyContain(e => e.ReleaseDateUtc.Value.ToString("s") == episodes.First().ReleaseDateUtc.Value.ToString("s"));
+            _insertedChapters.Should().OnlyContain(e => e.ReleaseDateUtc.Value.ToString("s") == chapters.First().ReleaseDateUtc.Value.ToString("s"));
         }
 
         [Test]
-        public void should_match_anime_episodes_by_volume_and_episode_numbers()
+        public void should_match_anime_chapters_by_volume_and_chapter_numbers()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                 .Build()
                 .ToList();
 
-            episodes[0].AbsoluteEpisodeNumber = null;
-            episodes[0].VolumeNumber.Should().NotBe(episodes[1].VolumeNumber);
-            episodes[0].EpisodeNumber.Should().NotBe(episodes[1].EpisodeNumber);
+            chapters[0].AbsoluteChapterNumber = null;
+            chapters[0].VolumeNumber.Should().NotBe(chapters[1].VolumeNumber);
+            chapters[0].ChapterNumber.Should().NotBe(chapters[1].ChapterNumber);
 
-            var existingEpisode = new Episode
+            var existingChapter = new Chapter
             {
-                VolumeNumber = episodes[0].VolumeNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
-                AbsoluteEpisodeNumber = episodes[1].AbsoluteEpisodeNumber
+                VolumeNumber = chapters[0].VolumeNumber,
+                ChapterNumber = chapters[0].ChapterNumber,
+                AbsoluteChapterNumber = chapters[1].AbsoluteChapterNumber
             };
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode> { existingEpisode });
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter> { existingChapter });
 
-            Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
+            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
 
-            _updatedEpisodes.First().VolumeNumber.Should().Be(episodes[0].VolumeNumber);
-            _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[0].EpisodeNumber);
-            _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[0].AbsoluteEpisodeNumber);
+            _updatedChapters.First().VolumeNumber.Should().Be(chapters[0].VolumeNumber);
+            _updatedChapters.First().ChapterNumber.Should().Be(chapters[0].ChapterNumber);
+            _updatedChapters.First().AbsoluteChapterNumber.Should().Be(chapters[0].AbsoluteChapterNumber);
 
-            _insertedEpisodes.First().VolumeNumber.Should().Be(episodes[1].VolumeNumber);
-            _insertedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
-            _insertedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[1].AbsoluteEpisodeNumber);
+            _insertedChapters.First().VolumeNumber.Should().Be(chapters[1].VolumeNumber);
+            _insertedChapters.First().ChapterNumber.Should().Be(chapters[1].ChapterNumber);
+            _insertedChapters.First().AbsoluteChapterNumber.Should().Be(chapters[1].AbsoluteChapterNumber);
         }
 
         [Test]
-        public void should_mark_updated_episodes_that_have_newly_added_absolute_episode_number()
+        public void should_mark_updated_chapters_that_have_newly_added_absolute_chapter_number()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(3)
+            var chapters = Builder<Chapter>.CreateListOfSize(3)
                 .Build()
                 .ToList();
 
-            var existingEpisodes = new List<Episode>
+            var existingChapters = new List<Chapter>
             {
-                episodes[0],
-                episodes[1]
+                chapters[0],
+                chapters[1]
             };
 
-            existingEpisodes[0].AbsoluteEpisodeNumber = null;
+            existingChapters[0].AbsoluteChapterNumber = null;
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(existingEpisodes);
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(existingChapters);
 
-            Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
+            Subject.RefreshChapterInfo(GetAnimeSeries(), chapters);
 
-            _updatedEpisodes.First().VolumeNumber.Should().Be(episodes[1].VolumeNumber);
-            _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
-            _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().NotBeNull();
-            _updatedEpisodes.First().AbsoluteEpisodeNumberAdded.Should().BeTrue();
+            _updatedChapters.First().VolumeNumber.Should().Be(chapters[1].VolumeNumber);
+            _updatedChapters.First().ChapterNumber.Should().Be(chapters[1].ChapterNumber);
+            _updatedChapters.First().AbsoluteChapterNumber.Should().NotBeNull();
+            _updatedChapters.First().AbsoluteChapterNumberAdded.Should().BeTrue();
 
-            _insertedEpisodes.Any(e => e.AbsoluteEpisodeNumberAdded).Should().BeFalse();
+            _insertedChapters.Any(e => e.AbsoluteChapterNumberAdded).Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_new_episode_if_volume_is_monitored()
+        public void should_monitor_new_chapter_if_volume_is_monitored()
         {
             var series = GetSeries();
             series.Volumes = new List<Volume>();
             series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = true });
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                 .All()
                 .With(e => e.VolumeNumber = 1)
                 .Build()
                 .ToList();
 
-            var existingEpisode = new Episode
+            var existingChapter = new Chapter
             {
-                VolumeNumber = episodes[0].VolumeNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
+                VolumeNumber = chapters[0].VolumeNumber,
+                ChapterNumber = chapters[0].ChapterNumber,
                 Monitored = true
             };
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode> { existingEpisode });
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter> { existingChapter });
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            _updatedEpisodes.Should().HaveCount(1);
-            _insertedEpisodes.Should().HaveCount(1);
-            _insertedEpisodes.Should().OnlyContain(e => e.Monitored == true);
+            _updatedChapters.Should().HaveCount(1);
+            _insertedChapters.Should().HaveCount(1);
+            _insertedChapters.Should().OnlyContain(e => e.Monitored == true);
         }
 
         [Test]
-        public void should_not_monitor_new_episode_if_volume_is_not_monitored()
+        public void should_not_monitor_new_chapter_if_volume_is_not_monitored()
         {
             var series = GetSeries();
             series.Volumes = new List<Volume>();
             series.Volumes.Add(new Volume { VolumeNumber = 1, Monitored = false });
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                 .All()
                 .With(e => e.VolumeNumber = 1)
                 .Build()
                 .ToList();
 
-            var existingEpisode = new Episode
+            var existingChapter = new Chapter
             {
-                VolumeNumber = episodes[0].VolumeNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
+                VolumeNumber = chapters[0].VolumeNumber,
+                ChapterNumber = chapters[0].ChapterNumber,
                 Monitored = true
             };
 
-            Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                .Returns(new List<Episode> { existingEpisode });
+            Mocker.GetMock<IChapterService>().Setup(c => c.GetChapterBySeries(It.IsAny<int>()))
+                .Returns(new List<Chapter> { existingChapter });
 
-            Subject.RefreshEpisodeInfo(series, episodes);
+            Subject.RefreshChapterInfo(series, chapters);
 
-            _updatedEpisodes.Should().HaveCount(1);
-            _insertedEpisodes.Should().HaveCount(1);
-            _insertedEpisodes.Should().OnlyContain(e => e.Monitored == false);
+            _updatedChapters.Should().HaveCount(1);
+            _insertedChapters.Should().HaveCount(1);
+            _insertedChapters.Should().OnlyContain(e => e.Monitored == false);
         }
     }
 }

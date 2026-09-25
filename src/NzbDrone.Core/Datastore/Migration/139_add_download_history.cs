@@ -33,16 +33,16 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private static readonly Dictionary<int, int> EventTypeMap = new Dictionary<int, int>()
         {
-            // EpisodeHistoryType.Grabbed -> DownloadHistoryType.Grabbed
+            // ChapterHistoryType.Grabbed -> DownloadHistoryType.Grabbed
             { 1, 1 },
 
-            // EpisodeHistoryType.DownloadFolderImported -> DownloadHistoryType.DownloadImported
+            // ChapterHistoryType.DownloadFolderImported -> DownloadHistoryType.DownloadImported
             { 3, 2 },
 
-            // EpisodeHistoryType.DownloadFailed -> DownloadHistoryType.DownloadFailed
+            // ChapterHistoryType.DownloadFailed -> DownloadHistoryType.DownloadFailed
             { 4, 3 },
 
-            // EpisodeHistoryType.DownloadIgnored -> DownloadHistoryType.DownloadIgnored
+            // ChapterHistoryType.DownloadIgnored -> DownloadHistoryType.DownloadIgnored
             { 7, 4 }
         };
 

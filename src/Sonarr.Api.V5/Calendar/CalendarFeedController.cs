@@ -15,13 +15,13 @@ namespace Sonarr.Api.V5.Calendar;
 [V5FeedController("calendar")]
 public class CalendarFeedController : Controller
 {
-    private readonly IEpisodeService _episodeService;
+    private readonly IChapterService _chapterService;
     private readonly ISeriesService _seriesService;
     private readonly ITagService _tagService;
 
-    public CalendarFeedController(IEpisodeService episodeService, ISeriesService seriesService, ITagService tagService)
+    public CalendarFeedController(IChapterService chapterService, ISeriesService seriesService, ITagService tagService)
     {
-        _episodeService = episodeService;
+        _chapterService = chapterService;
         _seriesService = seriesService;
         _tagService = tagService;
     }
@@ -38,7 +38,7 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var episodes = _episodeService.EpisodesBetweenDates(start, end, unmonitored, includeSpecials);
+        var chapters = _chapterService.ChaptersBetweenDates(start, end, unmonitored, includeSpecials);
         var allSeries = _seriesService.GetAllSeries();
         var calendar = new Ical.Net.Calendar
         {
@@ -49,16 +49,16 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        foreach (var episode in episodes.OrderBy(v => v.ReleaseDateUtc!.Value))
+        foreach (var chapter in chapters.OrderBy(v => v.ReleaseDateUtc!.Value))
         {
-            var series = allSeries.SingleOrDefault(s => s.Id == episode.SeriesId);
+            var series = allSeries.SingleOrDefault(s => s.Id == chapter.SeriesId);
 
             if (series == null)
             {
                 continue;
             }
 
-            if (premieresOnly && (episode.VolumeNumber == 0 || episode.EpisodeNumber != 1))
+            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.ChapterNumber != 1))
             {
                 continue;
             }
@@ -69,28 +69,28 @@ public class CalendarFeedController : Controller
             }
 
             var occurrence = calendar.Create<CalendarEvent>();
-            occurrence.Uid = "NzbDrone_episode_" + episode.Id;
-            occurrence.Status = episode.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
-            occurrence.Description = episode.Overview;
+            occurrence.Uid = "NzbDrone_chapter_" + chapter.Id;
+            occurrence.Status = chapter.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
+            occurrence.Description = chapter.Overview;
             occurrence.Categories = series.Publishers;
 
             if (asAllDay)
             {
-                occurrence.Start = new CalDateTime(episode.ReleaseDateUtc!.Value.ToLocalTime(), false);
+                occurrence.Start = new CalDateTime(chapter.ReleaseDateUtc!.Value.ToLocalTime(), false);
             }
             else
             {
-                occurrence.Start = new CalDateTime(episode.ReleaseDateUtc!.Value, true);
-                occurrence.End = new CalDateTime(episode.ReleaseDateUtc.Value, true);
+                occurrence.Start = new CalDateTime(chapter.ReleaseDateUtc!.Value, true);
+                occurrence.End = new CalDateTime(chapter.ReleaseDateUtc.Value, true);
             }
 
             switch (series.Ordering)
             {
                 case Order.Chronological:
-                    occurrence.Summary = $"{series.Title} - {episode.Title}";
+                    occurrence.Summary = $"{series.Title} - {chapter.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{series.Title} - {episode.VolumeNumber}x{episode.EpisodeNumber:00} - {episode.Title}";
+                    occurrence.Summary = $"{series.Title} - {chapter.VolumeNumber}x{chapter.ChapterNumber:00} - {chapter.Title}";
                     break;
             }
         }

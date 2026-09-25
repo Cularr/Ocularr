@@ -8,7 +8,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class DailyEpisodeParserFixture : CoreTest
+    public class DailyChapterParserFixture : CoreTest
     {
         [TestCase("Series Title 2011 04 18 Emma Roberts HDTV XviD BFF", "Series Title", 2011, 04, 18)]
         [TestCase("A Late Talk Show 2011 04 15 1080i HDTV DD5 1 MPEG2 TrollHD", "A Late Talk Show", 2011, 04, 15)]
@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("2020.A.Late.Talk.Show.2012.16.02.PDTV.XviD-C4TV", "2020 A Late Talk Show", 2012, 2, 16)]
         [TestCase("2020.A.Late.Talk.Show.2012.13.02.PDTV.XviD-C4TV", "2020 A Late Talk Show", 2012, 2, 13)]
         [TestCase("2020.A.Late.Talk.Show.2011.12.02.PDTV.XviD-C4TV", "2020 A Late Talk Show", 2011, 12, 2)]
-        [TestCase("Series Title - 2013-10-30 - Episode Title (1) [HDTV-720p]", "Series Title", 2013, 10, 30)]
+        [TestCase("Series Title - 2013-10-30 - Chapter Title (1) [HDTV-720p]", "Series Title", 2013, 10, 30)]
         [TestCase("The_Series_US_04.28.2014_hdtv.x264.Poke.mp4", "The Series US", 2014, 4, 28)]
         [TestCase("A.Late.Talk.Show.140722.720p.HDTV.x264-YesTV", "A Late Talk Show", 2014, 07, 22)]
         [TestCase("A_Late_Talk_Show_140722_720p_HDTV_x264-YesTV", "A Late Talk Show", 2014, 07, 22)]
@@ -38,19 +38,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.13.02.2025.1080i.HDTV.MPA2.0.H.264", "Series Title", 2025, 2, 13)]
         [TestCase("Series.2025.09.01.The.170.Million.Pound.Diamond.Scam.1080p.HDTV.H264-DEADPOOL'", "Series", 2025, 9, 1)]
         [TestCase("Series.2025.09.01.The.Million.Pound.Diamond.Scam.1080p.HDTV.H264-DEADPOOL'", "Series", 2025, 9, 1)]
-        [TestCase("Series Title - 2026-07-03 - Episode Title 2026 [WEBDL-1080p]-RlsGrp", "Series Title", 2026, 7, 3)]
+        [TestCase("Series Title - 2026-07-03 - Chapter Title 2026 [WEBDL-1080p]-RlsGrp", "Series Title", 2026, 7, 3)]
         [TestCase("Series Title - 2026-07-03 - Friday July 3 2026 [AMZN][WEBDL-1080p][EAC3 2.0][h264]-RlsGrp", "Series Title", 2026, 7, 3)]
         [TestCase("Series Title - 2026-07-03 - Recap 2025 Part 2 [WEBDL-1080p]-RlsGrp", "Series Title", 2026, 7, 3)]
         [TestCase("Series Title - 2026-07-03 - Look Back At 2025 Part.1", "Series Title", 2026, 7, 3)]
-        public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
+        public void should_parse_daily_chapter(string postTitle, string title, int year, int month, int day)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Episode.RELEASE_DATE_FORMAT));
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
 
@@ -58,15 +58,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.2015.09.07.Part2.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 2)]
         [TestCase("Series.Title.2015.09.07.Part.1.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 1)]
         [TestCase("Series.Title.2015.09.07.Part.2.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 2)]
-        public void should_parse_daily_episode_with_multiple_parts(string postTitle, string title, int year, int month, int day, int part)
+        public void should_parse_daily_chapter_with_multiple_parts(string postTitle, string title, int year, int month, int day, int part)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Episode.RELEASE_DATE_FORMAT));
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
             result.DailyPart.Should().Be(part);
         }
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [Test]
-        public void should_fail_if_episode_is_far_in_future()
+        public void should_fail_if_chapter_is_far_in_future()
         {
             var title = string.Format("{0:yyyy.MM.dd} - A Talk Show - HD TV.mkv", DateTime.Now.AddDays(2));
 
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("Tmc - Quotidien - 05-06-2024 HDTV 1080p H264 AAC")]
         [TestCase("Series.Title.12.02.2025.1080i.HDTV.MPA2.0.H.264")]
-        public void should_not_parse_ambiguous_daily_episode(string postTitle)
+        public void should_not_parse_ambiguous_daily_chapter(string postTitle)
         {
             Parser.Parser.ParseTitle(postTitle).Should().BeNull();
         }
@@ -118,15 +118,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series 5th Mar 2025 1080 (Deep61)", "Series", 2025, 3, 5)]
         [TestCase("Series 31st Jan 2025 1080 (Deep61)", "Series", 2025, 1, 31)]
         [TestCase("Series 23rd Feb 2024 (Deep61)", "Series", 2024, 2, 23)]
-        public void should_parse_daily_episode_using_short_month_format(string postTitle, string title, int year, int month, int day)
+        public void should_parse_daily_chapter_using_short_month_format(string postTitle, string title, int year, int month, int day)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             var releaseDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.ReleaseDate.Should().Be(releaseDate.ToString(Episode.RELEASE_DATE_FORMAT));
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.ReleaseDate.Should().Be(releaseDate.ToString(Chapter.RELEASE_DATE_FORMAT));
+            result.ChapterNumbers.Should().BeEmpty();
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
         }
     }

@@ -44,7 +44,7 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
 
     private void MigrateMediaInfoToMultipleStreams(IDbConnection conn, IDbTransaction tran)
     {
-        var existing = conn.Query<EpisodeFile224>("SELECT \"Id\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var existing = conn.Query<ChapterFile224>("SELECT \"Id\", \"MediaInfo\" FROM \"ChapterFiles\"");
 
         foreach (var row in existing)
         {
@@ -60,9 +60,9 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
             }
             catch (JsonException ex)
             {
-                _logger.Warn(ex, "Episode {EpisodeId} contains invalid JSON data, skipping.", row.Id);
+                _logger.Warn(ex, "Chapter {ChapterId} contains invalid JSON data, skipping.", row.Id);
 
-                UpdateMediaInfoForEpisodeFile(conn, tran, new EpisodeFile225 { Id = row.Id, MediaInfo = null });
+                UpdateMediaInfoForChapterFile(conn, tran, new ChapterFile225 { Id = row.Id, MediaInfo = null });
 
                 continue;
             }
@@ -76,12 +76,12 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
 
             if (oldMediaInfo.AudioLanguages == null && oldMediaInfo.Subtitles == null)
             {
-                _logger.Warn("Episode {EpisodeId} might be already migrated, skipping.", row.Id);
+                _logger.Warn("Chapter {ChapterId} might be already migrated, skipping.", row.Id);
 
                 continue;
             }
 
-            UpdateMediaInfoForEpisodeFile(conn, tran, new EpisodeFile225
+            UpdateMediaInfoForChapterFile(conn, tran, new ChapterFile225
             {
                 Id = row.Id,
                 MediaInfo = JsonSerializer.Serialize(newMediaInfo, _serializerSettings)
@@ -89,9 +89,9 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
         }
     }
 
-    private static void UpdateMediaInfoForEpisodeFile(IDbConnection conn, IDbTransaction tran, EpisodeFile225 updated)
+    private static void UpdateMediaInfoForChapterFile(IDbConnection conn, IDbTransaction tran, ChapterFile225 updated)
     {
-        conn.Execute("UPDATE \"EpisodeFiles\" SET \"MediaInfo\" = @MediaInfo WHERE \"Id\" = @Id", updated, transaction: tran);
+        conn.Execute("UPDATE \"ChapterFiles\" SET \"MediaInfo\" = @MediaInfo WHERE \"Id\" = @Id", updated, transaction: tran);
     }
 
     private static MediaInfo225 MigrateMediaInfo(MediaInfo224 old)
@@ -155,13 +155,13 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
         return subtitleStreams;
     }
 
-    internal class EpisodeFile224 : ModelBase
+    internal class ChapterFile224 : ModelBase
     {
         public string MediaInfo { get; set; }
         public string SceneName { get; set; }
     }
 
-    internal class EpisodeFile225 : ModelBase
+    internal class ChapterFile225 : ModelBase
     {
         public string MediaInfo { get; set; }
     }

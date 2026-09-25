@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
         {
             var actualHash = _proxy.AddTorrentFromMagnet(magnetLink, Settings);
 
@@ -64,17 +64,17 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add magnet " + magnetLink);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteChapter.SeedConfiguration, Settings);
 
             if (Settings.TvCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.TvCategory, Settings);
             }
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentChapter && Settings.RecentTvPriority == (int)DelugePriority.First) ||
+                (!isRecentChapter && Settings.OlderTvPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             return actualHash.ToUpper();
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
         {
             var actualHash = _proxy.AddTorrentFromFile(filename, fileContent, Settings);
 
@@ -91,17 +91,17 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add torrent " + filename);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteChapter.SeedConfiguration, Settings);
 
             if (Settings.TvCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.TvCategory, Settings);
             }
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentChapter && Settings.RecentTvPriority == (int)DelugePriority.First) ||
+                (!isRecentChapter && Settings.OlderTvPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }

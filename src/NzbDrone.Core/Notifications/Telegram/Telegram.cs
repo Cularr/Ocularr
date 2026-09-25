@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 
         public override void OnGrab(GrabMessage grabMessage)
         {
-            var title = Settings.IncludeAppNameInTitle ? EPISODE_GRABBED_TITLE_BRANDED : EPISODE_GRABBED_TITLE;
+            var title = Settings.IncludeAppNameInTitle ? CHAPTER_GRABBED_TITLE_BRANDED : CHAPTER_GRABBED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
             var links = GetLinks(grabMessage.Series);
 
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 
         public override void OnDownload(DownloadMessage message)
         {
-            var title = Settings.IncludeAppNameInTitle ? EPISODE_DOWNLOADED_TITLE_BRANDED : EPISODE_DOWNLOADED_TITLE;
+            var title = Settings.IncludeAppNameInTitle ? CHAPTER_DOWNLOADED_TITLE_BRANDED : CHAPTER_DOWNLOADED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
             var links = GetLinks(message.Series);
 
@@ -44,16 +44,16 @@ namespace NzbDrone.Core.Notifications.Telegram
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            var title = Settings.IncludeAppNameInTitle ? EPISODE_DOWNLOADED_TITLE_BRANDED : EPISODE_DOWNLOADED_TITLE;
+            var title = Settings.IncludeAppNameInTitle ? CHAPTER_DOWNLOADED_TITLE_BRANDED : CHAPTER_DOWNLOADED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
             var links = GetLinks(message.Series);
 
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            var title = Settings.IncludeAppNameInTitle ? EPISODE_DELETED_TITLE_BRANDED : EPISODE_DELETED_TITLE;
+            var title = Settings.IncludeAppNameInTitle ? CHAPTER_DELETED_TITLE_BRANDED : CHAPTER_DELETED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
             var links = GetLinks(deleteMessage.Series);
 

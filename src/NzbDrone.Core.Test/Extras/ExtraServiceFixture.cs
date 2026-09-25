@@ -21,11 +21,11 @@ namespace NzbDrone.Core.Test.Extras
     public class ExtraServiceFixture : CoreTest<ExtraService>
     {
         private Series _series;
-        private EpisodeFile _episodeFile;
-        private LocalEpisode _localEpisode;
+        private ChapterFile _chapterFile;
+        private LocalChapter _localChapter;
 
         private string _seriesFolder;
-        private string _episodeFolder;
+        private string _chapterFolder;
 
         private Mock<IManageExtraFiles> _subtitleService;
         private Mock<IManageExtraFiles> _otherExtraService;
@@ -34,39 +34,39 @@ namespace NzbDrone.Core.Test.Extras
         public void Setup()
         {
             _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
-            _episodeFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
+            _chapterFolder = @"C:\Test\Unsorted TV\Series.Title.S01".AsOsAgnostic();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var chapters = Builder<Chapter>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
                                            .Build()
                                            .ToList();
 
-            _episodeFile = Builder<EpisodeFile>.CreateNew()
+            _chapterFile = Builder<ChapterFile>.CreateNew()
                                                .With(f => f.Path = Path.Combine(_series.Path, "Volume 1", "Series Title - S01E01.mkv").AsOsAgnostic())
                                                .With(f => f.RelativePath = @"Volume 1\Series Title - S01E01.mkv".AsOsAgnostic())
                                                .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localChapter = Builder<LocalChapter>.CreateNew()
                                                  .With(l => l.Series = _series)
-                                                 .With(l => l.Episodes = episodes)
-                                                 .With(l => l.Path = Path.Combine(_episodeFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.Chapters = chapters)
+                                                 .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.S01E01.mkv").AsOsAgnostic())
                                                  .Build();
 
             _subtitleService = new Mock<IManageExtraFiles>();
             _subtitleService.SetupGet(s => s.Order).Returns(0);
-            _subtitleService.Setup(s => s.CanImportFile(It.IsAny<LocalEpisode>(), It.IsAny<EpisodeFile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+            _subtitleService.Setup(s => s.CanImportFile(It.IsAny<LocalChapter>(), It.IsAny<ChapterFile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
                 .Returns(false);
-            _subtitleService.Setup(s => s.CanImportFile(It.IsAny<LocalEpisode>(), It.IsAny<EpisodeFile>(), It.IsAny<string>(), ".srt", It.IsAny<bool>()))
+            _subtitleService.Setup(s => s.CanImportFile(It.IsAny<LocalChapter>(), It.IsAny<ChapterFile>(), It.IsAny<string>(), ".srt", It.IsAny<bool>()))
                 .Returns(true);
 
             _otherExtraService = new Mock<IManageExtraFiles>();
             _otherExtraService.SetupGet(s => s.Order).Returns(1);
-            _otherExtraService.Setup(s => s.CanImportFile(It.IsAny<LocalEpisode>(), It.IsAny<EpisodeFile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+            _otherExtraService.Setup(s => s.CanImportFile(It.IsAny<LocalChapter>(), It.IsAny<ChapterFile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
                 .Returns(true);
 
             Mocker.SetConstant<IEnumerable<IManageExtraFiles>>(new[]
@@ -82,8 +82,8 @@ namespace NzbDrone.Core.Test.Extras
                   .Returns((string path) => Directory.GetParent(path).FullName);
 
             WithExistingFolder(_series.Path);
-            WithExistingFile(_episodeFile.Path);
-            WithExistingFile(_localEpisode.Path);
+            WithExistingFile(_chapterFile.Path);
+            WithExistingFile(_localChapter.Path);
 
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(true);
             Mocker.GetMock<IConfigService>().Setup(v => v.ExtraFileExtensions).Returns("nfo,srt");
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.Extras
                 WithExistingFile(file);
             }
 
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(_episodeFolder, It.IsAny<bool>()))
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(_chapterFolder, It.IsAny<bool>()))
                   .Returns(files.ToArray());
         }
 
@@ -130,20 +130,20 @@ namespace NzbDrone.Core.Test.Extras
         {
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(false);
 
-            var nfofile = Path.Combine(_episodeFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
+            var nfofile = Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 nfofile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            _subtitleService.Verify(v => v.CanImportFile(_localEpisode, _episodeFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
-            _otherExtraService.Verify(v => v.CanImportFile(_localEpisode, _episodeFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
+            _subtitleService.Verify(v => v.CanImportFile(_localChapter, _chapterFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
+            _otherExtraService.Verify(v => v.CanImportFile(_localChapter, _chapterFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
         }
 
         [Test]
@@ -153,100 +153,100 @@ namespace NzbDrone.Core.Test.Extras
         {
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(false);
 
-            var nfofile = Path.Combine(_episodeFolder, filePath).AsOsAgnostic();
+            var nfofile = Path.Combine(_chapterFolder, filePath).AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 nfofile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            _subtitleService.Verify(v => v.CanImportFile(_localEpisode, _episodeFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
-            _otherExtraService.Verify(v => v.CanImportFile(_localEpisode, _episodeFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
+            _subtitleService.Verify(v => v.CanImportFile(_localChapter, _chapterFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
+            _otherExtraService.Verify(v => v.CanImportFile(_localChapter, _chapterFile, It.IsAny<string>(), It.IsAny<string>(), true), Times.Never());
         }
 
         [Test]
         public void should_pass_subtitle_file_to_subtitle_service()
         {
-            var subtitleFile = Path.Combine(_episodeFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 subtitleFile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            _subtitleService.Verify(v => v.ImportFiles(_localEpisode, _episodeFile, new List<string> { subtitleFile }, true), Times.Once());
-            _otherExtraService.Verify(v => v.ImportFiles(_localEpisode, _episodeFile, new List<string> { subtitleFile }, true), Times.Never());
+            _subtitleService.Verify(v => v.ImportFiles(_localChapter, _chapterFile, new List<string> { subtitleFile }, true), Times.Once());
+            _otherExtraService.Verify(v => v.ImportFiles(_localChapter, _chapterFile, new List<string> { subtitleFile }, true), Times.Never());
         }
 
         [Test]
         public void should_pass_nfo_file_to_other_service()
         {
-            var nfofile = Path.Combine(_episodeFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
+            var nfofile = Path.Combine(_chapterFolder, "Series.Title.S01E01.nfo").AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 nfofile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            _subtitleService.Verify(v => v.ImportFiles(_localEpisode, _episodeFile, new List<string> { nfofile }, true), Times.Never());
-            _otherExtraService.Verify(v => v.ImportFiles(_localEpisode, _episodeFile, new List<string> { nfofile }, true), Times.Once());
+            _subtitleService.Verify(v => v.ImportFiles(_localChapter, _chapterFile, new List<string> { nfofile }, true), Times.Never());
+            _otherExtraService.Verify(v => v.ImportFiles(_localChapter, _chapterFile, new List<string> { nfofile }, true), Times.Once());
         }
 
         [Test]
         public void should_search_subtitles_when_importing_from_job_folder()
         {
-            _localEpisode.FolderEpisodeInfo = new ParsedEpisodeInfo();
+            _localChapter.FolderChapterInfo = new ParsedChapterInfo();
 
-            var subtitleFile = Path.Combine(_episodeFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 subtitleFile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_episodeFolder, true), Times.Once);
-            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_episodeFolder, false), Times.Never);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_chapterFolder, true), Times.Once);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_chapterFolder, false), Times.Never);
         }
 
         [Test]
         public void should_not_search_subtitles_when_not_importing_from_job_folder()
         {
-            _localEpisode.FolderEpisodeInfo = null;
+            _localChapter.FolderChapterInfo = null;
 
-            var subtitleFile = Path.Combine(_episodeFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
+            var subtitleFile = Path.Combine(_chapterFolder, "Series.Title.S01E01.en.srt").AsOsAgnostic();
 
             var files = new List<string>
             {
-                _localEpisode.Path,
+                _localChapter.Path,
                 subtitleFile
             };
 
             WithExistingFiles(files);
 
-            Subject.ImportEpisode(_localEpisode, _episodeFile, true);
+            Subject.ImportChapter(_localChapter, _chapterFile, true);
 
-            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_episodeFolder, true), Times.Never);
-            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_episodeFolder, false), Times.Once);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_chapterFolder, true), Times.Never);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.GetFiles(_chapterFolder, false), Times.Once);
         }
     }
 }

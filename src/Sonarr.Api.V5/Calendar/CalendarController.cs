@@ -7,46 +7,46 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Tags;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V5.Calendar
 {
     [V5ApiController]
-    public class CalendarController : EpisodeControllerWithSignalR
+    public class CalendarController : ChapterControllerWithSignalR
     {
         private readonly ITagService _tagService;
 
         public CalendarController(IBroadcastSignalRMessage signalR,
-                            IEpisodeService episodeService,
+                            IChapterService chapterService,
                             ISeriesService seriesService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator)
-            : base(episodeService, seriesService, qualityUpgradableSpecification, formatCalculator, signalR)
+            : base(chapterService, seriesService, qualityUpgradableSpecification, formatCalculator, signalR)
         {
             _tagService = tagService;
         }
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<EpisodeResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
+        public Ok<List<ChapterResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var episodes = _episodeService.EpisodesBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
+            var chapters = _chapterService.ChaptersBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
             var allSeries = _seriesService.GetAllSeries();
             var parsedTags = new List<int>();
-            var result = new List<Episode>();
+            var result = new List<Chapter>();
 
             if (tags.IsNotNullOrWhiteSpace())
             {
                 parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
             }
 
-            foreach (var episode in episodes)
+            foreach (var chapter in chapters)
             {
-                var series = allSeries.SingleOrDefault(s => s.Id == episode.SeriesId);
+                var series = allSeries.SingleOrDefault(s => s.Id == chapter.SeriesId);
 
                 if (series == null)
                 {
@@ -58,14 +58,14 @@ namespace Sonarr.Api.V5.Calendar
                     continue;
                 }
 
-                result.Add(episode);
+                result.Add(chapter);
             }
 
             var includeSeries = includeSubresources.Contains(CalendarSubresource.Series);
-            var includeEpisodeFile = includeSubresources.Contains(CalendarSubresource.EpisodeFile);
-            var includeEpisodeImages = includeSubresources.Contains(CalendarSubresource.Images);
+            var includeChapterFile = includeSubresources.Contains(CalendarSubresource.ChapterFile);
+            var includeChapterImages = includeSubresources.Contains(CalendarSubresource.Images);
 
-            var resources = MapToResource(result, includeSeries, includeEpisodeFile, includeEpisodeImages);
+            var resources = MapToResource(result, includeSeries, includeChapterFile, includeChapterImages);
 
             return TypedResults.Ok(resources.OrderBy(e => e.ReleaseDateUtc).ToList());
         }

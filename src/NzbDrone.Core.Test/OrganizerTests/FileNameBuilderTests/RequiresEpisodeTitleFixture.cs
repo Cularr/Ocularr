@@ -9,10 +9,10 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-    public class RequiresEpisodeTitleFixture : CoreTest<FileNameBuilder>
+    public class RequiresChapterTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
+        private Chapter _chapter;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -23,38 +23,38 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
         }
 
         [Test]
-        public void should_return_false_when_episode_title_is_not_part_of_the_pattern()
+        public void should_return_false_when_chapter_title_is_not_part_of_the_pattern()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
-            Subject.RequiresEpisodeTitle(_series, new List<Episode> { _episode }).Should().BeFalse();
+            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_renaming_episodes_is_off()
+        public void should_return_false_if_renaming_chapters_is_off()
         {
-            _namingConfig.RenameEpisodes = false;
-            Subject.RequiresEpisodeTitle(_series, new List<Episode> { _episode }).Should().BeFalse();
+            _namingConfig.RenameChapters = false;
+            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_when_episode_title_is_part_of_the_pattern()
+        public void should_return_true_when_chapter_title_is_part_of_the_pattern()
         {
-            Subject.RequiresEpisodeTitle(_series, new List<Episode> { _episode }).Should().BeTrue();
+            Subject.RequiresChapterTitle(_series, new List<Chapter> { _chapter }).Should().BeTrue();
         }
     }
 }

@@ -1,10 +1,10 @@
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators;
+using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
     [TestFixture]
     public class AggregateSubtitleInfoFixture : CoreTest<AggregateSubtitleInfo>
@@ -18,13 +18,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [TestCase("", "Name (2020)/Volume 1/Name (2020) - S01E20 - [AAC 2.0].mkv", "Name (2020) - S01E20 - [AAC 2.0].fra.ass", null)]
         public void should_do_basic_parse(string relativePath, string originalFilePath, string path, string fileNameBeforeRename)
         {
-            var episodeFile = new EpisodeFile
+            var chapterFile = new ChapterFile
             {
                 RelativePath = relativePath,
                 OriginalFilePath = originalFilePath
             };
 
-            var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(episodeFile, path, fileNameBeforeRename);
+            var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(chapterFile, path, fileNameBeforeRename);
 
             subtitleTitleInfo.Title.Should().BeNull();
             subtitleTitleInfo.Copy.Should().Be(0);
@@ -36,12 +36,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [TestCase("Default (2020)/Volume 1/Default (2020) - S01E20 - [AAC 2.0].mkv", "Default (2020) - S01E20 - [AAC 2.0].testtitle.eng.default.ass")]
         public void should_not_parse_default(string relativePath, string path)
         {
-            var episodeFile = new EpisodeFile
+            var chapterFile = new ChapterFile
             {
                 RelativePath = relativePath
             };
 
-            var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(episodeFile, path, null);
+            var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(chapterFile, path, null);
 
             subtitleTitleInfo.LanguageTags.Should().NotContain("default");
         }

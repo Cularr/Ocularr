@@ -4,9 +4,9 @@
     {
         Unknown = 0,
         SeriesMetadata = 1,
-        EpisodeMetadata = 2,
+        ChapterMetadata = 2,
         SeriesImage = 3,
         VolumeImage = 4,
-        EpisodeImage = 5
+        ChapterImage = 5
     }
 }

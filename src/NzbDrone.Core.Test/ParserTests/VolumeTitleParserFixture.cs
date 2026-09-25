@@ -12,7 +12,7 @@ public class VolumeTitleParserFixture : CoreTest
     [TestCase("[Group] Series.Title - Curse (BD, 720p)", "Series.Title - Curse")]
     [TestCase("Series Title Curse [Bluray.1080p.HEVC.AAC.ITA.FLAC.JAP.Sub.Ita]", "Series Title Curse")]
     [TestCase("[Group] Series Title: Curse [Dual Audio 10bit 1080p][HEVC-x265]", "Series Title: Curse")]
-    public void should_return_the_title_when_there_is_no_volume_or_episode(string releaseTitle, string expectedTitle)
+    public void should_return_the_title_when_there_is_no_volume_or_chapter(string releaseTitle, string expectedTitle)
     {
         var result = Parser.Parser.ParseVolumeTitle(releaseTitle);
 
@@ -21,8 +21,8 @@ public class VolumeTitleParserFixture : CoreTest
         result.FullVolume.Should().BeTrue();
         result.IsVolumeTitle.Should().BeTrue();
         result.VolumeNumber.Should().BeNull();
-        result.EpisodeNumbers.Should().BeEmpty();
-        result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+        result.ChapterNumbers.Should().BeEmpty();
+        result.AbsoluteChapterNumbers.Should().BeEmpty();
     }
 
     [TestCase("[Group] Series Title Curse (BD 1280x720 x264 AAC)")]

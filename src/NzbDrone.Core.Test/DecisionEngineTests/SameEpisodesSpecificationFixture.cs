@@ -11,65 +11,65 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class SameEpisodesSpecificationFixture : CoreTest<SameEpisodesSpecification>
+    public class SameChaptersSpecificationFixture : CoreTest<SameChaptersSpecification>
     {
-        private List<Episode> _episodes;
+        private List<Chapter> _chapters;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = Builder<Episode>.CreateListOfSize(2)
+            _chapters = Builder<Chapter>.CreateListOfSize(2)
                                         .All()
-                                        .With(e => e.EpisodeFileId = 1)
+                                        .With(e => e.ChapterFileId = 1)
                                         .BuildList();
         }
 
-        private void GivenEpisodesInFile(List<Episode> episodes)
+        private void GivenChaptersInFile(List<Chapter> chapters)
         {
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesByFileId(It.IsAny<int>()))
-                  .Returns(episodes);
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.GetChaptersByFileId(It.IsAny<int>()))
+                  .Returns(chapters);
         }
 
         [Test]
-        public void should_not_upgrade_when_new_release_contains_less_episodes()
+        public void should_not_upgrade_when_new_release_contains_less_chapters()
         {
-            GivenEpisodesInFile(_episodes);
+            GivenChaptersInFile(_chapters);
 
-            Subject.IsSatisfiedBy(new List<Episode> { _episodes.First() }).Should().BeFalse();
+            Subject.IsSatisfiedBy(new List<Chapter> { _chapters.First() }).Should().BeFalse();
         }
 
         [Test]
-        public void should_upgrade_when_new_release_contains_more_episodes()
+        public void should_upgrade_when_new_release_contains_more_chapters()
         {
-            GivenEpisodesInFile(new List<Episode> { _episodes.First() });
+            GivenChaptersInFile(new List<Chapter> { _chapters.First() });
 
-            Subject.IsSatisfiedBy(_episodes).Should().BeTrue();
+            Subject.IsSatisfiedBy(_chapters).Should().BeTrue();
         }
 
         [Test]
-        public void should_upgrade_when_new_release_contains_the_same_episodes()
+        public void should_upgrade_when_new_release_contains_the_same_chapters()
         {
-            GivenEpisodesInFile(_episodes);
+            GivenChaptersInFile(_chapters);
 
-            Subject.IsSatisfiedBy(_episodes).Should().BeTrue();
+            Subject.IsSatisfiedBy(_chapters).Should().BeTrue();
         }
 
         [Test]
-        public void should_upgrade_when_release_contains_the_same_episodes_as_multiple_files()
+        public void should_upgrade_when_release_contains_the_same_chapters_as_multiple_files()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var chapters = Builder<Chapter>.CreateListOfSize(2)
                                            .BuildList();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesByFileId(episodes.First().EpisodeFileId))
-                  .Returns(new List<Episode> { episodes.First() });
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.GetChaptersByFileId(chapters.First().ChapterFileId))
+                  .Returns(new List<Chapter> { chapters.First() });
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesByFileId(episodes.Last().EpisodeFileId))
-                  .Returns(new List<Episode> { episodes.Last() });
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.GetChaptersByFileId(chapters.Last().ChapterFileId))
+                  .Returns(new List<Chapter> { chapters.Last() });
 
-            Subject.IsSatisfiedBy(episodes).Should().BeTrue();
+            Subject.IsSatisfiedBy(chapters).Should().BeTrue();
         }
     }
 }

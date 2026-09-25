@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Download
 {
     public interface IDownloadService
     {
-        Task DownloadReport(RemoteEpisode remoteEpisode, int? downloadClientId);
+        Task DownloadReport(RemoteChapter remoteChapter, int? downloadClientId);
     }
 
     public class DownloadService : IDownloadService
@@ -52,29 +52,29 @@ namespace NzbDrone.Core.Download
             _logger = logger;
         }
 
-        public async Task DownloadReport(RemoteEpisode remoteEpisode, int? downloadClientId)
+        public async Task DownloadReport(RemoteChapter remoteChapter, int? downloadClientId)
         {
-            var filterBlockedClients = remoteEpisode.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
+            var filterBlockedClients = remoteChapter.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
 
-            var tags = remoteEpisode.Series?.Tags;
+            var tags = remoteChapter.Series?.Tags;
 
             if (downloadClientId.HasValue)
             {
                 var specificClient = _downloadClientProvider.Get(downloadClientId.Value);
-                await DownloadReport(remoteEpisode, specificClient);
+                await DownloadReport(remoteChapter, specificClient);
 
                 return;
             }
 
             var availableClients = _downloadClientProvider.GetDownloadClients(
-                remoteEpisode.Release.DownloadProtocol,
-                remoteEpisode.Release.IndexerId,
+                remoteChapter.Release.DownloadProtocol,
+                remoteChapter.Release.IndexerId,
                 filterBlockedClients,
                 tags).ToList();
 
             if (!availableClients.Any())
             {
-                throw new DownloadClientUnavailableException($"No {remoteEpisode.Release.DownloadProtocol} download client available");
+                throw new DownloadClientUnavailableException($"No {remoteChapter.Release.DownloadProtocol} download client available");
             }
 
             var triedClients = new HashSet<int>();
@@ -89,10 +89,10 @@ namespace NzbDrone.Core.Download
                 try
                 {
                     _logger.Debug("Attempting download with client: {0}", downloadClient.Definition.Name);
-                    await DownloadReport(remoteEpisode, downloadClient);
+                    await DownloadReport(remoteChapter, downloadClient);
 
                     _downloadClientProvider.ReportSuccessfulDownloadClient(
-                        remoteEpisode.Release.DownloadProtocol,
+                        remoteChapter.Release.DownloadProtocol,
                         downloadClient.Definition.Id);
 
                     return;
@@ -115,86 +115,86 @@ namespace NzbDrone.Core.Download
                 }
             }
 
-            throw new DownloadClientUnavailableException("All '{0}' download clients failed", remoteEpisode.Release.DownloadProtocol);
+            throw new DownloadClientUnavailableException("All '{0}' download clients failed", remoteChapter.Release.DownloadProtocol);
         }
 
-        private async Task DownloadReport(RemoteEpisode remoteEpisode, IDownloadClient downloadClient)
+        private async Task DownloadReport(RemoteChapter remoteChapter, IDownloadClient downloadClient)
         {
-            Ensure.That(remoteEpisode.Series, () => remoteEpisode.Series).IsNotNull();
-            Ensure.That(remoteEpisode.Episodes, () => remoteEpisode.Episodes).HasItems();
+            Ensure.That(remoteChapter.Series, () => remoteChapter.Series).IsNotNull();
+            Ensure.That(remoteChapter.Chapters, () => remoteChapter.Chapters).HasItems();
 
-            var downloadTitle = remoteEpisode.Release.Title;
+            var downloadTitle = remoteChapter.Release.Title;
 
             if (downloadClient == null)
             {
-                throw new DownloadClientUnavailableException($"{remoteEpisode.Release.DownloadProtocol} Download client isn't configured yet");
+                throw new DownloadClientUnavailableException($"{remoteChapter.Release.DownloadProtocol} Download client isn't configured yet");
             }
 
             // Get the seed configuration for this release.
-            remoteEpisode.SeedConfiguration = _seedConfigProvider.GetSeedConfiguration(remoteEpisode);
+            remoteChapter.SeedConfiguration = _seedConfigProvider.GetSeedConfiguration(remoteChapter);
 
             // Limit grabs to 2 per second.
-            if (remoteEpisode.Release.DownloadUrl.IsNotNullOrWhiteSpace() && !remoteEpisode.Release.DownloadUrl.StartsWith("magnet:"))
+            if (remoteChapter.Release.DownloadUrl.IsNotNullOrWhiteSpace() && !remoteChapter.Release.DownloadUrl.StartsWith("magnet:"))
             {
-                var url = new HttpUri(remoteEpisode.Release.DownloadUrl);
+                var url = new HttpUri(remoteChapter.Release.DownloadUrl);
                 await _rateLimitService.WaitAndPulseAsync(url.Host, TimeSpan.FromSeconds(2));
             }
 
             IIndexer indexer = null;
 
-            if (remoteEpisode.Release.IndexerId > 0)
+            if (remoteChapter.Release.IndexerId > 0)
             {
-                indexer = _indexerFactory.GetInstance(_indexerFactory.Get(remoteEpisode.Release.IndexerId));
+                indexer = _indexerFactory.GetInstance(_indexerFactory.Get(remoteChapter.Release.IndexerId));
             }
 
             string downloadClientId;
             try
             {
-                downloadClientId = await downloadClient.Download(remoteEpisode, indexer);
+                downloadClientId = await downloadClient.Download(remoteChapter, indexer);
                 _downloadClientStatusService.RecordSuccess(downloadClient.Definition.Id);
-                _indexerStatusService.RecordSuccess(remoteEpisode.Release.IndexerId);
+                _indexerStatusService.RecordSuccess(remoteChapter.Release.IndexerId);
             }
             catch (ReleaseUnavailableException)
             {
-                _logger.Trace("Release {0} no longer available on indexer.", remoteEpisode);
+                _logger.Trace("Release {0} no longer available on indexer.", remoteChapter);
                 throw;
             }
             catch (ReleaseBlockedException)
             {
-                _logger.Trace("Release {0} previously added to blocklist, not sending to download client again.", remoteEpisode);
+                _logger.Trace("Release {0} previously added to blocklist, not sending to download client again.", remoteChapter);
                 throw;
             }
             catch (DownloadClientRejectedReleaseException)
             {
-                _logger.Trace("Release {0} rejected by download client, possible duplicate.", remoteEpisode);
+                _logger.Trace("Release {0} rejected by download client, possible duplicate.", remoteChapter);
                 throw;
             }
             catch (ReleaseDownloadException ex)
             {
                 if (ex.InnerException is TooManyRequestsException http429)
                 {
-                    _indexerStatusService.RecordFailure(remoteEpisode.Release.IndexerId, http429.RetryAfter);
+                    _indexerStatusService.RecordFailure(remoteChapter.Release.IndexerId, http429.RetryAfter);
                 }
                 else
                 {
-                    _indexerStatusService.RecordFailure(remoteEpisode.Release.IndexerId);
+                    _indexerStatusService.RecordFailure(remoteChapter.Release.IndexerId);
                 }
 
                 throw;
             }
 
-            var episodeGrabbedEvent = new EpisodeGrabbedEvent(remoteEpisode);
-            episodeGrabbedEvent.DownloadClient = downloadClient.Name;
-            episodeGrabbedEvent.DownloadClientId = downloadClient.Definition.Id;
-            episodeGrabbedEvent.DownloadClientName = downloadClient.Definition.Name;
+            var chapterGrabbedEvent = new ChapterGrabbedEvent(remoteChapter);
+            chapterGrabbedEvent.DownloadClient = downloadClient.Name;
+            chapterGrabbedEvent.DownloadClientId = downloadClient.Definition.Id;
+            chapterGrabbedEvent.DownloadClientName = downloadClient.Definition.Name;
 
             if (downloadClientId.IsNotNullOrWhiteSpace())
             {
-                episodeGrabbedEvent.DownloadId = downloadClientId;
+                chapterGrabbedEvent.DownloadId = downloadClientId;
             }
 
-            _logger.ProgressInfo("Report sent to {0}. Indexer {1}. {2}", downloadClient.Definition.Name, remoteEpisode.Release.Indexer, downloadTitle);
-            _eventAggregator.PublishEvent(episodeGrabbedEvent);
+            _logger.ProgressInfo("Report sent to {0}. Indexer {1}. {2}", downloadClient.Definition.Name, remoteChapter.Release.Indexer, downloadTitle);
+            _eventAggregator.PublishEvent(chapterGrabbedEvent);
         }
     }
 }

@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Emby
         {
             if (Settings.Notify)
             {
-                _mediaBrowserService.Notify(Settings, EPISODE_GRABBED_TITLE_BRANDED, grabMessage.Message);
+                _mediaBrowserService.Notify(Settings, CHAPTER_GRABBED_TITLE_BRANDED, grabMessage.Message);
             }
         }
 
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Notifications.Emby
         {
             if (Settings.Notify)
             {
-                _mediaBrowserService.Notify(Settings, EPISODE_DOWNLOADED_TITLE_BRANDED, message.Message);
+                _mediaBrowserService.Notify(Settings, CHAPTER_DOWNLOADED_TITLE_BRANDED, message.Message);
             }
 
             UpdateIfEnabled(message.Series, Created);
@@ -57,16 +57,16 @@ namespace NzbDrone.Core.Notifications.Emby
             UpdateIfEnabled(message.Series, Created);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
         {
             UpdateIfEnabled(series, Modified);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             if (Settings.Notify)
             {
-                _mediaBrowserService.Notify(Settings, EPISODE_DELETED_TITLE_BRANDED, deleteMessage.Message);
+                _mediaBrowserService.Notify(Settings, CHAPTER_DELETED_TITLE_BRANDED, deleteMessage.Message);
             }
 
             UpdateIfEnabled(deleteMessage.Series, Deleted);

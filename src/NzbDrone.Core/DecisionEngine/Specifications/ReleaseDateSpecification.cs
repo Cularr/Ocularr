@@ -23,7 +23,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Checking if release meets release date restrictions: {0}", subject);
 
@@ -49,9 +49,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var publishDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.ReleaseDateGracePeriod;
 
-            foreach (var episode in subject.Episodes)
+            foreach (var chapter in subject.Chapters)
             {
-                var releaseDate = episode.ReleaseDateUtc;
+                var releaseDate = chapter.ReleaseDateUtc;
 
                 if (!releaseDate.HasValue)
                 {
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
             }
 
-            _logger.Debug("All episodes within release date limitations, allowing");
+            _logger.Debug("All chapters within release date limitations, allowing");
             return DownloadSpecDecision.Accept();
         }
 

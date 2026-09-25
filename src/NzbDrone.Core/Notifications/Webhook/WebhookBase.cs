@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookGrabPayload BuildOnGrabPayload(GrabMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteChapter = message.Chapter;
             var quality = message.Quality;
 
             return new WebhookGrabPayload
@@ -42,18 +42,18 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                Release = new WebhookRelease(quality, remoteEpisode),
+                Chapters = remoteChapter.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                Release = new WebhookRelease(quality, remoteChapter),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteChapter.CustomFormats, remoteChapter.CustomFormatScore),
             };
         }
 
         protected WebhookImportPayload BuildOnDownloadPayload(DownloadMessage message)
         {
-            var episodeFile = message.EpisodeFile;
+            var chapterFile = message.ChapterFile;
 
             var payload = new WebhookImportPayload
             {
@@ -61,24 +61,24 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Episodes = episodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(episodeFile)
+                Chapters = chapterFile.Chapters.Value.ConvertAll(x => new WebhookChapter(x)),
+                ChapterFile = new WebhookChapterFile(chapterFile)
                 {
                     SourcePath = message.SourcePath
                 },
-                Release = new WebhookGrabbedRelease(message.Release, episodeFile.IndexerFlags, episodeFile.ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, chapterFile.IndexerFlags, chapterFile.ReleaseType),
                 IsUpgrade = message.OldFiles.Any(),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(message.EpisodeInfo.CustomFormats, message.EpisodeInfo.CustomFormatScore)
+                CustomFormatInfo = new WebhookCustomFormatInfo(message.ChapterInfo.CustomFormats, message.ChapterInfo.CustomFormatScore)
             };
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookEpisodeFile(x.EpisodeFile)
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookChapterFile(x.ChapterFile)
                 {
-                    Path = Path.Combine(message.Series.Path, x.EpisodeFile.RelativePath),
+                    Path = Path.Combine(message.Series.Path, x.ChapterFile.RelativePath),
                     RecycleBinPath = x.RecycleBinPath
                 });
             }
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookImportCompletePayload BuildOnImportCompletePayload(ImportCompleteMessage message)
         {
-            var episodeFiles = message.EpisodeFiles;
+            var chapterFiles = message.ChapterFiles;
 
             var payload = new WebhookImportCompletePayload
             {
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Episodes = message.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFiles = episodeFiles.ConvertAll(e => new WebhookEpisodeFile(e)),
-                Release = new WebhookGrabbedRelease(message.Release, episodeFiles.First().IndexerFlags, episodeFiles.First().ReleaseType),
+                Chapters = message.Chapters.ConvertAll(x => new WebhookChapter(x)),
+                ChapterFiles = chapterFiles.ConvertAll(e => new WebhookChapterFile(e)),
+                Release = new WebhookGrabbedRelease(message.Release, chapterFiles.First().IndexerFlags, chapterFiles.First().ReleaseType),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
@@ -109,16 +109,16 @@ namespace NzbDrone.Core.Notifications.Webhook
             return payload;
         }
 
-        protected WebhookEpisodeDeletePayload BuildOnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        protected WebhookChapterDeletePayload BuildOnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
-            return new WebhookEpisodeDeletePayload
+            return new WebhookChapterDeletePayload
             {
-                EventType = WebhookEventType.EpisodeFileDelete,
+                EventType = WebhookEventType.ChapterFileDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(deleteMessage.Series),
-                Episodes = deleteMessage.EpisodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(deleteMessage.EpisodeFile),
+                Chapters = deleteMessage.ChapterFile.Chapters.Value.ConvertAll(x => new WebhookChapter(x)),
+                ChapterFile = new WebhookChapterFile(deleteMessage.ChapterFile),
                 DeleteReason = deleteMessage.Reason
             };
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedEpisodeFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedChapterFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(series),
-                RenamedEpisodeFiles = renamedFiles.ConvertAll(x => new WebhookRenamedEpisodeFile(x))
+                RenamedChapterFiles = renamedFiles.ConvertAll(x => new WebhookRenamedChapterFile(x))
             };
         }
 
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookManualInteractionPayload BuildManualInteractionRequiredPayload(ManualInteractionRequiredMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteChapter = message.Chapter;
             var quality = message.Quality;
 
             return new WebhookManualInteractionPayload
@@ -207,14 +207,14 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
+                Chapters = remoteChapter.Chapters.ConvertAll(x => new WebhookChapter(x)),
                 DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
                 DownloadStatus = message.TrackedDownload.Status.ToString(),
                 DownloadStatusMessages = message.TrackedDownload.StatusMessages.Select(x => new WebhookDownloadStatusMessage(x)).ToList(),
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteChapter.CustomFormats, remoteChapter.CustomFormatScore),
                 Release = new WebhookGrabbedRelease(message.Release)
             };
         }
@@ -234,12 +234,12 @@ namespace NzbDrone.Core.Notifications.Webhook
                     TvdbId = 1234,
                     Tags = new List<string> { "test-tag" }
                 },
-                Episodes = new List<WebhookEpisode>
+                Chapters = new List<WebhookChapter>
                 {
                     new()
                     {
                         Id = 123,
-                        EpisodeNumber = 1,
+                        ChapterNumber = 1,
                         VolumeNumber = 1,
                         Title = "Test title"
                     }

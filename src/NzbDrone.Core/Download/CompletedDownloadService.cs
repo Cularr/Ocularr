@@ -10,7 +10,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Download
         private readonly IEventAggregator _eventAggregator;
         private readonly IHistoryService _historyService;
         private readonly IProvideImportItemService _provideImportItemService;
-        private readonly IDownloadedEpisodesImportService _downloadedEpisodesImportService;
+        private readonly IDownloadedChaptersImportService _downloadedChaptersImportService;
         private readonly IParsingService _parsingService;
         private readonly ISeriesService _seriesService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IRejectedImportService _rejectedImportService;
         private readonly Logger _logger;
@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Download
         public CompletedDownloadService(IEventAggregator eventAggregator,
                                         IHistoryService historyService,
                                         IProvideImportItemService provideImportItemService,
-                                        IDownloadedEpisodesImportService downloadedEpisodesImportService,
+                                        IDownloadedChaptersImportService downloadedChaptersImportService,
                                         IParsingService parsingService,
                                         ISeriesService seriesService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
-                                        IEpisodeService episodeService,
+                                        IChapterService chapterService,
                                         IMediaFileService mediaFileService,
                                         IRejectedImportService rejectedImportService,
                                         Logger logger)
@@ -53,11 +53,11 @@ namespace NzbDrone.Core.Download
             _eventAggregator = eventAggregator;
             _historyService = historyService;
             _provideImportItemService = provideImportItemService;
-            _downloadedEpisodesImportService = downloadedEpisodesImportService;
+            _downloadedChaptersImportService = downloadedChaptersImportService;
             _parsingService = parsingService;
             _seriesService = seriesService;
             _trackedDownloadAlreadyImported = trackedDownloadAlreadyImported;
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _mediaFileService = mediaFileService;
             _rejectedImportService = rejectedImportService;
             _logger = logger;
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+            var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == ChapterHistoryEventType.Grabbed).ToList();
             var historyItem = grabbedHistories.MaxBy(h => h.Date);
 
             if (historyItem == null && trackedDownload.DownloadItem.Category.IsNullOrWhiteSpace())
@@ -109,8 +109,8 @@ namespace NzbDrone.Core.Download
                     return;
                 }
 
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.SERIES_MATCH_TYPE, SeriesMatchType.Unknown.ToString()), out SeriesMatchType seriesMatchType);
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
+                Enum.TryParse(historyItem.Data.GetValueOrDefault(ChapterHistory.SERIES_MATCH_TYPE, SeriesMatchType.Unknown.ToString()), out SeriesMatchType seriesMatchType);
+                Enum.TryParse(historyItem.Data.GetValueOrDefault(ChapterHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
 
                 // Show a warning if the release was matched by ID and the source is not interactive search
                 if (seriesMatchType == SeriesMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            if (trackedDownload.RemoteEpisode == null)
+            if (trackedDownload.RemoteChapter == null)
             {
                 trackedDownload.Warn("Unable to parse download, automatic import is not possible.");
                 SetStateToImportBlocked(trackedDownload);
@@ -145,9 +145,9 @@ namespace NzbDrone.Core.Download
             trackedDownload.State = TrackedDownloadState.Importing;
 
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
-            var importResults = _downloadedEpisodesImportService.ProcessPath(outputPath,
+            var importResults = _downloadedChaptersImportService.ProcessPath(outputPath,
                 ImportMode.Auto,
-                trackedDownload.RemoteEpisode.Series,
+                trackedDownload.RemoteChapter.Series,
                 trackedDownload.ImportItem);
 
             if (VerifyImport(trackedDownload, importResults))
@@ -188,17 +188,17 @@ namespace NzbDrone.Core.Download
 
             var statusMessages = new List<TrackedDownloadStatusMessage>
                                  {
-                                    new TrackedDownloadStatusMessage("One or more episodes expected in this release were not imported or missing from the release", new List<string>())
+                                    new TrackedDownloadStatusMessage("One or more chapters expected in this release were not imported or missing from the release", new List<string>())
                                  };
 
             if (importResults.Any(c => c.Result != ImportResultType.Imported))
             {
                 statusMessages.AddRange(
                     importResults
-                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalEpisode != null)
-                        .OrderBy(v => v.ImportDecision.LocalEpisode.Path)
+                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalChapter != null)
+                        .OrderBy(v => v.ImportDecision.LocalChapter.Path)
                         .Select(v =>
-                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalEpisode.Path),
+                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalChapter.Path),
                                 v.Errors)));
             }
 
@@ -211,57 +211,57 @@ namespace NzbDrone.Core.Download
 
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
-            var allEpisodesImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .SelectMany(c => c.ImportDecision.LocalEpisode.Episodes)
+            var allChaptersImported = importResults.Where(c => c.Result == ImportResultType.Imported)
+                                                   .SelectMany(c => c.ImportDecision.LocalChapter.Chapters)
                                                    .Count() >= Math.Max(1,
-                                          trackedDownload.RemoteEpisode.Episodes.Count);
+                                          trackedDownload.RemoteChapter.Chapters.Count);
 
             var historyItems = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId)
                 .OrderByDescending(h => h.Date)
                 .ToList();
 
-            var grabbedHistory = historyItems.Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+            var grabbedHistory = historyItems.Where(h => h.EventType == ChapterHistoryEventType.Grabbed).ToList();
             var releaseInfo = grabbedHistory.Count > 0 ? new GrabbedReleaseInfo(grabbedHistory) : null;
 
-            if (allEpisodesImported)
+            if (allChaptersImported)
             {
-                _logger.Debug("All episodes were imported for {0}", trackedDownload.DownloadItem.Title);
+                _logger.Debug("All chapters were imported for {0}", trackedDownload.DownloadItem.Title);
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
-                    trackedDownload.RemoteEpisode.Series.Id,
-                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.EpisodeFile).ToList(),
+                    trackedDownload.RemoteChapter.Series.Id,
+                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.ChapterFile).ToList(),
                     releaseInfo));
 
                 return true;
             }
 
-            // Double check if all episodes were imported by checking the history if at least one
+            // Double check if all chapters were imported by checking the history if at least one
             // file was imported. This will allow the decision engine to reject already imported
-            // episode files and still mark the download complete when all files are imported.
+            // chapter files and still mark the download complete when all files are imported.
 
-            // EDGE CASE: This process relies on EpisodeIds being consistent between executions, if a series is updated
-            // and an episode is removed, but later comes back with a different ID then Sonarr will treat it as incomplete.
+            // EDGE CASE: This process relies on ChapterIds being consistent between executions, if a series is updated
+            // and an chapter is removed, but later comes back with a different ID then Sonarr will treat it as incomplete.
             // Since imports should be relatively fast and these types of data changes are infrequent this should be quite
             // safe, but commenting for future benefit.
 
-            var atLeastOneEpisodeImported = importResults.Any(c => c.Result == ImportResultType.Imported);
-            var allEpisodesImportedInHistory = _trackedDownloadAlreadyImported.IsImported(trackedDownload, historyItems);
+            var atLeastOneChapterImported = importResults.Any(c => c.Result == ImportResultType.Imported);
+            var allChaptersImportedInHistory = _trackedDownloadAlreadyImported.IsImported(trackedDownload, historyItems);
 
-            if (allEpisodesImportedInHistory)
+            if (allChaptersImportedInHistory)
             {
                 // Log different error messages depending on the circumstances, but treat both as fully imported, because that's the reality.
                 // The second message shouldn't be logged in most cases, but continued reporting would indicate an ongoing issue.
 
-                if (atLeastOneEpisodeImported)
+                if (atLeastOneChapterImported)
                 {
-                    _logger.Debug("All episodes were imported in history for {0}", trackedDownload.DownloadItem.Title);
+                    _logger.Debug("All chapters were imported in history for {0}", trackedDownload.DownloadItem.Title);
                 }
                 else
                 {
                     _logger.ForDebugEvent()
-                           .Message("No Episodes were just imported, but all episodes were previously imported, possible issue with download history.")
-                           .Property("SeriesId", trackedDownload.RemoteEpisode.Series.Id)
+                           .Message("No Chapters were just imported, but all chapters were previously imported, possible issue with download history.")
+                           .Property("SeriesId", trackedDownload.RemoteChapter.Series.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)
                            .Property("Path", trackedDownload.ImportItem.OutputPath.ToString())
@@ -269,16 +269,16 @@ namespace NzbDrone.Core.Download
                            .Log();
                 }
 
-                var episodes = _episodeService.GetEpisodes(trackedDownload.RemoteEpisode.Episodes.Select(e => e.Id));
-                var files = _mediaFileService.GetFiles(episodes.Select(e => e.EpisodeFileId).Where(i => i > 0).Distinct());
+                var chapters = _chapterService.GetChapters(trackedDownload.RemoteChapter.Chapters.Select(e => e.Id));
+                var files = _mediaFileService.GetFiles(chapters.Select(e => e.ChapterFileId).Where(i => i > 0).Distinct());
 
                 trackedDownload.State = TrackedDownloadState.Imported;
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteEpisode.Series.Id, files, releaseInfo));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteChapter.Series.Id, files, releaseInfo));
 
                 return true;
             }
 
-            _logger.Debug("Not all episodes have been imported for the release '{0}'", trackedDownload.DownloadItem.Title);
+            _logger.Debug("Not all chapters have been imported for the release '{0}'", trackedDownload.DownloadItem.Title);
             return false;
         }
 
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Download
 
             if (!trackedDownload.HasNotifiedManualInteractionRequired)
             {
-                var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+                var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == ChapterHistoryEventType.Grabbed).ToList();
 
                 trackedDownload.HasNotifiedManualInteractionRequired = true;
 

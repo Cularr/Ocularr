@@ -128,24 +128,24 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return queueItems;
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
         {
             return _proxy.AddTaskFromUrl(magnetLink,
-                                         GetDownloadDirectory(remoteEpisode).EncodeBase64(),
+                                         GetDownloadDirectory(remoteChapter).EncodeBase64(),
                                          ToBePaused(),
-                                         ToBeQueuedFirst(remoteEpisode),
-                                         GetSeedRatio(remoteEpisode),
+                                         ToBeQueuedFirst(remoteChapter),
+                                         GetSeedRatio(remoteChapter),
                                          Settings);
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
         {
             return _proxy.AddTaskFromFile(filename,
                                           fileContent,
-                                          GetDownloadDirectory(remoteEpisode).EncodeBase64(),
+                                          GetDownloadDirectory(remoteChapter).EncodeBase64(),
                                           ToBePaused(),
-                                          ToBeQueuedFirst(remoteEpisode),
-                                          GetSeedRatio(remoteEpisode),
+                                          ToBeQueuedFirst(remoteChapter),
+                                          GetSeedRatio(remoteChapter),
                                           Settings);
         }
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             }
         }
 
-        private string GetDownloadDirectory(RemoteEpisode remoteEpisode = null)
+        private string GetDownloadDirectory(RemoteChapter remoteChapter = null)
         {
             string destDir;
 
@@ -205,9 +205,9 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
                 }
             }
 
-            if (remoteEpisode?.Release?.Title.IsNotNullOrWhiteSpace() ?? false)
+            if (remoteChapter?.Release?.Title.IsNotNullOrWhiteSpace() ?? false)
             {
-                var folderName = FileNameBuilder.CleanFileName(remoteEpisode.Release.Title);
+                var folderName = FileNameBuilder.CleanFileName(remoteChapter.Release.Title);
                 destDir = $"{destDir}/{folderName}";
             }
 
@@ -219,10 +219,10 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return Settings.AddPaused;
         }
 
-        private bool ToBeQueuedFirst(RemoteEpisode remoteEpisode)
+        private bool ToBeQueuedFirst(RemoteChapter remoteChapter)
         {
-            if ((remoteEpisode.IsRecentEpisode() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
-                (!remoteEpisode.IsRecentEpisode() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
+            if ((remoteChapter.IsRecentChapter() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
+                (!remoteChapter.IsRecentChapter() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
             {
                 return true;
             }
@@ -230,14 +230,14 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return false;
         }
 
-        private double? GetSeedRatio(RemoteEpisode remoteEpisode)
+        private double? GetSeedRatio(RemoteChapter remoteChapter)
         {
-            if (remoteEpisode.SeedConfiguration == null || remoteEpisode.SeedConfiguration.Ratio == null)
+            if (remoteChapter.SeedConfiguration == null || remoteChapter.SeedConfiguration.Ratio == null)
             {
                 return null;
             }
 
-            return remoteEpisode.SeedConfiguration.Ratio.Value * 100;
+            return remoteChapter.SeedConfiguration.Ratio.Value * 100;
         }
     }
 }

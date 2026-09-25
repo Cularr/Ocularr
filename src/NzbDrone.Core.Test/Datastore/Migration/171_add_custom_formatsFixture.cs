@@ -466,19 +466,19 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("NamingConfig").Row(new
                 {
-                    MultiEpisodeStyle = 0,
-                    StandardEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Preferred Words } {Quality Full}",
-                    DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title} {Preferred.Words } {Quality Full}",
-                    AnimeEpisodeFormat = "{Series Title} - S{volume:00}E{episode:00} - {Preferred_Words} {Quality Full}",
+                    MultiChapterStyle = 0,
+                    StandardChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Preferred Words } {Quality Full}",
+                    DailyChapterFormat = "{Series Title} - {Air-Date} - {Chapter Title} {Preferred.Words } {Quality Full}",
+                    AnimeChapterFormat = "{Series Title} - S{volume:00}E{chapter:00} - {Preferred_Words} {Quality Full}",
                 });
             });
 
-            var customFormats = db.Query<NamingConfig171>("SELECT \"StandardEpisodeFormat\", \"DailyEpisodeFormat\", \"AnimeEpisodeFormat\" FROM \"NamingConfig\"");
+            var customFormats = db.Query<NamingConfig171>("SELECT \"StandardChapterFormat\", \"DailyChapterFormat\", \"AnimeChapterFormat\" FROM \"NamingConfig\"");
 
             customFormats.Should().HaveCount(1);
-            customFormats.First().StandardEpisodeFormat.Should().Be("{Series Title} - S{volume:00}E{episode:00} - {Episode Title} {Custom Formats } {Quality Full}");
-            customFormats.First().DailyEpisodeFormat.Should().Be("{Series Title} - {Air-Date} - {Episode Title} {Custom.Formats } {Quality Full}");
-            customFormats.First().AnimeEpisodeFormat.Should().Be("{Series Title} - S{volume:00}E{episode:00} - {Custom_Formats} {Quality Full}");
+            customFormats.First().StandardChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Chapter Title} {Custom Formats } {Quality Full}");
+            customFormats.First().DailyChapterFormat.Should().Be("{Series Title} - {Air-Date} - {Chapter Title} {Custom.Formats } {Quality Full}");
+            customFormats.First().AnimeChapterFormat.Should().Be("{Series Title} - S{volume:00}E{chapter:00} - {Custom_Formats} {Quality Full}");
         }
 
         [Test]
@@ -547,9 +547,9 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
         private class NamingConfig171
         {
-            public string StandardEpisodeFormat { get; set; }
-            public string DailyEpisodeFormat { get; set; }
-            public string AnimeEpisodeFormat { get; set; }
+            public string StandardChapterFormat { get; set; }
+            public string DailyChapterFormat { get; set; }
+            public string AnimeChapterFormat { get; set; }
         }
 
         private class ReleaseProfile171

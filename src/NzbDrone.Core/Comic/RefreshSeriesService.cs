@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Comic
         private readonly IProvideExternalLinks _externalLinksProvider;
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
-        private readonly IRefreshEpisodeService _refreshEpisodeService;
+        private readonly IRefreshChapterService _refreshChapterService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Comic
                                     IProvideExternalLinks externalLinksProvider,
                                     ISeriesService seriesService,
                                     IExternalLinkService externalLinkService,
-                                    IRefreshEpisodeService refreshEpisodeService,
+                                    IRefreshChapterService refreshChapterService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Comic
             _externalLinksProvider = externalLinksProvider;
             _seriesService = seriesService;
             _externalLinkService = externalLinkService;
-            _refreshEpisodeService = refreshEpisodeService;
+            _refreshChapterService = refreshChapterService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
@@ -65,13 +65,13 @@ namespace NzbDrone.Core.Comic
             _logger.ProgressInfo("Updating {0}", series.Title);
 
             Series seriesInfo;
-            List<Episode> episodes;
+            List<Chapter> chapters;
 
             try
             {
                 var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId);
                 seriesInfo = tuple.Item1;
-                episodes = tuple.Item2;
+                chapters = tuple.Item2;
             }
             catch (SeriesNotFoundException)
             {
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Comic
             var externalLinks = _externalLinksProvider.GetExternalLinks(series.TvdbId);
             _externalLinkService.SyncExternalLinksForSeries(series.Id, externalLinks);
 
-            _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
+            _refreshChapterService.RefreshChapterInfo(series, chapters);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));

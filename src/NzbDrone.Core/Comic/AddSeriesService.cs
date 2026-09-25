@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Comic
 
         private Series AddSkyhookData(Series newSeries)
         {
-            Tuple<Series, List<Episode>> tuple;
+            Tuple<Series, List<Chapter>> tuple;
 
             try
             {

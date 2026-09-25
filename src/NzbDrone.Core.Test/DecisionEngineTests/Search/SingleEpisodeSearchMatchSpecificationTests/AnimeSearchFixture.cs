@@ -6,45 +6,45 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatchSpecificationTests
+namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatchSpecificationTests
 {
     [TestFixture]
-    public class AnimeSearchFixture : TestBase<SingleEpisodeSearchMatchSpecification>
+    public class AnimeSearchFixture : TestBase<SingleChapterSearchMatchSpecification>
     {
-        private RemoteEpisode _remoteEpisode = new();
-        private AnimeEpisodeSearchCriteria _searchCriteria = new();
+        private RemoteChapter _remoteChapter = new();
+        private AnimeChapterSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]
         public void Setup()
         {
-            _remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
+            _remoteChapter.ParsedChapterInfo = new ParsedChapterInfo();
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
         }
 
         [Test]
-        public void should_return_false_if_full_volume_result_for_single_episode_search()
+        public void should_return_false_if_full_volume_result_for_single_chapter_search()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullVolume = true;
+            _remoteChapter.ParsedChapterInfo.FullVolume = true;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_if_not_a_full_volume_result()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
+            _remoteChapter.ParsedChapterInfo.FullVolume = false;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_full_volume_result_for_full_volume_search()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullVolume = true;
+            _remoteChapter.ParsedChapterInfo.FullVolume = true;
             _searchCriteria.IsVolumeSearch = true;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
         }
     }
 }

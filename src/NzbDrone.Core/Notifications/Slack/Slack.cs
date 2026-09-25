@@ -71,12 +71,12 @@ namespace NzbDrone.Core.Notifications.Slack
                     Color = "good"
                 }
             };
-            var payload = CreatePayload($"Imported all expected episodes: {message.Message}", attachments);
+            var payload = CreatePayload($"Imported all expected chapters: {message.Message}", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Series series, List<RenamedChapterFile> renamedFiles)
         {
             var attachments = new List<Attachment>
             {
@@ -91,17 +91,17 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnChapterFileDelete(ChapterDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = GetTitle(deleteMessage.Series, deleteMessage.EpisodeFile.Episodes),
+                    Title = GetTitle(deleteMessage.Series, deleteMessage.ChapterFile.Chapters),
                 }
             };
 
-            var payload = CreatePayload("Episode Deleted", attachments);
+            var payload = CreatePayload("Chapter Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -264,30 +264,30 @@ namespace NzbDrone.Core.Notifications.Slack
             return payload;
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Series series, List<Chapter> chapters)
         {
             if (series == null)
             {
                 return null;
             }
 
-            if (episodes.Empty())
+            if (chapters.Empty())
             {
                 return series.Title;
             }
 
             if (series.Ordering == Order.Chronological)
             {
-                var episode = episodes.First();
+                var chapter = chapters.First();
 
-                return $"{series.Title} - {episode.ReleaseDate} - {episode.Title}";
+                return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}";
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.ChapterNumber:00}"));
 
-            var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
+            var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().VolumeNumber}{episodeNumbers} - {episodeTitles}";
+            return $"{series.Title} - {chapters.First().VolumeNumber}{chapterNumbers} - {chapterTitles}";
         }
     }
 }

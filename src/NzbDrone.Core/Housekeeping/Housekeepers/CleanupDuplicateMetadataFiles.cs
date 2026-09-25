@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteDuplicateSeriesMetadata();
-            DeleteDuplicateEpisodeMetadata();
-            DeleteDuplicateEpisodeImages();
+            DeleteDuplicateChapterMetadata();
+            DeleteDuplicateChapterImages();
         }
 
         private void DeleteDuplicateSeriesMetadata()
@@ -31,27 +31,27 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      )");
         }
 
-        private void DeleteDuplicateEpisodeMetadata()
+        private void DeleteDuplicateChapterMetadata()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 2
-                                         GROUP BY ""EpisodeFileId"", ""Consumer""
-                                         HAVING COUNT(""EpisodeFileId"") > 1
+                                         GROUP BY ""ChapterFileId"", ""Consumer""
+                                         HAVING COUNT(""ChapterFileId"") > 1
                                      )");
         }
 
-        private void DeleteDuplicateEpisodeImages()
+        private void DeleteDuplicateChapterImages()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 5
-                                         GROUP BY ""EpisodeFileId"", ""Consumer""
-                                         HAVING COUNT(""EpisodeFileId"") > 1
+                                         GROUP BY ""ChapterFileId"", ""Consumer""
+                                         HAVING COUNT(""ChapterFileId"") > 1
                                      )");
         }
     }

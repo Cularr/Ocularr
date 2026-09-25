@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteChapter subject, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria != null)
             {
@@ -45,12 +45,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             _logger.Debug("Performing history status check on report");
 
-            foreach (var episode in subject.Episodes)
+            foreach (var chapter in subject.Chapters)
             {
-                _logger.Debug("Checking current status of episode [{0}] in history", episode.Id);
-                var mostRecent = _historyService.MostRecentForEpisode(episode.Id);
+                _logger.Debug("Checking current status of chapter [{0}] in history", chapter.Id);
+                var mostRecent = _historyService.MostRecentForChapter(chapter.Id);
 
-                if (mostRecent != null && mostRecent.EventType == EpisodeHistoryEventType.Grabbed)
+                if (mostRecent != null && mostRecent.EventType == ChapterHistoryEventType.Grabbed)
                 {
                     var recent = mostRecent.Date.After(DateTime.UtcNow.AddHours(-12));
 
@@ -61,19 +61,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
                     var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Series);
 
-                    // The series will be the same as the one in history since it's the same episode.
+                    // The series will be the same as the one in history since it's the same chapter.
                     // Instead of fetching the series from the DB reuse the known series.
                     var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
                         subject.Series.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality);
+                        subject.ParsedChapterInfo.Quality);
 
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(
                         subject.Series.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality,
+                        subject.ParsedChapterInfo.Quality,
                         subject.CustomFormats);
 
                     if (!cutoffUnmet)

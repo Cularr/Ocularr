@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class FullVolumeSpecificationFixture : CoreTest<FullVolumeSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteChapter _remoteChapter;
 
         [SetUp]
         public void Setup()
@@ -26,13 +26,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(new List<ReleaseProfile>());
 
             var show = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteEpisode = new RemoteEpisode
+            _remoteChapter = new RemoteChapter
             {
-                ParsedEpisodeInfo = new ParsedEpisodeInfo
+                ParsedChapterInfo = new ParsedChapterInfo
                 {
                     FullVolume = true
                 },
-                Episodes = Builder<Episode>.CreateListOfSize(3)
+                Chapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.SeriesId = show.Id)
@@ -48,41 +48,41 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_full_volume()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteChapter.ParsedChapterInfo.FullVolume = false;
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_have_released()
+        public void should_return_true_if_all_chapters_have_released()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_will_have_released_in_the_next_24_hours()
+        public void should_return_true_if_all_chapters_will_have_released_in_the_next_24_hours()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_one_episode_has_not_released()
+        public void should_return_false_if_one_chapter_has_not_released()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_an_episode_does_not_have_an_release_date()
+        public void should_return_false_if_an_chapter_does_not_have_an_release_date()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = null;
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = null;
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_one_episode_has_not_released_and_release_profile_allows_it()
+        public void should_return_true_if_one_chapter_has_not_released_and_release_profile_allows_it()
         {
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -90,12 +90,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesReleased = true
+                          AllowVolumePackWithoutAllChaptersReleased = true
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -107,16 +107,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesReleased = true
+                          AllowVolumePackWithoutAllChaptersReleased = true
                       },
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesReleased = false
+                          AllowVolumePackWithoutAllChaptersReleased = false
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
     }
 }

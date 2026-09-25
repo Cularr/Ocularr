@@ -5,8 +5,8 @@ namespace NzbDrone.Core.Comic
 {
     public class MonitoringOptions : IEmbeddedDocument
     {
-        public bool IgnoreEpisodesWithFiles { get; set; }
-        public bool IgnoreEpisodesWithoutFiles { get; set; }
+        public bool IgnoreChaptersWithFiles { get; set; }
+        public bool IgnoreChaptersWithoutFiles { get; set; }
         public MonitorTypes Monitor { get; set; }
     }
 

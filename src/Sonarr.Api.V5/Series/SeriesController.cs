@@ -28,8 +28,8 @@ namespace Sonarr.Api.V5.Series;
 
 [V5ApiController]
 public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Comic.Series>,
-                            IHandle<EpisodeImportedEvent>,
-                            IHandle<EpisodeFileDeletedEvent>,
+                            IHandle<ChapterImportedEvent>,
+                            IHandle<ChapterFileDeletedEvent>,
                             IHandle<SeriesUpdatedEvent>,
                             IHandle<SeriesEditedEvent>,
                             IHandle<SeriesDeletedEvent>,
@@ -342,20 +342,20 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(EpisodeImportedEvent message)
+    public void Handle(ChapterImportedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.ImportedEpisode.SeriesId);
+        BroadcastResourceChange(ModelAction.Updated, message.ImportedChapter.SeriesId);
     }
 
     [NonAction]
-    public void Handle(EpisodeFileDeletedEvent message)
+    public void Handle(ChapterFileDeletedEvent message)
     {
         if (message.Reason == DeleteMediaFileReason.Upgrade)
         {
             return;
         }
 
-        BroadcastResourceChange(ModelAction.Updated, message.EpisodeFile.SeriesId);
+        BroadcastResourceChange(ModelAction.Updated, message.ChapterFile.SeriesId);
     }
 
     [NonAction]
@@ -374,7 +374,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             return;
         }
 
-        resource.EpisodesChanged = message.EpisodesChanged;
+        resource.ChaptersChanged = message.ChaptersChanged;
         BroadcastResourceChange(ModelAction.Updated, resource);
     }
 

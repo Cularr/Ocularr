@@ -13,20 +13,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class MultiVolumeSpecificationFixture : CoreTest<MultiVolumeSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteChapter _remoteChapter;
 
         [SetUp]
         public void Setup()
         {
             var series = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteEpisode = new RemoteEpisode
+            _remoteChapter = new RemoteChapter
             {
-                ParsedEpisodeInfo = new ParsedEpisodeInfo
+                ParsedChapterInfo = new ParsedChapterInfo
                 {
                     FullVolume = true,
                     VolumeNumbers = new[] { 1, 2, 3, 4, 5 }
                 },
-                Episodes = Builder<Episode>.CreateListOfSize(3)
+                Chapters = Builder<Chapter>.CreateListOfSize(3)
                                            .All()
                                            .With(s => s.SeriesId = series.Id)
                                            .BuildList(),
@@ -41,15 +41,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_multi_volume_release()
         {
-            _remoteEpisode.ParsedEpisodeInfo.VolumeNumbers = new[] { 1 };
-            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteChapter.ParsedChapterInfo.VolumeNumbers = new[] { 1 };
+            _remoteChapter.Chapters.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_is_a_multi_volume_release()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, new()).Accepted.Should().BeFalse();
         }
     }
 }

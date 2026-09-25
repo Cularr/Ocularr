@@ -104,7 +104,7 @@ namespace NzbDrone.Core.HealthCheck
         RemotePathMappingFilesWrongOSPath,
         RemotePathMappingFolderPermissions,
         RemotePathMappingGenericPermissions,
-        RemotePathMappingImportEpisodeFailed,
+        RemotePathMappingImportChapterFailed,
         RemotePathMappingLocalFolderMissing,
         RemotePathMappingLocalWrongOSPath,
         RemotePathMappingRemoteDownloadClient,

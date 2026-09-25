@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Profiles.Releases
         public List<string> Ignored { get; set; }
         public bool ReleaseDateRestriction { get; set; }
         public int ReleaseDateGracePeriod { get; set; }
-        public bool AllowVolumePackWithoutAllEpisodesReleased { get; set; }
+        public bool AllowVolumePackWithoutAllChaptersReleased { get; set; }
         public List<int> IndexerIds { get; set; }
         public HashSet<int> Tags { get; set; }
         public HashSet<int> ExcludedTags { get; set; }

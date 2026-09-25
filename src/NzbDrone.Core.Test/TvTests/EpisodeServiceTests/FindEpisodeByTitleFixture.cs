@@ -7,40 +7,40 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
+namespace NzbDrone.Core.Test.TvTests.ChapterServiceTests
 {
     [TestFixture]
-    public class FindEpisodeByTitleFixture : CoreTest<EpisodeService>
+    public class FindChapterByTitleFixture : CoreTest<ChapterService>
     {
-        private List<Episode> _episodes;
+        private List<Chapter> _chapters;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = Builder<Episode>.CreateListOfSize(5)
+            _chapters = Builder<Chapter>.CreateListOfSize(5)
                                         .Build()
                                         .ToList();
         }
 
-        private void GivenEpisodesWithTitles(params string[] titles)
+        private void GivenChaptersWithTitles(params string[] titles)
         {
             for (var i = 0; i < titles.Length; i++)
             {
-                _episodes[i].Title = titles[i];
+                _chapters[i].Title = titles[i];
             }
 
-            Mocker.GetMock<IEpisodeRepository>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns(_episodes);
+            Mocker.GetMock<IChapterRepository>()
+                  .Setup(s => s.GetChapters(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(_chapters);
         }
 
         [Test]
-        public void should_find_episode_by_title()
+        public void should_find_chapter_by_title()
         {
             const string expectedTitle = "A Journey to the Highlands";
-            GivenEpisodesWithTitles(expectedTitle);
+            GivenChaptersWithTitles(expectedTitle);
 
-            Subject.FindEpisodeByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
+            Subject.FindChapterByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         public void should_prefer_longer_match()
         {
             const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle);
+            GivenChaptersWithTitles("Inside The Walking Dead", expectedTitle);
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -61,9 +61,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         [Test]
         public void should_return_null_when_no_match_is_found()
         {
-            GivenEpisodesWithTitles();
+            GivenChaptersWithTitles();
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Should()
                    .BeNull();
         }
@@ -72,9 +72,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         public void should_handle_e00_specials()
         {
             const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
+            GivenChaptersWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindChapterByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -86,12 +86,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         [TestCase("Who.1999.S10E00.Christmas.Special.The.Return.Of.Doctor.Mysterio.1080p.BluRay.x264-OUIJA", "The Return Of Doctor Mysterio", new[] { "Doctor Mysterio" })]
         public void should_handle_special(string releaseTitle, string expectedTitle, string[] rejectedTitles)
         {
-            GivenEpisodesWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
+            GivenChaptersWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
 
-            var episode = Subject.FindEpisodeByTitle(1, 0, releaseTitle);
+            var chapter = Subject.FindChapterByTitle(1, 0, releaseTitle);
 
-            episode.Should().NotBeNull();
-            episode.Title.Should().Be(expectedTitle);
+            chapter.Should().NotBeNull();
+            chapter.Title.Should().Be(expectedTitle);
         }
 
         [Test]
@@ -100,12 +100,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
             var releaseTitle = "The.Profit.S06E00.An.Inside.Look-Sweet.Petes.720p.HDTV.";
             var title = "An Inside Look- Sweet Petes";
 
-            GivenEpisodesWithTitles(title);
+            GivenChaptersWithTitles(title);
 
-            var episode = Subject.FindEpisodeByTitle(1, 0, releaseTitle);
+            var chapter = Subject.FindChapterByTitle(1, 0, releaseTitle);
 
-            episode.Should().NotBeNull();
-            episode.Title.Should().Be(title);
+            chapter.Should().NotBeNull();
+            chapter.Title.Should().Be(title);
         }
     }
 }

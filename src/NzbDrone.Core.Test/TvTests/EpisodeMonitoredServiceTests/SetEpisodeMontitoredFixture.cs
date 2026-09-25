@@ -6,10 +6,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
+namespace NzbDrone.Core.Test.TvTests.ChapterMonitoredServiceTests
 {
     [TestFixture]
-    public class SetEpisodeMontitoredFixture : CoreTest<EpisodeMonitoredService>
+    public class SetChapterMontitoredFixture : CoreTest<ChapterMonitoredService>
     {
         private Series _series;
 
@@ -33,30 +33,30 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
         private void GivenMonitoredVolumes(params int[] volumeNumbers)
         {
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
+            Mocker.GetMock<IChapterService>()
+                  .Setup(s => s.SetChapterMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(volumeNumbers.ToList());
         }
 
         [Test]
-        public void should_update_series_without_changing_episodes_when_options_are_null()
+        public void should_update_series_without_changing_chapters_when_options_are_null()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, null);
+            Subject.SetChapterMonitoredStatus(_series, null);
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
         public void should_do_nothing_when_skip()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
@@ -65,16 +65,16 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         [Test]
         public void should_apply_monitored_status_with_first_and_last_volume()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());
+            Mocker.GetMock<IChapterService>()
+                  .Verify(v => v.SetChapterMonitoredBySeries(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());
         }
 
         [Test]
         public void should_monitor_last_volume_when_monitoring_all()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.All });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.All });
 
             VerifyVolumeMonitored(2);
         }
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         {
             _series.Status = SeriesStatusType.Continuing;
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifyVolumeMonitored(2);
         }
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         {
             _series.Status = SeriesStatusType.Upcoming;
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifyVolumeMonitored(2);
         }
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             GivenMonitoredVolumes();
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifyVolumeNotMonitored(2);
         }
@@ -116,28 +116,28 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         {
             GivenMonitoredVolumes(1);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
 
             VerifyVolumeNotMonitored(1);
         }
 
         [Test]
-        public void should_monitor_volume_with_monitored_episodes()
+        public void should_monitor_volume_with_monitored_chapters()
         {
             GivenMonitoredVolumes(1);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             VerifyVolumeMonitored(1);
             VerifyVolumeNotMonitored(2);
         }
 
         [Test]
-        public void should_unmonitor_volumes_without_monitored_episodes()
+        public void should_unmonitor_volumes_without_monitored_chapters()
         {
             GivenMonitoredVolumes();
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.None });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.None });
 
             VerifyVolumeNotMonitored(0);
             VerifyVolumeNotMonitored(1);
@@ -145,11 +145,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
         }
 
         [Test]
-        public void should_monitor_specials_volume_when_specials_have_monitored_episodes()
+        public void should_monitor_specials_volume_when_specials_have_monitored_chapters()
         {
             GivenMonitoredVolumes(0);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
+            Subject.SetChapterMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
 
             VerifyVolumeMonitored(0);
         }

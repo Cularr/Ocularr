@@ -11,13 +11,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 {
     public class PlexMetadata : MetadataBase<PlexMetadataSettings>
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IChapterService _chapterService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IExternalLinkService _externalLinkService;
 
-        public PlexMetadata(IEpisodeService episodeService, IMediaFileService mediaFileService, IExternalLinkService externalLinkService)
+        public PlexMetadata(IChapterService chapterService, IMediaFileService mediaFileService, IExternalLinkService externalLinkService)
         {
-            _episodeService = episodeService;
+            _chapterService = chapterService;
             _mediaFileService = mediaFileService;
             _externalLinkService = externalLinkService;
         }
@@ -63,29 +63,29 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             content.AppendLine($"TvdbId: {series.TvdbId}");
             content.AppendLine($"ImdbId: {_externalLinkService.FindBySeriesIdAndName(series.Id, "IMDb")?.ExternalId}");
 
-            if (Settings.EpisodeMappings)
+            if (Settings.ChapterMappings)
             {
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
-                var episodeFiles = _mediaFileService.GetFilesBySeries(series.Id);
+                var chapters = _chapterService.GetChapterBySeries(series.Id);
+                var chapterFiles = _mediaFileService.GetFilesBySeries(series.Id);
 
-                foreach (var episodeFile in episodeFiles)
+                foreach (var chapterFile in chapterFiles)
                 {
-                    var episodesInFile = episodes.Where(e => e.EpisodeFileId == episodeFile.Id);
-                    var episodeFormat = $"S{episodeFile.VolumeNumber:00}{string.Join("-", episodesInFile.Select(e => $"E{e.EpisodeNumber:00}"))}";
+                    var chaptersInFile = chapters.Where(e => e.ChapterFileId == chapterFile.Id);
+                    var chapterFormat = $"S{chapterFile.VolumeNumber:00}{string.Join("-", chaptersInFile.Select(e => $"E{e.ChapterNumber:00}"))}";
 
-                    if (episodeFile.VolumeNumber == 0)
+                    if (chapterFile.VolumeNumber == 0)
                     {
-                        episodeFormat = $"SP{episodesInFile.First().EpisodeNumber:00}";
+                        chapterFormat = $"SP{chaptersInFile.First().ChapterNumber:00}";
                     }
 
-                    content.AppendLine($"Episode: {episodeFormat}: {episodeFile.RelativePath}");
+                    content.AppendLine($"Chapter: {chapterFormat}: {chapterFile.RelativePath}");
                 }
             }
 
             return new MetadataFileResult(".plexmatch", content.ToString());
         }
 
-        public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile)
+        public override MetadataFileResult ChapterMetadata(Series series, ChapterFile chapterFile)
         {
             return null;
         }
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
+        public override List<ImageFileResult> ChapterImages(Series series, ChapterFile chapterFile)
         {
             return new List<ImageFileResult>();
         }

@@ -13,11 +13,11 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-    public class AbsoluteEpisodeFormatFixture : CoreTest<FileNameBuilder>
+    public class AbsoluteChapterFormatFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter;
+        private ChapterFile _chapterFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -29,17 +29,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "Anime Series")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.ChapterNumber = 6)
+                            .With(e => e.AbsoluteChapterNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _chapterFile = new ChapterFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameChapters = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -54,44 +54,44 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_standard_format_if_absolute_format_requires_absolute_episode_number_and_it_is_missing()
+        public void should_use_standard_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
-            _episode.AbsoluteEpisodeNumber = null;
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _chapter.AbsoluteChapterNumber = null;
+            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("Anime Series S15E06");
         }
 
         [Test]
-        public void should_use_absolute_format_if_absolute_format_requires_absolute_episode_number_and_it_is_available()
+        public void should_use_absolute_format_if_absolute_format_requires_absolute_chapter_number_and_it_is_available()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("Anime Series 100 [SonarrTest]");
         }
 
         [Test]
-        public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_episode_number_and_it_is_not_available()
+        public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_chapter_number_and_it_is_not_available()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} S{volume:00}E{episode:00} [{ReleaseGroup}]";
+            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00}";
+            _namingConfig.AnimeChapterFormat = "{Series Title} S{volume:00}E{chapter:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                    .Should().Be("Anime Series S15E06 [SonarrTest]");
         }
 
         [Test]
-        public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_episode_number_and_it_is_missing()
+        public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_chapter_number_and_it_is_missing()
         {
-            _episode.AbsoluteEpisodeNumber = null;
-            _namingConfig.StandardEpisodeFormat = "{Series Title} S{volume:00}E{episode:00} - {absolute:00}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
+            _chapter.AbsoluteChapterNumber = null;
+            _namingConfig.StandardChapterFormat = "{Series Title} S{volume:00}E{chapter:00} - {absolute:00}";
+            _namingConfig.AnimeChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Chapter> { _chapter }, _series, _chapterFile)
                 .Should().Be("Anime Series S15E06");
         }
     }

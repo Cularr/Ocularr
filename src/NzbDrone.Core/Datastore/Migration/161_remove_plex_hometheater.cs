@@ -21,15 +21,15 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void FixPendingReleases(IDbConnection conn, IDbTransaction tran)
         {
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo161>());
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo162>());
-            var rows = conn.Query<ParsedEpisodeInfoData161>("SELECT \"Id\", \"ParsedEpisodeInfo\" from \"PendingReleases\"");
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedChapterInfo161>());
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedChapterInfo162>());
+            var rows = conn.Query<ParsedChapterInfoData161>("SELECT \"Id\", \"ParsedChapterInfo\" from \"PendingReleases\"");
 
-            var newRows = new List<ParsedEpisodeInfoData162>();
+            var newRows = new List<ParsedChapterInfoData162>();
 
             foreach (var row in rows)
             {
-                var old = row.ParsedEpisodeInfo;
+                var old = row.ParsedChapterInfo;
 
                 var newQuality = new QualityModel162
                 {
@@ -37,16 +37,16 @@ namespace NzbDrone.Core.Datastore.Migration
                     Revision = old.Quality.Revision
                 };
 
-                var correct = new ParsedEpisodeInfo162
+                var correct = new ParsedChapterInfo162
                 {
                     SeriesTitle = old.SeriesTitle,
                     SeriesTitleInfo = old.SeriesTitleInfo,
                     Quality = newQuality,
                     VolumeNumber = old.VolumeNumber,
                     VolumePart = old.VolumePart,
-                    EpisodeNumbers = old.EpisodeNumbers,
-                    AbsoluteEpisodeNumbers = old.AbsoluteEpisodeNumbers,
-                    SpecialAbsoluteEpisodeNumbers = old.SpecialAbsoluteEpisodeNumbers,
+                    ChapterNumbers = old.ChapterNumbers,
+                    AbsoluteChapterNumbers = old.AbsoluteChapterNumbers,
+                    SpecialAbsoluteChapterNumbers = old.SpecialAbsoluteChapterNumbers,
                     Language = old.Language?.Id ?? 0,
                     FullVolume = old.FullVolume,
                     IsPartialVolume = old.IsPartialVolume,
@@ -58,36 +58,36 @@ namespace NzbDrone.Core.Datastore.Migration
                     ReleaseTokens = old.ReleaseTokens,
                     IsDaily = old.IsDaily,
                     IsAbsoluteNumbering = old.IsAbsoluteNumbering,
-                    IsPossibleSpecialEpisode = old.IsPossibleSpecialEpisode,
+                    IsPossibleSpecialChapter = old.IsPossibleSpecialChapter,
                     IsPossibleSceneVolumeSpecial = old.IsPossibleSceneVolumeSpecial
                 };
 
-                newRows.Add(new ParsedEpisodeInfoData162
+                newRows.Add(new ParsedChapterInfoData162
                 {
                     Id = row.Id,
-                    ParsedEpisodeInfo = correct
+                    ParsedChapterInfo = correct
                 });
             }
 
-            var sql = $"UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id";
+            var sql = $"UPDATE \"PendingReleases\" SET \"ParsedChapterInfo\" = @ParsedChapterInfo WHERE \"Id\" = @Id";
 
             conn.Execute(sql, newRows, transaction: tran);
         }
 
-        private class ParsedEpisodeInfoData161 : ModelBase
+        private class ParsedChapterInfoData161 : ModelBase
         {
-            public ParsedEpisodeInfo161 ParsedEpisodeInfo { get; set; }
+            public ParsedChapterInfo161 ParsedChapterInfo { get; set; }
         }
 
-        private class ParsedEpisodeInfo161
+        private class ParsedChapterInfo161
         {
             public string SeriesTitle { get; set; }
             public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
             public QualityModel161 Quality { get; set; }
             public int VolumeNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> ChapterNumbers { get; set; }
+            public List<int> AbsoluteChapterNumbers { get; set; }
+            public List<int> SpecialAbsoluteChapterNumbers { get; set; }
             public Language161 Language { get; set; }
             public bool FullVolume { get; set; }
             public bool IsPartialVolume { get; set; }
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialChapter { get; set; }
             public bool IsPossibleSceneVolumeSpecial { get; set; }
         }
 
@@ -128,20 +128,20 @@ namespace NzbDrone.Core.Datastore.Migration
             public int Id { get; set; }
         }
 
-        private class ParsedEpisodeInfoData162 : ModelBase
+        private class ParsedChapterInfoData162 : ModelBase
         {
-            public ParsedEpisodeInfo162 ParsedEpisodeInfo { get; set; }
+            public ParsedChapterInfo162 ParsedChapterInfo { get; set; }
         }
 
-        private class ParsedEpisodeInfo162
+        private class ParsedChapterInfo162
         {
             public string SeriesTitle { get; set; }
             public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
             public QualityModel162 Quality { get; set; }
             public int VolumeNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> ChapterNumbers { get; set; }
+            public List<int> AbsoluteChapterNumbers { get; set; }
+            public List<int> SpecialAbsoluteChapterNumbers { get; set; }
             public int Language { get; set; }
             public bool FullVolume { get; set; }
             public bool IsPartialVolume { get; set; }
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialChapter { get; set; }
             public bool IsPossibleSceneVolumeSpecial { get; set; }
         }
 

@@ -116,11 +116,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.S01E03.Ger.Dub.AAC.1080p.WebDL.x264-TKP21")]
         [TestCase("Series Title S01 Eng Fre Ger Ita Spa Cze Jpn 2160p BluRay Remux DV HDR HEVC Atmos SGF")]
         [TestCase("Series Title.S01.Eng.Fre.Ger.Ita.Por.Spa.2160p.WEBMux.DV.HDR.HEVC.Atmos-SGF")]
-        [TestCase("Series.Title.S02E10.Episode.Title.German.DL.BD.x264-TVS")]
+        [TestCase("Series.Title.S02E10.Chapter.Title.German.DL.BD.x264-TVS")]
         [TestCase("Series Title S01 Eng Fre Ger Ita Por Spa 2160p WEBMux HDR HEVC DDP SGF")]
         [TestCase("Series Title S01 KOREAN ENG FRA GER ITA SPA MULTI 2160p NF WEB DL DDP5 1 DV HDR x265 Atmos MassModz")]
-        [TestCase("Series.Title.S02E09.EpisodeName.German.DL.BD.x264-TVS")]
-        [TestCase("Series.Title.S01E10.EpisodeName.SwissGerman.WEB-DL.h264-RlsGrp")]
+        [TestCase("Series.Title.S02E09.ChapterName.German.DL.BD.x264-TVS")]
+        [TestCase("Series.Title.S01E10.ChapterName.SwissGerman.WEB-DL.h264-RlsGrp")]
         public void should_parse_language_german(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.Malayalam);
         }
 
-        [TestCase("Гало(Сезон 1, серії 1-5) / SeriesTitle(Volume 1, episodes 1-5) (2022) WEBRip-AVC Ukr/Eng")]
+        [TestCase("Гало(Сезон 1, серії 1-5) / SeriesTitle(Volume 1, chapters 1-5) (2022) WEBRip-AVC Ukr/Eng")]
         [TestCase("Архів 81 (Сезон 1) / Series 81 (Volume 1) (2022) WEB-DLRip-AVC Ukr/Eng | Sub Ukr/Eng")]
         [TestCase("Книга Боби Фетта(Сезон 1) / Series Title(Volume 1) (2021) WEB-DLRip Ukr/Eng")]
         public void should_parse_language_ukrainian(string postTitle)
@@ -497,7 +497,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.English);
         }
 
-        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Volume 1, episodes 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
+        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Volume 1, chapters 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
         public void should_parse_turkish_and_ukranian(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

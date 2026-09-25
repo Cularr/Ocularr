@@ -8,17 +8,17 @@ using Sonarr.Api.V3.Series;
 namespace NzbDrone.Integration.Test.ApiTests
 {
     [TestFixture]
-    public class EpisodeFixture : IntegrationTest
+    public class ChapterFixture : IntegrationTest
     {
         private SeriesResource _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = GivenSeriesWithEpisodes();
+            _series = GivenSeriesWithChapters();
         }
 
-        private SeriesResource GivenSeriesWithEpisodes()
+        private SeriesResource GivenSeriesWithChapters()
         {
             var newSeries = Series.Lookup("archer").Single(c => c.TvdbId == 110381);
 
@@ -27,33 +27,33 @@ namespace NzbDrone.Integration.Test.ApiTests
 
             newSeries = Series.Post(newSeries);
 
-            WaitForCompletion(() => Episodes.GetEpisodesInSeries(newSeries.Id).Count > 0);
+            WaitForCompletion(() => Chapters.GetChaptersInSeries(newSeries.Id).Count > 0);
 
             return newSeries;
         }
 
         [Test]
-        public void should_be_able_to_get_all_episodes_in_series()
+        public void should_be_able_to_get_all_chapters_in_series()
         {
-            Episodes.GetEpisodesInSeries(_series.Id).Count.Should().BeGreaterThan(0);
+            Chapters.GetChaptersInSeries(_series.Id).Count.Should().BeGreaterThan(0);
         }
 
         [Test]
-        public void should_be_able_to_get_a_single_episode()
+        public void should_be_able_to_get_a_single_chapter()
         {
-            var episodes = Episodes.GetEpisodesInSeries(_series.Id);
+            var chapters = Chapters.GetChaptersInSeries(_series.Id);
 
-            Episodes.Get(episodes.First().Id).Should().NotBeNull();
+            Chapters.Get(chapters.First().Id).Should().NotBeNull();
         }
 
         [Test]
         public void should_be_able_to_set_monitor_status()
         {
-            var episodes = Episodes.GetEpisodesInSeries(_series.Id);
-            var updatedEpisode = episodes.First();
-            updatedEpisode.Monitored = false;
+            var chapters = Chapters.GetChaptersInSeries(_series.Id);
+            var updatedChapter = chapters.First();
+            updatedChapter.Monitored = false;
 
-            Episodes.SetMonitored(updatedEpisode).Monitored.Should().BeFalse();
+            Chapters.SetMonitored(updatedChapter).Monitored.Should().BeFalse();
         }
 
         [TearDown]

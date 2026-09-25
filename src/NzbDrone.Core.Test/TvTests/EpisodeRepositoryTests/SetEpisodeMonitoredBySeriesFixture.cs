@@ -7,10 +7,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ChapterRepositoryTests
 {
     [TestFixture]
-    public class SetEpisodeMonitoredBySeriesFixture : DbTest<EpisodeRepository, Episode>
+    public class SetChapterMonitoredBySeriesFixture : DbTest<ChapterRepository, Chapter>
     {
         private Series _series;
 
@@ -26,36 +26,36 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _series.Id = Db.Insert(_series).Id;
         }
 
-        private Episode GivenEpisode(int volumeNumber, int episodeNumber, bool hasFile, DateTime? releaseDateUtc, bool monitored = false)
+        private Chapter GivenChapter(int volumeNumber, int chapterNumber, bool hasFile, DateTime? releaseDateUtc, bool monitored = false)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var chapter = Builder<Chapter>.CreateNew()
                                           .With(e => e.Id = 0)
                                           .With(e => e.SeriesId = _series.Id)
                                           .With(e => e.VolumeNumber = volumeNumber)
-                                          .With(e => e.EpisodeNumber = episodeNumber)
-                                          .With(e => e.EpisodeFileId = hasFile ? 1 : 0)
+                                          .With(e => e.ChapterNumber = chapterNumber)
+                                          .With(e => e.ChapterFileId = hasFile ? 1 : 0)
                                           .With(e => e.ReleaseDateUtc = releaseDateUtc)
                                           .With(e => e.Monitored = monitored)
                                           .Build();
 
-            return Db.Insert(episode);
+            return Db.Insert(chapter);
         }
 
-        private Dictionary<int, bool> MonitoredByEpisodeId()
+        private Dictionary<int, bool> MonitoredByChapterId()
         {
-            return Subject.GetEpisodes(_series.Id).ToDictionary(e => e.Id, e => e.Monitored);
+            return Subject.GetChapters(_series.Id).ToDictionary(e => e.Id, e => e.Monitored);
         }
 
         [Test]
-        public void should_monitor_all_regular_episodes_and_unmonitor_specials_for_all()
+        public void should_monitor_all_regular_chapters_and_unmonitor_specials_for_all()
         {
-            var special = GivenEpisode(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var released = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var withFile = GivenEpisode(2, 1, true, DateTime.UtcNow.AddDays(-1));
+            var special = GivenChapter(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var released = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var withFile = GivenChapter(2, 1, true, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.All, 1, 2);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[special.Id].Should().BeFalse();
             monitored[released.Id].Should().BeTrue();
             monitored[withFile.Id].Should().BeTrue();
@@ -64,68 +64,68 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_unmonitor_everything_for_none()
         {
-            var special = GivenEpisode(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regular = GivenEpisode(1, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var special = GivenChapter(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var regular = GivenChapter(1, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.None, 1, 2);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[special.Id].Should().BeFalse();
             monitored[regular.Id].Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_only_episodes_without_files_for_missing()
+        public void should_monitor_only_chapters_without_files_for_missing()
         {
-            var missing = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var existing = GivenEpisode(1, 2, true, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var missing = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var existing = GivenChapter(1, 2, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Missing, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[missing.Id].Should().BeTrue();
             monitored[existing.Id].Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_only_episodes_with_files_for_existing()
+        public void should_monitor_only_chapters_with_files_for_existing()
         {
-            var missing = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var existing = GivenEpisode(1, 2, true, DateTime.UtcNow.AddDays(-1));
+            var missing = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var existing = GivenChapter(1, 2, true, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Existing, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[missing.Id].Should().BeFalse();
             monitored[existing.Id].Should().BeTrue();
         }
 
         [Test]
-        public void should_monitor_future_and_tba_episodes_for_future()
+        public void should_monitor_future_and_tba_chapters_for_future()
         {
-            var released = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var future = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(7));
-            var tba = GivenEpisode(1, 3, false, null);
+            var released = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var future = GivenChapter(1, 2, false, DateTime.UtcNow.AddDays(7));
+            var tba = GivenChapter(1, 3, false, null);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Future, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[released.Id].Should().BeFalse();
             monitored[future.Id].Should().BeTrue();
             monitored[tba.Id].Should().BeTrue();
         }
 
         [Test]
-        public void should_monitor_episodes_within_90_days_and_future_for_recent()
+        public void should_monitor_chapters_within_90_days_and_future_for_recent()
         {
-            var old = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-200), monitored: true);
-            var recent = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(-5));
-            var future = GivenEpisode(1, 3, false, DateTime.UtcNow.AddDays(30));
-            var tba = GivenEpisode(1, 4, false, null);
+            var old = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-200), monitored: true);
+            var recent = GivenChapter(1, 2, false, DateTime.UtcNow.AddDays(-5));
+            var future = GivenChapter(1, 3, false, DateTime.UtcNow.AddDays(30));
+            var tba = GivenChapter(1, 4, false, null);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Recent, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[old.Id].Should().BeFalse();
             monitored[recent.Id].Should().BeTrue();
             monitored[future.Id].Should().BeTrue();
@@ -135,13 +135,13 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_monitor_only_pilot_for_pilot()
         {
-            var pilot = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var other = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var laterVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var pilot = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var other = GivenChapter(1, 2, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var laterVolume = GivenChapter(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Pilot, 1, 2);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[pilot.Id].Should().BeTrue();
             monitored[other.Id].Should().BeFalse();
             monitored[laterVolume.Id].Should().BeFalse();
@@ -150,12 +150,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_monitor_only_first_volume_for_first_volume()
         {
-            var firstVolume = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var secondVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var firstVolume = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var secondVolume = GivenChapter(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.FirstVolume, 1, 2);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[firstVolume.Id].Should().BeTrue();
             monitored[secondVolume.Id].Should().BeFalse();
         }
@@ -163,12 +163,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_monitor_only_last_volume_for_last_volume()
         {
-            var firstVolume = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var lastVolume = GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1));
+            var firstVolume = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var lastVolume = GivenChapter(2, 1, false, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.LastVolume, 1, 2);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[firstVolume.Id].Should().BeFalse();
             monitored[lastVolume.Id].Should().BeTrue();
         }
@@ -176,13 +176,13 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_only_change_specials_for_monitor_specials()
         {
-            var special = GivenEpisode(0, 1, false, DateTime.UtcNow.AddDays(-1));
-            var regularMonitored = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularUnmonitored = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(-1));
+            var special = GivenChapter(0, 1, false, DateTime.UtcNow.AddDays(-1));
+            var regularMonitored = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var regularUnmonitored = GivenChapter(1, 2, false, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.MonitorSpecials, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[special.Id].Should().BeTrue();
 
             monitored[regularMonitored.Id].Should().BeTrue();
@@ -192,13 +192,13 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_only_change_specials_for_unmonitor_specials()
         {
-            var special = GivenEpisode(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularMonitored = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularUnmonitored = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(-1));
+            var special = GivenChapter(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var regularMonitored = GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var regularUnmonitored = GivenChapter(1, 2, false, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.UnmonitorSpecials, 1, 1);
 
-            var monitored = MonitoredByEpisodeId();
+            var monitored = MonitoredByChapterId();
             monitored[special.Id].Should().BeFalse();
 
             monitored[regularMonitored.Id].Should().BeTrue();
@@ -206,12 +206,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_return_distinct_volume_numbers_with_monitored_episodes()
+        public void should_return_distinct_volume_numbers_with_monitored_chapters()
         {
-            GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            GivenEpisode(1, 2, true, DateTime.UtcNow.AddDays(-1));
-            GivenEpisode(2, 1, false, DateTime.UtcNow.AddDays(-1));
-            GivenEpisode(3, 1, true, DateTime.UtcNow.AddDays(-1));
+            GivenChapter(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            GivenChapter(1, 2, true, DateTime.UtcNow.AddDays(-1));
+            GivenChapter(2, 1, false, DateTime.UtcNow.AddDays(-1));
+            GivenChapter(3, 1, true, DateTime.UtcNow.AddDays(-1));
 
             var monitoredVolumes = Subject.SetMonitored(_series.Id, MonitorTypes.Missing, 1, 3);
 

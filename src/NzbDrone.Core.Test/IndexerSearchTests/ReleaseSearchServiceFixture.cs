@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     {
         private Mock<IIndexer> _mockIndexer;
         private Series _xemSeries;
-        private List<Episode> _xemEpisodes;
+        private List<Chapter> _xemChapters;
 
         [SetUp]
         public void SetUp()
@@ -44,15 +44,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _xemEpisodes = new List<Episode>();
+            _xemChapters = new List<Chapter>();
 
             Mocker.GetMock<ISeriesService>()
                 .Setup(v => v.GetSeries(_xemSeries.Id))
                 .Returns(_xemSeries);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(v => v.GetEpisodesByVolume(_xemSeries.Id, It.IsAny<int>()))
-                .Returns<int, int>((i, j) => _xemEpisodes.Where(d => d.VolumeNumber == j).ToList());
+            Mocker.GetMock<IChapterService>()
+                .Setup(v => v.GetChaptersByVolume(_xemSeries.Id, It.IsAny<int>()))
+                .Returns<int, int>((i, j) => _xemChapters.Where(d => d.VolumeNumber == j).ToList());
 
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -63,79 +63,79 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(new List<string>());
         }
 
-        private void WithEpisode(int volumeNumber, int episodeNumber, int? sceneVolumeNumber, int? sceneEpisodeNumber, string releaseDate = null)
+        private void WithChapter(int volumeNumber, int chapterNumber, int? sceneVolumeNumber, int? sceneChapterNumber, string releaseDate = null)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var chapter = Builder<Chapter>.CreateNew()
                 .With(v => v.SeriesId == _xemSeries.Id)
                 .With(v => v.Series == _xemSeries)
                 .With(v => v.VolumeNumber, volumeNumber)
-                .With(v => v.EpisodeNumber, episodeNumber)
+                .With(v => v.ChapterNumber, chapterNumber)
                 .With(v => v.SceneVolumeNumber, sceneVolumeNumber)
-                .With(v => v.SceneEpisodeNumber, sceneEpisodeNumber)
-                .With(v => v.ReleaseDate = releaseDate ?? $"{2000 + volumeNumber}-{(episodeNumber % 12) + 1:00}-05")
+                .With(v => v.SceneChapterNumber, sceneChapterNumber)
+                .With(v => v.ReleaseDate = releaseDate ?? $"{2000 + volumeNumber}-{(chapterNumber % 12) + 1:00}-05")
                 .With(v => v.ReleaseDateUtc = DateTime.ParseExact(v.ReleaseDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _xemEpisodes.Add(episode);
+            _xemChapters.Add(chapter);
         }
 
-        private void WithEpisodes()
+        private void WithChapters()
         {
             // Volume 1 maps to Scene Volume 2 (one-to-one)
-            WithEpisode(1, 12, 2, 3);
-            WithEpisode(1, 13, 2, 4);
+            WithChapter(1, 12, 2, 3);
+            WithChapter(1, 13, 2, 4);
 
             // Volume 2 maps to Scene Volume 3 & 4 (one-to-one)
-            WithEpisode(2, 1, 3, 11);
-            WithEpisode(2, 2, 3, 12);
-            WithEpisode(2, 3, 4, 11);
-            WithEpisode(2, 4, 4, 12);
+            WithChapter(2, 1, 3, 11);
+            WithChapter(2, 2, 3, 12);
+            WithChapter(2, 3, 4, 11);
+            WithChapter(2, 4, 4, 12);
 
             // Volume 3 maps to Scene Volume 5 (partial)
             // Volume 4 maps to Scene Volume 5 & 6 (partial)
-            WithEpisode(3, 1, 5, 11);
-            WithEpisode(3, 2, 5, 12);
-            WithEpisode(4, 1, 5, 13);
-            WithEpisode(4, 2, 5, 14);
-            WithEpisode(4, 3, 6, 11);
-            WithEpisode(5, 1, 6, 12);
+            WithChapter(3, 1, 5, 11);
+            WithChapter(3, 2, 5, 12);
+            WithChapter(4, 1, 5, 13);
+            WithChapter(4, 2, 5, 14);
+            WithChapter(4, 3, 6, 11);
+            WithChapter(5, 1, 6, 12);
 
             // Volume 7+ maps normally, so no mapping specified.
-            WithEpisode(7, 1, null, null);
-            WithEpisode(7, 2, null, null);
+            WithChapter(7, 1, null, null);
+            WithChapter(7, 2, null, null);
         }
 
         private List<SearchCriteriaBase> WatchForSearchCriteria()
         {
             var result = new List<SearchCriteriaBase>();
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleEpisodeSearchCriteria>()))
-                .Callback<SingleEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleChapterSearchCriteria>()))
+                .Callback<SingleChapterSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<VolumeSearchCriteria>()))
                 .Callback<VolumeSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyEpisodeSearchCriteria>()))
-                .Callback<DailyEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyChapterSearchCriteria>()))
+                .Callback<DailyChapterSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyVolumeSearchCriteria>()))
                 .Callback<DailyVolumeSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeEpisodeSearchCriteria>()))
-                .Callback<AnimeEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeChapterSearchCriteria>()))
+                .Callback<AnimeChapterSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeVolumeSearchCriteria>()))
                 .Callback<AnimeVolumeSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialEpisodeSearchCriteria>()))
-                .Callback<SpecialEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .Callback<SpecialChapterSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             return result;
@@ -150,13 +150,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 3 }
             });
 
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.ChapterSearch(_xemChapters.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
@@ -179,13 +179,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(v => v.GetSeries(_xemSeries.Id))
                 .Returns(_xemSeries);
 
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.ChapterSearch(_xemChapters.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
@@ -209,13 +209,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(v => v.GetSeries(_xemSeries.Id))
                 .Returns(_xemSeries);
 
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.ChapterSearch(_xemChapters.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
@@ -239,37 +239,37 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(v => v.GetSeries(_xemSeries.Id))
                 .Returns(_xemSeries);
 
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.ChapterSearch(_xemChapters.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task scene_episodesearch()
+        public async Task scene_chaptersearch()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.ChapterSearch(_xemChapters.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
             criteria[0].VolumeNumber.Should().Be(2);
-            criteria[0].EpisodeNumber.Should().Be(3);
+            criteria[0].ChapterNumber.Should().Be(3);
         }
 
         [Test]
         public async Task scene_volumesearch()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -284,7 +284,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task scene_volumesearch_should_search_multiple_volumes()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -298,29 +298,29 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task scene_volumesearch_should_search_single_episode_if_possible()
+        public async Task scene_volumesearch_should_search_single_chapter_if_possible()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.VolumeSearch(_xemSeries.Id, 4, false, false, true, false);
 
             var criteria1 = allCriteria.OfType<VolumeSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<SingleChapterSearchCriteria>().ToList();
 
             criteria1.Count.Should().Be(1);
             criteria1[0].VolumeNumber.Should().Be(5);
 
             criteria2.Count.Should().Be(1);
             criteria2[0].VolumeNumber.Should().Be(6);
-            criteria2[0].EpisodeNumber.Should().Be(11);
+            criteria2[0].ChapterNumber.Should().Be(11);
         }
 
         [Test]
         public async Task scene_volumesearch_should_use_volumenumber_if_no_scene_number_is_available()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -333,10 +333,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task scene_volumesearch_should_skip_search_if_no_episodes_after_filtering()
+        public async Task scene_volumesearch_should_skip_search_if_no_chapters_after_filtering()
         {
-            WithEpisodes();
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            WithChapters();
+            _xemChapters.ForEach(e => e.ChapterFileId = 1);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -350,26 +350,26 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_completed_volume_should_search_packs_only()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, false, true, false);
 
             allCriteria.OfType<AnimeVolumeSearchCriteria>().Should().NotBeEmpty();
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<AnimeChapterSearchCriteria>().Should().BeEmpty();
         }
 
         [Test]
-        public async Task volume_search_for_anime_should_not_search_episodes_when_final_episode_airs_within_24_hours()
+        public async Task volume_search_for_anime_should_not_search_chapters_when_final_chapter_airs_within_24_hours()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddHours(6);
 
             var allCriteria = WatchForSearchCriteria();
@@ -377,17 +377,17 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, false, true, false);
 
             allCriteria.OfType<AnimeVolumeSearchCriteria>().Should().NotBeEmpty();
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<AnimeChapterSearchCriteria>().Should().BeEmpty();
         }
 
         [Test]
         public async Task volume_search_for_anime_should_use_full_volume_to_judge_completed_when_searching_a_subset()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
             var subset = volume1.Where(e => e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)).ToList();
 
@@ -395,17 +395,17 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, subset, false, true, false);
 
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().NotBeEmpty();
+            allCriteria.OfType<AnimeChapterSearchCriteria>().Should().NotBeEmpty();
         }
 
         [Test]
-        public async Task volume_search_for_anime_releasing_volume_should_search_released_episodes()
+        public async Task volume_search_for_anime_releasing_volume_should_search_released_chapters()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
             volume1[1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
@@ -413,19 +413,19 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, false, true, false);
 
-            var episodeCriteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
-            episodeCriteria.Should().HaveCount(1);
-            episodeCriteria.ForEach(c => c.IsVolumeSearch.Should().BeTrue());
+            var chapterCriteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
+            chapterCriteria.Should().HaveCount(1);
+            chapterCriteria.ForEach(c => c.IsVolumeSearch.Should().BeTrue());
         }
 
         [Test]
-        public async Task volume_search_for_anime_releasing_should_search_for_each_monitored_released_episode()
+        public async Task volume_search_for_anime_releasing_should_search_for_each_monitored_released_chapter()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
             volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
@@ -433,20 +433,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, true, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(volume1.Count(e => e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)));
         }
 
         [Test]
-        public async Task volume_search_for_anime_releasing_should_not_search_for_unmonitored_episodes()
+        public async Task volume_search_for_anime_releasing_should_not_search_for_unmonitored_chapters()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.Monitored = false);
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.Monitored = false);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
             volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
@@ -454,42 +454,42 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, true, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task volume_search_for_anime_should_not_search_for_unreleased_episodes()
+        public async Task volume_search_for_anime_should_not_search_for_unreleased_chapters()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.VolumeSearch(_xemSeries.Id, volumeNumber, false, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task volume_search_for_anime_should_not_search_for_episodes_with_files()
+        public async Task volume_search_for_anime_should_not_search_for_chapters_with_files()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            _xemChapters.ForEach(e => e.ChapterFileId = 1);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.VolumeSearch(_xemSeries.Id, volumeNumber, true, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
@@ -497,11 +497,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_releasing_should_set_isVolumeSearch_flag()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var volume1 = _xemChapters.Where(e => e.VolumeNumber == 1).OrderBy(e => e.ChapterNumber).ToList();
             volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
             volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
@@ -509,7 +509,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, true, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeChapterSearchCriteria>().ToList();
 
             criteria.Should().NotBeEmpty();
             criteria.ForEach(c => c.IsVolumeSearch.Should().BeTrue());
@@ -518,9 +518,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_should_search_for_each_monitored_volume()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
@@ -529,17 +529,17 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var criteria = allCriteria.OfType<AnimeVolumeSearchCriteria>().ToList();
 
-            var episodesForVolume1 = _xemEpisodes.Where(e => e.VolumeNumber == volumeNumber);
-            criteria.Count.Should().Be(episodesForVolume1.Select(e => e.VolumeNumber).Distinct().Count());
+            var chaptersForVolume1 = _xemChapters.Where(e => e.VolumeNumber == volumeNumber);
+            criteria.Count.Should().Be(chaptersForVolume1.Select(e => e.VolumeNumber).Distinct().Count());
         }
 
         [Test]
         public async Task volume_search_for_anime_should_not_search_for_unmonitored_volume()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.Monitored = false);
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.Monitored = false);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
@@ -554,10 +554,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_should_not_search_for_unreleased_volume()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
@@ -572,9 +572,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_should_not_search_for_volume_with_files()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            _xemChapters.ForEach(e => e.ChapterFileId = 1);
 
             var volumeNumber = 1;
             var allCriteria = WatchForSearchCriteria();
@@ -589,11 +589,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_should_pass_search_mode_from_scene_mapping()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
-            // Volume 1 episodes map to scene volume 2 (see WithEpisodes), so the scene
+            // Volume 1 chapters map to scene volume 2 (see WithChapters), so the scene
             // mapping must target scene volume 2 to survive the volume filter.
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -623,9 +623,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_anime_should_search_a_series_wide_alias_and_a_volume_title_together()
         {
-            WithEpisodes();
+            WithChapters();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            _xemChapters.ForEach(e => e.ChapterFileId = 0);
 
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -663,10 +663,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task volume_search_for_daily_should_search_multiple_years()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
-            WithEpisode(1, 4, null, null, "2006-01-02");
+            WithChapter(1, 1, null, null, "2005-12-30");
+            WithChapter(1, 2, null, null, "2005-12-31");
+            WithChapter(1, 3, null, null, "2006-01-01");
+            WithChapter(1, 4, null, null, "2006-01-02");
             _xemSeries.SeriesType = SeriesTypes.Daily;
 
             var allCriteria = WatchForSearchCriteria();
@@ -681,11 +681,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_daily_should_search_single_episode_if_possible()
+        public async Task volume_search_for_daily_should_search_single_chapter_if_possible()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
+            WithChapter(1, 1, null, null, "2005-12-30");
+            WithChapter(1, 2, null, null, "2005-12-31");
+            WithChapter(1, 3, null, null, "2006-01-01");
             _xemSeries.SeriesType = SeriesTypes.Daily;
 
             var allCriteria = WatchForSearchCriteria();
@@ -693,7 +693,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, false, true, false);
 
             var criteria1 = allCriteria.OfType<DailyVolumeSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<DailyChapterSearchCriteria>().ToList();
 
             criteria1.Count.Should().Be(1);
             criteria1[0].Year.Should().Be(2005);
@@ -703,20 +703,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_daily_should_not_search_for_unmonitored_episodes()
+        public async Task volume_search_for_daily_should_not_search_for_unmonitored_chapters()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
+            WithChapter(1, 1, null, null, "2005-12-30");
+            WithChapter(1, 2, null, null, "2005-12-31");
+            WithChapter(1, 3, null, null, "2006-01-01");
             _xemSeries.SeriesType = SeriesTypes.Daily;
-            _xemEpisodes[0].Monitored = false;
+            _xemChapters[0].Monitored = false;
 
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.VolumeSearch(_xemSeries.Id, 1, false, true, true, false);
 
             var criteria1 = allCriteria.OfType<DailyVolumeSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<DailyChapterSearchCriteria>().ToList();
 
             criteria1.Should().HaveCount(0);
             criteria2.Should().HaveCount(2);
@@ -725,7 +725,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task getscenenames_should_use_volumenumber_if_no_scene_volumenumber_is_available()
         {
-            WithEpisodes();
+            WithChapters();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -740,9 +740,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task episode_search_should_use_all_available_numbering_from_services_and_xem()
+        public async Task chapter_search_should_use_all_available_numbering_from_services_and_xem()
         {
-            WithEpisode(1, 12, 2, 3);
+            WithChapter(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -763,29 +763,29 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), false, false);
+            await Subject.ChapterSearch(_xemChapters.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 
-            allCriteria.First().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().VolumeNumber.Should().Be(1);
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(12);
+            allCriteria.First().Should().BeOfType<SingleChapterSearchCriteria>();
+            allCriteria.First().As<SingleChapterSearchCriteria>().VolumeNumber.Should().Be(1);
+            allCriteria.First().As<SingleChapterSearchCriteria>().ChapterNumber.Should().Be(12);
 
-            allCriteria.Last().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().VolumeNumber.Should().Be(2);
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(3);
+            allCriteria.Last().Should().BeOfType<SingleChapterSearchCriteria>();
+            allCriteria.Last().As<SingleChapterSearchCriteria>().VolumeNumber.Should().Be(2);
+            allCriteria.Last().As<SingleChapterSearchCriteria>().ChapterNumber.Should().Be(3);
         }
 
         [Test]
-        public async Task episode_search_should_include_series_title_when_not_a_direct_title_match()
+        public async Task chapter_search_should_include_series_title_when_not_a_direct_title_match()
         {
             _xemSeries.Title = "Sonarr's Title";
             _xemSeries.CleanTitle = "sonarrstitle";
 
-            WithEpisode(1, 12, 2, 3);
+            WithChapter(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -805,20 +805,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), false, false);
+            await Subject.ChapterSearch(_xemChapters.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 
-            allCriteria.First().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().VolumeNumber.Should().Be(1);
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(12);
+            allCriteria.First().Should().BeOfType<SingleChapterSearchCriteria>();
+            allCriteria.First().As<SingleChapterSearchCriteria>().VolumeNumber.Should().Be(1);
+            allCriteria.First().As<SingleChapterSearchCriteria>().ChapterNumber.Should().Be(12);
 
-            allCriteria.Last().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().VolumeNumber.Should().Be(2);
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(3);
+            allCriteria.Last().Should().BeOfType<SingleChapterSearchCriteria>();
+            allCriteria.Last().As<SingleChapterSearchCriteria>().VolumeNumber.Should().Be(2);
+            allCriteria.Last().As<SingleChapterSearchCriteria>().ChapterNumber.Should().Be(3);
         }
     }
 }

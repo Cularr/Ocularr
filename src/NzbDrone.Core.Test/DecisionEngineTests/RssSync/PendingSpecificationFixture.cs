@@ -22,11 +22,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     public class PendingSpecificationFixture : CoreTest<PendingSpecification>
     {
         private Series _series;
-        private Episode _episode;
-        private RemoteEpisode _remoteEpisode;
+        private Chapter _chapter;
+        private RemoteChapter _remoteChapter;
 
         private Series _otherSeries;
-        private Episode _otherEpisode;
+        private Chapter _otherChapter;
 
         private ReleaseInfo _releaseInfo;
         private ReleaseDecisionInformation _information = new(false, null);
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                                 })
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _chapter = Builder<Chapter>.CreateNew()
                                        .With(e => e.SeriesId = _series.Id)
                                        .Build();
 
@@ -54,25 +54,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherEpisode = Builder<Episode>.CreateNew()
+            _otherChapter = Builder<Chapter>.CreateNew()
                                             .With(e => e.SeriesId = _otherSeries.Id)
                                             .With(e => e.Id = 2)
                                             .With(e => e.VolumeNumber = 2)
-                                            .With(e => e.EpisodeNumber = 2)
+                                            .With(e => e.ChapterNumber = 2)
                                             .Build();
 
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
-            _remoteEpisode = Builder<RemoteEpisode>.CreateNew()
+            _remoteChapter = Builder<RemoteChapter>.CreateNew()
                                                    .With(r => r.Series = _series)
-                                                   .With(r => r.Episodes = new List<Episode> { _episode })
-                                                   .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.Chapters = new List<Chapter> { _chapter })
+                                                   .With(r => r.ParsedChapterInfo = new ParsedChapterInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteEpisode>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteChapter>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -83,11 +83,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .Returns(new List<Queue.Queue>());
         }
 
-        private void GivenPendingQueue(IEnumerable<RemoteEpisode> remoteEpisodes)
+        private void GivenPendingQueue(IEnumerable<RemoteChapter> remoteChapters)
         {
-            var queue = remoteEpisodes.Select(remoteEpisode => new Queue.Queue
+            var queue = remoteChapters.Select(remoteChapter => new Queue.Queue
             {
-                RemoteEpisode = remoteEpisode
+                RemoteChapter = remoteChapter
             });
 
             Mocker.GetMock<IPendingReleaseService>()
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -109,18 +109,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_not_pushed_release()
         {
-            _remoteEpisode.ReleaseSource = ReleaseSourceType.Rss;
+            _remoteChapter.ReleaseSource = ReleaseSourceType.Rss;
 
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Never);
         }
 
         [Test]
-        public void should_return_true_when_series_and_episode_is_not_pending()
+        public void should_return_true_when_series_and_chapter_is_not_pending()
         {
             GivenEmptyPendingQueue();
 
@@ -130,26 +130,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteChapter = new RemoteChapter
                         {
                             Series = _otherSeries,
-                            Episodes = new List<Episode> { _otherEpisode }
+                            Chapters = new List<Chapter> { _otherChapter }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
         }
 
         [Test]
-        public void should_return_true_when_episode_is_not_pending()
+        public void should_return_true_when_chapter_is_not_pending()
         {
             GivenEmptyPendingQueue();
 
-            _otherEpisode.SeriesId = _series.Id;
+            _otherChapter.SeriesId = _series.Id;
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Setup(s => s.GetPendingQueue())
@@ -157,22 +157,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteChapter = new RemoteChapter
                         {
                             Series = _series,
-                            Episodes = new List<Episode> { _otherEpisode }
+                            Chapters = new List<Chapter> { _otherChapter }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
         }
 
         [Test]
-        public void should_return_false_when_episode_is_pending()
+        public void should_return_false_when_chapter_is_pending()
         {
             GivenEmptyPendingQueue();
 
@@ -182,15 +182,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteChapter = new RemoteChapter
                         {
                             Series = _series,
-                            Episodes = new List<Episode> { _episode }
+                            Chapters = new List<Chapter> { _chapter }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteChapter, _information).Accepted.Should().BeFalse();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);

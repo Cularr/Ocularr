@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         {
             migration.Insert.IntoTable("History").Row(new
             {
-                EpisodeId = 1,
+                ChapterId = 1,
                 SeriesId = 1,
                 SourceTitle = "Test",
                 Date = DateTime.Now,

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "S01E05.eng.srt",
                     Added = now,
                     LastUpdated = now,
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "S01E05.eng.forced.srt",
                     Added = now,
                     LastUpdated = now,
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     SeriesId = 1,
                     VolumeNumber = 1,
-                    EpisodeFileId = 1,
+                    ChapterFileId = 1,
                     RelativePath = "S01E05.eng.srt",
                     Added = now,
                     LastUpdated = now,
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     {
         public int Id { get; set; }
         public int SeriesId { get; set; }
-        public int? EpisodeFileId { get; set; }
+        public int? ChapterFileId { get; set; }
         public int? VolumeNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }

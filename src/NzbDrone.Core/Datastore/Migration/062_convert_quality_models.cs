@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void ConvertQualityModels(IDbConnection conn, IDbTransaction tran)
         {
-            ConvertQualityModelsOnTable(conn, tran, "EpisodeFiles");
+            ConvertQualityModelsOnTable(conn, tran, "ChapterFiles");
             ConvertQualityModelsOnTable(conn, tran, "Blacklist");
             ConvertQualityModelsOnTable(conn, tran, "History");
         }

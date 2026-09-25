@@ -18,8 +18,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
     public class SeriesStatisticsFixture : DbTest<SeriesStatisticsRepository, Series>
     {
         private Series _series;
-        private Episode _episode;
-        private EpisodeFile _episodeFile;
+        private Chapter _chapter;
+        private ChapterFile _chapterFile;
 
         [SetUp]
         public void Setup()
@@ -30,63 +30,63 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             _series.Id = Db.Insert(_series).Id;
 
-            _episode = Builder<Episode>.CreateNew()
-                                          .With(e => e.EpisodeFileId = 0)
+            _chapter = Builder<Chapter>.CreateNew()
+                                          .With(e => e.ChapterFileId = 0)
                                           .With(e => e.Monitored = false)
                                           .With(e => e.SeriesId = _series.Id)
                                           .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(5))
                                           .BuildNew();
 
-            _episodeFile = Builder<EpisodeFile>.CreateNew()
+            _chapterFile = Builder<ChapterFile>.CreateNew()
                                            .With(e => e.SeriesId = _series.Id)
                                            .With(e => e.Quality = new QualityModel(Quality.HDTV720p))
                                            .With(e => e.Languages = new List<Language> { Language.English })
                                            .BuildNew();
         }
 
-        private void GivenEpisodeWithFile()
+        private void GivenChapterWithFile()
         {
-            _episode.EpisodeFileId = 1;
+            _chapter.ChapterFileId = 1;
         }
 
-        private void GivenOldEpisode()
+        private void GivenOldChapter()
         {
-            _episode.ReleaseDateUtc = DateTime.Now.AddSeconds(-10);
+            _chapter.ReleaseDateUtc = DateTime.Now.AddSeconds(-10);
         }
 
-        private void GivenMonitoredEpisode()
+        private void GivenMonitoredChapter()
         {
-            _episode.Monitored = true;
+            _chapter.Monitored = true;
         }
 
-        private void GivenEpisode()
+        private void GivenChapter()
         {
-            Db.Insert(_episode);
+            Db.Insert(_chapter);
         }
 
-        private void GivenEpisodeFile()
+        private void GivenChapterFile()
         {
-            Db.Insert(_episodeFile);
+            Db.Insert(_chapterFile);
         }
 
         [Test]
         public void should_get_stats_for_series()
         {
-            GivenMonitoredEpisode();
-            GivenEpisode();
+            GivenMonitoredChapter();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextReleasing.Should().BeCloseTo(_episode.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().NextReleasing.Should().BeCloseTo(_chapter.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
             stats.First().PreviousReleasing.Should().NotHaveValue();
         }
 
         [Test]
-        public void should_not_have_next_releasing_for_episode_with_file()
+        public void should_not_have_next_releasing_for_chapter_with_file()
         {
-            GivenEpisodeWithFile();
-            GivenEpisode();
+            GivenChapterWithFile();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
@@ -95,24 +95,24 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_have_previous_releasing_for_old_episode_without_file_monitored()
+        public void should_have_previous_releasing_for_old_chapter_without_file_monitored()
         {
-            GivenMonitoredEpisode();
-            GivenOldEpisode();
-            GivenEpisode();
+            GivenMonitoredChapter();
+            GivenOldChapter();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
             stats.First().NextReleasing.Should().NotHaveValue();
-            stats.First().PreviousReleasing.Should().BeCloseTo(_episode.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().PreviousReleasing.Should().BeCloseTo(_chapter.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
         }
 
         [Test]
-        public void should_not_have_previous_releasing_for_old_episode_without_file_unmonitored()
+        public void should_not_have_previous_releasing_for_old_chapter_without_file_unmonitored()
         {
-            GivenOldEpisode();
-            GivenEpisode();
+            GivenOldChapter();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
@@ -122,32 +122,32 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_not_include_unmonitored_episode_in_episode_count()
+        public void should_not_include_unmonitored_chapter_in_chapter_count()
         {
-            GivenEpisode();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().EpisodeCount.Should().Be(0);
+            stats.First().ChapterCount.Should().Be(0);
         }
 
         [Test]
-        public void should_include_unmonitored_episode_with_file_in_episode_count()
+        public void should_include_unmonitored_chapter_with_file_in_chapter_count()
         {
-            GivenEpisodeWithFile();
-            GivenEpisode();
+            GivenChapterWithFile();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().EpisodeCount.Should().Be(1);
+            stats.First().ChapterCount.Should().Be(1);
         }
 
         [Test]
-        public void should_have_size_on_disk_of_zero_when_no_episode_file()
+        public void should_have_size_on_disk_of_zero_when_no_chapter_file()
         {
-            GivenEpisode();
+            GivenChapter();
 
             var stats = Subject.SeriesStatistics();
 
@@ -156,36 +156,36 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
-        public void should_have_size_on_disk_when_episode_file_exists()
+        public void should_have_size_on_disk_when_chapter_file_exists()
         {
-            GivenEpisodeWithFile();
-            GivenEpisode();
-            GivenEpisodeFile();
+            GivenChapterWithFile();
+            GivenChapter();
+            GivenChapterFile();
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().SizeOnDisk.Should().Be(_episodeFile.Size);
+            stats.First().SizeOnDisk.Should().Be(_chapterFile.Size);
         }
 
         [Test]
-        public void should_not_duplicate_size_for_multi_episode_files()
+        public void should_not_duplicate_size_for_multi_chapter_files()
         {
-            GivenEpisodeWithFile();
-            GivenEpisode();
-            GivenEpisodeFile();
+            GivenChapterWithFile();
+            GivenChapter();
+            GivenChapterFile();
 
-            var episode2 = _episode.JsonClone();
+            var chapter2 = _chapter.JsonClone();
 
-            episode2.Id = 0;
-            episode2.EpisodeNumber += 1;
+            chapter2.Id = 0;
+            chapter2.ChapterNumber += 1;
 
-            Db.Insert(episode2);
+            Db.Insert(chapter2);
 
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().SizeOnDisk.Should().Be(_episodeFile.Size);
+            stats.First().SizeOnDisk.Should().Be(_chapterFile.Size);
         }
     }
 }

@@ -10,18 +10,18 @@ namespace Sonarr.Api.V5.Release;
 
 public class ReleaseResource : RestResource
 {
-    public ParsedEpisodeInfoResource? ParsedInfo { get; set; }
+    public ParsedChapterInfoResource? ParsedInfo { get; set; }
     public ReleaseInfoResource? Release { get; set; }
     public ReleaseDecisionResource? Decision { get; set; }
     public ReleaseHistoryResource? History { get; set; }
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
     public int? MappedVolumeNumber { get; set; }
-    public int[] MappedEpisodeNumbers { get; set; } = [];
-    public int[] MappedAbsoluteEpisodeNumbers { get; set; } = [];
+    public int[] MappedChapterNumbers { get; set; } = [];
+    public int[] MappedAbsoluteChapterNumbers { get; set; } = [];
     public int? MappedSeriesId { get; set; }
-    public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; } = [];
-    public bool EpisodeRequested { get; set; }
+    public IEnumerable<ReleaseChapterResource> MappedChapterInfo { get; set; } = [];
+    public bool ChapterRequested { get; set; }
     public bool DownloadAllowed { get; set; }
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
@@ -33,27 +33,27 @@ public static class ReleaseResourceMapper
 {
     public static ReleaseResource ToResource(this DownloadDecision model)
     {
-        var releaseInfo = model.RemoteEpisode.Release;
-        var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;
-        var remoteEpisode = model.RemoteEpisode;
+        var releaseInfo = model.RemoteChapter.Release;
+        var parsedChapterInfo = model.RemoteChapter.ParsedChapterInfo;
+        var remoteChapter = model.RemoteChapter;
 
         return new ReleaseResource
         {
-            ParsedInfo = parsedEpisodeInfo.ToResource(),
+            ParsedInfo = parsedChapterInfo.ToResource(),
             Release = releaseInfo.ToResource(),
             Decision = new ReleaseDecisionResource(model),
 
-            Languages = remoteEpisode.Languages,
-            MappedSeriesId = remoteEpisode.Series?.Id,
-            MappedVolumeNumber = remoteEpisode.Episodes.FirstOrDefault()?.VolumeNumber,
-            MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.EpisodeNumber).ToArray(),
-            MappedAbsoluteEpisodeNumbers = remoteEpisode.Episodes.Where(v => v.AbsoluteEpisodeNumber.HasValue).Select(v => v.AbsoluteEpisodeNumber!.Value).ToArray(),
-            MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
-            EpisodeRequested = remoteEpisode.EpisodeRequested,
-            DownloadAllowed = remoteEpisode.DownloadAllowed,
-            CustomFormatScore = remoteEpisode.CustomFormatScore,
-            CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-            SceneMapping = remoteEpisode.SceneMapping?.ToResource(),
+            Languages = remoteChapter.Languages,
+            MappedSeriesId = remoteChapter.Series?.Id,
+            MappedVolumeNumber = remoteChapter.Chapters.FirstOrDefault()?.VolumeNumber,
+            MappedChapterNumbers = remoteChapter.Chapters.Select(v => v.ChapterNumber).ToArray(),
+            MappedAbsoluteChapterNumbers = remoteChapter.Chapters.Where(v => v.AbsoluteChapterNumber.HasValue).Select(v => v.AbsoluteChapterNumber!.Value).ToArray(),
+            MappedChapterInfo = remoteChapter.Chapters.Select(v => new ReleaseChapterResource(v)),
+            ChapterRequested = remoteChapter.ChapterRequested,
+            DownloadAllowed = remoteChapter.DownloadAllowed,
+            CustomFormatScore = remoteChapter.CustomFormatScore,
+            CustomFormats = remoteChapter.CustomFormats?.ToResource(false),
+            SceneMapping = remoteChapter.SceneMapping?.ToResource(),
         };
     }
 
@@ -78,24 +78,24 @@ public static class ReleaseResourceMapper
     }
 }
 
-public class ReleaseEpisodeResource
+public class ReleaseChapterResource
 {
     public int Id { get; set; }
     public int VolumeNumber { get; set; }
-    public int EpisodeNumber { get; set; }
-    public int? AbsoluteEpisodeNumber { get; set; }
+    public int ChapterNumber { get; set; }
+    public int? AbsoluteChapterNumber { get; set; }
     public string? Title { get; set; }
 
-    public ReleaseEpisodeResource()
+    public ReleaseChapterResource()
     {
     }
 
-    public ReleaseEpisodeResource(Episode episode)
+    public ReleaseChapterResource(Chapter chapter)
     {
-        Id = episode.Id;
-        VolumeNumber = episode.VolumeNumber;
-        EpisodeNumber = episode.EpisodeNumber;
-        AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
-        Title = episode.Title;
+        Id = chapter.Id;
+        VolumeNumber = chapter.VolumeNumber;
+        ChapterNumber = chapter.ChapterNumber;
+        AbsoluteChapterNumber = chapter.AbsoluteChapterNumber;
+        Title = chapter.Title;
     }
 }

@@ -3,7 +3,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Chapters;
 using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 
@@ -11,7 +11,7 @@ namespace Sonarr.Api.V5.History;
 
 public class HistoryResource : RestResource
 {
-    public int EpisodeId { get; set; }
+    public int ChapterId { get; set; }
     public int SeriesId { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
@@ -21,15 +21,15 @@ public class HistoryResource : RestResource
     public bool QualityCutoffNotMet { get; set; }
     public DateTime Date { get; set; }
     public string? DownloadId { get; set; }
-    public EpisodeHistoryEventType EventType { get; set; }
+    public ChapterHistoryEventType EventType { get; set; }
     public required Dictionary<string, string> Data { get; set; }
-    public EpisodeResource? Episode { get; set; }
+    public ChapterResource? Chapter { get; set; }
     public SeriesResource? Series { get; set; }
 }
 
 public static class HistoryResourceMapper
 {
-    public static HistoryResource ToResource(this EpisodeHistory model, ICustomFormatCalculationService formatCalculator)
+    public static HistoryResource ToResource(this ChapterHistory model, ICustomFormatCalculationService formatCalculator)
     {
         var customFormats = formatCalculator.ParseCustomFormat(model, model.Series);
         var customFormatScore = model.Series.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
@@ -37,7 +37,7 @@ public static class HistoryResourceMapper
         return new HistoryResource
         {
             Id = model.Id,
-            EpisodeId = model.EpisodeId,
+            ChapterId = model.ChapterId,
             SeriesId = model.SeriesId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,

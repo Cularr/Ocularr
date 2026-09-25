@@ -57,20 +57,20 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteChapter remoteChapter, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
 
             if (Settings.TvCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.TvCategory, Settings);
             }
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)UTorrentPriority.First))
+            if ((isRecentChapter && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
+                (!isRecentChapter && Settings.OlderTvPriority == (int)UTorrentPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -80,20 +80,20 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteChapter remoteChapter, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromFile(filename, fileContent, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteChapter.SeedConfiguration, Settings);
 
             if (Settings.TvCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.TvCategory, Settings);
             }
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentChapter = remoteChapter.IsRecentChapter();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)UTorrentPriority.First))
+            if ((isRecentChapter && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
+                (!isRecentChapter && Settings.OlderTvPriority == (int)UTorrentPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }

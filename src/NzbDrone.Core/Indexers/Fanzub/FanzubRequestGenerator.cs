@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
@@ -57,15 +57,15 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return new IndexerPageableRequestChain();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.AbsoluteEpisodeNumber)).ToList();
+            var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.AbsoluteChapterNumber)).ToList();
 
-            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.EpisodeNumber > 0)
+            if (Settings.AnimeStandardFormatSearch && searchCriteria.VolumeNumber > 0 && searchCriteria.ChapterNumber > 0)
             {
-                searchTitles.AddRange(searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.VolumeNumber, searchCriteria.EpisodeNumber)).ToList());
+                searchTitles.AddRange(searchCriteria.CleanSceneTitles.SelectMany(v => GetTitleSearchStrings(v, searchCriteria.VolumeNumber, searchCriteria.ChapterNumber)).ToList());
             }
 
             pageableRequests.Add(GetPagedRequests(string.Join("|", searchTitles)));
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
@@ -111,18 +111,18 @@ namespace NzbDrone.Core.Indexers.Fanzub
             return formats.Select(s => "\"" + string.Format(s, CleanTitle(title), volumeNumber) + "\"");
         }
 
-        private IEnumerable<string> GetTitleSearchStrings(string title, int absoluteEpisodeNumber)
+        private IEnumerable<string> GetTitleSearchStrings(string title, int absoluteChapterNumber)
         {
             var formats = new[] { "{0}%20{1:00}", "{0}%20-%20{1:00}" };
 
-            return formats.Select(s => "\"" + string.Format(s, CleanTitle(title), absoluteEpisodeNumber) + "\"");
+            return formats.Select(s => "\"" + string.Format(s, CleanTitle(title), absoluteChapterNumber) + "\"");
         }
 
-        private IEnumerable<string> GetTitleSearchStrings(string title, int volumeNumber, int episodeNumber)
+        private IEnumerable<string> GetTitleSearchStrings(string title, int volumeNumber, int chapterNumber)
         {
             var formats = new[] { "{0}%20S{1:00}E{2:00}", "{0}%20-%20S{1:00}E{2:00}" };
 
-            return formats.Select(s => "\"" + string.Format(s, CleanTitle(title), volumeNumber, episodeNumber) + "\"");
+            return formats.Select(s => "\"" + string.Format(s, CleanTitle(title), volumeNumber, chapterNumber) + "\"");
         }
 
         private string CleanTitle(string title)
