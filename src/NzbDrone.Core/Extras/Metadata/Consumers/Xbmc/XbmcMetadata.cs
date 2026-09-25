@@ -207,15 +207,15 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 tvShow.Add(new XElement("status", series.Status));
 
-                if (series.FirstAired.HasValue)
+                if (series.FirstReleased.HasValue)
                 {
-                    tvShow.Add(new XElement("premiered", series.FirstAired.Value.ToString("yyyy-MM-dd")));
+                    tvShow.Add(new XElement("premiered", series.FirstReleased.Value.ToString("yyyy-MM-dd")));
                 }
 
                 // Add support for Jellyfin's "enddate" tag
-                if (series.Status == SeriesStatusType.Ended && series.LastAired.HasValue)
+                if (series.Status == SeriesStatusType.Ended && series.LastReleased.HasValue)
                 {
-                    tvShow.Add(new XElement("enddate", series.LastAired.Value.ToString("yyyy-MM-dd")));
+                    tvShow.Add(new XElement("enddate", series.LastReleased.Value.ToString("yyyy-MM-dd")));
                 }
 
                 tvShow.Add(new XElement("studio", series.Network));
@@ -306,17 +306,17 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 details.Add(new XElement("title", episode.Title));
                 details.Add(new XElement("volume", episode.VolumeNumber));
                 details.Add(new XElement("episode", episode.EpisodeNumber));
-                details.Add(new XElement("aired", episode.AirDate));
+                details.Add(new XElement("released", episode.ReleaseDate));
                 details.Add(new XElement("plot", episode.Overview));
 
-                if (episode.VolumeNumber == 0 && episode.AiredAfterVolumeNumber.HasValue)
+                if (episode.VolumeNumber == 0 && episode.ReleasedAfterVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayaftervolume", episode.AiredAfterVolumeNumber));
+                    details.Add(new XElement("displayaftervolume", episode.ReleasedAfterVolumeNumber));
                 }
-                else if (episode.VolumeNumber == 0 && episode.AiredBeforeVolumeNumber.HasValue)
+                else if (episode.VolumeNumber == 0 && episode.ReleasedBeforeVolumeNumber.HasValue)
                 {
-                    details.Add(new XElement("displayvolume", episode.AiredBeforeVolumeNumber));
-                    details.Add(new XElement("displayepisode", episode.AiredBeforeEpisodeNumber ?? -1));
+                    details.Add(new XElement("displayvolume", episode.ReleasedBeforeVolumeNumber));
+                    details.Add(new XElement("displayepisode", episode.ReleasedBeforeEpisodeNumber ?? -1));
                 }
 
                 var tvdbId = new XElement("uniqueid", episode.TvdbId);

@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Organizer
 
             return FileNameBuilder.VolumeEpisodePatternRegex.IsMatch(value) ||
                    (FileNameBuilder.VolumeRegex.IsMatch(value) && FileNameBuilder.EpisodeRegex.IsMatch(value)) ||
-                   FileNameBuilder.AirDateRegex.IsMatch(value) ||
+                   FileNameBuilder.ReleaseDateRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
     }

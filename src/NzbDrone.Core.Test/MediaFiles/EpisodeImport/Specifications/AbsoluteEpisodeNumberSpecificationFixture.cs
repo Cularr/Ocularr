@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             var episodes = Builder<Episode>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.AirDateUtc = DateTime.UtcNow)
+                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                                            .Build()
                                            .ToList();
 
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_accept_when_did_not_air_recently_but_absolute_episode_number_is_null()
         {
-            _localEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow.AddDays(-7);
+            _localEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
             _localEpisode.Episodes.First().AbsoluteEpisodeNumber = null;
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();

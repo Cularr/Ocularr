@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             Create.Index().OnTable("Episodes").OnColumn("SeriesId").Ascending()
-                                              .OnColumn("AirDate").Ascending();
+                                              .OnColumn("ReleaseDate").Ascending();
 
             Delete.Index().OnTable("History").OnColumn("EpisodeId");
             Create.Index().OnTable("History").OnColumn("EpisodeId").Ascending()

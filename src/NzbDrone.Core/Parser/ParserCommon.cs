@@ -8,7 +8,7 @@ internal static class ParserCommon
 {
     internal static readonly RegexReplace[] PreSubstitutionRegex = new[]
     {
-        // Korean series without volume number, replace with S01Exxx and remove airdate
+        // Korean series without volume number, replace with S01Exxx and remove releasedate
         new RegexReplace(@"\.E(\d{2,4})\.\d{6}\.(.*-(F1RST|NEXT))$", ".S01E$1.$2", RegexOptions.Compiled),
 
         // Some Chinese anime releases contain both English and Chinese titles, remove the Chinese title and replace with normal anime pattern

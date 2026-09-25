@@ -13,9 +13,9 @@ namespace NzbDrone.Core.SeriesStats
     {
         public int SeriesId { get; set; }
         public int VolumeNumber { get; set; }
-        public string NextAiringString { get; set; }
-        public string PreviousAiringString { get; set; }
-        public string LastAiredString { get; set; }
+        public string NextReleasingString { get; set; }
+        public string PreviousReleasingString { get; set; }
+        public string LastReleasedString { get; set; }
         public int EpisodeFileCount { get; set; }
         public int EpisodeCount { get; set; }
         public int AvailableEpisodeCount { get; set; }
@@ -26,15 +26,15 @@ namespace NzbDrone.Core.SeriesStats
         public string ReleaseTypesString { get; set; }
         public string EpisodeFileQualitiesString { get; set; }
 
-        public DateTime? NextAiring
+        public DateTime? NextReleasing
         {
             get
             {
-                DateTime nextAiring;
+                DateTime nextReleasing;
 
                 try
                 {
-                    if (!DateTime.TryParse(NextAiringString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out nextAiring))
+                    if (!DateTime.TryParse(NextReleasingString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out nextReleasing))
                     {
                         return null;
                     }
@@ -45,19 +45,19 @@ namespace NzbDrone.Core.SeriesStats
                     return null;
                 }
 
-                return nextAiring;
+                return nextReleasing;
             }
         }
 
-        public DateTime? PreviousAiring
+        public DateTime? PreviousReleasing
         {
             get
             {
-                DateTime previousAiring;
+                DateTime previousReleasing;
 
                 try
                 {
-                    if (!DateTime.TryParse(PreviousAiringString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out previousAiring))
+                    if (!DateTime.TryParse(PreviousReleasingString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out previousReleasing))
                     {
                         return null;
                     }
@@ -68,19 +68,19 @@ namespace NzbDrone.Core.SeriesStats
                     return null;
                 }
 
-                return previousAiring;
+                return previousReleasing;
             }
         }
 
-        public DateTime? LastAired
+        public DateTime? LastReleased
         {
             get
             {
-                DateTime lastAired;
+                DateTime lastReleased;
 
                 try
                 {
-                    if (!DateTime.TryParse(LastAiredString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out lastAired))
+                    if (!DateTime.TryParse(LastReleasedString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out lastReleased))
                     {
                         return null;
                     }
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.SeriesStats
                     return null;
                 }
 
-                return lastAired;
+                return lastReleased;
             }
         }
 

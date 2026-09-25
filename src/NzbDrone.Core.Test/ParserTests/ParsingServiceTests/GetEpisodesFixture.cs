@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             _episodes = Builder<Episode>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT))
+                                        .With(e => e.ReleaseDate = DateTime.Today.ToString(Episode.RELEASE_DATE_FORMAT))
                                         .Build()
                                         .ToList();
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenDailyParseResult()
         {
-            _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT);
+            _parsedEpisodeInfo.ReleaseDate = DateTime.Today.ToString(Episode.RELEASE_DATE_FORMAT);
         }
 
         private void GivenSceneNumberingSeries()
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_fallback_to_daily_episode_lookup_when_search_criteria_episode_doesnt_match()
         {
             GivenDailySeries();
-            _parsedEpisodeInfo.AirDate = DateTime.Today.AddDays(-5).ToString(Episode.AIR_DATE_FORMAT);
+            _parsedEpisodeInfo.ReleaseDate = DateTime.Today.AddDays(-5).ToString(Episode.RELEASE_DATE_FORMAT);
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _singleEpisodeSearchCriteria);
 

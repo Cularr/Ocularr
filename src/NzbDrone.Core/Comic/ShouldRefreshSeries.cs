@@ -33,14 +33,14 @@ namespace NzbDrone.Core.Comic
 
                 var episodes = _episodeService.GetEpisodeBySeries(series.Id);
 
-                var atLeastOneAiredEpisodeWithoutTitle = episodes.Any(e =>
+                var atLeastOneReleasedEpisodeWithoutTitle = episodes.Any(e =>
                     e.VolumeNumber > 0 &&
-                    e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow) &&
+                    e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 
-                if (atLeastOneAiredEpisodeWithoutTitle)
+                if (atLeastOneReleasedEpisodeWithoutTitle)
                 {
-                    _logger.Trace("Series {0} with at least one aired episode with TBA title, should refresh.",
+                    _logger.Trace("Series {0} with at least one released episode with TBA title, should refresh.",
                         series.Title);
                     return true;
                 }
@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Comic
                     return true;
                 }
 
-                var lastEpisode = episodes.MaxBy(e => e.AirDateUtc);
+                var lastEpisode = episodes.MaxBy(e => e.ReleaseDateUtc);
 
-                if (lastEpisode != null && lastEpisode.AirDateUtc > DateTime.UtcNow.AddDays(-30))
+                if (lastEpisode != null && lastEpisode.ReleaseDateUtc > DateTime.UtcNow.AddDays(-30))
                 {
-                    _logger.Trace("Last episode in {0} aired less than 30 days ago, should refresh.", series.Title);
+                    _logger.Trace("Last episode in {0} released less than 30 days ago, should refresh.", series.Title);
                     return true;
                 }
 

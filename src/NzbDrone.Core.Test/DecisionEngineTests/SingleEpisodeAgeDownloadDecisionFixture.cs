@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                    {
                         VolumeNumber = 1,
                         EpisodeNumber = number,
-                        AirDateUtc = DateTime.UtcNow.AddDays(-age)
+                        ReleaseDateUtc = DateTime.UtcNow.AddDays(-age)
                    };
         }
 

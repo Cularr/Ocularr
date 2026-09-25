@@ -309,7 +309,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_aired_more_than_24_hours_after_first_aired_episode()
+        public void should_return_false_if_series_runtime_is_zero_and_single_episode_released_more_than_24_hours_after_first_released_episode()
         {
             _series.Runtime = 0;
 
@@ -318,14 +318,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Episodes.First().Id = 5;
             _parseResultSingle.Episodes.First().VolumeNumber = 1;
             _parseResultSingle.Episodes.First().EpisodeNumber = 2;
-            _parseResultSingle.Episodes.First().AirDateUtc = _episodes.First().AirDateUtc.Value.AddDays(7);
+            _parseResultSingle.Episodes.First().ReleaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddDays(7);
             _parseResultSingle.Episodes.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
         }
 
         [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_single_episode_aired_less_than_24_hours_after_first_aired_episode()
+        public void should_return_true_if_series_runtime_is_zero_and_single_episode_released_less_than_24_hours_after_first_released_episode()
         {
             _series.Runtime = 0;
 
@@ -334,7 +334,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Episodes.First().Id = 5;
             _parseResultSingle.Episodes.First().VolumeNumber = 1;
             _parseResultSingle.Episodes.First().EpisodeNumber = 2;
-            _parseResultSingle.Episodes.First().AirDateUtc = _episodes.First().AirDateUtc.Value.AddHours(1);
+            _parseResultSingle.Episodes.First().ReleaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
             _parseResultSingle.Episodes.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
@@ -356,9 +356,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_aired_more_than_24_hours_after_first_aired_episode()
+        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_released_more_than_24_hours_after_first_released_episode()
         {
-            var airDateUtc = _episodes.First().AirDateUtc.Value.AddDays(7);
+            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddDays(7);
 
             _series.Runtime = 0;
 
@@ -367,7 +367,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.Episodes.ForEach(e =>
             {
                 e.VolumeNumber = 1;
-                e.AirDateUtc = airDateUtc;
+                e.ReleaseDateUtc = releaseDateUtc;
                 e.Runtime = 0;
             });
 
@@ -375,9 +375,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_multi_episode_aired_less_than_24_hours_after_first_aired_episode()
+        public void should_return_true_if_series_runtime_is_zero_and_multi_episode_released_less_than_24_hours_after_first_released_episode()
         {
-            var airDateUtc = _episodes.First().AirDateUtc.Value.AddHours(1);
+            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
 
             _series.Runtime = 0;
 
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.Episodes.ForEach(e =>
             {
                 e.VolumeNumber = 1;
-                e.AirDateUtc = airDateUtc;
+                e.ReleaseDateUtc = releaseDateUtc;
                 e.Runtime = 0;
             });
 
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_series_runtime_if_episode_runtime_is_not_set()
         {
-            var airDateUtc = _episodes.First().AirDateUtc.Value.AddHours(1);
+            var releaseDateUtc = _episodes.First().ReleaseDateUtc.Value.AddHours(1);
 
             _series.Runtime = 30;
 
@@ -405,7 +405,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Episodes.ForEach(e =>
             {
                 e.VolumeNumber = 1;
-                e.AirDateUtc = airDateUtc;
+                e.ReleaseDateUtc = releaseDateUtc;
                 e.Runtime = 0;
             });
 

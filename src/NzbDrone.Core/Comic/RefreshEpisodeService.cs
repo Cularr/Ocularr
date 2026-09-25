@@ -80,13 +80,13 @@ namespace NzbDrone.Core.Comic
                     episodeToUpdate.EpisodeNumber = episode.EpisodeNumber;
                     episodeToUpdate.VolumeNumber = episode.VolumeNumber;
                     episodeToUpdate.AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
-                    episodeToUpdate.AiredAfterVolumeNumber = episode.AiredAfterVolumeNumber;
-                    episodeToUpdate.AiredBeforeVolumeNumber = episode.AiredBeforeVolumeNumber;
-                    episodeToUpdate.AiredBeforeEpisodeNumber = episode.AiredBeforeEpisodeNumber;
+                    episodeToUpdate.ReleasedAfterVolumeNumber = episode.ReleasedAfterVolumeNumber;
+                    episodeToUpdate.ReleasedBeforeVolumeNumber = episode.ReleasedBeforeVolumeNumber;
+                    episodeToUpdate.ReleasedBeforeEpisodeNumber = episode.ReleasedBeforeEpisodeNumber;
                     episodeToUpdate.Title = episode.Title ?? "TBA";
                     episodeToUpdate.Overview = episode.Overview;
-                    episodeToUpdate.AirDate = episode.AirDate;
-                    episodeToUpdate.AirDateUtc = episode.AirDateUtc;
+                    episodeToUpdate.ReleaseDate = episode.ReleaseDate;
+                    episodeToUpdate.ReleaseDateUtc = episode.ReleaseDateUtc;
                     episodeToUpdate.Runtime = episode.Runtime;
                     episodeToUpdate.FinaleType = episode.FinaleType;
                     episodeToUpdate.Ratings = episode.Ratings;
@@ -99,8 +99,8 @@ namespace NzbDrone.Core.Comic
                         episodeToUpdate.VolumeNumber == latestVolume.VolumeNumber &&
                         episodeToUpdate.EpisodeNumber > 1 &&
                         episodeToUpdate.EpisodeNumber == episodesPerVolume[episodeToUpdate.VolumeNumber] &&
-                        episodeToUpdate.AirDateUtc.HasValue &&
-                        episodeToUpdate.AirDateUtc.Value.After(DateTime.UtcNow.AddDays(-14)) &&
+                        episodeToUpdate.ReleaseDateUtc.HasValue &&
+                        episodeToUpdate.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddDays(-14)) &&
                         orderedEpisodes.None(e => e.VolumeNumber == latestVolume.VolumeNumber && e.FinaleType != null))
                     {
                         episodeToUpdate.FinaleType = "series";
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.Comic
             allEpisodes.AddRange(newList);
             allEpisodes.AddRange(updateList);
 
-            AdjustMultiEpisodeAirTime(series, allEpisodes);
-            AdjustDirectToDvdAirDate(series, allEpisodes);
+            AdjustMultiEpisodeReleaseTime(series, allEpisodes);
+            AdjustDirectToDvdReleaseDate(series, allEpisodes);
 
             _episodeService.DeleteMany(existingEpisodes);
             _episodeService.UpdateMany(updateList);
@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Comic
 
             var threshold = DateTime.UtcNow.AddDays(-14);
 
-            var oldEpisodes = episodes.Where(e => e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(threshold)).ToList();
+            var oldEpisodes = episodes.Where(e => e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(threshold)).ToList();
 
             if (oldEpisodes.Any())
             {
@@ -177,21 +177,21 @@ namespace NzbDrone.Core.Comic
 
                     foreach (var episode in episodes)
                     {
-                        if (episode.AirDateUtc.HasValue && episode.AirDateUtc.Value.Before(threshold))
+                        if (episode.ReleaseDateUtc.HasValue && episode.ReleaseDateUtc.Value.Before(threshold))
                         {
                             episode.Monitored = false;
                         }
                     }
 
-                    _logger.Warn("Show {0} ({1}) had {2} old episodes appear, unmonitored aired episodes to prevent unexpected downloads.", series.TvdbId, series.Title, oldEpisodes.Count);
+                    _logger.Warn("Show {0} ({1}) had {2} old episodes appear, unmonitored released episodes to prevent unexpected downloads.", series.TvdbId, series.Title, oldEpisodes.Count);
                 }
             }
         }
 
-        private void AdjustMultiEpisodeAirTime(Series series, IEnumerable<Episode> allEpisodes)
+        private void AdjustMultiEpisodeReleaseTime(Series series, IEnumerable<Episode> allEpisodes)
         {
-            var groups = allEpisodes.Where(c => c.AirDateUtc.HasValue)
-                                    .GroupBy(e => new { e.VolumeNumber, e.AirDate })
+            var groups = allEpisodes.Where(c => c.ReleaseDateUtc.HasValue)
+                                    .GroupBy(e => new { e.VolumeNumber, e.ReleaseDate })
                                     .Where(g => g.Count() > 1)
                                     .ToList();
 
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Comic
             {
                 if (group.Key.VolumeNumber != 0 && group.Count() > 3)
                 {
-                    _logger.Debug("Not adjusting multi-episode air times for series {0} volume {1} since more than 3 episodes 'aired' on the same day", series.Title, group.Key.VolumeNumber);
+                    _logger.Debug("Not adjusting multi-episode air times for series {0} volume {1} since more than 3 episodes 'released' on the same day", series.Title, group.Key.VolumeNumber);
                     continue;
                 }
 
@@ -207,20 +207,20 @@ namespace NzbDrone.Core.Comic
 
                 foreach (var episode in group.OrderBy(e => e.VolumeNumber).ThenBy(e => e.EpisodeNumber))
                 {
-                    episode.AirDateUtc = episode.AirDateUtc.Value.AddMinutes(series.Runtime * episodeCount);
+                    episode.ReleaseDateUtc = episode.ReleaseDateUtc.Value.AddMinutes(series.Runtime * episodeCount);
                     episodeCount++;
                 }
             }
         }
 
-        private void AdjustDirectToDvdAirDate(Series series, IList<Episode> allEpisodes)
+        private void AdjustDirectToDvdReleaseDate(Series series, IList<Episode> allEpisodes)
         {
-            if (series.Status == SeriesStatusType.Ended && allEpisodes.All(v => !v.AirDateUtc.HasValue) && series.FirstAired.HasValue)
+            if (series.Status == SeriesStatusType.Ended && allEpisodes.All(v => !v.ReleaseDateUtc.HasValue) && series.FirstReleased.HasValue)
             {
                 foreach (var episode in allEpisodes)
                 {
-                    episode.AirDateUtc = series.FirstAired;
-                    episode.AirDate = series.FirstAired.Value.ToString("yyyy-MM-dd");
+                    episode.ReleaseDateUtc = series.FirstReleased;
+                    episode.ReleaseDate = series.FirstReleased.Value.ToString("yyyy-MM-dd");
                 }
             }
         }

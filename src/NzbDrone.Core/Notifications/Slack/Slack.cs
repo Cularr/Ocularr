@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Notifications.Slack
             {
                 var episode = episodes.First();
 
-                return $"{series.Title} - {episode.AirDate} - {episode.Title}";
+                return $"{series.Title} - {episode.ReleaseDate} - {episode.Title}";
             }
 
             var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));

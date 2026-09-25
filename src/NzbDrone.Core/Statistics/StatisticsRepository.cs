@@ -69,7 +69,7 @@ public class StatisticsRepository : IStatisticsRepository
             MonitoredEpisodeCount = episodeCounts.MonitoredEpisodeCount,
             DownloadedEpisodeCount = episodeCounts.DownloadedEpisodeCount,
             MissingEpisodeCount = episodeCounts.MissingEpisodeCount,
-            UnairedEpisodeCount = episodeCounts.UnairedEpisodeCount,
+            UnreleasedEpisodeCount = episodeCounts.UnreleasedEpisodeCount,
             EpisodeFileCount = episodeFileCounts.EpisodeFileCount,
             SizeOnDisk = episodeFileCounts.SizeOnDisk,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
@@ -255,7 +255,7 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Episodes"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate) OR ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
+            .Select($@"SUM(CASE WHEN (""Episodes"".""Monitored"" = {trueIndicator} AND ""Episodes"".""ReleaseDateUtc"" <= @currentDate) OR ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
                          SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeFileCount""",
                 parameters);
     }
@@ -333,8 +333,8 @@ public class StatisticsRepository : IStatisticsRepository
             .Select($@"COUNT(*) AS TotalEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Episodes"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""AirDateUtc"" IS NULL OR ""Episodes"".""AirDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
+                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
+                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""ReleaseDateUtc"" IS NULL OR ""Episodes"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedEpisodeCount",
                 parameters)
             .Join<Episode, Series>((e, s) => e.SeriesId == s.Id);
 
@@ -498,7 +498,7 @@ public class StatisticsRepository : IStatisticsRepository
         public int MonitoredEpisodeCount { get; set; }
         public int DownloadedEpisodeCount { get; set; }
         public int MissingEpisodeCount { get; set; }
-        public int UnairedEpisodeCount { get; set; }
+        public int UnreleasedEpisodeCount { get; set; }
     }
 
     private class EpisodeFileCounts

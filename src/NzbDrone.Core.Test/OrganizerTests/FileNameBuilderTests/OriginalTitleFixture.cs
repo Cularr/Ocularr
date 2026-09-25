@@ -84,10 +84,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_air_date_token_for_daily_series()
+        public void should_include_current_filename_if_not_including_release_date_token_for_daily_series()
         {
             _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
+            _episode.ReleaseDate = "2022-04-28";
             _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.DailyEpisodeFormat = "{Original Title} {Quality Title}";
 
@@ -118,10 +118,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_not_include_current_filename_if_including_air_date_token_for_daily_series()
+        public void should_not_include_current_filename_if_including_release_date_token_for_daily_series()
         {
             _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
+            _episode.ReleaseDate = "2022-04-28";
             _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.DailyEpisodeFormat = "{Series Title} - {Air-Date} {[Original Title]}";
 
@@ -153,10 +153,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_for_new_file_if_including_air_date_token_for_daily_series()
+        public void should_include_current_filename_for_new_file_if_including_release_date_token_for_daily_series()
         {
             _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
+            _episode.ReleaseDate = "2022-04-28";
             _episodeFile.Id = 0;
             _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
             _namingConfig.DailyEpisodeFormat = "{Series Title} - {Air-Date} {[Original Title]}";

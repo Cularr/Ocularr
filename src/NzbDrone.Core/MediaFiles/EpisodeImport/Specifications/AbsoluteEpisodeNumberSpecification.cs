@@ -35,20 +35,20 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             foreach (var episode in localEpisode.Episodes)
             {
-                var airDateUtc = episode.AirDateUtc;
+                var releaseDateUtc = episode.ReleaseDateUtc;
                 var absoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
 
-                if (airDateUtc.HasValue && airDateUtc.Value.Before(DateTime.UtcNow.AddDays(-1)))
+                if (releaseDateUtc.HasValue && releaseDateUtc.Value.Before(DateTime.UtcNow.AddDays(-1)))
                 {
-                    _logger.Debug("Episode aired more than 1 day ago");
+                    _logger.Debug("Episode released more than 1 day ago");
                     continue;
                 }
 
                 if (!absoluteEpisodeNumber.HasValue)
                 {
-                    _logger.Debug("Episode does not have an absolute episode number and recently aired");
+                    _logger.Debug("Episode does not have an absolute episode number and recently released");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.MissingAbsoluteEpisodeNumber, "Episode does not have an absolute episode number and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.MissingAbsoluteEpisodeNumber, "Episode does not have an absolute episode number and recently released");
                 }
             }
 

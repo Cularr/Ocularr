@@ -9,9 +9,9 @@ namespace NzbDrone.Core.SeriesStats
     public class SeriesStatistics : ResultSet
     {
         public int SeriesId { get; set; }
-        public DateTime? NextAiring { get; set; }
-        public DateTime? PreviousAiring { get; set; }
-        public DateTime? LastAired { get; set; }
+        public DateTime? NextReleasing { get; set; }
+        public DateTime? PreviousReleasing { get; set; }
+        public DateTime? LastReleased { get; set; }
         public int EpisodeFileCount { get; set; }
         public int EpisodeCount { get; set; }
         public int TotalEpisodeCount { get; set; }

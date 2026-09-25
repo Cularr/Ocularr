@@ -49,7 +49,7 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        foreach (var episode in episodes.OrderBy(v => v.AirDateUtc!.Value))
+        foreach (var episode in episodes.OrderBy(v => v.ReleaseDateUtc!.Value))
         {
             var series = allSeries.SingleOrDefault(s => s.Id == episode.SeriesId);
 
@@ -76,12 +76,12 @@ public class CalendarFeedController : Controller
 
             if (asAllDay)
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value.ToLocalTime(), false);
+                occurrence.Start = new CalDateTime(episode.ReleaseDateUtc!.Value.ToLocalTime(), false);
             }
             else
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value, true);
-                occurrence.End = new CalDateTime(episode.AirDateUtc.Value.AddMinutes(series.Runtime), true);
+                occurrence.Start = new CalDateTime(episode.ReleaseDateUtc!.Value, true);
+                occurrence.End = new CalDateTime(episode.ReleaseDateUtc.Value.AddMinutes(series.Runtime), true);
             }
 
             switch (series.SeriesType)

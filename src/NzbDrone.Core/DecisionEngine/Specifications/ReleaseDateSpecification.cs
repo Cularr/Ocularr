@@ -7,13 +7,13 @@ using NzbDrone.Core.Profiles.Releases;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
-    public class AirDateSpecification : IDownloadDecisionEngineSpecification
+    public class ReleaseDateSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly Logger _logger;
         private readonly IReleaseProfileService _releaseProfileService;
         private readonly ITermMatcherService _termMatcherService;
 
-        public AirDateSpecification(ITermMatcherService termMatcherService, IReleaseProfileService releaseProfileService, Logger logger)
+        public ReleaseDateSpecification(ITermMatcherService termMatcherService, IReleaseProfileService releaseProfileService, Logger logger)
         {
             _logger = logger;
             _releaseProfileService = releaseProfileService;
@@ -36,34 +36,34 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             var bestProfile = releaseProfiles
-                .OrderByDescending(p => p.AirDateRestriction ? 1 : 0)
-                .ThenByDescending(p => p.AirDateGracePeriod)
+                .OrderByDescending(p => p.ReleaseDateRestriction ? 1 : 0)
+                .ThenByDescending(p => p.ReleaseDateGracePeriod)
                 .First();
 
-            if (!bestProfile.AirDateRestriction)
+            if (!bestProfile.ReleaseDateRestriction)
             {
                 _logger.Debug("Release Profile does not prevent grabbing before release date, accepting");
                 return DownloadSpecDecision.Accept();
             }
 
             var releaseDate = subject.Release.PublishDate;
-            var gracePeriod = bestProfile.AirDateGracePeriod;
+            var gracePeriod = bestProfile.ReleaseDateGracePeriod;
 
             foreach (var episode in subject.Episodes)
             {
-                var airDate = episode.AirDateUtc;
+                var releaseDate = episode.ReleaseDateUtc;
 
-                if (!airDate.HasValue)
+                if (!releaseDate.HasValue)
                 {
                     _logger.Debug("No air date available, rejecting");
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "No air date available");
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "No air date available");
                 }
 
-                var adjustedAirDate = airDate.Value.AddDays(gracePeriod);
+                var adjustedReleaseDate = releaseDate.Value.AddDays(gracePeriod);
 
-                if (releaseDate < adjustedAirDate)
+                if (releaseDate < adjustedReleaseDate)
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "Release date {0} is before adjusted air date of {1} (Air Date: {2}. Grace period {3} days)", releaseDate, adjustedAirDate, airDate, gracePeriod);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Release date {0} is before adjusted air date of {1} (Air Date: {2}. Grace period {3} days)", releaseDate, adjustedReleaseDate, releaseDate, gracePeriod);
                 }
             }
 
@@ -74,9 +74,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         private ReleaseProfile FindBestProfile(List<ReleaseProfile> releaseProfiles)
         {
             return releaseProfiles
-                .OrderBy(p => p.AirDateRestriction ? 0 : 1)
-                .ThenBy(p => p.AirDateGracePeriod)
-                .ThenBy(p => p.AirDateRestriction ? 0 : 1)
+                .OrderBy(p => p.ReleaseDateRestriction ? 0 : 1)
+                .ThenBy(p => p.ReleaseDateGracePeriod)
+                .ThenBy(p => p.ReleaseDateRestriction ? 0 : 1)
                 .FirstOrDefault();
         }
     }

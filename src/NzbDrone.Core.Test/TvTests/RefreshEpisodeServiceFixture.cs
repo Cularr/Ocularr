@@ -154,9 +154,9 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = GetEpisodes().OrderBy(v => v.VolumeNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
 
-            episodes[1].AirDateUtc = DateTime.UtcNow.AddDays(-15);
-            episodes[2].AirDateUtc = DateTime.UtcNow.AddDays(-10);
-            episodes[3].AirDateUtc = DateTime.UtcNow.AddDays(1);
+            episodes[1].ReleaseDateUtc = DateTime.UtcNow.AddDays(-15);
+            episodes[2].ReleaseDateUtc = DateTime.UtcNow.AddDays(-10);
+            episodes[3].ReleaseDateUtc = DateTime.UtcNow.AddDays(1);
 
             var existingEpisodes = episodes.Skip(4).ToList();
 
@@ -251,14 +251,14 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_override_empty_airdate_for_direct_to_dvd()
+        public void should_override_empty_releasedate_for_direct_to_dvd()
         {
             var series = GetSeries();
             series.Status = SeriesStatusType.Ended;
 
             var episodes = Builder<Episode>.CreateListOfSize(10)
                                            .All()
-                                           .With(v => v.AirDateUtc = null)
+                                           .With(v => v.ReleaseDateUtc = null)
                                            .BuildListOfNew();
 
             Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
@@ -272,7 +272,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             updateEpisodes.Should().NotBeNull();
             updateEpisodes.Should().NotBeEmpty();
-            updateEpisodes.All(v => v.AirDateUtc.HasValue).Should().BeTrue();
+            updateEpisodes.All(v => v.ReleaseDateUtc.HasValue).Should().BeTrue();
         }
 
         [Test]
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_air_date_when_multiple_episodes_air_on_the_same_day()
+        public void should_update_release_date_when_multiple_episodes_air_on_the_same_day()
         {
             Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
                 .Returns(new List<Episode>());
@@ -304,19 +304,19 @@ namespace NzbDrone.Core.Test.TvTests
             var episodes = Builder<Episode>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.AirDate = now.ToShortDateString())
-                                           .With(e => e.AirDateUtc = now)
+                                           .With(e => e.ReleaseDate = now.ToShortDateString())
+                                           .With(e => e.ReleaseDateUtc = now)
                                            .Build()
                                            .ToList();
 
             Subject.RefreshEpisodeInfo(series, episodes);
 
-            _insertedEpisodes.First().AirDateUtc.Value.ToString("s").Should().Be(episodes.First().AirDateUtc.Value.ToString("s"));
-            _insertedEpisodes.Last().AirDateUtc.Value.ToString("s").Should().Be(episodes.First().AirDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
+            _insertedEpisodes.First().ReleaseDateUtc.Value.ToString("s").Should().Be(episodes.First().ReleaseDateUtc.Value.ToString("s"));
+            _insertedEpisodes.Last().ReleaseDateUtc.Value.ToString("s").Should().Be(episodes.First().ReleaseDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
         }
 
         [Test]
-        public void should_not_update_air_date_when_more_than_three_episodes_air_on_the_same_day()
+        public void should_not_update_release_date_when_more_than_three_episodes_air_on_the_same_day()
         {
             Mocker.GetMock<IEpisodeService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
                 .Returns(new List<Episode>());
@@ -327,14 +327,14 @@ namespace NzbDrone.Core.Test.TvTests
             var episodes = Builder<Episode>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.AirDate = now.ToShortDateString())
-                                           .With(e => e.AirDateUtc = now)
+                                           .With(e => e.ReleaseDate = now.ToShortDateString())
+                                           .With(e => e.ReleaseDateUtc = now)
                                            .Build()
                                            .ToList();
 
             Subject.RefreshEpisodeInfo(series, episodes);
 
-            _insertedEpisodes.Should().OnlyContain(e => e.AirDateUtc.Value.ToString("s") == episodes.First().AirDateUtc.Value.ToString("s"));
+            _insertedEpisodes.Should().OnlyContain(e => e.ReleaseDateUtc.Value.ToString("s") == episodes.First().ReleaseDateUtc.Value.ToString("s"));
         }
 
         [Test]

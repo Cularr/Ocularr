@@ -20,7 +20,7 @@ public class LibraryStatistics
     public int MonitoredEpisodeCount { get; set; }
     public int DownloadedEpisodeCount { get; set; }
     public int MissingEpisodeCount { get; set; }
-    public int UnairedEpisodeCount { get; set; }
+    public int UnreleasedEpisodeCount { get; set; }
     public int EpisodeFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }

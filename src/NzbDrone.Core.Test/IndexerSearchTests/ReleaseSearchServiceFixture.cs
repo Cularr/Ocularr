@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(new List<string>());
         }
 
-        private void WithEpisode(int volumeNumber, int episodeNumber, int? sceneVolumeNumber, int? sceneEpisodeNumber, string airDate = null)
+        private void WithEpisode(int volumeNumber, int episodeNumber, int? sceneVolumeNumber, int? sceneEpisodeNumber, string releaseDate = null)
         {
             var episode = Builder<Episode>.CreateNew()
                 .With(v => v.SeriesId == _xemSeries.Id)
@@ -72,8 +72,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .With(v => v.EpisodeNumber, episodeNumber)
                 .With(v => v.SceneVolumeNumber, sceneVolumeNumber)
                 .With(v => v.SceneEpisodeNumber, sceneEpisodeNumber)
-                .With(v => v.AirDate = airDate ?? $"{2000 + volumeNumber}-{(episodeNumber % 12) + 1:00}-05")
-                .With(v => v.AirDateUtc = DateTime.ParseExact(v.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
+                .With(v => v.ReleaseDate = releaseDate ?? $"{2000 + volumeNumber}-{(episodeNumber % 12) + 1:00}-05")
+                .With(v => v.ReleaseDateUtc = DateTime.ParseExact(v.ReleaseDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
                 .With(v => v.Monitored = true)
                 .Build();
 
@@ -370,7 +370,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[volume1.Count - 1].AirDateUtc = DateTime.UtcNow.AddHours(6);
+            volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddHours(6);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -388,8 +388,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[volume1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
-            var subset = volume1.Where(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)).ToList();
+            volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
+            var subset = volume1.Where(e => e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)).ToList();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -399,15 +399,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_anime_airing_volume_should_search_aired_episodes()
+        public async Task volume_search_for_anime_releasing_volume_should_search_released_episodes()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            volume1[1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
+            volume1[1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -419,15 +419,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_anime_airing_should_search_for_each_monitored_aired_episode()
+        public async Task volume_search_for_anime_releasing_should_search_for_each_monitored_released_episode()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            volume1[volume1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
+            volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -435,11 +435,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
 
-            criteria.Count.Should().Be(volume1.Count(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)));
+            criteria.Count.Should().Be(volume1.Count(e => e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)));
         }
 
         [Test]
-        public async Task volume_search_for_anime_airing_should_not_search_for_unmonitored_episodes()
+        public async Task volume_search_for_anime_releasing_should_not_search_for_unmonitored_episodes()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
@@ -447,8 +447,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            volume1[volume1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
+            volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -460,11 +460,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_anime_should_not_search_for_unaired_episodes()
+        public async Task volume_search_for_anime_should_not_search_for_unreleased_episodes()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemEpisodes.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volumeNumber = 1;
@@ -495,15 +495,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_anime_airing_should_set_isVolumeSearch_flag()
+        public async Task volume_search_for_anime_releasing_should_set_isVolumeSearch_flag()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volume1 = _xemEpisodes.Where(e => e.VolumeNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            volume1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            volume1[volume1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            volume1[0].ReleaseDateUtc = DateTime.UtcNow.AddDays(-1);
+            volume1[volume1.Count - 1].ReleaseDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -552,11 +552,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task volume_search_for_anime_should_not_search_for_unaired_volume()
+        public async Task volume_search_for_anime_should_not_search_for_unreleased_volume()
         {
             WithEpisodes();
             _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemEpisodes.ForEach(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(5));
             _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
 
             var volumeNumber = 1;
@@ -699,7 +699,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             criteria1[0].Year.Should().Be(2005);
 
             criteria2.Count.Should().Be(1);
-            criteria2[0].AirDate.Should().Be(new DateTime(2006, 1, 1));
+            criteria2[0].ReleaseDate.Should().Be(new DateTime(2006, 1, 1));
         }
 
         [Test]

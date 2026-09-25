@@ -17,10 +17,10 @@ public class SeriesResource : RestResource
     public bool Ended => Status == SeriesStatusType.Ended;
     public string? ProfileName { get; set; }
     public string? Overview { get; set; }
-    public DateTime? NextAiring { get; set; }
-    public DateTime? PreviousAiring { get; set; }
+    public DateTime? NextReleasing { get; set; }
+    public DateTime? PreviousReleasing { get; set; }
     public string? Network { get; set; }
-    public string? AirTime { get; set; }
+    public string? ReleaseTime { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
@@ -39,8 +39,8 @@ public class SeriesResource : RestResource
     public int TmdbId { get; set; }
     public HashSet<int>? MalIds { get; set; }
     public HashSet<int>? AniListIds { get; set; }
-    public DateTime? FirstAired { get; set; }
-    public DateTime? LastAired { get; set; }
+    public DateTime? FirstReleased { get; set; }
+    public DateTime? LastReleased { get; set; }
     public SeriesTypes SeriesType { get; set; }
     public string? CleanTitle { get; set; }
     public string? ImdbId { get; set; }
@@ -73,7 +73,7 @@ public static class SeriesResourceMapper
             Status = model.Status,
             Overview = model.Overview,
             Network = model.Network,
-            AirTime = model.AirTime,
+            ReleaseTime = model.ReleaseTime,
             Images = model.Images.JsonClone(),
             Volumes = model.Volumes.ToResource(includeVolumeImages),
             Year = model.Year,
@@ -92,8 +92,8 @@ public static class SeriesResourceMapper
             TmdbId = model.TmdbId,
             MalIds = model.MalIds,
             AniListIds = model.AniListIds,
-            FirstAired = model.FirstAired,
-            LastAired = model.LastAired,
+            FirstReleased = model.FirstReleased,
+            LastReleased = model.LastReleased,
             SeriesType = model.SeriesType,
             CleanTitle = model.CleanTitle,
             ImdbId = model.ImdbId,
@@ -117,7 +117,7 @@ public static class SeriesResourceMapper
             Status = resource.Status,
             Overview = resource.Overview,
             Network = resource.Network,
-            AirTime = resource.AirTime,
+            ReleaseTime = resource.ReleaseTime,
             Images = resource.Images,
             Volumes = resource.Volumes?.ToModel() ?? new List<Volume>(),
             Year = resource.Year,
@@ -135,7 +135,7 @@ public static class SeriesResourceMapper
             TmdbId = resource.TmdbId,
             MalIds = resource.MalIds,
             AniListIds = resource.AniListIds,
-            FirstAired = resource.FirstAired,
+            FirstReleased = resource.FirstReleased,
             SeriesType = resource.SeriesType,
             CleanTitle = resource.CleanTitle,
             ImdbId = resource.ImdbId,

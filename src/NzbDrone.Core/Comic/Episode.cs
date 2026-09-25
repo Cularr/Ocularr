@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Comic
             Images = new List<MediaCover.MediaCover>();
         }
 
-        public const string AIR_DATE_FORMAT = "yyyy-MM-dd";
+        public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
 
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
@@ -21,17 +21,17 @@ namespace NzbDrone.Core.Comic
         public int VolumeNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string Title { get; set; }
-        public string AirDate { get; set; }
-        public DateTime? AirDateUtc { get; set; }
+        public string ReleaseDate { get; set; }
+        public DateTime? ReleaseDateUtc { get; set; }
         public string Overview { get; set; }
         public bool Monitored { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
         public int? SceneAbsoluteEpisodeNumber { get; set; }
         public int? SceneVolumeNumber { get; set; }
         public int? SceneEpisodeNumber { get; set; }
-        public int? AiredAfterVolumeNumber { get; set; }
-        public int? AiredBeforeVolumeNumber { get; set; }
-        public int? AiredBeforeEpisodeNumber { get; set; }
+        public int? ReleasedAfterVolumeNumber { get; set; }
+        public int? ReleasedBeforeVolumeNumber { get; set; }
+        public int? ReleasedBeforeEpisodeNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }

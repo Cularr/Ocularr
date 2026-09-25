@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex AbsoluteEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
                                                                     RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex AirDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        public static readonly Regex ReleaseDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -599,9 +599,9 @@ namespace NzbDrone.Core.Organizer
 
         private void AddEpisodeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes)
         {
-            if (!episodes.First().AirDate.IsNullOrWhiteSpace())
+            if (!episodes.First().ReleaseDate.IsNullOrWhiteSpace())
             {
-                tokenHandlers["{Air Date}"] = m => episodes.First().AirDate.Replace('-', ' ');
+                tokenHandlers["{Air Date}"] = m => episodes.First().ReleaseDate.Replace('-', ' ');
             }
             else
             {
@@ -1004,7 +1004,7 @@ namespace NzbDrone.Core.Organizer
                     return true;
                 }
 
-                if (AirDateRegex.IsMatch(pattern))
+                if (ReleaseDateRegex.IsMatch(pattern))
                 {
                     return true;
                 }

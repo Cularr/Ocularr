@@ -6,8 +6,8 @@ namespace Sonarr.Api.V5.Series;
 
 public class VolumeStatisticsResource
 {
-    public DateTime? NextAiring { get; set; }
-    public DateTime? PreviousAiring { get; set; }
+    public DateTime? NextReleasing { get; set; }
+    public DateTime? PreviousReleasing { get; set; }
     public int EpisodeFileCount { get; set; }
     public int EpisodeCount { get; set; }
     public int TotalEpisodeCount { get; set; }
@@ -37,8 +37,8 @@ public static class VolumeStatisticsResourceMapper
     {
         return new VolumeStatisticsResource
         {
-            NextAiring = model.NextAiring,
-            PreviousAiring = model.PreviousAiring,
+            NextReleasing = model.NextReleasing,
+            PreviousReleasing = model.PreviousReleasing,
             EpisodeFileCount = model.EpisodeFileCount,
             EpisodeCount = model.EpisodeCount,
             TotalEpisodeCount = model.TotalEpisodeCount,

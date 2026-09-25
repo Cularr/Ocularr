@@ -62,7 +62,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.SeriesType == SeriesTypes.Daily)
             {
-                if (string.IsNullOrWhiteSpace(episode.AirDate))
+                if (string.IsNullOrWhiteSpace(episode.ReleaseDate))
                 {
                     _logger.Error("Daily episode is missing an air date. Try refreshing the series info.");
                     throw new SearchFailedException("Air date is missing");
@@ -353,9 +353,9 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchDaily(Series series, Episode episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var airDate = DateTime.ParseExact(episode.AirDate, Episode.AIR_DATE_FORMAT, CultureInfo.InvariantCulture);
+            var releaseDate = DateTime.ParseExact(episode.ReleaseDate, Episode.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture);
             var searchSpec = Get<DailyEpisodeSearchCriteria>(series, new List<Episode> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.AirDate = airDate;
+            searchSpec.ReleaseDate = releaseDate;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
@@ -412,17 +412,17 @@ namespace NzbDrone.Core.IndexerSearch
             var downloadDecisions = new List<DownloadDecision>();
 
             // Episode needs to be monitored if it's not an interactive search
-            // and Ensure episode has an airdate and has already aired
+            // and Ensure episode has an releasedate and has already released
             var episodesToSearch = episodes
                 .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.AirDateUtc.HasValue && ep.AirDateUtc.Value.Before(DateTime.UtcNow))
+                .Where(ep => ep.ReleaseDateUtc.HasValue && ep.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
                 .ToList();
 
             var volumeEpisodes = episodes.Select(e => e.VolumeNumber).Distinct()
                 .SelectMany(volumeNumber => _episodeService.GetEpisodesByVolume(series.Id, volumeNumber))
                 .ToList();
 
-            var allEpisodesAiredOrAiringSoon = volumeEpisodes.All(ep => ep.AirDateUtc.HasValue && !ep.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
+            var allEpisodesReleasedOrReleasingSoon = volumeEpisodes.All(ep => ep.ReleaseDateUtc.HasValue && !ep.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
             var volumeMappings = GetSceneVolumeMappings(series, episodesToSearch);
 
@@ -452,7 +452,7 @@ namespace NzbDrone.Core.IndexerSearch
                 downloadDecisions.AddRange(decisions);
             }
 
-            foreach (var episode in episodesToSearch.Where(ep => !allEpisodesAiredOrAiringSoon))
+            foreach (var episode in episodesToSearch.Where(ep => !allEpisodesReleasedOrReleasingSoon))
             {
                 downloadDecisions.AddRange(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
             }
@@ -465,13 +465,13 @@ namespace NzbDrone.Core.IndexerSearch
             var downloadDecisions = new List<DownloadDecision>();
 
             // Episode needs to be monitored if it's not an interactive search
-            // and Ensure episode has an airdate
+            // and Ensure episode has an releasedate
             var episodesToSearch = episodes
                 .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.AirDate.IsNotNullOrWhiteSpace())
+                .Where(ep => ep.ReleaseDate.IsNotNullOrWhiteSpace())
                 .ToList();
 
-            foreach (var yearGroup in episodesToSearch.GroupBy(v => DateTime.ParseExact(v.AirDate, Episode.AIR_DATE_FORMAT, CultureInfo.InvariantCulture).Year))
+            foreach (var yearGroup in episodesToSearch.GroupBy(v => DateTime.ParseExact(v.ReleaseDate, Episode.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture).Year))
             {
                 var yearEpisodes = yearGroup.ToList();
 

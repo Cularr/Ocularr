@@ -44,8 +44,8 @@ namespace NzbDrone.Core.IndexerSearch
                 var episodes = _episodeService.GetEpisodeBySeries(series.Id)
                     .Where(e => e.Monitored &&
                                 !e.HasFile &&
-                                e.AirDateUtc.HasValue &&
-                                e.AirDateUtc.Value.Before(DateTime.UtcNow))
+                                e.ReleaseDateUtc.HasValue &&
+                                e.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
                     .ToList();
 
                 foreach (var episode in episodes)

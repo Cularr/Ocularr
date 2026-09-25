@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Comic
 
         public List<Episode> Find(int seriesId, string date)
         {
-            return Query(s => s.SeriesId == seriesId && s.AirDate == date).ToList();
+            return Query(s => s.SeriesId == seriesId && s.ReleaseDate == date).ToList();
         }
 
         public List<Episode> GetEpisodes(int seriesId)
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Comic
 
         public List<Episode> EpisodesBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
-            var builder = Builder().Where<Episode>(rg => rg.AirDateUtc >= startDate && rg.AirDateUtc <= endDate);
+            var builder = Builder().Where<Episode>(rg => rg.ReleaseDateUtc >= startDate && rg.ReleaseDateUtc <= endDate);
 
             if (!includeSpecials)
             {
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Comic
             }
             else if (monitor == MonitorTypes.Future)
             {
-                predicate = "\"VolumeNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @now)";
+                predicate = "\"VolumeNumber\" > 0 AND (\"ReleaseDateUtc\" IS NULL OR \"ReleaseDateUtc\" >= @now)";
                 parameters.Add("now", DateTime.UtcNow);
             }
             else if (monitor == MonitorTypes.Missing)
@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Comic
             }
             else if (monitor == MonitorTypes.Recent)
             {
-                predicate = "\"VolumeNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @cutoff)";
+                predicate = "\"VolumeNumber\" > 0 AND (\"ReleaseDateUtc\" IS NULL OR \"ReleaseDateUtc\" >= @cutoff)";
                 parameters.Add("cutoff", DateTime.UtcNow.AddDays(-90));
             }
             else
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Comic
                 .Join<Episode, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Episode>(f => f.EpisodeFileId == 0)
                 .Where<Episode>(f => f.VolumeNumber >= startingVolumeNumber)
-                .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
+                .Where(BuildReleaseDateUtcCutoffWhereClause(currentTime));
 
             if (seriesTags is { Count: > 0 })
             {
@@ -303,15 +303,15 @@ namespace NzbDrone.Core.Comic
             return builder;
         }
 
-        private string BuildAirDateUtcCutoffWhereClause(DateTime currentTime)
+        private string BuildReleaseDateUtcCutoffWhereClause(DateTime currentTime)
         {
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                return string.Format("\"Episodes\".\"AirDateUtc\" + make_interval(mins => \"Series\".\"Runtime\") <= '{0}'",
+                return string.Format("\"Episodes\".\"ReleaseDateUtc\" + make_interval(mins => \"Series\".\"Runtime\") <= '{0}'",
                                      currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
             }
 
-            return string.Format("datetime(strftime('%s', \"Episodes\".\"AirDateUtc\") + \"Series\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
+            return string.Format("datetime(strftime('%s', \"Episodes\".\"ReleaseDateUtc\") + \"Series\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
@@ -409,9 +409,9 @@ namespace NzbDrone.Core.Comic
             conn.Execute($"UPDATE \"Episodes\" SET \"Monitored\" = @monitored WHERE {whereClause} AND \"Monitored\" <> @monitored", p, tran);
         }
 
-        private Episode FindOneByAirDate(int seriesId, string date)
+        private Episode FindOneByReleaseDate(int seriesId, string date)
         {
-            var episodes = Query(s => s.SeriesId == seriesId && s.AirDate == date).ToList();
+            var episodes = Query(s => s.SeriesId == seriesId && s.ReleaseDate == date).ToList();
 
             if (!episodes.Any())
             {

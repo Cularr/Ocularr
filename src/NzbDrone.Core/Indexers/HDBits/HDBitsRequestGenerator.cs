@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(query, searchCriteria))
             {
-                query.Search = searchCriteria.AirDate.ToString("yyyy-MM-dd");
+                query.Search = searchCriteria.ReleaseDate.ToString("yyyy-MM-dd");
 
                 pageableRequests.Add(GetRequest(query));
             }

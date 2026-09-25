@@ -21,7 +21,7 @@ public class StatisticsResource : RestResource
     public int MonitoredEpisodeCount { get; set; }
     public int DownloadedEpisodeCount { get; set; }
     public int MissingEpisodeCount { get; set; }
-    public int UnairedEpisodeCount { get; set; }
+    public int UnreleasedEpisodeCount { get; set; }
     public int EpisodeFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
@@ -51,7 +51,7 @@ public static class StatisticsResourceMapper
             MonitoredEpisodeCount = model.MonitoredEpisodeCount,
             DownloadedEpisodeCount = model.DownloadedEpisodeCount,
             MissingEpisodeCount = model.MissingEpisodeCount,
-            UnairedEpisodeCount = model.UnairedEpisodeCount,
+            UnreleasedEpisodeCount = model.UnreleasedEpisodeCount,
             EpisodeFileCount = model.EpisodeFileCount,
             SizeOnDisk = model.SizeOnDisk,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),

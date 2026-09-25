@@ -10,7 +10,7 @@ public class ParsedEpisodeInfoResource
     public string? ReleaseHash { get; set; }
     public bool FullVolume { get; set; }
     public int? VolumeNumber { get; set; }
-    public string? AirDate { get; set; }
+    public string? ReleaseDate { get; set; }
     public string? SeriesTitle { get; set; }
     public int[] EpisodeNumbers { get; set; } = [];
     public int[] AbsoluteEpisodeNumbers { get; set; } = [];
@@ -31,7 +31,7 @@ public static class ParsedEpisodeInfoResourceMapper
             ReleaseHash = parsedEpisodeInfo.ReleaseHash,
             FullVolume = parsedEpisodeInfo.FullVolume,
             VolumeNumber = parsedEpisodeInfo.VolumeNumber,
-            AirDate = parsedEpisodeInfo.AirDate,
+            ReleaseDate = parsedEpisodeInfo.ReleaseDate,
             SeriesTitle = parsedEpisodeInfo.SeriesTitle,
             EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
             AbsoluteEpisodeNumbers = parsedEpisodeInfo.AbsoluteEpisodeNumbers,

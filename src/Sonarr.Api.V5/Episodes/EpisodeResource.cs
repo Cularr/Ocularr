@@ -16,8 +16,8 @@ namespace Sonarr.Api.V5.Episodes
         public int VolumeNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string? Title { get; set; }
-        public string? AirDate { get; set; }
-        public DateTime? AirDateUtc { get; set; }
+        public string? ReleaseDate { get; set; }
+        public DateTime? ReleaseDateUtc { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public int Runtime { get; set; }
         public string? FinaleType { get; set; }
@@ -55,8 +55,8 @@ namespace Sonarr.Api.V5.Episodes
                 VolumeNumber = model.VolumeNumber,
                 EpisodeNumber = model.EpisodeNumber,
                 Title = model.Title,
-                AirDate = model.AirDate,
-                AirDateUtc = model.AirDateUtc,
+                ReleaseDate = model.ReleaseDate,
+                ReleaseDateUtc = model.ReleaseDateUtc,
                 Runtime = model.Runtime,
                 FinaleType = model.FinaleType,
                 Overview = model.Overview,

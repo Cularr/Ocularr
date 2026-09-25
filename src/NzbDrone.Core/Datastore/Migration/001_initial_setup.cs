@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("CleanTitle").AsString()
                 .WithColumn("Status").AsInt32()
                 .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("AirTime").AsString().Nullable()
+                .WithColumn("ReleaseTime").AsString().Nullable()
                 .WithColumn("Images").AsString()
                 .WithColumn("Path").AsString()
                 .WithColumn("Monitored").AsBoolean()
@@ -38,8 +38,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Network").AsString().Nullable()
                 .WithColumn("CustomStartDate").AsDateTime().Nullable()
                 .WithColumn("UseSceneNumbering").AsBoolean()
-                .WithColumn("FirstAired").AsDateTime().Nullable()
-                .WithColumn("NextAiring").AsDateTime().Nullable();
+                .WithColumn("FirstReleased").AsDateTime().Nullable()
+                .WithColumn("NextReleasing").AsDateTime().Nullable();
 
             Create.TableForModel("Volumes")
                 .WithColumn("SeriesId").AsInt32()
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Ignored").AsBoolean().Nullable()
                 .WithColumn("EpisodeFileId").AsInt32().Nullable()
-                .WithColumn("AirDate").AsDateTime().Nullable()
+                .WithColumn("ReleaseDate").AsDateTime().Nullable()
                 .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("SceneAbsoluteEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("SceneVolumeNumber").AsInt32().Nullable()

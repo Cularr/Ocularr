@@ -295,11 +295,11 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
     private void LinkSeriesStatistics(SeriesResource resource, SeriesStatistics seriesStatistics)
     {
-        // Only set last aired from statistics if it's missing from the series itself
-        resource.LastAired ??= seriesStatistics.LastAired;
+        // Only set last released from statistics if it's missing from the series itself
+        resource.LastReleased ??= seriesStatistics.LastReleased;
 
-        resource.PreviousAiring = seriesStatistics.PreviousAiring;
-        resource.NextAiring = seriesStatistics.NextAiring;
+        resource.PreviousReleasing = seriesStatistics.PreviousReleasing;
+        resource.NextReleasing = seriesStatistics.NextReleasing;
         resource.Statistics = seriesStatistics.ToResource(resource.Volumes);
 
         if (seriesStatistics.VolumeStatistics != null)

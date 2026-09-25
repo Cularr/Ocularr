@@ -49,14 +49,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int volumeNumber = 1)
+    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int episodeFileId = 0, int volumeNumber = 1)
     {
         var episode = Builder<Episode>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
                                       .With(e => e.VolumeNumber = volumeNumber)
                                       .With(e => e.EpisodeNumber = _nextEpisodeNumber++)
                                       .With(e => e.Monitored = monitored)
-                                      .With(e => e.AirDateUtc = airDateUtc)
+                                      .With(e => e.ReleaseDateUtc = releaseDateUtc)
                                       .With(e => e.EpisodeFileId = episodeFileId)
                                       .BuildNew();
 
@@ -119,7 +119,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.MonitoredEpisodeCount.Should().Be(0);
         stats.DownloadedEpisodeCount.Should().Be(0);
         stats.MissingEpisodeCount.Should().Be(0);
-        stats.UnairedEpisodeCount.Should().Be(0);
+        stats.UnreleasedEpisodeCount.Should().Be(0);
         stats.EpisodeFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
@@ -163,16 +163,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     [Test]
     public void should_count_completed_series()
     {
-        var aired = DateTime.UtcNow.AddDays(-5);
-        var unaired = DateTime.UtcNow.AddDays(5);
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
 
         var completeSeries = GivenSeries();
         var incompleteSeries = GivenSeries();
         GivenSeries();
 
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(incompleteSeries.Id, monitored: true, airDateUtc: aired);
+        GivenEpisode(completeSeries.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1);
+        GivenEpisode(completeSeries.Id, monitored: true, releaseDateUtc: unreleased);
+        GivenEpisode(incompleteSeries.Id, monitored: true, releaseDateUtc: released);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -184,11 +184,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     public void should_count_volumes_excluding_specials()
     {
         var series = GivenSeries();
-        var aired = DateTime.UtcNow.AddDays(-5);
+        var released = DateTime.UtcNow.AddDays(-5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, volumeNumber: 0);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, volumeNumber: 1);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, volumeNumber: 2);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1, volumeNumber: 0);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1, volumeNumber: 1);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -200,14 +200,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     public void should_count_episodes()
     {
         var series = GivenSeries();
-        var aired = DateTime.UtcNow.AddDays(-5);
-        var unaired = DateTime.UtcNow.AddDays(5);
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(series.Id, monitored: false, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: null);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: released, episodeFileId: 1);
+        GivenEpisode(series.Id, monitored: false, releaseDateUtc: released);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: unreleased);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: null);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -215,20 +215,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.MonitoredEpisodeCount.Should().Be(4);
         stats.DownloadedEpisodeCount.Should().Be(1);
         stats.MissingEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(2);
+        stats.UnreleasedEpisodeCount.Should().Be(2);
     }
 
     [Test]
-    public void should_not_count_unaired_episode_with_file_as_unaired()
+    public void should_not_count_unreleased_episode_with_file_as_unreleased()
     {
         var series = GivenSeries();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(5), episodeFileId: 1);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(5), episodeFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(0);
+        stats.UnreleasedEpisodeCount.Should().Be(0);
     }
 
     [Test]
@@ -236,7 +236,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries(monitored: false);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -249,7 +249,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var series = GivenSeries();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5), episodeFileId: 1);
+        GivenEpisode(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), episodeFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -320,8 +320,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
         var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisode(series1.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
-        GivenEpisode(series2.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenEpisode(series1.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenEpisode(series2.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
 
         GivenEpisodeFile(series1.Id, 100, Quality.HDTV720p);
         GivenEpisodeFile(series2.Id, 200, Quality.Bluray1080p);

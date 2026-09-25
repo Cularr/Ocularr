@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.GetEpisodeBySeries(_series.Id))
                   .Returns(Builder<Episode>.CreateListOfSize(2)
                                            .All()
-                                           .With(e => e.AirDateUtc = DateTime.Today.AddDays(-100))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
                                            .Build()
                                            .ToList());
         }
@@ -64,15 +64,15 @@ namespace NzbDrone.Core.Test.TvTests
             _series.LastInfoSync = DateTime.UtcNow.AddMinutes(-30);
         }
 
-        private void GivenRecentlyAired()
+        private void GivenRecentlyReleased()
         {
             Mocker.GetMock<IEpisodeService>()
                               .Setup(s => s.GetEpisodeBySeries(_series.Id))
                               .Returns(Builder<Episode>.CreateListOfSize(2)
                                                        .TheFirst(1)
-                                                       .With(e => e.AirDateUtc = DateTime.Today.AddDays(-7))
+                                                       .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-7))
                                                        .TheLast(1)
-                                                       .With(e => e.AirDateUtc = DateTime.Today.AddDays(-100))
+                                                       .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-100))
                                                        .Build()
                                                        .ToList());
         }
@@ -112,18 +112,18 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_return_true_if_episode_aired_in_last_30_days()
+        public void should_return_true_if_episode_released_in_last_30_days()
         {
             GivenSeriesIsEnded();
             GivenSeriesLastRefreshedYesterday();
 
-            GivenRecentlyAired();
+            GivenRecentlyReleased();
 
             Subject.ShouldRefresh(_series).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_when_recently_refreshed_ended_show_has_not_aired_for_30_days()
+        public void should_return_false_when_recently_refreshed_ended_show_has_not_released_for_30_days()
         {
             GivenSeriesIsEnded();
             GivenSeriesLastRefreshedYesterday();
@@ -132,12 +132,12 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_return_false_when_recently_refreshed_ended_show_aired_in_last_30_days()
+        public void should_return_false_when_recently_refreshed_ended_show_released_in_last_30_days()
         {
             GivenSeriesIsEnded();
             GivenSeriesLastRefreshedRecently();
 
-            GivenRecentlyAired();
+            GivenRecentlyReleased();
 
             Subject.ShouldRefresh(_series).Should().BeFalse();
         }

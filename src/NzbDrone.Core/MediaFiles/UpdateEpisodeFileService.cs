@@ -46,23 +46,23 @@ namespace NzbDrone.Core.MediaFiles
         private bool ChangeFileDate(EpisodeFile episodeFile, Series series, List<Episode> episodes)
         {
             var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
-            var airDateUtc = episodes.First().AirDateUtc;
+            var releaseDateUtc = episodes.First().ReleaseDateUtc;
 
-            if (!airDateUtc.HasValue)
+            if (!releaseDateUtc.HasValue)
             {
                 return false;
             }
 
             return _configService.FileDate switch
             {
-                FileDateType.LocalAirDate =>
-                    ChangeFileDateToLocalDate(episodeFilePath, airDateUtc.Value.ToLocalTime()),
+                FileDateType.LocalReleaseDate =>
+                    ChangeFileDateToLocalDate(episodeFilePath, releaseDateUtc.Value.ToLocalTime()),
 
                 // Intentionally pass UTC as local per user preference
-                FileDateType.UtcAirDate =>
+                FileDateType.UtcReleaseDate =>
                     ChangeFileDateToLocalDate(
                         episodeFilePath,
-                        DateTime.SpecifyKind(airDateUtc.Value, DateTimeKind.Local)),
+                        DateTime.SpecifyKind(releaseDateUtc.Value, DateTimeKind.Local)),
 
                 _ => false,
             };
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (OsInfo.IsNotWindows && localDate.ToUniversalTime() < DateTimeExtensions.EpochTime)
             {
-                _logger.Debug("Setting date of file to 1970-01-01 as actual airdate is before that time and will not be set properly");
+                _logger.Debug("Setting date of file to 1970-01-01 as actual releasedate is before that time and will not be set properly");
                 localDate = DateTimeExtensions.EpochTime.ToLocalTime();
             }
 

@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _series.Id = Db.Insert(_series).Id;
         }
 
-        private Episode GivenEpisode(int volumeNumber, int episodeNumber, bool hasFile, DateTime? airDateUtc, bool monitored = false)
+        private Episode GivenEpisode(int volumeNumber, int episodeNumber, bool hasFile, DateTime? releaseDateUtc, bool monitored = false)
         {
             var episode = Builder<Episode>.CreateNew()
                                           .With(e => e.Id = 0)
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                           .With(e => e.VolumeNumber = volumeNumber)
                                           .With(e => e.EpisodeNumber = episodeNumber)
                                           .With(e => e.EpisodeFileId = hasFile ? 1 : 0)
-                                          .With(e => e.AirDateUtc = airDateUtc)
+                                          .With(e => e.ReleaseDateUtc = releaseDateUtc)
                                           .With(e => e.Monitored = monitored)
                                           .Build();
 
@@ -50,14 +50,14 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         public void should_monitor_all_regular_episodes_and_unmonitor_specials_for_all()
         {
             var special = GivenEpisode(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var aired = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var released = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1));
             var withFile = GivenEpisode(2, 1, true, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_series.Id, MonitorTypes.All, 1, 2);
 
             var monitored = MonitoredByEpisodeId();
             monitored[special.Id].Should().BeFalse();
-            monitored[aired.Id].Should().BeTrue();
+            monitored[released.Id].Should().BeTrue();
             monitored[withFile.Id].Should().BeTrue();
         }
 
@@ -103,14 +103,14 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_monitor_future_and_tba_episodes_for_future()
         {
-            var aired = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var released = GivenEpisode(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
             var future = GivenEpisode(1, 2, false, DateTime.UtcNow.AddDays(7));
             var tba = GivenEpisode(1, 3, false, null);
 
             Subject.SetMonitored(_series.Id, MonitorTypes.Future, 1, 1);
 
             var monitored = MonitoredByEpisodeId();
-            monitored[aired.Id].Should().BeFalse();
+            monitored[released.Id].Should().BeFalse();
             monitored[future.Id].Should().BeTrue();
             monitored[tba.Id].Should().BeTrue();
         }

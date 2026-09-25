@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void Setup()
         {
             _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
-                                                           .With(p => p.AirDate = null)
+                                                           .With(p => p.ReleaseDate = null)
                                                            .Build();
 
             _series = Builder<Series>.CreateNew()
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         private void GivenDailyParsedEpisodeInfo()
         {
-            _parsedEpisodeInfo.AirDate = "2018-05-21";
+            _parsedEpisodeInfo.ReleaseDate = "2018-05-21";
         }
 
         private void GivenDailySeries()

@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
                                           .With(e => e.EpisodeFileId = 0)
                                           .With(e => e.Monitored = false)
                                           .With(e => e.SeriesId = _series.Id)
-                                          .With(e => e.AirDateUtc = DateTime.Today.AddDays(5))
+                                          .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(5))
                                           .BuildNew();
 
             _episodeFile = Builder<EpisodeFile>.CreateNew()
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
         private void GivenOldEpisode()
         {
-            _episode.AirDateUtc = DateTime.Now.AddSeconds(-10);
+            _episode.ReleaseDateUtc = DateTime.Now.AddSeconds(-10);
         }
 
         private void GivenMonitoredEpisode()
@@ -78,12 +78,12 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextAiring.Should().BeCloseTo(_episode.AirDateUtc.Value, TimeSpan.FromMilliseconds(1000));
-            stats.First().PreviousAiring.Should().NotHaveValue();
+            stats.First().NextReleasing.Should().BeCloseTo(_episode.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().PreviousReleasing.Should().NotHaveValue();
         }
 
         [Test]
-        public void should_not_have_next_airing_for_episode_with_file()
+        public void should_not_have_next_releasing_for_episode_with_file()
         {
             GivenEpisodeWithFile();
             GivenEpisode();
@@ -91,11 +91,11 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextAiring.Should().NotHaveValue();
+            stats.First().NextReleasing.Should().NotHaveValue();
         }
 
         [Test]
-        public void should_have_previous_airing_for_old_episode_without_file_monitored()
+        public void should_have_previous_releasing_for_old_episode_without_file_monitored()
         {
             GivenMonitoredEpisode();
             GivenOldEpisode();
@@ -104,12 +104,12 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextAiring.Should().NotHaveValue();
-            stats.First().PreviousAiring.Should().BeCloseTo(_episode.AirDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().NextReleasing.Should().NotHaveValue();
+            stats.First().PreviousReleasing.Should().BeCloseTo(_episode.ReleaseDateUtc.Value, TimeSpan.FromMilliseconds(1000));
         }
 
         [Test]
-        public void should_not_have_previous_airing_for_old_episode_without_file_unmonitored()
+        public void should_not_have_previous_releasing_for_old_episode_without_file_unmonitored()
         {
             GivenOldEpisode();
             GivenEpisode();
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextAiring.Should().NotHaveValue();
-            stats.First().PreviousAiring.Should().NotHaveValue();
+            stats.First().NextReleasing.Should().NotHaveValue();
+            stats.First().PreviousReleasing.Should().NotHaveValue();
         }
 
         [Test]

@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                               {
                                   Page = 1,
                                   PageSize = 10,
-                                  SortKey = "AirDate",
+                                  SortKey = "ReleaseDate",
                                   SortDirection = SortDirection.Ascending
                               };
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
                                            .With(e => e.EpisodeFileId = 0)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
                                            .With(e => e.EpisodeFileId = 0)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
@@ -75,18 +75,18 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            var unairedEpisodes           = Builder<Episode>.CreateListOfSize(1)
+            var unreleasedEpisodes           = Builder<Episode>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
                                            .With(e => e.EpisodeFileId = 0)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
                                            .Build();
 
             Db.InsertMany(monitoredSeriesEpisodes);
             Db.InsertMany(unmonitoredSeriesEpisodes);
-            Db.InsertMany(unairedEpisodes);
+            Db.InsertMany(unreleasedEpisodes);
         }
 
         private void GivenMonitoredFilterExpression()
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_not_return_unaired()
+        public void should_not_return_unreleased()
         {
             var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
 
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                                .With(e => e.Id = 0)
                                                .With(e => e.SeriesId = _monitoredSeries.Id)
                                                .With(e => e.EpisodeFileId = 0)
-                                               .With(e => e.AirDateUtc = DateTime.Now.AddMinutes(-15))
+                                               .With(e => e.ReleaseDateUtc = DateTime.Now.AddMinutes(-15))
                                                .With(e => e.Monitored = true)
                                                .Build();
 

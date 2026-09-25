@@ -53,14 +53,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             var episodes = localEpisode.Episodes;
             var firstEpisode = episodes.First();
             var episodesInVolume = _episodeService.GetEpisodesByVolume(firstEpisode.SeriesId, firstEpisode.EpisodeNumber);
-            var allEpisodesOnTheSameDay = firstEpisode.AirDateUtc.HasValue && episodes.All(e =>
-                                              !e.AirDateUtc.HasValue ||
-                                              e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value);
+            var allEpisodesOnTheSameDay = firstEpisode.ReleaseDateUtc.HasValue && episodes.All(e =>
+                                              !e.ReleaseDateUtc.HasValue ||
+                                              e.ReleaseDateUtc.Value == firstEpisode.ReleaseDateUtc.Value);
 
             if (episodeTitleRequired == EpisodeTitleRequiredType.BulkVolumeReleases &&
                 allEpisodesOnTheSameDay &&
-                episodesInVolume.Count(e => !e.AirDateUtc.HasValue ||
-                                            e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value) < 4)
+                episodesInVolume.Count(e => !e.ReleaseDateUtc.HasValue ||
+                                            e.ReleaseDateUtc.Value == firstEpisode.ReleaseDateUtc.Value) < 4)
             {
                 _logger.Debug("Episode title only required for bulk volume releases");
                 return ImportSpecDecision.Accept();
@@ -68,27 +68,27 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             foreach (var episode in episodes)
             {
-                var airDateUtc = episode.AirDateUtc;
+                var releaseDateUtc = episode.ReleaseDateUtc;
                 var title = episode.Title;
 
-                if (airDateUtc.HasValue && airDateUtc.Value.Before(DateTime.UtcNow.AddHours(-48)))
+                if (releaseDateUtc.HasValue && releaseDateUtc.Value.Before(DateTime.UtcNow.AddHours(-48)))
                 {
-                    _logger.Debug("Episode aired more than 48 hours ago");
+                    _logger.Debug("Episode released more than 48 hours ago");
                     continue;
                 }
 
                 if (title.IsNullOrWhiteSpace())
                 {
-                    _logger.Debug("Episode does not have a title and recently aired");
+                    _logger.Debug("Episode does not have a title and recently released");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Episode does not have a title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Episode does not have a title and recently released");
                 }
 
                 if (title.Equals("TBA"))
                 {
-                    _logger.Debug("Episode has a TBA title and recently aired");
+                    _logger.Debug("Episode has a TBA title and recently released");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Episode has a TBA title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Episode has a TBA title and recently released");
                 }
             }
 

@@ -44,12 +44,12 @@ public class CutoffController : EpisodeControllerWithSignalR
         var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "episodes.airDateUtc",
+                "episodes.releaseDateUtc",
                 "episodes.lastSearchTime",
                 "series.sortTitle",
                 "quality"
             },
-            "episodes.airDateUtc",
+            "episodes.releaseDateUtc",
             SortDirection.Ascending);
 
         if (monitored)

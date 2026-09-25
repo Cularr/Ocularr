@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
 
                     var details = new XElement("video");
                     details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.VolumeNumber, episode.EpisodeNumber, episode.Title)));
-                    details.Add(new XElement("year", episode.AirDate));
+                    details.Add(new XElement("year", episode.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
                     var actors = string.Join(" , ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, series.Actors.Count)));
                     details.Add(new XElement("actors", actors));

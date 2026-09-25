@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         private Series _unmonitoredSeries;
         private PagingSpec<Episode> _pagingSpec;
         private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
-        private List<Episode> _unairedEpisodes;
+        private List<Episode> _unreleasedEpisodes;
 
         [SetUp]
         public void Setup()
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                               {
                                   Page = 1,
                                   PageSize = 10,
-                                  SortKey = "AirDate",
+                                  SortKey = "ReleaseDate",
                                   SortDirection = SortDirection.Ascending
                               };
 
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
                                            .TheFirst(1)
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityRawHDLanguageUnmet.Id)
                                            .TheFirst(1)
@@ -124,11 +124,11 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.VolumeNumber = 0)
                                            .Build();
 
-            _unairedEpisodes             = Builder<Episode>.CreateListOfSize(1)
+            _unreleasedEpisodes             = Builder<Episode>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(5))
+                                           .With(e => e.ReleaseDateUtc = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
                                            .Build()
@@ -182,9 +182,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        public void should_contain_unaired_episodes_if_file_does_not_meet_cutoff()
+        public void should_contain_unreleased_episodes_if_file_does_not_meet_cutoff()
         {
-            Db.InsertMany(_unairedEpisodes);
+            Db.InsertMany(_unreleasedEpisodes);
 
             GivenMonitoredFilterExpression();
 
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             {
                 Page = 1,
                 PageSize = 10,
-                SortKey = "AirDate",
+                SortKey = "ReleaseDate",
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Series.Monitored == true);

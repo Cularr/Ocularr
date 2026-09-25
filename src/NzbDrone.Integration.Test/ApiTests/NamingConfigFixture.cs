@@ -63,7 +63,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        public void should_get_bad_request_if_daily_format_doesnt_contain_volume_and_episode_or_air_date()
+        public void should_get_bad_request_if_daily_format_doesnt_contain_volume_and_episode_or_release_date()
         {
             var config = NamingConfig.GetSingle();
             config.RenameEpisodes = true;

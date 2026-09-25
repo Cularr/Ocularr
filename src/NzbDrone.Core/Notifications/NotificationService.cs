@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Notifications
             {
                 var episode = episodes.First();
 
-                return $"{series.Title} - {episode.AirDate} - {episode.Title} [{qualityString}]";
+                return $"{series.Title} - {episode.ReleaseDate} - {episode.Title} [{qualityString}]";
             }
 
             var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));

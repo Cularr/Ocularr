@@ -40,7 +40,7 @@ public enum DownloadRejectionReason
     Blocklisted,
     CustomFormatMinimumScore,
     MinimumFreeSpace,
-    FullVolumeNotAired,
+    FullVolumeNotReleased,
     MaximumSizeExceeded,
     MinimumAge,
     MaximumAge,
@@ -76,5 +76,5 @@ public enum DownloadRejectionReason
     DiskCustomFormatScoreIncrement,
     DiskUpgradesNotAllowed,
     DiskNotUpgrade,
-    BeforeAirDate
+    BeforeReleaseDate
 }

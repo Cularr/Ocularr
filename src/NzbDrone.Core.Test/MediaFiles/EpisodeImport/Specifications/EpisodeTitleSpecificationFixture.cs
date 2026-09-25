@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             var episodes = Builder<Episode>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.AirDateUtc = DateTime.UtcNow)
+                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                                            .Build()
                                            .ToList();
 
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_accept_when_did_not_air_recently_but_title_is_TBA()
         {
-            _localEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow.AddDays(-7);
+            _localEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow.AddDays(-7);
             _localEpisode.Episodes.First().Title = "TBA";
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.AirDateUtc == _localEpisode.Episodes.First().AirDateUtc)
+                                           .With(e => e.ReleaseDateUtc == _localEpisode.Episodes.First().ReleaseDateUtc)
                                            .BuildList());
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
@@ -148,14 +148,14 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetEpisodesByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.AirDateUtc = _localEpisode.Episodes.First().AirDateUtc)
+                                           .With(e => e.ReleaseDateUtc = _localEpisode.Episodes.First().ReleaseDateUtc)
                                            .BuildList());
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_reject_if_episode_title_is_required_for_bulk_volume_releases_and_some_episodes_do_not_have_air_date()
+        public void should_reject_if_episode_title_is_required_for_bulk_volume_releases_and_some_episodes_do_not_have_release_date()
         {
             _localEpisode.Episodes.First().Title = "TBA";
 
@@ -168,9 +168,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Returns(Builder<Episode>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.Title  = "TBA")
-                                           .With(e => e.AirDateUtc = null)
+                                           .With(e => e.ReleaseDateUtc = null)
                                            .TheFirst(1)
-                                           .With(e => e.AirDateUtc = _localEpisode.Episodes.First().AirDateUtc)
+                                           .With(e => e.ReleaseDateUtc = _localEpisode.Episodes.First().ReleaseDateUtc)
                                            .BuildList());
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();

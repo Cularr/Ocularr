@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
             _episodes = Builder<Episode>.CreateListOfSize(volumes)
                                         .All()
                                         .With(e => e.Monitored = true)
-                                        .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-7))
+                                        .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-7))
 
                                         // Missing
                                         .TheFirst(1)
@@ -45,12 +45,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                                          // Future
                                         .TheNext(1)
                                         .With(e => e.EpisodeFileId = 0)
-                                        .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(7))
+                                        .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(7))
 
                                         // Future/TBA
                                         .TheNext(1)
                                         .With(e => e.EpisodeFileId = 0)
-                                        .With(e => e.AirDateUtc = null)
+                                        .With(e => e.ReleaseDateUtc = null)
                                         .Build()
                                         .ToList();
 
@@ -116,9 +116,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
 
             Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
 
-            VerifyMonitored(e => e.AirDateUtc.HasValue && e.AirDateUtc.Value.After(DateTime.UtcNow));
-            VerifyMonitored(e => !e.AirDateUtc.HasValue);
-            VerifyNotMonitored(e => e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow));
+            VerifyMonitored(e => e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.After(DateTime.UtcNow));
+            VerifyMonitored(e => !e.ReleaseDateUtc.HasValue);
+            VerifyNotMonitored(e => e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow));
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                                         .All()
                                         .With(e => e.VolumeNumber = 1)
                                         .With(e => e.EpisodeFileId = 0)
-                                        .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-5))
+                                        .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-5))
                                         .TheLast(1)
                                         .With(e => e.VolumeNumber = 2)
                                         .Build()
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                                            .All()
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = 0)
-                                           .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-7))
+                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-7))
                                            .TheFirst(5)
                                            .With(e => e.VolumeNumber = 1)
                                            .TheLast(5)

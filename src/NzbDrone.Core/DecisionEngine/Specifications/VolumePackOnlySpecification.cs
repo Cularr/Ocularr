@@ -33,12 +33,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 if (subject.Series.SeriesType == SeriesTypes.Standard && !subject.ParsedEpisodeInfo.FullVolume && subject.Episodes.Count >= 1)
                 {
                     // test against episodes of the same volume in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Episodes.Where(e => e.AirDateUtc.HasValue && e.VolumeNumber == subject.Episodes.First().VolumeNumber).ToList();
+                    var subset = searchCriteria.Episodes.Where(e => e.ReleaseDateUtc.HasValue && e.VolumeNumber == subject.Episodes.First().VolumeNumber).ToList();
 
-                    if (subset.Count > 0 && subset.Max(e => e.AirDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.VolumeSearchMaximumSingleEpisodeAge)))
+                    if (subset.Count > 0 && subset.Max(e => e.ReleaseDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.VolumeSearchMaximumSingleEpisodeAge)))
                     {
-                        _logger.Debug("Release {0}: last episode in this volume aired more than {1} days ago, volume pack required.", subject.Release.Title, subject.Release.VolumeSearchMaximumSingleEpisodeAge);
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotVolumePack, "Last episode in this volume aired more than {0} days ago, volume pack required.", subject.Release.VolumeSearchMaximumSingleEpisodeAge);
+                        _logger.Debug("Release {0}: last episode in this volume released more than {1} days ago, volume pack required.", subject.Release.Title, subject.Release.VolumeSearchMaximumSingleEpisodeAge);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotVolumePack, "Last episode in this volume released more than {0} days ago, volume pack required.", subject.Release.VolumeSearchMaximumSingleEpisodeAge);
                     }
                 }
             }

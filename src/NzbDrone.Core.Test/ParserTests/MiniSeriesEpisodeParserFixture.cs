@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("나는 SOLO 그 후, 사랑은 계속된다(나솔사계).E135.251016.1080p-F1RST", "나는 SOLO 그 후, 사랑은 계속된다(나솔사계)", 135, "2025-10-16")]
 
         // [TestCase("", "", 0, "")]
-        public void should_parse_korean_series_episode(string postTitle, string title, int episodeNumber, string airdate)
+        public void should_parse_korean_series_episode(string postTitle, string title, int episodeNumber, string releasedate)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
 
-            // We don't support both SxxExx and airdate yet
-            // result.AirDate.Should().Be(airdate);
+            // We don't support both SxxExx and releasedate yet
+            // result.ReleaseDate.Should().Be(releasedate);
         }
     }
 }

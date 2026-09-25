@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 },
                 Episodes = Builder<Episode>.CreateListOfSize(3)
                                            .All()
-                                           .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-8))
+                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.SeriesId = show.Id)
                                            .BuildList(),
                 Series = show,
@@ -49,40 +49,40 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_not_a_full_volume()
         {
             _remoteEpisode.ParsedEpisodeInfo.FullVolume = false;
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_have_aired()
+        public void should_return_true_if_all_episodes_have_released()
         {
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_will_have_aired_in_the_next_24_hours()
+        public void should_return_true_if_all_episodes_will_have_released_in_the_next_24_hours()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddHours(23);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddHours(23);
 
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_one_episode_has_not_aired()
+        public void should_return_false_if_one_episode_has_not_released()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_an_episode_does_not_have_an_air_date()
+        public void should_return_false_if_an_episode_does_not_have_an_release_date()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = null;
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = null;
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_one_episode_has_not_aired_and_release_profile_allows_it()
+        public void should_return_true_if_one_episode_has_not_released_and_release_profile_allows_it()
         {
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -90,11 +90,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesAired = true
+                          AllowVolumePackWithoutAllEpisodesReleased = true
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 
@@ -107,15 +107,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesAired = true
+                          AllowVolumePackWithoutAllEpisodesReleased = true
                       },
                       new()
                       {
-                          AllowVolumePackWithoutAllEpisodesAired = false
+                          AllowVolumePackWithoutAllEpisodesReleased = false
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
         }
     }

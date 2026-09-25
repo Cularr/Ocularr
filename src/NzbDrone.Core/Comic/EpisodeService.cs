@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Comic
 
         public Episode FindEpisode(int seriesId, string date, int? part)
         {
-            return FindOneByAirDate(seriesId, date, part);
+            return FindOneByReleaseDate(seriesId, date, part);
         }
 
         public List<Episode> GetEpisodeBySeries(int seriesId)
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Comic
             _episodeRepository.DeleteMany(episodes);
         }
 
-        private Episode FindOneByAirDate(int seriesId, string date, int? part)
+        private Episode FindOneByReleaseDate(int seriesId, string date, int? part)
         {
             var episodes = _episodeRepository.Find(seriesId, date);
 

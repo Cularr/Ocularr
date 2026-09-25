@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Organizer
                 VolumeNumber = 1,
                 EpisodeNumber = 1,
                 Title = "Episode Title (1)",
-                AirDate = "2013-10-30",
+                ReleaseDate = "2013-10-30",
                 AbsoluteEpisodeNumber = 1,
             };
 

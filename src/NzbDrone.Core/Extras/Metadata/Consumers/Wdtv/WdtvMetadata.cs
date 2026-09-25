@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                     details.Add(new XElement("episode_name", episode.Title));
                     details.Add(new XElement("volume_number", episode.VolumeNumber.ToString("00")));
                     details.Add(new XElement("episode_number", episode.EpisodeNumber.ToString("00")));
-                    details.Add(new XElement("firstaired", episode.AirDate));
+                    details.Add(new XElement("firstreleased", episode.ReleaseDate));
                     details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
                     details.Add(new XElement("actor", string.Join(" / ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character))));
                     details.Add(new XElement("overview", episode.Overview));

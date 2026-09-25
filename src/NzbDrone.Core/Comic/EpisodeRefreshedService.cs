@@ -36,11 +36,11 @@ namespace NzbDrone.Core.Comic
 
         public void Search(Series series)
         {
-            var previouslyAired = _searchCache.Find(series.Id.ToString());
+            var previouslyReleased = _searchCache.Find(series.Id.ToString());
 
-            if (previouslyAired != null && previouslyAired.Any())
+            if (previouslyReleased != null && previouslyReleased.Any())
             {
-                var missing = previouslyAired.Select(e => _episodeService.GetEpisode(e)).Where(e => !e.HasFile).ToList();
+                var missing = previouslyReleased.Select(e => _episodeService.GetEpisode(e)).Where(e => !e.HasFile).ToList();
 
                 if (missing.Any())
                 {
@@ -64,31 +64,31 @@ namespace NzbDrone.Core.Comic
                     return;
                 }
 
-                var previouslyAired = message.Added.Where(a =>
-                        a.AirDateUtc.HasValue &&
-                        a.AirDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
+                var previouslyReleased = message.Added.Where(a =>
+                        a.ReleaseDateUtc.HasValue &&
+                        a.ReleaseDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
                         a.Monitored)
                     .Select(e => e.Id)
                     .ToList();
 
-                if (previouslyAired.Empty())
+                if (previouslyReleased.Empty())
                 {
                     _logger.Debug("Newly added episodes all air in the future");
                 }
 
-                toSearch.AddRange(previouslyAired);
+                toSearch.AddRange(previouslyReleased);
 
                 var absoluteEpisodeNumberAdded = message.Updated.Where(a =>
                         a.AbsoluteEpisodeNumberAdded &&
-                        a.AirDateUtc.HasValue &&
-                        a.AirDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
+                        a.ReleaseDateUtc.HasValue &&
+                        a.ReleaseDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
                         a.Monitored)
                     .Select(e => e.Id)
                     .ToList();
 
                 if (absoluteEpisodeNumberAdded.Empty())
                 {
-                    _logger.Debug("No updated episodes recently aired and had absolute episode number added");
+                    _logger.Debug("No updated episodes recently released and had absolute episode number added");
                 }
 
                 toSearch.AddRange(absoluteEpisodeNumberAdded);

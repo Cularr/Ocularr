@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             if (AddSeriesSearchParameters(parameters, searchCriteria))
             {
                 parameters.Category = "Episode";
-                parameters.Name = searchCriteria.AirDate.ToString("yyyy.MM.dd");
+                parameters.Name = searchCriteria.ReleaseDate.ToString("yyyy.MM.dd");
 
                 pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
 

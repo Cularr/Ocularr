@@ -23,21 +23,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
         {
-            if (subject.ParsedEpisodeInfo.FullVolume && !AllowedWithoutAllEpisodesAired(subject))
+            if (subject.ParsedEpisodeInfo.FullVolume && !AllowedWithoutAllEpisodesReleased(subject))
             {
-                _logger.Debug("Checking if all episodes in full volume release have aired. {0}", subject.Release.Title);
+                _logger.Debug("Checking if all episodes in full volume release have released. {0}", subject.Release.Title);
 
-                if (subject.Episodes.Any(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
+                if (subject.Episodes.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {
-                    _logger.Debug("Full volume release {0} rejected. All episodes haven't aired yet.", subject.Release.Title);
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotAired, "Full volume release rejected. All episodes haven't aired yet.");
+                    _logger.Debug("Full volume release {0} rejected. All episodes haven't released yet.", subject.Release.Title);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotReleased, "Full volume release rejected. All episodes haven't released yet.");
                 }
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private bool AllowedWithoutAllEpisodesAired(RemoteEpisode subject)
+        private bool AllowedWithoutAllEpisodesReleased(RemoteEpisode subject)
         {
             var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
 
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             // If multiple Release Profiles apply, the most restrictive one (i.e. the one that still
-            // requires all episodes to have aired) wins.
-            var bestProfile = releaseProfiles.OrderBy(p => p.AllowVolumePackWithoutAllEpisodesAired).First();
+            // requires all episodes to have released) wins.
+            var bestProfile = releaseProfiles.OrderBy(p => p.AllowVolumePackWithoutAllEpisodesReleased).First();
 
-            return bestProfile.AllowVolumePackWithoutAllEpisodesAired;
+            return bestProfile.AllowVolumePackWithoutAllEpisodesReleased;
         }
     }
 }

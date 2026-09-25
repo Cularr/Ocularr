@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Alter.Table("DownloadClientStatus").AlterColumn("DisabledTill").AsDateTimeOffset().Nullable();
             Alter.Table("DownloadHistory").AlterColumn("Date").AsDateTimeOffset().NotNullable();
             Alter.Table("EpisodeFiles").AlterColumn("DateAdded").AsDateTimeOffset().NotNullable();
-            Alter.Table("Episodes").AlterColumn("AirDateUtc").AsDateTimeOffset().Nullable();
+            Alter.Table("Episodes").AlterColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable();
             Alter.Table("Episodes").AlterColumn("LastSearchTime").AsDateTimeOffset().Nullable();
             Alter.Table("ExtraFiles").AlterColumn("Added").AsDateTimeOffset().NotNullable();
             Alter.Table("ExtraFiles").AlterColumn("LastUpdated").AsDateTimeOffset().NotNullable();
@@ -39,8 +39,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Alter.Table("ScheduledTasks").AlterColumn("LastStartTime").AsDateTimeOffset().Nullable();
             Alter.Table("Series").AlterColumn("LastInfoSync").AsDateTimeOffset().Nullable();
             Alter.Table("Series").AlterColumn("LastDiskSync").AsDateTimeOffset().Nullable();
-            Alter.Table("Series").AlterColumn("FirstAired").AsDateTimeOffset().Nullable();
-            Alter.Table("Series").AlterColumn("NextAiring").AsDateTimeOffset().Nullable();
+            Alter.Table("Series").AlterColumn("FirstReleased").AsDateTimeOffset().Nullable();
+            Alter.Table("Series").AlterColumn("NextReleasing").AsDateTimeOffset().Nullable();
             Alter.Table("Series").AlterColumn("Added").AsDateTimeOffset().Nullable();
             Alter.Table("SubtitleFiles").AlterColumn("LastUpdated").AsDateTimeOffset().NotNullable();
             Alter.Table("SubtitleFiles").AlterColumn("Added").AsDateTimeOffset().Nullable();

@@ -17,8 +17,8 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public string Title { get; set; }
         public int? Year { get; set; }
         public TraktSeriesIdsResource Ids { get; set; }
-        [JsonProperty("aired_episodes")]
-        public int AiredEpisodes { get; set; }
+        [JsonProperty("released_episodes")]
+        public int ReleasedEpisodes { get; set; }
     }
 
     public class TraktResponse

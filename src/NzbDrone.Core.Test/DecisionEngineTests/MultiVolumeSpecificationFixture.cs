@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_not_a_multi_volume_release()
         {
             _remoteEpisode.ParsedEpisodeInfo.VolumeNumbers = new[] { 1 };
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 

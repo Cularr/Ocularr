@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Comic
             series.ImdbId = seriesInfo.ImdbId;
             series.MalIds = seriesInfo.MalIds;
             series.AniListIds = seriesInfo.AniListIds;
-            series.AirTime = seriesInfo.AirTime;
+            series.ReleaseTime = seriesInfo.ReleaseTime;
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
             series.Status = seriesInfo.Status;
@@ -105,8 +105,8 @@ namespace NzbDrone.Core.Comic
             series.Runtime = seriesInfo.Runtime;
             series.Images = seriesInfo.Images;
             series.Network = seriesInfo.Network;
-            series.FirstAired = seriesInfo.FirstAired;
-            series.LastAired = seriesInfo.LastAired;
+            series.FirstReleased = seriesInfo.FirstReleased;
+            series.LastReleased = seriesInfo.LastReleased;
             series.Ratings = seriesInfo.Ratings;
             series.Actors = seriesInfo.Actors;
             series.Genres = seriesInfo.Genres;

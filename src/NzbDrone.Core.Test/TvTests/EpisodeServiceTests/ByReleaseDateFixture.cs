@@ -10,10 +10,10 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 {
     [TestFixture]
-    public class ByAirDateFixture : CoreTest<EpisodeService>
+    public class ByReleaseDateFixture : CoreTest<EpisodeService>
     {
         private const int SERIES_ID = 1;
-        private const string AIR_DATE = "2014-04-02";
+        private const string RELEASE_DATE = "2014-04-02";
 
         private Episode CreateEpisode(int volumeNumber, int episodeNumber)
         {
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
                                           .With(e => e.SeriesId = 1)
                                           .With(e => e.VolumeNumber = volumeNumber)
                                           .With(e => e.EpisodeNumber = episodeNumber)
-                                          .With(e => e.AirDate = AIR_DATE)
+                                          .With(e => e.ReleaseDate = RELEASE_DATE)
                                           .BuildNew();
 
             return episode;
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         {
             GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(2, 1));
 
-            Assert.Throws<InvalidOperationException>(() => Subject.FindEpisode(SERIES_ID, AIR_DATE, null));
+            Assert.Throws<InvalidOperationException>(() => Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null));
         }
 
         [Test]
@@ -47,23 +47,23 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         {
             GivenEpisodes();
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().BeNull();
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().BeNull();
         }
 
         [Test]
-        public void should_get_episode_when_single_episode_exists_for_air_date()
+        public void should_get_episode_when_single_episode_exists_for_release_date()
         {
             GivenEpisodes(CreateEpisode(1, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_episode_when_regular_episode_and_special_share_the_same_air_date()
+        public void should_get_episode_when_regular_episode_and_special_share_the_same_release_date()
         {
             GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
@@ -71,19 +71,19 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
         {
             GivenEpisodes(CreateEpisode(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, null).Should().NotBeNull();
         }
 
         [Test]
-        public void should_get_episode_when_two_regular_episodes_share_the_same_air_date_and_part_is_provided()
+        public void should_get_episode_when_two_regular_episodes_share_the_same_release_date_and_part_is_provided()
         {
             var episode1 = CreateEpisode(1, 1);
             var episode2 = CreateEpisode(1, 2);
 
             GivenEpisodes(episode1, episode2);
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, 1).Should().Be(episode1);
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, 2).Should().Be(episode2);
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, 1).Should().Be(episode1);
+            Subject.FindEpisode(SERIES_ID, RELEASE_DATE, 2).Should().Be(episode2);
         }
     }
 }

@@ -49,12 +49,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 if (subject.Episodes.First().VolumeNumber == pilotEpisode.VolumeNumber)
                 {
                     // If the first episode has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
-                    var gracePeriodEnd = (pilotEpisode.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
+                    var gracePeriodEnd = (pilotEpisode.ReleaseDateUtc ?? subject.Release.PublishDate).AddHours(24);
 
-                    // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode airing.
-                    if (subject.Episodes.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
+                    // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode releasing.
+                    if (subject.Episodes.All(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.Before(gracePeriodEnd)))
                     {
-                        _logger.Debug("Series runtime is 0, but all episodes in release aired within 24 hours of first episode in volume, defaulting runtime to 45 minutes");
+                        _logger.Debug("Series runtime is 0, but all episodes in release released within 24 hours of first episode in volume, defaulting runtime to 45 minutes");
                         seriesRuntime = 45;
                     }
                 }

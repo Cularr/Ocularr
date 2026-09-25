@@ -174,7 +174,7 @@ namespace NzbDrone.Core.Test.Qualities
                 Title = $"s{volumeNumber}e{episodeNumber}",
                 EpisodeFileId = episodeFileId,
                 Monitored = true,
-                AirDateUtc = DateTime.UtcNow.AddDays(-1)
+                ReleaseDateUtc = DateTime.UtcNow.AddDays(-1)
             };
 
             episode.Id = Db.Insert(episode).Id;

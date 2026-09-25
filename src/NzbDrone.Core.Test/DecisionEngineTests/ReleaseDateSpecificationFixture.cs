@@ -14,7 +14,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class AirDateSpecificationFixture : CoreTest<AirDateSpecification>
+    public class ReleaseDateSpecificationFixture : CoreTest<ReleaseDateSpecification>
     {
         private RemoteEpisode _remoteEpisode;
 
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         },
                                Episodes = Builder<Episode>.CreateListOfSize(1)
                                    .All()
-                                   .With(e => e.AirDateUtc = DateTime.UtcNow)
+                                   .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
                                    .Build()
                                    .ToList(),
                                Release = new ReleaseInfo
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                            };
         }
 
-        private void GivenSettings(bool airDateRestriction, int gracePeriod)
+        private void GivenSettings(bool releaseDateRestriction, int gracePeriod)
         {
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -47,14 +47,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     new()
                     {
-                        AirDateRestriction = airDateRestriction,
-                        AirDateGracePeriod = gracePeriod
+                        ReleaseDateRestriction = releaseDateRestriction,
+                        ReleaseDateGracePeriod = gracePeriod
                     }
                 });
         }
 
         [Test]
-        public void should_be_true_if_profile_does_not_enforce_air_date_restriction()
+        public void should_be_true_if_profile_does_not_enforce_release_date_restriction()
         {
             GivenSettings(false, 0);
 
@@ -62,9 +62,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_true_if_release_date_is_after_air_date()
+        public void should_be_true_if_release_date_is_after_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 0);
@@ -73,9 +73,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_true_if_release_date_with_grace_period_is_after_air_date()
+        public void should_be_true_if_release_date_with_grace_period_is_after_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, -2);
@@ -84,11 +84,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_true_if_release_date_is_the_same_as_air_date()
+        public void should_be_true_if_release_date_is_the_same_as_release_date()
         {
-            var airDate = DateTime.UtcNow;
-            _remoteEpisode.Episodes.First().AirDateUtc = airDate;
-            _remoteEpisode.Release.PublishDate = airDate;
+            var releaseDate = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = releaseDate;
+            _remoteEpisode.Release.PublishDate = releaseDate;
 
             GivenSettings(true, 0);
 
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_air_date_is_null()
+        public void should_be_false_if_release_date_is_null()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = null;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = null;
 
             GivenSettings(true, -2);
 
@@ -106,9 +106,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_release_date_is_before_air_date()
+        public void should_be_false_if_release_date_is_before_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
@@ -117,9 +117,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_release_date_with_grace_period_is_before_air_date()
+        public void should_be_false_if_release_date_with_grace_period_is_before_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-3);
 
             GivenSettings(true, -2);
@@ -128,9 +128,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_release_date_is_after_air_date_and_grace_period_is_positive()
+        public void should_be_false_if_release_date_is_after_release_date_and_grace_period_is_positive()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 2);
@@ -139,9 +139,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_release_date_with_highest_grace_period_is_before_air_date()
+        public void should_be_false_if_release_date_with_highest_grace_period_is_before_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
@@ -150,13 +150,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     new()
                     {
-                        AirDateRestriction = true,
-                        AirDateGracePeriod = 0
+                        ReleaseDateRestriction = true,
+                        ReleaseDateGracePeriod = 0
                     },
                     new()
                     {
-                        AirDateRestriction = true,
-                        AirDateGracePeriod = -5
+                        ReleaseDateRestriction = true,
+                        ReleaseDateGracePeriod = -5
                     }
                 });
 
@@ -164,9 +164,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_air_date()
+        public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_release_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDateUtc = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
@@ -175,13 +175,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     new()
                     {
-                        AirDateRestriction = true,
-                        AirDateGracePeriod = 0
+                        ReleaseDateRestriction = true,
+                        ReleaseDateGracePeriod = 0
                     },
                     new()
                     {
-                        AirDateRestriction = false,
-                        AirDateGracePeriod = 0
+                        ReleaseDateRestriction = false,
+                        ReleaseDateGracePeriod = 0
                     }
                 });
 

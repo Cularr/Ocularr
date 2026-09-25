@@ -4,11 +4,11 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(15)]
-    public class add_air_date_as_string : NzbDroneMigrationBase
+    public class add_release_date_as_string : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Episodes").AddColumn("AirDate").AsString().Nullable();
+            Alter.Table("Episodes").AddColumn("ReleaseDate").AsString().Nullable();
         }
     }
 }

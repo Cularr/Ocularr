@@ -306,14 +306,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_airDate_if_series_isDaily_and_not_a_special()
+        public void should_use_releaseDate_if_series_isDaily_and_not_a_special()
         {
             _namingConfig.DailyEpisodeFormat = "{Series Title} - {air-date} - {Episode Title}";
 
             _series.Title = "The Daily Show with Jon Stewart";
             _series.SeriesType = SeriesTypes.Daily;
 
-            _episode1.AirDate = "2012-12-13";
+            _episode1.ReleaseDate = "2012-12-13";
             _episode1.Title = "Kristen Stewart";
             _episode1.VolumeNumber = 1;
             _episode1.EpisodeNumber = 5;
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = "The Daily Show with Jon Stewart";
             _series.SeriesType = SeriesTypes.Daily;
 
-            _episode1.AirDate = "2012-12-13";
+            _episode1.ReleaseDate = "2012-12-13";
             _episode1.Title = "Kristen Stewart";
             _episode1.VolumeNumber = 0;
             _episode1.EpisodeNumber = 5;
@@ -344,14 +344,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_set_airdate_to_unknown_if_not_available()
+        public void should_set_releasedate_to_unknown_if_not_available()
         {
             _namingConfig.DailyEpisodeFormat = "{Series Title} - {Air-Date} - {Episode Title}";
 
             _series.Title = "The Daily Show with Jon Stewart";
             _series.SeriesType = SeriesTypes.Daily;
 
-            _episode1.AirDate = null;
+            _episode1.ReleaseDate = null;
             _episode1.Title = "Kristen Stewart";
             _episode1.VolumeNumber = 1;
             _episode1.EpisodeNumber = 5;

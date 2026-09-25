@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Comic
                 // - Not specials
                 // - The latest volume
                 // - Set to monitor all episodes
-                // - Set to monitor future episodes and series is continuing or not yet aired
+                // - Set to monitor future episodes and series is continuing or not yet released
                 if (volumeNumber > 0 &&
                     volumeNumber == lastVolume &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
@@ -110,12 +110,12 @@ namespace NzbDrone.Core.Comic
             if (monitoringOptions.IgnoreEpisodesWithoutFiles)
             {
                 _logger.Debug("Unmonitoring Episodes without Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), false);
+                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)), false);
             }
             else
             {
                 _logger.Debug("Monitoring Episodes without Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
+                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)), true);
             }
 
             var lastVolume = series.Volumes.Select(s => s.VolumeNumber).MaxOrDefault();

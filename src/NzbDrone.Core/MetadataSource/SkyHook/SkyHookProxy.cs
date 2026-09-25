@@ -210,15 +210,15 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
                 Language.English;
 
-            if (show.FirstAired != null)
+            if (show.FirstReleased != null)
             {
-                series.FirstAired = DateTime.ParseExact(show.FirstAired, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
-                series.Year = series.FirstAired.Value.Year;
+                series.FirstReleased = DateTime.ParseExact(show.FirstReleased, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+                series.Year = series.FirstReleased.Value.Year;
             }
 
-            if (show.LastAired != null)
+            if (show.LastReleased != null)
             {
-                series.LastAired = DateTime.ParseExact(show.LastAired, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+                series.LastReleased = DateTime.ParseExact(show.LastReleased, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
             }
 
             series.Overview = show.Overview;
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             if (show.TimeOfDay != null)
             {
-                series.AirTime = string.Format("{0:00}:{1:00}", show.TimeOfDay.Hours, show.TimeOfDay.Minutes);
+                series.ReleaseTime = string.Format("{0:00}:{1:00}", show.TimeOfDay.Hours, show.TimeOfDay.Minutes);
             }
 
             series.TitleSlug = show.Slug;
@@ -287,12 +287,12 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             episode.EpisodeNumber = oracleEpisode.EpisodeNumber;
             episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
             episode.Title = oracleEpisode.Title;
-            episode.AiredAfterVolumeNumber = oracleEpisode.AiredAfterVolumeNumber;
-            episode.AiredBeforeVolumeNumber = oracleEpisode.AiredBeforeVolumeNumber;
-            episode.AiredBeforeEpisodeNumber = oracleEpisode.AiredBeforeEpisodeNumber;
+            episode.ReleasedAfterVolumeNumber = oracleEpisode.ReleasedAfterVolumeNumber;
+            episode.ReleasedBeforeVolumeNumber = oracleEpisode.ReleasedBeforeVolumeNumber;
+            episode.ReleasedBeforeEpisodeNumber = oracleEpisode.ReleasedBeforeEpisodeNumber;
 
-            episode.AirDate = oracleEpisode.AirDate;
-            episode.AirDateUtc = oracleEpisode.AirDateUtc;
+            episode.ReleaseDate = oracleEpisode.ReleaseDate;
+            episode.ReleaseDateUtc = oracleEpisode.ReleaseDateUtc;
             episode.Runtime = oracleEpisode.Runtime;
             episode.FinaleType = oracleEpisode.FinaleType;
 

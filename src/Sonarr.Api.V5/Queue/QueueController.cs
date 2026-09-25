@@ -144,9 +144,9 @@ namespace Sonarr.Api.V5.Queue
                     "added",
                     "downloadClient",
                     "episode",
-                    "episode.airDateUtc",
+                    "episode.releaseDateUtc",
                     "episode.title",
-                    "episodes.airDateUtc",
+                    "episodes.releaseDateUtc",
                     "episodes.title",
                     "estimatedCompletionTime",
                     "indexer",
@@ -299,9 +299,9 @@ namespace Sonarr.Api.V5.Queue
                     return q => q.Title;
                 case "episode":
                     return q => q.Episodes.FirstOrDefault();
-                case "episode.airDateUtc":
-                case "episodes.airDateUtc":
-                    return q => q.Episodes.FirstOrDefault()?.AirDateUtc ?? DateTime.MinValue;
+                case "episode.releaseDateUtc":
+                case "episodes.releaseDateUtc":
+                    return q => q.Episodes.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
                 case "episode.title":
                 case "episodes.title":
                     return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;

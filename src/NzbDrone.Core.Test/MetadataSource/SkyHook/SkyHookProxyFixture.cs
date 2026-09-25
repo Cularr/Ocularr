@@ -56,9 +56,9 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.CleanTitle.Should().Be(Parser.Parser.CleanSeriesTitle(series.Title));
             series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.TvdbId));
             series.Overview.Should().NotBeNullOrWhiteSpace();
-            series.AirTime.Should().NotBeNullOrWhiteSpace();
-            series.FirstAired.Should().HaveValue();
-            series.FirstAired.Value.Kind.Should().Be(DateTimeKind.Utc);
+            series.ReleaseTime.Should().NotBeNullOrWhiteSpace();
+            series.FirstReleased.Should().HaveValue();
+            series.FirstReleased.Value.Kind.Should().Be(DateTimeKind.Utc);
             series.Images.Should().NotBeEmpty();
             series.ImdbId.Should().NotBeNullOrWhiteSpace();
             series.Network.Should().NotBeNullOrWhiteSpace();
@@ -97,9 +97,9 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
 
             episode.Should().NotBeNull();
 
-            if (episode.AirDateUtc.HasValue)
+            if (episode.ReleaseDateUtc.HasValue)
             {
-                episode.AirDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+                episode.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
             }
 
             episode.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))

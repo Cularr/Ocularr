@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Comic
         public string Overview { get; set; }
 
         // TODO: Replace with ReleaseSchedule frequency enum: "Daily", "Weekly", "Monthly", "Yearly", "Irregular"
-        public string AirTime { get; set; } // Does not apply to manga/comic as they are more weekly scheduled or similar, not time based.
+        public string ReleaseTime { get; set; } // Does not apply to manga/comic as they are more weekly scheduled or similar, not time based.
 
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
@@ -131,10 +131,10 @@ namespace NzbDrone.Core.Comic
         public DateTime Added { get; set; }
 
         // TODO: Rename to FirstPublicationDate
-        public DateTime? FirstAired { get; set; }
+        public DateTime? FirstReleased { get; set; }
 
         // TODO: Rename to LatestPublicationDate
-        public DateTime? LastAired { get; set; }
+        public DateTime? LastReleased { get; set; }
 
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
         public Language OriginalLanguage { get; set; }
