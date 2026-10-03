@@ -555,6 +555,15 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().BeEquivalentTo(new[] { Language.Russian, Language.Georgian });
         }
 
+        [TestCase("Series.Title.Vol.05.2024.Irish.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series.Title.Vol.05.2024.Gaeilge.Retail.Comic.eBook-ScanGroup")]
+        [TestCase("Series Title Vol 05 2024 Irish Retail Comic eBook-ScanGroup")]
+        public void should_parse_language_irish(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().Contain(Language.Irish);
+        }
+
         [TestCase("Series.Title.Vol.05.2024.Eng.Fra.Ger.Ita.Por.Spa.Retail.Comic.eBook-ScanGroup")]
         public void should_parse_language_english_french_german_italian_portuguese_spanish(string postTitle)
         {
