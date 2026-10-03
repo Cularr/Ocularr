@@ -200,6 +200,11 @@ public class ReleaseController : RestController<ReleaseResource>
             return TypedResults.Ok(await GetVolumeReleases(seriesId.Value, volumeNumber.Value));
         }
 
+        if (seriesId.HasValue || volumeNumber.HasValue)
+        {
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and volumeNumber must be provided together");
+        }
+
         return TypedResults.Ok(await GetRss());
     }
 
