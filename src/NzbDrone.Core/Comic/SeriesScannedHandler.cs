@@ -47,8 +47,6 @@ namespace NzbDrone.Core.Comic
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
             _workMonitoredService.SetWorkMonitoredStatus(series, addOptions);
 
-            _eventAggregator.PublishEvent(new SeriesAddCompletedEvent(series));
-
             // If both options are enabled search for the whole series, which will only include monitored chapters.
             // This way multiple searches for the same volume are skipped, though a volume that can't be upgraded may be
             // searched, but the logs will be more explicit.
@@ -72,6 +70,8 @@ namespace NzbDrone.Core.Comic
 
             series.AddOptions = null;
             _seriesService.RemoveAddOptions(series);
+
+            _eventAggregator.PublishEvent(new SeriesAddCompletedEvent(series));
         }
 
         public void Handle(SeriesScannedEvent message)
