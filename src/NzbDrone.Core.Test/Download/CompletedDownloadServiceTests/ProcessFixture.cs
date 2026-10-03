@@ -183,6 +183,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         private void AssertNotReadyToImport()
         {
             _trackedDownload.State.Should().NotBe(TrackedDownloadState.ImportPending);
+            ExceptionVerification.ExpectedWarns(_trackedDownload.State == TrackedDownloadState.ImportBlocked ? 1 : 0);
         }
 
         private void AssertReadyToImport()

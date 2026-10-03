@@ -334,6 +334,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Subject.Import(_trackedDownload);
 
             _trackedDownload.State.Should().NotBe(TrackedDownloadState.Imported);
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -470,6 +471,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.IsAny<ManualInteractionRequiredEvent>()), Times.Once());
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         private void AssertNotImported()
@@ -478,6 +480,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Never());
 
             _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         private void AssertImported()
@@ -516,6 +519,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Subject.Import(_trackedDownload);
 
             _trackedDownload.State.Should().NotBe(TrackedDownloadState.Imported);
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }
