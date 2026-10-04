@@ -273,6 +273,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("NARUTO_+_第50-55話", "NARUTO", 50, 55)]
         [TestCase("Batman and the Justice League (01-04) (Dc-Teshirogi) (2017) [Digital-2100] [Manga FR]", "Batman and the Justice League", 1, 4)]
         [TestCase("Solo Leveling [Digital] [Chapter 00-139]", "Solo Leveling", 0, 139)]
+        [TestCase("[Group] Title V01 - 01-12 [Digital]", "Title V01", 1, 12)]
+        [TestCase("[Group] Title V01 - 01-02 [Digital]", "Title V01", 1, 2)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
@@ -287,6 +289,9 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[Vivid] Some Sequential Show V01 [Digital][CBZ][ScanFHD]", "Some Sequential Show", 1)]
+        [TestCase("[Group] Title V01 12 13 [Digital]", "Title", 1)]
+        [TestCase("[Group] Title V03 10 11 [Digital]", "Title", 3)]
+        [TestCase("[Group] Title V1 05 [Digital]", "Title", 1)]
         [TestCase("Sequential, Title? | Japanse Sequential, Title? [Volume 1 + EXTRA] [Retail ScanFHD]", "Sequential, Title | Japanse Sequential, Title", 1)]
         [TestCase("[Judas] Japanse Sequential, Title (Sequential, Title?) (Volume 1) [ScanFHD][Multi-Subs] (Batch)", "Japanse Sequential, Title (Sequential, Title)", 1)]
         [TestCase("[Judas] Japanse Sequential, Title (Sequential, Title?) (Volume 1) [ScanFHD][Multi-Subs] (Batch)", "Japanse Sequential, Title (Sequential, Title)", 1)]

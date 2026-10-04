@@ -50,6 +50,7 @@ namespace NzbDrone.Core.Parser
             VolumeRangeListRegex(),
             CommaVolumeListRegex(),
             SubGroupMultiVolumePackRegex(),
+            SubGroupPartialVolumePackRegex(),
             AnimeSubGroupTitleFullVolumeRegex(),
             JapaneseMangaSubGroupChapterRangeRegex(),
             JapaneseMangaSubGroupSingleChapterRegex(),
@@ -1360,8 +1361,11 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+\(?V(?:ol(?:ume)?)?\.?[_. ]?(?<volumeitem>(?<![0-9])[0-9]{1,3}(?:-V?[0-9]{1,3})?)(?:[_. ]*(?<list>,)[_. ]*(?:V(?:ol(?:ume)?)?\.?[_. ]?)?(?<volumeitem>[0-9]{1,3}(?:-V?[0-9]{1,3})?)(?![0-9a-z]))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex VolumeRangeListRegex();
 
-        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)\.?[_. ]?(?<volume>(?<!\d)\d{1,3})[-~](?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)?\.?(?<volume>\d{1,3})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)\.?[_. ]?(?<volume>(?<!\d)\d{1,3})(?:(?:[-~](?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?)?|[-_. ]{1,3}(?:V(?:ol(?:ume)?)?|T(?:ome)?|Том[а]?))\.?(?<volume>\d{1,3})(?!\d))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex SubGroupMultiVolumePackRegex();
+
+        [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:\W+(?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))\W+(?:(?:Part\W?|p)(?<volumepart>\d{1,2}(?!\d+)))+)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex SubGroupPartialVolumePackRegex();
 
         // Anime - [SubGroup] Title with trailing number V## (Full volume)
         [GeneratedRegex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?|T(?:ome)?|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]?(?<volume>(?<!\d+)\d{1,3}(?![cx]?\d+))(?![-~]\d)(?![-_. ]*C(?:h(?:ap(?:ter)?)?)?[-_. ]?\d).+?(?:$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
