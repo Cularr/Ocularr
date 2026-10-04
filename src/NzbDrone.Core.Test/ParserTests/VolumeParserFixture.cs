@@ -124,6 +124,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The.Series.2016.V02.Part.1.ScanFHD.Digital-NTb", "The Series 2016", 2, 1)]
         [TestCase("The.Series.V07.Part.1.ScanFHD.Digital-NTb", "The Series", 7, 1)]
         [TestCase("The.Series.V06.P1.ScanFHD.Retail", "The Series", 6, 1)]
+        [TestCase("[Group] Series Title V03 - Part 2 [Digital]", "Series Title", 3, 2)]
+        [TestCase("[Group] Series Title V03 Part 2 [Digital]", "Series Title", 3, 2)]
+        [TestCase("[Group] Series Title Vol.03 P2 [Digital]", "Series Title", 3, 2)]
         public void should_parse_partial_volume_release(string postTitle, string title, int volume, int volumePart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -138,6 +141,9 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("The Series V01-05 Retail-REWARD-No Rars", "The Series", new[] { 1, 2, 3, 4, 5 })]
         [TestCase("Series.Title.V01-V09.ScanFHD.Digital-NTb", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })]
+        [TestCase("[Group] Series Title V01-04 (Digital) [Scan]", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("[Group] Series Title V01-V04 (Digital)", "Series Title", new[] { 1, 2, 3, 4 })]
+        [TestCase("[Group] Series Title V01 V03 V04 [Digital]", "Series Title", new[] { 1, 3, 4 })]
         [TestCase("Series Title V01 - V07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
         [TestCase("Series Title Volume 01-07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
         [TestCase("Series Title Volume 01 - Volume 07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
@@ -174,6 +180,8 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", 4)]
         [TestCase("Ocularr.and.Series.V02.ScanHD-DIMENSION", 2)]
+        [TestCase("[Group] Series Title V02 [Digital]", 2)]
+        [TestCase("[Group] Series Title 2 V01 [Digital]", 1)]
         public void should_not_be_multi_volume_for_a_single_volume_release(string postTitle, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

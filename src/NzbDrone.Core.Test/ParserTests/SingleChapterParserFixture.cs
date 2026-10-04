@@ -122,6 +122,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - [v02.Ch.001] - Chapter 1", "Series Title", 2, 1)]
         [TestCase("Series.Title.Of.v01.Ch.001.cbz", "Series Title Of", 1, 1)]
         [TestCase("[RlsGrp] Series Title - v01.Ch.027 - 24-Hour", "Series Title", 1, 27)]
+        [TestCase("[Group] Series Title V03 C02 [Digital]", "Series Title", 3, 2)]
         [TestCase("Series Title - v02.Ch.001 1920x910", "Series Title", 2, 1)]
         [TestCase("Sequential Title - v20.Ch.027 [027] [2020-10-11] - Chapter Title", "Sequential Title", 20, 27)]
         [TestCase("Sequential Title - v10.Ch.094 [094] [2010-02-28] - Chapter Title [720p]", "Sequential Title", 10, 94)]
