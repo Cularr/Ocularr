@@ -32,8 +32,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("DelayProfiles").Row(new
                 {
-                    EnableUsenet = 0,
-                    EnableTorrent = 1,
+                    EnableUsenet = false,
+                    EnableTorrent = true,
                     PreferredProtocol = 2,
                     UsenetDelay = 30,
                     TorrentDelay = 60,
