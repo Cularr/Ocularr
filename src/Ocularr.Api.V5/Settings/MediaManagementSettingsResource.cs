@@ -10,7 +10,7 @@ public class MediaManagementSettingsResource : RestResource
 {
     public bool AutoUnmonitorPreviouslyDownloadedChapters { get; set; }
     public string? RecycleBin { get; set; }
-    public int RecycleBinCleanupDays { get; set; }
+    public int? RecycleBinCleanupDays { get; set; }
     public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
     public bool CreateEmptySeriesFolders { get; set; }
     public bool DeleteEmptyFolders { get; set; }
@@ -24,7 +24,7 @@ public class MediaManagementSettingsResource : RestResource
     public ChapterTitleRequiredType ChapterTitleRequired { get; set; }
     public bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
     public bool SkipFreeSpaceCheckWhenImporting { get; set; }
-    public int MinimumFreeSpaceWhenImporting { get; set; }
+    public int? MinimumFreeSpaceWhenImporting { get; set; }
     public bool CopyUsingHardlinks { get; set; }
     public bool UseScriptImport { get; set; }
     public string? ScriptImportPath { get; set; }
@@ -37,7 +37,7 @@ public class MediaManagementSettingsResource : RestResource
     public bool ConvertToCbz { get; set; }
     public string? UserRejectedExtensions { get; set; }
     public VolumePackUpgradeType VolumePackUpgrade { get; set; }
-    public double VolumePackUpgradeThreshold { get; set; }
+    public double? VolumePackUpgradeThreshold { get; set; }
 }
 
 public static class MediaManagementConfigResourceMapper
