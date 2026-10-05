@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Name").AsString().NotNullable().Unique()
                 .WithColumn("Cutoff").AsInt32().NotNullable()
                 .WithColumn("Items").AsString().NotNullable()
-                .WithColumn("UpgradeAllowed").AsInt32().Nullable()
+                .WithColumn("UpgradeAllowed").AsBoolean().Nullable()
                 .WithColumn("PartialUpgradeAllowed").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("FormatItems").AsString().NotNullable().WithDefaultValue("[]")
                 .WithColumn("MinFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
@@ -48,21 +48,21 @@ namespace NzbDrone.Core.Datastore.Migration
 
             // DelayProfiles
             Create.TableForModel("DelayProfiles")
-                .WithColumn("EnableUsenet").AsInt32().NotNullable()
-                .WithColumn("EnableTorrent").AsInt32().NotNullable()
+                .WithColumn("EnableUsenet").AsBoolean().NotNullable()
+                .WithColumn("EnableTorrent").AsBoolean().NotNullable()
                 .WithColumn("PreferredProtocol").AsInt32().NotNullable()
                 .WithColumn("UsenetDelay").AsInt32().NotNullable()
                 .WithColumn("TorrentDelay").AsInt32().NotNullable()
                 .WithColumn("Order").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().NotNullable()
-                .WithColumn("BypassIfHighestQuality").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("BypassIfAboveCustomFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("BypassIfHighestQuality").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("BypassIfAboveCustomFormatScore").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("MinimumCustomFormatScore").AsInt32().Nullable();
 
             Insert.IntoTable("DelayProfiles").Row(new
             {
-                EnableUsenet = 1,
-                EnableTorrent = 1,
+                EnableUsenet = true,
+                EnableTorrent = true,
                 PreferredProtocol = 1,
                 UsenetDelay = 0,
                 TorrentDelay = 0,
@@ -75,25 +75,25 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Required").AsString().Nullable()
                 .WithColumn("Ignored").AsString().Nullable()
                 .WithColumn("Tags").AsString().NotNullable()
-                .WithColumn("Enabled").AsInt32().NotNullable()
+                .WithColumn("Enabled").AsBoolean().NotNullable()
                 .WithColumn("Name").AsString().Nullable()
                 .WithColumn("ExcludedTags").AsString().NotNullable()
                 .WithColumn("IndexerIds").AsString().NotNullable()
-                .WithColumn("ReleaseDateRestriction").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("ReleaseDateRestriction").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("ReleaseDateGracePeriod").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("AllowVolumePackWithoutAllChaptersReleased").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("AllowVolumePackWithoutAllChaptersReleased").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // CustomFormats
             Create.TableForModel("CustomFormats")
                 .WithColumn("Name").AsString().NotNullable().Unique()
                 .WithColumn("Specifications").AsString().NotNullable().WithDefaultValue("[]")
-                .WithColumn("IncludeCustomFormatWhenRenaming").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("IncludeCustomFormatWhenRenaming").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // AutoTagging
             Create.TableForModel("AutoTagging")
                 .WithColumn("Name").AsString().NotNullable().Unique()
                 .WithColumn("Specifications").AsString().NotNullable().WithDefaultValue("[]")
-                .WithColumn("RemoveTagsAutomatically").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("RemoveTagsAutomatically").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("Tags").AsString().NotNullable().WithDefaultValue("[]");
 
             // CustomFilters
@@ -113,15 +113,15 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseSchedule").AsInt32().NotNullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Path").AsString().NotNullable()
-                .WithColumn("Monitored").AsInt32().NotNullable()
-                .WithColumn("VolumeFolder").AsInt32().NotNullable()
-                .WithColumn("LastInfoSync").AsDateTime().Nullable()
+                .WithColumn("Monitored").AsBoolean().NotNullable()
+                .WithColumn("VolumeFolder").AsBoolean().NotNullable()
+                .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
                 .WithColumn("PagesPerChapter").AsInt32().NotNullable()
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Publishers").AsString().Nullable()
                 .WithColumn("OriginalPublisher").AsString().Nullable()
                 .WithColumn("EnglishPublisher").AsString().Nullable()
-                .WithColumn("FirstReleased").AsDateTime().Nullable()
+                .WithColumn("FirstReleased").AsDateTimeOffset().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Creators").AsString().Nullable()
                 .WithColumn("Genres").AsString().Nullable()
@@ -130,11 +130,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SortTitle").AsString().Nullable()
                 .WithColumn("QualityProfileId").AsInt32().Nullable()
                 .WithColumn("Tags").AsString().Nullable()
-                .WithColumn("Added").AsDateTime().Nullable()
+                .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
                 .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("OriginalCountry").AsString().Nullable()
-                .WithColumn("LastReleased").AsDateTime().Nullable()
+                .WithColumn("LastReleased").AsDateTimeOffset().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("SeriesType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("SelectedCollectionId").AsInt32().Nullable();
@@ -153,13 +153,13 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("ReleaseDate").AsString().Nullable()
-                .WithColumn("ReleaseDateUtc").AsDateTime().Nullable()
+                .WithColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable()
                 .WithColumn("PageCount").AsInt32().Nullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("FileState").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("LastSearchTime").AsDateTime().Nullable()
-                .WithColumn("Added").AsDateTime().NotNullable();
+                .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
+                .WithColumn("Added").AsDateTimeOffset().NotNullable();
 
             // WorkBindings
             Create.TableForModel("WorkBindings")
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("VolumeNumber").AsInt32().Nullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Size").AsInt64().NotNullable()
-                .WithColumn("DateAdded").AsDateTime().NotNullable()
+                .WithColumn("DateAdded").AsDateTimeOffset().NotNullable()
                 .WithColumn("SceneName").AsString().Nullable()
                 .WithColumn("ReleaseGroup").AsString().Nullable()
                 .WithColumn("MediaInfo").AsString().Nullable()
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("WorkId").AsInt32().NotNullable()
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
-                .WithColumn("Date").AsDateTime().NotNullable()
+                .WithColumn("Date").AsDateTimeOffset().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Data").AsString().NotNullable()
                 .WithColumn("EventType").AsInt32().Nullable()
@@ -236,8 +236,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ChapterIds").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
-                .WithColumn("Date").AsDateTime().NotNullable()
-                .WithColumn("PublishedDate").AsDateTime().Nullable()
+                .WithColumn("Date").AsDateTimeOffset().NotNullable()
+                .WithColumn("PublishedDate").AsDateTimeOffset().Nullable()
                 .WithColumn("Size").AsInt64().Nullable()
                 .WithColumn("Protocol").AsInt32().Nullable()
                 .WithColumn("Indexer").AsString().Nullable()
@@ -252,7 +252,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("PendingReleases")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
-                .WithColumn("Added").AsDateTime().NotNullable()
+                .WithColumn("Added").AsDateTimeOffset().NotNullable()
                 .WithColumn("ParsedWorkInfo").AsString().NotNullable()
                 .WithColumn("Release").AsString().NotNullable()
                 .WithColumn("Reason").AsInt32().NotNullable()
@@ -276,13 +276,13 @@ namespace NzbDrone.Core.Datastore.Migration
             // NamingConfig
             Create.TableForModel("NamingConfig")
                 .WithColumn("MultiChapterStyle").AsInt32().NotNullable()
-                .WithColumn("RenameChapters").AsInt32().Nullable()
+                .WithColumn("RenameChapters").AsBoolean().Nullable()
                 .WithColumn("HierarchicalChapterFormat").AsString().Nullable()
                 .WithColumn("ChronologicalChapterFormat").AsString().Nullable()
                 .WithColumn("VolumeFolderFormat").AsString().Nullable()
                 .WithColumn("SeriesFolderFormat").AsString().Nullable()
                 .WithColumn("SequentialChapterFormat").AsString().Nullable()
-                .WithColumn("ReplaceIllegalCharacters").AsInt32().NotNullable().WithDefaultValue(1)
+                .WithColumn("ReplaceIllegalCharacters").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("SpecialsFolderFormat").AsString().Nullable()
                 .WithColumn("ColonReplacementFormat").AsInt32().NotNullable().WithDefaultValue(4)
                 .WithColumn("CustomColonReplacementFormat").AsString().NotNullable().WithDefaultValue("");
@@ -293,9 +293,9 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Implementation").AsString().NotNullable()
                 .WithColumn("Settings").AsString().Nullable()
                 .WithColumn("ConfigContract").AsString().Nullable()
-                .WithColumn("EnableRss").AsInt32().Nullable()
-                .WithColumn("EnableAutomaticSearch").AsInt32().Nullable()
-                .WithColumn("EnableInteractiveSearch").AsInt32().NotNullable()
+                .WithColumn("EnableRss").AsBoolean().Nullable()
+                .WithColumn("EnableAutomaticSearch").AsBoolean().Nullable()
+                .WithColumn("EnableInteractiveSearch").AsBoolean().NotNullable()
                 .WithColumn("Priority").AsInt32().NotNullable().WithDefaultValue(25)
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0)
@@ -304,31 +304,31 @@ namespace NzbDrone.Core.Datastore.Migration
             // IndexerStatus
             Create.TableForModel("IndexerStatus")
                 .WithColumn("ProviderId").AsInt32().NotNullable().Unique()
-                .WithColumn("InitialFailure").AsDateTime().Nullable()
-                .WithColumn("MostRecentFailure").AsDateTime().Nullable()
+                .WithColumn("InitialFailure").AsDateTimeOffset().Nullable()
+                .WithColumn("MostRecentFailure").AsDateTimeOffset().Nullable()
                 .WithColumn("EscalationLevel").AsInt32().NotNullable()
-                .WithColumn("DisabledTill").AsDateTime().Nullable()
+                .WithColumn("DisabledTill").AsDateTimeOffset().Nullable()
                 .WithColumn("LastRssSyncReleaseInfo").AsString().Nullable();
 
             // DownloadClients
             Create.TableForModel("DownloadClients")
-                .WithColumn("Enable").AsInt32().NotNullable()
+                .WithColumn("Enable").AsBoolean().NotNullable()
                 .WithColumn("Name").AsString().NotNullable()
                 .WithColumn("Implementation").AsString().NotNullable()
                 .WithColumn("Settings").AsString().NotNullable()
                 .WithColumn("ConfigContract").AsString().NotNullable()
                 .WithColumn("Priority").AsInt32().NotNullable().WithDefaultValue(1)
-                .WithColumn("RemoveCompletedDownloads").AsInt32().NotNullable().WithDefaultValue(1)
-                .WithColumn("RemoveFailedDownloads").AsInt32().NotNullable().WithDefaultValue(1)
+                .WithColumn("RemoveCompletedDownloads").AsBoolean().NotNullable().WithDefaultValue(true)
+                .WithColumn("RemoveFailedDownloads").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("Tags").AsString().Nullable();
 
             // DownloadClientStatus
             Create.TableForModel("DownloadClientStatus")
                 .WithColumn("ProviderId").AsInt32().NotNullable().Unique()
-                .WithColumn("InitialFailure").AsDateTime().Nullable()
-                .WithColumn("MostRecentFailure").AsDateTime().Nullable()
+                .WithColumn("InitialFailure").AsDateTimeOffset().Nullable()
+                .WithColumn("MostRecentFailure").AsDateTimeOffset().Nullable()
                 .WithColumn("EscalationLevel").AsInt32().NotNullable()
-                .WithColumn("DisabledTill").AsDateTime().Nullable();
+                .WithColumn("DisabledTill").AsDateTimeOffset().Nullable();
 
             // DownloadHistory
             Create.TableForModel("DownloadHistory")
@@ -336,7 +336,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("DownloadId").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
-                .WithColumn("Date").AsDateTime().NotNullable()
+                .WithColumn("Date").AsDateTimeOffset().NotNullable()
                 .WithColumn("Protocol").AsInt32().Nullable()
                 .WithColumn("IndexerId").AsInt32().Nullable()
                 .WithColumn("DownloadClientId").AsInt32().Nullable()
@@ -346,37 +346,37 @@ namespace NzbDrone.Core.Datastore.Migration
             // Notifications
             Create.TableForModel("Notifications")
                 .WithColumn("Name").AsString().NotNullable()
-                .WithColumn("OnGrab").AsInt32().NotNullable()
-                .WithColumn("OnDownload").AsInt32().NotNullable()
+                .WithColumn("OnGrab").AsBoolean().NotNullable()
+                .WithColumn("OnDownload").AsBoolean().NotNullable()
                 .WithColumn("Settings").AsString().NotNullable()
                 .WithColumn("Implementation").AsString().NotNullable()
                 .WithColumn("ConfigContract").AsString().Nullable()
-                .WithColumn("OnUpgrade").AsInt32().Nullable()
+                .WithColumn("OnUpgrade").AsBoolean().Nullable()
                 .WithColumn("Tags").AsString().Nullable()
-                .WithColumn("OnRename").AsInt32().NotNullable()
-                .WithColumn("OnHealthIssue").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("IncludeHealthWarnings").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnSeriesDelete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnWorkFileDelete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnWorkFileDeleteForUpgrade").AsInt32().NotNullable().WithDefaultValue(1)
-                .WithColumn("OnApplicationUpdate").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnManualInteractionRequired").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnSeriesAdd").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnHealthRestored").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnImportComplete").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("OnChapterRetag").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("OnRename").AsBoolean().NotNullable()
+                .WithColumn("OnHealthIssue").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("IncludeHealthWarnings").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnSeriesDelete").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnWorkFileDelete").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnWorkFileDeleteForUpgrade").AsBoolean().NotNullable().WithDefaultValue(true)
+                .WithColumn("OnApplicationUpdate").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnManualInteractionRequired").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnSeriesAdd").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnHealthRestored").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnImportComplete").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnChapterRetag").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // NotificationStatus
             Create.TableForModel("NotificationStatus")
                 .WithColumn("ProviderId").AsInt32().NotNullable().Unique()
-                .WithColumn("InitialFailure").AsDateTime().Nullable()
-                .WithColumn("MostRecentFailure").AsDateTime().Nullable()
+                .WithColumn("InitialFailure").AsDateTimeOffset().Nullable()
+                .WithColumn("MostRecentFailure").AsDateTimeOffset().Nullable()
                 .WithColumn("EscalationLevel").AsInt32().NotNullable()
-                .WithColumn("DisabledTill").AsDateTime().Nullable();
+                .WithColumn("DisabledTill").AsDateTimeOffset().Nullable();
 
             // Metadata
             Create.TableForModel("Metadata")
-                .WithColumn("Enable").AsInt32().NotNullable()
+                .WithColumn("Enable").AsBoolean().NotNullable()
                 .WithColumn("Name").AsString().NotNullable()
                 .WithColumn("Implementation").AsString().NotNullable()
                 .WithColumn("Settings").AsString().NotNullable()
@@ -388,11 +388,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Consumer").AsString().NotNullable()
                 .WithColumn("Type").AsInt32().NotNullable()
                 .WithColumn("RelativePath").AsString().NotNullable()
-                .WithColumn("LastUpdated").AsDateTime().NotNullable()
+                .WithColumn("LastUpdated").AsDateTimeOffset().NotNullable()
                 .WithColumn("VolumeNumber").AsInt32().Nullable()
                 .WithColumn("WorkFileId").AsInt32().Nullable()
                 .WithColumn("Hash").AsString().Nullable()
-                .WithColumn("Added").AsDateTime().Nullable()
+                .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("Extension").AsString().NotNullable();
 
             // ExtraFiles
@@ -402,8 +402,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("WorkFileId").AsInt32().NotNullable()
                 .WithColumn("RelativePath").AsString().NotNullable()
                 .WithColumn("Extension").AsString().NotNullable()
-                .WithColumn("Added").AsDateTime().NotNullable()
-                .WithColumn("LastUpdated").AsDateTime().NotNullable();
+                .WithColumn("Added").AsDateTimeOffset().NotNullable()
+                .WithColumn("LastUpdated").AsDateTimeOffset().NotNullable();
 
             // ImportLists
             Create.TableForModel("ImportLists")
@@ -411,26 +411,26 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Implementation").AsString().NotNullable()
                 .WithColumn("Settings").AsString().Nullable()
                 .WithColumn("ConfigContract").AsString().Nullable()
-                .WithColumn("EnableAutomaticAdd").AsInt32().Nullable()
+                .WithColumn("EnableAutomaticAdd").AsBoolean().Nullable()
                 .WithColumn("RootFolderPath").AsString().NotNullable()
                 .WithColumn("ShouldMonitor").AsInt32().NotNullable()
                 .WithColumn("QualityProfileId").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("VolumeFolder").AsInt32().NotNullable()
-                .WithColumn("SearchForMissingChapters").AsInt32().NotNullable().WithDefaultValue(1)
-                .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0)
+                .WithColumn("VolumeFolder").AsBoolean().NotNullable()
+                .WithColumn("SearchForMissingChapters").AsBoolean().NotNullable().WithDefaultValue(true)
+                .WithColumn("TagExisting").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0);
 
             // ImportListStatus
             Create.TableForModel("ImportListStatus")
                 .WithColumn("ProviderId").AsInt32().NotNullable().Unique()
-                .WithColumn("InitialFailure").AsDateTime().Nullable()
-                .WithColumn("MostRecentFailure").AsDateTime().Nullable()
+                .WithColumn("InitialFailure").AsDateTimeOffset().Nullable()
+                .WithColumn("MostRecentFailure").AsDateTimeOffset().Nullable()
                 .WithColumn("EscalationLevel").AsInt32().NotNullable()
-                .WithColumn("DisabledTill").AsDateTime().Nullable()
-                .WithColumn("LastInfoSync").AsDateTime().Nullable()
-                .WithColumn("HasRemovedItemSinceLastClean").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("DisabledTill").AsDateTimeOffset().Nullable()
+                .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
+                .WithColumn("HasRemovedItemSinceLastClean").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // ImportListExclusions
             Create.TableForModel("ImportListExclusions")
@@ -443,7 +443,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("BakaId").AsInt32().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("ReleaseDate").AsDateTime().Nullable();
+                .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable();
 
             // Commands
             Create.TableForModel("Commands")
@@ -451,9 +451,9 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Body").AsString().NotNullable()
                 .WithColumn("Priority").AsInt32().NotNullable()
                 .WithColumn("Status").AsInt32().NotNullable()
-                .WithColumn("QueuedAt").AsDateTime().NotNullable()
-                .WithColumn("StartedAt").AsDateTime().Nullable()
-                .WithColumn("EndedAt").AsDateTime().Nullable()
+                .WithColumn("QueuedAt").AsDateTimeOffset().NotNullable()
+                .WithColumn("StartedAt").AsDateTimeOffset().Nullable()
+                .WithColumn("EndedAt").AsDateTimeOffset().Nullable()
                 .WithColumn("Duration").AsString().Nullable()
                 .WithColumn("Exception").AsString().Nullable()
                 .WithColumn("Trigger").AsInt32().NotNullable()
@@ -463,8 +463,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("ScheduledTasks")
                 .WithColumn("TypeName").AsString().NotNullable().Unique()
                 .WithColumn("Interval").AsInt32().NotNullable()
-                .WithColumn("LastExecution").AsDateTime().NotNullable()
-                .WithColumn("LastStartTime").AsDateTime().Nullable();
+                .WithColumn("LastExecution").AsDateTimeOffset().NotNullable()
+                .WithColumn("LastStartTime").AsDateTimeOffset().Nullable();
 
             // QualityProfileQualityRanks
             Create.TableForModel("QualityProfileQualityRanks")
@@ -546,22 +546,26 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_ExternalLinks_Name_ExternalId").OnTable("ExternalLinks")
                 .OnColumn("Name").Ascending()
                 .OnColumn("ExternalId").Ascending();
+
+            Alter.Table("VersionInfo").AlterColumn("AppliedOn").AsDateTimeOffset().Nullable();
         }
 
         protected override void LogDbUpgrade()
         {
             Create.TableForModel("Logs")
                 .WithColumn("Message").AsString().NotNullable()
-                .WithColumn("Time").AsDateTime().NotNullable().Indexed()
+                .WithColumn("Time").AsDateTimeOffset().NotNullable().Indexed()
                 .WithColumn("Logger").AsString().NotNullable()
                 .WithColumn("Exception").AsString().Nullable()
                 .WithColumn("ExceptionType").AsString().Nullable()
                 .WithColumn("Level").AsString().NotNullable();
 
             Create.TableForModel("UpdateHistory")
-                .WithColumn("Date").AsDateTime().NotNullable().Indexed()
+                .WithColumn("Date").AsDateTimeOffset().NotNullable().Indexed()
                 .WithColumn("Version").AsString().NotNullable()
                 .WithColumn("EventType").AsInt32().NotNullable();
+
+            Alter.Table("VersionInfo").AlterColumn("AppliedOn").AsDateTimeOffset().Nullable();
         }
     }
 }
