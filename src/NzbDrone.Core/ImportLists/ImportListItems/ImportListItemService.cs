@@ -46,6 +46,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
                 existingItem.Title = item.Title;
                 existingItem.Year = item.Year;
                 existingItem.BakaId = item.BakaId;
+                existingItem.ExternalLinks = item.ExternalLinks;
                 existingItem.ReleaseDate = item.ReleaseDate;
             });
 
