@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.ImportListItems;
@@ -83,7 +84,7 @@ namespace NzbDrone.Core.ImportLists
 
                              if (!fetchResult.AnyFailure)
                              {
-                                 ResolveExternalLinks(importListReports);
+                                 ResolveExternalLinks(importListReports, importListLocal.Definition.Id);
                              }
 
                              lock (result)
@@ -147,7 +148,7 @@ namespace NzbDrone.Core.ImportLists
 
                     if (!fetchResult.AnyFailure)
                     {
-                        ResolveExternalLinks(importListReports);
+                        ResolveExternalLinks(importListReports, importListLocal.Definition.Id);
                     }
 
                     lock (result)
@@ -180,13 +181,22 @@ namespace NzbDrone.Core.ImportLists
             return result;
         }
 
-        private void ResolveExternalLinks(List<ImportListItemInfo> items)
+        private void ResolveExternalLinks(List<ImportListItemInfo> items, int listId)
         {
-            foreach (var item in items.Where(i => i.BakaId <= 0 && i.ExternalLinks is { Count: > 0 }))
+            var unresolved = items.Where(i => i.BakaId <= 0 && i.ExternalLinks is { Count: > 0 }).ToList();
+
+            if (unresolved.Empty())
+            {
+                return;
+            }
+
+            var storedItems = _importListItemService.GetAllForLists(new List<int> { listId });
+
+            foreach (var item in unresolved)
             {
                 try
                 {
-                    ResolveExternalLinks(item);
+                    ResolveExternalLinks(item, storedItems);
                 }
                 catch (Exception ex)
                 {
@@ -195,8 +205,19 @@ namespace NzbDrone.Core.ImportLists
             }
         }
 
-        private void ResolveExternalLinks(ImportListItemInfo item)
+        private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems)
         {
+            var storedItem = storedItems.FirstOrDefault(s => s.BakaId > 0 &&
+                s.ExternalLinks != null &&
+                s.ExternalLinks.Any(sl => item.ExternalLinks.Any(l => l.Name == sl.Name && l.ExternalId == sl.ExternalId)));
+
+            if (storedItem != null)
+            {
+                item.BakaId = storedItem.BakaId;
+                item.Title = storedItem.Title;
+                return;
+            }
+
             foreach (var link in item.ExternalLinks)
             {
                 var knownSeries = _externalLinkService.FindSeriesByExternalId(link.Name, link.ExternalId);

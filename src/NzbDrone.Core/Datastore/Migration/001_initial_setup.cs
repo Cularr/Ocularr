@@ -443,7 +443,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("BakaId").AsInt32().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable();
+                .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable()
+                .WithColumn("ExternalLinks").AsString().NotNullable().WithDefaultValue("[]");
 
             // Commands
             Create.TableForModel("Commands")

@@ -96,8 +96,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(i => i.Enable);
 
             Mapper.Entity<ImportListItemInfo>("ImportListItems").RegisterModel()
-                   .Ignore(i => i.ImportList)
-                   .Ignore(i => i.ExternalLinks);
+                   .Ignore(i => i.ImportList);
 
             Mapper.Entity<NotificationDefinition>("Notifications").RegisterModel()
                   .Ignore(x => x.ImplementationName)
@@ -220,6 +219,7 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<Dictionary<string, string>>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<IDictionary<string, string>>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<int>>());
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<ExternalLink>>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<KeyValuePair<string, int>>>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<KeyValuePair<string, int>>());
             SqlMapper.AddTypeHandler(new DapperLanguageIntConverter());

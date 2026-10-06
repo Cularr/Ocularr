@@ -31,6 +31,10 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _listSeries = Builder<ImportListItemInfo>.CreateListOfSize(5)
                 .Build().ToList();
+
+            Mocker.GetMock<IImportListItemService>()
+                  .Setup(v => v.GetAllForLists(It.IsAny<List<int>>()))
+                  .Returns(new List<ImportListItemInfo>());
         }
 
         private Mock<IImportList> WithList(int id, bool enabled, bool enabledAuto, ImportListFetchResult fetchResult, TimeSpan? minRefresh = null, int? lastSyncOffset = null, int? syncDeletedCount = null)
@@ -355,6 +359,49 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             result.Series.Should().HaveCount(1);
             result.Series.First().BakaId.Should().Be(0);
+
+            Mocker.GetMock<IExternalLinkService>()
+                .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                .Verify(v => v.SearchForNewSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_reuse_baka_id_from_stored_list_item()
+        {
+            var listId = 1;
+            var listSeries = new List<ImportListItemInfo>
+            {
+                new ImportListItemInfo
+                {
+                    Title = "Test Series",
+                    BakaId = 0,
+                    ExternalLinks = [new ExternalLink { Name = "AniList", ExternalId = "12345" }]
+                }
+            };
+
+            Mocker.GetMock<IImportListItemService>()
+                .Setup(v => v.GetAllForLists(It.Is<List<int>>(l => l.Single() == listId)))
+                .Returns(
+                [
+                    new ImportListItemInfo
+                    {
+                        ImportListId = listId,
+                        Title = "Stored Series",
+                        BakaId = 66666,
+                        ExternalLinks = [new ExternalLink { Name = "AniList", ExternalId = "12345" }]
+                    }
+                ]);
+
+            var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
+            WithList(listId, true, true, fetchResult);
+
+            var result = Subject.Fetch();
+
+            result.Series.Should().HaveCount(1);
+            result.Series.First().BakaId.Should().Be(66666);
+            result.Series.First().Title.Should().Be("Stored Series");
 
             Mocker.GetMock<IExternalLinkService>()
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
