@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -59,25 +58,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var adjustedReleaseDate = releaseDate.Value.AddDays(gracePeriod);
+                var adjustedReleaseDate = releaseDate.Value.AddHours(gracePeriod);
 
                 if (publishDate < adjustedReleaseDate)
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Release date {0} is before adjusted release date of {1} (Chapter Release Date: {2}. Grace period {3} days)", publishDate, adjustedReleaseDate, releaseDate, gracePeriod);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Release date {0} is before adjusted release date of {1} (Chapter Release Date: {2}. Grace period {3} hours)", publishDate, adjustedReleaseDate, releaseDate, gracePeriod);
                 }
             }
 
             _logger.Debug("All chapters within release date limitations, allowing");
             return DownloadSpecDecision.Accept();
-        }
-
-        private ReleaseProfile FindBestProfile(List<ReleaseProfile> releaseProfiles)
-        {
-            return releaseProfiles
-                .OrderBy(p => p.ReleaseDateRestriction ? 0 : 1)
-                .ThenBy(p => p.ReleaseDateGracePeriod)
-                .ThenBy(p => p.ReleaseDateRestriction ? 0 : 1)
-                .FirstOrDefault();
         }
     }
 }

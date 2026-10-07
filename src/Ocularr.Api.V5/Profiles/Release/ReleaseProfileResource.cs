@@ -10,7 +10,7 @@ public class ReleaseProfileResource : RestResource
     public List<string> Required { get; set; } = [];
     public List<string> Ignored { get; set; } = [];
     public bool ReleaseDateRestriction { get; set; }
-    public int ReleaseDateGracePeriod { get; set; }
+    public int? ReleaseDateGracePeriod { get; set; }
     public bool AllowVolumePackWithoutAllChaptersReleased { get; set; }
     public List<int> IndexerIds { get; set; } = [];
     public HashSet<int> Tags { get; set; } = [];
@@ -47,7 +47,7 @@ public static class RestrictionResourceMapper
             Required = resource.Required,
             Ignored = resource.Ignored,
             ReleaseDateRestriction = resource.ReleaseDateRestriction,
-            ReleaseDateGracePeriod = resource.ReleaseDateGracePeriod,
+            ReleaseDateGracePeriod = resource.ReleaseDateGracePeriod ?? 0,
             AllowVolumePackWithoutAllChaptersReleased = resource.AllowVolumePackWithoutAllChaptersReleased,
             IndexerIds = resource.IndexerIds,
             Tags = resource.Tags,

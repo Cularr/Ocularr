@@ -136,10 +136,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
+        public void should_be_true_if_release_date_is_within_grace_period()
+        {
+            _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(-1);
+
+            GivenSettings(true, -2);
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
         public void should_be_false_if_release_date_with_grace_period_is_before_release_date()
         {
             _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(-3);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(-3);
 
             GivenSettings(true, -2);
 
@@ -150,7 +161,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_be_false_if_release_date_is_after_release_date_and_grace_period_is_positive()
         {
             _remoteWork.Works.First().ReleaseDateUtc = DateTime.UtcNow;
-            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(1);
 
             GivenSettings(true, 2);
 
