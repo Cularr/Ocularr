@@ -13,6 +13,7 @@ public class ImportListBulkResource : ProviderBulkResource<ImportListBulkResourc
     public string? RootFolderPath { get; set; }
     public int? QualityProfileId { get; set; }
     public Language? Language { get; set; }
+    public TagExistingType? TagExisting { get; set; }
 }
 
 public class ImportListBulkResourceMapper : ProviderBulkResourceMapper<ImportListBulkResource, ImportListDefinition>
@@ -30,6 +31,7 @@ public class ImportListBulkResourceMapper : ProviderBulkResourceMapper<ImportLis
             existing.RootFolderPath = resource.RootFolderPath ?? existing.RootFolderPath;
             existing.QualityProfileId = resource.QualityProfileId ?? existing.QualityProfileId;
             existing.Language = resource.Language ?? existing.Language;
+            existing.TagExisting = resource.TagExisting ?? existing.TagExisting;
         });
 
         return existingDefinitions;

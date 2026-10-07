@@ -430,7 +430,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("VolumeFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingChapters").AsBoolean().NotNullable().WithDefaultValue(true)
-                .WithColumn("TagExisting").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Language").AsInt32().Nullable().WithDefaultValue(1);
 
