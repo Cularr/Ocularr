@@ -3,6 +3,11 @@ using System.IO;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Bmp;
+using SixLabors.ImageSharp.Formats.Gif;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.MediaFiles
@@ -14,12 +19,14 @@ namespace NzbDrone.Core.MediaFiles
 
         private const int ThumbnailWidth = 256;
 
+        internal static readonly SixLabors.ImageSharp.Configuration PageConfiguration = new(new JpegConfigurationModule(), new PngConfigurationModule(), new WebpConfigurationModule(), new GifConfigurationModule(), new BmpConfigurationModule());
+
         public static ComicPageSampleModel Read(Stream source, long maxBytes = MaxImageBytes)
         {
             using var buffer = LimitedRead.ToMemory(source, maxBytes, "Image");
             try
             {
-                var info = Image.Identify(buffer);
+                var info = Image.Identify(new DecoderOptions { Configuration = PageConfiguration }, buffer);
                 var format = info.Metadata.DecodedImageFormat?.Name ?? "Unknown";
 
                 if ((long)info.Width * info.Height > MaxImagePixels)
@@ -28,24 +35,32 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 buffer.Position = 0;
-                using var image = Image.Load<Rgba32>(new DecoderOptions { MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer);
+                using var image = Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration, MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer);
                 return CreateSample(info.Width, info.Height, format, image);
             }
             catch (UnknownImageFormatException)
             {
-                using var avif = NetVips.Image.HeifloadBuffer(buffer.ToArray(), n: 1);
-                var width = avif.Width;
-                var height = avif.Height;
+                var bytes = buffer.ToArray();
+                var (loaded, format) = NetVips.Image.FindLoadBuffer(bytes) switch
+                {
+                    "VipsForeignLoadHeifBuffer" => (NetVips.Image.HeifloadBuffer(bytes, n: 1), "AVIF"),
+                    "VipsForeignLoadTiffBuffer" => (NetVips.Image.TiffloadBuffer(bytes), "TIFF"),
+                    var loader => throw new UnknownImageFormatException($"Unsupported page format {loader ?? "unknown"}")
+                };
+
+                using var page = loaded;
+                var width = page.Width;
+                var height = page.Height;
 
                 if ((long)width * height > MaxImagePixels)
                 {
-                    return new ComicPageSampleModel { Width = width, Height = height, ImageFormat = "AVIF", ColorProfile = ComicColorProfile.Unknown };
+                    return new ComicPageSampleModel { Width = width, Height = height, ImageFormat = format, ColorProfile = ComicColorProfile.Unknown };
                 }
 
                 var size = GetThumbnailSize(width, height);
-                using var thumbnail = avif.ThumbnailImage(size.Width, height: size.Height);
-                using var image = Image.Load<Rgba32>(thumbnail.WriteToBuffer(".png"));
-                return CreateSample(width, height, "AVIF", image);
+                using var thumbnail = page.ThumbnailImage(size.Width, height: size.Height);
+                using var image = Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration }, thumbnail.WriteToBuffer(".png"));
+                return CreateSample(width, height, format, image);
             }
         }
 

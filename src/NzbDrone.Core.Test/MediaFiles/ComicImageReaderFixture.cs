@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Tiff;
 using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -40,6 +41,34 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = ComicImageReader.Read(stream);
 
             result.ColorProfile.Should().Be(color);
+        }
+
+        [Test]
+        public void should_not_register_imagesharp_tiff_decoder_for_pages()
+        {
+            ComicImageReader.PageConfiguration.ImageFormats.Should().NotContain(f => f is TiffFormat);
+        }
+
+        [Test]
+        public void should_read_tiff_pages_with_libvips()
+        {
+            using var page = NetVips.Image.Black(16, 24, bands: 3).Linear(new double[] { 1, 1, 1 }, new double[] { 220, 30, 60 }).Cast(NetVips.Enums.BandFormat.Uchar);
+            using var stream = new MemoryStream(page.TiffsaveBuffer());
+
+            var result = ComicImageReader.Read(stream);
+
+            result.Width.Should().Be(16);
+            result.Height.Should().Be(24);
+            result.ImageFormat.Should().Be("TIFF");
+            result.ColorProfile.Should().Be(ComicColorProfile.StandardRGB);
+        }
+
+        [Test]
+        public void should_reject_svg_pages()
+        {
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"24\"><rect width=\"16\" height=\"24\" fill=\"red\"/></svg>"));
+
+            Assert.Throws<UnknownImageFormatException>(() => ComicImageReader.Read(stream));
         }
 
         [Test]
