@@ -33,8 +33,12 @@ namespace NzbDrone.Core.MediaFiles
         public bool IsSplitPart { get; set; }
         public int? SplitPart { get; set; }
         public int? SplitTotal { get; set; }
+        public bool IsDamaged { get; set; }
 
-        public override string ToString() => $"[{Id}] {RelativePath}";
+        public override string ToString()
+        {
+            return string.Format("[{0}] {1}", Id, RelativePath);
+        }
 
         public string GetSceneOrFileName()
         {

@@ -117,6 +117,13 @@ namespace NzbDrone.Core.Jobs
 
                     new ScheduledTask
                     {
+                        Interval = 30 * 24 * 60,
+                        TypeName = typeof(CheckWorkFileIntegrityCommand).FullName,
+                        Priority = CommandPriority.Low
+                    },
+
+                    new ScheduledTask
+                    {
                         Interval = 5,
                         TypeName = typeof(ImportListSyncCommand).FullName
                     },

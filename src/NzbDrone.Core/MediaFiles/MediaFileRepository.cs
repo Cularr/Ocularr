@@ -16,6 +16,7 @@ namespace NzbDrone.Core.MediaFiles
         List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<WorkFile> GetFilesWithoutMediaInfo();
         List<WorkFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        List<WorkFile> GetDamagedFiles();
         void DeleteForSeries(List<int> seriesIds);
     }
 
@@ -24,6 +25,11 @@ namespace NzbDrone.Core.MediaFiles
         public MediaFileRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
+        }
+
+        public List<WorkFile> GetDamagedFiles()
+        {
+            return Query(c => c.IsDamaged == true).ToList();
         }
 
         public List<WorkFile> GetFilesBySeries(int seriesId)
