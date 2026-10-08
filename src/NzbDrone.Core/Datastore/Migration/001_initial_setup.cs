@@ -203,7 +203,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseHash").AsString().Nullable()
                 .WithColumn("IsSplitPart").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("SplitPart").AsInt32().Nullable()
-                .WithColumn("SplitTotal").AsInt32().Nullable();
+                .WithColumn("SplitTotal").AsInt32().Nullable()
+                .WithColumn("IsDamaged").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // WorkFileWorks
             Create.TableForModel("WorkFileWorks")

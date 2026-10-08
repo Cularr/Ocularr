@@ -2430,6 +2430,7 @@
   "WhyCantIFindMyShow": "Why can't I find my show?",
   "Wiki": "Wiki",
   "WithFiles": "With Files",
+  "WorkFileIntegrityHealthCheckMessage": "{count} file(s) are damaged or unreadable and should be replaced: {files}",
   "WouldYouLikeToRestoreBackup": "Would you like to restore the backup '{name}'?",
   "XmlRpcPath": "XML RPC Path",
   "Year": "Year",

@@ -18,6 +18,7 @@ namespace NzbDrone.Core.MediaFiles
         MetronInfoModel ExtractMetronInfo(string archivePath);
         ComicMetadata ExtractMetadata(string archivePath);
         List<string> GetImageEntries(string archivePath);
+        bool IsIntact(string archivePath);
         Stream GetEntryStream(string archivePath, string entryName);
         int GetImageCount(string archivePath);
 
@@ -428,6 +429,43 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 throw;
+            }
+        }
+
+        public bool IsIntact(string archivePath)
+        {
+            try
+            {
+                if (ComicContainerInspector.IsZip(archivePath))
+                {
+                    using var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(archivePath);
+
+                    return zipFile.TestArchive(true);
+                }
+
+                if (!ComicContainerInspector.IsArchive(archivePath))
+                {
+                    return ComicContainerInspector.GetMimeType(archivePath) != null || !ComicContainerInspector.HasArchiveExtension(archivePath);
+                }
+
+                using var archive = ArchiveFactory.Open(archivePath);
+                using var reader = archive.ExtractAllEntries();
+
+                while (reader.MoveToNextEntry())
+                {
+                    if (!reader.Entry.IsDirectory)
+                    {
+                        using var stream = reader.OpenEntryStream();
+                        stream.CopyTo(Stream.Null);
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException and not UnauthorizedAccessException and not FileNotFoundException and not DirectoryNotFoundException)
+            {
+                _logger.Debug(ex, "Archive failed integrity check: {0}", archivePath);
+                return false;
             }
         }
 

@@ -80,6 +80,13 @@ namespace NzbDrone.Core.MediaFiles
             return mimeType != null && ExtensionsByMimeType.ContainsKey(mimeType);
         }
 
+        public static bool HasArchiveExtension(string path)
+        {
+            var extension = Path.GetExtension(path);
+
+            return ExtensionsByMimeType.Values.Any(e => e.Contains(extension, StringComparer.OrdinalIgnoreCase));
+        }
+
         public static bool IsZip(string path)
         {
             var mimeType = GetMimeType(path);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -46,6 +47,26 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             seriesFiles.Should().HaveCount(4);
             seriesFiles.Should().OnlyContain(c => c.SeriesId == 12);
+        }
+
+        [Test]
+        public void should_store_and_find_damaged_files()
+        {
+            var files = Builder<WorkFile>.CreateListOfSize(3)
+                .All()
+                .With(c => c.Id = 0)
+                .With(c => c.IsDamaged = false)
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel(Quality.HybridMQ))
+                .BuildListOfNew();
+
+            Db.InsertMany(files);
+
+            var stored = Subject.All().ToList();
+            stored[1].IsDamaged = true;
+            Subject.SetFields(new List<WorkFile> { stored[1] }, f => f.IsDamaged);
+
+            Subject.GetDamagedFiles().Should().ContainSingle().Which.Id.Should().Be(stored[1].Id);
         }
 
         [Test]
