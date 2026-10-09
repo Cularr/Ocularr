@@ -193,7 +193,7 @@ namespace NzbDrone.Core.ImportLists
                         Ordering = importList.Ordering,
                         Language = importList.Language,
                         VolumeFolder = importList.VolumeFolder,
-                        Tags = importList.Tags,
+                        Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddSeriesOptions
                         {
                             SearchForMissingChapters = importList.SearchForMissingChapters,

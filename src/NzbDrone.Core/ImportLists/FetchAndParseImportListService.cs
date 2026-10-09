@@ -115,7 +115,7 @@ namespace NzbDrone.Core.ImportLists
             Task.WaitAll(taskList.ToArray());
 
             result.Series = result.Series
-                .DistinctBy(r => new { r.BakaId, r.Title })
+                .DistinctBy(r => new { r.BakaId, r.Title, r.ImportListId })
                 .ToList();
 
             _logger.Debug("Found {0} total reports from {1} lists", result.Series.Count, importLists.Count);
