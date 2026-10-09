@@ -132,11 +132,15 @@ public class WorkFileController : RestControllerWithSignalR<WorkFileResource, Wo
     public NoContent DeleteWorkFiles([FromBody] WorkFileListResource resource)
     {
         var workFiles = _mediaFileService.GetFiles(resource.WorkFileIds);
-        var series = _seriesService.GetSeries(workFiles.First().SeriesId);
 
-        foreach (var workFile in workFiles)
+        foreach (var seriesFiles in workFiles.GroupBy(f => f.SeriesId))
         {
-            _mediaFileDeletionService.DeleteWorkFile(series, workFile);
+            var series = _seriesService.GetSeries(seriesFiles.Key);
+
+            foreach (var workFile in seriesFiles)
+            {
+                _mediaFileDeletionService.DeleteWorkFile(series, workFile);
+            }
         }
 
         return TypedResults.NoContent();
