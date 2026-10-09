@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml;
 using System.Xml.Linq;
 using NzbDrone.Common.Extensions;
 
@@ -42,33 +40,12 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 throw new ArgumentNullException(nameof(model));
             }
 
-            var doc = new XDocument(
-                new XDeclaration("1.0", "utf-8", null),
-                CreateMetronInfoElement(model));
-
-            var settings = new XmlWriterSettings
-            {
-                Indent = true,
-                IndentChars = "    ",
-                Encoding = new UTF8Encoding(false),
-                OmitXmlDeclaration = false
-            };
-
-            using var buffer = new MemoryStream();
-
-            using (var writer = XmlWriter.Create(buffer, settings))
-            {
-                doc.Save(writer);
-            }
-
-            return Encoding.UTF8.GetString(buffer.ToArray());
+            return MetadataXml.Write(CreateMetronInfoElement(model), "    ");
         }
 
         public void WriteToStream(MetronInfoModel model, Stream stream)
         {
-            var xml = Write(model);
-            var bytes = Encoding.UTF8.GetBytes(xml);
-            stream.Write(bytes, 0, bytes.Length);
+            MetadataXml.WriteToStream(Write(model), stream);
         }
 
         private XElement CreateMetronInfoElement(MetronInfoModel model)
@@ -90,18 +67,18 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
             root.Add(CreateSeriesElement(model.Series ?? new MetronInfoSeries()));
 
-            AddElementIfNotEmpty(root, "MangaVolume", model.MangaVolume);
-            AddElementIfNotEmpty(root, "CollectionTitle", model.CollectionTitle);
-            AddElementIfNotEmpty(root, "Number", model.Number);
-            AddElementIfNotEmpty(root, "AlternativeNumber", model.AlternativeNumber);
+            MetadataXml.AddElementIfNotEmpty(root, "MangaVolume", model.MangaVolume);
+            MetadataXml.AddElementIfNotEmpty(root, "CollectionTitle", model.CollectionTitle);
+            MetadataXml.AddElementIfNotEmpty(root, "Number", model.Number);
+            MetadataXml.AddElementIfNotEmpty(root, "AlternativeNumber", model.AlternativeNumber);
 
             if (model.Stories?.Count > 0)
             {
                 root.Add(CreateStoriesElement(model));
             }
 
-            AddElementIfNotEmpty(root, "Summary", model.Summary);
-            AddElementIfNotEmpty(root, "Notes", model.Notes);
+            MetadataXml.AddElementIfNotEmpty(root, "Summary", model.Summary);
+            MetadataXml.AddElementIfNotEmpty(root, "Notes", model.Notes);
 
             if (model.Prices?.Any(p => p.Country != null && CountryCode.IsMatch(p.Country)) == true)
             {
@@ -267,7 +244,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
             element.Add(new XElement("Name", series.Name ?? string.Empty));
 
-            AddElementIfNotEmpty(element, "SortName", series.SortName);
+            MetadataXml.AddElementIfNotEmpty(element, "SortName", series.SortName);
 
             if (series.Volume >= 0)
             {
@@ -502,14 +479,6 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             }
 
             return element;
-        }
-
-        private static void AddElementIfNotEmpty(XElement parent, string elementName, string value)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                parent.Add(new XElement(elementName, value));
-            }
         }
 
         private static string FormatAgeRating(MetronAgeRating rating) => rating switch

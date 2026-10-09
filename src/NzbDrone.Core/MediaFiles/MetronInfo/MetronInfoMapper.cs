@@ -196,9 +196,13 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
             if (metronInfo.Arcs?.Count > 0)
             {
-                var firstArc = metronInfo.Arcs.First();
-                model.StoryArc = firstArc.Name;
-                model.StoryArcNumber = firstArc.Number;
+                model.StoryArc = string.Join(", ", metronInfo.Arcs.Select(a => a.Name));
+                model.StoryArcNumber = metronInfo.Arcs.First().Number;
+            }
+
+            if (metronInfo.MangaVolume.IsNotNullOrWhiteSpace())
+            {
+                model.Manga = "YesAndRightToLeft";
             }
 
             if (metronInfo.Urls?.Count > 0)
@@ -268,7 +272,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             }
         }
 
-        private void MapMetronCreditsToComicInfo(MetronInfoModel metronInfo, ComicInfoModel comicInfo)
+        public static void MapMetronCreditsToComicInfo(MetronInfoModel metronInfo, ComicInfoModel comicInfo)
         {
             if (metronInfo.Credits == null || metronInfo.Credits.Count == 0)
             {

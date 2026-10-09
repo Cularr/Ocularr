@@ -18,8 +18,10 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             "html", "head", "title", "meta", "link", "style", "body", "div", "span", "p", "section", "figure", "img", "svg", "image", "br"
         };
 
-        public static List<EpubLocalByteContentFileRef> GetImagesInReadingOrder(IReadOnlyList<EpubLocalByteContentFileRef> images, List<EpubLocalTextContentFileRef> readingOrder)
+        public static List<EpubLocalByteContentFileRef> GetImagesInReadingOrder(IReadOnlyList<EpubLocalByteContentFileRef> images, List<EpubLocalTextContentFileRef> readingOrder, out int referencedCount)
         {
+            referencedCount = 0;
+
             if (images == null || images.Count == 0)
             {
                 return [];
@@ -32,15 +34,24 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             foreach (var document in readingOrder ?? [])
             {
                 var folder = document.FilePath.Contains('/') ? document.FilePath[..document.FilePath.LastIndexOf('/')] : string.Empty;
+                var documentImages = new HashSet<EpubLocalByteContentFileRef>();
 
                 foreach (Match match in ImageSourceRegex().Matches(ReadText(document, ref budget)))
                 {
                     var source = Uri.UnescapeDataString(match.Groups["src"].Value.Split('#', '?')[0]);
-                    if (byPath.TryGetValue(ResolvePath(folder, source), out var image) && !ordered.Contains(image))
+
+                    if (byPath.TryGetValue(ResolvePath(folder, source), out var image))
                     {
-                        ordered.Add(image);
+                        documentImages.Add(image);
+
+                        if (!ordered.Contains(image))
+                        {
+                            ordered.Add(image);
+                        }
                     }
                 }
+
+                referencedCount += documentImages.Count;
             }
 
             ordered.AddRange(images.Except(ordered));

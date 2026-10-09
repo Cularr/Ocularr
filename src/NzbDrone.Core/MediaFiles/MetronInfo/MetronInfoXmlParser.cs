@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Xml;
 using System.Xml.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -17,16 +16,6 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
     public class MetronInfoXmlParser : IMetronInfoXmlParser
     {
-        private static readonly XmlReaderSettings XMLSettings = new()
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            MaxCharactersFromEntities = 0,
-            MaxCharactersInDocument = 512 * 1024,
-            IgnoreComments = true,
-            IgnoreProcessingInstructions = true
-        };
-
         private readonly Logger _logger;
 
         public MetronInfoXmlParser(Logger logger)
@@ -38,8 +27,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         {
             try
             {
-                using var reader = XmlReader.Create(stream, XMLSettings);
-                var doc = XDocument.Load(reader);
+                var doc = MetadataXml.Load(stream);
                 return ParseDocument(doc);
             }
             catch (Exception ex)
@@ -53,8 +41,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         {
             try
             {
-                using var reader = XmlReader.Create(new StringReader(xmlContent), XMLSettings);
-                var doc = XDocument.Load(reader);
+                var doc = MetadataXml.Load(xmlContent);
                 return ParseDocument(doc);
             }
             catch (Exception ex)
@@ -79,17 +66,17 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 Ids = ParseIds(root.Element("IDS")),
                 Publisher = ParsePublisher(root.Element("Publisher")),
                 Series = ParseSeries(root.Element("Series")),
-                MangaVolume = GetStringValue(root, "MangaVolume"),
-                CollectionTitle = GetStringValue(root, "CollectionTitle"),
-                Number = GetStringValue(root, "Number"),
-                AlternativeNumber = GetStringValue(root, "AlternativeNumber"),
+                MangaVolume = MetadataXml.GetString(root, "MangaVolume"),
+                CollectionTitle = MetadataXml.GetString(root, "CollectionTitle"),
+                Number = MetadataXml.GetString(root, "Number"),
+                AlternativeNumber = MetadataXml.GetString(root, "AlternativeNumber"),
                 Stories = ParseStories(root.Element("Stories")),
-                Summary = GetStringValue(root, "Summary"),
-                Notes = GetStringValue(root, "Notes"),
+                Summary = MetadataXml.GetString(root, "Summary"),
+                Notes = MetadataXml.GetString(root, "Notes"),
                 Prices = ParsePrices(root.Element("Prices")),
                 CoverDate = GetDateValue(root, "CoverDate"),
                 StoreDate = GetDateValue(root, "StoreDate"),
-                PageCount = GetIntValue(root, "PageCount") ?? 0,
+                PageCount = MetadataXml.GetInt(root, "PageCount", false) ?? 0,
                 Genres = ParseResources(root.Element("Genres"), "Genre"),
                 Tags = ParseResources(root.Element("Tags"), "Tag"),
                 Arcs = ParseArcs(root.Element("Arcs")),
@@ -100,7 +87,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 Reprints = ParseResources(root.Element("Reprints"), "Reprint"),
                 ISBN = GetGtinValue(root, "ISBN"),
                 UPC = GetGtinValue(root, "UPC"),
-                AgeRating = ParseAgeRating(GetStringValue(root, "AgeRating")),
+                AgeRating = ParseAgeRating(MetadataXml.GetString(root, "AgeRating")),
                 CommunityRating = ParseCommunityRating(root.Element("CommunityRating")),
                 Urls = ParseUrls(root.Element("URLs")),
                 Credits = ParseCredits(root.Element("Credits")),
@@ -147,7 +134,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             return new MetronInfoPublisher
             {
                 Id = GetAttributeValue(publisherElement, "id"),
-                Name = GetStringValue(publisherElement, "Name"),
+                Name = MetadataXml.GetString(publisherElement, "Name"),
                 Imprint = imprintElement != null
                     ? new MetronInfoResource
                     {
@@ -169,13 +156,13 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             {
                 Id = GetAttributeValue(seriesElement, "id"),
                 Language = GetAttributeValue(seriesElement, "lang") ?? "en",
-                Name = GetStringValue(seriesElement, "Name"),
-                SortName = GetStringValue(seriesElement, "SortName"),
-                Volume = GetIntValue(seriesElement, "Volume"),
-                Format = GetStringValue(seriesElement, "Format"),
+                Name = MetadataXml.GetString(seriesElement, "Name"),
+                SortName = MetadataXml.GetString(seriesElement, "SortName"),
+                Volume = MetadataXml.GetInt(seriesElement, "Volume", false),
+                Format = MetadataXml.GetString(seriesElement, "Format"),
                 StartYear = GetYearValue(seriesElement, "StartYear"),
-                IssueCount = GetIntValue(seriesElement, "IssueCount"),
-                VolumeCount = GetIntValue(seriesElement, "VolumeCount"),
+                IssueCount = MetadataXml.GetInt(seriesElement, "IssueCount", false),
+                VolumeCount = MetadataXml.GetInt(seriesElement, "VolumeCount", false),
                 AlternativeNames = ParseAlternativeNames(seriesElement.Element("AlternativeNames"))
             };
         }
@@ -304,8 +291,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 var arc = new MetronInfoArc
                 {
                     Id = GetAttributeValue(arcElement, "id"),
-                    Name = GetStringValue(arcElement, "Name"),
-                    Number = GetIntValue(arcElement, "Number")
+                    Name = MetadataXml.GetString(arcElement, "Name"),
+                    Number = MetadataXml.GetInt(arcElement, "Number", false)
                 };
 
                 if (arc.Name.IsNotNullOrWhiteSpace())
@@ -331,8 +318,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 var universe = new MetronInfoUniverse
                 {
                     Id = GetAttributeValue(universeElement, "id"),
-                    Name = GetStringValue(universeElement, "Name"),
-                    Designation = GetStringValue(universeElement, "Designation")
+                    Name = MetadataXml.GetString(universeElement, "Name"),
+                    Designation = MetadataXml.GetString(universeElement, "Designation")
                 };
 
                 if (universe.Name.IsNotNullOrWhiteSpace())
@@ -435,7 +422,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
         private static MetronInfoCommunityRating ParseCommunityRating(XElement ratingElement)
         {
-            var average = ratingElement == null ? null : GetStringValue(ratingElement, "AverageRating");
+            var average = ratingElement == null ? null : MetadataXml.GetString(ratingElement, "AverageRating");
 
             if (!decimal.TryParse(average, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) || value < 0 || value > 5)
             {
@@ -445,7 +432,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             return new MetronInfoCommunityRating
             {
                 AverageRating = value,
-                RatingCount = GetIntValue(ratingElement, "RatingCount")
+                RatingCount = MetadataXml.GetInt(ratingElement, "RatingCount", false)
             };
         }
 
@@ -477,35 +464,13 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 return null;
             }
 
-            return GetStringValue(gtinElement, elementName);
-        }
-
-        private static string GetStringValue(XElement parent, string elementName)
-        {
-            var element = parent.Element(elementName);
-            var value = element?.Value?.Trim();
-            return value.IsNullOrWhiteSpace() ? null : value;
-        }
-
-        private static int? GetIntValue(XElement parent, string elementName)
-        {
-            var stringValue = GetStringValue(parent, elementName);
-            if (stringValue == null)
-            {
-                return null;
-            }
-
-            if (int.TryParse(stringValue, out var value))
-            {
-                return value;
-            }
-
-            return null;
+            return MetadataXml.GetString(gtinElement, elementName);
         }
 
         private static int? GetYearValue(XElement parent, string elementName)
         {
-            var stringValue = GetStringValue(parent, elementName);
+            var stringValue = MetadataXml.GetString(parent, elementName);
+
             if (stringValue == null)
             {
                 return null;
@@ -521,7 +486,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
         private static DateTime? GetDateValue(XElement parent, string elementName)
         {
-            var stringValue = GetStringValue(parent, elementName);
+            var stringValue = MetadataXml.GetString(parent, elementName);
+
             if (stringValue == null)
             {
                 return null;
@@ -542,7 +508,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
         private static DateTime? GetDateTimeValue(XElement parent, string elementName)
         {
-            var stringValue = GetStringValue(parent, elementName);
+            var stringValue = MetadataXml.GetString(parent, elementName);
+
             if (stringValue == null)
             {
                 return null;

@@ -977,6 +977,71 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.IsWebtoon.Should().BeTrue();
         }
 
+        [Test]
+        public void should_count_epub_pages_by_images_when_one_document_holds_several_pages()
+        {
+            var pages = Enumerable.Range(0, 4).Select(_ => CreatePageBytes(1500, 2250, false)).ToArray();
+            var path = Path.Combine(TempFolder, "multi.epub");
+
+            using (var epub = ZipFile.Open(path, ZipArchiveMode.Create))
+            {
+                var manifest = "<item id=\"p0\" href=\"text/p0.xhtml\" media-type=\"application/xhtml+xml\"/>" +
+                               string.Concat(pages.Select((_, i) => $"<item id=\"i{i}\" href=\"images/i{i}.png\" media-type=\"image/png\"/>"));
+
+                WriteEntry(epub, "mimetype", "application/epub+zip", CompressionLevel.NoCompression);
+                WriteEntry(epub, "META-INF/container.xml", "<?xml version=\"1.0\"?><container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>");
+                WriteEntry(epub, "OEBPS/content.opf", $"<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">multi</dc:identifier><dc:title>Multi</dc:title><dc:language>en</dc:language></metadata><manifest><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>{manifest}</manifest><spine><itemref idref=\"p0\"/></spine></package>");
+                WriteEntry(epub, "OEBPS/nav.xhtml", "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\"><head><title>Nav</title></head><body><nav epub:type=\"toc\"><ol><li><a href=\"text/p0.xhtml\">Start</a></li></ol></nav></body></html>");
+                WriteEntry(epub, "OEBPS/text/p0.xhtml", "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>0</title></head><body>" + string.Concat(pages.Select((_, i) => $"<img src=\"../images/i{i}.png\"/>")) + "</body></html>");
+
+                for (var i = 0; i < pages.Length; i++)
+                {
+                    using var stream = epub.CreateEntry($"OEBPS/images/i{i}.png").Open();
+                    stream.Write(pages[i]);
+                }
+            }
+
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
+
+            Subject.GetComicInfo(path).PageCount.Should().Be(4);
+        }
+
+        [Test]
+        public void should_count_epub_pages_that_repeat_the_same_image()
+        {
+            var page = CreatePageBytes(1500, 2250, false);
+            var path = Path.Combine(TempFolder, "repeat.epub");
+
+            using (var epub = ZipFile.Open(path, ZipArchiveMode.Create))
+            {
+                var spine = string.Concat(Enumerable.Range(0, 3).Select(i => $"<itemref idref=\"p{i}\"/>"));
+                var manifest = string.Concat(Enumerable.Range(0, 3).Select(i => $"<item id=\"p{i}\" href=\"text/p{i}.xhtml\" media-type=\"application/xhtml+xml\"/>")) +
+                               "<item id=\"i0\" href=\"images/page.png\" media-type=\"image/png\"/><item id=\"i1\" href=\"images/blank.png\" media-type=\"image/png\"/>";
+
+                WriteEntry(epub, "mimetype", "application/epub+zip", CompressionLevel.NoCompression);
+                WriteEntry(epub, "META-INF/container.xml", "<?xml version=\"1.0\"?><container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>");
+                WriteEntry(epub, "OEBPS/content.opf", $"<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">repeat</dc:identifier><dc:title>Repeat</dc:title><dc:language>en</dc:language></metadata><manifest><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>{manifest}</manifest><spine>{spine}</spine></package>");
+                WriteEntry(epub, "OEBPS/nav.xhtml", "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\"><head><title>Nav</title></head><body><nav epub:type=\"toc\"><ol><li><a href=\"text/p0.xhtml\">Start</a></li></ol></nav></body></html>");
+
+                foreach (var (index, image) in new[] { (0, "page"), (1, "blank"), (2, "blank") })
+                {
+                    WriteEntry(epub, $"OEBPS/text/p{index}.xhtml", $"<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>{index}</title></head><body><img src=\"../images/{image}.png\"/></body></html>");
+                }
+
+                foreach (var image in new[] { "page", "blank" })
+                {
+                    using var stream = epub.CreateEntry($"OEBPS/images/{image}.png").Open();
+                    stream.Write(page);
+                }
+            }
+
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
+
+            Subject.GetComicInfo(path).PageCount.Should().Be(3);
+        }
+
         private static void WriteEntry(ZipArchive archive, string name, string content, CompressionLevel level = CompressionLevel.Optimal)
         {
             using var writer = new StreamWriter(archive.CreateEntry(name, level).Open());

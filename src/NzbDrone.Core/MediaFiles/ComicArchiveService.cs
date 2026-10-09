@@ -148,6 +148,29 @@ namespace NzbDrone.Core.MediaFiles
         {
             var metadata = new ComicMetadata();
 
+            if (_diskProvider.FolderExists(archivePath))
+            {
+                try
+                {
+                    metadata.MetronInfo = ExtractMetronInfo(archivePath);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "Failed to read MetronInfo.xml from folder: {0}", archivePath);
+                }
+
+                try
+                {
+                    metadata.ComicInfo = ExtractComicInfo(archivePath);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "Failed to read ComicInfo.xml from folder: {0}", archivePath);
+                }
+
+                return metadata;
+            }
+
             try
             {
                 using var archive = OpenArchive(archivePath);
@@ -172,15 +195,15 @@ namespace NzbDrone.Core.MediaFiles
 
                     if (string.Equals(fileName, "MetronInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        metronInfoEntry = entry;
+                        metronInfoEntry ??= entry;
                     }
                     else if (string.Equals(fileName, "ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        comicInfoEntry = entry;
+                        comicInfoEntry ??= entry;
                     }
                     else if (string.Equals(fileName, "Comicbook.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        comicbookEntry = entry;
+                        comicbookEntry ??= entry;
                     }
 
                     if (metronInfoEntry != null && comicInfoEntry != null)

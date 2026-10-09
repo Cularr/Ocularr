@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Xml;
 using System.Xml.Linq;
 using NLog;
-using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -18,16 +16,6 @@ namespace NzbDrone.Core.MediaFiles
 
     public class ComicInfoXmlParser : IComicInfoXmlParser
     {
-        private static readonly XmlReaderSettings XMLSettings = new()
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            MaxCharactersFromEntities = 0,
-            MaxCharactersInDocument = 512 * 1024,
-            IgnoreComments = true,
-            IgnoreProcessingInstructions = true
-        };
-
         private readonly Logger _logger;
 
         public ComicInfoXmlParser(Logger logger)
@@ -39,8 +27,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                using var reader = XmlReader.Create(stream, XMLSettings);
-                var doc = XDocument.Load(reader);
+                var doc = MetadataXml.Load(stream);
                 return ParseDocument(doc);
             }
             catch (Exception ex)
@@ -54,8 +41,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                using var reader = XmlReader.Create(new StringReader(xmlContent), XMLSettings);
-                var doc = XDocument.Load(reader);
+                var doc = MetadataXml.Load(xmlContent);
                 return ParseDocument(doc);
             }
             catch (Exception ex)
@@ -85,49 +71,49 @@ namespace NzbDrone.Core.MediaFiles
 
             return new ComicInfoModel
             {
-                Series = GetStringValue(root, "Series"),
-                Number = GetStringValue(root, "Number"),
-                Volume = GetIntValue(root, "Volume"),
-                Title = GetStringValue(root, "Title"),
-                Summary = GetStringValue(root, "Summary"),
-                Year = GetIntValue(root, "Year"),
-                Month = GetIntValue(root, "Month"),
-                Day = GetIntValue(root, "Day"),
-                Writer = GetStringValue(root, "Writer"),
-                Penciller = GetStringValue(root, "Penciller"),
-                Inker = GetStringValue(root, "Inker"),
-                Colorist = GetStringValue(root, "Colorist"),
-                Letterer = GetStringValue(root, "Letterer"),
-                CoverArtist = GetStringValue(root, "CoverArtist"),
-                Editor = GetStringValue(root, "Editor"),
-                Translator = GetStringValue(root, "Translator"),
-                Publisher = GetStringValue(root, "Publisher"),
-                Genre = GetStringValue(root, "Genre"),
-                PageCount = GetIntValue(root, "PageCount") ?? 0,
-                LanguageISO = GetStringValue(root, "LanguageISO"),
-                Format = GetStringValue(root, "Format"),
-                BlackAndWhite = GetStringValue(root, "BlackAndWhite"),
-                Manga = GetStringValue(root, "Manga"),
-                ScanInformation = GetStringValue(root, "ScanInformation"),
-                AgeRating = GetStringValue(root, "AgeRating"),
-                StoryArc = GetStringValue(root, "StoryArc"),
-                StoryArcNumber = GetIntValue(root, "StoryArcNumber"),
-                GTIN = GetStringValue(root, "GTIN"),
-                Web = GetStringValue(root, "Web"),
-                Notes = GetStringValue(root, "Notes"),
-                Characters = GetStringValue(root, "Characters"),
-                Teams = GetStringValue(root, "Teams"),
-                Locations = GetStringValue(root, "Locations"),
-                AlternateSeries = GetStringValue(root, "AlternateSeries"),
-                AlternateNumber = GetIntValue(root, "AlternateNumber"),
-                AlternateCount = GetIntValue(root, "AlternateCount"),
-                Count = GetIntValue(root, "Count"),
-                Imprint = GetStringValue(root, "Imprint"),
-                SeriesGroup = GetStringValue(root, "SeriesGroup"),
-                Tags = GetStringValue(root, "Tags"),
-                MainCharacterOrTeam = GetStringValue(root, "MainCharacterOrTeam"),
+                Series = MetadataXml.GetString(root, "Series"),
+                Number = MetadataXml.GetString(root, "Number"),
+                Volume = MetadataXml.GetInt(root, "Volume"),
+                Title = MetadataXml.GetString(root, "Title"),
+                Summary = MetadataXml.GetString(root, "Summary"),
+                Year = MetadataXml.GetInt(root, "Year"),
+                Month = MetadataXml.GetInt(root, "Month"),
+                Day = MetadataXml.GetInt(root, "Day"),
+                Writer = MetadataXml.GetString(root, "Writer"),
+                Penciller = MetadataXml.GetString(root, "Penciller"),
+                Inker = MetadataXml.GetString(root, "Inker"),
+                Colorist = MetadataXml.GetString(root, "Colorist"),
+                Letterer = MetadataXml.GetString(root, "Letterer"),
+                CoverArtist = MetadataXml.GetString(root, "CoverArtist"),
+                Editor = MetadataXml.GetString(root, "Editor"),
+                Translator = MetadataXml.GetString(root, "Translator"),
+                Publisher = MetadataXml.GetString(root, "Publisher"),
+                Genre = MetadataXml.GetString(root, "Genre"),
+                PageCount = MetadataXml.GetInt(root, "PageCount") ?? 0,
+                LanguageISO = MetadataXml.GetString(root, "LanguageISO"),
+                Format = MetadataXml.GetString(root, "Format"),
+                BlackAndWhite = MetadataXml.GetString(root, "BlackAndWhite"),
+                Manga = MetadataXml.GetString(root, "Manga"),
+                ScanInformation = MetadataXml.GetString(root, "ScanInformation"),
+                AgeRating = MetadataXml.GetString(root, "AgeRating"),
+                StoryArc = MetadataXml.GetString(root, "StoryArc"),
+                StoryArcNumber = MetadataXml.GetInt(root, "StoryArcNumber"),
+                GTIN = MetadataXml.GetString(root, "GTIN"),
+                Web = MetadataXml.GetString(root, "Web"),
+                Notes = MetadataXml.GetString(root, "Notes"),
+                Characters = MetadataXml.GetString(root, "Characters"),
+                Teams = MetadataXml.GetString(root, "Teams"),
+                Locations = MetadataXml.GetString(root, "Locations"),
+                AlternateSeries = MetadataXml.GetString(root, "AlternateSeries"),
+                AlternateNumber = MetadataXml.GetInt(root, "AlternateNumber"),
+                AlternateCount = MetadataXml.GetInt(root, "AlternateCount"),
+                Count = MetadataXml.GetInt(root, "Count"),
+                Imprint = MetadataXml.GetString(root, "Imprint"),
+                SeriesGroup = MetadataXml.GetString(root, "SeriesGroup"),
+                Tags = MetadataXml.GetString(root, "Tags"),
+                MainCharacterOrTeam = MetadataXml.GetString(root, "MainCharacterOrTeam"),
                 CommunityRating = GetDecimalValue(root, "CommunityRating"),
-                Review = GetStringValue(root, "Review"),
+                Review = MetadataXml.GetString(root, "Review"),
                 Pages = ParsePages(root)
             };
         }
@@ -169,32 +155,10 @@ namespace NzbDrone.Core.MediaFiles
             return pages.Count > 0 ? pages : null;
         }
 
-        private static string GetStringValue(XElement root, string elementName)
-        {
-            var element = root.Element(elementName);
-            var value = element?.Value?.Trim();
-            return value.IsNullOrWhiteSpace() ? null : value;
-        }
-
-        private static int? GetIntValue(XElement root, string elementName)
-        {
-            var stringValue = GetStringValue(root, elementName);
-            if (stringValue == null)
-            {
-                return null;
-            }
-
-            if (decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decimalValue))
-            {
-                return (int)decimalValue;
-            }
-
-            return null;
-        }
-
         private static decimal? GetDecimalValue(XElement root, string elementName)
         {
-            var stringValue = GetStringValue(root, elementName);
+            var stringValue = MetadataXml.GetString(root, elementName);
+
             if (stringValue == null)
             {
                 return null;

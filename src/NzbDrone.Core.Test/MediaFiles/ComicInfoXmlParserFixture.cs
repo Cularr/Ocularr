@@ -20,6 +20,25 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.PageCount.Should().Be(0);
         }
 
+        [TestCase("2147483647.5", 2147483647)]
+        [TestCase("-2147483648.5", -2147483648)]
+        [TestCase("12.9", 12)]
+        public void should_truncate_fractional_numbers_before_range_check(string value, int expected)
+        {
+            Subject.Parse($"<?xml version=\"1.0\"?><ComicInfo><Count>{value}</Count></ComicInfo>").Count.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_ignore_out_of_range_number_without_dropping_document()
+        {
+            var result = Subject.Parse("<?xml version=\"1.0\"?><ComicInfo><Series>Test</Series><Count>2147483648</Count><Year>2024</Year></ComicInfo>");
+
+            result.Should().NotBeNull();
+            result.Series.Should().Be("Test");
+            result.Count.Should().BeNull();
+            result.Year.Should().Be(2024);
+        }
+
         [Test]
         public void should_parse_all_string_fields()
         {

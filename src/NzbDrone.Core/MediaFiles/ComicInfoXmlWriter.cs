@@ -1,8 +1,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Text;
-using System.Xml;
 using System.Xml.Linq;
 using NzbDrone.Common.Extensions;
 
@@ -26,33 +24,12 @@ namespace NzbDrone.Core.MediaFiles
                 throw new ArgumentNullException(nameof(model));
             }
 
-            var doc = new XDocument(
-                new XDeclaration("1.0", "utf-8", null),
-                CreateComicInfoElement(model));
-
-            var settings = new XmlWriterSettings
-            {
-                Indent = true,
-                IndentChars = "  ",
-                Encoding = new UTF8Encoding(false),
-                OmitXmlDeclaration = false
-            };
-
-            using var buffer = new MemoryStream();
-
-            using (var writer = XmlWriter.Create(buffer, settings))
-            {
-                doc.Save(writer);
-            }
-
-            return Encoding.UTF8.GetString(buffer.ToArray());
+            return MetadataXml.Write(CreateComicInfoElement(model), "  ");
         }
 
         public void WriteToStream(ComicInfoModel model, Stream stream)
         {
-            var xml = Write(model);
-            var bytes = Encoding.UTF8.GetBytes(xml);
-            stream.Write(bytes, 0, bytes.Length);
+            MetadataXml.WriteToStream(Write(model), stream);
         }
 
         private XElement CreateComicInfoElement(ComicInfoModel model)
@@ -62,9 +39,9 @@ namespace NzbDrone.Core.MediaFiles
                 new XAttribute(XNamespace.Xmlns + "xsi", Xsi),
                 new XAttribute(Xsi + "noNamespaceSchemaLocation", "ComicInfo.xsd"));
 
-            AddElementIfNotEmpty(root, "Title", model.Title);
-            AddElementIfNotEmpty(root, "Series", model.Series);
-            AddElementIfNotEmpty(root, "Number", model.Number);
+            MetadataXml.AddElementIfNotEmpty(root, "Title", model.Title);
+            MetadataXml.AddElementIfNotEmpty(root, "Series", model.Series);
+            MetadataXml.AddElementIfNotEmpty(root, "Number", model.Number);
 
             if (model.Count.HasValue)
             {
@@ -76,7 +53,7 @@ namespace NzbDrone.Core.MediaFiles
                 root.Add(new XElement("Volume", model.Volume.Value));
             }
 
-            AddElementIfNotEmpty(root, "AlternateSeries", model.AlternateSeries);
+            MetadataXml.AddElementIfNotEmpty(root, "AlternateSeries", model.AlternateSeries);
 
             if (model.AlternateNumber.HasValue)
             {
@@ -89,8 +66,8 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Summary
-            AddElementIfNotEmpty(root, "Summary", model.Summary);
-            AddElementIfNotEmpty(root, "Notes", model.Notes);
+            MetadataXml.AddElementIfNotEmpty(root, "Summary", model.Summary);
+            MetadataXml.AddElementIfNotEmpty(root, "Notes", model.Notes);
 
             // Date information
             if (model.Year.HasValue)
@@ -109,21 +86,21 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Creator credits (comma-separated strings)
-            AddElementIfNotEmpty(root, "Writer", model.Writer);
-            AddElementIfNotEmpty(root, "Penciller", model.Penciller);
-            AddElementIfNotEmpty(root, "Inker", model.Inker);
-            AddElementIfNotEmpty(root, "Colorist", model.Colorist);
-            AddElementIfNotEmpty(root, "Letterer", model.Letterer);
-            AddElementIfNotEmpty(root, "CoverArtist", model.CoverArtist);
-            AddElementIfNotEmpty(root, "Editor", model.Editor);
-            AddElementIfNotEmpty(root, "Translator", model.Translator);
+            MetadataXml.AddElementIfNotEmpty(root, "Writer", model.Writer);
+            MetadataXml.AddElementIfNotEmpty(root, "Penciller", model.Penciller);
+            MetadataXml.AddElementIfNotEmpty(root, "Inker", model.Inker);
+            MetadataXml.AddElementIfNotEmpty(root, "Colorist", model.Colorist);
+            MetadataXml.AddElementIfNotEmpty(root, "Letterer", model.Letterer);
+            MetadataXml.AddElementIfNotEmpty(root, "CoverArtist", model.CoverArtist);
+            MetadataXml.AddElementIfNotEmpty(root, "Editor", model.Editor);
+            MetadataXml.AddElementIfNotEmpty(root, "Translator", model.Translator);
 
             // Publishing information
-            AddElementIfNotEmpty(root, "Publisher", model.Publisher);
-            AddElementIfNotEmpty(root, "Imprint", model.Imprint);
-            AddElementIfNotEmpty(root, "Genre", model.Genre);
-            AddElementIfNotEmpty(root, "Tags", model.Tags);
-            AddElementIfNotEmpty(root, "Web", model.Web);
+            MetadataXml.AddElementIfNotEmpty(root, "Publisher", model.Publisher);
+            MetadataXml.AddElementIfNotEmpty(root, "Imprint", model.Imprint);
+            MetadataXml.AddElementIfNotEmpty(root, "Genre", model.Genre);
+            MetadataXml.AddElementIfNotEmpty(root, "Tags", model.Tags);
+            MetadataXml.AddElementIfNotEmpty(root, "Web", model.Web);
 
             // Page count
             if (model.PageCount > 0)
@@ -132,24 +109,24 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Language
-            AddElementIfNotEmpty(root, "LanguageISO", model.LanguageISO);
+            MetadataXml.AddElementIfNotEmpty(root, "LanguageISO", model.LanguageISO);
 
             // Format and source information
-            AddElementIfNotEmpty(root, "Format", model.Format);
-            AddElementIfNotEmpty(root, "BlackAndWhite", model.BlackAndWhite);
-            AddElementIfNotEmpty(root, "Manga", model.Manga);
+            MetadataXml.AddElementIfNotEmpty(root, "Format", model.Format);
+            MetadataXml.AddElementIfNotEmpty(root, "BlackAndWhite", model.BlackAndWhite);
+            MetadataXml.AddElementIfNotEmpty(root, "Manga", model.Manga);
 
             // Characters and story elements
-            AddElementIfNotEmpty(root, "Characters", model.Characters);
-            AddElementIfNotEmpty(root, "Teams", model.Teams);
-            AddElementIfNotEmpty(root, "Locations", model.Locations);
-            AddElementIfNotEmpty(root, "MainCharacterOrTeam", model.MainCharacterOrTeam);
+            MetadataXml.AddElementIfNotEmpty(root, "Characters", model.Characters);
+            MetadataXml.AddElementIfNotEmpty(root, "Teams", model.Teams);
+            MetadataXml.AddElementIfNotEmpty(root, "Locations", model.Locations);
+            MetadataXml.AddElementIfNotEmpty(root, "MainCharacterOrTeam", model.MainCharacterOrTeam);
 
             // Scan information
-            AddElementIfNotEmpty(root, "ScanInformation", model.ScanInformation);
+            MetadataXml.AddElementIfNotEmpty(root, "ScanInformation", model.ScanInformation);
 
             // Story arc
-            AddElementIfNotEmpty(root, "StoryArc", model.StoryArc);
+            MetadataXml.AddElementIfNotEmpty(root, "StoryArc", model.StoryArc);
 
             if (model.StoryArcNumber.HasValue)
             {
@@ -157,10 +134,10 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Series group
-            AddElementIfNotEmpty(root, "SeriesGroup", model.SeriesGroup);
+            MetadataXml.AddElementIfNotEmpty(root, "SeriesGroup", model.SeriesGroup);
 
             // Age rating
-            AddElementIfNotEmpty(root, "AgeRating", model.AgeRating);
+            MetadataXml.AddElementIfNotEmpty(root, "AgeRating", model.AgeRating);
 
             // Community rating (0-5 scale)
             if (model.CommunityRating.HasValue)
@@ -169,10 +146,10 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             // Review
-            AddElementIfNotEmpty(root, "Review", model.Review);
+            MetadataXml.AddElementIfNotEmpty(root, "Review", model.Review);
 
             // GTIN (ISBN/UPC)
-            AddElementIfNotEmpty(root, "GTIN", model.GTIN);
+            MetadataXml.AddElementIfNotEmpty(root, "GTIN", model.GTIN);
 
             // Pages metadata (ComicInfo v2.0 spec)
             if (model.Pages != null && model.Pages.Count > 0)
@@ -222,14 +199,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return root;
-        }
-
-        private static void AddElementIfNotEmpty(XElement parent, string elementName, string value)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                parent.Add(new XElement(elementName, value));
-            }
         }
     }
 }
