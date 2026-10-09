@@ -1048,8 +1048,8 @@ namespace NzbDrone.Core.Parser
                     throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", true, releaseyear, releasemonth, releaseday);
                 }
 
-                // Check if chapter is in the future (most likely a parse error)
-                if (releaseDate > DateTime.Now.AddDays(1).Date)
+                // Allow early releases, but reject dates too far in the future (most likely a parse error)
+                if (releaseDate > DateTime.Now.AddDays(14).Date)
                 {
                     throw new InvalidDateException("Invalid date found: {0}", true, releaseDate);
                 }
