@@ -205,6 +205,17 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
+        public void should_keep_same_series_from_each_list()
+        {
+            WithList(1, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { BakaId = 7, Title = "Same" } } });
+            WithList(2, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { BakaId = 7, Title = "Same" } } });
+
+            var listResult = Subject.Fetch();
+
+            listResult.Series.Select(s => s.ImportListId).Should().BeEquivalentTo(new[] { 1, 2 });
+        }
+
+        [Test]
         public void should_set_removed_flag_if_list_has_removed_items()
         {
             var listId = 1;

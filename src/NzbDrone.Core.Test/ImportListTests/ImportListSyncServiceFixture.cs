@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -434,6 +435,28 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<IAddSeriesService>()
                   .Verify(v => v.AddSeries(It.Is<List<Series>>(s => s.Count == 3), true), Times.Once());
+        }
+
+        [Test]
+        public void should_add_tags_of_every_list_containing_the_series()
+        {
+            _list2Series.ForEach(m => m.ImportListId = 2);
+            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Series.AddRange(_list2Series);
+            _importListFetch.Series[0].BakaId = _list2Series[0].BakaId;
+
+            WithList(1, true);
+            WithList(2, true);
+            Mocker.GetMock<IImportListFactory>().Object.Get(1).Tags = new HashSet<int> { 1 };
+            Mocker.GetMock<IImportListFactory>().Object.Get(2).Tags = new HashSet<int> { 2 };
+
+            WithCleanLevel(ListSyncLevelType.Disabled);
+
+            Subject.Execute(_commandAll);
+
+            Mocker.GetMock<IAddSeriesService>()
+                  .Verify(v => v.AddSeries(It.Is<List<Series>>(s => s.Single(x => x.BakaId == _list2Series[0].BakaId).Tags.SetEquals(new[] { 1, 2 })), true), Times.Once());
+            Mocker.GetMock<IImportListFactory>().Object.Get(1).Tags.Should().BeEquivalentTo(new[] { 1 });
         }
 
         [Test]
