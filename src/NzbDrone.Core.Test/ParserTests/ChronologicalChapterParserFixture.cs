@@ -124,19 +124,35 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("{year}.{month}.{day} - Weekly Series Series - Scan HD.cbz")]
         [TestCase("Weekly Series Series - {year}-{month}-{day} - Work Title, \"Special\" Side Story, Extra with Bonus")]
         [TestCase("2020.NZ.{year}.{month}.{day}.Digital.ScanSD-C4TV")]
-        public void should_not_accept_future_dates(string title)
+        public void should_accept_dates_within_future_limit(string title)
         {
             var twoDaysFromNow = DateTime.Now.AddDays(2);
 
             var validDate = title.Expand(new { year = twoDaysFromNow.Year, month = twoDaysFromNow.Month.ToString("00"), day = twoDaysFromNow.Day.ToString("00") });
 
-            Parser.Parser.ParseTitle(validDate).Should().BeNull();
+            var result = Parser.Parser.ParseTitle(validDate);
+
+            result.Should().NotBeNull();
+            result.ReleaseDate.Should().NotBeNull();
+            result.ReleaseDate.Should().Be(twoDaysFromNow.ToString(Work.RELEASE_DATE_FORMAT));
         }
 
-        [Test]
-        public void should_fail_if_chapter_is_far_in_future()
+        [TestCase(7)]
+        [TestCase(14)]
+        public void should_parse_chapters_released_before_their_release_date(int days)
         {
-            var title = string.Format("{0:yyyy.MM.dd} - Weekly Series Series - Scan HD.cbz", DateTime.Now.AddDays(2));
+            var releaseDate = DateTime.Today.AddDays(days);
+            var title = string.Format("Weekly.Series.Series.{0:yyyy.MM.dd}.Chapter.Title.Digital-MW", releaseDate);
+
+            Parser.Parser.ParseTitle(title).ReleaseDate.Should().Be(releaseDate.ToString(Work.RELEASE_DATE_FORMAT));
+        }
+
+        [TestCase(15)]
+        [TestCase(366)]
+        public void should_not_parse_dates_beyond_future_limit(int days)
+        {
+            var releaseDate = DateTime.Today.AddDays(days);
+            var title = string.Format("Weekly.Series.Series.{0:yyyy.MM.dd}.Chapter.Title.Digital-MW", releaseDate);
 
             Parser.Parser.ParseTitle(title).Should().BeNull();
         }

@@ -100,6 +100,31 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetWorks(info, _series).Should().Equal(chapter);
         }
 
+        [TestCase(2)]
+        [TestCase(7)]
+        [TestCase(14)]
+        public void should_match_early_chronological_release_to_known_release_date(int days)
+        {
+            var releaseDate = DateTime.Today.AddDays(days).ToString(Work.RELEASE_DATE_FORMAT);
+            var chapter = GivenWork(_jaChapters, 1m);
+            chapter.ReleaseDate = releaseDate;
+            var parsed = Parser.Parser.ParseTitle($"Weekly.Series.Series.{releaseDate}.Chapter.Title.Digital-MW");
+            parsed.Should().NotBeNull();
+
+            Subject.GetWorks(parsed, _series).Should().ContainSingle().Which.Should().Be(chapter);
+        }
+
+        [Test]
+        public void should_not_match_early_chronological_release_without_matching_release_date()
+        {
+            GivenWork(_jaChapters, 1m).ReleaseDate = DateTime.Today.ToString(Work.RELEASE_DATE_FORMAT);
+            var releaseDate = DateTime.Today.AddDays(7).ToString(Work.RELEASE_DATE_FORMAT);
+            var parsed = Parser.Parser.ParseTitle($"Weekly.Series.Series.{releaseDate}.Chapter.Title.Digital-MW");
+            parsed.Should().NotBeNull();
+
+            Subject.GetWorks(parsed, _series).Should().BeEmpty();
+        }
+
         [Test]
         public void should_not_guess_between_chapters_with_same_release_date()
         {
