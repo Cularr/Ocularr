@@ -21,6 +21,19 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.PageCount.Should().Be(0);
         }
 
+        [TestCase("12", 12)]
+        [TestCase(" 12 ", 12)]
+        [TestCase("12.0", 0)]
+        [TestCase("12.5", 0)]
+        [TestCase("2147483648", 0)]
+        [TestCase("abc", 0)]
+        public void should_parse_page_count_like_comicinfo(string value, int expected)
+        {
+            var result = Subject.Parse($"<?xml version=\"1.0\"?><MetronInfo><PageCount>{value}</PageCount></MetronInfo>");
+
+            result.PageCount.Should().Be(expected);
+        }
+
         [Test]
         public void should_parse_ids_with_primary_flag()
         {

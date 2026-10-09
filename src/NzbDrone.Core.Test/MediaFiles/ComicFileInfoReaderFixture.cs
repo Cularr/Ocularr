@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 _sampledEntries.Add(entry);
                 return _archive.GetEntryStream(p, entry);
             });
-            _reader = new ComicFileInfoReader(disk.Object, traced.Object, comic, metron, new MetronInfoMapper(), _logger);
+            _reader = new ComicFileInfoReader(disk.Object, traced.Object, new MetronInfoMapper(), _logger);
         }
 
         [OneTimeTearDown]

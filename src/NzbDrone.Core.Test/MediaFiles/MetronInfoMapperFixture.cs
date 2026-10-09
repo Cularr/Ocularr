@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
@@ -79,6 +80,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.LanguageISO.Should().Be("ja");
             result.AlternateNumber.Should().Be(783);
             result.CommunityRating.Should().Be(4.5m);
+        }
+
+        [Test]
+        public void should_keep_all_story_arcs_and_reading_direction_when_converting()
+        {
+            var result = Subject.ConvertToComicInfo(new MetronInfoModel
+            {
+                MangaVolume = "5",
+                Arcs = new List<MetronInfoArc> { new() { Name = "First", Number = 1 }, new() { Name = "Second", Number = 2 } }
+            });
+
+            result.StoryArc.Should().Be("First, Second");
+            result.StoryArcNumber.Should().Be(1);
+            result.Manga.Should().Be("YesAndRightToLeft");
         }
     }
 }

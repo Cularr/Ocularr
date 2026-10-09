@@ -136,6 +136,29 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_extract_metadata_of_folder_regardless_of_file_name_case()
+        {
+            GivenRealParsers();
+            var folder = GivenComicFolder();
+            File.WriteAllText(Path.Combine(folder, "comicinfo.xml"), "<ComicInfo><Series>Lower</Series></ComicInfo>");
+            File.WriteAllText(Path.Combine(folder, "metroninfo.xml"), "<MetronInfo><Number>7</Number></MetronInfo>");
+
+            var metadata = Subject.ExtractMetadata(folder);
+
+            metadata.ComicInfo.Series.Should().Be("Lower");
+            metadata.MetronInfo.Number.Should().Be("7");
+        }
+
+        [Test]
+        public void should_use_first_comicinfo_entry_of_archive()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("ComicInfo.xml", "<ComicInfo><Series>First</Series></ComicInfo>"), ("extra/ComicInfo.xml", "<ComicInfo><Series>Second</Series></ComicInfo>"), ("001.jpg", "page"));
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be(Subject.ExtractComicInfo(path).Series);
+        }
+
+        [Test]
         public void should_read_metron_info_of_comic_folder()
         {
             GivenRealParsers();
