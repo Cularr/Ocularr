@@ -36,6 +36,8 @@ namespace NzbDrone.Core.Comic.Commands
 
         public override bool SendUpdatesToClient => true;
 
+        public override bool RequiresDiskAccess => true;
+
         public override bool UpdateScheduledTask => SeriesIds.Empty();
 
         public override bool IsLongRunning => true;

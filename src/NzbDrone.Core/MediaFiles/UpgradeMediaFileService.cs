@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
@@ -68,36 +70,93 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
             }
 
-            foreach (var existingFile in existingFiles)
-            {
-                var file = existingFile.First();
-                var workFilePath = Path.Combine(localWork.Series.Path, file.RelativePath);
-                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(workFilePath));
-                string recycleBinPath = null;
+            var backupFolderName = $".ocularr-upgrade-{Guid.NewGuid():N}";
+            var oldFiles = new List<PreviousFile>();
 
-                if (_diskProvider.MediaExists(workFilePath))
+            try
+            {
+                foreach (var existingFile in existingFiles)
                 {
-                    _logger.Debug("Removing existing chapter file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteMedia(workFilePath, subfolder);
+                    var file = existingFile.First();
+                    var workFilePath = Path.Combine(localWork.Series.Path, file.RelativePath);
+                    var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(workFilePath));
+                    string backupPath = null;
+
+                    if (_diskProvider.MediaExists(workFilePath))
+                    {
+                        _logger.Debug("Moving existing chapter file aside: {0}", file);
+                        var backup = Path.Combine(_diskProvider.GetParentFolder(workFilePath), backupFolderName, Path.GetFileName(workFilePath));
+
+                        try
+                        {
+                            MoveMedia(workFilePath, backup);
+                        }
+                        catch
+                        {
+                            DeleteBackupFolder(backup);
+                            throw;
+                        }
+
+                        backupPath = backup;
+                    }
+                    else
+                    {
+                        _logger.Warn("Existing chapter file missing from disk: {0}", workFilePath);
+                    }
+
+                    oldFiles.Add(new PreviousFile(file, workFilePath, backupPath, subfolder));
+                    moveFileResult.OldFiles.Add(new DeletedWorkFile(file, null));
+                }
+
+                localWork.OldFiles = moveFileResult.OldFiles;
+
+                if (copyOnly)
+                {
+                    moveFileResult.WorkFile = _workFileMover.CopyWorkFile(workFile, localWork);
                 }
                 else
                 {
-                    _logger.Warn("Existing chapter file missing from disk: {0}", workFilePath);
+                    moveFileResult.WorkFile = _workFileMover.MoveWorkFile(workFile, localWork);
+                }
+            }
+            catch
+            {
+                foreach (var oldFile in oldFiles.Where(f => f.Backup != null))
+                {
+                    try
+                    {
+                        _logger.Debug("Restoring existing chapter file: {0}", oldFile.Path);
+                        MoveMedia(oldFile.Backup, oldFile.Path);
+                        DeleteBackupFolder(oldFile.Backup);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Error(ex, "Unable to restore existing chapter file from {0} to {1}", oldFile.Backup, oldFile.Path);
+                    }
                 }
 
-                moveFileResult.OldFiles.Add(new DeletedWorkFile(file, recycleBinPath));
-                _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
+                throw;
             }
 
-            localWork.OldFiles = moveFileResult.OldFiles;
+            for (var i = 0; i < oldFiles.Count; i++)
+            {
+                var oldFile = oldFiles[i];
 
-            if (copyOnly)
-            {
-                moveFileResult.WorkFile = _workFileMover.CopyWorkFile(workFile, localWork);
-            }
-            else
-            {
-                moveFileResult.WorkFile = _workFileMover.MoveWorkFile(workFile, localWork);
+                if (oldFile.Backup != null)
+                {
+                    try
+                    {
+                        _logger.Debug("Removing existing chapter file: {0}", oldFile.File);
+                        moveFileResult.OldFiles[i].RecycleBinPath = _recycleBinProvider.DeleteMedia(oldFile.Backup, oldFile.Subfolder);
+                        DeleteBackupFolder(oldFile.Backup);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Unable to remove existing chapter file, it was kept at {0}", oldFile.Backup);
+                    }
+                }
+
+                _mediaFileService.Delete(oldFile.File, DeleteMediaFileReason.Upgrade);
             }
 
             if (!localWork.ScriptImported)
@@ -105,9 +164,49 @@ namespace NzbDrone.Core.MediaFiles
                 _comicFileConverter.ConvertImported(workFile, localWork.Series);
             }
 
-            _comicTagService.WriteTags(workFile, true);
+            try
+            {
+                _comicTagService.WriteTags(workFile, true);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to write tags for {0}", workFile.Path);
+            }
 
             return moveFileResult;
         }
+
+        private void MoveMedia(string source, string destination)
+        {
+            _diskProvider.CreateFolder(_diskProvider.GetParentFolder(destination));
+
+            if (_diskProvider.FolderExists(source))
+            {
+                _diskProvider.MoveFolder(source, destination);
+            }
+            else
+            {
+                _diskProvider.MoveFile(source, destination);
+            }
+        }
+
+        private void DeleteBackupFolder(string backupPath)
+        {
+            var folder = _diskProvider.GetParentFolder(backupPath);
+
+            try
+            {
+                if (_diskProvider.FolderExists(folder) && _diskProvider.FolderEmpty(folder))
+                {
+                    _diskProvider.DeleteFolder(folder, false);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Unable to remove upgrade backup folder: {0}", folder);
+            }
+        }
+
+        private sealed record PreviousFile(WorkFile File, string Path, string Backup, string Subfolder);
     }
 }

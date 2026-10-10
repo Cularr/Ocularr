@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -86,6 +87,25 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetFiles(It.IsAny<string>(), true))
                   .Returns(files.ToArray());
+        }
+
+        [Test]
+        public void should_publish_scan_skipped_when_interrupted_writes_cannot_be_recovered()
+        {
+            GivenSeriesFolder();
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetDirectories(_series.Path))
+                  .Throws(new UnauthorizedAccessException());
+
+            Subject.Scan(_series);
+
+            ExceptionVerification.ExpectedWarns(1);
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<SeriesScanSkippedEvent>(e => e.Reason == SeriesScanSkippedReason.InterruptedWritesNotRecovered)), Times.Once());
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.GetFiles(_series.Path, true), Times.Never());
         }
 
         [Test]
@@ -272,7 +292,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(_series);
 
             Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.GetFiles(It.IsAny<string>(), It.IsAny<bool>()), Times.Exactly(2));
+                  .Verify(v => v.GetFiles(It.IsAny<string>(), true), Times.Exactly(2));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _series, false), Times.Once());
@@ -678,6 +698,101 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(new[] { chapter })), _series, false), Times.Once());
+        }
+
+        private string GivenUpgradeBackup(string fileName, bool tracked, bool destinationExists)
+        {
+            GivenSeriesFolder();
+            GivenFiles(new List<string>());
+
+            var backupFolder = Path.Combine(_series.Path, ".ocularr-upgrade-0123456789abcdef0123456789abcdef");
+            var source = Path.Combine(backupFolder, fileName);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetDirectories(_series.Path))
+                  .Returns(new[] { backupFolder });
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(backupFolder, false))
+                  .Returns(new[] { source });
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.FileExists(Path.Combine(_series.Path, fileName)))
+                  .Returns(destinationExists);
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesBySeries(It.IsAny<int>()))
+                  .Returns(tracked ? new List<WorkFile> { new WorkFile { RelativePath = fileName } } : new List<WorkFile>());
+
+            return source;
+        }
+
+        [Test]
+        public void should_restore_tracked_upgrade_backup()
+        {
+            var source = GivenUpgradeBackup("c001.cbz", true, false);
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.MoveFile(source, Path.Combine(_series.Path, "c001.cbz"), It.IsAny<bool>()), Times.Once());
+        }
+
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        public void should_keep_upgrade_backup_when_destination_is_taken_or_untracked(bool tracked, bool destinationExists)
+        {
+            GivenUpgradeBackup("c001.cbz", tracked, destinationExists);
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.MoveFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [TestCase(2, true)]
+        [TestCase(0, false)]
+        public void should_remove_only_stale_partial_files(int hoursOld, bool removed)
+        {
+            GivenSeriesFolder();
+            GivenFiles(new List<string>());
+
+            var partial = Path.Combine(_series.Path, "c001.cbz.0123456789abcdef0123456789abcdef.partial");
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(_series.Path, false))
+                  .Returns(new[] { partial, Path.Combine(_series.Path, "notes.partial") });
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.FileGetLastWrite(partial))
+                  .Returns(System.DateTime.UtcNow.AddHours(-hoursOld).AddMinutes(-1));
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.DeleteFile(partial), removed ? Times.Once() : Times.Never());
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.DeleteFile(Path.Combine(_series.Path, "notes.partial")), Times.Never());
+        }
+
+        [Test]
+        public void should_skip_scan_when_recovery_fails()
+        {
+            var source = GivenUpgradeBackup("c001.cbz", true, false);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.MoveFile(source, It.IsAny<string>(), It.IsAny<bool>()))
+                  .Throws(new IOException("Access denied"));
+
+            Subject.Scan(_series);
+
+            Mocker.GetMock<IMediaFileTableCleanupService>()
+                  .Verify(v => v.Clean(It.IsAny<Series>(), It.IsAny<List<string>>()), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }
