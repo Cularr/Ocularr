@@ -121,7 +121,6 @@ public static class SeriesResourceMapper
             ReleaseSchedule = resource.ReleaseSchedule,
             Images = resource.Images,
             Language = resource.Language,
-            Translations = resource.Translations?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
