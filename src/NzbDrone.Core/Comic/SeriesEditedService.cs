@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Messaging.Commands;
@@ -20,7 +19,7 @@ namespace NzbDrone.Core.Comic
             if (message.Series.Ordering != message.OldSeries.Ordering ||
                 message.Series.Language != message.OldSeries.Language)
             {
-                _commandQueueManager.Push(new RefreshSeriesCommand(new List<int> { message.Series.Id }, false));
+                _commandQueueManager.Push(new RefreshSeriesCommand([message.Series.Id], false));
             }
         }
     }
