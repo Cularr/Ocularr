@@ -283,7 +283,7 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedWorkInfo.VolumeNumber == targetItem.ParsedWorkInfo.VolumeNumber &&
+                c => c.ParsedWorkInfo.VolumeNumbers.SequenceEqual(targetItem.ParsedWorkInfo.VolumeNumbers) &&
                      c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
@@ -295,7 +295,7 @@ namespace NzbDrone.Core.Download.Pending
             var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
 
             var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedWorkInfo.VolumeNumber == targetItem.ParsedWorkInfo.VolumeNumber &&
+                c => c.ParsedWorkInfo.VolumeNumbers.SequenceEqual(targetItem.ParsedWorkInfo.VolumeNumbers) &&
                      c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));

@@ -100,7 +100,9 @@ namespace NzbDrone.Core.Organizer
 
         private bool ValidateVolumeAndChapterNumbers(List<Work> chapters, ParsedWorkInfo parsedWorkInfo)
         {
-            if (parsedWorkInfo.VolumeNumber != chapters.First().VolumeNumber ||
+            if ((chapters.First().VolumeNumber is int volumeNumber
+                    ? !parsedWorkInfo.VolumeNumbers.Contains(volumeNumber)
+                    : parsedWorkInfo.VolumeNumbers.Count > 0) ||
                 !parsedWorkInfo.ChapterNumbers.OrderBy(e => e).SequenceEqual(chapters.Select(e => (decimal)e.Number).OrderBy(e => e)))
             {
                 return false;

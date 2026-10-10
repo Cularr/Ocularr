@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
@@ -11,7 +12,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class VolumeMatchSpecificationFixture : CoreTest<VolumeMatchSpecification>
     {
-        private bool IsAccepted(int[] volumeNumbers, int searchedVolume)
+        private bool IsAccepted(List<int> volumeNumbers, int searchedVolume)
         {
             var remoteWork = new RemoteWork { ParsedWorkInfo = new ParsedWorkInfo { VolumeNumbers = volumeNumbers, FullVolume = true } };
             var information = new ReleaseDecisionInformation(false, new VolumeSearchCriteria { VolumeNumber = searchedVolume });

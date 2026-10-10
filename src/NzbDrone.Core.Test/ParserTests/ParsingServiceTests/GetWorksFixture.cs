@@ -411,7 +411,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private static ParsedWorkInfo Volumes(params int[] numbers)
         {
-            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = numbers, FullVolume = true, Languages = new List<Language> { Language.Unknown } };
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = numbers.ToList(), FullVolume = true, Languages = new List<Language> { Language.Unknown } };
         }
 
         [Test]
@@ -419,8 +419,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             var volume1 = GivenWork(_enVolumes, 1);
             var volume2 = GivenWork(_enVolumes, 2);
+            var volume3 = GivenWork(_enVolumes, 3);
 
-            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+            Subject.GetWorks(Volumes(1, 2, 3), _series).Should().Equal(volume1, volume2, volume3);
         }
 
         [Test]

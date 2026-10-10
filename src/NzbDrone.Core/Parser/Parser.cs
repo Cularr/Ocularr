@@ -997,16 +997,16 @@ namespace NzbDrone.Core.Parser
                     }
                 }
 
-                var distinctVolumes = volumes.Distinct().OrderBy(s => s).ToArray();
-                result.FullVolume &= distinctVolumes.Length > 0;
+                var distinctVolumes = volumes.Distinct().OrderBy(s => s).ToList();
+                result.FullVolume &= distinctVolumes.Count > 0;
 
-                if (distinctVolumes.Length is 1 or > 2 || matchCollection[0].Groups["list"].Success)
+                if (distinctVolumes.Count is 1 or > 2 || matchCollection[0].Groups["list"].Success)
                 {
                     result.VolumeNumbers = distinctVolumes;
                 }
-                else if (distinctVolumes.Length == 2)
+                else if (distinctVolumes.Count == 2)
                 {
-                    result.VolumeNumbers = Enumerable.Range(distinctVolumes.First(), distinctVolumes.Last() - distinctVolumes.First() + 1).ToArray();
+                    result.VolumeNumbers = Enumerable.Range(distinctVolumes.First(), distinctVolumes.Last() - distinctVolumes.First() + 1).ToList();
                 }
                 else if (result.AbsoluteChapterNumbers.Empty() && result.ChapterNumbers.Any() && result.IsSplitChapter)
                 {

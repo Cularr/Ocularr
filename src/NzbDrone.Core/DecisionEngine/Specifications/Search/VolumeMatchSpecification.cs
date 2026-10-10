@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
@@ -31,11 +30,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var volumeNumber = remoteWork.ParsedWorkInfo.VolumeNumber;
+            var volumeNumbers = remoteWork.ParsedWorkInfo.VolumeNumbers;
 
-            if (remoteWork.ParsedWorkInfo.IsMultiVolume
-                ? !remoteWork.ParsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber)
-                : singleChapterSpec.VolumeNumber != volumeNumber)
+            if (!volumeNumbers.Contains(singleChapterSpec.VolumeNumber))
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");

@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ParsedWorkInfo = new ParsedWorkInfo
                 {
                     FullVolume = true,
-                    VolumeNumbers = new[] { 1, 2, 3, 4, 5 }
+                    VolumeNumbers = [1, 2, 3, 4, 5]
                 },
                 Works = Builder<Work>.CreateListOfSize(3)
                                      .All()
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_multi_volume_release()
         {
-            _remoteWork.ParsedWorkInfo.VolumeNumbers = new[] { 1 };
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1];
             _remoteWork.Works.Last().ReleaseDateUtc = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }

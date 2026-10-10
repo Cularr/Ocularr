@@ -52,9 +52,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             {
                 SeriesTitle = _series.Title,
                 SeriesTitleInfo = new SeriesTitleInfo(),
-                VolumeNumber = 1,
-                ChapterNumbers = new decimal[] { 1 },
-                Languages = new List<Language> { Language.English }
+                VolumeNumbers = [1],
+                ChapterNumbers = [1],
+                Languages = [Language.English]
             };
 
             _singleChapterSearchCriteria = new SingleChapterSearchCriteria
