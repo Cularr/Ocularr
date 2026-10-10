@@ -58,7 +58,7 @@ namespace NzbDrone.Host
                 b.AddFilter("Microsoft.AspNetCore.HttpOverrides", LogLevel.Debug);
                 b.AddFilter("Ocularr.Http.Authentication.ApiKeyAuthenticationHandler", LogLevel.Information);
                 b.AddFilter("Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager", LogLevel.Error);
-                b.AddNLog();
+                b.AddNLog(new NLogProviderOptions { RegisterServiceProvider = false });
             });
 
             services.AddOptions<ForwardedHeadersOptions>()

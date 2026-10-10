@@ -147,12 +147,13 @@ namespace NzbDrone.Host
                 {
                     Logger.Info("Application restart requested, reinitializing host");
                     ClearPluginTypes();
+                    NzbDroneLogger.ResetAllTargets(startupContext, false, true);
+
                     if (!PluginLoader.UnloadPlugins(pluginRefs))
                     {
                         Logger.Warn("Plugins could not be fully unloaded before applying plugin changes");
                     }
 
-                    NzbDroneLogger.ResetAllTargets(startupContext, false, true);
                     Thread.Sleep(1000);
                 }
             }

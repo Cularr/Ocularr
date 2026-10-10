@@ -11,7 +11,7 @@ namespace NzbDrone.Core.ProgressMessaging
     {
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
-        private static LoggingRule _rule;
+        private LoggingRule _rule;
 
         public ProgressMessageTarget(IEventAggregator eventAggregator, IManageCommandQueue commandQueueManager)
         {

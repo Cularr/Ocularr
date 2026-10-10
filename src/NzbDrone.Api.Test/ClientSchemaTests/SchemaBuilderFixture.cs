@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using DryIoc;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -20,6 +23,35 @@ namespace NzbDrone.Api.Test.ClientSchemaTests
                 .Returns<string, Dictionary<string, object>>((s, d) => s);
 
             SchemaBuilder.Initialize(Mocker.Container);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference InitializeWithOwnContainer()
+        {
+            var container = new Container();
+            var localizationService = new Mock<ILocalizationService>().Object;
+
+            container.RegisterInstance(localizationService);
+            SchemaBuilder.Initialize(container);
+            container.Dispose();
+
+            return new WeakReference(localizationService);
+        }
+
+        [Test]
+        public void should_release_localization_service_when_clearing_mappings()
+        {
+            var localizationService = InitializeWithOwnContainer();
+
+            SchemaBuilder.ClearMappings();
+
+            for (var i = 0; localizationService.IsAlive && i < 10; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+
+            localizationService.IsAlive.Should().BeFalse();
         }
 
         [Test]

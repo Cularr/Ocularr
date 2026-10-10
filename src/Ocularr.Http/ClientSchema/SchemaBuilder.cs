@@ -55,6 +55,8 @@ namespace Ocularr.Http.ClientSchema
             {
                 _mappings.Clear();
             }
+
+            _localizationService = null;
         }
 
         public static object ReadFromSchema(List<Field> fields, Type targetType, object model)
