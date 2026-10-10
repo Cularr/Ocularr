@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             {
                 Id = id,
                 Title = "Series.Title.S01E05.abc-Ocularr",
-                ParsedWorkInfo = new ParsedWorkInfo { VolumeNumber = volumeNumber, ChapterNumbers = chapters.Select(c => (decimal)c).ToArray() },
+                ParsedWorkInfo = new ParsedWorkInfo { VolumeNumbers = [volumeNumber], ChapterNumbers = chapters.Select(c => (decimal)c).ToArray() },
                 Release = Builder<ReleaseInfo>.CreateNew().Build()
             });
         }

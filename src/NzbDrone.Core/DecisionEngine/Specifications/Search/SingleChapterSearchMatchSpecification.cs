@@ -46,7 +46,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             var absoluteOnly = !parsedWorkInfo.ChapterNumbers.Any() && (parsedWorkInfo.VolumeNumber ?? 0) == 0 && parsedWorkInfo.AbsoluteChapterNumbers?.Any() == true;
             var chapterNumbers = absoluteOnly ? parsedWorkInfo.AbsoluteChapterNumbers : parsedWorkInfo.ChapterNumbers;
 
-            if (!absoluteOnly && singleChapterSpec.VolumeNumber != parsedWorkInfo.VolumeNumber)
+            if (!absoluteOnly && !parsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber))
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongVolume, "Wrong volume");

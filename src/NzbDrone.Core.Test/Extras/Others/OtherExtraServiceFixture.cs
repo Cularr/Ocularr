@@ -52,8 +52,8 @@ namespace NzbDrone.Core.Test.Extras.Others
                                            .With(l => l.Path = Path.Combine(_chapterFolder, "Series.Title.V01C01.cbr").AsOsAgnostic())
                                            .With(l => l.FileChapterInfo = new ParsedWorkInfo
                                            {
-                                               VolumeNumber = 1,
-                                               ChapterNumbers = new decimal[] { 1 }
+                                               VolumeNumbers = [1],
+                                               ChapterNumbers = [1]
                                            })
                                            .Build();
         }

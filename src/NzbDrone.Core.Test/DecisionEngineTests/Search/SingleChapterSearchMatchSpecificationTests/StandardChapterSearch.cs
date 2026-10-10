@@ -12,15 +12,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
     [TestFixture]
     public class StandardChapterSearch : TestBase<SingleChapterSearchMatchSpecification>
     {
-        private RemoteWork _remoteWork = new();
-        private SingleChapterSearchCriteria _searchCriteria = new();
+        private readonly RemoteWork _remoteWork = new();
+        private readonly SingleChapterSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]
         public void Setup()
         {
             _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 5;
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [5];
             _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 1 };
 
             _searchCriteria.VolumeNumber = 5;
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         [Test]
         public void should_return_false_if_volume_does_not_match()
         {
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 10;
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [10];
 
             Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
         }
@@ -56,6 +56,34 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         public void should_return_true_if_full_volume_result_for_full_volume_search()
         {
             Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_reject_as_full_volume_if_searched_volume_is_within_multi_volume_pack_range()
+        {
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1, 2, 3, 4, 5];
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = [];
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _searchCriteria.VolumeNumber = 3;
+
+            var decision = Subject.IsSatisfiedBy(_remoteWork, _information);
+
+            decision.Accepted.Should().BeFalse();
+            decision.Reason.Should().Be(DownloadRejectionReason.FullVolume);
+        }
+
+        [Test]
+        public void should_reject_as_wrong_volume_if_searched_volume_is_outside_multi_volume_pack_range()
+        {
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1, 2, 3, 4, 5];
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = [];
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _searchCriteria.VolumeNumber = 7;
+
+            var decision = Subject.IsSatisfiedBy(_remoteWork, _information);
+
+            decision.Accepted.Should().BeFalse();
+            decision.Reason.Should().Be(DownloadRejectionReason.WrongVolume);
         }
 
         [Test]

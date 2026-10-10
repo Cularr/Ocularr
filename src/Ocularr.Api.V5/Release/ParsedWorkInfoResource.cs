@@ -10,6 +10,7 @@ public class ParsedWorkInfoResource
     public string? ReleaseHash { get; set; }
     public bool FullVolume { get; set; }
     public int? VolumeNumber { get; set; }
+    public List<int> VolumeNumbers { get; set; } = [];
     public string? ReleaseDate { get; set; }
     public string? SeriesTitle { get; set; }
     public decimal[] ChapterNumbers { get; set; } = [];
@@ -32,6 +33,7 @@ public static class ParsedWorkInfoResourceMapper
         ReleaseHash = parsedWorkInfo.ReleaseHash,
         FullVolume = parsedWorkInfo.FullVolume,
         VolumeNumber = parsedWorkInfo.VolumeNumber,
+        VolumeNumbers = parsedWorkInfo.VolumeNumbers,
         ReleaseDate = parsedWorkInfo.ReleaseDate,
         SeriesTitle = parsedWorkInfo.SeriesTitle,
         ChapterNumbers = parsedWorkInfo.ChapterNumbers,

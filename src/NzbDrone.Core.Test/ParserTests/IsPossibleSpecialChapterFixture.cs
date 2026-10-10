@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Parser.Model;
 
@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var parsedWorkInfo = new ParsedWorkInfo
             {
                 ChapterNumbers = new decimal[] { 7 },
-                VolumeNumber = 1,
+                VolumeNumbers = [1],
                 SeriesTitle = ""
             };
 
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var parsedWorkInfo = new ParsedWorkInfo
             {
-                VolumeNumber = 1,
+                VolumeNumbers = [1],
                 SeriesTitle = ""
             };
 

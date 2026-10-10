@@ -50,12 +50,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 },
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumbers.Contains(1) && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
-            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
+            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumbers.Should().Equal(1);
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 },
             };
 
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 0,
+                    VolumeNumbers = [0],
                     ChapterNumbers = new decimal[] { 1 }
                 },
             };
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumbers.Contains(0) && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteWork);
 
             Mocker.GetMock<IParsingService>()
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
-            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(0);
+            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumbers.Should().Equal(0);
         }
 
         [Test]
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 0,
+                    VolumeNumbers = [0],
                     ChapterNumbers = new decimal[] { 1 }
                 },
             };
@@ -252,7 +252,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 0 && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumbers.Contains(0) && i.SeriesTitle == "Comic Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteWork);
 
             Mocker.GetMock<ISeriesService>()
@@ -296,7 +296,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
-            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(0);
+            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumbers.Should().Equal(0);
         }
 
         [Test]
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 1,
+                    VolumeNumbers = [1],
                     ChapterNumbers = new decimal[] { 1 }
                 },
             };
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 1,
+                    VolumeNumbers = [1],
                     ChapterNumbers = new decimal[] { 1 }
                 },
             };
@@ -427,7 +427,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
-                    VolumeNumber = 1,
+                    VolumeNumbers = [1],
                     ChapterNumbers = new decimal[] { 1 }
                 },
             };
@@ -495,12 +495,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo
                 {
                     SeriesTitle = "TV Series",
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 },
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
                 .Returns(remoteWork);
 
             var client = new DownloadClientDefinition
@@ -560,12 +560,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedWorkInfo = new ParsedWorkInfo
                 {
                     SeriesTitle = "TV Series",
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 },
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumber == 1 && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.VolumeNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
                 .Returns(remoteWork);
 
             var client = new DownloadClientDefinition
@@ -593,7 +593,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteWork.Series.Should().NotBeNull();
             trackedDownload.RemoteWork.Series.Id.Should().Be(5);
             trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
-            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumber.Should().Be(1);
+            trackedDownload.RemoteWork.ParsedWorkInfo.VolumeNumbers.Should().Equal(1);
         }
 
         [Test]

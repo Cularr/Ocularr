@@ -14,13 +14,13 @@ namespace NzbDrone.Core.Parser.Model
         public string SeriesTitle { get; set; }
         public SeriesTitleInfo SeriesTitleInfo { get; set; }
         public QualityModel Quality { get; set; }
-        public int[] VolumeNumbers { get; set; } = [];
+        public List<int> VolumeNumbers { get; set; } = [];
 
         // TODO: Remove this once `VolumeNumbers` replaces `VolumeNumber`
         [JsonPropertyOrder(-1)]
         public int? VolumeNumber
         {
-            get => VolumeNumbers.Length > 0 ? VolumeNumbers[0] : null;
+            get => VolumeNumbers.Count > 0 ? VolumeNumbers[0] : null;
             set => VolumeNumbers = value.HasValue ? [value.Value] : [];
         }
 
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Parser.Model
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
         public bool IsPartialVolume { get; set; }
-        public bool IsMultiVolume => VolumeNumbers.Length > 1;
+        public bool IsMultiVolume => VolumeNumbers.Count > 1;
         public bool IsVolumeExtra { get; set; }
         public bool IsVolumeTitle { get; set; }
         public bool CollectedEdition { get; set; }

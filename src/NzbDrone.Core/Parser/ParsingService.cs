@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Parser
                     return omnibus;
                 }
 
-                return volumes.Count == parsedWorkInfo.VolumeNumbers.Length ? volumes : new List<Work>();
+                return volumes.Count == parsedWorkInfo.VolumeNumbers.Count ? volumes : new List<Work>();
             }
 
             return new List<Work>();
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetOmnibus(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> volumes)
         {
-            if (volumes.Count < 2 || volumes.Count != parsedWorkInfo.VolumeNumbers.Length)
+            if (volumes.Count < 2 || volumes.Count != parsedWorkInfo.VolumeNumbers.Count)
             {
                 return null;
             }

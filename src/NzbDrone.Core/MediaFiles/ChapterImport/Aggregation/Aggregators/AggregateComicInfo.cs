@@ -23,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             var chapterInfo = localWork.FileChapterInfo ?? new ParsedWorkInfo();
             AugmentFromMediaInfo(chapterInfo, mediaInfo);
 
-            if (localWork.FileChapterInfo == null && (chapterInfo.ChapterNumbers?.Length > 0 || chapterInfo.VolumeNumbers.Length > 0))
+            if (localWork.FileChapterInfo == null && (chapterInfo.ChapterNumbers?.Length > 0 || chapterInfo.VolumeNumbers.Count > 0))
             {
                 localWork.FileChapterInfo = chapterInfo;
             }
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
         private void AugmentFromMediaInfo(ParsedWorkInfo chapterInfo, ComicMediaInfoModel mediaInfo)
         {
-            var parsedAsVolume = chapterInfo.VolumeNumbers.Length > 0 && (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0);
+            var parsedAsVolume = chapterInfo.VolumeNumbers.Count > 0 && (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0);
 
             if (chapterInfo.SeriesTitle.IsNullOrWhiteSpace() && !mediaInfo.Series.IsNullOrWhiteSpace())
             {
