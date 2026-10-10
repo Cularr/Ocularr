@@ -112,6 +112,57 @@ namespace NzbDrone.Core.Test.MediaFiles
                                             .ToList();
         }
 
+        private HashSet<string> GivenDiskWithExistingFiles()
+        {
+            var media = _localWork.Works
+                                  .SelectMany(w => w.WorkFiles.Value)
+                                  .Select(f => Path.Combine(_localWork.Series.Path, f.RelativePath))
+                                  .ToHashSet();
+
+            var folders = new HashSet<string> { Directory.GetParent(_localWork.Series.Path).FullName };
+
+            bool InFolder(string path, string folder) => path.StartsWith(folder + Path.DirectorySeparatorChar);
+
+            var disk = Mocker.GetMock<IDiskProvider>();
+
+            disk.Setup(s => s.FolderExists(It.IsAny<string>()))
+                .Returns<string>(folders.Contains);
+
+            disk.Setup(s => s.CreateFolder(It.IsAny<string>()))
+                .Callback<string>(p => folders.Add(p));
+
+            disk.Setup(s => s.FileExists(It.IsAny<string>()))
+                .Returns<string>(media.Contains);
+
+            disk.Setup(s => s.FolderEmpty(It.IsAny<string>()))
+                .Returns<string>(p => !media.Any(m => InFolder(m, p)));
+
+            disk.Setup(s => s.MoveFile(It.IsAny<string>(), It.IsAny<string>(), false))
+                .Callback<string, string, bool>((source, destination, _) =>
+                {
+                    media.Remove(source).Should().BeTrue();
+                    media.Add(destination);
+                });
+
+            disk.Setup(s => s.DeleteFolder(It.IsAny<string>(), It.IsAny<bool>()))
+                .Callback<string, bool>((path, _) =>
+                {
+                    media.RemoveWhere(m => InFolder(m, path));
+                    folders.Remove(path);
+                });
+
+            Mocker.GetMock<IRecycleBinProvider>()
+                  .Setup(s => s.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns<string, string>((path, subfolder) =>
+                  {
+                      media.Remove(path).Should().BeTrue();
+
+                      return Path.Combine("recycle", Path.GetFileName(path));
+                  });
+
+            return media;
+        }
+
         [Test]
         public void should_delete_single_chapter_file_once()
         {
@@ -186,6 +237,43 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+        }
+
+        [Test]
+        public void should_restore_existing_file_when_moving_new_file_fails()
+        {
+            GivenSingleChapterWithSingleWorkFile();
+            var existingPath = Path.Combine(_localWork.Series.Path, _localWork.Works.Single().WorkFiles.Value.Single().RelativePath);
+
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(_workFile, _localWork))
+                  .Throws(new IOException("Disk full"));
+
+            Assert.Throws<IOException>(() => Subject.UpgradeWorkFile(_workFile, _localWork));
+
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.MoveFile(It.Is<string>(p => p.Contains(".ocularr-upgrade")), existingPath, false), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<WorkFile>(), It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        [Test]
+        public void should_recycle_existing_file_only_after_new_file_is_in_place()
+        {
+            GivenSingleChapterWithSingleWorkFile();
+            var deleted = false;
+
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(_workFile, _localWork))
+                  .Callback(() => deleted.Should().BeFalse())
+                  .Returns(_workFile);
+
+            Mocker.GetMock<IRecycleBinProvider>()
+                  .Setup(s => s.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()))
+                  .Callback(() => deleted = true);
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            deleted.Should().BeTrue();
         }
 
         [Test]
@@ -345,6 +433,124 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(sharedFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+        }
+
+        [Test]
+        public void should_recycle_every_backup_from_shared_folder()
+        {
+            GivenMultipleChaptersWithMultipleWorkFiles();
+            var media = GivenDiskWithExistingFiles();
+
+            var result = Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            media.Should().BeEmpty();
+            result.OldFiles.Should().OnlyContain(f => f.RecycleBinPath != null);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFolder(It.Is<string>(p => p.Contains(".ocularr-upgrade")), false), Times.Once());
+        }
+
+        [Test]
+        public void should_restore_every_backup_when_moving_new_file_fails()
+        {
+            GivenMultipleChaptersWithMultipleWorkFiles();
+            var media = GivenDiskWithExistingFiles();
+            var existing = media.ToList();
+
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(_workFile, _localWork))
+                  .Throws(new IOException("Disk full"));
+
+            Assert.Throws<IOException>(() => Subject.UpgradeWorkFile(_workFile, _localWork));
+
+            media.Should().BeEquivalentTo(existing);
+        }
+
+        [Test]
+        public void should_restore_first_backup_when_moving_second_aside_fails()
+        {
+            GivenMultipleChaptersWithMultipleWorkFiles();
+            var media = GivenDiskWithExistingFiles();
+            var existing = media.ToList();
+            var second = Path.Combine(_localWork.Series.Path, _localWork.Works[1].WorkFiles.Value.Single().RelativePath);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.MoveFile(second, It.IsAny<string>(), false))
+                  .Throws(new IOException("Access denied"));
+
+            Assert.Throws<IOException>(() => Subject.UpgradeWorkFile(_workFile, _localWork));
+
+            media.Should().BeEquivalentTo(existing);
+            Mocker.GetMock<IMoveWorkFiles>().Verify(v => v.MoveWorkFile(It.IsAny<WorkFile>(), It.IsAny<LocalWork>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_restoring_when_one_restore_fails()
+        {
+            GivenMultipleChaptersWithMultipleWorkFiles();
+            var media = GivenDiskWithExistingFiles();
+            var first = Path.Combine(_localWork.Series.Path, _localWork.Works[0].WorkFiles.Value.Single().RelativePath);
+            var second = Path.Combine(_localWork.Series.Path, _localWork.Works[1].WorkFiles.Value.Single().RelativePath);
+
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(_workFile, _localWork))
+                  .Throws(new IOException("Disk full"));
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.MoveFile(It.IsAny<string>(), first, false))
+                  .Throws(new IOException("Access denied"));
+
+            Assert.Throws<IOException>(() => Subject.UpgradeWorkFile(_workFile, _localWork)).Message.Should().Be("Disk full");
+
+            media.Should().Contain(second);
+            media.Should().ContainSingle(m => m.Contains(".ocularr-upgrade"));
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_finish_upgrade_when_recycling_one_backup_fails()
+        {
+            GivenMultipleChaptersWithMultipleWorkFiles();
+            var media = GivenDiskWithExistingFiles();
+            var recycled = 0;
+
+            Mocker.GetMock<IRecycleBinProvider>()
+                  .Setup(s => s.DeleteMedia(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns<string, string>((path, _) =>
+                  {
+                      if (++recycled == 1)
+                      {
+                          throw new IOException("Recycle bin full");
+                      }
+
+                      media.Remove(path).Should().BeTrue();
+
+                      return path;
+                  });
+
+            Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            media.Should().ContainSingle(m => m.Contains(".ocularr-upgrade"));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<WorkFile>(), DeleteMediaFileReason.Upgrade), Times.Exactly(2));
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_finish_upgrade_when_writing_tags_fails()
+        {
+            GivenSingleChapterWithSingleWorkFile();
+
+            Mocker.GetMock<IMoveWorkFiles>()
+                  .Setup(s => s.MoveWorkFile(_workFile, _localWork))
+                  .Returns(_workFile);
+
+            Mocker.GetMock<IComicTagService>()
+                  .Setup(s => s.WriteTags(_workFile, true, It.IsAny<bool>()))
+                  .Throws(new IOException("Disk error"));
+
+            var result = Subject.UpgradeWorkFile(_workFile, _localWork);
+
+            result.WorkFile.Should().BeSameAs(_workFile);
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<WorkFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

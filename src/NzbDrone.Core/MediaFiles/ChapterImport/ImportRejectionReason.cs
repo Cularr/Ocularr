@@ -40,5 +40,6 @@ public enum ImportRejectionReason
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
     MultiVolume,
-    UnpackFailed
+    UnpackFailed,
+    FewerPages
 }

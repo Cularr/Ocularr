@@ -20,6 +20,7 @@ namespace NzbDrone.Core.MediaFiles.Events
         RootFolderDoesNotExist,
         RootFolderIsEmpty,
         NeverRescanAfterRefresh,
-        RescanAfterManualRefreshOnly
+        RescanAfterManualRefreshOnly,
+        InterruptedWritesNotRecovered
     }
 }
