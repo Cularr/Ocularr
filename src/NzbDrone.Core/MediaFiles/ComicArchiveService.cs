@@ -20,7 +20,6 @@ namespace NzbDrone.Core.MediaFiles
         List<string> GetImageEntries(string archivePath);
         bool IsIntact(string archivePath);
         Stream GetEntryStream(string archivePath, string entryName);
-        int GetImageCount(string archivePath);
 
         void WriteComicInfo(string archivePath, ComicInfoModel model);
         void WriteMetronInfo(string archivePath, MetronInfoModel model);
@@ -302,26 +301,6 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Warn(ex, "Failed to get entry {0} from archive: {1}", entryName, archivePath);
                 return null;
-            }
-        }
-
-        public int GetImageCount(string archivePath)
-        {
-            try
-            {
-                using var archive = OpenArchive(archivePath);
-
-                if (archive == null)
-                {
-                    return 0;
-                }
-
-                return GetSortedImageEntries(archive).Take(MaxImageEntryCount).Count();
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to count images in archive: {0}", archivePath);
-                return 0;
             }
         }
 

@@ -151,7 +151,7 @@ namespace NzbDrone.Core.MediaFiles
             var scrub = _configService.ScrubComicTags;
             var archiveState = ReadArchiveState(path);
             var existing = archiveState.ComicInfo ?? new ComicInfoModel();
-            var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags);
+            var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(workFile));
             var diff = ComicInfoDiff.Diff(existing, targetTags);
             var format = _configService.WriteComicTagsFormat;
             var writeComicInfo = format == WriteComicTagsFormat.ExistingOnly
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var existing = ReadExistingComicInfo(path) ?? new ComicInfoModel();
-                var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags);
+                var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags, HasEnded(file));
                 var diff = ComicInfoDiff.Diff(existing, targetTags);
 
                 if (diff.Any())
@@ -382,7 +382,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static ComicInfoModel MergeComicInfo(ComicInfoModel existing, ComicInfoModel server)
+        private static ComicInfoModel MergeComicInfo(ComicInfoModel existing, ComicInfoModel server, bool seriesEnded)
         {
             return new ComicInfoModel
             {
@@ -423,7 +423,7 @@ namespace NzbDrone.Core.MediaFiles
                 AlternateSeries = Merge(existing.AlternateSeries, server.AlternateSeries),
                 AlternateNumber = server.AlternateNumber ?? existing.AlternateNumber,
                 AlternateCount = server.AlternateCount ?? existing.AlternateCount,
-                Count = server.Count ?? existing.Count,
+                Count = server.Count ?? (seriesEnded ? existing.Count : null),
                 Imprint = Merge(existing.Imprint, server.Imprint),
                 SeriesGroup = Merge(existing.SeriesGroup, server.SeriesGroup),
                 Tags = Merge(existing.Tags, server.Tags),
@@ -689,9 +689,21 @@ namespace NzbDrone.Core.MediaFiles
             return series.OriginalLanguage == Language.Japanese && workFile.MediaInfo?.IsWebtoon != true;
         }
 
+        private bool HasEnded(WorkFile workFile)
+        {
+            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+
+            return HasEnded(series);
+        }
+
+        private static bool HasEnded(Series series)
+        {
+            return series?.Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled;
+        }
+
         private static int? GetEditionCount(Work work, Series series, Lazy<SeriesWorks> seriesWorks)
         {
-            if (work == null || series.Status is not (SeriesStatusType.Completed or SeriesStatusType.Cancelled))
+            if (work == null || !HasEnded(series))
             {
                 return null;
             }

@@ -150,11 +150,6 @@ namespace NzbDrone.Core.MediaFiles
 
             SampleArchiveImages(filename, model, metadata.ComicInfo?.Pages);
 
-            if (model.PageCount == 0)
-            {
-                model.PageCount = _comicArchiveService.GetImageCount(filename);
-            }
-
             return model;
         }
 
@@ -459,6 +454,8 @@ namespace NzbDrone.Core.MediaFiles
         private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
             var entries = _comicArchiveService.GetImageEntries(archivePath);
+            model.PageCount = entries.Count;
+
             var samples = CollectSamples("archive", entries.Count, idx =>
             {
                 using var stream = _comicArchiveService.GetEntryStream(archivePath, entries[idx]);
@@ -490,7 +487,6 @@ namespace NzbDrone.Core.MediaFiles
         private void PopulateFromComicInfo(ComicMediaInfoModel model, ComicInfoModel info)
         {
             model.Title = info.Title;
-            model.PageCount = info.PageCount;
             model.LanguageISO = info.LanguageISO;
             model.Publisher = info.Publisher;
             model.ContentRating = info.AgeRating;
@@ -519,7 +515,6 @@ namespace NzbDrone.Core.MediaFiles
 
         private void PopulateFromMetronInfo(ComicMediaInfoModel model, MetronInfoModel info)
         {
-            model.PageCount = info.PageCount;
             model.LanguageISO = info.Series?.Language;
             model.Publisher = info.Publisher?.Name;
 

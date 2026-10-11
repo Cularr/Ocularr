@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -97,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Volume.Should().Be(105);
             result.Publisher.Should().Be("Shueisha");
             result.LanguageISO.Should().Be("ja");
-            result.PageCount.Should().Be(19);
+            result.PageCount.Should().Be(0);
             result.Writers.Should().Be("Eiichiro Oda");
             result.IsRightToLeft.Should().BeTrue();
             result.ContentRating.Should().Be("Teen");
@@ -182,7 +183,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Title.Should().Be("Opening Story");
             result.Number.Should().Be("7");
             result.Volume.Should().Be(1);
-            result.PageCount.Should().Be(18);
+            result.PageCount.Should().Be(0);
             result.Publisher.Should().Be("Stellar Comics");
             result.LanguageISO.Should().Be("en");
             result.ContentRating.Should().Be("Mature 17+");
@@ -220,19 +221,24 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             result.Series.Should().Be("Correct Series");
             result.Number.Should().Be("5");
-            result.PageCount.Should().Be(32);
+            result.PageCount.Should().Be(0);
         }
 
-        [Test]
-        public void should_use_image_count_when_comic_info_page_count_is_zero()
+        [TestCase(0)]
+        [TestCase(30)]
+        public void should_count_image_entries_instead_of_embedded_page_count(int declared)
         {
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
-                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Test", PageCount = 0 } });
+                .Returns(new ComicMetadata
+                {
+                    ComicInfo = new ComicInfoModel { Series = "Test", PageCount = declared },
+                    MetronInfo = new MetronInfoModel { PageCount = declared }
+                });
 
             Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetImageCount(ArchivePath))
-                .Returns(12);
+                .Setup(s => s.GetImageEntries(ArchivePath))
+                .Returns(Enumerable.Range(1, 12).Select(i => $"{i:000}.jpg").ToList());
 
             var result = Subject.GetComicInfo(ArchivePath);
 
@@ -246,7 +252,11 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { PageCount = 18 } });
 
-            Subject.GetPageCount(ArchivePath).Should().Be(18);
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.GetImageEntries(ArchivePath))
+                .Returns(new List<string> { "001.jpg" });
+
+            Subject.GetPageCount(ArchivePath).Should().Be(1);
         }
 
         [Test]

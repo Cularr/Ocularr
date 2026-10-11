@@ -163,6 +163,39 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.GetChapterMetadata(_file).LanguageISO.Should().Be("ja");
         }
 
+        [Test]
+        public void should_clear_stale_count_when_retagging_ongoing_series()
+        {
+            _file.Works.Value[0].Kind = WorkKind.Chapter;
+            GivenEditionWorks(SeriesStatusType.Ongoing, new Work { Id = 1, Kind = WorkKind.Chapter });
+            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+
+            var existing = Subject.GetChapterMetadata(_file);
+            existing.Count = 12;
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Count == null), It.IsAny<MetronInfoModel>()), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_existing_count_when_total_of_ended_series_is_unknown()
+        {
+            _file.Works.Value[0].Kind = WorkKind.Chapter;
+            GivenEditionWorks(SeriesStatusType.Completed);
+            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+
+            var existing = Subject.GetChapterMetadata(_file);
+            existing.Count = 12;
+            existing.Title = "Old title";
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Count == 12), It.IsAny<MetronInfoModel>()), Times.Once());
+        }
+
         private void GivenWritableFile(WriteComicTagsFormat format, MetronInfoModel existingMetronInfo)
         {
             _file.Path = "/library/Test Manga/Chapter 1.cbz";
