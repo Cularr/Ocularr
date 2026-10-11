@@ -55,6 +55,57 @@ namespace NzbDrone.Core.Test.MediaFiles
             Directory.GetFiles(TempFolder, "evil*", SearchOption.AllDirectories).Should().BeEmpty();
         }
 
+        private void GivenRealFiles()
+        {
+            var disk = Mocker.GetMock<IDiskProvider>();
+            disk.Setup(s => s.GetFileSize(It.IsAny<string>())).Returns<string>(p => new FileInfo(p).Length);
+            disk.Setup(s => s.FileGetLastWrite(It.IsAny<string>())).Returns<string>(File.GetLastWriteTimeUtc);
+            disk.Setup(s => s.GetFiles(It.IsAny<string>(), It.IsAny<bool>())).Returns<string, bool>((p, r) => Directory.GetFiles(p, "*", r ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly));
+        }
+
+        [Test]
+        public void should_reuse_review_extraction_of_same_pack()
+        {
+            GivenRealFiles();
+            var path = GivenPack("Series v01.cbz", "Series v02.cbz");
+
+            var first = Subject.ExtractForReview(path);
+            File.Delete(first.Files.First());
+            var second = Subject.ExtractForReview(path);
+
+            first.Success.Should().BeTrue();
+            second.StagingFolder.Should().Be(first.StagingFolder);
+            second.Files.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_remove_review_folder_once_all_comics_are_imported()
+        {
+            GivenRealFiles();
+            var extraction = Subject.ExtractForReview(GivenPack("Series v01.cbz", "Series v02.cbz"));
+
+            File.Delete(extraction.Files[0]);
+            Subject.CleanupReviews(extraction.Files);
+            Directory.Exists(extraction.StagingFolder).Should().BeTrue();
+
+            File.Delete(extraction.Files[1]);
+            Subject.CleanupReviews(extraction.Files);
+            Directory.Exists(extraction.StagingFolder).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_remove_unrelated_folders_when_cleaning_reviews()
+        {
+            GivenRealFiles();
+            var other = Path.Combine(_temp, ArchivePackExtractor.StagingRoot, "auto");
+            Directory.CreateDirectory(other);
+
+            Subject.CleanupReviews(new[] { Path.Combine(other, "Series v01.cbz"), Path.Combine(_downloads, "Series v01.cbz") });
+
+            Directory.Exists(other).Should().BeTrue();
+            Directory.Exists(_downloads).Should().BeTrue();
+        }
+
         [Test]
         public void should_detect_archive_of_comics_as_pack()
         {
