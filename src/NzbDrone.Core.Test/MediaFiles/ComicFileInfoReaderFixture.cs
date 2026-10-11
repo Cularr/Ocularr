@@ -55,7 +55,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             var traced = new Mock<IComicArchiveService>(MockBehavior.Strict);
             traced.Setup(x => x.ExtractMetadata(It.IsAny<string>())).Returns((string p) => _archive.ExtractMetadata(p));
             traced.Setup(x => x.GetImageEntries(It.IsAny<string>())).Returns((string p) => _archive.GetImageEntries(p));
-            traced.Setup(x => x.GetImageCount(It.IsAny<string>())).Returns((string p) => _archive.GetImageCount(p));
             traced.Setup(x => x.GetEntryStream(It.IsAny<string>(), It.IsAny<string>())).Returns((string p, string entry) =>
             {
                 _sampledEntries.Add(entry);

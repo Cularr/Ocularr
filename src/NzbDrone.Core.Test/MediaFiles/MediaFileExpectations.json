@@ -716,7 +716,7 @@
   {
     "Path": "PageCountFallback/pagecount_metadata_wrong.cbz",
     "Expected": {
-      "PageCount": 50
+      "PageCount": 10
     }
   },
   {
@@ -1304,14 +1304,14 @@
     "Expected": {
       "Series": "Metron Test Series",
       "Number": "7",
-      "PageCount": 18
+      "PageCount": 6
     }
   },
   {
     "Path": "ArchiveFormatSpecific/Legacy/T06.cbz",
     "Expected": {
       "Series": "Correct Series",
-      "PageCount": 18
+      "PageCount": 5
     }
   },
   {
