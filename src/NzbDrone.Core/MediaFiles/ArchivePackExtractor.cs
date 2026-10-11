@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
@@ -15,6 +17,8 @@ namespace NzbDrone.Core.MediaFiles
     {
         bool IsPack(string path);
         ArchivePackExtraction Extract(string path);
+        ArchivePackExtraction ExtractForReview(string path);
+        void CleanupReviews(IEnumerable<string> importedPaths);
         void Cleanup(ArchivePackExtraction extraction);
     }
 
@@ -37,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles
     public class ArchivePackExtractor : IArchivePackExtractor
     {
         public const string StagingRoot = "ocularr_unpack";
+        public const string ReviewPrefix = "manual-";
         private const int MaxPackImages = 2;
 
         private readonly IDiskProvider _diskProvider;
@@ -102,10 +107,55 @@ namespace NzbDrone.Core.MediaFiles
 
         public ArchivePackExtraction Extract(string path)
         {
+            return Extract(path, Path.Combine(_appFolderInfo.TempFolder, StagingRoot, Guid.NewGuid().ToString("N")));
+        }
+
+        public ArchivePackExtraction ExtractForReview(string path)
+        {
+            var key = $"{Path.GetFullPath(path)}|{_diskProvider.GetFileSize(path)}|{_diskProvider.FileGetLastWrite(path).Ticks}";
+            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..16].ToLowerInvariant();
+            var stagingFolder = Path.Combine(_appFolderInfo.TempFolder, StagingRoot, ReviewPrefix + hash);
+
+            if (_diskProvider.FolderExists(stagingFolder))
+            {
+                return new ArchivePackExtraction
+                {
+                    PackPath = path,
+                    StagingFolder = stagingFolder,
+                    Files = _diskProvider.GetFiles(stagingFolder, true).ToList()
+                };
+            }
+
+            return Extract(path, stagingFolder);
+        }
+
+        public void CleanupReviews(IEnumerable<string> importedPaths)
+        {
+            var root = Path.Combine(_appFolderInfo.TempFolder, StagingRoot);
+
+            var folders = importedPaths.Where(p => root.IsParentPath(p))
+                                       .Select(p => Path.Combine(root, root.GetRelativePath(p).Split('/', '\\')[0]))
+                                       .Where(f => Path.GetFileName(f).StartsWith(ReviewPrefix, StringComparison.Ordinal))
+                                       .Distinct()
+                                       .ToList();
+
+            foreach (var folder in folders.Where(_diskProvider.FolderExists))
+            {
+                if (_diskProvider.GetFiles(folder, true).Any(f => IsMediaEntry(Path.GetFileName(f)) || ComicFolder.IsPage(Path.GetFileName(f))))
+                {
+                    continue;
+                }
+
+                Cleanup(new ArchivePackExtraction { StagingFolder = folder });
+            }
+        }
+
+        private ArchivePackExtraction Extract(string path, string stagingFolder)
+        {
             var extraction = new ArchivePackExtraction
             {
                 PackPath = path,
-                StagingFolder = Path.Combine(_appFolderInfo.TempFolder, StagingRoot, Guid.NewGuid().ToString("N"))
+                StagingFolder = stagingFolder
             };
 
             try

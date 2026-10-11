@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
@@ -51,6 +54,42 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
                 ChapterIds = new List<int> { 10 },
                 Quality = new QualityModel(Quality.ScanMQ)
             };
+        }
+
+        [Test]
+        public void should_review_comics_inside_a_pack()
+        {
+            var downloads = @"C:\Test\Downloads".AsOsAgnostic();
+            var pack = @"C:\Test\Downloads\Series Title v01-v02.zip".AsOsAgnostic();
+            var single = @"C:\Test\Downloads\Series Title v03.cbz".AsOsAgnostic();
+            var staging = @"C:\Temp\ocularr_unpack\manual-1".AsOsAgnostic();
+            var inner = new[] { @"C:\Temp\ocularr_unpack\manual-1\Series Title v01.cbz".AsOsAgnostic(), @"C:\Temp\ocularr_unpack\manual-1\Series Title v02.cbz".AsOsAgnostic() };
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(downloads)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(staging)).Returns(true);
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(downloads, true)).Returns(new[] { pack, single });
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(staging, true)).Returns(inner);
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>())).Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.ExtractForReview(pack)).Returns(new ArchivePackExtraction { PackPath = pack, StagingFolder = staging, Files = inner.ToList() });
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, null, null, It.IsAny<ParsedWorkInfo>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Returns<List<string>, Series, DownloadClientItem, ParsedWorkInfo, ParsedWorkInfo, bool, bool>((files, series, _, _, _, _, _) => files.Select(f => new ImportDecision(new LocalWork { Path = f, Series = series })).ToList());
+
+            var items = Subject.GetMediaFiles(downloads, null, _series.Id, false);
+
+            items.Select(i => i.Path).Should().BeEquivalentTo(inner.Append(single));
+        }
+
+        [Test]
+        public void should_clean_up_reviewed_packs_after_import()
+        {
+            var command = new ManualImportCommand { Files = new List<ManualImportFile> { GivenFile("Series Title v01 Ch.001.cbz") } };
+
+            Subject.Execute(command);
+
+            Mocker.GetMock<IArchivePackExtractor>()
+                  .Verify(v => v.CleanupReviews(It.Is<IEnumerable<string>>(p => p.Single() == command.Files[0].Path)), Times.Once());
         }
 
         [Test]

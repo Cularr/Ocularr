@@ -41,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         private readonly IAggregationService _aggregationService;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly IDownloadedChaptersImportService _downloadedChaptersImportService;
+        private readonly IArchivePackExtractor _archivePackExtractor;
         private readonly IMediaFileService _mediaFileService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ILocalWorkCustomFormatCalculationService _localWorkFormatCalculator;
@@ -57,6 +58,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                                    IImportApprovedChapters importApprovedChapters,
                                    ITrackedDownloadService trackedDownloadService,
                                    IDownloadedChaptersImportService downloadedChaptersImportService,
+                                   IArchivePackExtractor archivePackExtractor,
                                    IMediaFileService mediaFileService,
                                    ILocalWorkCustomFormatCalculationService localWorkFormatCalculator,
                                    ICustomFormatCalculationService formatCalculator,
@@ -73,6 +75,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _importApprovedChapters = importApprovedChapters;
             _trackedDownloadService = trackedDownloadService;
             _downloadedChaptersImportService = downloadedChaptersImportService;
+            _archivePackExtractor = archivePackExtractor;
             _mediaFileService = mediaFileService;
             _localWorkFormatCalculator = localWorkFormatCalculator;
             _formatCalculator = formatCalculator;
@@ -134,6 +137,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 if (!_diskProvider.MediaExists(path))
                 {
                     return new List<ManualImportItem>();
+                }
+
+                if (_archivePackExtractor.IsPack(path))
+                {
+                    return ProcessPack(path, downloadId, seriesId, filterExistingFiles);
                 }
 
                 var rootFolder = Path.GetDirectoryName(path);
@@ -289,18 +297,49 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var subfolders = _diskScanService.FilterPaths(rootFolder, _diskProvider.GetDirectories(baseFolder));
                 var comicFolders = subfolders.Where(_diskProvider.IsComicFolder).ToList();
 
-                var processedFiles = files.Concat(comicFolders).Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
+                var packs = files.Where(_archivePackExtractor.IsPack).ToList();
+                var processedFiles = files.Except(packs).Concat(comicFolders).Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
+                var processedPacks = packs.SelectMany(pack => ProcessPack(pack, downloadId, null, filterExistingFiles));
                 var processedFolders = subfolders.Except(comicFolders).SelectMany(subfolder => ProcessFolder(rootFolder, subfolder, downloadId, null, filterExistingFiles));
 
-                return processedFiles.Concat(processedFolders).Where(i => i != null).ToList();
+                return processedFiles.Concat(processedPacks).Concat(processedFolders).Where(i => i != null).ToList();
             }
 
             var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
             var seriesFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder).ToList());
-            var decisions = _importDecisionMaker.GetImportDecisions(seriesFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(series, baseFolder), filterExistingFiles);
+            var seriesPacks = seriesFiles.Where(_archivePackExtractor.IsPack).ToList();
+            var decisions = _importDecisionMaker.GetImportDecisions(seriesFiles.Except(seriesPacks).ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(series, baseFolder), filterExistingFiles);
 
-            return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name)).ToList();
+            return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name))
+                            .Concat(seriesPacks.SelectMany(pack => ProcessPack(pack, downloadId, series.Id, filterExistingFiles)))
+                            .ToList();
+        }
+
+        private List<ManualImportItem> ProcessPack(string pack, string downloadId, int? seriesId, bool filterExistingFiles)
+        {
+            var extraction = _archivePackExtractor.ExtractForReview(pack);
+
+            if (!extraction.Success)
+            {
+                var folder = Path.GetDirectoryName(pack);
+
+                return new List<ManualImportItem> { ProcessFile(folder, folder, pack, downloadId) };
+            }
+
+            if (!seriesId.HasValue)
+            {
+                try
+                {
+                    seriesId = _parsingService.GetSeries(Path.GetFileNameWithoutExtension(pack))?.Id;
+                }
+                catch (MultipleSeriesFoundException e)
+                {
+                    _logger.Warn(e, "Unable to find series from pack name");
+                }
+            }
+
+            return ProcessFolder(extraction.StagingFolder, extraction.StagingFolder, downloadId, seriesId, filterExistingFiles);
         }
 
         private ManualImportItem ProcessFile(string rootFolder, string baseFolder, string file, string downloadId, Series series = null)
@@ -604,6 +643,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             {
                 _logger.ProgressTrace("Manually imported {0} files", imported.Count);
             }
+
+            _archivePackExtractor.CleanupReviews(message.Files.Select(f => f.Path));
 
             var untrackedImports = importedUntrackedDownload.Where(i => i.Result == ImportResultType.Imported).ToList();
 
