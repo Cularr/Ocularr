@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Download
             }
 
             var volumeNumber = _workService.GetWork(message.ChapterIds.First()).VolumeNumber;
-            var chaptersInVolume = volumeNumber.HasValue ? _workService.GetWorksByVolume(message.SeriesId, volumeNumber.Value) : new List<Work>();
+            var chaptersInVolume = volumeNumber.HasValue ? _workService.GetWorksByVolume(message.SeriesId, volumeNumber.Value).Where(w => w.Kind == WorkKind.Chapter && w.InEdition).ToList() : new List<Work>();
 
             if (volumeNumber.HasValue && message.ChapterIds.Count == chaptersInVolume.Count)
             {
