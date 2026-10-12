@@ -131,10 +131,11 @@ namespace NzbDrone.Core.ImportLists
 
             var reportNumber = 1;
 
-            var listExclusions = _importListExclusionService.All();
+            var excludedForeignSeriesIds = _importListExclusionService.All().Select(e => e.ForeignSeriesId).ToHashSet();
             var importLists = _importListFactory.All();
 
-            var existingSeriesIds = _seriesService.AllSeriesForeignSeriesIds();
+            var existingSeriesIds = _seriesService.AllSeriesForeignSeriesIds().ToDictionary(x => x.Value, x => x.Key);
+            var pendingSeriesByForeignSeriesId = new Dictionary<Guid, Series>();
 
             var existingSeriesToUpdate = new Dictionary<int, HashSet<int>>();
 
@@ -158,18 +159,14 @@ namespace NzbDrone.Core.ImportLists
                 }
 
                 // Check to see if series excluded
-                var excludedSeries = listExclusions.SingleOrDefault(s => s.ForeignSeriesId == item.ForeignSeriesId);
-
-                if (excludedSeries != null)
+                if (excludedForeignSeriesIds.Contains(item.ForeignSeriesId))
                 {
                     _logger.Debug("{0} [{1}] Rejected due to list exclusion", item.ForeignSeriesId, item.Title);
                     continue;
                 }
 
                 // Break if Series Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
-                var existingSeriesId = existingSeriesIds.FirstOrDefault(x => x.Value == item.ForeignSeriesId).Key;
-
-                if (existingSeriesId > 0)
+                if (existingSeriesIds.TryGetValue(item.ForeignSeriesId, out var existingSeriesId))
                 {
                     QueueTagsOnPendingSeries(importList, existingSeriesToUpdate, existingSeriesId);
 
@@ -177,16 +174,12 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                // search the existing seriesToAdd queue to see if we already have the series queued to insert
-                var pendingSeries = seriesToAdd.FirstOrDefault(s => s.ForeignSeriesId == item.ForeignSeriesId);
-
                 // Append Series if not already in DB or already on add list
-                if (pendingSeries == null)
+                if (!pendingSeriesByForeignSeriesId.TryGetValue(item.ForeignSeriesId, out var pendingSeries))
                 {
-                    // Add the series to `seriesToAdd`
                     var monitored = importList.ShouldMonitor != MonitorTypes.None;
 
-                    seriesToAdd.Add(new Series
+                    pendingSeries = new Series
                     {
                         ForeignSeriesId = item.ForeignSeriesId,
                         Title = item.Title,
@@ -204,7 +197,10 @@ namespace NzbDrone.Core.ImportLists
                             SearchForMissingChapters = importList.SearchForMissingChapters,
                             Monitor = importList.ShouldMonitor
                         }
-                    });
+                    };
+
+                    pendingSeriesByForeignSeriesId.Add(item.ForeignSeriesId, pendingSeries);
+                    seriesToAdd.Add(pendingSeries);
                 }
                 else
                 {
@@ -308,7 +304,7 @@ namespace NzbDrone.Core.ImportLists
 
             var itemsByList = _importListItemService.GetAllForLists(importLists.Select(l => l.Id).ToList())
                 .GroupBy(i => i.ImportListId)
-                .ToDictionary(g => g.Key, g => g.ToList());
+                .ToDictionary(g => g.Key, g => new ListItemIds(g));
 
             var seriesWithUpdatedTags = new List<Series>();
 
@@ -316,7 +312,7 @@ namespace NzbDrone.Core.ImportLists
             {
                 var tagsToRemove = series.Tags
                     .Where(tag => tagsToSync.Contains(tag) &&
-                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && IsSeriesOnList(series, items)))
+                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(series)))
                     .ToList();
 
                 if (tagsToRemove.Empty())
@@ -340,9 +336,21 @@ namespace NzbDrone.Core.ImportLists
             return !status.DisabledTill.HasValue && status.LastInfoSync.HasValue;
         }
 
-        private static bool IsSeriesOnList(Series series, IEnumerable<ImportListItemInfo> listItems)
+        private class ListItemIds
         {
-            return listItems.Any(l => l.ForeignSeriesId != Guid.Empty && l.ForeignSeriesId == series.ForeignSeriesId);
+            private readonly HashSet<Guid> _foreignSeriesIds;
+
+            public ListItemIds(IEnumerable<ImportListItemInfo> listItems)
+            {
+                var items = listItems.ToList();
+
+                _foreignSeriesIds = items.Where(l => l.ForeignSeriesId != Guid.Empty).Select(l => l.ForeignSeriesId).ToHashSet();
+            }
+
+            public bool Contains(Series series)
+            {
+                return _foreignSeriesIds.Contains(series.ForeignSeriesId);
+            }
         }
 
         public void Execute(ImportListSyncCommand message)
@@ -379,11 +387,11 @@ namespace NzbDrone.Core.ImportLists
 
             var seriesToUpdate = new List<Series>();
             var seriesInLibrary = _seriesService.GetAllSeries();
-            var allListItems = _importListItemService.All();
+            var allListItems = new ListItemIds(_importListItemService.All());
 
             foreach (var series in seriesInLibrary)
             {
-                if (!IsSeriesOnList(series, allListItems))
+                if (!allListItems.Contains(series))
                 {
                     switch (_configService.ListSyncLevel)
                     {
