@@ -113,6 +113,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseSchedule").AsInt32().NotNullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Path").AsString().NotNullable()
+                .WithColumn("PendingPath").AsString().Nullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("VolumeFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
