@@ -1111,7 +1111,7 @@
   "IndexerSettingsCookie": "Cookie",
   "IndexerSettingsCookieHelpText": "If your site requires a login cookie to access the rss, you'll have to retrieve it via a browser.",
   "IndexerSettingsFailDownloads": "Fail Downloads",
-  "IndexerSettingsFailDownloadsHelpText": "While processing completed downloads {appName} will treat these selected filetypes as failed downloads.",
+  "IndexerSettingsFailDownloadsHelpText": "While processing completed downloads {appName} will treat these selected filetypes as failed downloads. Set 'Additional Rejected File Extensions' in Media Management settings",
   "IndexerSettingsMangaCategories": "Manga Categories",
   "IndexerSettingsMangaCategoriesHelpText": "Drop down list, used for manga, manhwa and manhua. Leave blank to use Categories",
   "IndexerSettingsMinimumSeeders": "Minimum Seeders",
