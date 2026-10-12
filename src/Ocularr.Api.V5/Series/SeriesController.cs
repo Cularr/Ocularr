@@ -6,14 +6,12 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
-using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.RootFolders;
@@ -46,7 +44,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly IExternalLinkService _externalLinkService;
     private readonly IMapCoversToLocal _coverMapper;
-    private readonly IManageCommandQueue _commandQueueManager;
     private readonly IRootFolderService _rootFolderService;
     private readonly IWorkService _workService;
 
@@ -60,7 +57,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         ISeriesTranslationService seriesTranslationService,
                         IExternalLinkService externalLinkService,
                         IMapCoversToLocal coverMapper,
-                        IManageCommandQueue commandQueueManager,
                         IRootFolderService rootFolderService,
                         IWorkService workService,
                         RootFolderValidator rootFolderValidator,
@@ -82,7 +78,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _externalLinkService = externalLinkService;
 
         _coverMapper = coverMapper;
-        _commandQueueManager = commandQueueManager;
         _rootFolderService = rootFolderService;
         _workService = workService;
 
@@ -215,24 +210,12 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     public Results<Accepted<SeriesResource>, NotFound> UpdateSeries([FromBody] SeriesResource seriesResource, [FromQuery] bool moveFiles = false)
     {
         var series = _seriesService.GetSeries(seriesResource.Id);
-
-        if (moveFiles)
-        {
-            var sourcePath = series.Path;
-            var destinationPath = seriesResource.Path;
-
-            _commandQueueManager.Push(new MoveSeriesCommand
-            {
-                SeriesId = series.Id,
-                SourcePath = sourcePath,
-                DestinationPath = destinationPath
-            },
-                trigger: CommandTrigger.Manual);
-        }
+        var sourcePath = series.Path;
+        var destinationPath = seriesResource.Path;
 
         var model = seriesResource.ToModel(series);
 
-        _seriesService.UpdateSeries(model);
+        _seriesService.UpdateSeries(model, sourcePath, destinationPath, moveFiles);
 
         return TypedAccepted(seriesResource.Id);
     }

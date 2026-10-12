@@ -52,6 +52,7 @@ namespace NzbDrone.Core.Comic
         // Important for crossmapping and alternate titles
         public string TitleSlug { get; set; }
         public string Path { get; set; }
+        public string PendingPath { get; set; }
         public int Year { get; set; }
         public Ratings Ratings { get; set; }
         public List<string> Genres { get; set; }

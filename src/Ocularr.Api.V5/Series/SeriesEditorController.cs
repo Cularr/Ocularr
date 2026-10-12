@@ -34,7 +34,6 @@ public class SeriesEditorController : Controller
     public Results<Ok<List<SeriesResource>>, BadRequest> SaveAll([FromBody] SeriesEditorResource resource)
     {
         var seriesToUpdate = _seriesService.GetSeries(resource.SeriesIds);
-        var seriesToMove = new List<BulkMoveSeries>();
         var seriesToRefresh = new List<int>();
 
         foreach (var series in seriesToUpdate)
@@ -72,11 +71,6 @@ public class SeriesEditorController : Controller
             if (resource.RootFolderPath.IsNotNullOrWhiteSpace())
             {
                 series.RootFolderPath = resource.RootFolderPath;
-                seriesToMove.Add(new BulkMoveSeries
-                {
-                    SeriesId = series.Id,
-                    SourcePath = series.Path
-                });
             }
 
             if (resource.Language != null)
@@ -116,16 +110,9 @@ public class SeriesEditorController : Controller
             }
         }
 
-        if (resource.MoveFiles && seriesToMove.Any())
-        {
-            _commandQueueManager.Push(new BulkMoveSeriesCommand
-            {
-                DestinationRootFolder = resource.RootFolderPath,
-                Series = seriesToMove
-            });
-        }
+        var updated = _seriesService.UpdateSeries(seriesToUpdate, resource.MoveFiles);
 
-        var updatedSeries = _seriesService.UpdateSeries(seriesToUpdate, !resource.MoveFiles).ToResource();
+        var updatedSeries = updated.ToResource();
 
         if (seriesToRefresh.Any())
         {
