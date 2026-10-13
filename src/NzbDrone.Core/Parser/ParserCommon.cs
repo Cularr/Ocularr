@@ -12,8 +12,20 @@ internal static class ParserCommon
         // Raw manga sites prefix their domain, remove it
         new RegexReplace(@"^(?:www\.)?(?:13DL|DLRAW|Manga-?Zip|RawDevArt|Rawkuma|Manga1001|KLManga|SenManga)\.(?:app|info|net|com|org|me|to|io)[-_](?=[a-z])", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
+        new RegexReplace(@"^\[(?<title>[^\[\]]+)\](?=[-_. ]*(?:V(?:ol(?:ume)?)?|T(?:ome)?|Band)\.?[_. ]?\d)", "${title}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"(?<![\p{L}\p{N}])Chp(?=\.?[-_ ]*\d)", "Ch", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"^(?<title>.+?)(?<![-_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?|Ch(?:ap(?:ter)?)?|c|#|Issue|No|T(?:ome)?)\.?)[-_. ]+(?<issue>0\d{2,3}(?:\.\d{1,2})?)(?=[ ]+(?:(?<paren>\()|\[)(?:(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?|(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?[- ](?:19|20)\d{2})(?(paren)\)|\]))", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"^\((?:一般|成年)コミック\)[_ ]*\[[^\]]+\][_ ]*", string.Empty, RegexOptions.Compiled),
+
+        new RegexReplace(@"(?<![\p{L}\p{N}])Vol\.TBD(?=[_ ]+Ch\.?[_ ]*\d)", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"^BD[_. ]+FR[-_. ]+", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
         // Scene comic and manga eBooks prefix the publisher, remove it
-        new RegexReplace(@"^(?:[a-z0-9&'!]+(?:\.[a-z0-9&'!]+)*\.-\.|(?:Dark\.Horse(?:\.Manga)?|Yen\.Press|Viz(?:\.Media)?|Kodansha(?:\.USA|\.Comics)?|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?|Vertical(?:\.Comics)?|Tokyopop|Digital\.Manga(?:\.Inc)?|Dynamite(?:\.Entertainment)?|IDW(?:\.Publishing)?|Image(?:\.Comics)?|DC(?:\.Comics)?|Marvel(?:\.Comics)?|Boom(?:\.Studios)?|Titan(?:\.Comics)?|Oni\.Press|Fantagraphics|Andrews\.Mcmeel)-|(?:Viz\.Media|Kodansha\.(?:USA|Comics)|Yen\.Press|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?)\.)(?<title>.+\.(?:Comic|Manga)\.(?:[a-z0-9]+\.)?eBook-[a-z0-9]+)$", "${title}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?:[a-z0-9&'!]+(?:\.[a-z0-9&'!]+)*\.-\.|(?:Dark\.Horse(?:\.Manga)?|Yen\.Press|Viz(?:\.Media)?|Kodansha(?:\.USA|\.Comics)?|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?|Vertical(?:\.Comics)?|Tokyopop|Digital\.Manga(?:\.Inc)?|Dynamite(?:\.Entertainment)?|IDW(?:\.Publishing)?|Image(?:\.Comics)?|DC(?:\.Comics)?|Marvel(?:\.Comics)?|Boom(?:\.Studios)?|Titan(?:\.Comics)?|Oni\.Press|Fantagraphics|Andrews\.Mcmeel)-|(?:Viz\.Media|Kodansha\.(?:USA|Comics)|Yen\.Press|Seven\.Seas(?:\.Entertainment)?|Square\.Enix(?:\.Manga)?)\.)(?<title>.+\.(?:(?:Comic|Manga)\.)?(?:[a-z0-9]+\.)?eBook(?:-[a-z0-9]+)?)$", "${title}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
         // Chinese releases with website prefix, Chinese title, chapter range
         new RegexReplace(@"^\[[^\]]*?(?:www\.)?[-a-z0-9]+\.(?:com|net|org|io|de|ts|is|moe)[^\]]*\](?<chinesetitle>[\u4E00-\u9FCC]+)\[第?(?<chapter>\d{1,4}(?:-\d{1,4})?)话?\](?:\[[^\]]+\])*[._](?<title>[^V]+?)\.?V(?<volume>\d{1,2})(?<rest>.+?)$", "${title} V${volume}C${chapter} ${rest}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
@@ -67,10 +79,10 @@ internal static class ParserCommon
     internal static readonly RegexReplace[] PathPreSubstitutionRegex = new[]
     {
         // Volume and chapter number separated by a space (S02 01)
-        new RegexReplace(@"(?<separator>^|[-_. ])S(?<volume>(?<!\d+)\d{1,2}(?!\d+)) (?<chapter>(?<!\d+)\d{1,2}(?!\d+))(?!\d+)", "${separator}S${volume}E${chapter}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"(?<separator>^|[-_. ])V(?<volume>(?<!\d+)\d{1,2}(?!\d+)) (?<chapter>(?<!\d+)\d{1,2}(?!\d+))(?!\d+)", "${separator}V${volume}C${chapter}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
     };
 
-    internal static readonly RegexReplace WebsitePrefixRegex = new(@"^(?:(?:\[|\()\s*)?(?:[^\]\)]*?\s+)?(?:www\.)?[-a-z0-9-]{1,256}\.(?<!Naruto-Kun\.)(?:[a-z]{2,6}\.[a-z]{2,6}|xn--[a-z0-9-]{4,}|[a-z]{2,})\b(?:\s*(?:\]|\))|[ -]{2,})[ -]*",
+    internal static readonly RegexReplace WebsitePrefixRegex = new(@"^(?:(?:\[|\()\s*(?:[^\]\)]*?\s+)?)?(?:www\.)?[-a-z0-9-]{1,256}\.(?<!Naruto-Kun\.)(?:[a-z]{2,6}\.[a-z]{2,6}|xn--[a-z0-9-]{4,}|[a-z]{2,})\b(?:\s*(?:\]|\))|[ -]{2,})[ -]*",
         string.Empty,
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 

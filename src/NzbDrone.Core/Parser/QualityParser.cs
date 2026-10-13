@@ -351,10 +351,9 @@ namespace NzbDrone.Core.Parser
 
             if (repackRegexResult.Success)
             {
-                var repackNum = repackRegexResult.Groups["repacknum"].Success
-                    ? Convert.ToInt32(repackRegexResult.Groups["repacknum"].Value)
-                    : 1;
-                result.Revision.Version = repackNum + 1;
+                result.Revision.Version = repackRegexResult.Groups["repacknum"].Success
+                    ? Convert.ToInt32(repackRegexResult.Groups["repacknum"].Value) + 1
+                    : versionRegexResult.Success ? Convert.ToInt32(versionRegexResult.Groups["version"].Value) + 1 : 2;
                 result.Revision.IsRepack = true;
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
@@ -424,7 +423,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();
 
-        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d+)\b|\d+v(?<version>\d+)\b|\[v(?<version>\d+)\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d+)\b|\d+v(?<version>\d+)\b|[ ]-[ ]\d+[ ]v(?<version>\d+)\b|\[v(?<version>\d+)\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
         private static partial Regex VersionRegex();
 
         [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]

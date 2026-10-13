@@ -76,6 +76,17 @@ namespace NzbDrone.Core.Test.ParserTests
         // Korean native markers
         [TestCase("원피스 108권 1-7화", "원피스", 108, new[] { 1, 2, 3, 4, 5, 6, 7 })]
         [TestCase("Series Title 01 Ch 05-06", "Series Title", 1, new[] { 5, 6 })]
+        [TestCase("Title Vol.1 Ch. 5 - 6", "Title", 1, new[] { 5, 6 })]
+        [TestCase("Title Band 3 Kapitel 12-13", "Title", 3, new[] { 12, 13 })]
+        [TestCase("Berserk Vol. 1 Ch. 12–13 - The Battle [Group]", "Berserk", 1, new[] { 12, 13 })]
+        [TestCase("One Piece Vol. 02 Ch. 012-013 [Group].cbz", "One Piece", 2, new[] { 12, 13 })]
+        [TestCase("One Piece Vol.02 Ch.012-013 - 2024 [Group]", "One Piece", 2, new[] { 12, 13 })]
+        [TestCase("Berserk v01 c001-005v2 (Digital).cbz", "Berserk", 1, new[] { 1, 2, 3, 4, 5 })]
+        [TestCase("Berserk v01 c001 - 005v2 [Group].cbz", "Berserk", 1, new[] { 1, 2, 3, 4, 5 })]
+        [TestCase("Historys Strongest Disciple Kenichi_v11_c90-98.zip", "Historys Strongest Disciple Kenichi", 11, new[] { 90, 91, 92, 93, 94, 95, 96, 97, 98 })]
+        [TestCase("Манга Том 1 3-4 Глава", "Манга", 1, new[] { 3, 4 })]
+        [TestCase("Series.Title.V01C05C06.cbz", "Series Title", 1, new[] { 5, 6 })]
+        [TestCase("Series Title - [02x01x02] - Scan.cbz", "Series Title", 2, new[] { 1, 2 })]
         public void should_parse_multiple_chapters(string postTitle, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -95,6 +106,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Adventure #3-5 (2023) (Digital)", "Adventure", new[] { 3, 4, 5 })]
         [TestCase("Fantasy - #Issue10-12 (2025) (Digital)", "Fantasy", new[] { 10, 11, 12 })]
         [TestCase("Sci-Fi i.8-10 (2026) (Digital)", "Sci-Fi", new[] { 8, 9, 10 })]
+        [TestCase("Tonikaku Kawaii (Ch 59-67) (Ongoing)", "Tonikaku Kawaii", new[] { 59, 60, 61, 62, 63, 64, 65, 66, 67 })]
+        [TestCase("Baketeriya ch01-05.zip", "Baketeriya", new[] { 1, 2, 3, 4, 5 })]
+        [TestCase("Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo Chapter 1-10", "Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })]
+        [TestCase("Bleach 001-003", "Bleach", new[] { 1, 2, 3 })]
+        [TestCase("Adabana c00-02", "Adabana", new[] { 0, 1, 2 })]
+        [TestCase("One Piece Ch. 100-110", "One Piece", new[] { 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110 })]
+        [TestCase("Historys Strongest Disciple Kenichi c101-108", "Historys Strongest Disciple Kenichi", new[] { 101, 102, 103, 104, 105, 106, 107, 108 })]
+        [TestCase("Fullmetal Alchemist chapters 101-108.cbz", "Fullmetal Alchemist", new[] { 101, 102, 103, 104, 105, 106, 107, 108 })]
+        [TestCase("Beelzebub_150-153b_RHS.zip", "Beelzebub", new[] { 150, 151, 152, 153 })]
         public void should_parse_issue_style_as_absolute_chapters(string postTitle, string title, int[] absoluteChapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

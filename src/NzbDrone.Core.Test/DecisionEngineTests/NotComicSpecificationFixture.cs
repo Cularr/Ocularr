@@ -20,7 +20,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase("Overlord (Light Novel) v01-14 (Digital)")]
         [TestCase("Mushoku Tensei [LN] v01")]
         [TestCase("Spice and Wolf v01.m4b")]
+        [TestCase("Spice and Wolf v01 [MP3]")]
+        [TestCase("Spice and Wolf v01 (M4B) (Unabridged)")]
+        [TestCase("Spice and Wolf v01 [FLAC]")]
+        [TestCase("Spice and Wolf v01.m4a")]
+        [TestCase("Spice and Wolf v01.flac")]
         public void should_reject_novels_and_audiobooks(string title)
+        {
+            IsAccepted(title).Should().BeFalse();
+        }
+
+        [TestCase("[SubsPlease] Naruto - 001 [WEBRip] [HEVC]")]
+        [TestCase("[SubsPlease] Naruto - 001 (1080p) [ABCD1234].mkv")]
+        [TestCase("Naruto 001 x264 AAC")]
+        public void should_reject_video_releases(string title)
         {
             IsAccepted(title).Should().BeFalse();
         }
@@ -33,6 +46,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase("Berserk v01 (Digital).epub")]
         [TestCase("Berserk v01 (Kindle).azw3")]
         [TestCase("Berserk v01 (Kindle).mobi")]
+        [TestCase("Berserk v01 (Digital) [AAC12345].cbz")]
         public void should_accept_comics(string title)
         {
             IsAccepted(title).Should().BeTrue();

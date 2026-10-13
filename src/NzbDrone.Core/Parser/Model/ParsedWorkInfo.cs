@@ -33,6 +33,7 @@ namespace NzbDrone.Core.Parser.Model
         public bool IsMultiVolume => VolumeNumbers.Length > 1;
         public bool IsVolumeExtra { get; set; }
         public bool IsVolumeTitle { get; set; }
+        public bool CollectedEdition { get; set; }
         public bool IsSplitChapter { get; set; }
         public bool IsDecimalSplit { get; set; }
         public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;

@@ -105,6 +105,32 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Series Title (2018) Complete 360p Digital-NEXT")]
+        [TestCase("Kagurabachi Ch. 0001-1001 [Group]")]
+        [TestCase("Kagurabachi Ch. 10-2018 [Group]")]
+        [TestCase("Chainsaw Man - c001-097.5 [Group]")]
+        [TestCase("One Piece Ch.1100 - 2023 (Digital)")]
+        [TestCase("One Piece Ch. 1100 - 1000 [Group]")]
+        [TestCase("One Piece Cap. 1100 - 1000 [Group]")]
+        [TestCase("Berserk v01 c012.6-013 [Group]")]
+        [TestCase("Chainsaw Man c097.5-098 [Group]")]
+        [TestCase("Naruto Vol.10.5.cbz")]
+        [TestCase("Kingdom v10.5 [Group]")]
+        [TestCase("Mob Psycho 100 SP01")]
+        [TestCase("Foo 50 SP01.cbz")]
+        [TestCase("Record 014 (between chapter 083 and ch084) SP11")]
+        [TestCase("Teen Titans v1 Annual 01 (1967)")]
+        [TestCase("Teen Titans Vol. 1 Annual 01")]
+        [TestCase("Volume 12 - Janken Boy is Coming!.cbz")]
+        [TestCase("Chapter 12 - The Promise")]
+        [TestCase("나루토 1.5권")]
+        [TestCase("[Group] 나루토 1.25卷")]
+        [TestCase("Teen Titans (v1 Annual 01).cbz")]
+        [TestCase("Mob Psycho 100 SP01v2.cbz")]
+        [TestCase("Mob Psycho 100 {SP01}.cbz")]
+        [TestCase("Itoshi no Karin - c001-006x1 (v01) [Renzokusei Scans]")]
+        [TestCase("Манга Глава 2-2")]
+        [TestCase("5.1화")]
+        [TestCase("Berserk v01c001-006x1.cbz")]
         public void should_not_parse_invalid_release_name(string fileName)
         {
             Parser.Parser.ParseTitle(fileName).Should().BeNull();

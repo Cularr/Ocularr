@@ -72,6 +72,12 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
+        [TestCase("[Digital-Color] Title - 05 [ABCD1234]", "Digital-Color")]
+        public void should_parse_subgroup_as_release_group(string title, string expected)
+        {
+            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
+        }
+
         [TestCase("Series.Title.v01.Ch.001.Retail.FHD-Fight-BB.cbz", "Fight-BB")]
         [TestCase("Series Title (2021) Volume 1 (Retail FHD HEVC 10bit Tigole) [QxR]", "QxR")]
         [TestCase("Series Title (2021) Volume 1 (Retail FHD afm72) [QxR]", "QxR")]

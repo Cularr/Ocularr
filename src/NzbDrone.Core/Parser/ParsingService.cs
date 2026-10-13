@@ -72,10 +72,15 @@ namespace NzbDrone.Core.Parser
                 return GetDailyWorks(seriesWorks, series, parsedWorkInfo);
             }
 
+            if (parsedWorkInfo.IsVolumeTitle && series.SeriesType == SeriesType.OneShot)
+            {
+                return GetOneShotWorks(seriesWorks, series, parsedWorkInfo);
+            }
+
             if (parsedWorkInfo.FullVolume)
             {
                 var volumes = parsedWorkInfo.VolumeNumbers
-                    .Select(v => PickWork(seriesWorks, series, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Number == v)))
+                    .Select(v => PickWork(seriesWorks, series, parsedWorkInfo, GetEditionVolumes(seriesWorks, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Number == v).ToList())))
                     .Where(w => w != null)
                     .ToList();
 
@@ -90,6 +95,31 @@ namespace NzbDrone.Core.Parser
             }
 
             return new List<Work>();
+        }
+
+        private static List<Work> GetEditionVolumes(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
+        {
+            var collected = candidates.Where(w => seriesWorks.GetCollections(w).Any(c => c.EditionName.IsNotNullOrWhiteSpace() && Parser.CollectedEditionRegex().IsMatch(c.EditionName))).ToList();
+
+            if (parsedWorkInfo.CollectedEdition)
+            {
+                return collected;
+            }
+
+            return candidates.Except(collected).ToList();
+        }
+
+        private List<Work> GetOneShotWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
+        {
+            var main = seriesWorks.Works.Where(w => w.CountType == WorkCountType.Main).ToList();
+            var candidates = (main.Any(w => w.Kind == WorkKind.Volume) ? main.Where(w => w.Kind == WorkKind.Volume) : main.Where(w => w.Kind == WorkKind.Chapter)).ToList();
+
+            if (candidates.Select(w => w.Number).Distinct().Count() != 1)
+            {
+                return new List<Work>();
+            }
+
+            return new List<Work> { PickWork(seriesWorks, series, parsedWorkInfo, candidates) };
         }
 
         private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
@@ -208,6 +238,7 @@ namespace NzbDrone.Core.Parser
                 .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
                 .OrderBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
+                .ThenBy(c => parsedWorkInfo.VolumeNumber > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumber ? 0 : 1)
                 .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
                 .ThenBy(c => c.Work.Id)
                 .Select(c => c.Work)

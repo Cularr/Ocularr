@@ -39,6 +39,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase(@"C:\Test\Series Title\v02.Ch.001.cbz", 2, 1)]
         [TestCase(@"C:\Test\Series Title\Series Title v02.Ch.010.cbz", 2, 10)]
         [TestCase(@"C:\Test\Series Title v01.Ch.002\Series Title v02.Ch.001 ScanFHD Digital.cbz", 2, 1)]
+        [TestCase(@"C:\Manga\Series\Vol.1 Chapter 2\1.cbz", 1, 2)]
+        [TestCase(@"C:\Manga\Series\Vol.01 Ch.002\01.cbz", 1, 2)]
+        [TestCase(@"C:\Manga\Series\Vol 3 Ch 15\2.cbz", 3, 15)]
+        [TestCase(@"C:\Manga\Series\Vol.1 Chapter 2\page.cbz", 1, 2)]
+        [TestCase(@"C:\Manga\Series\Vol.1 Chapter 2\v03c04.cbz", 3, 4)]
+        [TestCase(@"C:\Manga\Series\Vol.1 Ch.2 - Title\001.jpg", 1, 2)]
+        [TestCase(@"C:\Test\Series\Series Title V02 01.cbz", 2, 1)]
         public void should_parse_from_path(string path, int volume, int chapter)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());

@@ -53,10 +53,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
                 !mediaInfo.Number.IsNullOrWhiteSpace())
             {
-                if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number) &&
-                    Parser.Parser.TryGetWorkNumber(number, out var workNumber, out var splitPart))
+                if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number))
                 {
-                    chapterInfo.ChapterNumbers = [workNumber];
+                    chapterInfo.ChapterNumbers = [Parser.Parser.GetWorkNumber(number, out var splitPart)];
 
                     if (splitPart.HasValue)
                     {
