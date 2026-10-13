@@ -8,9 +8,6 @@
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.12" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\NzbDrone.Host\Ocularr.Host.csproj" />
     <ProjectReference Include="..\NzbDrone.Windows\Ocularr.Windows.csproj" />
   </ItemGroup>
