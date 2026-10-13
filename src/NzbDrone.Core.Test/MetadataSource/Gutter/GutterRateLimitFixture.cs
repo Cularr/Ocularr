@@ -22,10 +22,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Returns(new HttpRequestBuilder("http://gutter.test/v1/{route}").CreateFactory());
         }
 
-        private static HttpResponseAot<SeriesResource> Response(HttpRequest request, HttpStatusCode statusCode)
+        private static HttpResponseAot<SeriesResource> Response(HttpRequest request, HttpStatusCode statusCode, string retryAfter = "1")
         {
             var headers = new HttpHeader();
-            headers["Retry-After"] = "1";
+            headers["Retry-After"] = retryAfter;
 
             return new HttpResponseAot<SeriesResource>(new HttpResponse(request, headers, "{}", statusCode), GutterJsonContext.Default.SeriesResource);
         }
@@ -56,6 +56,19 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Exactly(4));
+        }
+
+        [Test]
+        public void should_not_retry_before_requested_retry_after()
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, HttpStatusCode.TooManyRequests, "60"));
+
+            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1, Language.English));
+
+            Mocker.GetMock<IHttpClient>()
+                  .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Once());
         }
     }
 }

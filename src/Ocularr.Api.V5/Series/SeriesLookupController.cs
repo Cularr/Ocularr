@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.Languages;
@@ -68,7 +69,7 @@ public class SeriesLookupController : Controller
             resource.Statistics = new SeriesStatistics().ToResource(resource.Volumes);
             resource.IsExcluded = _importListExclusionService.FindByBakaId(currentSeries.BakaId) is not null;
 
-            foreach (var translation in currentSeries.Translations)
+            foreach (var translation in currentSeries.Translations.Where(t => t.Title.IsNotNullOrWhiteSpace()))
             {
                 resource.Folders.Add(new SeriesFolderResource
                 {

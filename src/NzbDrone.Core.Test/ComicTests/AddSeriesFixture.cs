@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using FluentValidation;
 using FluentValidation.Results;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
@@ -104,6 +106,90 @@ namespace NzbDrone.Core.Test.TvTests
                                                 }));
 
             Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+        }
+
+        [Test]
+        public void should_keep_canonical_baka_id_of_merged_series()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English
+            };
+
+            _fakeSeries.BakaId = 2;
+            GivenValidSeries(newSeries.BakaId);
+            GivenValidPath();
+
+            Subject.AddSeries(newSeries).BakaId.Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_add_merged_series_that_already_exists()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English
+            };
+
+            _fakeSeries.BakaId = 2;
+            GivenValidSeries(newSeries.BakaId);
+            GivenValidPath();
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.AllSeriesBakaIds())
+                  .Returns(new Dictionary<int, int> { { 10, 2 } });
+
+            Subject.AddSeries(new List<Series> { newSeries });
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(s => s.AddSeries(It.Is<List<Series>>(l => l.Count == 0)), Times.Once());
+        }
+
+        [Test]
+        public void should_not_add_single_merged_series_that_already_exists()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English
+            };
+
+            _fakeSeries.BakaId = 2;
+            GivenValidSeries(newSeries.BakaId);
+            GivenValidPath();
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByBakaId(2))
+                  .Returns(new Series { Id = 10, BakaId = 2 });
+
+            Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+        }
+
+        [Test]
+        public void should_throw_validation_error_if_gutter_is_unavailable()
+        {
+            var newSeries = new Series
+            {
+                BakaId = 1,
+                Path = @"C:\Test\Series\Title1",
+                Language = Language.English
+            };
+
+            var request = new HttpRequest("http://gutter.test/v1/series/1");
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(newSeries.BakaId, Language.English))
+                  .Throws(new HttpException(request, new HttpResponse(request, new HttpHeader(), string.Empty, HttpStatusCode.ServiceUnavailable)));
+
+            Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries))
+                  .Errors.Should().Contain(e => e.ErrorMessage.Contains("try again"));
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

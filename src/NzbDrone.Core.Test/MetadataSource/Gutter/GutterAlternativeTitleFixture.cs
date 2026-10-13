@@ -34,6 +34,31 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             GutterProxy.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
         }
 
+        [TestCase("pl", "Polish")]
+        [TestCase("ms", "Malay")]
+        [TestCase("ja-Latn", "Japanese")]
+        [TestCase("pt-br", "Portuguese (Brazil)")]
+        [TestCase("es-la", "Spanish (Latino)")]
+        public void should_map_language_from_language_code(string code, string language)
+        {
+            var title = new AlternativeTitleResource("Title", 3, "Klingon", null, null, code);
+
+            GutterProxy.MapAlternativeTitleLanguage(title, Language.Japanese).Name.Should().Be(language);
+        }
+
+        [TestCase("Polski", "Polish")]
+        [TestCase("Bahasa Melayu", "Malay")]
+        public void should_map_new_languages_from_comment(string comment, string language)
+        {
+            GutterProxy.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
+        }
+
+        [Test]
+        public void should_mark_latin_script_language_as_romanized()
+        {
+            GutterProxy.MapAlternativeTitleType(new AlternativeTitleResource("Title", 3, "Japanese", null, null, "ja-Latn")).Should().Be(AlternativeTitleType.Romanized);
+        }
+
         [Test]
         public void should_use_original_language_for_primary_romanized_title()
         {
