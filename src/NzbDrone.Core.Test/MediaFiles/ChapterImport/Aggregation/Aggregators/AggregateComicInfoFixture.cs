@@ -216,16 +216,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             _localWork.FileChapterInfo.SplitPart.Should().Be(3);
         }
 
-        [TestCase("12.6")]
-        [TestCase("12.7")]
-        [TestCase("12.11")]
-        public void should_not_guess_chapter_number_for_unsupported_fractional_metadata(string number)
+        [TestCase("12.6", 12.6)]
+        [TestCase("12.7", 12.7)]
+        [TestCase("12.11", 12.11)]
+        [TestCase("12.50", 12.5)]
+        public void should_use_other_fractions_as_chapter_number(string number, decimal chapter)
         {
             _mediaInfo.Number = number;
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.ChapterNumbers.Should().BeEmpty();
+            _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(chapter);
             _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
             _localWork.FileChapterInfo.SplitPart.Should().BeNull();
         }

@@ -924,6 +924,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Sakamoto.Days.Ch.243.PROPER.720p.Scan.HD-aAF", false, 2)]
         [TestCase("Series Title.Ch.147.RERIP.Hybrid.HD.720p-DEMAND", true, 2)]
         [TestCase("Frieren.Ch.147.RERIP2.Hybrid.HD.720p-DEMAND", true, 3)]
+        [TestCase("[Group] Title - 05v3 REPACK [ABCD1234]", true, 4)]
         public void should_be_able_to_parse_repack(string title, bool isRepack, int version)
         {
             var result = QualityParser.ParseQuality(title);
@@ -932,6 +933,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[Aquila] Series TITLE - Ch.147 [Retail FHD v2]", 2)]
+        [TestCase("[Group] Title - 05 v2 [ABCD1234]", 2)]
         public void should_be_able_to_parse_sequential_version(string title, int version)
         {
             var result = QualityParser.ParseQuality(title);

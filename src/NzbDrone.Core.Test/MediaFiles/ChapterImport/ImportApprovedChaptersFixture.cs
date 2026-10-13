@@ -162,6 +162,26 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
+        public void should_report_failure_when_adding_upgraded_file_fails()
+        {
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.Add(It.IsAny<WorkFile>()))
+                  .Throws(new IOException("database is locked"));
+
+            var result = Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
+
+            result.Should().ContainSingle(r => r.Result == ImportResultType.Skipped && r.Errors.Contains("Failed to import chapter"));
+
+            Mocker.GetMock<IUpgradeMediaFiles>()
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().LocalWork, false), Times.Once());
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.IsAny<ChapterImportedEvent>()), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
         public void should_not_move_existing_files()
         {
             GivenExistingFileOnDisk();

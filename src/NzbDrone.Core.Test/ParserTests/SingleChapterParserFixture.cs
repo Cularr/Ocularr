@@ -164,6 +164,46 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Наруто Тома 7 Главы 50", "Наруто", 7, 50)]
 
         // [TestCase("", "", 0, 0)]
+        [TestCase("One Piece Vol.03 Cap.012", "One Piece", 3, 12)]
+        [TestCase("[Group]_Berserk_v01_c012.11_[Digital].cbz", "Berserk", 1, 12.11)]
+        [TestCase("[Group]_Berserk_v01_c012.50_[Digital].cbz", "Berserk", 1, 12.5)]
+        [TestCase("Kagurabachi Band 1 Kapitel 3", "Kagurabachi", 1, 3)]
+        [TestCase("Kagurabachi Bd. 1 Kapitel 3.5", "Kagurabachi", 1, 3.5)]
+        [TestCase("Berserk.v01.c012.11.[Group].cbz", "Berserk", 1, 12.11)]
+        [TestCase("Berserk v01 c012.11-Extra [Group]", "Berserk", 1, 12.11)]
+        [TestCase("Berserk v01.05.cbz", "Berserk", 1, 5)]
+        [TestCase("Mujaki no Rakuen Vol12 ch76", "Mujaki no Rakuen", 12, 76)]
+        [TestCase("Ichinensei_ni_Nacchattara_v02_ch11_[Taruby]_v1.3.zip", "Ichinensei ni Nacchattara", 2, 11)]
+        [TestCase("Yumekui_Merry_v01_c01[Bakayarou-Kuu].rar", "Yumekui Merry", 1, 1)]
+        [TestCase("Hentai Ouji to Warawanai Neko. - Vol. 06 Ch. 034.5", "Hentai Ouji to Warawanai Neko", 6, 34.5)]
+        [TestCase("The 100 Girlfriends Who Really, Really, Really, Really, Really Love You - Vol. 03 Ch. 023.5 - Volume 3 Extras.cbz", "The 100 Girlfriends Who Really, Really, Really, Really, Really Love You", 3, 23.5)]
+        [TestCase("Attack on Titan - Vol. 5 Ch. 20 - Vol.10 Special", "Attack on Titan", 5, 20)]
+        [TestCase("Killing Bites - Vol 11 Chapter 050 Save Me, Nunupi!.cbz", "Killing Bites", 11, 50)]
+        [TestCase("Mad Chimera World - Volume 005 - Chapter 026.cbz", "Mad Chimera World", 5, 26)]
+        [TestCase("Zettai Karen Children v02 c003 - The Invisible Guardian (2) [JS Scans]", "Zettai Karen Children", 2, 3)]
+        [TestCase("Black Bullet - v4 c20.5 [batoto]", "Black Bullet", 4, 20.5)]
+        [TestCase("Ijousha No Ai - Vol.01 Chapter 029 8 Years Ago", "Ijousha No Ai", 1, 29)]
+        [TestCase("[Hidoi]_Amaenaideyo_MS_vol01_chp02.rar", "Amaenaideyo MS", 1, 2)]
+        [TestCase("Hinamatsuri v01 Chp.02", "Hinamatsuri", 1, 2)]
+        [TestCase("X v02 Ch. 001 - Ai-chan, Part 1", "X", 2, 1)]
+        [TestCase("Killing Bites Vol. 0001 Ch. 0001 - Galactica Scanlations (gb)", "Killing Bites", 1, 1)]
+        [TestCase("U12 (Under 12) Vol. 0001 Ch. 0001 - Reiwa Scans (gb)", "U12 (Under 12)", 1, 1)]
+        [TestCase("Accel World Chapter 001 Volume 002", "Accel World", 2, 1)]
+        [TestCase("Accel World Chapter 003 Volume 001.cbz", "Accel World", 1, 3)]
+        [TestCase("Naruto - Volume 1 Chapter 1 - Volume 2 Preview", "Naruto", 1, 1)]
+        [TestCase("One Piece v01 Ch. 004 [2024-01-01]", "One Piece", 1, 4)]
+        [TestCase("One Piece v01 Ch.  004 [2024-01-01]", "One Piece", 1, 4)]
+        [TestCase("Naruto - Volume 1 Chapter 1 Volume 2 Preview", "Naruto", 1, 1)]
+        [TestCase("One Piece v01 Chp 004 [2024-01-01]", "One Piece", 1, 4)]
+        [TestCase("Naruto Band 1 Chapter 1 Volume 2 Preview", "Naruto", 1, 1)]
+        [TestCase("漫画卷2第25话", "漫画", 2, 25)]
+        [TestCase("卷2第25话", "", 2, 25)]
+        [TestCase("Dharma V01C05.cbz", "Dharma", 1, 5)]
+        [TestCase("Series Title - [02x01] - Scan.cbz", "Series Title", 2, 1)]
+        [TestCase("My Series.Title -- V01C05.cbz", "My Series Title", 1, 5)]
+        [TestCase("puorG.900.hC.80.loV.seireS.ehT.cbz", "The Series", 8, 9)]
+        [TestCase("Batman.V01C05.C2C.cbz", "Batman", 1, 5)]
+        [TestCase("Batman_V01C05_C2C_Digital.cbz", "Batman", 1, 5)]
         public void should_parse_single_chapter(string postTitle, string title, int volumeNumber, decimal chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -234,14 +274,19 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SplitPart.Should().BeNull();
         }
 
-        [TestCase("Test Manga v01 Ch.12.6.cbz")]
-        [TestCase("Test Manga v01 Ch.12.7.cbz")]
-        [TestCase("Test Manga v01 Ch.12.11.cbz")]
-        public void should_reject_unsupported_fractional_split_number(string title)
+        [TestCase("Test Manga v01 Ch.12.6.cbz", 12.6)]
+        [TestCase("Test Manga v01 Ch.12.7.cbz", 12.7)]
+        [TestCase("Test Manga v01 Ch.12.11.cbz", 12.11)]
+        [TestCase("Test Manga v01 Ch.12.0.cbz", 12)]
+        [TestCase("Test Manga v01 Ch.12.50.cbz", 12.5)]
+        public void should_parse_other_fractions_as_chapter_number(string title, decimal chapter)
         {
             var result = Parser.Parser.ParseTitle(title);
 
-            result.Should().BeNull();
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be("Test Manga");
+            result.ChapterNumbers.Should().Equal(chapter);
+            result.IsSplitChapter.Should().BeFalse();
         }
 
         [TestCase("Series_Title_v01_Ch.10.1", "Series Title", 1, 10, 1)]
@@ -261,6 +306,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("PostApocalyptic_v20.Ch.60.4", "PostApocalyptic", 20, 60, 4)]
         [TestCase("Isekai-Adventure v21 Ch.11.1", "Isekai-Adventure", 21, 11, 1)]
         [TestCase("No.Spaces_v22Ch.9.2", "No Spaces", 22, 9, 2)]
+        [TestCase("One Piece - Vol 2 Ch 1.1 - Volume 4 Omakes", "One Piece", 2, 1, 1)]
+        [TestCase("Deku_&_Bakugo_-_Rising_v1_c1.1.cbz", "Deku & Bakugo - Rising", 1, 1, 1)]
+        [TestCase("Accel World Chapter 001.2 Volume 002", "Accel World", 2, 1, 2)]
         public void should_parse_decimal_chapter_number_as_split_part(string postTitle, string title, int volumeNumber, int chapterNumber, int fraction)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -295,6 +343,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Detective.Case.v18.Ch.075.Part.C.Digital", "Detective Case", 18, 75, 0, 3)]
         [TestCase("Thrilled.Chase.v19.Ch.080[3/5].Fade.Out.Digital", "Thrilled Chase", 19, 80, 5, 3)]
         [TestCase("Legend.Of.Heroes.v20.Ch.085.Part.1.of.5.Fade.In.Digital", "Legend Of Heroes", 20, 85, 5, 1)]
+        [TestCase("Berserk Vol. 02 Ch. 012 (Part 2 of 3)", "Berserk", 2, 12, 3, 2)]
         public void should_parse_split_chapter(string postTitle, string title, int volumeNumber, int chapterNumber, int totalSplit, int splitPart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -326,6 +375,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Mob Psycho 100 - c050a", "Mob Psycho 100", 50, 1, 0)]
         [TestCase("Stella Jogakuin Koutouka C3-bu - c083a [Group]", "Stella Jogakuin Koutouka C3-bu", 83, 1, 0)]
         [TestCase("Berserk Ch. 5b", "Berserk", 5, 2, 0)]
+        [TestCase("Kagurabachi Ch. 100 (Part 2 of 3) [Group]", "Kagurabachi", 100, 2, 3)]
+        [TestCase("Kagurabachi Ch. 100 (Part 2) [Group]", "Kagurabachi", 100, 2, 0)]
+        [TestCase("Kagurabachi Ch. 100 (Pt. 2) [Group]", "Kagurabachi", 100, 2, 0)]
+        [TestCase("Beelzebub 153b", "Beelzebub", 153, 2, 0)]
+        [TestCase("Beelzebub_153b_RHS.zip", "Beelzebub", 153, 2, 0)]
+        [TestCase("Beelzebub 153a", "Beelzebub", 153, 1, 0)]
         public void should_parse_split_chapter_without_volume_as_absolute(string postTitle, string title, int chapterNumber, int splitPart, int totalSplit)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -383,6 +438,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - v20.Ch.142", "Series Title", 20, 142)]
         [TestCase("Series Title - v20.Ch.143", "Series Title", 20, 143)]
         [TestCase("Series - v16.Ch.231", "Series", 16, 231)]
+        [TestCase("[Group] One Piece Vol.108 Ch.1120 [Digital]", "One Piece", 108, 1120)]
+        [TestCase("Tenjou_Tenge_v17_c100[MT].zip", "Tenjou Tenge", 17, 100)]
+        [TestCase("[dmntsf.net] One Piece - Digital Colored Comics Vol. 20 Ch. 177 - 30 Million vs 81 Million.cbz", "One Piece - Digital Colored Comics", 20, 177)]
         public void should_parse_high_chapter_as_absolute(string postTitle, string title, int volumeNumber, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

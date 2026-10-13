@@ -49,6 +49,8 @@ public class VolumeTitleParserFixture : CoreTest
     [TestCase("[Group] Series Title Curse (Special)")]
     [TestCase("[Group] Series Title Curse (NCOP)")]
     [TestCase("[Group] Series Title Curse (NCED)")]
+    [TestCase("[Group] Series Title Curse SP01")]
+    [TestCase("[Group] Series Title Curse {SP01v2}")]
     public void should_not_return_a_title_for_an_extra(string releaseTitle)
     {
         Parser.Parser.ParseVolumeTitle(releaseTitle).Should().BeNull();

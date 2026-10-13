@@ -67,6 +67,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumber = number, FullVolume = true, Languages = new List<Language> { language } };
         }
 
+        private static ParsedWorkInfo VolumeTitle()
+        {
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumber = null, FullVolume = true, IsVolumeTitle = true, ChapterNumbers = [], AbsoluteChapterNumbers = [], Languages = new List<Language> { Language.Unknown } };
+        }
+
         [Test]
         public void should_prefer_absolute_number_over_volume_relative_chapter()
         {
@@ -295,6 +300,33 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_prefer_chapter_in_parsed_volume_when_numbers_repeat()
+        {
+            var first = GivenWork(_jaChapters, 5m);
+            first.VolumeNumber = 1;
+            var second = GivenWork(_jaChapters, 5m);
+            second.VolumeNumber = 2;
+
+            var info = Chapters(5m);
+            info.VolumeNumber = 2;
+
+            Subject.GetWorks(info, _series).Should().Equal(second);
+        }
+
+        [Test]
+        public void should_ignore_mini_series_volume_when_mapping_chapters()
+        {
+            GivenWork(_jaVolumes, 1m);
+            var chapters = Enumerable.Range(1, 4).Select(n => GivenWork(_jaChapters, n)).ToList();
+            chapters.ForEach(c => c.VolumeNumber = 3);
+
+            var info = Parser.Parser.ParseTitle("Series c01-c04");
+            info.VolumeNumber.Should().Be(1);
+
+            Subject.GetWorks(info, _series).Should().Equal(chapters);
+        }
+
+        [Test]
         public void should_not_match_volume_release_without_volume_works()
         {
             GivenWork(_jaChapters, 1m);
@@ -360,6 +392,91 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Bind(omnibus, chapter1);
 
             Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
+
+        [Test]
+        public void should_map_numberless_release_to_one_shot_volume()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            GivenWork(_jaChapters, 1m);
+            var volume = GivenWork(_jaVolumes, 1m);
+
+            Subject.GetWorks(VolumeTitle(), _series).Should().Equal(volume);
+        }
+
+        [Test]
+        public void should_map_numberless_release_to_one_shot_chapter()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            var chapter = GivenWork(_jaChapters, 1m);
+            GivenWork(_jaChapters, 1.5m, WorkCountType.Extra);
+
+            Subject.GetWorks(VolumeTitle(), _series).Should().Equal(chapter);
+        }
+
+        [Test]
+        public void should_map_collected_edition_release_to_collected_volume()
+        {
+            var deluxe = GivenCollection(WorkKind.Volume, "en");
+            deluxe.EditionName = "Deluxe Edition";
+            GivenWork(_enVolumes, 1m);
+            var deluxeVolume = GivenWork(deluxe, 1m);
+
+            var info = Volume(1, Language.English);
+            info.CollectedEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(deluxeVolume);
+        }
+
+        [Test]
+        public void should_not_map_plain_release_to_collected_volume()
+        {
+            var deluxe = GivenCollection(WorkKind.Volume, "en");
+            deluxe.EditionName = "Deluxe Edition";
+            var regular = GivenWork(_enVolumes, 1m);
+            GivenWork(deluxe, 1m);
+            _series.SelectedCollectionId = deluxe.Id;
+
+            Subject.GetWorks(Volume(1, Language.English), _series).Should().Equal(regular);
+        }
+
+        [Test]
+        public void should_not_map_plain_release_when_only_collected_volume_exists()
+        {
+            var deluxe = GivenCollection(WorkKind.Volume, "en");
+            deluxe.EditionName = "Deluxe Edition";
+            GivenWork(deluxe, 1m);
+
+            Subject.GetWorks(Volume(1, Language.English), _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_map_collected_edition_release_without_collected_volume()
+        {
+            GivenWork(_enVolumes, 1m);
+
+            var info = Volume(1, Language.English);
+            info.CollectedEdition = true;
+
+            Subject.GetWorks(info, _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_map_numberless_release_when_one_shot_has_several_works()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            GivenWork(_jaChapters, 1m);
+            GivenWork(_jaChapters, 2m);
+
+            Subject.GetWorks(VolumeTitle(), _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_map_numberless_release_when_not_one_shot()
+        {
+            GivenWork(_jaVolumes, 1m);
+
+            Subject.GetWorks(VolumeTitle(), _series).Should().BeEmpty();
         }
     }
 }

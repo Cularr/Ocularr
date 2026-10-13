@@ -56,6 +56,13 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.English);
         }
 
+        [TestCase("Japanese Tales V01C05 ENG")]
+        public void should_not_parse_language_from_series_title(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.English });
+        }
+
         [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.CBZ.eBook-TONER")]
         [TestCase("Comics.FR.-.DC.Saga.(Urban.Comics).-.07 (FoX-momorfle)[1600px] (cbz)")]
         [TestCase("[ScanTeam] One Piece Vol.105 Ch.1060 (French) (Digital)")]
@@ -67,6 +74,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Jujutsu.Kaisen.T27.2025.VFF.Retail.Comic.eBook-TONER")]
         [TestCase("One.Piece.T108.2025.VFQ.Scan.Comic.eBook-ScanTeam")]
         [TestCase("[Kurokawa] Chainsaw Man T17 (French) (2025) (Digital)")]
+        [TestCase("Berserk v01c05 FRENCH v2 (Digital)")]
         public void should_parse_language_french(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
