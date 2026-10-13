@@ -259,6 +259,42 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task volume_search_should_only_include_given_works()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var first = GivenWork(2, WorkKind.Chapter, 10);
+            var second = GivenWork(3, WorkKind.Chapter, 11);
+            GivenBinding(volume, first);
+            GivenBinding(volume, second);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, new List<Work> { second }, true, true, false);
+
+            var criteria = allCriteria.Single().As<VolumeSearchCriteria>();
+            criteria.VolumeNumber.Should().Be(3);
+            criteria.Works.Should().Equal(second);
+        }
+
+        [Test]
+        public async Task volume_search_should_skip_chapters_with_files_when_missing_only()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            volume.FileState = WorkFileState.Partial;
+            var first = GivenWork(2, WorkKind.Chapter, 10);
+            first.FileState = WorkFileState.Direct;
+            var second = GivenWork(3, WorkKind.Chapter, 11);
+            GivenBinding(volume, first);
+            GivenBinding(volume, second);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, true, true, true, false);
+
+            allCriteria.Single().Works.Select(w => w.Id).Should().BeEquivalentTo(new[] { volume.Id, second.Id });
+        }
+
+        [Test]
         public async Task volume_search_should_skip_volume_with_file_when_missing_only()
         {
             var volume = GivenWork(1, WorkKind.Volume, 3);
@@ -382,6 +418,59 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             allCriteria.OfType<SequentialVolumeSearchCriteria>().Single().VolumeNumber.Should().Be(3);
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(released);
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_check_whole_volume_when_given_works()
+        {
+            _series.Ordering = Order.Sequential;
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var released = GivenWork(2, WorkKind.Chapter, 10);
+            var upcoming = GivenWork(3, WorkKind.Chapter, 11);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, released);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, new List<Work> { released }, true, true, false);
+
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(released);
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_search_undated_chapters_when_volume_is_incomplete()
+        {
+            _series.Ordering = Order.Sequential;
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var undated = GivenWork(2, WorkKind.Chapter, 10);
+            undated.ReleaseDateUtc = null;
+            var upcoming = GivenWork(3, WorkKind.Chapter, 11);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, undated);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(undated);
+        }
+
+        [Test]
+        public async Task chapter_search_for_chronological_should_search_by_number_without_release_date()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var chapter = GivenWork(1, WorkKind.Chapter, 5);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.Single().Should().BeOfType<SingleChapterSearchCriteria>();
         }
 
         [Test]

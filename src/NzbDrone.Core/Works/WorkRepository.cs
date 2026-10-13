@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Works
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing || (w.FileState == WorkFileState.Partial && w.Kind == WorkKind.Chapter))
                 .Where<Work>(w => w.InEdition == true)
-                .Where($"\"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}'");
+                .Where($"(\"Works\".\"ReleaseDateUtc\" IS NULL OR \"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}')");
 
             if (seriesTags is { Count: > 0 })
             {

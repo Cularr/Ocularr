@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Parser
             return GetWorks(parsedWorkInfo, series, _workService.GetSeriesWorks(series.Id));
         }
 
-        private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks)
+        private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks, List<Work> searchWorks = null)
         {
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
-                var absoluteWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.AbsoluteChapterNumbers.Distinct().Order().ToList());
+                var absoluteWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.AbsoluteChapterNumbers.Distinct().Order().ToList(), searchWorks);
 
                 if (absoluteWorks.Any() || parsedWorkInfo.ChapterNumbers.Empty())
                 {
@@ -64,12 +64,12 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.ChapterNumbers.Any())
             {
-                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList());
+                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList(), searchWorks);
             }
 
             if (parsedWorkInfo.IsDaily)
             {
-                return GetDailyWorks(seriesWorks, series, parsedWorkInfo);
+                return GetDailyWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
             }
 
             if (parsedWorkInfo.IsVolumeTitle && series.SeriesType == SeriesType.OneShot)
@@ -122,11 +122,18 @@ namespace NzbDrone.Core.Parser
             return new List<Work> { PickWork(seriesWorks, series, parsedWorkInfo, candidates) };
         }
 
-        private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
+        private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
         {
             var candidates = seriesWorks.Works
                 .Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
                 .ToList();
+
+            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate).ToList();
+
+            if (searched?.Count == 1)
+            {
+                return searched;
+            }
 
             var works = GetPreferredEdition(seriesWorks, series, parsedWorkInfo, candidates)
                 .GroupBy(w => w.Number)
@@ -185,7 +192,7 @@ namespace NzbDrone.Core.Parser
             return omnibus == null ? null : new List<Work> { omnibus };
         }
 
-        private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers)
+        private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks)
         {
             var chapters = seriesWorks.Works.Where(w => w.Kind == WorkKind.Chapter && w.Number.HasValue).ToList();
             var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
@@ -197,7 +204,7 @@ namespace NzbDrone.Core.Parser
             var works = candidates
                 .GroupBy(w => w.Number.Value)
                 .OrderBy(g => g.Key)
-                .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
+                .Select(g => FindInSearchCriteria(searchWorks, parsedWorkInfo, g.Key) ?? PickWork(seriesWorks, series, parsedWorkInfo, g))
                 .ToList();
 
             if (works.Empty() && numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
@@ -228,6 +235,13 @@ namespace NzbDrone.Core.Parser
             }
 
             return works;
+        }
+
+        private static Work FindInSearchCriteria(List<Work> searchWorks, ParsedWorkInfo parsedWorkInfo, decimal number)
+        {
+            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.Number == number && (parsedWorkInfo.VolumeNumber is not > 0 || w.VolumeNumber == parsedWorkInfo.VolumeNumber)).ToList();
+
+            return searched?.Count == 1 ? searched[0] : null;
         }
 
         private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates)
@@ -419,7 +433,7 @@ namespace NzbDrone.Core.Parser
 
                 if (ValidateParsedWorkInfo.ValidateForSeriesType(parsedWorkInfo, series))
                 {
-                    remoteWork.Works = GetWorks(parsedWorkInfo, series, remoteWork.SeriesWorks);
+                    remoteWork.Works = GetWorks(parsedWorkInfo, series, remoteWork.SeriesWorks, searchCriteria?.Series?.Id == series.Id ? searchCriteria.Works : null);
                 }
             }
 

@@ -48,6 +48,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Name.2009.Vol.01.Retail.FHD-D-Z0N3", "D-Z0N3")]
         [TestCase("Series Title Vol.01 MULTi Retail FHD -Báleygr", "Báleygr")]
         [TestCase("Series Title v01.Ch.001 VOSTFR Retail FHD -Hveðrungr", "Hveðrungr")]
+        [TestCase("Spider-Man v01 c005", null)]
+        [TestCase("Spider-Man.v01.Ch.005.Retail.HD-GRP", "GRP")]
+        [TestCase("X-Men - Days of Future Past 001 (2024)", null)]
+        [TestCase("Series.Title.v03.Retail.Comic.eBook-GER", null)]
+        [TestCase("VanDread-v01-c001[MD].zip", null)]
 
         // P2P manga
         [TestCase("Jujutsu Kaisen v00-29 + 264-271 (2021-2026) (Digital) (1r0n)", "1r0n")]

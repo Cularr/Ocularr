@@ -122,6 +122,16 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_get_undated_works_without_files()
+        {
+            var undated = GivenWork(_monitoredSeries, -5);
+            undated.ReleaseDateUtc = null;
+            Db.Update(undated);
+
+            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(undated.Id);
+        }
+
+        [Test]
         public void should_get_partially_imported_chapters_but_not_volumes_as_missing()
         {
             var partial = GivenWork(_monitoredSeries, -5, WorkFileState.Partial);
