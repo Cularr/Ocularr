@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -165,6 +168,70 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             info.Languages = new List<Language> { Language.English };
 
             Subject.GetWorks(info, _series).Should().Equal(english);
+        }
+
+        private RemoteWork MapForSearch(ParsedWorkInfo info, params Work[] searched)
+        {
+            _series.BakaId = 10;
+            _series.CleanTitle = "series";
+
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int>());
+
+            var criteria = new SingleChapterSearchCriteria { Series = _series, SeriesWorks = _seriesWorks, Works = searched.ToList() };
+
+            return Subject.Map(info, _series.BakaId, criteria);
+        }
+
+        [Test]
+        public void should_prefer_searched_work_over_selected_edition()
+        {
+            GivenWork(_jaChapters, 5m);
+            var english = GivenWork(_enChapters, 5m);
+            _series.SelectedCollectionId = _jaChapters.Id;
+
+            var result = MapForSearch(Chapters(5m), english);
+
+            result.Works.Should().Equal(english);
+            result.ChapterRequested.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_prefer_searched_chapter_from_other_volume()
+        {
+            var first = GivenWork(_enChapters, 5m);
+            first.VolumeNumber = 1;
+            var second = GivenWork(_enChapters, 5m);
+            second.VolumeNumber = 2;
+            var info = Chapters(5m);
+            info.VolumeNumber = 2;
+
+            MapForSearch(info, first).Works.Should().Equal(second);
+        }
+
+        [Test]
+        public void should_not_prefer_searched_collected_volume_for_plain_release()
+        {
+            var deluxe = GivenCollection(WorkKind.Volume, "en");
+            deluxe.EditionName = "Deluxe Edition";
+            var regular = GivenWork(_enVolumes, 1m);
+            var deluxeVolume = GivenWork(deluxe, 1m);
+
+            MapForSearch(Volume(1, Language.English), deluxeVolume).Works.Should().Equal(regular);
+        }
+
+        [Test]
+        public void should_prefer_searched_chapter_on_shared_release_date()
+        {
+            var first = GivenWork(_enChapters, 1m);
+            first.ReleaseDate = "2015-09-07";
+            GivenWork(_enChapters, 2m).ReleaseDate = "2015-09-07";
+            var info = Chapters();
+            info.ReleaseDate = "2015-09-07";
+            _series.Ordering = Order.Chronological;
+
+            MapForSearch(info, first).Works.Should().Equal(first);
         }
 
         [Test]

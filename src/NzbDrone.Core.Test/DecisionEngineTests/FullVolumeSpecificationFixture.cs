@@ -79,10 +79,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_an_chapter_does_not_have_an_release_date()
+        public void should_return_true_if_a_chapter_does_not_have_a_release_date()
         {
             _remoteWork.Works.Last().ReleaseDateUtc = null;
-            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
         }
 
         [Test]

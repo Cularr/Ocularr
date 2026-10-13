@@ -144,6 +144,36 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void should_search_undated_chapters()
+        {
+            var chapter = GivenWork(1, WorkKind.Chapter, 1, true);
+            chapter.ReleaseDateUtc = null;
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+        }
+
+        [Test]
+        public void should_search_undated_chapters_for_chronological_series()
+        {
+            _series.Ordering = Order.Chronological;
+            var undated = GivenWork(1, WorkKind.Chapter, 1, true);
+            undated.ReleaseDateUtc = null;
+            var dated = GivenWork(2, WorkKind.Chapter, 2, true);
+            dated.ReleaseDate = "2024-01-01";
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(undated, true, false), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(dated, true, false), Times.Once());
+        }
+
+        [Test]
         public void should_not_search_chapters_with_files()
         {
             var chapter = GivenWork(1, WorkKind.Chapter, 1, true);

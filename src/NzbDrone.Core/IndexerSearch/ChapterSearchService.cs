@@ -74,7 +74,7 @@ namespace NzbDrone.Core.IndexerSearch
                 {
                     try
                     {
-                        decisions = await _releaseSearchService.VolumeSearch(group.Volume.Id, false, monitoredOnly, userInvokedSearch, false);
+                        decisions = await _releaseSearchService.VolumeSearch(group.Volume.Id, group.Works, monitoredOnly, userInvokedSearch, false);
                     }
                     catch (Exception ex)
                     {
@@ -145,8 +145,7 @@ namespace NzbDrone.Core.IndexerSearch
                 chapters = _workService.GetWorksBySeries(message.SeriesId.Value)
                                           .Where(e => e.Monitored == monitored &&
                                                  !e.HasFile &&
-                                                 e.ReleaseDateUtc.HasValue &&
-                                                 e.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
+                                                 (!e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
                                           .ToList();
             }
             else

@@ -9,7 +9,6 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
@@ -24,6 +23,7 @@ namespace NzbDrone.Core.IndexerSearch
         Task<List<DownloadDecision>> WorkSearch(int workId, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> WorkSearch(Work work, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (work.Kind == WorkKind.Volume)
             {
-                return await SearchVolume(series, seriesWorks, work, false, userInvokedSearch, interactiveSearch);
+                return await SearchVolume(series, seriesWorks, work, seriesWorks.GetChildren(work).Prepend(work).ToList(), false, userInvokedSearch, interactiveSearch);
             }
 
             return await SearchChapter(series, seriesWorks, work, false, userInvokedSearch, interactiveSearch);
@@ -76,29 +76,37 @@ namespace NzbDrone.Core.IndexerSearch
         public async Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var volume = _workService.GetWork(volumeWorkId);
+            var series = _seriesService.GetSeries(volume.SeriesId);
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            var works = seriesWorks.GetChildren(volume).Prepend(volume).ToList();
 
-            if (missingOnly && volume.HasFile)
+            if (missingOnly)
             {
-                _logger.Debug("Volume {0} already has files", volume);
+                works = works.Where(w => !w.HasFile).ToList();
+            }
+
+            if (works.Count == 0)
+            {
+                _logger.Debug("No wanted chapters found for volume {0}", volume);
                 return new List<DownloadDecision>();
             }
 
+            return await SearchVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+        }
+
+        public async Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        {
+            var volume = _workService.GetWork(volumeWorkId);
             var series = _seriesService.GetSeries(volume.SeriesId);
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
 
-            return await SearchVolume(series, seriesWorks, volume, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await SearchVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            if (series.Ordering == Order.Chronological)
+            if (series.Ordering == Order.Chronological && chapter.ReleaseDate.IsNotNullOrWhiteSpace())
             {
-                if (string.IsNullOrWhiteSpace(chapter.ReleaseDate))
-                {
-                    _logger.Error("Daily chapter is missing an air date. Try refreshing the series info.");
-                    throw new SearchFailedException("Air date is missing");
-                }
-
                 return await SearchDaily(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
@@ -120,10 +128,8 @@ namespace NzbDrone.Core.IndexerSearch
             return await SearchSingle(series, seriesWorks, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
-        private async Task<List<DownloadDecision>> SearchVolume(Series series, SeriesWorks seriesWorks, Work volume, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchVolume(Series series, SeriesWorks seriesWorks, Work volume, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var works = seriesWorks.GetChildren(volume).Prepend(volume).ToList();
-
             if (series.Ordering == Order.Sequential)
             {
                 return await SearchSequentialVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
@@ -212,10 +218,10 @@ namespace NzbDrone.Core.IndexerSearch
 
             var chaptersToSearch = chapters
                 .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.ReleaseDateUtc.HasValue && ep.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
+                .Where(ep => !ep.ReleaseDateUtc.HasValue || ep.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
                 .ToList();
 
-            var allChaptersReleasedOrReleasingSoon = chapters.All(ep => ep.ReleaseDateUtc.HasValue && !ep.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
+            var allChaptersReleasedOrReleasingSoon = seriesWorks.GetChildren(volume).Where(w => w.Kind != WorkKind.Volume).All(ep => !ep.ReleaseDateUtc.HasValue || !ep.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
             var searchSpec = Get<SequentialVolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.VolumeNumber = (int)(volume.Number ?? 0);

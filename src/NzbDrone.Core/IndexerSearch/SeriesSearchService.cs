@@ -55,8 +55,7 @@ namespace NzbDrone.Core.IndexerSearch
                             w.Monitored &&
                             !w.HasFile &&
                             !coveredByVolumes.Contains(w.Id) &&
-                            w.ReleaseDateUtc.HasValue &&
-                            w.ReleaseDateUtc.Value.Before(DateTime.UtcNow))
+                            (!w.ReleaseDateUtc.HasValue || w.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
                 .OrderBy(w => w.Number)
                 .ToList();
 

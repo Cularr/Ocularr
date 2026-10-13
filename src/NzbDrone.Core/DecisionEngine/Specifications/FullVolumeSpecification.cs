@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
                 var chapters = _workService.GetCoverage(subject.Works).Units.Select(u => u.Work);
 
-                if (chapters.Any(e => !e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
+                if (chapters.Any(e => e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {
                     _logger.Debug("Full volume release {0} rejected. All chapters haven't released yet.", subject.Release.Title);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolumeNotReleased, "Full volume release rejected. All chapters haven't released yet.");
