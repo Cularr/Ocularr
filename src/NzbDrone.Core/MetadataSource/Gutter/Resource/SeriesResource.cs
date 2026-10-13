@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace NzbDrone.Core.MetadataSource.Gutter.Resource
@@ -7,7 +8,9 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         int TitleType,
         string Comment,
         int? VolumeNumber,
-        int? SceneVolumeNumber);
+        int? SceneVolumeNumber,
+        string Language = null,
+        bool IsPrimary = false);
 
     public record CreatorResource(
         string Name,
@@ -51,7 +54,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<WorkResource> Works,
         List<WorkBindingResource> Bindings,
         List<WorkCollectionResource> Collections,
-        List<TranslationResource> Translations = null);
+        List<TranslationResource> Translations = null,
+        string WorksStatus = null,
+        List<WorkReplacementResource> WorkReplacements = null);
+
+    public record WorkReplacementResource(
+        Guid OldId,
+        Guid NewId);
 
     public record SearchResults(
         List<SeriesResource> Records);

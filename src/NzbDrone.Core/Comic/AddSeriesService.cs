@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using FluentValidation;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
@@ -47,6 +49,15 @@ namespace NzbDrone.Core.Comic
             Ensure.That(newSeries, () => newSeries).IsNotNull();
 
             newSeries = AddGutterData(newSeries);
+
+            if (_seriesService.FindByBakaId(newSeries.BakaId) != null)
+            {
+                throw new ValidationException(new List<ValidationFailure>
+                                              {
+                                                  new ValidationFailure("BakaId", "This series has already been added", newSeries.BakaId)
+                                              });
+            }
+
             newSeries = SetPropertiesAndValidate(newSeries);
 
             _logger.Info("Adding Series {0} Path: [{1}]", newSeries, newSeries.Path);
@@ -131,10 +142,21 @@ namespace NzbDrone.Core.Comic
                                                   new ValidationFailure("BakaId", $"A series with this ID was not found. Path: {newSeries.Path}", newSeries.BakaId)
                                               });
             }
+            catch (HttpException ex) when (ex.Response.StatusCode == HttpStatusCode.ServiceUnavailable)
+            {
+                _logger.Warn("Gutter cannot load series {0} with BAKA ID {1} right now", newSeries, newSeries.BakaId);
+
+                throw new ValidationException(new List<ValidationFailure>
+                                              {
+                                                  new ValidationFailure("BakaId", "Gutter cannot load this series right now, try again in a minute", newSeries.BakaId)
+                                              });
+            }
 
             var series = info.Series;
+            var canonicalId = series.BakaId;
 
             series.ApplyChanges(newSeries);
+            series.BakaId = canonicalId;
 
             return series;
         }

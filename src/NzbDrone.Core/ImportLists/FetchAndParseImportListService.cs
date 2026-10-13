@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -21,6 +22,8 @@ namespace NzbDrone.Core.ImportLists
 
     public class FetchAndParseImportListService : IFetchAndParseImportList
     {
+        private static readonly Regex ExternalIdRegex = new Regex(@"\A[A-Za-z0-9_-]{1,100}\z", RegexOptions.Compiled);
+
         private readonly IImportListFactory _importListFactory;
         private readonly IImportListStatusService _importListStatusService;
         private readonly IImportListItemService _importListItemService;
@@ -206,6 +209,17 @@ namespace NzbDrone.Core.ImportLists
             }
         }
 
+        private Series FindSeriesByExternalLink(ExternalLink link, Language language)
+        {
+            if (!ExternalIdRegex.IsMatch(link.ExternalId ?? string.Empty) && Uri.TryCreate(link.Url, UriKind.Absolute, out var uri))
+            {
+                return _seriesSearchService.SearchForNewSeriesByExternalLink(uri, language).FirstOrDefault();
+            }
+
+            return _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.Replace(" ", string.Empty).ToLowerInvariant(), link.ExternalId, language)
+                .FirstOrDefault();
+        }
+
         private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems, Language language)
         {
             var storedItem = storedItems.FirstOrDefault(s => s.BakaId > 0 &&
@@ -230,8 +244,7 @@ namespace NzbDrone.Core.ImportLists
                     break;
                 }
 
-                var mappedSeries = _seriesSearchService.SearchForNewSeriesByExternalId(link.Name.ToLower(), link.ExternalId, language)
-                    .FirstOrDefault();
+                var mappedSeries = FindSeriesByExternalLink(link, language);
 
                 if (mappedSeries != null)
                 {

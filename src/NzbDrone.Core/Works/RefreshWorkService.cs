@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Works
                 return new List<Work>();
             }
 
-            var works = SyncWorks(series, seriesInfo.Works, out var added, out var updated, out var removed, out var changed);
-            SyncCollections(series, seriesInfo.Collections, works);
-            var bindings = SyncBindings(series, seriesInfo.Bindings, works);
+            var works = SyncWorks(series, seriesInfo, out var added, out var updated, out var removed, out var changed);
+            SyncCollections(series, seriesInfo.Collections, works, seriesInfo.WorksStale);
+            var bindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale);
             MonitorAddedByVolume(added, bindings, works);
-            UnmonitorReaddedWorks(series, added, updated.Any() || removed.Any());
+            UnmonitorReaddedWorks(series, added, works.Count > added.Count || removed.Any());
             _fileStateService.Recalculate(series.Id);
             _layoutService.Recalculate(series);
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
@@ -72,16 +72,26 @@ namespace NzbDrone.Core.Works
             return changed;
         }
 
-        private Dictionary<Guid, Work> SyncWorks(Series series, List<Work> remoteWorks, out List<Work> added, out List<Work> updated, out List<Work> removed, out List<Work> changed)
+        private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> updated, out List<Work> removed, out List<Work> changed)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
+
+            foreach (var (oldId, newId) in seriesInfo.WorkReplacements)
+            {
+                if (!existing.ContainsKey(newId) && existing.Remove(oldId, out var replaced))
+                {
+                    replaced.ForeignWorkId = newId;
+                    existing[newId] = replaced;
+                }
+            }
+
             var monitorNew = existing.Count == 0 ? series.Monitored : series.MonitorNewItems == NewItemMonitorTypes.All;
             var toInsert = new List<Work>();
             var toUpdate = new List<Work>();
             var toChange = new List<Work>();
             var result = new Dictionary<Guid, Work>();
 
-            foreach (var remote in remoteWorks.DistinctBy(w => w.ForeignWorkId))
+            foreach (var remote in seriesInfo.Works.DistinctBy(w => w.ForeignWorkId))
             {
                 if (existing.Remove(remote.ForeignWorkId, out var work))
                 {
@@ -119,6 +129,16 @@ namespace NzbDrone.Core.Works
                 result[work.ForeignWorkId] = work;
             }
 
+            if (seriesInfo.WorksStale)
+            {
+                foreach (var kept in existing.Values)
+                {
+                    result[kept.ForeignWorkId] = kept;
+                }
+
+                existing.Clear();
+            }
+
             _workRepository.DeleteMany(existing.Values.ToList());
             _workRepository.UpdateMany(toUpdate);
             _workRepository.InsertMany(toInsert);
@@ -143,7 +163,7 @@ namespace NzbDrone.Core.Works
                    work.ReleaseDate != remote.ReleaseDate;
         }
 
-        private void SyncCollections(Series series, List<ForeignWorkCollection> remoteCollections, Dictionary<Guid, Work> works)
+        private void SyncCollections(Series series, List<ForeignWorkCollection> remoteCollections, Dictionary<Guid, Work> works, bool keepMissing)
         {
             var existing = _collectionRepository.GetBySeriesId(series.Id)
                 .GroupBy(CollectionKey)
@@ -188,6 +208,11 @@ namespace NzbDrone.Core.Works
                 }
             }
 
+            if (keepMissing)
+            {
+                existing.Clear();
+            }
+
             _collectionRepository.DeleteMany(existing.Values.ToList());
 
             if (series.SelectedCollectionId.HasValue && existing.Values.Any(c => c.Id == series.SelectedCollectionId.Value))
@@ -195,7 +220,7 @@ namespace NzbDrone.Core.Works
                 series.SelectedCollectionId = null;
             }
 
-            SyncMembers(series, members);
+            SyncMembers(series, members, keepMissing);
 
             if (!series.SelectedCollectionId.HasValue)
             {
@@ -218,7 +243,7 @@ namespace NzbDrone.Core.Works
                    ?? bySize.FirstOrDefault();
         }
 
-        private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works)
+        private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing)
         {
             var bindings = remoteBindings
                 .Where(b => b.ParentWorkId != b.ChildWorkId && works.ContainsKey(b.ParentWorkId) && works.ContainsKey(b.ChildWorkId))
@@ -234,31 +259,47 @@ namespace NzbDrone.Core.Works
             var existing = _bindingRepository.GetBySeriesId(series.Id).ToDictionary(b => new { b.ParentWorkId, b.ChildWorkId });
             var newBindings = bindings.Where(b => !existing.Remove(new { b.ParentWorkId, b.ChildWorkId })).ToList();
 
+            if (keepMissing)
+            {
+                existing.Clear();
+            }
+
             _bindingRepository.DeleteMany(existing.Values.ToList());
             _bindingRepository.InsertMany(newBindings);
 
             return bindings;
         }
 
-        private void SyncMembers(Series series, List<WorkCollectionMember> members)
+        private void SyncMembers(Series series, List<WorkCollectionMember> members, bool keepMissing)
         {
             var existing = _memberRepository.GetBySeriesId(series.Id)
                 .GroupBy(m => new { m.CollectionId, m.WorkId })
                 .ToDictionary(g => g.Key, g => g.First());
             var toInsert = new List<WorkCollectionMember>();
             var toUpdate = new List<WorkCollectionMember>();
+            var lastPositions = existing.Values.GroupBy(m => m.CollectionId).ToDictionary(g => g.Key, g => g.Max(m => m.Position));
 
             foreach (var member in members.DistinctBy(m => new { m.CollectionId, m.WorkId }))
             {
                 if (!existing.Remove(new { member.CollectionId, member.WorkId }, out var stored))
                 {
+                    if (keepMissing)
+                    {
+                        member.Position += lastPositions.GetValueOrDefault(member.CollectionId);
+                    }
+
                     toInsert.Add(member);
                 }
-                else if (stored.Position != member.Position)
+                else if (!keepMissing && stored.Position != member.Position)
                 {
                     stored.Position = member.Position;
                     toUpdate.Add(stored);
                 }
+            }
+
+            if (keepMissing)
+            {
+                existing.Clear();
             }
 
             _memberRepository.DeleteMany(existing.Values.ToList());

@@ -199,6 +199,70 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_keep_local_work_when_gutter_replaces_its_id()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var repository = Mocker.Resolve<IWorkRepository>();
+            var existing = StoredWork(_volume1);
+            existing.Monitored = false;
+            repository.Update(existing);
+
+            var realVolume = Guid.NewGuid();
+            var info = GivenInfo();
+            info.Works.Single(w => w.ForeignWorkId == _volume1).ForeignWorkId = realVolume;
+            info.Bindings = info.Bindings.Select(b => new ForeignWorkBinding(realVolume, b.ChildWorkId)).ToList();
+            info.Collections[0] = new ForeignWorkCollection(info.Collections[0].Collection, new List<Guid> { realVolume });
+            info.WorkReplacements.Add(new WorkReplacement(_volume1, realVolume));
+
+            Subject.RefreshWorks(_series, info);
+
+            var stored = StoredWork(realVolume);
+            stored.Id.Should().Be(existing.Id);
+            stored.Monitored.Should().BeFalse();
+            repository.GetBySeriesId(_series.Id).Should().HaveCount(3);
+        }
+
+        [Test]
+        public void should_keep_missing_works_when_gutter_works_are_stale()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            var info = GivenInfo();
+            info.Works.RemoveAll(w => w.ForeignWorkId == _chapter2);
+            info.Bindings.RemoveAll(b => b.ChildWorkId == _chapter2);
+            info.Collections[1] = new ForeignWorkCollection(info.Collections[1].Collection, new List<Guid> { _chapter1 });
+            info.WorksStale = true;
+
+            Subject.RefreshWorks(_series, info);
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(_series.Id).Should().HaveCount(3);
+            Mocker.Resolve<IWorkBindingRepository>().GetBySeriesId(_series.Id).Should().HaveCount(2);
+            var members = Mocker.Resolve<IWorkCollectionMemberRepository>().GetBySeriesId(_series.Id);
+            members.Should().HaveCount(3);
+            members.Select(m => (m.CollectionId, m.Position)).Should().OnlyHaveUniqueItems();
+        }
+
+        [Test]
+        public void should_not_unmonitor_new_works_when_stale_list_omits_existing_works()
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            _series.MonitorNewItems = NewItemMonitorTypes.All;
+            var newChapter = ForeignWork(Guid.NewGuid(), WorkKind.Chapter, 2m);
+            newChapter.ReleaseDateUtc = DateTime.UtcNow.AddYears(-1);
+
+            var info = GivenInfo();
+            info.Works = new List<Work> { newChapter };
+            info.WorksStale = true;
+
+            Subject.RefreshWorks(_series, info);
+
+            StoredWork(newChapter.ForeignWorkId).Monitored.Should().BeTrue();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
         public void should_use_monitor_new_items_for_works_added_later()
         {
             Subject.RefreshWorks(_series, GivenInfo());

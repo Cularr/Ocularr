@@ -152,10 +152,36 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
                 if (httpResponse.HasHttpError)
                 {
-                    return new List<Series>();
+                    if (httpResponse.StatusCode == HttpStatusCode.NotFound)
+                    {
+                        return [];
+                    }
+
+                    if (httpResponse.StatusCode == HttpStatusCode.BadRequest)
+                    {
+                        _logger.Warn("Gutter rejected lookup '{0}'", routeSuffix);
+                        return [];
+                    }
+
+                    throw new HttpException(httpRequest, httpResponse);
                 }
 
                 return [MapSearchResult(httpResponse.Resource, language)];
+            }
+            catch (HttpException ex)
+            {
+                _logger.Warn(ex);
+                throw new GutterException("Lookup '{0}' failed. Unable to communicate with Gutter. {1}", ex, routeSuffix, ex.Message);
+            }
+            catch (WebException ex)
+            {
+                _logger.Warn(ex);
+                throw new GutterException("Lookup '{0}' failed. Unable to communicate with Gutter. {1}", ex, routeSuffix, ex.Message);
+            }
+            catch (System.Net.Http.HttpRequestException ex)
+            {
+                _logger.Warn(ex);
+                throw new GutterException("Lookup '{0}' failed. Unable to communicate with Gutter. {1}", ex, routeSuffix, ex.Message);
             }
             catch (Exception ex)
             {
@@ -184,27 +210,34 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 {
                     var httpResponse = _httpClient.Get(httpRequest, jsonTypeInfo);
 
-                    if (httpResponse.StatusCode != HttpStatusCode.TooManyRequests || attempt == MaxAttempts)
+                    if (httpResponse.StatusCode != HttpStatusCode.TooManyRequests || !WaitForRetry(new TooManyRequestsException(httpRequest, httpResponse).RetryAfter, attempt))
                     {
                         return httpResponse;
                     }
-
-                    WaitForRetry(new TooManyRequestsException(httpRequest, httpResponse).RetryAfter, attempt);
                 }
-                catch (TooManyRequestsException ex) when (attempt < MaxAttempts)
+                catch (TooManyRequestsException ex)
                 {
-                    WaitForRetry(ex.RetryAfter, attempt);
+                    if (!WaitForRetry(ex.RetryAfter, attempt))
+                    {
+                        throw;
+                    }
                 }
             }
         }
 
-        private void WaitForRetry(TimeSpan retryAfter, int attempt)
+        private bool WaitForRetry(TimeSpan retryAfter, int attempt)
         {
+            if (attempt >= MaxAttempts || retryAfter > MaxRetryAfter)
+            {
+                return false;
+            }
+
             var wait = retryAfter > TimeSpan.Zero ? retryAfter : TimeSpan.FromSeconds(attempt);
-            wait = wait > MaxRetryAfter ? MaxRetryAfter : wait;
 
             _logger.Debug("Gutter rate limit reached, retrying in {0}", wait);
             Thread.Sleep(wait);
+
+            return true;
         }
 
         private Series MapSearchResult(SeriesResource show, Language language)
@@ -249,7 +282,9 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             new CommentLanguage("العربية", Language.Arabic),
             new CommentLanguage("हिन्दी", Language.Hindi),
             new CommentLanguage("Bahasa Indonesia", Language.Indonesian),
-            new CommentLanguage("Türkçe", Language.Turkish)
+            new CommentLanguage("Türkçe", Language.Turkish),
+            new CommentLanguage("Polski", Language.Polish),
+            new CommentLanguage("Bahasa Melayu", Language.Malay)
         };
 
         private static List<AlternativeTitle> MapAlternativeTitles(SeriesResource resource, Language originalLanguage)
@@ -262,7 +297,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         internal static AlternativeTitleType MapAlternativeTitleType(AlternativeTitleResource title)
         {
-            if (FindCommentLanguage(title.Comment).Comment?.EndsWith("(Romanized)", StringComparison.Ordinal) == true)
+            if (title.Language?.EndsWith("-Latn", StringComparison.OrdinalIgnoreCase) == true ||
+                FindCommentLanguage(title.Comment).Comment?.EndsWith("(Romanized)", StringComparison.Ordinal) == true)
             {
                 return AlternativeTitleType.Romanized;
             }
@@ -272,6 +308,22 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         internal static Language MapAlternativeTitleLanguage(AlternativeTitleResource title, Language originalLanguage)
         {
+            if (title.Language.IsNotNullOrWhiteSpace())
+            {
+                var code = title.Language.ToLowerInvariant();
+                var language = code switch
+                {
+                    "pt-br" => Language.PortugueseBrazil,
+                    "es-la" => Language.SpanishLatino,
+                    _ => IsoLanguages.Find(code.Split('-')[0])?.Language
+                };
+
+                if (language != null)
+                {
+                    return language;
+                }
+            }
+
             if (title.Comment == "Romanized")
             {
                 return originalLanguage;
@@ -343,29 +395,12 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 ? IsoLanguages.Find(gutterSeries.OriginalLanguage.ToLower())?.Language ?? Language.English
                 : Language.English;
 
-            if (gutterSeries.FirstReleased != null)
-            {
-                if (DateTime.TryParseExact(gutterSeries.FirstReleased, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var fullDate))
-                {
-                    series.FirstReleased = fullDate;
-                }
-                else if (DateTime.TryParseExact(gutterSeries.FirstReleased, "yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var yearDate))
-                {
-                    series.FirstReleased = yearDate;
-                }
+            series.FirstReleased = ParseReleased(gutterSeries.FirstReleased);
+            series.LastReleased = ParseReleased(gutterSeries.LastReleased);
 
-                if (series.FirstReleased.HasValue)
-                {
-                    series.Year = series.FirstReleased.Value.Year;
-                }
-            }
-
-            if (gutterSeries.LastReleased != null)
+            if (series.FirstReleased.HasValue)
             {
-                if (DateTime.TryParseExact(gutterSeries.LastReleased, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var lastReleasedDate))
-                {
-                    series.LastReleased = lastReleasedDate;
-                }
+                series.Year = series.FirstReleased.Value.Year;
             }
 
             series.Overview = gutterSeries.Overview;
@@ -397,6 +432,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return series;
         }
 
+        private static DateTime? ParseReleased(string value)
+        {
+            return DateTime.TryParseExact(value, ["yyyy-MM-dd", "yyyy-MM", "yyyy"], DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date) ? date : null;
+        }
+
         private static List<SeriesTranslation> MapTranslations(List<TranslationResource> translations)
         {
             var result = new List<SeriesTranslation>();
@@ -405,13 +445,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             {
                 var language = t.Language.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(t.Language) : null;
 
-                if (language != null && t.Title.IsNotNullOrWhiteSpace() && result.All(r => r.Language != language.Language))
+                if (language != null && (t.Title.IsNotNullOrWhiteSpace() || t.Overview.IsNotNullOrWhiteSpace()) && result.All(r => r.Language != language.Language))
                 {
                     result.Add(new SeriesTranslation
                     {
                         Language = language.Language,
-                        Title = t.Title,
-                        CleanTitle = t.Title.CleanSeriesTitle(),
+                        Title = t.Title.IsNotNullOrWhiteSpace() ? t.Title : null,
+                        CleanTitle = t.Title.IsNotNullOrWhiteSpace() ? t.Title.CleanSeriesTitle() : null,
                         Overview = t.Overview
                     });
                 }
@@ -466,6 +506,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             info.Bindings = resource.Bindings?.Select(b => new ForeignWorkBinding(b.ParentWorkId, b.ChildWorkId)).ToList() ?? new List<ForeignWorkBinding>();
             info.Collections = collections.Select(MapCollection).ToList();
+            info.WorkReplacements = resource.WorkReplacements?.Select(r => new WorkReplacement(r.OldId, r.NewId)).ToList() ?? new List<WorkReplacement>();
+            info.WorksStale = string.Equals(resource.WorksStatus, "stale", StringComparison.OrdinalIgnoreCase);
 
             return info;
         }
