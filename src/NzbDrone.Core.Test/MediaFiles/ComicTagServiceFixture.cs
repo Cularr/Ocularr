@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -194,6 +195,23 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.WriteTags(_file, false);
 
             Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Count == 12), It.IsAny<MetronInfoModel>()), Times.Once());
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void should_keep_unknown_elements_unless_scrubbing(bool scrub, bool kept)
+        {
+            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.ScrubComicTags).Returns(scrub);
+
+            var existing = Subject.GetChapterMetadata(_file);
+            existing.Title = "Old title";
+            existing.OtherElements = new List<XElement> { new XElement("MetronId", "12345") };
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => (c.OtherElements != null) == kept), It.IsAny<MetronInfoModel>()), Times.Once());
         }
 
         private void GivenWritableFile(WriteComicTagsFormat format, MetronInfoModel existingMetronInfo)

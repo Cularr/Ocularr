@@ -135,5 +135,30 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             xml.Should().NotContain("<Pages");
         }
+
+        [Test]
+        public void should_write_other_elements_without_default_namespace()
+        {
+            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Batman</Series><MetronId xmlns=\"urn:comicinfo\">12345</MetronId></ComicInfo>");
+
+            var xml = Subject.Write(model);
+
+            xml.Should().Contain("<MetronId>12345</MetronId>");
+            xml.Should().NotContain("urn:comicinfo");
+        }
+
+        [Test]
+        public void should_keep_foreign_namespaces_of_other_elements()
+        {
+            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\" xmlns:x=\"urn:vendor\"><Series>Batman</Series><x:Title>Vendor</x:Title><Extra xmlns=\"urn:vendor\">123</Extra></ComicInfo>");
+
+            model.Title.Should().BeNull();
+            model.OtherElements.Should().HaveCount(2).And.OnlyContain(e => e.Name.NamespaceName == "urn:vendor");
+
+            var xml = Subject.Write(model);
+
+            xml.Should().Contain("urn:vendor");
+            xml.Should().NotContain("urn:comicinfo");
+        }
     }
 }

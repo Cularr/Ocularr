@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Xml.Linq;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -85,5 +86,6 @@ namespace NzbDrone.Core.MediaFiles
         public decimal? CommunityRating { get; set; }     // 0.0 to 5.0
         public string Review { get; set; }
         public List<ComicPageInfo> Pages { get; set; }
+        public List<XElement> OtherElements { get; set; }
     }
 }

@@ -430,6 +430,7 @@ namespace NzbDrone.Core.MediaFiles
                 MainCharacterOrTeam = Merge(existing.MainCharacterOrTeam, server.MainCharacterOrTeam),
                 CommunityRating = server.CommunityRating ?? existing.CommunityRating,
                 Review = Merge(existing.Review, server.Review),
+                OtherElements = existing.OtherElements
             };
         }
 

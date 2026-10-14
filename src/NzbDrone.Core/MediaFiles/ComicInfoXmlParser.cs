@@ -16,6 +16,8 @@ namespace NzbDrone.Core.MediaFiles
 
     public class ComicInfoXmlParser : IComicInfoXmlParser
     {
+        private static readonly HashSet<string> KnownElements = typeof(ComicInfoModel).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         private readonly Logger _logger;
 
         public ComicInfoXmlParser(Logger logger)
@@ -54,6 +56,18 @@ namespace NzbDrone.Core.MediaFiles
         private ComicInfoModel ParseDocument(XDocument doc)
         {
             var root = doc.Root;
+
+            if (root != null && root.Name.Namespace != XNamespace.None)
+            {
+                var comicInfoNamespace = root.Name.Namespace;
+
+                foreach (var element in root.DescendantsAndSelf().Where(e => e.Name.Namespace == comicInfoNamespace).ToList())
+                {
+                    element.Attributes().Where(a => a.IsNamespaceDeclaration && a.Name.LocalName == "xmlns").Remove();
+                    element.Name = element.Name.LocalName;
+                }
+            }
+
             if (root != null && root.Name.LocalName.Equals("comicbook", StringComparison.OrdinalIgnoreCase))
             {
                 var fieldNames = typeof(ComicInfoModel).GetProperties().ToDictionary(p => p.Name, p => p.Name, StringComparer.OrdinalIgnoreCase);
@@ -114,7 +128,8 @@ namespace NzbDrone.Core.MediaFiles
                 MainCharacterOrTeam = MetadataXml.GetString(root, "MainCharacterOrTeam"),
                 CommunityRating = GetDecimalValue(root, "CommunityRating"),
                 Review = MetadataXml.GetString(root, "Review"),
-                Pages = ParsePages(root)
+                Pages = ParsePages(root),
+                OtherElements = root.Elements().Where(e => e.Name.Namespace != XNamespace.None || !KnownElements.Contains(e.Name.LocalName)).ToList()
             };
         }
 
