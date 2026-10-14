@@ -132,6 +132,25 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_ignore_default_namespace()
+        {
+            var result = Subject.Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Batman</Series><Number>1</Number><LanguageISO>fr</LanguageISO><Pages><Page Image=\"0\" Type=\"FrontCover\"/></Pages></ComicInfo>");
+
+            result.Series.Should().Be("Batman");
+            result.Number.Should().Be("1");
+            result.LanguageISO.Should().Be("fr");
+            result.Pages.Should().ContainSingle(p => p.Type == ComicPageType.FrontCover);
+        }
+
+        [Test]
+        public void should_keep_unknown_elements()
+        {
+            var result = Subject.Parse("<ComicInfo><Series>Batman</Series><MetronId>12345</MetronId></ComicInfo>");
+
+            result.OtherElements.Should().ContainSingle(e => e.Name == "MetronId" && e.Value == "12345");
+        }
+
+        [Test]
         public void should_return_null_for_malformed_xml()
         {
             var result = Subject.Parse("<ComicInfo><UnclosedTag>");
