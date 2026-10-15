@@ -692,9 +692,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 if (allChaptersImported)
                 {
                     var workFiles = importedResults.Select(i => i.WorkFile).ToList();
+                    var importedWorks = importedResults.SelectMany(i => i.ImportDecision.LocalWork.Works).ToList();
 
                     trackedDownload.State = TrackedDownloadState.Imported;
-                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries.Id, workFiles, importedResults.First().ImportDecision.LocalWork.Release));
+                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries, importedWorks, workFiles, importedResults.First().ImportDecision.LocalWork.Release));
                 }
             }
         }
