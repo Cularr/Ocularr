@@ -221,8 +221,8 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(DownloadCompletedEvent message)
         {
-            var series = message.TrackedDownload.RemoteWork.Series;
-            var chapters = message.TrackedDownload.RemoteWork.Works;
+            var series = message.Series;
+            var chapters = message.Works;
             var parsedWorkInfo = message.TrackedDownload.RemoteWork.ParsedWorkInfo;
 
             var downloadMessage = new ImportCompleteMessage

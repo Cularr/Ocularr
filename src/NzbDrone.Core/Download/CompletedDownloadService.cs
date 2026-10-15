@@ -253,7 +253,8 @@ namespace NzbDrone.Core.Download
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
-                    trackedDownload.RemoteWork.Series.Id,
+                    trackedDownload.RemoteWork.Series,
+                    trackedDownload.RemoteWork.Works,
                     importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.WorkFile).ToList(),
                     releaseInfo));
 
@@ -297,7 +298,7 @@ namespace NzbDrone.Core.Download
                 var files = _workService.GetCoverage(chapters).Files.DistinctBy(f => f.Id).ToList();
 
                 trackedDownload.State = TrackedDownloadState.Imported;
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork.Series.Id, files, releaseInfo));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork.Series, trackedDownload.RemoteWork.Works, files, releaseInfo));
 
                 return true;
             }
