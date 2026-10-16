@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Parser
                 .Select(g => FindInSearchCriteria(searchWorks, parsedWorkInfo, g.Key) ?? PickWork(seriesWorks, series, parsedWorkInfo, g))
                 .ToList();
 
-            if (works.Empty() && numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
+            if (numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
             {
                 var decimalNumber = numbers[0] + (splitPart / 10m);
                 var decimalWorks = chapters.Where(w => w.Number == decimalNumber).ToList();
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Parser
                     parsedWorkInfo.SplitPart = null;
                     parsedWorkInfo.SplitTotal = null;
 
-                    return [PickWork(seriesWorks, series, parsedWorkInfo, decimalWorks)];
+                    return [FindInSearchCriteria(searchWorks, parsedWorkInfo, decimalNumber) ?? PickWork(seriesWorks, series, parsedWorkInfo, decimalWorks)];
                 }
             }
 

@@ -277,6 +277,39 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_prefer_published_decimal_chapter_over_whole_chapter()
+        {
+            GivenWork(_enChapters, 700m);
+            var decimalChapter = GivenWork(_enChapters, 700.1m);
+            var info = Chapters(700m);
+            info.IsSplitChapter = true;
+            info.IsDecimalSplit = true;
+            info.SplitPart = 1;
+
+            Subject.GetWorks(info, _series).Should().Equal(decimalChapter);
+            info.ChapterNumbers.Should().Equal(700.1m);
+            info.IsSplitChapter.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_prefer_searched_decimal_chapter_over_selected_edition()
+        {
+            GivenWork(_jaChapters, 700m);
+            GivenWork(_jaChapters, 700.1m);
+            var english = GivenWork(_enChapters, 700.1m);
+            _series.SelectedCollectionId = _jaChapters.Id;
+            var info = Chapters(700m);
+            info.IsSplitChapter = true;
+            info.IsDecimalSplit = true;
+            info.SplitPart = 1;
+
+            var result = MapForSearch(info, english);
+
+            result.Works.Should().Equal(english);
+            result.ChapterRequested.Should().BeTrue();
+        }
+
+        [Test]
         public void should_not_map_explicit_split_part_to_decimal_chapter()
         {
             GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
