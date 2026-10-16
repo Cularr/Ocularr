@@ -194,18 +194,18 @@ namespace NzbDrone.Core.MediaFiles
 
                     if (string.Equals(fileName, "MetronInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        metronInfoEntry ??= entry;
+                        metronInfoEntry = Prefer(metronInfoEntry, entry);
                     }
                     else if (string.Equals(fileName, "ComicInfo.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        comicInfoEntry ??= entry;
+                        comicInfoEntry = Prefer(comicInfoEntry, entry);
                     }
                     else if (string.Equals(fileName, "Comicbook.xml", StringComparison.OrdinalIgnoreCase))
                     {
-                        comicbookEntry ??= entry;
+                        comicbookEntry = Prefer(comicbookEntry, entry);
                     }
 
-                    if (metronInfoEntry != null && comicInfoEntry != null)
+                    if (IsRoot(metronInfoEntry) && IsRoot(comicInfoEntry))
                     {
                         break;
                     }
@@ -664,10 +664,22 @@ namespace NzbDrone.Core.MediaFiles
 
         private static IArchiveEntry FindEntry(IArchive archive, string fileName)
         {
-            return archive.Entries.FirstOrDefault(e =>
+            return archive.Entries.Where(e =>
                 !e.IsDirectory &&
                 e.Key != null &&
-                string.Equals(GetEntryFileName(e.Key), fileName, StringComparison.OrdinalIgnoreCase));
+                string.Equals(GetEntryFileName(e.Key), fileName, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(e => !IsRoot(e))
+                .FirstOrDefault();
+        }
+
+        private static IArchiveEntry Prefer(IArchiveEntry current, IArchiveEntry entry)
+        {
+            return current == null || (!IsRoot(current) && IsRoot(entry)) ? entry : current;
+        }
+
+        private static bool IsRoot(IArchiveEntry entry)
+        {
+            return entry != null && entry.Key.IndexOfAny(['/', '\\']) < 0;
         }
 
         private static string GetEntryFileName(string entryKey)

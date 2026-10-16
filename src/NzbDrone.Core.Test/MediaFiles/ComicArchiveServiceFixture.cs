@@ -159,6 +159,30 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_prefer_root_comicinfo_over_nested_entry()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Superman</Series></ComicInfo>"), ("old/MetronInfo.xml", "<MetronInfo><Number>2</Number></MetronInfo>"), ("ComicInfo.xml", "<ComicInfo><Series>Batman</Series></ComicInfo>"), ("MetronInfo.xml", "<MetronInfo><Number>1</Number></MetronInfo>"), ("001.jpg", "page"));
+
+            var metadata = Subject.ExtractMetadata(path);
+
+            metadata.ComicInfo.Series.Should().Be("Batman");
+            metadata.MetronInfo.Number.Should().Be("1");
+            Subject.ExtractComicInfo(path).Series.Should().Be("Batman");
+            Subject.ExtractMetronInfo(path).Number.Should().Be("1");
+        }
+
+        [Test]
+        public void should_read_nested_comicinfo_without_root_entry()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Superman</Series></ComicInfo>"), ("001.jpg", "page"));
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("Superman");
+            Subject.ExtractComicInfo(path).Series.Should().Be("Superman");
+        }
+
+        [Test]
         public void should_read_metron_info_of_comic_folder()
         {
             GivenRealParsers();
