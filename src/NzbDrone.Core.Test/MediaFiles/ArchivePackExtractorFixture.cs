@@ -137,6 +137,23 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_detect_pack_with_cover_per_comic()
+        {
+            var path = TestArchives.CreateZip(DownloadPath("Saga 001-003.zip"), ("Saga 001.cbz", "comic"), ("Saga 002.cbz", "comic"), ("Saga 003.cbz", "comic"), ("cover-1.jpg", "page"), ("cover-2.jpg", "page"), ("cover-3.jpg", "page"));
+
+            Subject.IsPack(path).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_detect_comic_with_bonus_comics_as_pack()
+        {
+            var entries = Enumerable.Range(1, 20).Select(n => ($"{n:000}.jpg", "page")).Append(("bonus1.cbz", "comic")).Append(("bonus2.cbz", "comic")).ToArray();
+            var path = TestArchives.CreateZip(DownloadPath("Series v01.cbz"), entries);
+
+            Subject.IsPack(path).Should().BeFalse();
+        }
+
+        [Test]
         public void should_not_detect_non_archive_as_pack()
         {
             var path = DownloadPath("pack.zip");

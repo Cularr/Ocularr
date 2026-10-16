@@ -85,9 +85,9 @@ namespace NzbDrone.Core.MediaFiles
 
                     var name = EntryName(entry.Key);
 
-                    if (ComicFolder.IsPage(name) && ++pages > MaxPackImages)
+                    if (ComicFolder.IsPage(name))
                     {
-                        return false;
+                        pages++;
                     }
 
                     if (IsMediaEntry(name))
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.MediaFiles
                     }
                 }
 
-                return media > 0 && (pages == 0 || media > 1);
+                return media > 0 && (pages == 0 || (media > 1 && pages <= Math.Max(MaxPackImages, media)));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
