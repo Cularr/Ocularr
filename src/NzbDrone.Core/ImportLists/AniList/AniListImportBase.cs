@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NLog;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
@@ -15,13 +16,11 @@ namespace NzbDrone.Core.ImportLists.AniList
         public override ImportListType ListType => ImportListType.Other;
         public override TimeSpan MinRefreshInterval => TimeSpan.FromHours(12);
 
-        public const string OAuthUrl = "https://anilist.co/api/v2/oauth/authorize";
-        public const string RedirectUri = "https://auth.servarr.com/v1/anilist_ocularr/auth";
-        public const string RenewUri = "https://auth.servarr.com/v1/anilist_ocularr/renew";
-
-        public const string ClientId = "13780";
+        public const string OAuthPath = "oauth/anilist/authorize";
+        public const string RenewUriPath = "oauth/anilist/renew";
 
         protected IImportListRepository _importListRepository;
+        private readonly IHttpRequestBuilderFactory _requestBuilder;
 
         protected AniListImportBase(IImportListRepository netImportRepository,
                             IHttpClient httpClient,
@@ -29,20 +28,20 @@ namespace NzbDrone.Core.ImportLists.AniList
                             IConfigService configService,
                             IParsingService parsingService,
                             ILocalizationService localizationService,
+                            IOcularrCloudRequestBuilder requestBuilder,
                             Logger logger)
             : base(httpClient, importListStatusService, configService, parsingService, localizationService, logger)
         {
             _importListRepository = netImportRepository;
+            _requestBuilder = requestBuilder.Services;
         }
 
         public override object RequestAction(string action, IDictionary<string, string> query)
         {
             if (action == "startOAuth")
             {
-                var request = new HttpRequestBuilder(OAuthUrl)
-                    .AddQueryParam("client_id", ClientId)
-                    .AddQueryParam("response_type", "code")
-                    .AddQueryParam("redirect_uri", RedirectUri)
+                var request = _requestBuilder.Create()
+                    .Resource(OAuthPath)
                     .AddQueryParam("state", query["callbackUrl"])
                     .Build();
 
@@ -81,7 +80,8 @@ namespace NzbDrone.Core.ImportLists.AniList
 
                 Settings.Validate().Filter("RefreshToken").ThrowOnError();
 
-                var request = new HttpRequestBuilder(RenewUri)
+                var request = _requestBuilder.Create()
+                    .Resource(RenewUriPath)
                     .AddQueryParam("refresh_token", Settings.RefreshToken)
                     .Build();
 
