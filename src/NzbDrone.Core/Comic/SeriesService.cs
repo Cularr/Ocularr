@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -15,14 +16,14 @@ namespace NzbDrone.Core.Comic
         List<Series> GetSeries(IEnumerable<int> seriesIds);
         Series AddSeries(Series newSeries);
         List<Series> AddSeries(List<Series> newSeries);
-        Series FindByBakaId(int bakaId);
+        Series FindByForeignSeriesId(Guid foreignSeriesId);
         Series FindByTitle(string title);
         Series FindByTitle(string title, int year);
         Series FindByTitleInexact(string title);
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
         List<Series> GetAllSeries();
-        Dictionary<int, int> AllSeriesBakaIds();
+        Dictionary<int, Guid> AllSeriesForeignSeriesIds();
         Dictionary<int, string> GetAllSeriesPaths();
         Dictionary<int, List<int>> GetAllSeriesTags();
         List<Series> AllForTag(int tagId);
@@ -82,9 +83,9 @@ namespace NzbDrone.Core.Comic
             return newSeries;
         }
 
-        public Series FindByBakaId(int bakaId)
+        public Series FindByForeignSeriesId(Guid foreignSeriesId)
         {
-            return _seriesRepository.FindByBakaId(bakaId);
+            return _seriesRepository.FindByForeignSeriesId(foreignSeriesId);
         }
 
         public Series FindByTitle(string title)
@@ -165,9 +166,9 @@ namespace NzbDrone.Core.Comic
             return _seriesRepository.All().ToList();
         }
 
-        public Dictionary<int, int> AllSeriesBakaIds()
+        public Dictionary<int, Guid> AllSeriesForeignSeriesIds()
         {
-            return _seriesRepository.AllSeriesBakaIds();
+            return _seriesRepository.AllSeriesForeignSeriesIds();
         }
 
         public Dictionary<int, string> GetAllSeriesPaths()

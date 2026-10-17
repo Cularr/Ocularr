@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Indexers.Torznab
 
             if (torrentInfo != null)
             {
-                torrentInfo.BakaId = GetBakaId(item);
+                torrentInfo.ForeignSeriesId = GetForeignSeriesId(item);
                 torrentInfo.IndexerFlags = GetFlags(item);
 
                 torrentInfo.ExternalIds = NewznabExternalIds.Parse(attribute => TryGetTorznabAttribute(item, attribute));
@@ -155,16 +155,16 @@ namespace NzbDrone.Core.Indexers.Torznab
             return url;
         }
 
-        protected virtual int GetBakaId(XElement item)
+        protected virtual Guid GetForeignSeriesId(XElement item)
         {
-            var bakaIdString = TryGetTorznabAttribute(item, "bakaid");
+            var foreignSeriesIdString = TryGetTorznabAttribute(item, "gutterid");
 
-            if (!bakaIdString.IsNullOrWhiteSpace() && int.TryParse(bakaIdString, out var bakaId))
+            if (!foreignSeriesIdString.IsNullOrWhiteSpace() && Guid.TryParse(foreignSeriesIdString, out var foreignSeriesId))
             {
-                return bakaId;
+                return foreignSeriesId;
             }
 
-            return 0;
+            return Guid.Empty;
         }
 
         protected override string GetInfoHash(XElement item)

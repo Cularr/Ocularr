@@ -1,3 +1,4 @@
+using System;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -7,10 +8,10 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class SeriesTitleNormalizerFixture
     {
-        [TestCase("A to Z", 281588, "a to z")]
-        public void should_use_precomputed_title(string title, int bakaId, string expected)
+        [TestCase("A to Z", "00000000-0000-0000-0000-000000281588", "to z")]
+        public void should_normalize_title_of_former_precomputed_series(string title, string foreignSeriesId, string expected)
         {
-            SeriesTitleNormalizer.Normalize(title, bakaId).Should().Be(expected);
+            SeriesTitleNormalizer.Normalize(title, new Guid(foreignSeriesId)).Should().Be(expected);
         }
 
         [TestCase("2 Broke Girls", "2 broke girls")]
@@ -29,7 +30,7 @@ namespace NzbDrone.Core.Test.TvTests
         [TestCase("And Just Like That", "and just like that")]
         public void should_normalize_title(string title, string expected)
         {
-            SeriesTitleNormalizer.Normalize(title, 0).Should().Be(expected);
+            SeriesTitleNormalizer.Normalize(title, Guid.Empty).Should().Be(expected);
         }
     }
 }

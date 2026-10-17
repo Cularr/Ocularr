@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Parser.Model
         public string ImportList { get; set; }
         public string Title { get; set; }
         public int Year { get; set; }
-        public int BakaId { get; set; }
+        public Guid ForeignSeriesId { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
         public DateTime ReleaseDate { get; set; }
 

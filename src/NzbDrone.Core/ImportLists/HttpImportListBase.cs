@@ -170,7 +170,7 @@ namespace NzbDrone.Core.ImportLists
 
         protected virtual bool IsValidItem(ImportListItemInfo listItem)
         {
-            if (listItem.Title.IsNullOrWhiteSpace() && listItem.BakaId == 0 && (listItem.ExternalLinks == null || listItem.ExternalLinks.Count == 0))
+            if (listItem.Title.IsNullOrWhiteSpace() && listItem.ForeignSeriesId == Guid.Empty && (listItem.ExternalLinks == null || listItem.ExternalLinks.Count == 0))
             {
                 return false;
             }

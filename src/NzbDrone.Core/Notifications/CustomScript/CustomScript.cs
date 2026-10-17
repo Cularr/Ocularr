@@ -419,7 +419,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Ocularr_Series_Title", series.Title);
             environmentVariables.Add("Ocularr_Series_TitleSlug", series.TitleSlug);
             environmentVariables.Add("Ocularr_Series_Path", series.Path);
-            environmentVariables.Add("Ocularr_Series_BakaId", series.BakaId.ToString());
+            environmentVariables.Add("Ocularr_Series_GutterId", series.ForeignSeriesId.ToString());
 
             foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {

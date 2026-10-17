@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.StatisticsTests;
 [TestFixture]
 public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 {
-    private int _nextBakaId = 1;
+    private int _nextForeignSeriesId = 1;
     private int _nextChapterNumber = 1;
     private int _nextWorkFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
@@ -32,16 +32,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
                                string path = null,
                                HashSet<int> tags = null)
     {
-        var bakaId = _nextBakaId++;
+        var foreignSeriesId = _nextForeignSeriesId++;
 
         var series = Builder<Series>.CreateNew()
-                                    .With(s => s.BakaId = bakaId)
-                                    .With(s => s.TitleSlug = $"title-slug-{bakaId}")
+                                    .With(s => s.ForeignSeriesId = new Guid($"00000000-0000-0000-0000-{foreignSeriesId:000000000000}"))
+                                    .With(s => s.TitleSlug = $"title-slug-{foreignSeriesId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
                                     .With(s => s.SeriesType = seriesType)
                                     .With(s => s.QualityProfileId = qualityProfileId)
-                                    .With(s => s.Path = (path ?? $"/tv/Title {bakaId}").AsOsAgnostic())
+                                    .With(s => s.Path = (path ?? $"/tv/Title {foreignSeriesId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 

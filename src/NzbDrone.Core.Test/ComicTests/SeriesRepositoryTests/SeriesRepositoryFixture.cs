@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -100,6 +102,15 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
                 .BuildList();
 
             Subject.InsertMany(series);
+        }
+
+        [Test]
+        public void should_return_foreign_series_ids_by_series_id()
+        {
+            var series = Builder<Series>.CreateNew().With(s => s.ForeignSeriesId = Guid.NewGuid()).BuildNew();
+            Subject.Insert(series);
+
+            Subject.AllSeriesForeignSeriesIds().Should().Equal(new Dictionary<int, Guid> { { series.Id, series.ForeignSeriesId } });
         }
 
         [Test]

@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             var capsWithParams = _caps.Replace(
                 "<tv-search available=\"yes\"/>",
-                "<tv-search available=\"yes\" supportedParams=\"q,bakaId,malid,volume,ep\"/>");
+                "<tv-search available=\"yes\" supportedParams=\"q,foreignSeriesId,malid,volume,ep\"/>");
 
             GivenCapsResponse(capsWithParams);
 

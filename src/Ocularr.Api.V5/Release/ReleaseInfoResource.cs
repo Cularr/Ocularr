@@ -13,7 +13,7 @@ public class ReleaseInfoResource
     public int IndexerId { get; set; }
     public string? Indexer { get; set; }
     public string? Title { get; set; }
-    public int BakaId { get; set; }
+    public Guid ForeignSeriesId { get; set; }
     public DateTime PublishDate { get; set; }
     public string? CommentUrl { get; set; }
     public string? DownloadUrl { get; set; }
@@ -43,7 +43,7 @@ public static class ReleaseInfoResourceMapper
             IndexerId = releaseInfo.IndexerId,
             Indexer = releaseInfo.Indexer,
             Title = releaseInfo.Title,
-            BakaId = releaseInfo.BakaId,
+            ForeignSeriesId = releaseInfo.ForeignSeriesId,
             PublishDate = releaseInfo.PublishDate,
             CommentUrl = releaseInfo.CommentUrl,
             DownloadUrl = releaseInfo.DownloadUrl,

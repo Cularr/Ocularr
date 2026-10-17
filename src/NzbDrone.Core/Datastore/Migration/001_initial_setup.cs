@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
             // Series
             Create.TableForModel("Series")
-                .WithColumn("BakaId").AsInt32().NotNullable().Unique()
+                .WithColumn("ForeignSeriesId").AsString().NotNullable().Unique()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("TitleSlug").AsString().Nullable()
                 .WithColumn("CleanTitle").AsString().NotNullable()
@@ -446,14 +446,14 @@ namespace NzbDrone.Core.Datastore.Migration
 
             // ImportListExclusions
             Create.TableForModel("ImportListExclusions")
-                .WithColumn("BakaId").AsInt32().NotNullable()
+                .WithColumn("ForeignSeriesId").AsString().NotNullable()
                 .WithColumn("Title").AsString().NotNullable();
 
             // ImportListItems
             Create.TableForModel("ImportListItems")
                 .WithColumn("ImportListId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
-                .WithColumn("BakaId").AsInt32().NotNullable()
+                .WithColumn("ForeignSeriesId").AsString().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable()
                 .WithColumn("ExternalLinks").AsString().NotNullable().WithDefaultValue("[]");
@@ -550,7 +550,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_History_EventType").OnTable("History").OnColumn("EventType");
             Create.Index("IX_History_SeriesId").OnTable("History").OnColumn("SeriesId");
 
-            Create.Index("IX_ImportListExclusions_BakaId").OnTable("ImportListExclusions").OnColumn("BakaId").Unique();
+            Create.Index("IX_ImportListExclusions_ForeignSeriesId").OnTable("ImportListExclusions").OnColumn("ForeignSeriesId").Unique();
 
             Create.Index("IX_Series_CleanTitle").OnTable("Series").OnColumn("CleanTitle");
             Create.Index("IX_Series_CleanOriginalTitle").OnTable("Series").OnColumn("CleanOriginalTitle");

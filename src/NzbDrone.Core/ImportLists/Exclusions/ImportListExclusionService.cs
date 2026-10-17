@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Comic.Events;
@@ -14,7 +15,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
         void Delete(int id);
         void Delete(List<int> ids);
         ImportListExclusion Get(int id);
-        ImportListExclusion FindByBakaId(int bakaId);
+        ImportListExclusion FindByForeignSeriesId(Guid foreignSeriesId);
         ImportListExclusion Update(ImportListExclusion importListExclusion);
     }
 
@@ -52,9 +53,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
             return _repo.Get(id);
         }
 
-        public ImportListExclusion FindByBakaId(int bakaId)
+        public ImportListExclusion FindByForeignSeriesId(Guid foreignSeriesId)
         {
-            return _repo.FindByBakaId(bakaId);
+            return _repo.FindByForeignSeriesId(foreignSeriesId);
         }
 
         public List<ImportListExclusion> All()
@@ -76,9 +77,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
             var exclusionsToAdd = new List<ImportListExclusion>();
 
-            foreach (var series in message.Series.DistinctBy(s => s.BakaId))
+            foreach (var series in message.Series.DistinctBy(s => s.ForeignSeriesId))
             {
-                var existingExclusion = _repo.FindByBakaId(series.BakaId);
+                var existingExclusion = _repo.FindByForeignSeriesId(series.ForeignSeriesId);
 
                 if (existingExclusion != null)
                 {
@@ -87,7 +88,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
                 exclusionsToAdd.Add(new ImportListExclusion
                 {
-                    BakaId = series.BakaId,
+                    ForeignSeriesId = series.ForeignSeriesId,
                     Title = series.Title
                 });
             }

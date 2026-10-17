@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         int RelationshipType);
 
     public record SeriesResource(
-        int SeriesId,
+        Guid SeriesId,
         string Title,
         string Overview,
         string Slug,

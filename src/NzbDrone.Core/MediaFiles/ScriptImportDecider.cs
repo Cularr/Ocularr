@@ -138,7 +138,7 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Ocularr_Series_Title", series.Title);
             environmentVariables.Add("Ocularr_Series_TitleSlug", series.TitleSlug);
             environmentVariables.Add("Ocularr_Series_Path", series.Path);
-            environmentVariables.Add("Ocularr_Series_BakaId", series.BakaId.ToString());
+            environmentVariables.Add("Ocularr_Series_GutterId", series.ForeignSeriesId.ToString());
             environmentVariables.Add("Ocularr_Series_Ordering", series.Ordering.ToString());
             environmentVariables.Add("Ocularr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
             environmentVariables.Add("Ocularr_Series_Genres", string.Join("|", series.Genres));

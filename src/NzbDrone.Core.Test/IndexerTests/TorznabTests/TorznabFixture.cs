@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2015/03/14 21:10:42"));
             releaseInfo.Size.Should().Be(2538463390);
-            releaseInfo.BakaId.Should().Be(0);
+            releaseInfo.ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000000"));
 
             releaseInfo.ExternalIds.Should().BeEquivalentTo(new Dictionary<string, string>
             {
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("Wed, 17 May 2017 20:36:06 +0000").ToUniversalTime());
             releaseInfo.Size.Should().Be(316477946);
-            releaseInfo.BakaId.Should().Be(0);
+            releaseInfo.ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000000"));
             releaseInfo.ExternalIds.Should().BeEmpty();
             releaseInfo.InfoHash.Should().Be("2d69a861bef5a9f2cdf791b7328e37b7953205e1");
             releaseInfo.Seeders.Should().BeNull();

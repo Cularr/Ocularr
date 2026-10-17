@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -240,7 +241,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                     Id = 1,
                     Title = "Test Title",
                     Path = "C:\\testpath",
-                    BakaId = 1234,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000001234"),
                     Tags = new List<string> { "test-tag" }
                 },
                 Chapters = new List<WebhookChapter>

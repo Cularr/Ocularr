@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 {
                     trackedDownload.RemoteWork = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
                         ? _parsingService.Map(parsedWorkInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
-                        : _parsingService.Map(parsedWorkInfo, 0);
+                        : _parsingService.Map(parsedWorkInfo, Guid.Empty);
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -158,8 +158,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         trackedDownload.RemoteWork.Works.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special.
-                        // Resolve bakaId and externalIds from history series to improve match accuracy.
-                        var historyBakaId = 0;
+                        // Resolve foreignSeriesId and externalIds from history series to improve match accuracy.
+                        var historyForeignSeriesId = Guid.Empty;
                         Dictionary<string, string> historyExternalIds = null;
 
                         if (firstHistoryItem.SeriesId > 0)
@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                             if (historySeries != null)
                             {
-                                historyBakaId = historySeries.BakaId;
+                                historyForeignSeriesId = historySeries.ForeignSeriesId;
                                 var links = _externalLinkService.GetBySeriesId(historySeries.Id);
                                 if (links.Any())
                                 {
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         }
 
                         parsedWorkInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
-                                            _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, firstHistoryItem.SourceTitle, historyBakaId, externalIds: historyExternalIds);
+                                            _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, firstHistoryItem.SourceTitle, historyForeignSeriesId, externalIds: historyExternalIds);
 
                         if (parsedWorkInfo != null)
                         {
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var parsedWorkInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo, 0);
+            trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo, Guid.Empty);
 
             _aggregationService.Augment(trackedDownload.RemoteWork);
         }
@@ -355,7 +355,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series == null ||
-                    message.Series?.BakaId == t.RemoteWork.Series.BakaId)
+                    message.Series?.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId)
                 .ToList();
 
             if (cachedItems.Any())
@@ -371,7 +371,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    (t.RemoteWork.Series.Id == message.Series?.Id || t.RemoteWork.Series.BakaId == message.Series?.BakaId))
+                    (t.RemoteWork.Series.Id == message.Series?.Id || t.RemoteWork.Series.ForeignSeriesId == message.Series?.ForeignSeriesId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -387,7 +387,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.BakaId == t.RemoteWork.Series.BakaId))
+                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId))
                 .ToList();
 
             if (cachedItems.Any())
@@ -403,7 +403,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.BakaId == t.RemoteWork.Series.BakaId))
+                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId))
                 .ToList();
 
             if (cachedItems.Any())

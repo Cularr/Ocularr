@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.WorkTests
         private Series GivenSeries(string slug, bool monitored, HashSet<int> tags)
         {
             var series = Builder<Series>.CreateNew()
-                                        .With(s => s.BakaId = RandomNumber)
+                                        .With(s => s.ForeignSeriesId = Guid.NewGuid())
                                         .With(s => s.TitleSlug = slug)
                                         .With(s => s.Monitored = monitored)
                                         .With(s => s.QualityProfileId = PROFILE_ID)

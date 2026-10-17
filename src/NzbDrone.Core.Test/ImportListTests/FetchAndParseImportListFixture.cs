@@ -209,8 +209,8 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_keep_same_series_from_each_list()
         {
-            WithList(1, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { BakaId = 7, Title = "Same" } } });
-            WithList(2, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { BakaId = 7, Title = "Same" } } });
+            WithList(1, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"), Title = "Same" } } });
+            WithList(2, true, true, new ImportListFetchResult { Series = new List<ImportListItemInfo> { new() { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"), Title = "Same" } } });
 
             var listResult = Subject.Fetch();
 
@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new ImportListItemInfo
                 {
                     Title = "Test Series",
-                    BakaId = 0,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"),
                     ExternalLinks =
                     [
                         new ExternalLink
@@ -260,13 +260,13 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Setup(s => s.SearchForNewSeriesByExternalId("anilist", "12345", It.IsAny<Language>()))
                 .Returns(
                 [
-                    new Series { BakaId = 99999, Title = "Resolved Series" }
+                    new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000099999"), Title = "Resolved Series" }
                 ]);
 
             var result = Subject.Fetch();
 
             result.Series.Should().HaveCount(1);
-            result.Series.First().BakaId.Should().Be(99999);
+            result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000099999"));
             result.Series.First().Title.Should().Be("Resolved Series");
 
             Mocker.GetMock<ISearchForNewSeries>()
@@ -341,7 +341,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             var result = Subject.Fetch();
 
-            result.Series.Should().ContainSingle().Which.BakaId.Should().Be(0);
+            result.Series.Should().ContainSingle().Which.ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000000"));
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new ImportListItemInfo
                 {
                     Title = "Test Series",
-                    BakaId = 0,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"),
                     ExternalLinks =
                     [
                         new ExternalLink
@@ -372,12 +372,12 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<IExternalLinkService>()
                 .Setup(s => s.FindSeriesByExternalId("AniList", "12345"))
-                .Returns(new Series { BakaId = 88888, Title = "Known Series" });
+                .Returns(new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000088888"), Title = "Known Series" });
 
             var result = Subject.Fetch();
 
             result.Series.Should().HaveCount(1);
-            result.Series.First().BakaId.Should().Be(88888);
+            result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000088888"));
             result.Series.First().Title.Should().Be("Known Series");
 
             Mocker.GetMock<IExternalLinkService>()
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new ImportListItemInfo
                 {
                     Title = "Test Series",
-                    BakaId = 77777,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000077777"),
                     ExternalLinks =
                     [
                         new ExternalLink
@@ -415,7 +415,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var result = Subject.Fetch();
 
             result.Series.Should().HaveCount(1);
-            result.Series.First().BakaId.Should().Be(77777);
+            result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000077777"));
 
             Mocker.GetMock<IExternalLinkService>()
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
@@ -433,7 +433,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new ImportListItemInfo
                 {
                     Title = "Test Series",
-                    BakaId = 0,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"),
                     ExternalLinks = []
                 }
             };
@@ -444,7 +444,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var result = Subject.Fetch();
 
             result.Series.Should().HaveCount(1);
-            result.Series.First().BakaId.Should().Be(0);
+            result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000000"));
 
             Mocker.GetMock<IExternalLinkService>()
                 .Verify(v => v.FindSeriesByExternalId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
@@ -462,7 +462,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new ImportListItemInfo
                 {
                     Title = "Test Series",
-                    BakaId = 0,
+                    ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"),
                     ExternalLinks = [new ExternalLink { Name = "AniList", ExternalId = "12345" }]
                 }
             };
@@ -475,7 +475,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                     {
                         ImportListId = listId,
                         Title = "Stored Series",
-                        BakaId = 66666,
+                        ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000066666"),
                         ExternalLinks = [new ExternalLink { Name = "AniList", ExternalId = "12345" }]
                     }
                 ]);
@@ -486,7 +486,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var result = Subject.Fetch();
 
             result.Series.Should().HaveCount(1);
-            result.Series.First().BakaId.Should().Be(66666);
+            result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000066666"));
             result.Series.First().Title.Should().Be("Stored Series");
 
             Mocker.GetMock<IExternalLinkService>()

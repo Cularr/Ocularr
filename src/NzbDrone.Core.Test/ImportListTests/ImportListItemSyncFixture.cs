@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
@@ -54,13 +55,13 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.SyncSeriesForList(new List<ImportListItemInfo> { GivenUnresolvedItem() }, 1);
 
             var resolved = GivenUnresolvedItem();
-            resolved.BakaId = 99999;
+            resolved.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000099999");
             Subject.SyncSeriesForList(new List<ImportListItemInfo> { resolved }, 1);
 
             var stored = Subject.GetAllForLists(new List<int> { 1 });
 
             stored.Should().ContainSingle();
-            stored[0].BakaId.Should().Be(99999);
+            stored[0].ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000099999"));
             stored[0].ExternalLinks.Should().ContainSingle(l => l.ExternalId == "12345");
         }
     }

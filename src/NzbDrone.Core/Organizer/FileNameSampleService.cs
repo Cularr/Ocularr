@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
@@ -48,7 +49,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Hierarchical,
                 Title = "The Series Title's!",
                 Year = 2010,
-                BakaId = 12345,
+                ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345"),
                 Status = SeriesStatusType.Ongoing,
                 SeriesType = SeriesType.Comic,
                 ContentRating = "Safe",
@@ -66,7 +67,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Chronological,
                 Title = "The Series Title's!",
                 Year = 2010,
-                BakaId = 12345
+                ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345")
             };
 
             _sequentialSeries = new Series
@@ -74,7 +75,7 @@ namespace NzbDrone.Core.Organizer
                 Ordering = Order.Sequential,
                 Title = "The Series Title's!",
                 Year = 2010,
-                BakaId = 12345,
+                ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345"),
                 Status = SeriesStatusType.Ongoing,
                 SeriesType = SeriesType.Manga,
                 ContentRating = "Safe",

@@ -6968,11 +6968,11 @@
         ],
         "parameters": [
           {
-            "name": "bakaId",
+            "name": "foreignSeriesId",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -10446,9 +10446,9 @@
             "type": "integer",
             "format": "int32"
           },
-          "bakaId": {
-            "type": "integer",
-            "format": "int32"
+          "foreignSeriesId": {
+            "type": "string",
+            "format": "uuid"
           },
           "title": {
             "type": "string",
@@ -12801,9 +12801,9 @@
             "type": "string",
             "nullable": true
           },
-          "bakaId": {
-            "type": "integer",
-            "format": "int32"
+          "foreignSeriesId": {
+            "type": "string",
+            "format": "uuid"
           },
           "publishDate": {
             "type": "string",
@@ -12943,9 +12943,9 @@
             "type": "string",
             "nullable": true
           },
-          "bakaId": {
-            "type": "integer",
-            "format": "int32"
+          "foreignSeriesId": {
+            "type": "string",
+            "format": "uuid"
           },
           "rejections": {
             "type": "array",
@@ -13559,9 +13559,9 @@
             "type": "integer",
             "format": "int32"
           },
-          "bakaId": {
-            "type": "integer",
-            "format": "int32"
+          "foreignSeriesId": {
+            "type": "string",
+            "format": "uuid"
           },
           "externalLinks": {
             "type": "array",

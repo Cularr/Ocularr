@@ -1,3 +1,4 @@
+using System;
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
 using Moq;
@@ -39,7 +40,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, ++calls == 1 ? HttpStatusCode.TooManyRequests : HttpStatusCode.NotFound));
 
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(1, Language.English));
+            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Exactly(2));
@@ -52,7 +53,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, HttpStatusCode.TooManyRequests));
 
-            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1, Language.English));
+            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Exactly(4));
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => Response(r, HttpStatusCode.TooManyRequests, "60"));
 
-            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(1, Language.English));
+            Assert.Throws<HttpException>(() => Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Once());

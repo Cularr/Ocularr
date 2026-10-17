@@ -56,7 +56,7 @@ public class ParseController : Controller
             });
         }
 
-        var remoteWork = _parsingService.Map(parsedWorkInfo, 0);
+        var remoteWork = _parsingService.Map(parsedWorkInfo, Guid.Empty);
 
         if (remoteWork != null)
         {

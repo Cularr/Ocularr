@@ -1,27 +1,28 @@
-﻿using NzbDrone.Common.Exceptions;
+﻿using System;
+using NzbDrone.Common.Exceptions;
 
 namespace NzbDrone.Core.Exceptions
 {
     public class SeriesNotFoundException : NzbDroneException
     {
-        public int BakaSeriesId { get; set; }
+        public Guid ForeignSeriesId { get; set; }
 
-        public SeriesNotFoundException(int bakaSeriesId)
-            : base(string.Format("Series with bakaid {0} was not found, it may have been removed from TheBAKA.", bakaSeriesId))
+        public SeriesNotFoundException(Guid foreignSeriesId)
+            : base(string.Format("Series with gutterid {0} was not found, it may have been removed from Gutter.", foreignSeriesId))
         {
-            BakaSeriesId = bakaSeriesId;
+            ForeignSeriesId = foreignSeriesId;
         }
 
-        public SeriesNotFoundException(int bakaSeriesId, string message, params object[] args)
+        public SeriesNotFoundException(Guid foreignSeriesId, string message, params object[] args)
             : base(message, args)
         {
-            BakaSeriesId = bakaSeriesId;
+            ForeignSeriesId = foreignSeriesId;
         }
 
-        public SeriesNotFoundException(int bakaSeriesId, string message)
+        public SeriesNotFoundException(Guid foreignSeriesId, string message)
             : base(message)
         {
-            BakaSeriesId = bakaSeriesId;
+            ForeignSeriesId = foreignSeriesId;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dapper;
@@ -12,9 +13,9 @@ namespace NzbDrone.Core.Comic
         Series FindByTitle(string cleanTitle);
         Series FindByTitle(string cleanTitle, int year);
         List<Series> FindByTitleInexact(string cleanTitle);
-        Series FindByBakaId(int bakaId);
+        Series FindByForeignSeriesId(Guid foreignSeriesId);
         Series FindByPath(string path);
-        Dictionary<int, int> AllSeriesBakaIds();
+        Dictionary<int, Guid> AllSeriesForeignSeriesIds();
         Dictionary<int, string> AllSeriesPaths();
         Dictionary<int, List<int>> AllSeriesTags();
         Dictionary<int, int> AllSeriesQualityProfiles();
@@ -63,9 +64,9 @@ namespace NzbDrone.Core.Comic
             return Query(builder).ToList();
         }
 
-        public Series FindByBakaId(int bakaId)
+        public Series FindByForeignSeriesId(Guid foreignSeriesId)
         {
-            return Query(s => s.BakaId == bakaId).SingleOrDefault();
+            return Query(s => s.ForeignSeriesId == foreignSeriesId).SingleOrDefault();
         }
 
         public Series FindByPath(string path)
@@ -74,12 +75,12 @@ namespace NzbDrone.Core.Comic
                         .FirstOrDefault();
         }
 
-        public Dictionary<int, int> AllSeriesBakaIds()
+        public Dictionary<int, Guid> AllSeriesForeignSeriesIds()
         {
             using (var conn = _database.OpenConnection())
             {
-                var strSql = "SELECT \"Id\" AS Key, \"BakaId\" AS Value FROM \"Series\"";
-                return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
+                var strSql = "SELECT \"Id\" AS Key, \"ForeignSeriesId\" AS Value FROM \"Series\"";
+                return conn.Query<KeyValuePair<int, Guid>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }
 

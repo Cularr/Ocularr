@@ -548,7 +548,7 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series Genres}"] = m => series.Genres != null ? string.Join(", ", series.Genres) : string.Empty;
             tokenHandlers["{Series Publisher}"] = m => series.Publishers?.FirstOrDefault() ?? string.Empty;
             tokenHandlers["{Series Publishers}"] = m => series.Publishers != null ? string.Join(", ", series.Publishers) : string.Empty;
-            tokenHandlers["{Series BakaId}"] = m => series.BakaId.ToString();
+            tokenHandlers["{Series GutterId}"] = m => series.ForeignSeriesId.ToString();
         }
 
         private void AddCreatorTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)

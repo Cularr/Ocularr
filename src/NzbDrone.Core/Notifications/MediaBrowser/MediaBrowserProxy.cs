@@ -62,7 +62,8 @@ namespace NzbDrone.Core.Notifications.Emby
             {
                 var paths = ProcessGetRequest<MediaBrowserItems>(request).Items.GroupBy(item =>
                 {
-                    if (item is { ProviderIds.BakaId: int bakaId } && bakaId != 0 && bakaId == series.BakaId)
+                    var seriesBakaId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.ExternalId;
+                    if (item is { ProviderIds.BakaId: int bakaId } && bakaId != 0 && bakaId.ToString() == seriesBakaId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }

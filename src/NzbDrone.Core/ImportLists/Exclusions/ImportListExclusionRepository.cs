@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
@@ -6,7 +7,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 {
     public interface IImportListExclusionRepository : IBasicRepository<ImportListExclusion>
     {
-        ImportListExclusion FindByBakaId(int bakaId);
+        ImportListExclusion FindByForeignSeriesId(Guid foreignSeriesId);
     }
 
     public class ImportListExclusionRepository : BasicRepository<ImportListExclusion>, IImportListExclusionRepository
@@ -16,9 +17,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
         {
         }
 
-        public ImportListExclusion FindByBakaId(int bakaId)
+        public ImportListExclusion FindByForeignSeriesId(Guid foreignSeriesId)
         {
-            return Query(m => m.BakaId == bakaId).SingleOrDefault();
+            return Query(m => m.ForeignSeriesId == foreignSeriesId).SingleOrDefault();
         }
     }
 }

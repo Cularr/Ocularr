@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -130,7 +131,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                 .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
@@ -192,7 +193,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Returns(remoteWork);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedWorkInfo>(), It.IsAny<string>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedWorkInfo>(), It.IsAny<string>(), It.IsAny<Guid>(), null, null))
                   .Returns(remoteWork.ParsedWorkInfo);
 
             var client = new DownloadClientDefinition()
@@ -268,7 +269,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedWorkInfo>(), It.IsAny<string>(), It.IsAny<int>(), null, It.Is<Dictionary<string, string>>(d => d["MyAnimeList"] == "1")))
+                  .Setup(s => s.ParseSpecialChapterTitle(It.IsAny<ParsedWorkInfo>(), It.IsAny<string>(), It.IsAny<Guid>(), null, It.Is<Dictionary<string, string>>(d => d["MyAnimeList"] == "1")))
                   .Returns(remoteWork.ParsedWorkInfo);
 
             var client = new DownloadClientDefinition()
@@ -317,7 +318,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(remoteWork);
 
             Mocker.GetMock<IHistoryService>()
@@ -347,7 +348,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
             Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Series, new List<Work>(), new List<Work>(), remoteWork.Works));
@@ -375,7 +376,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
             Mocker.GetMock<IHistoryService>()
@@ -405,7 +406,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
             Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Series, new List<Work>(), new List<Work>(), remoteWork.Works));
@@ -433,7 +434,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
             Mocker.GetMock<IHistoryService>()
@@ -463,7 +464,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), null, null))
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
             Subject.Handle(new SeriesDeletedEvent(new List<Series> { remoteWork.Series }, true, true));

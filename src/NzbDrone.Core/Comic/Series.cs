@@ -20,8 +20,7 @@ namespace NzbDrone.Core.Comic
             Translations = new List<SeriesTranslation>();
         }
 
-        // TODO: Rename to MangaBakaId
-        public int BakaId { get; set; } // To MbId (MangaBakaID)
+        public Guid ForeignSeriesId { get; set; }
 
         public string Title { get; set; }
         public string CleanTitle { get; set; }
@@ -83,12 +82,12 @@ namespace NzbDrone.Core.Comic
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", BakaId, Title.NullSafe());
+            return string.Format("[{0}][{1}]", ForeignSeriesId, Title.NullSafe());
         }
 
         public void ApplyChanges(Series otherSeries)
         {
-            BakaId = otherSeries.BakaId;
+            ForeignSeriesId = otherSeries.ForeignSeriesId;
 
             Path = otherSeries.Path;
             QualityProfileId = otherSeries.QualityProfileId;

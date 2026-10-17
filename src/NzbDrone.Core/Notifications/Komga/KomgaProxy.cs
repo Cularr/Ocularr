@@ -69,10 +69,10 @@ namespace NzbDrone.Core.Notifications.Komga
 
                 if (bakaLink != null)
                 {
-                    var bakaId = ExtractIdFromUrl(bakaLink.Url);
-                    if (bakaId == series.BakaId.ToString())
+                    var seriesBakaId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.ExternalId;
+                    if (seriesBakaId != null && ExtractIdFromUrl(bakaLink.Url) == seriesBakaId)
                     {
-                        _logger.Trace("Matched series by BakaId: {0}", series.Title);
+                        _logger.Trace("Matched series by MangaBaka ID: {0}", series.Title);
                         return komgaSeries;
                     }
                 }

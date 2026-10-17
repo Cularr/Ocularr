@@ -120,20 +120,20 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .WithMessage("Invalid Language value");
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
-        PostValidator.RuleFor(s => s.BakaId).GreaterThan(0).SetValidator(seriesExistsValidator);
+        PostValidator.RuleFor(s => s.ForeignSeriesId).NotEmpty().SetValidator(seriesExistsValidator);
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<SeriesResource>> AllSeries(int? bakaId, [FromQuery] SeriesSubresource[]? includeSubresources = null)
+    public Ok<List<SeriesResource>> AllSeries(Guid? foreignSeriesId, [FromQuery] SeriesSubresource[]? includeSubresources = null)
     {
         var seriesStats = _seriesStatisticsService.SeriesStatistics();
         var seriesResources = new List<SeriesResource>();
         var includeVolumeImages = includeSubresources.Contains(SeriesSubresource.VolumeImages);
 
-        if (bakaId.HasValue)
+        if (foreignSeriesId.HasValue)
         {
-            seriesResources.AddIfNotNull(_seriesService.FindByBakaId(bakaId.Value)?.ToResource(includeVolumeImages));
+            seriesResources.AddIfNotNull(_seriesService.FindByForeignSeriesId(foreignSeriesId.Value)?.ToResource(includeVolumeImages));
         }
         else
         {

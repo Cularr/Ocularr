@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Description = "Chapter Grabbed",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Description = isUpgrade ? "Chapter Upgraded" : "Chapter Imported",
                 Title = GetTitle(series, chapters),
                 Color = isUpgrade ? (int)DiscordColors.Upgrade : (int)DiscordColors.Success,
@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Description = "Import Complete",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Success,
@@ -366,7 +366,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Title = GetTitle(series, chapters),
                 Description = "Chapter Deleted",
                 Color = (int)DiscordColors.Danger,
@@ -393,7 +393,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Title = series.Title,
                 Description = "Series Added",
                 Color = (int)DiscordColors.Success,
@@ -432,7 +432,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = $"http://thebaka.com/?tab=series&id={series.BakaId}",
+                Url = GetSeriesUrl(series),
                 Title = series.Title,
                 Description = deleteMessage.DeletedFilesMessage,
                 Color = (int)DiscordColors.Danger,
@@ -544,7 +544,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
                 },
-                Url = series?.BakaId > 0 ? $"http://thebaka.com/?tab=series&id={series.BakaId}" : null,
+                Url = GetSeriesUrl(series),
                 Description = "Manual interaction needed",
                 Title = GetTitle(series, chapters),
                 Color = (int)DiscordColors.Standard,
@@ -686,6 +686,11 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Format("{0} {1}", (Math.Sign(byteCount) * num).ToString(), suf[place]);
         }
 
+        private string GetSeriesUrl(Series series)
+        {
+            return series == null ? null : _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.Url;
+        }
+
         private string GetLinksString(Series series)
         {
             if (series == null)
@@ -695,8 +700,7 @@ namespace NzbDrone.Core.Notifications.Discord
 
             var links = _externalLinkService.GetBySeriesId(series.Id)
                                             .SelectMetadataLinks(Enum.GetValues<MetadataLinkType>().Cast<int>())
-                                            .Select(l => $"[{l.Name}]({l.Url})")
-                                            .DefaultIfEmpty($"[MangaBaka](https://mangabaka.org/manga/{series.BakaId})");
+                                            .Select(l => $"[{l.Name}]({l.Url})");
 
             return string.Join(" / ", links);
         }

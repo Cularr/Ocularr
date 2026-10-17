@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            releaseInfo.BakaId = GetBakaId(item);
+            releaseInfo.ForeignSeriesId = GetForeignSeriesId(item);
 
             releaseInfo.ExternalIds = NewznabExternalIds.Parse(attribute => TryGetNewznabAttribute(item, attribute));
 
@@ -161,16 +161,16 @@ namespace NzbDrone.Core.Indexers.Newznab
             return base.GetPublishDate(item);
         }
 
-        protected virtual int GetBakaId(XElement item)
+        protected virtual Guid GetForeignSeriesId(XElement item)
         {
-            var bakaIdString = TryGetNewznabAttribute(item, "bakaid");
+            var foreignSeriesIdString = TryGetNewznabAttribute(item, "gutterid");
 
-            if (!bakaIdString.IsNullOrWhiteSpace() && int.TryParse(bakaIdString, out var bakaId))
+            if (!foreignSeriesIdString.IsNullOrWhiteSpace() && Guid.TryParse(foreignSeriesIdString, out var foreignSeriesId))
             {
-                return bakaId;
+                return foreignSeriesId;
             }
 
-            return 0;
+            return Guid.Empty;
         }
 
         protected IndexerFlags GetFlags(XElement item)
