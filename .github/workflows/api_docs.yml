@@ -38,7 +38,7 @@ jobs:
       - name: Commit API Docs Change
         continue-on-error: true
         run: |
-          git config --global user.email "development@ocularr.tv"
+          git config --global user.email "development@ocularr.ink"
           git config --global user.name "Ocularr"
           git checkout -b api-docs
           git add src

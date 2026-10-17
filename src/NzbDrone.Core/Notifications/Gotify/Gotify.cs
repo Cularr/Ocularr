@@ -111,8 +111,8 @@ namespace NzbDrone.Core.Notifications.Gotify
                     isMarkdown = true;
 
                     sb.AppendLine("");
-                    sb.AppendLine("[Ocularr.tv](https://ocularr.tv)");
-                    payload.SetClickUrl("https://ocularr.tv");
+                    sb.AppendLine("[Ocularr](https://ocularr.ink)");
+                    payload.SetClickUrl("https://ocularr.ink");
                 }
 
                 payload.Message = sb.ToString();
