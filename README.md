@@ -9,17 +9,17 @@ Ocularr is a PVR for Usenet and BitTorrent users. It can monitor multiple RSS fe
 
 ## Getting Started
 
-- [Download/Installation](https://ocularr.tv/#downloads-v3)
+- [Download/Installation](https://ocularr.ink/#downloads-v3)
 - [FAQ](https://wiki.servarr.com/ocularr/faq)
 - [Wiki](https://wiki.servarr.com/Ocularr)
-- [API Documentation](https://ocularr.tv/docs/api)
-- [Donate](https://ocularr.tv/donate)
+- [API Documentation](https://ocularr.ink/docs/api)
+- [Donate](https://ocularr.ink/donate)
 
 ## Support
 
 Note: GitHub Issues are for Bugs and Feature Requests Only
 
-- [Forums](https://forums.ocularr.tv/)
+- [Forums](https://forums.ocularr.ink/)
 - [Discord](https://discord.gg/M6BvZn5)
 - [GitHub - Bugs and Feature Requests Only](https://github.com/Ocularr/Ocularr/issues)
 - [IRC](https://web.libera.chat/?channels=#ocularr)

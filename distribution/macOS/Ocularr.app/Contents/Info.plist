@@ -15,7 +15,7 @@
 	<key>CFBundleIconFile</key>
 	<string>ocularr.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.osx.ocularr.tv</string>
+	<string>com.osx.ocularr.ink</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

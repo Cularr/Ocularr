@@ -3,8 +3,8 @@
 
 #define AppName "Ocularr"
 #define AppPublisher "Team Ocularr"
-#define AppURL "https://ocularr.tv/"
-#define ForumsURL "https://forums.ocularr.tv/"
+#define AppURL "https://ocularr.ink/"
+#define ForumsURL "https://forums.ocularr.ink/"
 #define AppExeName "Ocularr.exe"
 #define BuildNumber "4.0"
 #define BuildNumber GetEnv('OCULARR_VERSION')

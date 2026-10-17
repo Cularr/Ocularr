@@ -191,7 +191,7 @@ apt update && apt install -y $app_prereq
 echo ""
 ARCH=$(dpkg --print-architecture)
 # get arch
-dlbase="https://services.ocularr.tv/v1/download/$branch/latest?version=4&os=linux"
+dlbase="https://system.ocularr.ink/v1/update/$branch/updatefile?os=linux"
 case "$ARCH" in
 "amd64") DLURL="${dlbase}&arch=x64" ;;
 "armhf") DLURL="${dlbase}&arch=arm" ;;

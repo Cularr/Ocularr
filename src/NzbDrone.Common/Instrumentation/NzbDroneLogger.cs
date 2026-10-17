@@ -70,21 +70,6 @@ namespace NzbDrone.Common.Instrumentation
         {
             var dsn = string.Empty;
 
-            /*
-            if (updateClient)
-            {
-                dsn = RuntimeInfo.IsProduction
-                    ? "https://80777986b95f44a1a90d1eb2f3af1e36@sentry.ocularr.tv/11"
-                    : "https://6168f0946aba4e60ac23e469ac08eac5@sentry.ocularr.tv/9";
-            }
-            else
-            {
-                dsn = RuntimeInfo.IsProduction
-                    ? "https://e2adcbe52caf46aeaebb6b1dcdfe10a1@sentry.ocularr.tv/8"
-                    : "https://4ee3580e01d8407c96a7430fbc953512@sentry.ocularr.tv/10";
-            }
-            */
-
             Target target;
             try
             {

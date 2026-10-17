@@ -43,7 +43,7 @@ public class CalendarFeedController : Controller
         var allSeries = _seriesService.GetAllSeries();
         var calendar = new Ical.Net.Calendar
         {
-            ProductId = "-//ocularr.tv//Ocularr//EN"
+            ProductId = "-//ocularr.ink//Ocularr//EN"
         };
 
         var calendarName = "Ocularr Manga Schedule";

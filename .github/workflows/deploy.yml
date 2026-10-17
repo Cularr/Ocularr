@@ -166,7 +166,7 @@ jobs:
           hashes="$hashes ]"
 
           json="{\""branch\"":\""$branch\"", \""version\"":\""$version\"", \""lastCommit\"":\""$lastCommit\"", \""hashes\"":$hashes, \""gitHubRelease\"":true}"
-          url="https://services.ocularr.tv/v1/update"
+          url="https://system.ocularr.ink/v1/update"
 
           echo "Publishing update $version ($branch) to: $url"
           echo "$json"
