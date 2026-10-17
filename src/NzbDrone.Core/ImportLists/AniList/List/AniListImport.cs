@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
@@ -25,8 +26,9 @@ namespace NzbDrone.Core.ImportLists.AniList.List
                     IConfigService configService,
                     IParsingService parsingService,
                     ILocalizationService localizationService,
+                    IOcularrCloudRequestBuilder requestBuilder,
                     Logger logger)
-        : base(netImportRepository, httpClient, importListStatusService, configService, parsingService, localizationService, logger)
+        : base(netImportRepository, httpClient, importListStatusService, configService, parsingService, localizationService, requestBuilder, logger)
         {
         }
 
@@ -36,8 +38,7 @@ namespace NzbDrone.Core.ImportLists.AniList.List
         {
             return new AniListRequestGenerator()
             {
-                Settings = Settings,
-                ClientId = ClientId
+                Settings = Settings
             };
         }
 

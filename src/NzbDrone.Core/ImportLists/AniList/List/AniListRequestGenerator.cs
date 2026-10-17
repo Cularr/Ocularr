@@ -8,7 +8,6 @@ namespace NzbDrone.Core.ImportLists.AniList.List
     public class AniListRequestGenerator : IImportListRequestGenerator
     {
         public AniListSettings Settings { get; set; }
-        public string ClientId { get; set; }
 
         public ImportListPageableRequestChain GetListItems()
         {
