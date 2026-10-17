@@ -22,9 +22,9 @@ namespace NzbDrone.Core.Validation.Paths
                 return true;
             }
 
-            var bakaId = Convert.ToInt32(context.PropertyValue.ToString());
+            var foreignSeriesId = Guid.Parse(context.PropertyValue.ToString());
 
-            return !_seriesService.AllSeriesBakaIds().ContainsValue(bakaId);
+            return !_seriesService.AllSeriesForeignSeriesIds().ContainsValue(foreignSeriesId);
         }
     }
 }

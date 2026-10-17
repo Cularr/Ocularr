@@ -126,14 +126,14 @@ namespace NzbDrone.Core.ImportLists.Rss
 
             var guid = item.TryGetValue("guid");
 
-            if (guid != null && int.TryParse(guid, out var bakaId))
+            if (guid != null && Guid.TryParse(guid, out var foreignSeriesId))
             {
-                info.BakaId = bakaId;
+                info.ForeignSeriesId = foreignSeriesId;
             }
 
-            if (info.BakaId == 0)
+            if (info.ForeignSeriesId == Guid.Empty)
             {
-                throw new UnsupportedFeedException("Each item in the RSS feed must have a guid element with a BAKA ID");
+                throw new UnsupportedFeedException("Each item in the RSS feed must have a guid element with a Gutter ID");
             }
 
             return info;

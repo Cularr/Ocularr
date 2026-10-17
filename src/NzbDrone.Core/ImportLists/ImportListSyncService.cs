@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -133,7 +134,7 @@ namespace NzbDrone.Core.ImportLists
             var listExclusions = _importListExclusionService.All();
             var importLists = _importListFactory.All();
 
-            var existingSeriesIds = _seriesService.AllSeriesBakaIds();
+            var existingSeriesIds = _seriesService.AllSeriesForeignSeriesIds();
 
             var existingSeriesToUpdate = new Dictionary<int, HashSet<int>>();
 
@@ -150,34 +151,34 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                if (item.BakaId == 0)
+                if (item.ForeignSeriesId == Guid.Empty)
                 {
-                    _logger.Debug("[{0}] Rejected, unable to find BAKA ID", item.Title);
+                    _logger.Debug("[{0}] Rejected, unable to find Gutter ID", item.Title);
                     continue;
                 }
 
                 // Check to see if series excluded
-                var excludedSeries = listExclusions.SingleOrDefault(s => s.BakaId == item.BakaId);
+                var excludedSeries = listExclusions.SingleOrDefault(s => s.ForeignSeriesId == item.ForeignSeriesId);
 
                 if (excludedSeries != null)
                 {
-                    _logger.Debug("{0} [{1}] Rejected due to list exclusion", item.BakaId, item.Title);
+                    _logger.Debug("{0} [{1}] Rejected due to list exclusion", item.ForeignSeriesId, item.Title);
                     continue;
                 }
 
                 // Break if Series Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
-                var existingSeriesId = existingSeriesIds.FirstOrDefault(x => x.Value == item.BakaId).Key;
+                var existingSeriesId = existingSeriesIds.FirstOrDefault(x => x.Value == item.ForeignSeriesId).Key;
 
                 if (existingSeriesId > 0)
                 {
                     QueueTagsOnPendingSeries(importList, existingSeriesToUpdate, existingSeriesId);
 
-                    _logger.Debug("{0} [{1}] Rejected, series exists in database", item.BakaId, item.Title);
+                    _logger.Debug("{0} [{1}] Rejected, series exists in database", item.ForeignSeriesId, item.Title);
                     continue;
                 }
 
                 // search the existing seriesToAdd queue to see if we already have the series queued to insert
-                var pendingSeries = seriesToAdd.FirstOrDefault(s => s.BakaId == item.BakaId);
+                var pendingSeries = seriesToAdd.FirstOrDefault(s => s.ForeignSeriesId == item.ForeignSeriesId);
 
                 // Append Series if not already in DB or already on add list
                 if (pendingSeries == null)
@@ -187,7 +188,7 @@ namespace NzbDrone.Core.ImportLists
 
                     seriesToAdd.Add(new Series
                     {
-                        BakaId = item.BakaId,
+                        ForeignSeriesId = item.ForeignSeriesId,
                         Title = item.Title,
                         Year = item.Year,
                         Monitored = monitored,
@@ -263,7 +264,7 @@ namespace NzbDrone.Core.ImportLists
 
                 if (currentTagsCount != series.Tags.Count)
                 {
-                    _logger.Debug("{0} [{1}] tagged existing series", series.BakaId, series.Title);
+                    _logger.Debug("{0} [{1}] tagged existing series", series.ForeignSeriesId, series.Title);
                     seriesWithUpdatedTags.Add(series);
                 }
             }
@@ -325,7 +326,7 @@ namespace NzbDrone.Core.ImportLists
 
                 series.Tags.ExceptWith(tagsToRemove);
 
-                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", series.BakaId, series.Title);
+                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", series.ForeignSeriesId, series.Title);
                 seriesWithUpdatedTags.Add(series);
             }
 
@@ -341,7 +342,7 @@ namespace NzbDrone.Core.ImportLists
 
         private static bool IsSeriesOnList(Series series, IEnumerable<ImportListItemInfo> listItems)
         {
-            return listItems.Any(l => l.BakaId > 0 && l.BakaId == series.BakaId);
+            return listItems.Any(l => l.ForeignSeriesId != Guid.Empty && l.ForeignSeriesId == series.ForeignSeriesId);
         }
 
         public void Execute(ImportListSyncCommand message)

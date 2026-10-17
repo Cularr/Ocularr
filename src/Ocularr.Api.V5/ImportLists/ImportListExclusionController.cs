@@ -21,7 +21,7 @@ public class ImportListExclusionController : RestController<ImportListExclusionR
     {
         _importListExclusionService = importListExclusionService;
 
-        SharedValidator.RuleFor(c => c.BakaId).Cascade(CascadeMode.Stop)
+        SharedValidator.RuleFor(c => c.ForeignSeriesId).Cascade(CascadeMode.Stop)
             .NotEmpty()
             .SetValidator(importListExclusionExistsValidator);
 
@@ -43,7 +43,7 @@ public class ImportListExclusionController : RestController<ImportListExclusionR
             {
                 "id",
                 "title",
-                "bakaId"
+                "foreignSeriesId"
             },
             "id",
             SortDirection.Descending);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -25,19 +26,19 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var existing = Builder<ImportListItemInfo>.CreateListOfSize(2)
                 .All()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .TheFirst(1)
-                .With(s => s.BakaId = 6)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006"))
                 .TheNext(1)
-                .With(s => s.BakaId = 7)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"))
                 .Build().ToList();
 
             var newItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 5)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000005"))
                 .Build();
 
             var updatedItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 6)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006"))
                 .Build();
 
             GivenExisting(existing);
@@ -48,13 +49,13 @@ namespace NzbDrone.Core.Test.ImportListTests
             numDeleted.Should().Be(1);
 
             Mocker.GetMock<IImportListItemRepository>()
-                .Verify(v => v.InsertMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].BakaId == newItem.BakaId)), Times.Once());
+                .Verify(v => v.InsertMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].ForeignSeriesId == newItem.ForeignSeriesId)), Times.Once());
 
             Mocker.GetMock<IImportListItemRepository>()
-                .Verify(v => v.UpdateMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].BakaId == updatedItem.BakaId)), Times.Once());
+                .Verify(v => v.UpdateMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].ForeignSeriesId == updatedItem.ForeignSeriesId)), Times.Once());
 
             Mocker.GetMock<IImportListItemRepository>()
-                .Verify(v => v.DeleteMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].BakaId != newItem.BakaId && s[0].BakaId != updatedItem.BakaId)), Times.Once());
+                .Verify(v => v.DeleteMany(It.Is<List<ImportListItemInfo>>(s => s.Count == 1 && s[0].ForeignSeriesId != newItem.ForeignSeriesId && s[0].ForeignSeriesId != updatedItem.ForeignSeriesId)), Times.Once());
         }
 
         [Test]
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var existing = Builder<ImportListItemInfo>.CreateListOfSize(2)
                 .All()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink>())
                 .TheFirst(1)
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "IMDb", ExternalId = "6" } })
@@ -71,12 +72,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Build().ToList();
 
             var newItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "IMDb", ExternalId = "5" } })
                 .Build();
 
             var updatedItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "IMDb", ExternalId = "6" } })
                 .Build();
 
@@ -102,7 +103,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var existing = Builder<ImportListItemInfo>.CreateListOfSize(2)
                 .All()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink>())
                 .TheFirst(1)
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "6" } })
@@ -111,12 +112,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Build().ToList();
 
             var newItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "5" } })
                 .Build();
 
             var updatedItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "6" } })
                 .Build();
 
@@ -142,7 +143,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var existing = Builder<ImportListItemInfo>.CreateListOfSize(2)
                 .All()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink>())
                 .TheFirst(1)
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "6" } })
@@ -151,12 +152,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Build().ToList();
 
             var newItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "5" } })
                 .Build();
 
             var updatedItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "6" } })
                 .Build();
 
@@ -182,7 +183,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var existing = Builder<ImportListItemInfo>.CreateListOfSize(2)
                 .All()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink>())
                 .TheFirst(1)
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "AniList", ExternalId = "6" } })
@@ -191,12 +192,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Build().ToList();
 
             var newItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "AniList", ExternalId = "5" } })
                 .Build();
 
             var updatedItem = Builder<ImportListItemInfo>.CreateNew()
-                .With(s => s.BakaId = 0)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000"))
                 .With(s => s.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "AniList", ExternalId = "6" } })
                 .Build();
 

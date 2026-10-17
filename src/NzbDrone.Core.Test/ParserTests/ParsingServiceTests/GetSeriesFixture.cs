@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using Moq;
@@ -59,7 +60,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_parse_concatenated_title()
         {
-            var series = new Series { Id = 7, BakaId = 100 };
+            var series = new Series { Id = 7, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000100") };
             Mocker.GetMock<ISeriesService>().Setup(v => v.FindByTitle("Welcome")).Returns(series);
             Mocker.GetMock<ISeriesService>().Setup(v => v.GetSeries(7)).Returns(series);
             Mocker.GetMock<IAlternativeTitleService>().Setup(v => v.FindSeriesIdsByCleanTitles(new List<string> { "mairimashita" })).Returns(new List<int> { 7 });
@@ -67,7 +68,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var result = Subject.GetSeries("Welcome (Mairimashita).v01.Ch.001.Retail.HD-Viva");
 
             result.Should().NotBeNull();
-            result.BakaId.Should().Be(100);
+            result.ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000100"));
         }
     }
 }

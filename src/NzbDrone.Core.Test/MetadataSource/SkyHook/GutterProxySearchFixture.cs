@@ -99,6 +99,11 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [TestCase("bakaid: 0")]
         [TestCase("bakaid: -12")]
         [TestCase("bakaid:999999999")]
+        [TestCase("gutterid:")]
+        [TestCase("gutterid: 99999999999999999999")]
+        [TestCase("gutterid: 0")]
+        [TestCase("gutterid: -12")]
+        [TestCase("gutterid:00000000-0000-0000-0000-000999999999")]
         [TestCase("adjalkwdjkalwdjklawjdlKAJD")]
         public void no_search_result(string term)
         {
@@ -108,22 +113,22 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             ExceptionVerification.IgnoreWarns();
         }
 
-        [TestCase("bakaid:725")]
+        [TestCase("gutterid:00000000-0000-0000-0000-000000000725")]
         [TestCase("ONE PUNCH MAN")]
         public void should_return_existing_series_if_found(string term)
         {
-            const int bakaId = 725;
+            var foreignSeriesId = new Guid("00000000-0000-0000-0000-000000000725");
             var existingSeries = new Series
             {
-                BakaId = bakaId
+                ForeignSeriesId = foreignSeriesId
             };
 
-            Mocker.GetMock<ISeriesService>().Setup(c => c.FindByBakaId(bakaId)).Returns(existingSeries);
+            Mocker.GetMock<ISeriesService>().Setup(c => c.FindByForeignSeriesId(foreignSeriesId)).Returns(existingSeries);
 
-            var result = Subject.SearchForNewSeries("bakaid: " + bakaId, Language.English);
+            var result = Subject.SearchForNewSeries("gutterid: " + foreignSeriesId, Language.English);
 
             result.Should().Contain(existingSeries);
-            result.Should().ContainSingle(c => c.BakaId == bakaId);
+            result.Should().ContainSingle(c => c.ForeignSeriesId == foreignSeriesId);
         }
     }
 }

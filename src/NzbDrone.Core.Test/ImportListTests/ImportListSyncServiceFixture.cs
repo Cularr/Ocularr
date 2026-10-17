@@ -44,23 +44,23 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _existingSeries = Builder<Series>.CreateListOfSize(3)
                 .TheFirst(1)
-                .With(s => s.BakaId = 6)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006"))
                 .With(s => s.Monitored = true)
                 .TheNext(1)
-                .With(s => s.BakaId = 7)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"))
                 .With(s => s.Monitored = true)
                 .TheNext(1)
-                .With(s => s.BakaId = 8)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000008"))
                 .With(s => s.Monitored = true)
                 .Build().ToList();
 
             _list2Series = Builder<ImportListItemInfo>.CreateListOfSize(3)
                 .TheFirst(1)
-                .With(s => s.BakaId = 6)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006"))
                 .TheNext(1)
-                .With(s => s.BakaId = 7)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"))
                 .TheNext(1)
-                .With(s => s.BakaId = 8)
+                .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000008"))
                 .Build().ToList();
 
             _importListFetch = new ImportListFetchResult(_list1Series, false);
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Test.ImportListTests
             var mockImportList = new Mock<IImportList>();
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(v => v.AllSeriesBakaIds())
-                  .Returns(new Dictionary<int, int>());
+                  .Setup(v => v.AllSeriesForeignSeriesIds())
+                  .Returns(new Dictionary<int, Guid>());
 
             Mocker.GetMock<ISeriesService>()
                 .Setup(v => v.GetAllSeries())
@@ -125,16 +125,16 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Returns((List<int> ids) => _storedListItems.Where(i => ids.Contains(i.ImportListId)).ToList());
         }
 
-        private void WithBakaId()
+        private void WithForeignSeriesId()
         {
-            _list1Series.First().BakaId = 81189;
+            _list1Series.First().ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189");
         }
 
         private void WithExistingSeries()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(v => v.AllSeriesBakaIds())
-                  .Returns(new Dictionary<int, int> { { 1, _list1Series.First().BakaId } });
+                  .Setup(v => v.AllSeriesForeignSeriesIds())
+                  .Returns(new Dictionary<int, Guid> { { 1, _list1Series.First().ForeignSeriesId } });
         }
 
         private void WithExcludedSeries()
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                     {
                       new ImportListExclusion
                         {
-                          BakaId = _list1Series.First().BakaId
+                          ForeignSeriesId = _list1Series.First().ForeignSeriesId
                         }
                     });
         }
@@ -178,9 +178,9 @@ namespace NzbDrone.Core.Test.ImportListTests
             });
         }
 
-        private void WithStoredListItems(int listId, params int[] bakaIds)
+        private void WithStoredListItems(int listId, params Guid[] foreignSeriesIds)
         {
-            var items = bakaIds.Select(id => new ImportListItemInfo { ImportListId = listId, BakaId = id }).ToList();
+            var items = foreignSeriesIds.Select(id => new ImportListItemInfo { ImportListId = listId, ForeignSeriesId = id }).ToList();
 
             _storedListItems.AddRange(items);
         }
@@ -190,10 +190,10 @@ namespace NzbDrone.Core.Test.ImportListTests
             _existingSeries.ForEach(s => s.Tags = new HashSet<int> { tagId });
         }
 
-        private void VerifyRemovedTag(int tagId, params int[] bakaIds)
+        private void VerifyRemovedTag(int tagId, params Guid[] foreignSeriesIds)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateTags(It.Is<List<Series>>(x => x.Select(s => s.BakaId).OrderBy(i => i).SequenceEqual(bakaIds.OrderBy(i => i)) && x.All(s => !s.Tags.Contains(tagId)))), Times.Once());
+                  .Verify(v => v.UpdateTags(It.Is<List<Series>>(x => x.Select(s => s.ForeignSeriesId).OrderBy(i => i).SequenceEqual(foreignSeriesIds.OrderBy(i => i)) && x.All(s => !s.Tags.Contains(tagId)))), Times.Once());
         }
 
         private void VerifyNoTagsRemoved()
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_clean_library_if_lists_have_not_removed_any_items()
         {
-            _importListFetch.Series = _existingSeries.Select(x => new ImportListItemInfo() { BakaId = x.BakaId }).ToList();
+            _importListFetch.Series = _existingSeries.Select(x => new ImportListItemInfo() { ForeignSeriesId = x.ForeignSeriesId }).ToList();
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true, pendingRemovals: false);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
@@ -334,7 +334,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].BakaId = _existingSeries[i].BakaId;
+                importListItems[i].ForeignSeriesId = _existingSeries[i].ForeignSeriesId;
             }
 
             Subject.Execute(_commandAll);
@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].BakaId = _existingSeries[i].BakaId;
+                importListItems[i].ForeignSeriesId = _existingSeries[i].ForeignSeriesId;
             }
 
             Subject.Execute(_commandAll);
@@ -400,7 +400,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_add_new_series_from_single_list_to_library()
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-            WithBakaId();
+            WithForeignSeriesId();
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.Disabled);
 
@@ -417,7 +417,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             _importListFetch.Series.AddRange(_list2Series);
 
-            WithBakaId();
+            WithForeignSeriesId();
             WithList(1, true);
             WithList(2, true);
 
@@ -436,7 +436,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             _importListFetch.Series.AddRange(_list2Series);
 
-            WithBakaId();
+            WithForeignSeriesId();
             WithList(1, true);
             WithList(2, false);
 
@@ -454,7 +454,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list2Series.ForEach(m => m.ImportListId = 2);
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             _importListFetch.Series.AddRange(_list2Series);
-            _importListFetch.Series[0].BakaId = 6;
+            _importListFetch.Series[0].ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006");
 
             WithList(1, true);
             WithList(2, true);
@@ -473,7 +473,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list2Series.ForEach(m => m.ImportListId = 2);
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             _importListFetch.Series.AddRange(_list2Series);
-            _importListFetch.Series[0].BakaId = _list2Series[0].BakaId;
+            _importListFetch.Series[0].ForeignSeriesId = _list2Series[0].ForeignSeriesId;
 
             WithList(1, true);
             WithList(2, true);
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddSeriesService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Series>>(s => s.Single(x => x.BakaId == _list2Series[0].BakaId).Tags.SetEquals(new[] { 1, 2 })), true), Times.Once());
+                  .Verify(v => v.AddSeries(It.Is<List<Series>>(s => s.Single(x => x.ForeignSeriesId == _list2Series[0].ForeignSeriesId).Tags.SetEquals(new[] { 1, 2 })), true), Times.Once());
             Mocker.GetMock<IImportListFactory>().Object.Get(1).Tags.Should().BeEquivalentTo(new[] { 1 });
         }
 
@@ -494,7 +494,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<ISearchForNewSeries>()
@@ -506,7 +506,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             WithExistingSeries();
 
             Subject.Execute(_commandAll);
@@ -521,7 +521,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             WithMonitorType(monitor);
 
             Subject.Execute(_commandAll);
@@ -535,7 +535,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             WithExcludedSeries();
 
             Subject.Execute(_commandAll);
@@ -587,12 +587,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_not_tag_existing_series_if_tag_existing_disabled()
         {
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(v => v.AllSeriesBakaIds())
-                  .Returns(new Dictionary<int, int> { { 5, 81189 } });
+                  .Setup(v => v.AllSeriesForeignSeriesIds())
+                  .Returns(new Dictionary<int, Guid> { { 5, new Guid("00000000-0000-0000-0000-000000081189") } });
 
             Subject.Execute(_commandAll);
 
@@ -607,15 +607,15 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_tag_existing_series_if_existing_series_tags_add()
         {
             WithList(1, true);
-            WithBakaId();
+            WithForeignSeriesId();
             WithTagExisting(TagExistingType.Add, 1);
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
-            var existing = new Series { Id = 5, BakaId = 81189 };
+            var existing = new Series { Id = 5, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189") };
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(v => v.AllSeriesBakaIds())
-                  .Returns(new Dictionary<int, int> { { 5, 81189 } });
+                  .Setup(v => v.AllSeriesForeignSeriesIds())
+                  .Returns(new Dictionary<int, Guid> { { 5, new Guid("00000000-0000-0000-0000-000000081189") } });
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(v => v.GetSeries(It.IsAny<IEnumerable<int>>()))
@@ -633,12 +633,12 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithList(1, true);
             WithTagExisting(TagExistingType.Sync, 1);
             WithExistingSeriesTagged(1);
-            WithStoredListItems(1, 6);
+            WithStoredListItems(1, new Guid("00000000-0000-0000-0000-000000000006"));
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
-            VerifyRemovedTag(1, 7, 8);
+            VerifyRemovedTag(1, new Guid("00000000-0000-0000-0000-000000000007"), new Guid("00000000-0000-0000-0000-000000000008"));
         }
 
         [Test]
@@ -647,7 +647,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithList(1, true);
             WithTagExisting(TagExistingType.Add, 1);
             WithExistingSeriesTagged(1);
-            WithStoredListItems(1, 6);
+            WithStoredListItems(1, new Guid("00000000-0000-0000-0000-000000000006"));
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
@@ -663,13 +663,13 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithTagExisting(TagExistingType.Sync, 1);
             (_importLists[1].Definition as ImportListDefinition).TagExisting = TagExistingType.None;
             WithExistingSeriesTagged(1);
-            WithStoredListItems(1, 6);
-            WithStoredListItems(2, 7);
+            WithStoredListItems(1, new Guid("00000000-0000-0000-0000-000000000006"));
+            WithStoredListItems(2, new Guid("00000000-0000-0000-0000-000000000007"));
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
-            VerifyRemovedTag(1, 8);
+            VerifyRemovedTag(1, new Guid("00000000-0000-0000-0000-000000000008"));
         }
 
         [Test]
@@ -679,7 +679,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithList(2, true, disabledTill: DateTime.UtcNow.AddHours(1));
             WithTagExisting(TagExistingType.Sync, 1);
             WithExistingSeriesTagged(1);
-            WithStoredListItems(1, 6);
+            WithStoredListItems(1, new Guid("00000000-0000-0000-0000-000000000006"));
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);

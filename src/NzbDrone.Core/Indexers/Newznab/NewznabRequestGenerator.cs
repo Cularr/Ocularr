@@ -78,14 +78,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        private bool SupportsBakaSearch
+        private bool SupportsGutterSearch
         {
             get
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
                 return capabilities.SupportedComicSearchParameters != null &&
-                       capabilities.SupportedComicSearchParameters.Contains("bakaId");
+                       capabilities.SupportedComicSearchParameters.Contains("gutterid");
             }
         }
 
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             get
             {
-                return SupportsBakaSearch || SupportsMalSearch || SupportsAniListSearch || SupportsMangaUpdatesSearch;
+                return SupportsGutterSearch || SupportsMalSearch || SupportsAniListSearch || SupportsMangaUpdatesSearch;
             }
         }
 
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, bakaId, malid, anilistid, mangaupdatesid parameters, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Standard series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -256,7 +256,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, bakaId, malid, anilistid, mangaupdatesid parameters, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Standard series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -289,7 +289,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, bakaId, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -322,7 +322,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, bakaId, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -468,7 +468,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
         private void AddComicIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
         {
-            var includeBakaSearch = SupportsBakaSearch && searchCriteria.Series.BakaId > 0;
+            var includeGutterSearch = SupportsGutterSearch && searchCriteria.Series.ForeignSeriesId != Guid.Empty;
             var malId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MyAnimeList")?.ExternalId;
             var aniListId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "AniList")?.ExternalId;
             var mangaUpdatesId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MangaUpdates")?.ExternalId;
@@ -476,13 +476,13 @@ namespace NzbDrone.Core.Indexers.Newznab
             var includeAniListSearch = SupportsAniListSearch && aniListId.IsNotNullOrWhiteSpace();
             var includeMangaUpdatesSearch = SupportsMangaUpdatesSearch && mangaUpdatesId.IsNotNullOrWhiteSpace();
 
-            if (SupportsAggregatedIdSearch && (includeBakaSearch || includeMalSearch || includeAniListSearch || includeMangaUpdatesSearch))
+            if (SupportsAggregatedIdSearch && (includeGutterSearch || includeMalSearch || includeAniListSearch || includeMangaUpdatesSearch))
             {
                 var ids = "";
 
-                if (includeBakaSearch)
+                if (includeGutterSearch)
                 {
-                    ids += "&bakaId=" + searchCriteria.Series.BakaId;
+                    ids += "&gutterid=" + searchCriteria.Series.ForeignSeriesId;
                 }
 
                 if (includeMalSearch)
@@ -504,12 +504,12 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
             else
             {
-                if (includeBakaSearch)
+                if (includeGutterSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&bakaId={searchCriteria.Series.BakaId}{parameters}"));
+                        $"&gutterid={searchCriteria.Series.ForeignSeriesId}{parameters}"));
                 }
                 else if (includeMalSearch)
                 {

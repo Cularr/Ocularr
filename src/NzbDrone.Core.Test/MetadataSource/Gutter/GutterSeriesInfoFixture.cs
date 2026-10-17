@@ -35,12 +35,24 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_parse_year_only_last_released()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": 1, ""title"": ""Series"", ""firstReleased"": ""2020"", ""lastReleased"": ""2024"" }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""firstReleased"": ""2020"", ""lastReleased"": ""2024"" }");
 
-            var series = Subject.GetSeriesInfo(1, Language.English).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
 
             series.FirstReleased.Should().Be(new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
             series.LastReleased.Should().Be(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        }
+
+        [Test]
+        public void should_parse_month_only_released()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""firstReleased"": ""1977-12"", ""lastReleased"": ""1984-03"" }");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
+
+            series.FirstReleased.Should().Be(new DateTime(1977, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+            series.LastReleased.Should().Be(new DateTime(1984, 3, 1, 0, 0, 0, DateTimeKind.Utc));
+            series.Year.Should().Be(1977);
         }
 
         [Test]
@@ -49,9 +61,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             var oldId = Guid.NewGuid();
             var newId = Guid.NewGuid();
 
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": 1, ""title"": ""Series"", ""worksStatus"": ""stale"", ""workReplacements"": [ {{ ""oldId"": ""{oldId}"", ""newId"": ""{newId}"" }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""worksStatus"": ""stale"", ""workReplacements"": [ {{ ""oldId"": ""{oldId}"", ""newId"": ""{newId}"" }} ] }}");
 
-            var info = Subject.GetSeriesInfo(1, Language.English);
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
             info.WorkReplacements.Should().Equal(new NzbDrone.Core.MetadataSource.WorkReplacement(oldId, newId));
             info.WorksStale.Should().BeTrue();
@@ -60,13 +72,51 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_keep_overview_only_translation()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": 1, ""title"": ""Series"", ""translations"": [ { ""language"": ""en"", ""title"": null, ""overview"": ""An overview."" } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""translations"": [ { ""language"": ""en"", ""title"": null, ""overview"": ""An overview."" } ] }");
 
-            var translation = Subject.GetSeriesInfo(1, Language.English).Translations.Single();
+            var translation = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Translations.Single();
 
             translation.Language.Should().Be(Language.English);
             translation.Title.Should().BeNull();
             translation.Overview.Should().Be("An overview.");
+        }
+
+        [TestCase("baka:4088")]
+        [TestCase("bakaid: 4088 ")]
+        [TestCase("mb:4088")]
+        [TestCase("mbid:4088")]
+        [TestCase("MangaBaka:4088")]
+        [TestCase("mangabakaid:4088")]
+        public void should_look_up_baka_id_by_mangabaka_prefix(string term)
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000004088"", ""title"": ""One Punch-Man"" }");
+
+            Subject.SearchForNewSeries(term, Language.English).Should().ContainSingle(s => s.Title == "One Punch-Man");
+
+            Mocker.GetMock<IHttpClient>()
+                  .Verify(v => v.Get(It.Is<HttpRequest>(r => r.Url.FullUri.Contains("series/MangaBaka/4088")), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Once());
+        }
+
+        [Test]
+        public void should_throw_when_baka_id_lookup_returns_invalid_response()
+        {
+            GivenResponse(HttpStatusCode.OK, "not json");
+
+            Assert.Throws<GutterException>(() => Subject.SearchForNewSeries("baka:4088", Language.English));
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [TestCase("bakaid:")]
+        [TestCase("mb:")]
+        [TestCase("mangabaka: abc")]
+        [TestCase("bakaid: 0")]
+        [TestCase("bakaid: -12")]
+        [TestCase("bakaid: 99999999999999999999")]
+        public void should_not_look_up_invalid_baka_id(string term)
+        {
+            Subject.SearchForNewSeries(term, Language.English).Should().BeEmpty();
+
+            Mocker.GetMock<IHttpClient>().VerifyNoOtherCalls();
         }
 
         [Test]

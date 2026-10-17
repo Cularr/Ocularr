@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Messaging.Events;
@@ -45,7 +46,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
 
                 existingItem.Title = item.Title;
                 existingItem.Year = item.Year;
-                existingItem.BakaId = item.BakaId;
+                existingItem.ForeignSeriesId = item.ForeignSeriesId;
                 existingItem.ExternalLinks = item.ExternalLinks;
                 existingItem.ReleaseDate = item.ReleaseDate;
             });
@@ -77,7 +78,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
         {
             return existingItems.FirstOrDefault(e =>
             {
-                if (e.BakaId > 0 && item.BakaId > 0 && e.BakaId == item.BakaId)
+                if (e.ForeignSeriesId != Guid.Empty && item.ForeignSeriesId != Guid.Empty && e.ForeignSeriesId == item.ForeignSeriesId)
                 {
                     return true;
                 }

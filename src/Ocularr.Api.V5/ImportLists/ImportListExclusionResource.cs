@@ -5,7 +5,7 @@ namespace Ocularr.Api.V5.ImportLists;
 
 public class ImportListExclusionResource : RestResource
 {
-    public int BakaId { get; set; }
+    public Guid ForeignSeriesId { get; set; }
     public string? Title { get; set; }
 }
 
@@ -16,7 +16,7 @@ public static class ImportListExclusionResourceMapper
         return new ImportListExclusionResource
         {
             Id = model.Id,
-            BakaId = model.BakaId,
+            ForeignSeriesId = model.ForeignSeriesId,
             Title = model.Title,
         };
     }
@@ -26,7 +26,7 @@ public static class ImportListExclusionResourceMapper
         return new ImportListExclusion
         {
             Id = resource.Id,
-            BakaId = resource.BakaId,
+            ForeignSeriesId = resource.ForeignSeriesId,
             Title = resource.Title
         };
     }

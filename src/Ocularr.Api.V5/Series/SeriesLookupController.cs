@@ -67,7 +67,7 @@ public class SeriesLookupController : Controller
             resource.Folder = _fileNameBuilder.GetSeriesFolder(currentSeries);
             resource.Folders = [];
             resource.Statistics = new SeriesStatistics().ToResource(resource.Volumes);
-            resource.IsExcluded = _importListExclusionService.FindByBakaId(currentSeries.BakaId) is not null;
+            resource.IsExcluded = _importListExclusionService.FindByForeignSeriesId(currentSeries.ForeignSeriesId) is not null;
 
             foreach (var translation in currentSeries.Translations.Where(t => t.Title.IsNotNullOrWhiteSpace()))
             {

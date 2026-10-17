@@ -43,8 +43,8 @@ namespace NzbDrone.Core.ImportLists.Custom
                 {
                     series.Add(new ImportListItemInfo
                     {
-                        Title = item.Title.IsNullOrWhiteSpace() ? $"BakaId: {item.BakaId}" : item.Title,
-                        BakaId = item.BakaId
+                        Title = item.Title.IsNullOrWhiteSpace() ? $"ForeignSeriesId: {item.ForeignSeriesId}" : item.Title,
+                        ForeignSeriesId = item.ForeignSeriesId
                     });
                 }
 

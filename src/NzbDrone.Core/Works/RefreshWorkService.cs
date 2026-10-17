@@ -324,7 +324,7 @@ namespace NzbDrone.Core.Works
 
             if (hasExisting)
             {
-                _logger.Warn("Series {0} ({1}) had {2} old works appear, please check monitored status.", series.BakaId, series.Title, oldWorks.Count);
+                _logger.Warn("Series {0} ({1}) had {2} old works appear, please check monitored status.", series.ForeignSeriesId, series.Title, oldWorks.Count);
                 return;
             }
 
@@ -334,7 +334,7 @@ namespace NzbDrone.Core.Works
             released.ForEach(w => w.Monitored = false);
             _workRepository.SetMonitored(released.Select(w => w.Id), false);
 
-            _logger.Warn("Series {0} ({1}) had {2} old works appear, unmonitored released works to prevent unexpected downloads.", series.BakaId, series.Title, oldWorks.Count);
+            _logger.Warn("Series {0} ({1}) had {2} old works appear, unmonitored released works to prevent unexpected downloads.", series.ForeignSeriesId, series.Title, oldWorks.Count);
         }
 
         private void MonitorAddedByVolume(List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)

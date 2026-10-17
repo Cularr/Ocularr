@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
                 .Returns(() => CreateRemoteWork());
 
             Mocker.GetMock<IHttpClient>()

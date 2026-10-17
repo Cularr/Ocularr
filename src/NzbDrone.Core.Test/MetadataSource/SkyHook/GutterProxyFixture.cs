@@ -41,13 +41,13 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             InvokeMapSeriesType(input).Should().Be(expected);
         }
 
-        [TestCase(7423, "MY HERO ACADEMIA")]
-        [TestCase(270, "NARUTO")]
-        [TestCase(3397, "Solo Leveling")]
-        [TestCase(5072, "The Promised Neverland")]
-        public void should_be_able_to_get_series_detail(int bakaId, string title)
+        [TestCase("00000000-0000-0000-0000-000000007423", "MY HERO ACADEMIA")]
+        [TestCase("00000000-0000-0000-0000-000000000270", "NARUTO")]
+        [TestCase("00000000-0000-0000-0000-000000003397", "Solo Leveling")]
+        [TestCase("00000000-0000-0000-0000-000000005072", "The Promised Neverland")]
+        public void should_be_able_to_get_series_detail(string foreignSeriesId, string title)
         {
-            var details = Subject.GetSeriesInfo(bakaId, Language.English);
+            var details = Subject.GetSeriesInfo(new Guid(foreignSeriesId), Language.English);
 
             ValidateSeries(details.Series);
             ValidateWorks(details.Works);
@@ -58,13 +58,13 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [Test]
         public void getting_details_of_invalid_series()
         {
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue, Language.English));
+            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-002147483647"), Language.English));
         }
 
         [Test]
         public void should_not_have_period_at_start_of_title_slug()
         {
-            var details = Subject.GetSeriesInfo(27419, Language.English);
+            var details = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000027419"), Language.English);
 
             details.Series.TitleSlug.Should().Be("hack-Link");
         }
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.Should().NotBeNull();
             series.Title.Should().NotBeNullOrWhiteSpace();
             series.CleanTitle.Should().Be(Parser.Parser.CleanSeriesTitle(series.Title));
-            series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.BakaId));
+            series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.ForeignSeriesId));
             series.Overview.Should().NotBeNullOrWhiteSpace();
             series.ReleaseSchedule.Should().BeDefined();
             series.FirstReleased.Should().HaveValue();
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.TitleSlug.Should().NotBeNullOrWhiteSpace();
 
             // series.TvRageId.Should().BeGreaterThan(0);
-            series.BakaId.Should().BeGreaterThan(0);
+            series.ForeignSeriesId.Should().NotBeEmpty();
         }
 
         private void ValidateWorks(List<Work> works)

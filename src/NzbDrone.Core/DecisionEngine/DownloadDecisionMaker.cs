@@ -76,7 +76,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedWorkInfo == null || parsedWorkInfo.IsPossibleSpecialChapter)
                     {
-                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, report.Title, report.BakaId, searchCriteria);
+                        var specialChapterInfo = _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, report.Title, report.ForeignSeriesId, searchCriteria);
 
                         if (specialChapterInfo != null)
                         {
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedWorkInfo != null && !parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteWork = _parsingService.Map(parsedWorkInfo, report.BakaId, searchCriteria, report.ExternalIds);
+                        var remoteWork = _parsingService.Map(parsedWorkInfo, report.ForeignSeriesId, searchCriteria, report.ExternalIds);
                         remoteWork.Release = report;
                         remoteWork.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 

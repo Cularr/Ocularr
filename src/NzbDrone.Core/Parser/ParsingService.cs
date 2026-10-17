@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -16,11 +17,11 @@ namespace NzbDrone.Core.Parser
     public interface IParsingService
     {
         Series GetSeries(string title);
-        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds);
         List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series);
-        ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
+        ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series);
     }
 
@@ -298,9 +299,9 @@ namespace NzbDrone.Core.Parser
         {
             var year = parsedWorkInfo.SeriesTitleInfo.Year;
             Series foundSeries = null;
-            int? foundBakaId = null;
+            Guid? foundForeignSeriesId = null;
 
-            // Match each title individually, they must all resolve to the same bakaid
+            // Match each title individually, they must all resolve to the same gutterid
             foreach (var title in parsedWorkInfo.SeriesTitleInfo.AllTitles)
             {
                 Series series = null;
@@ -323,17 +324,17 @@ namespace NzbDrone.Core.Parser
 
                 series ??= FindByAlternativeTitle(title);
 
-                var bakaId = series?.BakaId;
+                var foreignSeriesId = series?.ForeignSeriesId;
 
-                if (!bakaId.HasValue)
+                if (!foreignSeriesId.HasValue)
                 {
                     _logger.Trace("Title {0} not matching any series.", title);
                     continue;
                 }
 
-                if (foundBakaId.HasValue && bakaId != foundBakaId)
+                if (foundForeignSeriesId.HasValue && foreignSeriesId != foundForeignSeriesId)
                 {
-                    _logger.Trace("Title {0} both matches bakaid {1} and {2}, no series selected.", parsedWorkInfo.SeriesTitle, foundBakaId, bakaId);
+                    _logger.Trace("Title {0} both matches gutterid {1} and {2}, no series selected.", parsedWorkInfo.SeriesTitle, foundForeignSeriesId, foreignSeriesId);
                     return null;
                 }
 
@@ -342,12 +343,12 @@ namespace NzbDrone.Core.Parser
                     foundSeries = series;
                 }
 
-                foundBakaId = bakaId;
+                foundForeignSeriesId = foreignSeriesId;
             }
 
-            if (foundSeries == null && foundBakaId.HasValue)
+            if (foundSeries == null && foundForeignSeriesId.HasValue)
             {
-                foundSeries = _seriesService.FindByBakaId(foundBakaId.Value);
+                foundSeries = _seriesService.FindByForeignSeriesId(foundForeignSeriesId.Value);
             }
 
             return foundSeries;
@@ -386,14 +387,14 @@ namespace NzbDrone.Core.Parser
             return titleMatch ?? _seriesService.GetSeries(seriesIds.First());
         }
 
-        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
         {
-            return Map(parsedWorkInfo, bakaId, null, searchCriteria, externalIds);
+            return Map(parsedWorkInfo, foreignSeriesId, null, searchCriteria, externalIds);
         }
 
         public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series)
         {
-            return Map(parsedWorkInfo, 0, series, null);
+            return Map(parsedWorkInfo, Guid.Empty, series, null);
         }
 
         public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds)
@@ -406,7 +407,7 @@ namespace NzbDrone.Core.Parser
                    };
         }
 
-        private RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int bakaId, Series series, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
+        private RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, Series series, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
             var remoteWork = new RemoteWork
             {
@@ -415,7 +416,7 @@ namespace NzbDrone.Core.Parser
 
             if (series == null)
             {
-                var seriesMatch = FindSeries(parsedWorkInfo, bakaId, searchCriteria, externalIds);
+                var seriesMatch = FindSeries(parsedWorkInfo, foreignSeriesId, searchCriteria, externalIds);
 
                 if (seriesMatch != null)
                 {
@@ -454,11 +455,11 @@ namespace NzbDrone.Core.Parser
             return remoteWork;
         }
 
-        public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, int bakaId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
+        public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
         {
             if (searchCriteria != null)
             {
-                if (bakaId != 0 && bakaId == searchCriteria.Series.BakaId)
+                if (foreignSeriesId != Guid.Empty && foreignSeriesId == searchCriteria.Series.ForeignSeriesId)
                 {
                     return ParseSpecialChapterTitle(parsedWorkInfo, releaseTitle, searchCriteria.Series);
                 }
@@ -483,9 +484,9 @@ namespace NzbDrone.Core.Parser
                 series = _seriesService.FindByTitleInexact(releaseTitle);
             }
 
-            if (series == null && bakaId > 0)
+            if (series == null && foreignSeriesId != Guid.Empty)
             {
-                series = _seriesService.FindByBakaId(bakaId);
+                series = _seriesService.FindByForeignSeriesId(foreignSeriesId);
             }
 
             if (series == null && externalIds != null)
@@ -553,7 +554,7 @@ namespace NzbDrone.Core.Parser
             return info;
         }
 
-        private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, int bakaId, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
+        private FindSeriesResult FindSeries(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, SearchCriteriaBase searchCriteria, Dictionary<string, string> externalIds = null)
         {
             var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle);
 
@@ -575,13 +576,13 @@ namespace NzbDrone.Core.Parser
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
                 }
 
-                if (bakaId > 0 && bakaId == searchCriteria.Series.BakaId)
+                if (foreignSeriesId != Guid.Empty && foreignSeriesId == searchCriteria.Series.ForeignSeriesId)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedWorkInfo.SeriesTitle)
-                           .Property("BakaId", bakaId)
+                           .Message("Found matching series by Gutter ID {0}, an alias may be needed for: {1}", foreignSeriesId, parsedWorkInfo.SeriesTitle)
+                           .Property("ForeignSeriesId", foreignSeriesId)
                            .Property("ParsedWorkInfo", parsedWorkInfo)
-                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedWorkInfo.SeriesTitle)
+                           .WriteSentryWarn("ForeignSeriesIdMatch", foreignSeriesId.ToString(), parsedWorkInfo.SeriesTitle)
                            .Log();
 
                     return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
@@ -632,17 +633,17 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (series == null && bakaId > 0)
+            if (series == null && foreignSeriesId != Guid.Empty)
             {
-                series = _seriesService.FindByBakaId(bakaId);
+                series = _seriesService.FindByForeignSeriesId(foreignSeriesId);
 
                 if (series != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by BAKA ID {0}, an alias may be needed for: {1}", bakaId, parsedWorkInfo.SeriesTitle)
-                           .Property("BakaId", bakaId)
+                           .Message("Found matching series by Gutter ID {0}, an alias may be needed for: {1}", foreignSeriesId, parsedWorkInfo.SeriesTitle)
+                           .Property("ForeignSeriesId", foreignSeriesId)
                            .Property("ParsedWorkInfo", parsedWorkInfo)
-                           .WriteSentryWarn("BakaIdMatch", bakaId.ToString(), parsedWorkInfo.SeriesTitle)
+                           .WriteSentryWarn("ForeignSeriesIdMatch", foreignSeriesId.ToString(), parsedWorkInfo.SeriesTitle)
                            .Log();
 
                     matchType = SeriesMatchType.Id;

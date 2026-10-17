@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private RemoteWork MapForSearch(ParsedWorkInfo info, params Work[] searched)
         {
-            _series.BakaId = 10;
+            _series.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000010");
             _series.CleanTitle = "series";
 
             Mocker.GetMock<IAlternativeTitleService>()
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var criteria = new SingleChapterSearchCriteria { Series = _series, SeriesWorks = _seriesWorks, Works = searched.ToList() };
 
-            return Subject.Map(info, _series.BakaId, criteria);
+            return Subject.Map(info, _series.ForeignSeriesId, criteria);
         }
 
         [Test]

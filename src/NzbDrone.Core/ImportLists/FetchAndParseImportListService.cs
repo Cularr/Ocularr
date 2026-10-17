@@ -118,7 +118,7 @@ namespace NzbDrone.Core.ImportLists
             Task.WaitAll(taskList.ToArray());
 
             result.Series = result.Series
-                .DistinctBy(r => new { r.BakaId, r.Title, r.ImportListId })
+                .DistinctBy(r => new { r.ForeignSeriesId, r.Title, r.ImportListId })
                 .ToList();
 
             _logger.Debug("Found {0} total reports from {1} lists", result.Series.Count, importLists.Count);
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.ImportLists
 
         private void ResolveExternalLinks(List<ImportListItemInfo> items, ImportListDefinition definition)
         {
-            var unresolved = items.Where(i => i.BakaId <= 0 && i.ExternalLinks is { Count: > 0 }).ToList();
+            var unresolved = items.Where(i => i.ForeignSeriesId == Guid.Empty && i.ExternalLinks is { Count: > 0 }).ToList();
 
             if (unresolved.Empty())
             {
@@ -222,13 +222,13 @@ namespace NzbDrone.Core.ImportLists
 
         private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems, Language language)
         {
-            var storedItem = storedItems.FirstOrDefault(s => s.BakaId > 0 &&
+            var storedItem = storedItems.FirstOrDefault(s => s.ForeignSeriesId != Guid.Empty &&
                 s.ExternalLinks != null &&
                 s.ExternalLinks.Any(sl => item.ExternalLinks.Any(l => l.Name == sl.Name && l.ExternalId == sl.ExternalId)));
 
             if (storedItem != null)
             {
-                item.BakaId = storedItem.BakaId;
+                item.ForeignSeriesId = storedItem.ForeignSeriesId;
                 item.Title = storedItem.Title;
                 return;
             }
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.ImportLists
 
                 if (knownSeries != null)
                 {
-                    item.BakaId = knownSeries.BakaId;
+                    item.ForeignSeriesId = knownSeries.ForeignSeriesId;
                     item.Title = knownSeries.Title;
                     break;
                 }
@@ -248,15 +248,15 @@ namespace NzbDrone.Core.ImportLists
 
                 if (mappedSeries != null)
                 {
-                    item.BakaId = mappedSeries.BakaId;
+                    item.ForeignSeriesId = mappedSeries.ForeignSeriesId;
                     item.Title = mappedSeries.Title;
                     break;
                 }
             }
 
-            if (item.BakaId <= 0)
+            if (item.ForeignSeriesId == Guid.Empty)
             {
-                _logger.Debug("[{0}] Unable to resolve external links to BAKA ID", item.Title);
+                _logger.Debug("[{0}] Unable to resolve external links to Gutter ID", item.Title);
             }
         }
     }

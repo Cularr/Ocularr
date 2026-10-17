@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Comic
 
             try
             {
-                info = _seriesInfo.GetSeriesInfo(series.BakaId, series.Language);
+                info = _seriesInfo.GetSeriesInfo(series.ForeignSeriesId, series.Language);
             }
             catch (SeriesNotFoundException)
             {
@@ -97,10 +97,10 @@ namespace NzbDrone.Core.Comic
             var seriesInfo = info.Series;
             var oldTagData = GetTagData(series);
 
-            if (series.BakaId != seriesInfo.BakaId)
+            if (series.ForeignSeriesId != seriesInfo.ForeignSeriesId)
             {
-                _logger.Warn("Series '{0}' (bakaid {1}) was replaced with '{2}' (bakaid {3}), because the original was a duplicate.", series.Title, series.BakaId, seriesInfo.Title, seriesInfo.BakaId);
-                series.BakaId = seriesInfo.BakaId;
+                _logger.Warn("Series '{0}' (gutterid {1}) was replaced with '{2}' (gutterid {3}), because the original was a duplicate.", series.Title, series.ForeignSeriesId, seriesInfo.Title, seriesInfo.ForeignSeriesId);
+                series.ForeignSeriesId = seriesInfo.ForeignSeriesId;
             }
 
             series.Title = seriesInfo.Title;
@@ -247,7 +247,7 @@ namespace NzbDrone.Core.Comic
                     }
                     catch (SeriesNotFoundException)
                     {
-                        _logger.Error("Series '{0}' (bakaid {1}) was not found, it may have been removed from TheBAKA.", series.Title, series.BakaId);
+                        _logger.Error("Series '{0}' (gutterid {1}) was not found, it may have been removed from Gutter.", series.Title, series.ForeignSeriesId);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other series if needed.
@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Comic
                         }
                         catch (SeriesNotFoundException)
                         {
-                            _logger.Error("Series '{0}' (bakaid {1}) was not found, it may have been removed from TheBAKA.", seriesLocal.Title, seriesLocal.BakaId);
+                            _logger.Error("Series '{0}' (gutterid {1}) was not found, it may have been removed from Gutter.", seriesLocal.Title, seriesLocal.ForeignSeriesId);
                             continue;
                         }
                         catch (Exception e)

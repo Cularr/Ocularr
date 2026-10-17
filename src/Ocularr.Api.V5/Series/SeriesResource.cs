@@ -37,7 +37,7 @@ public class SeriesResource : RestResource
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int PagesPerChapter { get; set; }
-    public int BakaId { get; set; }
+    public Guid ForeignSeriesId { get; set; }
     public List<ExternalLink> ExternalLinks { get; set; } = new();
     public DateTime? FirstReleased { get; set; }
     public DateTime? LastReleased { get; set; }
@@ -88,7 +88,7 @@ public static class SeriesResourceMapper
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             PagesPerChapter = model.PagesPerChapter,
-            BakaId = model.BakaId,
+            ForeignSeriesId = model.ForeignSeriesId,
             ExternalLinks = new List<ExternalLink>(),
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
@@ -129,7 +129,7 @@ public static class SeriesResourceMapper
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             PagesPerChapter = resource.PagesPerChapter,
-            BakaId = resource.BakaId,
+            ForeignSeriesId = resource.ForeignSeriesId,
             FirstReleased = resource.FirstReleased,
             SeriesType = resource.SeriesType,
             Ordering = resource.Ordering,

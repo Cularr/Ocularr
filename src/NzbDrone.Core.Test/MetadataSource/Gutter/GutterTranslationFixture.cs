@@ -1,3 +1,4 @@
+using System;
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
 using FluentAssertions;
@@ -17,7 +18,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
     public class GutterTranslationFixture : CoreTest<GutterProxy>
     {
         private const string SeriesJson = @"{
-            ""seriesId"": 1677,
+            ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
             ""title"": ""Chainsaw Man"",
             ""overview"": ""Denji is a young man trapped in poverty."",
             ""originalLanguage"": ""ja"",
@@ -68,7 +69,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, IsoLanguages.Find(code).Language);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), IsoLanguages.Find(code).Language);
 
             _lastRequest.Url.Query.Should().Contain($"language={code}");
         }
@@ -78,7 +79,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, Language.PortugueseBrazil);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.PortugueseBrazil);
 
             _lastRequest.Url.Query.Should().Contain("language=pt-br");
         }
@@ -88,7 +89,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, Language.Portuguese);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.Portuguese);
 
             _lastRequest.Url.Query.Should().Contain("language=pt");
             _lastRequest.Url.Query.Should().NotContain("pt-");
@@ -99,7 +100,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, null);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), null);
 
             _lastRequest.Url.Query.Should().Contain("language=en");
         }
@@ -129,7 +130,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            var series = Subject.GetSeriesInfo(1677, Language.English).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.English).Series;
 
             series.Translations.Should().HaveCount(3);
             series.Translations.Should().Contain(t => t.Language == Language.German && t.Title == "Chainsaw Man (DE)" && t.Overview == "Denji ist ein junger Mann.");
@@ -142,7 +143,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            var series = Subject.GetSeriesInfo(1677, Language.English).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.English).Series;
 
             series.OriginalTitle.Should().Be("チェンソーマン");
             series.CleanOriginalTitle.Should().NotBeNullOrWhiteSpace();
@@ -151,9 +152,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_handle_gutter_without_translations()
         {
-            GivenSeriesResponse(@"{ ""seriesId"": 1677, ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
+            GivenSeriesResponse(@"{ ""seriesId"": ""00000000-0000-0000-0000-000000001677"", ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
 
-            var series = Subject.GetSeriesInfo(1677, Language.German).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Series;
 
             series.Title.Should().Be("Chainsaw Man");
             series.Translations.Should().BeEmpty();
@@ -164,9 +165,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_not_report_translations_when_gutter_sends_none()
         {
-            GivenSeriesResponse(@"{ ""seriesId"": 1677, ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
+            GivenSeriesResponse(@"{ ""seriesId"": ""00000000-0000-0000-0000-000000001677"", ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
 
-            Subject.GetSeriesInfo(1677, Language.German).Translations.Should().BeNull();
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Translations.Should().BeNull();
         }
 
         [Test]
@@ -174,14 +175,14 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, Language.German).Translations.Should().HaveCount(3);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Translations.Should().HaveCount(3);
         }
 
         [Test]
         public void should_skip_translations_without_language_and_keep_first_per_language()
         {
             GivenSeriesResponse(@"{
-                ""seriesId"": 1677,
+                ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
                 ""title"": ""Chainsaw Man"",
                 ""originalLanguage"": ""ja"",
                 ""translations"": [
@@ -192,7 +193,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                 ]
             }");
 
-            var series = Subject.GetSeriesInfo(1677, Language.English).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.English).Series;
 
             series.Translations.Should().ContainSingle().Which.Title.Should().Be("Chainsaw Man (DE)");
         }
@@ -201,7 +202,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         public void should_take_original_title_from_first_usable_original_language_translation()
         {
             GivenSeriesResponse(@"{
-                ""seriesId"": 1677,
+                ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
                 ""title"": ""Chainsaw Man"",
                 ""originalLanguage"": ""ja"",
                 ""translations"": [
@@ -210,7 +211,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                 ]
             }");
 
-            var series = Subject.GetSeriesInfo(1677, Language.English).Series;
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.English).Series;
 
             series.OriginalTitle.Should().Be("チェンソーマン");
             series.CleanOriginalTitle.Should().NotBeNullOrWhiteSpace();
@@ -221,7 +222,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(SeriesJson);
 
-            Subject.GetSeriesInfo(1677, Language.German).Series.Language.Should().Be(Language.German);
+            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Series.Language.Should().Be(Language.German);
         }
 
         [Test]

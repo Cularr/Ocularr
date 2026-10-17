@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -161,18 +162,18 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 1)
                                         .With(s => s.Title = "Test Series")
-                                        .With(s => s.BakaId = 12345)
+                                        .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345"))
                                         .Build();
 
             var json = @"{
                 ""content"": [{
                     ""id"": ""series-1"",
                     ""libraryId"": ""lib-1"",
-                    ""name"": ""Test Series"",
+                    ""name"": ""Other Series"",
                     ""booksCount"": 10,
                     ""metadata"": {
-                        ""title"": ""Test Series"",
-                        ""titleSort"": ""Test Series"",
+                        ""title"": ""Other Series"",
+                        ""titleSort"": ""Other Series"",
                         ""links"": [
                             { ""label"": ""Baka-Updates"", ""url"": ""https://www.mangaupdates.com/series/12345"" }
                         ]
@@ -183,6 +184,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
                 ""number"": 0,
                 ""size"": 50
             }";
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.FindBySeriesIdAndName(1, "MangaBaka"))
+                  .Returns(new ExternalLink { ExternalId = "12345" });
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
@@ -202,7 +207,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 1)
                                         .With(s => s.Title = "Test Series")
-                                        .With(s => s.BakaId = 99999)
+                                        .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000099999"))
                                         .Build();
 
             var json = @"{
@@ -241,7 +246,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.Id = 1)
                                         .With(s => s.Title = "Unknown Series")
-                                        .With(s => s.BakaId = 99999)
+                                        .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000099999"))
                                         .Build();
 
             var json = @"{

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -1458,13 +1459,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_Series_BakaId()
+        public void should_replace_Series_ForeignSeriesId()
         {
-            _namingConfig.HierarchicalChapterFormat = "{Series BakaId}";
-            _series.BakaId = 12345;
+            _namingConfig.HierarchicalChapterFormat = "{Series GutterId}";
+            _series.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345");
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("12345");
+                   .Should().Be("00000000-0000-0000-0000-000000012345");
         }
 
         [Test]

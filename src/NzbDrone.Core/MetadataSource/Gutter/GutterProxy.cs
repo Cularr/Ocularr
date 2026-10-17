@@ -27,16 +27,17 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     {
         private const int MaxAttempts = 4;
         private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(10);
+        private static readonly string[] MangaBakaPrefixes = ["baka", "bakaid", "mb", "mbid", "mangabaka", "mangabakaid"];
 
         private readonly IHttpClient _httpClient = httpClient;
         private readonly Logger _logger = logger;
         private readonly ISeriesService _seriesService = seriesService;
         private readonly IHttpRequestBuilderFactory _requestBuilder = requestBuilder.GutterApi;
 
-        public SeriesInfo GetSeriesInfo(int bakaSeriesId, Language language)
+        public SeriesInfo GetSeriesInfo(Guid foreignSeriesId, Language language)
         {
             var httpRequest = _requestBuilder.Create()
-                                             .SetSegment("route", $"series/{bakaSeriesId}")
+                                             .SetSegment("route", $"series/{foreignSeriesId}")
                                              .AddQueryParam("language", GetLanguageCode(language))
                                              .Build();
 
@@ -49,7 +50,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             {
                 if (httpResponse.StatusCode == HttpStatusCode.NotFound)
                 {
-                    throw new SeriesNotFoundException(bakaSeriesId);
+                    throw new SeriesNotFoundException(foreignSeriesId);
                 }
                 else
                 {
@@ -83,7 +84,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             {
                 var lowerTitle = title.ToLowerInvariant();
 
-                if (lowerTitle.StartsWith("baka:") || lowerTitle.StartsWith("bakaid:"))
+                if (lowerTitle.Contains(':') && MangaBakaPrefixes.Contains(lowerTitle.Split(':')[0]))
                 {
                     var slug = lowerTitle.Split(':')[1].Trim();
 
@@ -92,16 +93,28 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                         return [];
                     }
 
+                    return LookupByPrefix($"MangaBaka/{bakaId}", language);
+                }
+
+                if (lowerTitle.StartsWith("gutter:") || lowerTitle.StartsWith("gutterid:"))
+                {
+                    var slug = lowerTitle.Split(':')[1].Trim();
+
+                    if (slug.IsNullOrWhiteSpace() || slug.Any(char.IsWhiteSpace) || !Guid.TryParse(slug, out var foreignSeriesId) || foreignSeriesId == Guid.Empty)
+                    {
+                        return [];
+                    }
+
                     try
                     {
-                        var existingSeries = _seriesService.FindByBakaId(bakaId);
+                        var existingSeries = _seriesService.FindByForeignSeriesId(foreignSeriesId);
 
                         if (existingSeries != null)
                         {
                             return [existingSeries];
                         }
 
-                        return [GetSeriesInfo(bakaId, language).Series];
+                        return [GetSeriesInfo(foreignSeriesId, language).Series];
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -140,33 +153,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         {
             try
             {
-                var httpRequest = _requestBuilder.Create()
-                                                 .SetSegment("route", $"series/{routeSuffix}")
-                                                 .AddQueryParam("language", GetLanguageCode(language))
-                                                 .Build();
-
-                httpRequest.AllowAutoRedirect = true;
-                httpRequest.SuppressHttpError = true;
-
-                var httpResponse = Get(httpRequest, GutterJsonContext.Default.SeriesResource);
-
-                if (httpResponse.HasHttpError)
-                {
-                    if (httpResponse.StatusCode == HttpStatusCode.NotFound)
-                    {
-                        return [];
-                    }
-
-                    if (httpResponse.StatusCode == HttpStatusCode.BadRequest)
-                    {
-                        _logger.Warn("Gutter rejected lookup '{0}'", routeSuffix);
-                        return [];
-                    }
-
-                    throw new HttpException(httpRequest, httpResponse);
-                }
-
-                return [MapSearchResult(httpResponse.Resource, language)];
+                return LookupByPrefix(routeSuffix, language);
             }
             catch (HttpException ex)
             {
@@ -188,6 +175,37 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 _logger.Warn(ex);
                 return [];
             }
+        }
+
+        private List<Series> LookupByPrefix(string routeSuffix, Language language)
+        {
+            var httpRequest = _requestBuilder.Create()
+                                             .SetSegment("route", $"series/{routeSuffix}")
+                                             .AddQueryParam("language", GetLanguageCode(language))
+                                             .Build();
+
+            httpRequest.AllowAutoRedirect = true;
+            httpRequest.SuppressHttpError = true;
+
+            var httpResponse = Get(httpRequest, GutterJsonContext.Default.SeriesResource);
+
+            if (httpResponse.HasHttpError)
+            {
+                if (httpResponse.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return [];
+                }
+
+                if (httpResponse.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    _logger.Warn("Gutter rejected lookup '{0}'", routeSuffix);
+                    return [];
+                }
+
+                throw new HttpException(httpRequest, httpResponse);
+            }
+
+            return [MapSearchResult(httpResponse.Resource, language)];
         }
 
         internal static string GetLanguageCode(Language language)
@@ -242,7 +260,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         private Series MapSearchResult(SeriesResource show, Language language)
         {
-            var series = _seriesService.FindByBakaId(show.SeriesId);
+            var series = _seriesService.FindByForeignSeriesId(show.SeriesId);
 
             if (series == null)
             {
@@ -373,7 +391,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         {
             var series = new Series();
             series.Language = language;
-            series.BakaId = gutterSeries.SeriesId;
+            series.ForeignSeriesId = gutterSeries.SeriesId;
 
             var translations = MapTranslations(gutterSeries.Translations ?? new List<TranslationResource>());
             var originalLanguage = gutterSeries.OriginalLanguage.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(gutterSeries.OriginalLanguage.ToLower())?.Language : null;

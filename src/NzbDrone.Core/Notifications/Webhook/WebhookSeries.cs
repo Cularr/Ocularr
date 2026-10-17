@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
@@ -12,7 +13,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public string Title { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
-        public int BakaId { get; set; }
+        public Guid ForeignSeriesId { get; set; }
         public HashSet<int> MalIds { get; set; }
         public HashSet<int> AniListIds { get; set; }
         public Order Ordering { get; set; }
@@ -33,7 +34,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             Title = series.Title;
             TitleSlug = series.TitleSlug;
             Path = series.Path;
-            BakaId = series.BakaId;
+            ForeignSeriesId = series.ForeignSeriesId;
 
             MalIds = new HashSet<int>();
 

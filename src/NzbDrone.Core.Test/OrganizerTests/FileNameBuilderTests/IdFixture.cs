@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -21,7 +22,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series = Builder<Series>
                       .CreateNew()
                       .With(s => s.Title = "Series Title")
-                      .With(s => s.BakaId = 12345)
+                      .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000012345"))
                       .Build();
 
             _namingConfig = NamingConfig.Default;
@@ -37,10 +38,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_add_series_baka_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({Series BakaId})";
+            _namingConfig.SeriesFolderFormat = "{Series Title} ({Series GutterId})";
 
             Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.BakaId})");
+                   .Should().Be($"Series Title ({_series.ForeignSeriesId})");
         }
 
         [Test]
