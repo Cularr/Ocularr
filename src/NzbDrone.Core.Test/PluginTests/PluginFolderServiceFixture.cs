@@ -340,6 +340,7 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        [Platform(Exclude = "Win,MacOsX")]
         public void should_find_plugin_in_any_owner_folder_casing()
         {
             Directory.CreateDirectory(Path.Combine(Subject.PluginFolder, "owner", "Other"));
