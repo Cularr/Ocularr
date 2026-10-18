@@ -327,25 +327,17 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(WorkInfoRefreshedEvent message)
         {
-            var needsToUpdate = false;
+            var removedWorkIds = message.Removed.Select(e => e.Id).ToHashSet();
 
-            foreach (var chapter in message.Removed)
+            var cachedItems = _cache.Values.Where(t =>
+                                        t.RemoteWork?.Works != null &&
+                                        t.RemoteWork.Works.Any(e => removedWorkIds.Contains(e.Id)))
+                                    .ToList();
+
+            if (cachedItems.Any())
             {
-                var cachedItems = _cache.Values.Where(t =>
-                                            t.RemoteWork?.Works != null &&
-                                            t.RemoteWork.Works.Any(e => e.Id == chapter.Id))
-                                        .ToList();
-
-                if (cachedItems.Any())
-                {
-                    needsToUpdate = true;
-                }
-
                 cachedItems.ForEach(UpdateCachedItem);
-            }
 
-            if (needsToUpdate)
-            {
                 _eventAggregator.PublishEvent(new TrackedDownloadRefreshedEvent(GetTrackedDownloads()));
             }
         }
@@ -384,10 +376,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(SeriesBulkEditedEvent message)
         {
+            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var foreignSeriesIds = message.Series.Select(s => s.ForeignSeriesId).ToHashSet();
+
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId))
+                    (seriesIds.Contains(t.RemoteWork.Series.Id) || foreignSeriesIds.Contains(t.RemoteWork.Series.ForeignSeriesId)))
                 .ToList();
 
             if (cachedItems.Any())
@@ -400,10 +395,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(SeriesDeletedEvent message)
         {
+            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var foreignSeriesIds = message.Series.Select(s => s.ForeignSeriesId).ToHashSet();
+
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    message.Series.Any(s => s.Id == t.RemoteWork.Series.Id || s.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId))
+                    (seriesIds.Contains(t.RemoteWork.Series.Id) || foreignSeriesIds.Contains(t.RemoteWork.Series.ForeignSeriesId)))
                 .ToList();
 
             if (cachedItems.Any())
