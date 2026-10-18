@@ -204,6 +204,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("puorG.900.hC.80.loV.seireS.ehT.cbz", "The Series", 8, 9)]
         [TestCase("Batman.V01C05.C2C.cbz", "Batman", 1, 5)]
         [TestCase("Batman_V01C05_C2C_Digital.cbz", "Batman", 1, 5)]
+        [TestCase("Kagurabachi Vol 1 Chap 3", "Kagurabachi", 1, 3)]
+        [TestCase("Kagurabachi v01 Chap 3", "Kagurabachi", 1, 3)]
         public void should_parse_single_chapter(string postTitle, string title, int volumeNumber, decimal chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

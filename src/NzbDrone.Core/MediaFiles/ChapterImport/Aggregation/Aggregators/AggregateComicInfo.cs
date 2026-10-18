@@ -51,18 +51,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             if (!parsedAsVolume &&
                 (chapterInfo.ChapterNumbers == null || chapterInfo.ChapterNumbers.Length == 0) &&
-                !mediaInfo.Number.IsNullOrWhiteSpace())
+                (chapterInfo.AbsoluteChapterNumbers == null || chapterInfo.AbsoluteChapterNumbers.Length == 0) &&
+                Parser.Parser.TryParseTagNumber(mediaInfo.Number, out var number))
             {
-                if (decimal.TryParse(mediaInfo.Number, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var number))
-                {
-                    chapterInfo.ChapterNumbers = [Parser.Parser.GetWorkNumber(number, out var splitPart)];
+                chapterInfo.ChapterNumbers = [Parser.Parser.GetWorkNumber(number, out var splitPart)];
 
-                    if (splitPart.HasValue)
-                    {
-                        chapterInfo.IsSplitChapter = true;
-                        chapterInfo.IsDecimalSplit = true;
-                        chapterInfo.SplitPart = splitPart;
-                    }
+                if (splitPart.HasValue)
+                {
+                    chapterInfo.IsSplitChapter = true;
+                    chapterInfo.IsDecimalSplit = true;
+                    chapterInfo.SplitPart = splitPart;
                 }
             }
 
