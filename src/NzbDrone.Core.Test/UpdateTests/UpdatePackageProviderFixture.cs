@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Ignore("Needs a published Ocularr release on the update service")]
         public void finds_update_when_version_lower()
         {
             UseRealHttp();
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Ignore("Needs a published Ocularr release on the update service")]
         public void should_get_master_if_branch_doesnt_exit()
         {
             UseRealHttp();
@@ -44,6 +46,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Ignore("Needs a published Ocularr release on the update service")]
         public void should_get_recent_updates()
         {
             const string branch = "main";

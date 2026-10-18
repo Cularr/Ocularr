@@ -14,6 +14,7 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -216,7 +217,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenWritableFile(WriteComicTagsFormat format, MetronInfoModel existingMetronInfo)
         {
-            _file.Path = "/library/Test Manga/Chapter 1.cbz";
+            _file.Path = @"C:\library\Test Manga\Chapter 1.cbz".AsOsAgnostic();
 
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
 
@@ -281,7 +282,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenWritableFile(WriteComicTagsFormat.Both, null);
             var libraryPath = _file.Path;
-            _file.Path = "/downloads/complete/Test Manga v01/Test Manga v01.cbz";
+            _file.Path = @"C:\downloads\complete\Test Manga v01\Test Manga v01.cbz".AsOsAgnostic();
             _file.Series.Value.Path = Path.GetDirectoryName(libraryPath);
             _file.RelativePath = Path.GetFileName(libraryPath);
 

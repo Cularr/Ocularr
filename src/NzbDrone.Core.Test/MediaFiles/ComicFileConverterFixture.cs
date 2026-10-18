@@ -512,6 +512,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        [Platform(Exclude = "Win")]
         public void should_not_follow_symlinks_in_folders()
         {
             var outside = Path.Combine(TempFolder, "outside.jpg");

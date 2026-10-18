@@ -104,6 +104,7 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        [Platform(Exclude = "Win,MacOsX")]
         public void should_replace_existing_installation_regardless_of_casing()
         {
             GivenInstalled("OWNER", "repo");
