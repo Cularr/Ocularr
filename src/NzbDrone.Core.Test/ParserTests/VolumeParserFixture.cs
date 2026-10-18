@@ -153,6 +153,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Mob Psycho 100b (2024) v01.cbz", "Mob Psycho 100b (2024)", 1)]
         [TestCase("Series 2b - Title v01", "Series 2b - Title", 1)]
         [TestCase("Series 2b 3巻", "Series 2b", 3)]
+        [TestCase("Captain America Vol. 01 - Castaway in Dimension Z (2013) (digital)", "Captain America", 1)]
+        [TestCase("Kaiju.No.8.v01.cbz", "Kaiju No 8", 1)]
+        [TestCase("VIZ.Media.Kaiju.No.8.Vol.01.2021.MANGA.eBook-PNLS", "Kaiju No 8", 1)]
+        [TestCase("VIZ.Media.Kaiju.No.8.Vol_01.2021.MANGA.eBook-PNLS", "Kaiju No 8", 1)]
+        [TestCase("VIZ.Media.Kaiju.No.8.B-Side.Vol.01.MANGA.eBook-PNLS", "Kaiju No 8 B-Side", 1)]
+        [TestCase("Kaiju No. 8 B-Side v01 (2024) (Digital)", "Kaiju No  8 B-Side", 1)]
+        [TestCase("Ranma ½ v01 (2003) (Digital)", "Ranma ½", 1)]
+        [TestCase("Fables Vol. 20 - Camelot (2014) (Digital TPB) (Nahga-Empire)", "Fables", 20)]
+        [TestCase("The_Flash_Vol._01_-_Move_Forward_(2012)_(digital)_(Minutemen-PhD)", "The Flash", 1)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

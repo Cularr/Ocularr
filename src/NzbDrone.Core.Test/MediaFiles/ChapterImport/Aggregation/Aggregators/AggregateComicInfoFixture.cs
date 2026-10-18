@@ -163,6 +163,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
+        public void should_not_add_chapter_number_next_to_absolute_numbers()
+        {
+            _localWork.FileChapterInfo = new ParsedWorkInfo { AbsoluteChapterNumbers = [12] };
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeEmpty();
+            _localWork.FileChapterInfo.AbsoluteChapterNumbers.Should().Equal(12);
+        }
+
+        [Test]
         public void should_ignore_null_media_info_number()
         {
             _mediaInfo.Number = null;
@@ -186,6 +197,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         public void should_ignore_unparseable_media_info_number()
         {
             _mediaInfo.Number = "abc";
+
+            Subject.Aggregate(_localWork, null);
+
+            _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
+        }
+
+        [TestCase("1,5")]
+        [TestCase("(3)")]
+        public void should_ignore_number_with_thousands_separator_or_parentheses(string number)
+        {
+            _mediaInfo.Number = number;
 
             Subject.Aggregate(_localWork, null);
 
@@ -220,6 +242,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [TestCase("12.7", 12.7)]
         [TestCase("12.11", 12.11)]
         [TestCase("12.50", 12.5)]
+        [TestCase("13½", 13.5)]
+        [TestCase("½", 0.5)]
+        [TestCase("¾", 0.75)]
+        [TestCase("-1", -1)]
         public void should_use_other_fractions_as_chapter_number(string number, decimal chapter)
         {
             _mediaInfo.Number = number;
