@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
 using FluentAssertions;
@@ -80,18 +79,6 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             info.WorkReplacements.Should().Equal(new NzbDrone.Core.MetadataSource.WorkReplacement(oldId, newId));
             info.WorksStale.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_keep_overview_only_translation()
-        {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""translations"": [ { ""language"": ""en"", ""title"": null, ""overview"": ""An overview."" } ] }");
-
-            var translation = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Translations.Single();
-
-            translation.Language.Should().Be(Language.English);
-            translation.Title.Should().BeNull();
-            translation.Overview.Should().Be("An overview.");
         }
 
         [TestCase("baka:4088")]
