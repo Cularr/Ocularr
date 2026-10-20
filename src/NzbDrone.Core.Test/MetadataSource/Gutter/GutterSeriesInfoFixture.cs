@@ -6,6 +6,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
@@ -53,6 +54,18 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             series.FirstReleased.Should().Be(new DateTime(1977, 12, 1, 0, 0, 0, DateTimeKind.Utc));
             series.LastReleased.Should().Be(new DateTime(1984, 3, 1, 0, 0, 0, DateTimeKind.Utc));
             series.Year.Should().Be(1977);
+        }
+
+        [Test]
+        public void should_keep_relationship_type_of_source_links()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""externalLinks"": [ { ""name"": ""AniList"", ""externalId"": ""1"", ""url"": ""https://anilist.co/manga/1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Series"", ""url"": ""https://en.wikipedia.org/wiki/Series"", ""relationshipType"": 0 } ] }");
+
+            var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).ExternalLinks;
+
+            links.Should().ContainSingle();
+            links[0].Name.Should().Be("AniList");
+            links[0].RelationshipType.Should().Be(RelationshipType.Source);
         }
 
         [Test]
