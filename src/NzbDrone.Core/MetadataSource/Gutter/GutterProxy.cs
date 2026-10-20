@@ -380,7 +380,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 {
                     Name = link.Name,
                     ExternalId = link.ExternalId,
-                    Url = link.Url
+                    Url = link.Url,
+                    RelationshipType = (RelationshipType)link.RelationshipType
                 });
             }
 
