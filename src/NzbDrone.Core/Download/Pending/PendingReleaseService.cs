@@ -287,6 +287,8 @@ namespace NzbDrone.Core.Download.Pending
                      c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
+
+            UpdatePendingReleases();
         }
 
         public void RemovePendingQueueItemsObsolete(int queueId)
@@ -299,6 +301,8 @@ namespace NzbDrone.Core.Download.Pending
                      c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
+
+            UpdatePendingReleases();
         }
 
         public RemoteWork OldestPendingRelease(int seriesId, int[] chapterIds)
@@ -528,14 +532,11 @@ namespace NzbDrone.Core.Download.Pending
                     ReleaseSource = decision.RemoteWork.ReleaseSource
                 }
             });
-
-            _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
         }
 
         private void Delete(PendingRelease pendingRelease)
         {
             _repository.Delete(pendingRelease);
-            _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
         }
 
         private int GetDelay(RemoteWork remoteWork)
@@ -629,6 +630,8 @@ namespace NzbDrone.Core.Download.Pending
         private void UpdatePendingReleases()
         {
             _pendingReleases = IncludeRemoteWorks(_repository.All().ToList());
+
+            _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
         }
 
         public void Handle(SeriesEditedEvent message)
