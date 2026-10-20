@@ -10,7 +10,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         int? VolumeNumber,
         int? SceneVolumeNumber,
         string Language = null,
-        bool IsPrimary = false);
+        bool IsLocalisation = false,
+        string Overview = null);
 
     public record CreatorResource(
         string Name,
@@ -20,11 +21,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Name,
         string Type,
         string Note);
-
-    public record TranslationResource(
-        string Language,
-        string Title,
-        string Overview);
 
     public record ExternalLinkResource(
         string Name,
@@ -54,7 +50,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<WorkResource> Works,
         List<WorkBindingResource> Bindings,
         List<WorkCollectionResource> Collections,
-        List<TranslationResource> Translations = null,
         string WorksStatus = null,
         List<WorkReplacementResource> WorkReplacements = null);
 

@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("ja-Latn", "Japanese")]
         [TestCase("pt-br", "Portuguese (Brazil)")]
         [TestCase("es-la", "Spanish (Latino)")]
+        [TestCase("es-mx", "Spanish (Latino)")]
         public void should_map_language_from_language_code(string code, string language)
         {
             var title = new AlternativeTitleResource("Title", 3, "Klingon", null, null, code);
