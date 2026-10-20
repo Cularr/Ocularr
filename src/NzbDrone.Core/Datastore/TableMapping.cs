@@ -195,6 +195,8 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<Work>("Works").RegisterModel()
                   .Ignore(w => w.HasFile)
+                  .Ignore(w => w.HasExactReleaseDate)
+                  .Ignore(w => w.HasPartialReleaseDate)
                   .Ignore(w => w.Series)
                   .Ignore(w => w.SeriesTitle)
                   .LazyLoad(w => w.WorkFiles,

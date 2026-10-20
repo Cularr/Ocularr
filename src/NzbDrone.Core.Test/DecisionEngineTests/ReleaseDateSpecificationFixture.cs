@@ -217,5 +217,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
         }
+
+        [TestCase(2025, 6, 15, false)]
+        [TestCase(2026, 1, 1, true)]
+        public void should_only_allow_year_dated_work_after_the_year_has_passed(int year, int month, int day, bool expected)
+        {
+            _remoteWork.Works.First().ReleaseDate = "2025";
+            _remoteWork.Works.First().ReleaseDateUtc = new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            _remoteWork.Release.PublishDate = new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+
+            GivenSettings(true, 0);
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().Be(expected);
+        }
     }
 }

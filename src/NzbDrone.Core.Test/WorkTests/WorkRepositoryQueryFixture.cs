@@ -226,6 +226,22 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_only_get_works_with_exact_release_date_between_dates()
+        {
+            var exact = GivenWork(_monitoredSeries, 1);
+            exact.ReleaseDate = exact.ReleaseDateUtc.Value.ToString("yyyy-MM-dd");
+            Db.Update(exact);
+
+            var year = GivenWork(_monitoredSeries, 1);
+            year.ReleaseDate = year.ReleaseDateUtc.Value.ToString("yyyy");
+            Db.Update(year);
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, true)
+                   .Select(w => w.Id)
+                   .Should().Equal(exact.Id);
+        }
+
+        [Test]
         public void should_exclude_unmonitored_works_and_series_between_dates()
         {
             var monitored = GivenWork(_monitoredSeries, 1);

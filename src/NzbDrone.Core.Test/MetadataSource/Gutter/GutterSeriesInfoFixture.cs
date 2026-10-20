@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
 using FluentAssertions;
@@ -65,6 +67,25 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             links.Should().ContainSingle();
             links[0].Name.Should().Be("AniList");
             links[0].RelationshipType.Should().Be(RelationshipType.Source);
+        }
+
+        [TestCase("2002-05-14", "2002-05-14")]
+        [TestCase("2002-05", "2002-05-31")]
+        [TestCase("2024-02", "2024-02-29")]
+        [TestCase("2002", "2002-12-31")]
+        [TestCase("9999-12", "9999-12-31")]
+        [TestCase("9999", "9999-12-31")]
+        [TestCase("05/2002", null)]
+        [TestCase("2002-13", null)]
+        [TestCase("abc", null)]
+        public void should_release_partial_dates_at_end_of_period(string releaseDate, string expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"", ""releaseDate"": ""{releaseDate}"" }} ] }}");
+
+            var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single();
+
+            work.ReleaseDate.Should().Be(releaseDate);
+            work.ReleaseDateUtc.Should().Be(expected == null ? null : DateTime.ParseExact(expected, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
         }
 
         [Test]

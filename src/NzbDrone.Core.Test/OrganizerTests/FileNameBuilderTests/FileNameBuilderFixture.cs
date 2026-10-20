@@ -1140,6 +1140,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                    .Should().Be("One Piece V01C01 (1997)");
         }
 
+        [TestCase("1997")]
+        [TestCase("1997-07")]
+        public void should_format_chapter_year_token_for_partial_release_date(string releaseDate)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00} ({Chapter Year})";
+            _chapter1.ReleaseDate = releaseDate;
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                   .Should().Be("One Piece V01C01 (1997)");
+        }
+
         [Test]
         public void should_return_empty_string_for_chapter_year_when_release_date_is_null()
         {

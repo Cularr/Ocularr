@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Works
                     .Where<Series>(s => s.Monitored == true);
             }
 
-            return Query(builder);
+            return Query(builder).Where(w => w.HasExactReleaseDate).ToList();
         }
 
         public void SetMonitored(IEnumerable<int> ids, bool monitored)

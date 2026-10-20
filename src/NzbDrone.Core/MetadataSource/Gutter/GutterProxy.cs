@@ -435,6 +435,33 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return series;
         }
 
+        private static DateTime? ParseReleaseDate(string value)
+        {
+            if (value.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            const DateTimeStyles styles = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
+
+            if (DateTime.TryParseExact(value, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, styles, out var day))
+            {
+                return day;
+            }
+
+            if (DateTime.TryParseExact(value, "yyyy-MM", DateTimeFormatInfo.InvariantInfo, styles, out var month))
+            {
+                return new DateTime(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month), 0, 0, 0, DateTimeKind.Utc);
+            }
+
+            if (DateTime.TryParseExact(value, "yyyy", DateTimeFormatInfo.InvariantInfo, styles, out var year))
+            {
+                return new DateTime(year.Year, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            }
+
+            return null;
+        }
+
         private static DateTime? ParseReleased(string value)
         {
             return DateTime.TryParseExact(value, ["yyyy-MM-dd", "yyyy-MM", "yyyy"], DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date) ? date : null;
@@ -533,11 +560,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 PageCount = resource.PageCount
             };
 
-            if (resource.ReleaseDate.IsNotNullOrWhiteSpace() &&
-                DateTime.TryParseExact(resource.ReleaseDate, "yyyy-MM-dd", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var releaseDate))
-            {
-                work.ReleaseDateUtc = releaseDate;
-            }
+            work.ReleaseDateUtc = ParseReleaseDate(resource.ReleaseDate);
 
             if (resource.ImageUrl.IsNotNullOrWhiteSpace())
             {

@@ -473,6 +473,42 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             allCriteria.Single().Should().BeOfType<SingleChapterSearchCriteria>();
         }
 
+        [TestCase("2024")]
+        [TestCase("2024-03")]
+        public async Task chapter_search_for_chronological_should_search_by_number_with_partial_release_date(string releaseDate)
+        {
+            _series.Ordering = Order.Chronological;
+
+            var chapter = GivenWork(1, WorkKind.Chapter, 5);
+            chapter.ReleaseDate = releaseDate;
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.Single().Should().BeOfType<SingleChapterSearchCriteria>();
+        }
+
+        [Test]
+        public async Task volume_search_for_chronological_should_skip_partial_release_dates()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var volume = GivenWork(1, WorkKind.Volume, 1);
+            var exact = GivenWork(2, WorkKind.Chapter, 1);
+            exact.ReleaseDate = "2024-03-05";
+            var partial = GivenWork(3, WorkKind.Chapter, 2);
+            partial.ReleaseDate = "2024";
+            GivenBinding(volume, exact);
+            GivenBinding(volume, partial);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
+        }
+
         [Test]
         public async Task chapter_search_for_chronological_should_search_by_release_date()
         {

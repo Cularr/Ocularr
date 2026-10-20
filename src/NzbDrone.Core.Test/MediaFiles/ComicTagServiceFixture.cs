@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -33,6 +35,22 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
             };
+        }
+
+        [TestCase("2002-05-14", "2002-05-14", 2002, 5, 14)]
+        [TestCase("2002-05", "2002-05-31", 2002, 5, null)]
+        [TestCase("2002", "2002-12-31", 2002, null, null)]
+        public void should_only_write_known_release_date_parts(string releaseDate, string releaseDateUtc, int? year, int? month, int? day)
+        {
+            _file.Series.Value.Year = 1998;
+            _file.Works.Value[0].ReleaseDate = releaseDate;
+            _file.Works.Value[0].ReleaseDateUtc = DateTime.ParseExact(releaseDateUtc, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+            var result = Subject.GetChapterMetadata(_file);
+
+            result.Year.Should().Be(year);
+            result.Month.Should().Be(month);
+            result.Day.Should().Be(day);
         }
 
         [Test]

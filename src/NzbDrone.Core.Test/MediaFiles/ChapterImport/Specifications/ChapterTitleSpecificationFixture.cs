@@ -31,11 +31,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                                      .Build();
 
             var chapters = Builder<Work>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.VolumeNumber = 1)
-                                           .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
-                                           .Build()
-                                           .ToList();
+                                        .All()
+                                        .With(e => e.VolumeNumber = 1)
+                                        .With(e => e.ReleaseDateUtc = DateTime.UtcNow)
+                                        .Build()
+                                        .ToList();
 
             _localWork = new LocalWork
             {
@@ -129,11 +129,90 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Work>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.ReleaseDateUtc == _localWork.Works.First().ReleaseDateUtc)
-                                           .BuildList());
+                                        .All()
+                                        .With(e => e.ReleaseDateUtc == _localWork.Works.First().ReleaseDateUtc)
+                                        .BuildList());
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_treat_partial_release_dates_as_same_day_release()
+        {
+            var endOfYear = new DateTime(DateTime.UtcNow.Year, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+
+            _localWork.Works.First().Title = "TBA";
+            _localWork.Works.First().ReleaseDate = endOfYear.ToString("yyyy");
+            _localWork.Works.First().ReleaseDateUtc = endOfYear;
+
+            Mocker.GetMock<IConfigService>()
+                  .Setup(s => s.ChapterTitleRequired)
+                  .Returns(ChapterTitleRequiredType.BulkVolumeReleases);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(Builder<Work>.CreateListOfSize(2)
+                                        .All()
+                                        .With(e => e.ReleaseDate = endOfYear.ToString("yyyy"))
+                                        .With(e => e.ReleaseDateUtc = endOfYear)
+                                        .BuildList());
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_count_partial_release_dates_toward_bulk_release()
+        {
+            var endOfYear = new DateTime(DateTime.UtcNow.Year, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            var chapter = _localWork.Works.First();
+
+            chapter.Title = "TBA";
+            chapter.ReleaseDate = endOfYear.ToString("yyyy-MM-dd");
+            chapter.ReleaseDateUtc = endOfYear;
+
+            Mocker.GetMock<IConfigService>()
+                  .Setup(s => s.ChapterTitleRequired)
+                  .Returns(ChapterTitleRequiredType.BulkVolumeReleases);
+
+            var volume = Builder<Work>.CreateListOfSize(3)
+                                      .All()
+                                      .With(e => e.ReleaseDate = endOfYear.ToString("yyyy"))
+                                      .With(e => e.ReleaseDateUtc = endOfYear)
+                                      .BuildList();
+            volume.Add(chapter);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(volume);
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_treat_exact_and_partial_release_dates_as_same_day()
+        {
+            var endOfYear = new DateTime(DateTime.UtcNow.Year, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+            var first = _localWork.Works.First();
+
+            first.Title = "TBA";
+            first.ReleaseDate = endOfYear.ToString("yyyy-MM-dd");
+            first.ReleaseDateUtc = endOfYear;
+
+            _localWork.Works.Add(new Work { VolumeNumber = 1, Title = "TBA", ReleaseDate = endOfYear.ToString("yyyy"), ReleaseDateUtc = endOfYear });
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.RequiresChapterTitle(_series, _localWork.Works))
+                  .Returns(true);
+
+            Mocker.GetMock<IConfigService>()
+                  .Setup(s => s.ChapterTitleRequired)
+                  .Returns(ChapterTitleRequiredType.BulkVolumeReleases);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(_localWork.Works);
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -148,9 +227,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Work>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.ReleaseDateUtc = _localWork.Works.First().ReleaseDateUtc)
-                                           .BuildList());
+                                        .All()
+                                        .With(e => e.ReleaseDateUtc = _localWork.Works.First().ReleaseDateUtc)
+                                        .BuildList());
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
@@ -167,12 +246,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorksByVolume(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Work>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.Title = "TBA")
-                                           .With(e => e.ReleaseDateUtc = null)
-                                           .TheFirst(1)
-                                           .With(e => e.ReleaseDateUtc = _localWork.Works.First().ReleaseDateUtc)
-                                           .BuildList());
+                                        .All()
+                                        .With(e => e.Title = "TBA")
+                                        .With(e => e.ReleaseDateUtc = null)
+                                        .TheFirst(1)
+                                        .With(e => e.ReleaseDateUtc = _localWork.Works.First().ReleaseDateUtc)
+                                        .BuildList());
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }

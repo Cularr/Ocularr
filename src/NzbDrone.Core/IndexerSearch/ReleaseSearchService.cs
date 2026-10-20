@@ -105,7 +105,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            if (series.Ordering == Order.Chronological && chapter.ReleaseDate.IsNotNullOrWhiteSpace())
+            if (series.Ordering == Order.Chronological && chapter.ReleaseDate.IsNotNullOrWhiteSpace() && !chapter.HasPartialReleaseDate)
             {
                 return await SearchDaily(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.IndexerSearch
             var chaptersToSearch = works
                 .Where(w => w.Kind != WorkKind.Volume)
                 .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.ReleaseDate.IsNotNullOrWhiteSpace())
+                .Where(ep => ep.ReleaseDate.IsNotNullOrWhiteSpace() && !ep.HasPartialReleaseDate)
                 .ToList();
 
             foreach (var yearGroup in chaptersToSearch.GroupBy(v => DateTime.ParseExact(v.ReleaseDate, Work.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture).Year))

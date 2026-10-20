@@ -49,7 +49,7 @@ namespace NzbDrone.Core.MediaFiles
             var workFilePath = Path.Combine(series.Path, workFile.RelativePath);
             var releaseDateUtc = chapters.First().ReleaseDateUtc;
 
-            if (!releaseDateUtc.HasValue)
+            if (!chapters.First().HasExactReleaseDate)
             {
                 return false;
             }

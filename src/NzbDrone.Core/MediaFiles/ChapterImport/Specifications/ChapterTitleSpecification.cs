@@ -53,14 +53,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var chapters = localWork.Works;
             var firstChapter = chapters.First();
             var chaptersInVolume = firstChapter.VolumeNumber.HasValue ? _workService.GetWorksByVolume(firstChapter.SeriesId, firstChapter.VolumeNumber.Value) : chapters;
-            var allChaptersOnTheSameDay = firstChapter.ReleaseDateUtc.HasValue && chapters.All(e =>
+            var allChaptersOnTheSameDay = firstChapter.HasExactReleaseDate && chapters.All(e =>
                                               !e.ReleaseDateUtc.HasValue ||
-                                              e.ReleaseDateUtc.Value == firstChapter.ReleaseDateUtc.Value);
+                                              (e.HasExactReleaseDate && e.ReleaseDateUtc.Value == firstChapter.ReleaseDateUtc.Value));
 
             if (chapterTitleRequired == ChapterTitleRequiredType.BulkVolumeReleases &&
                 allChaptersOnTheSameDay &&
                 chaptersInVolume.Count(e => !e.ReleaseDateUtc.HasValue ||
-                                            e.ReleaseDateUtc.Value == firstChapter.ReleaseDateUtc.Value) < 4)
+                                            (e.HasExactReleaseDate && e.ReleaseDateUtc.Value == firstChapter.ReleaseDateUtc.Value)) < 4)
             {
                 _logger.Debug("Chapter title only required for bulk volume releases");
                 return ImportSpecDecision.Accept();

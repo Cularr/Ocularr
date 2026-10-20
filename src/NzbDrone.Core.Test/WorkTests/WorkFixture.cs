@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -22,6 +23,30 @@ namespace NzbDrone.Core.Test.WorkTests
             };
 
             works.OrderBy(w => w).Select(w => w.Id).Should().Equal(3, 4, 2, 1);
+        }
+
+        [TestCase("2002-05-14", true)]
+        [TestCase(null, true)]
+        [TestCase("2002-05", false)]
+        [TestCase("2002", false)]
+        public void should_only_have_exact_release_date_for_full_dates(string releaseDate, bool expected)
+        {
+            new Work { ReleaseDate = releaseDate, ReleaseDateUtc = new DateTime(2002, 12, 31, 0, 0, 0, DateTimeKind.Utc) }.HasExactReleaseDate.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_have_exact_release_date_without_date()
+        {
+            new Work { ReleaseDate = "2002-05-14" }.HasExactReleaseDate.Should().BeFalse();
+        }
+
+        [TestCase("2002", true)]
+        [TestCase("2002-05", true)]
+        [TestCase("2002-05-14", false)]
+        [TestCase(null, false)]
+        public void should_detect_partial_release_date(string releaseDate, bool expected)
+        {
+            new Work { ReleaseDate = releaseDate }.HasPartialReleaseDate.Should().Be(expected);
         }
     }
 }
