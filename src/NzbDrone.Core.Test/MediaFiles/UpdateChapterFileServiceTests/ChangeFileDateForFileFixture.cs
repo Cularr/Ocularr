@@ -115,5 +115,17 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateWorkFileServiceTests
             var actualWriteTime = Mocker.GetMock<IDiskProvider>().Object.FileGetLastWrite(_workFile.Path).ToLocalTime();
             actualWriteTime.Should().Be(_chapters[0].ReleaseDateUtc.Value.ToLocalTime().WithTicksFrom(previousWrite));
         }
+
+        [Test]
+        public void should_not_change_date_for_partial_release_date()
+        {
+            _chapters[0].ReleaseDate = "2025";
+            _chapters[0].ReleaseDateUtc = new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+
+            Subject.ChangeFileDateForFile(_workFile, _series, _chapters);
+
+            Mocker.GetMock<IDiskProvider>()
+                .Verify(v => v.FileSetLastWriteTime(_workFile.Path, It.IsAny<DateTime>()), Times.Never());
+        }
     }
 }

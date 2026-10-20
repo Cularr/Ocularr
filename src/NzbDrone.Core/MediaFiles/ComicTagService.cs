@@ -605,7 +605,12 @@ namespace NzbDrone.Core.MediaFiles
             month = null;
             day = null;
 
-            if (firstChapter?.ReleaseDate != null && DateTime.TryParse(firstChapter.ReleaseDate, out var releaseDate))
+            if (firstChapter?.HasPartialReleaseDate == true && firstChapter.ReleaseDateUtc.HasValue)
+            {
+                year = firstChapter.ReleaseDateUtc.Value.Year;
+                month = firstChapter.ReleaseDate.Length == 7 ? firstChapter.ReleaseDateUtc.Value.Month : null;
+            }
+            else if (firstChapter?.ReleaseDate != null && DateTime.TryParse(firstChapter.ReleaseDate, out var releaseDate))
             {
                 year = releaseDate.Year;
                 month = releaseDate.Month;

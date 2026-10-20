@@ -745,7 +745,9 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Chapter Year}"] = m =>
                 DateTime.TryParse(first.ReleaseDate, out var date)
                     ? date.Year.ToString()
-                    : string.Empty;
+                    : first.HasPartialReleaseDate && int.TryParse(first.ReleaseDate[..4], out var year)
+                        ? year.ToString()
+                        : string.Empty;
         }
 
         private void AddChapterTitlePlaceholderTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers)

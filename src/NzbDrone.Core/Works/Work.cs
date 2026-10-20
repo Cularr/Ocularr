@@ -41,6 +41,10 @@ namespace NzbDrone.Core.Works
 
         public bool HasFile => FileState is WorkFileState.Direct or WorkFileState.Indirect;
 
+        public bool HasPartialReleaseDate => ReleaseDate?.Length is 4 or 7;
+
+        public bool HasExactReleaseDate => ReleaseDateUtc.HasValue && !HasPartialReleaseDate;
+
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
 
         public int CompareTo(object obj)
