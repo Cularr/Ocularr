@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = releaseGroup
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = false,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 }
             };
         }
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
                     AbsoluteChapterNumbers = [absoluteChapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = releaseGroup
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = null
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = null
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = null
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [chapterNum],
-                    VolumeNumber = volumeNum,
+                    VolumeNumbers = [volumeNum],
                     SplitPart = splitPart,
                     SplitTotal = splitTotal,
                     ReleaseGroup = releaseGroup,
@@ -630,7 +630,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [10],
-                    VolumeNumber = 1,
+                    VolumeNumbers = [1],
                     SplitPart = 0,
                     SplitTotal = null,
                     ReleaseGroup = "TestGroup"
@@ -683,7 +683,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         IsSplitChapter = true,
                         ChapterNumbers = [],
                         AbsoluteChapterNumbers = [100],
-                        VolumeNumber = 1,
+                        VolumeNumbers = [1],
                         SplitPart = 1,
                         SplitTotal = 2,
                         ReleaseGroup = "TestGroup"
@@ -699,7 +699,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         IsSplitChapter = true,
                         ChapterNumbers = [],
                         AbsoluteChapterNumbers = [100],
-                        VolumeNumber = 1,
+                        VolumeNumbers = [1],
                         SplitPart = 2,
                         SplitTotal = 2,
                         ReleaseGroup = "TestGroup"
@@ -728,7 +728,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         IsSplitChapter = true,
                         ChapterNumbers = [],
                         AbsoluteChapterNumbers = [],
-                        VolumeNumber = 1,
+                        VolumeNumbers = [1],
                         SplitPart = 1,
                         SplitTotal = 2,
                         ReleaseGroup = "TestGroup"
@@ -744,7 +744,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                         IsSplitChapter = true,
                         ChapterNumbers = [],
                         AbsoluteChapterNumbers = [],
-                        VolumeNumber = 1,
+                        VolumeNumbers = [1],
                         SplitPart = 2,
                         SplitTotal = 2,
                         ReleaseGroup = "TestGroup"
@@ -802,13 +802,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     IsSplitChapter = false,
                     ChapterNumbers = [10],
-                    VolumeNumber = 1
+                    VolumeNumbers = [1]
                 },
                 FolderChapterInfo = new ParsedWorkInfo
                 {
                     IsSplitChapter = true,
                     ChapterNumbers = [10],
-                    VolumeNumber = 1,
+                    VolumeNumbers = [1],
                     SplitPart = 1,
                     SplitTotal = 2,
                     ReleaseGroup = "FolderGroup"

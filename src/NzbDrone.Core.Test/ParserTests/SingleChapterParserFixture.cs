@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -266,7 +266,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -351,7 +351,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -448,7 +448,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
@@ -463,7 +463,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber + 0.5m);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
@@ -481,7 +481,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.AbsoluteChapterNumbers.First().Should().Be(absoluteChapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();

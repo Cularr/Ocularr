@@ -43,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         private DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, SingleChapterSearchCriteria singleChapterSpec)
         {
             var parsedWorkInfo = remoteWork.ParsedWorkInfo;
-            var absoluteOnly = !parsedWorkInfo.ChapterNumbers.Any() && (parsedWorkInfo.VolumeNumber ?? 0) == 0 && parsedWorkInfo.AbsoluteChapterNumbers?.Any() == true;
+            var absoluteOnly = !parsedWorkInfo.ChapterNumbers.Any() && parsedWorkInfo.VolumeNumbers.FirstOrDefault() == 0 && parsedWorkInfo.AbsoluteChapterNumbers?.Any() == true;
             var chapterNumbers = absoluteOnly ? parsedWorkInfo.AbsoluteChapterNumbers : parsedWorkInfo.ChapterNumbers;
 
             if (!absoluteOnly && !parsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber))

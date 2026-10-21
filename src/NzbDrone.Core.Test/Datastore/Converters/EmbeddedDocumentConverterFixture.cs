@@ -40,20 +40,10 @@ namespace NzbDrone.Core.Test.Datastore.Converters
             var json = Serialize(parsedWorkInfo);
             var result = Deserialize(json);
 
+            json.Should().NotContain("\"volumeNumber\"");
+
             result.VolumeNumbers.Should().Equal(1, 2, 3);
             result.IsMultiVolume.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_populate_volume_numbers_from_legacy_volume_number_json()
-        {
-            var json = "{\"seriesTitle\":\"Series Title\",\"volumeNumber\":2,\"fullVolume\":true}";
-
-            var result = Deserialize(json);
-
-            result.VolumeNumbers.Should().Equal(2);
-            result.VolumeNumber.Should().Be(2);
-            result.IsMultiVolume.Should().BeFalse();
         }
     }
 }

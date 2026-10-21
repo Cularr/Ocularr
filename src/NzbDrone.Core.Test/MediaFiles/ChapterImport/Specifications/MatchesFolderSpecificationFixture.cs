@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         private void GivenChapters(ParsedWorkInfo parsedWorkInfo, decimal[] chapterNumbers)
         {
-            var volumeNumber = parsedWorkInfo.VolumeNumber.Value;
+            var volumeNumber = parsedWorkInfo.VolumeNumbers.First();
 
             var chapters = chapterNumbers.Select(n => (int)n).Select(n =>
                 Builder<Work>.CreateNew()

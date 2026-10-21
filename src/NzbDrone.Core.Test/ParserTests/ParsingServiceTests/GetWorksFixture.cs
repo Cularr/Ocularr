@@ -67,12 +67,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private static ParsedWorkInfo Volume(int number, Language language)
         {
-            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumber = number, FullVolume = true, Languages = new List<Language> { language } };
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = [number], FullVolume = true, Languages = new List<Language> { language } };
         }
 
         private static ParsedWorkInfo VolumeTitle()
         {
-            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumber = null, FullVolume = true, IsVolumeTitle = true, ChapterNumbers = [], AbsoluteChapterNumbers = [], Languages = new List<Language> { Language.Unknown } };
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = [], FullVolume = true, IsVolumeTitle = true, ChapterNumbers = [], AbsoluteChapterNumbers = [], Languages = new List<Language> { Language.Unknown } };
         }
 
         [Test]
@@ -205,7 +205,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var second = GivenWork(_enChapters, 5m);
             second.VolumeNumber = 2;
             var info = Chapters(5m);
-            info.VolumeNumber = 2;
+            info.VolumeNumbers = [2];
 
             MapForSearch(info, first).Works.Should().Equal(second);
         }
@@ -394,7 +394,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var chapter = GivenWork(_jaChapters, 17m);
 
             var info = Chapters(17m);
-            info.VolumeNumber = 3;
+            info.VolumeNumbers = [3];
 
             Subject.GetWorks(info, _series).Should().Equal(chapter);
         }
@@ -408,7 +408,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             second.VolumeNumber = 2;
 
             var info = Chapters(5m);
-            info.VolumeNumber = 2;
+            info.VolumeNumbers = [2];
 
             Subject.GetWorks(info, _series).Should().Equal(second);
         }
@@ -421,7 +421,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             chapters.ForEach(c => c.VolumeNumber = 3);
 
             var info = Parser.Parser.ParseTitle("Series c01-c04");
-            info.VolumeNumber.Should().Be(1);
+            info.VolumeNumbers.Should().Equal(1);
 
             Subject.GetWorks(info, _series).Should().Equal(chapters);
         }

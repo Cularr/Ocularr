@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
@@ -15,15 +14,6 @@ namespace NzbDrone.Core.Parser.Model
         public SeriesTitleInfo SeriesTitleInfo { get; set; }
         public QualityModel Quality { get; set; }
         public List<int> VolumeNumbers { get; set; } = [];
-
-        // TODO: Remove this once `VolumeNumbers` replaces `VolumeNumber`
-        [JsonPropertyOrder(-1)]
-        public int? VolumeNumber
-        {
-            get => VolumeNumbers.Count > 0 ? VolumeNumbers[0] : null;
-            set => VolumeNumbers = value.HasValue ? [value.Value] : [];
-        }
-
         public decimal[] ChapterNumbers { get; set; }
         public decimal[] AbsoluteChapterNumbers { get; set; }
         public string ReleaseDate { get; set; }
@@ -85,7 +75,7 @@ namespace NzbDrone.Core.Parser.Model
             {
                 return ((ReleaseDate.IsNullOrWhiteSpace() &&
                        SeriesTitle.IsNullOrWhiteSpace() &&
-                       (ChapterNumbers.Length == 0 || VolumeNumber == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
+                       (ChapterNumbers.Length == 0 || VolumeNumbers.FirstOrDefault(-1) == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
                        (ChapterNumbers.Length == 1 && ChapterNumbers[0] == 0);
             }
 
@@ -98,7 +88,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                return VolumeNumber.HasValue && VolumeNumber != 0 && ChapterNumbers.Length == 1 && ChapterNumbers[0] == 0;
+                return VolumeNumbers.FirstOrDefault() != 0 && ChapterNumbers.Length == 1 && ChapterNumbers[0] == 0;
             }
 
             private set
@@ -151,12 +141,12 @@ namespace NzbDrone.Core.Parser.Model
                 }
                 else
                 {
-                    chapterString = VolumeNumber.HasValue ? string.Format("Volume {0:00}", VolumeNumber) : "[Unknown Volume]";
+                    chapterString = VolumeNumbers.Any() ? string.Format("Volume {0:00}", VolumeNumbers.First()) : "[Unknown Volume]";
                 }
             }
             else if (ChapterNumbers != null && ChapterNumbers.Any())
             {
-                chapterString = string.Format("V{0:00}C{1}", VolumeNumber, string.Join("-", ChapterNumbers.Select(c => c.ToString("00"))));
+                chapterString = string.Format("V{0:00}C{1}", VolumeNumbers.FirstOrDefault(), string.Join("-", ChapterNumbers.Select(c => c.ToString("00"))));
             }
             else if (AbsoluteChapterNumbers != null && AbsoluteChapterNumbers.Any())
             {
@@ -164,9 +154,9 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (Special)
             {
-                if (VolumeNumber.HasValue && VolumeNumber != 0)
+                if (VolumeNumbers.FirstOrDefault() != 0)
                 {
-                    chapterString = string.Format("[Unknown Volume {0:00} Special]", VolumeNumber);
+                    chapterString = string.Format("[Unknown Volume {0:00} Special]", VolumeNumbers.First());
                 }
                 else
                 {

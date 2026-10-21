@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
@@ -44,9 +45,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 chapterInfo.SeriesTitle = mediaInfo.Title;
             }
 
-            if ((chapterInfo.VolumeNumber == null || chapterInfo.VolumeNumber == 0) && mediaInfo.Volume.HasValue && mediaInfo.Volume.Value > 0)
+            if (chapterInfo.VolumeNumbers.FirstOrDefault() == 0 && mediaInfo.Volume.HasValue && mediaInfo.Volume.Value > 0)
             {
-                chapterInfo.VolumeNumber = mediaInfo.Volume.Value;
+                chapterInfo.VolumeNumbers = [mediaInfo.Volume.Value];
             }
 
             if (!parsedAsVolume &&

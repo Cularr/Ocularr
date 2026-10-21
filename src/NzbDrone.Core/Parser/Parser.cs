@@ -648,7 +648,6 @@ namespace NzbDrone.Core.Parser
                     Title = seriesTitle,
                     TitleWithoutYear = seriesTitle
                 },
-                VolumeNumber = null,
                 ChapterNumbers = [],
                 AbsoluteChapterNumbers = [],
                 FullVolume = true,
@@ -790,7 +789,7 @@ namespace NzbDrone.Core.Parser
                 result = new ParsedWorkInfo
                 {
                     ReleaseTitle = releaseTitle,
-                    VolumeNumber = 0,
+                    VolumeNumbers = [0],
                     ChapterNumbers = Array.Empty<decimal>(),
                     AbsoluteChapterNumbers = Array.Empty<decimal>()
                 };
@@ -1129,7 +1128,7 @@ namespace NzbDrone.Core.Parser
                 result = new ParsedWorkInfo
                 {
                     ReleaseTitle = releaseTitle,
-                    VolumeNumber = 0,
+                    VolumeNumbers = [0],
                     ReleaseDate = releaseDate.ToString(Work.RELEASE_DATE_FORMAT),
                 };
 
