@@ -11742,11 +11742,6 @@
             },
             "nullable": true
           },
-          "volumeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
           "chapterNumbers": {
             "type": "array",
             "items": {
@@ -11877,11 +11872,6 @@
           },
           "fullVolume": {
             "type": "boolean"
-          },
-          "volumeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           },
           "releaseDate": {
             "type": "string",
