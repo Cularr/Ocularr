@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using NLog;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.History;
@@ -45,51 +44,37 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var historyForChapter = _historyService.FindByWorkId(chapter.Id);
-                var lastGrabbed = historyForChapter.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed);
-
-                if (lastGrabbed == null)
+                foreach (var (grabbed, imported) in _historyService.FindImportedGrabs(chapter.Id))
                 {
-                    continue;
-                }
-
-                var imported = historyForChapter.FirstOrDefault(h =>
-                    h.EventType == ChapterHistoryEventType.DownloadFolderImported &&
-                    h.DownloadId == lastGrabbed.DownloadId);
-
-                if (imported == null)
-                {
-                    continue;
-                }
-
-                // This is really only a guard against redownloading the same release over
-                // and over when the grabbed and imported qualities do not match, if they do
-                // match skip this check.
-                if (lastGrabbed.Quality.Equals(imported.Quality))
-                {
-                    continue;
-                }
-
-                var release = subject.Release;
-
-                if (release.DownloadProtocol == DownloadProtocol.Torrent)
-                {
-                    var torrentInfo = release as TorrentInfo;
-
-                    if (torrentInfo?.InfoHash != null && torrentInfo.InfoHash.ToUpper() == lastGrabbed.DownloadId)
+                    // This is really only a guard against redownloading the same release over
+                    // and over when the grabbed and imported qualities do not match, if they do
+                    // match skip this check.
+                    if (grabbed.Quality.Equals(imported.Quality))
                     {
-                        _logger.Debug("Has same torrent hash as a grabbed and imported release");
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.AlreadyImportedSameHash, "Has same torrent hash as a grabbed and imported release");
+                        continue;
                     }
-                }
 
-                // Only based on title because a release with the same title on another indexer/released at
-                // a different time very likely has the exact same content and we don't need to also try it.
+                    var release = subject.Release;
 
-                if (release.Title.Equals(lastGrabbed.SourceTitle, StringComparison.InvariantCultureIgnoreCase))
-                {
-                    _logger.Debug("Has same release name as a grabbed and imported release");
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.AlreadyImportedSameName, "Has same release name as a grabbed and imported release");
+                    if (release.DownloadProtocol == DownloadProtocol.Torrent)
+                    {
+                        var torrentInfo = release as TorrentInfo;
+
+                        if (torrentInfo?.InfoHash != null && torrentInfo.InfoHash.ToUpper() == grabbed.DownloadId)
+                        {
+                            _logger.Debug("Has same torrent hash as a grabbed and imported release");
+                            return DownloadSpecDecision.Reject(DownloadRejectionReason.AlreadyImportedSameHash, "Has same torrent hash as a grabbed and imported release");
+                        }
+                    }
+
+                    // Only based on title because a release with the same title on another indexer/released at
+                    // a different time very likely has the exact same content and we don't need to also try it.
+
+                    if (release.Title.Equals(grabbed.SourceTitle, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        _logger.Debug("Has same release name as a grabbed and imported release");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.AlreadyImportedSameName, "Has same release name as a grabbed and imported release");
+                    }
                 }
             }
 

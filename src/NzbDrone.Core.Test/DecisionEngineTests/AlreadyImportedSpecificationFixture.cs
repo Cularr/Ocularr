@@ -65,8 +65,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(true);
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.FindByWorkId(It.IsAny<int>()))
-                  .Returns(_history);
+                  .Setup(s => s.FindImportedGrabs(It.IsAny<int>()))
+                  .Returns(() => _history.Where(g => g.EventType == ChapterHistoryEventType.Grabbed)
+                                         .Select(g => (g, _history.Where(i => i.EventType == ChapterHistoryEventType.DownloadFolderImported && i.DownloadId == g.DownloadId)
+                                                                  .MaxBy(i => i.Date)))
+                                         .Where(p => p.Item2 != null)
+                                         .ToList());
         }
 
         private void GivenCdhDisabled()
@@ -188,6 +192,35 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                       .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                       .With(t => t.InfoHash = downloadId)
+                                                      .Build();
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_be_rejected_if_newer_grab_of_same_release_was_not_imported()
+        {
+            var importedId = Guid.NewGuid().ToString().ToUpper();
+
+            GivenHistoryItem(importedId, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(importedId, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+
+            _remoteWork.Release = Builder<ReleaseInfo>.CreateNew()
+                                                      .With(r => r.Title = TITLE)
+                                                      .Build();
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_be_rejected_if_release_title_matches_grab_and_import_without_download_id()
+        {
+            GivenHistoryItem(null, TITLE, _hdtv720p, ChapterHistoryEventType.Grabbed);
+            GivenHistoryItem(null, TITLE, _hdtv1080p, ChapterHistoryEventType.DownloadFolderImported);
+
+            _remoteWork.Release = Builder<ReleaseInfo>.CreateNew()
+                                                      .With(r => r.Title = TITLE)
                                                       .Build();
 
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();

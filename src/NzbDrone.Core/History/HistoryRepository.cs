@@ -13,6 +13,7 @@ namespace NzbDrone.Core.History
     {
         ChapterHistory MostRecentForWork(int workId);
         List<ChapterHistory> FindByWorkId(int workId);
+        List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId);
         ChapterHistory MostRecentForDownloadId(string downloadId);
         List<ChapterHistory> FindByDownloadId(string downloadId);
         List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
@@ -41,6 +42,21 @@ namespace NzbDrone.Core.History
             return Query(h => h.WorkId == workId)
                         .OrderByDescending(h => h.Date)
                         .ToList();
+        }
+
+        public List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId)
+        {
+            var table = TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory));
+            var sql = $"SELECT \"g\".*, \"i\".* FROM \"{table}\" AS \"g\" " +
+                      $"INNER JOIN \"{table}\" AS \"i\" ON \"i\".\"Id\" = (SELECT \"n\".\"Id\" FROM \"{table}\" AS \"n\" WHERE \"n\".\"WorkId\" = \"g\".\"WorkId\" AND (\"n\".\"DownloadId\" = \"g\".\"DownloadId\" OR (\"n\".\"DownloadId\" IS NULL AND \"g\".\"DownloadId\" IS NULL)) AND \"n\".\"EventType\" = @Imported ORDER BY \"n\".\"Date\" DESC LIMIT 1) " +
+                      "WHERE \"g\".\"WorkId\" = @WorkId AND \"g\".\"EventType\" = @Grabbed " +
+                      "ORDER BY \"g\".\"Date\" DESC";
+
+            return _database.Query<ChapterHistory, ChapterHistory, (ChapterHistory Grabbed, ChapterHistory Imported)>(
+                sql,
+                (grabbed, imported) => (grabbed, imported),
+                new { WorkId = workId, Grabbed = (int)ChapterHistoryEventType.Grabbed, Imported = (int)ChapterHistoryEventType.DownloadFolderImported })
+                .ToList();
         }
 
         public ChapterHistory MostRecentForDownloadId(string downloadId)
