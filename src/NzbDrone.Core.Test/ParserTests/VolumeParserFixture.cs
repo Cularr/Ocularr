@@ -56,6 +56,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("海贼王 第108卷", "海贼王", 108)]
         [TestCase("进击的巨人 卷34", "进击的巨人", 34)]
         [TestCase("火影忍者 第72册", "火影忍者", 72)]
+        [TestCase("系列 第3集 (Digital)", "系列", 3)]
+        [TestCase("作品 第2回戦 第3巻", "作品 第2回戦", 3)]
 
         // Thai native volume markers (เล่ม = volume)
         [TestCase("วันพีซ เล่ม 108", "วันพีซ", 108)]
