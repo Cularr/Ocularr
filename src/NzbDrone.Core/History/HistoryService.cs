@@ -20,6 +20,7 @@ namespace NzbDrone.Core.History
         PagingSpec<ChapterHistory> Paged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities);
         ChapterHistory MostRecentForWork(int workId);
         List<ChapterHistory> FindByWorkId(int workId);
+        List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId);
         ChapterHistory MostRecentForDownloadId(string downloadId);
         ChapterHistory Get(int historyId);
         List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
@@ -64,6 +65,11 @@ namespace NzbDrone.Core.History
         public List<ChapterHistory> FindByWorkId(int workId)
         {
             return _historyRepository.FindByWorkId(workId);
+        }
+
+        public List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId)
+        {
+            return _historyRepository.FindImportedGrabs(workId);
         }
 
         public ChapterHistory MostRecentForDownloadId(string downloadId)
