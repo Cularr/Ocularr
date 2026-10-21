@@ -178,6 +178,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("進撃の巨人 第1話", "進撃の巨人", 1, 0, 0)]
         [TestCase("NARUTO_第100話", "NARUTO", 100, 0, 0)]
         [TestCase("鬼滅の刃-第255話", "鬼滅の刃", 255, 0, 0)]
+        [TestCase("系列 第12回 (Digital)", "系列", 12, 0, 0)]
+        [TestCase("漫画 第2回戦 第12話", "漫画 第2回戦", 12, 0, 0)]
         [TestCase("One Piece 1194", "One Piece", 1194, 0, 0)]
         [TestCase("One Piece 1190 (Digital)", "One Piece", 1190, 0, 0)]
         [TestCase("Solo Leveling 179 (2022) (Digital) (LuCaZ)", "Solo Leveling", 179, 0, 0)]
@@ -406,6 +408,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Saga #12–13 (Digital)", "Saga", 12, 13)]
         [TestCase("Kingdom Ch.12 – 13 – Title [Group]", "Kingdom", 12, 13)]
         [TestCase("Title - 001 - 050 Complete", "Title", 1, 50)]
+        [TestCase("Série Chapitres 1 à 12 (Digital)", "Série", 1, 12)]
+        [TestCase("Serie Kapitel 1 bis 12 (Digital)", "Serie", 1, 12)]
+        [TestCase("シリーズ 第1-12話 (Digital)", "シリーズ", 1, 12)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
