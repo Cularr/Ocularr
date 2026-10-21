@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         [Test]
         public void should_accept_absolute_chapter_release_without_volume()
         {
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 0;
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [0];
             _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
             _remoteWork.ParsedWorkInfo.AbsoluteChapterNumbers = new decimal[] { 377 };
             _searchCriteria.VolumeNumber = 41;
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         [Test]
         public void should_reject_other_absolute_chapter_release_without_volume()
         {
-            _remoteWork.ParsedWorkInfo.VolumeNumber = 0;
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [0];
             _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
             _remoteWork.ParsedWorkInfo.AbsoluteChapterNumbers = new decimal[] { 376 };
             _searchCriteria.ChapterNumber = 377;

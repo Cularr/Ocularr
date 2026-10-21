@@ -111,17 +111,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.VolumeNumber.Should().Be(3);
+            _localWork.FileChapterInfo.VolumeNumbers.Should().Equal(3);
         }
 
         [Test]
         public void should_not_overwrite_non_zero_volume_number()
         {
-            _localWork.FileChapterInfo = new ParsedWorkInfo { VolumeNumber = 5 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { VolumeNumbers = [5] };
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.VolumeNumber.Should().Be(5);
+            _localWork.FileChapterInfo.VolumeNumbers.Should().Equal(5);
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumbers.Should().BeEmpty();
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumbers.Should().BeEmpty();
         }
 
         [Test]
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.VolumeNumber.Should().BeNull();
+            _localWork.FileChapterInfo.VolumeNumbers.Should().BeEmpty();
         }
 
         [Test]
@@ -365,7 +365,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.ChapterNumbers.Should().BeNullOrEmpty();
-            _localWork.FileChapterInfo.VolumeNumber.Should().Be(2);
+            _localWork.FileChapterInfo.VolumeNumbers.Should().Equal(2);
         }
 
         [Test]

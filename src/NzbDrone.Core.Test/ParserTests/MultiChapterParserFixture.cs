@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_multiple_chapters(string postTitle, string title, int volume, int[] chapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers.Should().BeEquivalentTo(chapters);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_issue_style_as_absolute_chapters(string postTitle, string title, int[] absoluteChapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(0);
+            result.VolumeNumbers.Should().Equal(0);
             result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEquivalentTo(absoluteChapters);
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_high_chapter_numbers_as_absolute(string postTitle, string title, int volume, int[] absoluteChapters)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEquivalentTo(absoluteChapters);

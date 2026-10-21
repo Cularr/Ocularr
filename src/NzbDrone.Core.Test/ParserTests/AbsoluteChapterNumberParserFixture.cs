@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.SingleOrDefault().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
@@ -317,7 +317,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
-            result.VolumeNumber.Should().Be(0);
+            result.VolumeNumbers.Should().Equal(0);
             result.ChapterNumbers.SingleOrDefault().Should().Be(0);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
-            result.VolumeNumber.Should().Be(0);
+            result.VolumeNumbers.Should().Equal(0);
             result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
@@ -433,7 +433,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeTrue();
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
         }
 
         [TestCase("[Sequential Time] Series no Mayo - 12.5.cbz", "Series no Mayo", 12)]
@@ -456,7 +456,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParsePath(Path.Combine(@"C:\Test".AsOsAgnostic(), releaseName, filename));
             result.Should().NotBeNull();
             result.AbsoluteChapterNumbers.Single().Should().Be(absoluteChapterNumber);
-            result.VolumeNumber.Should().Be(0);
+            result.VolumeNumbers.Should().Equal(0);
             result.ChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
@@ -472,7 +472,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volumeNumber);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().NotBeEmpty();

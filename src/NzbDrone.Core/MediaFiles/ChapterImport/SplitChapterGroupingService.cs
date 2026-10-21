@@ -85,7 +85,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     group = new SplitChapterGroup
                     {
                         ChapterNumber = GetChapterNumber(chapterInfo),
-                        VolumeNumber = chapterInfo.VolumeNumber,
+                        VolumeNumber = chapterInfo.VolumeNumbers.Any() ? chapterInfo.VolumeNumbers.First() : null,
                         ReleaseGroup = localWork.ReleaseGroup ?? chapterInfo.ReleaseGroup,
                         NamingPattern = ExtractNamingPattern(chapterInfo),
                         ExpectedTotal = chapterInfo.SplitTotal
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private static string GetGroupKey(LocalWork localWork, ParsedWorkInfo chapterInfo)
         {
             var chapterNum = GetChapterNumber(chapterInfo).ToString("0.####", CultureInfo.InvariantCulture);
-            var volumeNum = chapterInfo.VolumeNumber;
+            var volumeNum = chapterInfo.VolumeNumbers.Any() ? chapterInfo.VolumeNumbers.First() : (int?)null;
             var releaseGroup = localWork.ReleaseGroup ?? chapterInfo.ReleaseGroup ?? "unknown";
             var seriesId = localWork.Series?.Id ?? 0;
 

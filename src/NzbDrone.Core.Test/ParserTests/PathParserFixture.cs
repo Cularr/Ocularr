@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers[0].Should().Be(chapter);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().HaveCount(chapters.Length);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers.Should().BeEquivalentTo(chapters);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();

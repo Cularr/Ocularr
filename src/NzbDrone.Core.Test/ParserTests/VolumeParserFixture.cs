@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.SeriesTitle.Should().Be(title);
-            result.VolumeNumber.Should().Be(1);
+            result.VolumeNumbers.Should().Equal(1);
             result.CollectedEdition.Should().Be(collected);
         }
 
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_volume_extras(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_volume_subpack(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_partial_volume_release(string postTitle, string title, int volume, int volumePart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();

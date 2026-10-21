@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(1);
+            result.VolumeNumbers.Should().Equal(1);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.ChapterNumbers.Should().HaveCount(1);
-            result.VolumeNumber.Should().Be(1);
+            result.VolumeNumbers.Should().Equal(1);
             result.ChapterNumbers.First().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();

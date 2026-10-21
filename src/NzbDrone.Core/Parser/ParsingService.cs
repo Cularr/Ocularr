@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Parser
 
         private static Work FindInSearchCriteria(List<Work> searchWorks, ParsedWorkInfo parsedWorkInfo, decimal number)
         {
-            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.Number == number && (parsedWorkInfo.VolumeNumber is not > 0 || w.VolumeNumber == parsedWorkInfo.VolumeNumber)).ToList();
+            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.Number == number && (parsedWorkInfo.VolumeNumbers.FirstOrDefault() is not > 0 || w.VolumeNumber == parsedWorkInfo.VolumeNumbers.First())).ToList();
 
             return searched?.Count == 1 ? searched[0] : null;
         }
@@ -253,7 +253,7 @@ namespace NzbDrone.Core.Parser
                 .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
                 .OrderBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
-                .ThenBy(c => parsedWorkInfo.VolumeNumber > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumber ? 0 : 1)
+                .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
                 .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
                 .ThenBy(c => c.Work.Id)
                 .Select(c => c.Work)
@@ -545,7 +545,7 @@ namespace NzbDrone.Core.Parser
             }
             else
             {
-                info.VolumeNumber = work.VolumeNumber;
+                info.VolumeNumbers = work.VolumeNumber.HasValue ? [work.VolumeNumber.Value] : [];
                 info.ChapterNumbers = [work.Number.Value];
             }
 

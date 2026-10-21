@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
 
-            if (result.VolumeNumber > 0)
+            if (result.VolumeNumbers.FirstOrDefault() > 0)
             {
                 result.ChapterNumbers.Single().Should().Be(chapterNumber);
             }
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeTrue();
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
         }
 
         [TestCase("【漫画下载 www.MangaDL.com】当我飞奔向你[第01-15话][国语配音+中文字幕].Series.Towards.You.V01.2023.Scan.UHD.Digital-BlackTV", "Series Towards You", "BlackTV", 1, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })]
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.ParserTests
             postTitle = XmlCleaner.ReplaceUnicode(postTitle);
 
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.VolumeNumber.Should().Be(volume);
+            result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers.Should().BeEquivalentTo(chapters);
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();

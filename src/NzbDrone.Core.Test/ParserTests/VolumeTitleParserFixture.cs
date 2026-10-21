@@ -20,7 +20,7 @@ public class VolumeTitleParserFixture : CoreTest
         result.SeriesTitle.Should().Be(expectedTitle);
         result.FullVolume.Should().BeTrue();
         result.IsVolumeTitle.Should().BeTrue();
-        result.VolumeNumber.Should().BeNull();
+        result.VolumeNumbers.Should().BeEmpty();
         result.ChapterNumbers.Should().BeEmpty();
         result.AbsoluteChapterNumbers.Should().BeEmpty();
     }
