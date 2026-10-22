@@ -261,6 +261,85 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_name_chapter_range_without_titles_by_default()
+        {
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 Ch06-Ch08 Scan MQ");
+        }
+
+        [Test]
+        public void should_name_sequential_chapter_range_without_titles_by_default()
+        {
+            _series.Ordering = Order.Sequential;
+
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
+                .Should().Be("South Park - Vol15Ch06-Ch08 Scan MQ");
+        }
+
+        [Test]
+        public void should_keep_chapters_with_same_release_date_apart_by_default()
+        {
+            _series.Ordering = Order.Chronological;
+            _chapter1.ReleaseDate = "2024-03-01";
+            _chapter2.ReleaseDate = "2024-03-01";
+
+            var first = Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile);
+            var second = Subject.BuildFileName(new List<Work> { _chapter2 }, _series, _workFile);
+
+            first.Should().Be("South Park - 2024-03-01 - Vol15 Ch06 Scan MQ");
+            second.Should().NotBe(first);
+        }
+
+        [Test]
+        public void should_use_number_label_for_unnumbered_chapters_by_default()
+        {
+            _chapter1.Number = null;
+            _chapter1.NumberLabel = "Extra";
+            _chapter2.Number = null;
+            _chapter2.NumberLabel = "Prologue";
+
+            var first = Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile);
+            var second = Subject.BuildFileName(new List<Work> { _chapter2 }, _series, _workFile);
+
+            first.Should().Be("South Park - Vol15 ChExtra Scan MQ");
+            second.Should().Be("South Park - Vol15 ChPrologue Scan MQ");
+        }
+
+        [Test]
+        public void should_use_number_label_for_standalone_chapter_token()
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} - Ch{chapter:00} {Quality Full}";
+            _chapter1.Number = null;
+            _chapter1.NumberLabel = "Extra";
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 - ChExtra Scan MQ");
+        }
+
+        [Test]
+        public void should_keep_split_part_on_number_label()
+        {
+            _chapter1.Number = null;
+            _chapter1.NumberLabel = "Extra";
+            _workFile.IsSplitPart = true;
+            _workFile.SplitPart = 2;
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 ChExtra.2 Scan MQ");
+        }
+
+        [TestCase(MultiChapterStyle.PrefixedRange, "South Park - Vol15 Ch06-Ch08 - City Sushi")]
+        [TestCase(MultiChapterStyle.Scene, "South Park - Vol15 Ch06-Ch07-Ch08 - City Sushi")]
+        public void should_not_repeat_space_before_chapter_prefix_in_range(MultiChapterStyle style, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} - {Chapter Title}";
+            _namingConfig.MultiChapterStyle = style;
+
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
+                .Should().Be(expected);
+        }
+
+        [Test]
         public void should_format_prefixed_range_multi_chapter_using_chapter_separator()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - {volume:0}x{chapter:00} - {Chapter Title}";
