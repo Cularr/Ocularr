@@ -473,7 +473,10 @@ namespace NzbDrone.Core.MediaFiles
 
         public static string GetPartialPath(string path)
         {
-            return path + "." + Guid.NewGuid().ToString("N") + ".partial";
+            var suffix = "." + Guid.NewGuid().ToString("N") + ".partial";
+            var fileName = Path.GetFileName(path).Truncate(LongPathSupport.MaxFileNameLength - suffix.Length);
+
+            return Path.Combine(Path.GetDirectoryName(path), fileName + suffix);
         }
 
         public int CopyToZip(string archivePath, ZipArchive target, long maxBytes)
