@@ -985,11 +985,29 @@ namespace NzbDrone.Core.Organizer
             for (var i = 0; i < chapters.Count; i++)
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
+                var segment = ChapterRegex.Replace(patternToReplace, match => ReplaceChapterToken(match.Groups["chapter"].Value, chapters[i], splitOffset));
 
-                pattern += ChapterRegex.Replace(patternToReplace, match => ReplaceChapterToken(match.Groups["chapter"].Value, chapters[i], splitOffset));
+                pattern += i == 0 ? ReplaceVolumeRangeToken(segment, basePattern, formatPattern, chapters) : ReplaceVolumeTokens(segment, chapters[i].VolumeNumber ?? 0);
             }
 
-            return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);
+            return pattern;
+        }
+
+        private string ReplaceVolumeRangeToken(string segment, string basePattern, string formatPattern, List<Work> chapters)
+        {
+            var firstVolume = chapters.First().VolumeNumber;
+            var lastVolume = chapters.Last().VolumeNumber;
+            var volumeMatch = VolumeRegex.Match(basePattern);
+
+            if (!firstVolume.HasValue || !lastVolume.HasValue || firstVolume == lastVolume || !volumeMatch.Success || VolumeRegex.IsMatch(formatPattern))
+            {
+                return ReplaceVolumeTokens(segment, firstVolume ?? 0);
+            }
+
+            var prefix = basePattern.Substring(0, volumeMatch.Index);
+            var token = volumeMatch.Groups["volume"].Value;
+
+            return VolumeRegex.Replace(segment, match => ReplaceNumberToken(token, firstVolume.Value) + "-" + prefix + ReplaceNumberToken(token, lastVolume.Value), 1);
         }
 
         private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Work> chapters, decimal splitOffset)

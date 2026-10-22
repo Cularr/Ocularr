@@ -1,3 +1,4 @@
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
@@ -92,6 +93,38 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.VolumeNumbers.Should().Equal(volume);
             result.ChapterNumbers.Should().BeEquivalentTo(chapters);
+            result.SeriesTitle.Should().Be(title);
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("Chainsaw Man - Vol05-Vol06 Ch35-Ch52 Digital HQ", "Chainsaw Man", new[] { 5, 6 }, 35, 52)]
+        [TestCase("Series Title - Vol05-Vol07 Ch35-Ch60 Scan MQ", "Series Title", new[] { 5, 6, 7 }, 35, 60)]
+        [TestCase("Series Title - Vol05-Vol06Ch35-Ch52 Scan MQ", "Series Title", new[] { 5, 6 }, 35, 52)]
+        [TestCase("Series Title - Volume 5-Volume 6 Chapter 35-52", "Series Title", new[] { 5, 6 }, 35, 52)]
+        [TestCase("Series Title - Vol05-Vol06 Ch35-36-37 Scan MQ", "Series Title", new[] { 5, 6 }, 35, 37)]
+        [TestCase("Series Title - Vol05-Vol06 Ch35 Ch36 Ch37 Scan MQ", "Series Title", new[] { 5, 6 }, 35, 37)]
+        [TestCase("Series Title - Vol05-Vol06 Ch35-Ch36-Ch37 Scan MQ", "Series Title", new[] { 5, 6 }, 35, 37)]
+        [TestCase("South Park - 15-16x06-07-08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("South Park - 15-16x06x07x08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("South Park - 15-16x06-x07-x08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("South Park - 15-16x06-x08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("Series Title - Vol05-Vol06Ch35Ch36Ch37 Scan MQ", "Series Title", new[] { 5, 6 }, 35, 37)]
+        [TestCase("Series Title - Vol05-Vol06 - Ch35 - Ch36 - Ch37", "Series Title", new[] { 5, 6 }, 35, 37)]
+        [TestCase("South Park - 15-16.x06-08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("South Park - 15-16 x06 x07 x08", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("[Group] Chainsaw Man - Vol05-Vol06 Ch35-Ch52", "Chainsaw Man", new[] { 5, 6 }, 35, 52)]
+        [TestCase("Series - Vol01-Vol02 Ch01-Ch08 C2C", "Series", new[] { 1, 2 }, 1, 8)]
+        [TestCase("Series - Vol01-Vol02 Ch01-Ch08-C2C", "Series", new[] { 1, 2 }, 1, 8)]
+        [TestCase("South Park (V15-V16C06-08)", "South Park", new[] { 15, 16 }, 6, 8)]
+        [TestCase("Series Title - Vol.00-01 Ch.001-012", "Series Title", new[] { 0, 1 }, 1, 12)]
+        [TestCase("Series Title - v00-v01 c001-012", "Series Title", new[] { 0, 1 }, 1, 12)]
+        [TestCase("Series Title Vol 5-6 Ch 35-52", "Series Title", new[] { 5, 6 }, 35, 52)]
+        public void should_parse_volume_range_with_chapter_range(string postTitle, string title, int[] volumes, int firstChapter, int lastChapter)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.VolumeNumbers.Should().Equal(volumes);
+            result.ChapterNumbers.Should().Equal(Enumerable.Range(firstChapter, lastChapter - firstChapter + 1).Select(c => (decimal)c));
             result.SeriesTitle.Should().Be(title);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
