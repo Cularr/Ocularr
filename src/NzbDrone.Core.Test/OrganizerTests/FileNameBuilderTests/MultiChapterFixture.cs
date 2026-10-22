@@ -306,6 +306,28 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_name_volume_range_for_file_spanning_volumes_by_default()
+        {
+            _chapter3.VolumeNumber = 16;
+
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
+                .Should().Be("South Park - Vol15-Vol16 Ch06-Ch08 Scan MQ");
+        }
+
+        [TestCase(MultiChapterStyle.Extend, "{Series Title} - {volume:00}x{chapter:00}", "South Park - 15-16x06-07-08")]
+        [TestCase(MultiChapterStyle.Range, "{Series Title} - Volume {volume} Chapter {chapter:00}", "South Park - Volume 15-Volume 16 Chapter 06-08")]
+        [TestCase(MultiChapterStyle.Duplicate, "{Series Title} - Vol{volume:00} Ch{chapter:00}", "South Park - Vol15 Ch06 - Vol15 Ch07 - Vol16 Ch08")]
+        public void should_name_volume_range_for_file_spanning_volumes(MultiChapterStyle style, string format, string expected)
+        {
+            _namingConfig.HierarchicalChapterFormat = format;
+            _namingConfig.MultiChapterStyle = style;
+            _chapter3.VolumeNumber = 16;
+
+            Subject.BuildFileName(new List<Work> { _chapter1, _chapter2, _chapter3 }, _series, _workFile)
+                .Should().Be(expected);
+        }
+
+        [Test]
         public void should_use_number_label_for_standalone_chapter_token()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} - Ch{chapter:00} {Quality Full}";
