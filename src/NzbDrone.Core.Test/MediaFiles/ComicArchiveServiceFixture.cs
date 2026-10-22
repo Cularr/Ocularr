@@ -82,6 +82,29 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_keep_partial_file_name_within_file_name_limit()
+        {
+            var path = Path.Combine(TempFolder, new string('a', 240) + ".cbz");
+
+            var partial = ComicArchiveService.GetPartialPath(path);
+
+            Path.GetDirectoryName(partial).Should().Be(TempFolder);
+            Path.GetFileName(partial).GetByteCount().Should().BeLessThanOrEqualTo(LongPathSupport.MaxFileNameLength);
+            partial.Should().MatchRegex(@"\.[0-9a-f]{32}\.partial$");
+        }
+
+        [Test]
+        public void should_write_comic_info_to_archive_with_long_name()
+        {
+            var path = TestArchives.CreateZip(Path.Combine(TempFolder, new string('a', 232) + ".cbz"), ("001.jpg", "page"));
+
+            Subject.WriteComicInfo(path, new ComicInfoModel { Series = "Fresh" });
+
+            using var zip = ZipFile.OpenRead(path);
+            zip.GetEntry("ComicInfo.xml").Should().NotBeNull();
+        }
+
+        [Test]
         public void should_replace_every_copy_of_comic_info()
         {
             var path = GivenZip(".cbz",
