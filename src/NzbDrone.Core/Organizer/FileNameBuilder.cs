@@ -605,7 +605,7 @@ namespace NzbDrone.Core.Organizer
                         break;
 
                     case MultiChapterStyle.Scene:
-                        formatPattern = "-" + chapterSeparator + chapterFormat.ChapterPattern;
+                        formatPattern = "-" + chapterSeparator.TrimStart(' ', '.', '_', '-') + chapterFormat.ChapterPattern;
                         volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
@@ -615,7 +615,7 @@ namespace NzbDrone.Core.Organizer
                         break;
 
                     case MultiChapterStyle.PrefixedRange:
-                        formatPattern = "-" + chapterSeparator + chapterFormat.ChapterPattern;
+                        formatPattern = "-" + chapterSeparator.TrimStart(' ', '.', '_', '-') + chapterFormat.ChapterPattern;
                         volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
@@ -635,11 +635,11 @@ namespace NzbDrone.Core.Organizer
 
             if (chapters.Count > 1)
             {
-                tokenHandlers["{Chapter}"] = m => FormatWorkNumber(chapters.First().Number ?? 0, m.CustomFormat) + "-" + FormatWorkNumber(chapters.Last().Number ?? 0, m.CustomFormat);
+                tokenHandlers["{Chapter}"] = m => FormatChapterNumber(chapters.First(), m.CustomFormat, 0m) + "-" + FormatChapterNumber(chapters.Last(), m.CustomFormat, 0m);
             }
             else
             {
-                tokenHandlers["{Chapter}"] = m => FormatWorkNumber(chapters.First().Number ?? 0, m.CustomFormat);
+                tokenHandlers["{Chapter}"] = m => FormatChapterNumber(chapters.First(), m.CustomFormat, 0m);
             }
 
             return pattern;
@@ -986,7 +986,7 @@ namespace NzbDrone.Core.Organizer
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += ChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["chapter"].Value, (chapters[i].Number ?? 0) + splitOffset));
+                pattern += ChapterRegex.Replace(patternToReplace, match => ReplaceChapterToken(match.Groups["chapter"].Value, chapters[i], splitOffset));
             }
 
             return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);
@@ -1035,6 +1035,23 @@ namespace NzbDrone.Core.Organizer
             }
 
             return text;
+        }
+
+        private static string FormatChapterNumber(Work chapter, string format, decimal splitOffset)
+        {
+            if (chapter.Number == null && chapter.NumberLabel.IsNotNullOrWhiteSpace())
+            {
+                return splitOffset == 0 ? chapter.NumberLabel : chapter.NumberLabel + splitOffset.ToString("0.##########", CultureInfo.InvariantCulture).TrimStart('0');
+            }
+
+            return FormatWorkNumber((chapter.Number ?? 0) + splitOffset, format);
+        }
+
+        private string ReplaceChapterToken(string token, Work chapter, decimal splitOffset)
+        {
+            var split = token.Trim('{', '}').Split(':');
+
+            return FormatChapterNumber(chapter, split.Length == 1 ? "0" : split[1], splitOffset);
         }
 
         private string ReplaceNumberToken(string token, decimal value)

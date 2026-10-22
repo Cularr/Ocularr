@@ -48,6 +48,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_false_if_renaming_chapters_is_off()
         {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} - {Chapter Title} {Quality Full}";
             _namingConfig.RenameChapters = false;
             Subject.RequiresChapterTitle(_series, new List<Work> { _chapter }).Should().BeFalse();
         }
@@ -55,6 +56,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_true_when_chapter_title_is_part_of_the_pattern()
         {
+            _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} - {Chapter Title} {Quality Full}";
             Subject.RequiresChapterTitle(_series, new List<Work> { _chapter }).Should().BeTrue();
         }
     }
