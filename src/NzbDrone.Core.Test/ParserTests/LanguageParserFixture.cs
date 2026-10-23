@@ -1,3 +1,4 @@
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
@@ -54,6 +55,44 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.English);
+        }
+
+        [TestCase("City Hunter v01-04 (2025-2026) (Omnibus Edition) (Digital) (1r0n, Ushi)")]
+        [TestCase("Mushoku Tensei - Jobless Reincarnation v01-23 (2015-2026) (Digital) (danke-Empire, Ushi)")]
+        [TestCase("Initial D v01-11 (2024-2026) (Omnibus Edition) (Digital) (LuCaZ, Rillant)")]
+        [TestCase("Dinner for Three v01 [Yen Audio] [Stick & Oak]")]
+        [TestCase("Blue Lock 265 (2024) (Digital) (danke-Empire)")]
+        [TestCase("Hiragi-san's House of Vampires 001-035 as v01-06 (Digital-Compilation) (danke-Empire + Aquila) [Oak]")]
+        [TestCase("Alya Sometimes Hides Her Feelings in Russian v01-09.5 [Stick]")]
+        [TestCase("Gochuumon wa Usagi Desu ka? | Is the Order a Rabbit v01-05 (2024-2026) (Digital) (1r0n, Ushi)")]
+        [TestCase("Nihon e Youkoso, Elf-san! | Welcome to Japan, Ms. Elf! v01-12 (2021-2026) (Digital) (1r0n, Ushi)")]
+        [TestCase("FIRE BALL！ 001 (2026) (Digital) (Rillant)")]
+        public void should_parse_english_for_english_release_group(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.English);
+        }
+
+        [TestCase("復讐の教科書 第01-13巻 / Fukushuu no Kyoukasho (2020-2022) (JPN) (Digital) (danke-Empire)", "Japanese")]
+        [TestCase("遊☆戯☆王ARC-V 第01-07巻 / Yu-Gi-Oh! Arc-V (2016-2019) (JPN) (Digital) (LuCaZ)", "Japanese")]
+        [TestCase("俺の彼女と幼なじみが修羅場すぎる 第13巻 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("Hime Kishi wa Oak ni Tsukamarimashita v03 (Digital) (SomeGroup)", "Unknown")]
+        [TestCase("Ushi to Issho v01 (Digital) (SomeGroup)", "Unknown")]
+        [TestCase("Chainsaw Man v01 (Digital) (SomeGroup)", "Unknown")]
+        [TestCase("猫 v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ﾈｺ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("고양이 v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("𠮷 v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ㇰ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("𛀀 v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ꥠ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ힰ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ﾡ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("ＡＢＣ v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("(一般コミック) [Author] Example v01 (Digital) (LuCaZ)", "Unknown")]
+        [TestCase("One Piece v01 (Digital) (danke-Empire) (German)", "German")]
+        public void should_not_parse_english_from_release_group_when_language_is_known_or_group_unknown(string postTitle, string language)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.All.Single(l => l.Name == language));
         }
 
         [TestCase("Japanese Tales V01C05 ENG")]

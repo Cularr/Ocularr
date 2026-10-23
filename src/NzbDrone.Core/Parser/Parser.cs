@@ -546,7 +546,7 @@ namespace NzbDrone.Core.Parser
                                 }
 
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
-                                result.Languages = LanguageParser.ParseLanguages(result.ReleaseTokens);
+                                result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
                                 result.Quality = QualityParser.ParseQuality(title);
