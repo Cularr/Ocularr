@@ -95,6 +95,22 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.All.Single(l => l.Name == language));
         }
 
+        [TestCase("ヒナのままじゃだめですか？ 第01-03巻 [Hina No Mama Ja Damedesu Ka? vol 01-03]")]
+        [TestCase("BanG Dream！ ガルパ☆ピコ コミックアンソロジー 第01-03巻 [BanG Dream! Girls Band Party Pico Comic Anthology vol 01-03]")]
+        [TestCase("異世界行ったら、すでに妹が魔王として君臨していた話。 第01-09巻 [Isekai Ittara Sudeni Imoto ga Mao to Shite Kunrin Shite ita Hanashi vol 01-09]")]
+        [TestCase("BanG Dream！ ガルパ☆ピコ コミックアンソロジー 第01-03巻 [BanG Dream! Girls Band Party Pico Comic Anthology vol 01‐03]")]
+        public void should_not_parse_language_from_romanized_title_after_japanese_volume(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.Unknown);
+        }
+
+        [TestCase("One Piece v01 [ENG vol 01]")]
+        [TestCase("One Piece v01-03 [English vol 01-03]")]
+        public void should_keep_language_in_bracket_after_latin_volume(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.English);
+        }
+
         [TestCase("Japanese Tales V01C05 ENG")]
         public void should_not_parse_language_from_series_title(string postTitle)
         {

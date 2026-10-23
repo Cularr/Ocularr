@@ -164,6 +164,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Ranma ½ v01 (2003) (Digital)", "Ranma ½", 1)]
         [TestCase("Fables Vol. 20 - Camelot (2014) (Digital TPB) (Nahga-Empire)", "Fables", 20)]
         [TestCase("The_Flash_Vol._01_-_Move_Forward_(2012)_(digital)_(Minutemen-PhD)", "The Flash", 1)]
+        [TestCase("ecriture 新人作家・杉浦李奈の推論 第01巻 [Ekurichuru shinjin sakka sugiura rina no suiron vol 01]", "ecriture 新人作家・杉浦李奈の推論", 1)]
+        [TestCase("●特装版●花嫁未満エスケープ 第01巻 [Tokusouban Hanayome miman esukepu vol 01]", "●特装版●花嫁未満エスケープ", 1)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -290,6 +292,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Dandadan v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", "Dandadan", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 })]
         [TestCase("スライム倒して300年、知らないうちにレベルMAXになってました 1-3巻", "スライム倒して300年、知らないうちにレベルMAXになってました", new[] { 1, 2, 3 })]
         [TestCase("Series 2b Volumes 1-3", "Series 2b", new[] { 1, 2, 3 })]
+        [TestCase("チェンソーマン 第01-22巻 [Chensoman vol 01-22]", "チェンソーマン", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 })]
+        [TestCase("聖樹のパン 第01-12巻 [Masaki no Pan vol 01-12]", "聖樹のパン", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
+        [TestCase("ミステリー民俗学者 八雲樹 第01-02巻 [Mystery Minzoku Gakusha Yakumo Itsuki Vol 01-02]", "ミステリー民俗学者 八雲樹", new[] { 1, 2 })]
+        [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "ジャイアントお嬢様", new[] { 1, 2, 3 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

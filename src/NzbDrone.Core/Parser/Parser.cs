@@ -1143,7 +1143,7 @@ namespace NzbDrone.Core.Parser
 
             if (lastVolumeChapterStringIndex < releaseTitle.Length)
             {
-                result.ReleaseTokens = releaseTitle.Substring(lastVolumeChapterStringIndex);
+                result.ReleaseTokens = RomanizedVolumeTitleRegex().Replace(releaseTitle.Substring(lastVolumeChapterStringIndex), string.Empty, 1);
             }
             else
             {
@@ -1628,7 +1628,7 @@ namespace NzbDrone.Core.Parser
         public static partial Regex ChaptersTitleDotSeparatorRegex();
 
         // Multi-volume pack
-        [GeneratedRegex(@"^(?<title>.+?)(Complete Series)?[-_. ]+(?:V(?:ol(?:ume)?s?)?|T(?:om[eo]s?)?|Band|Bände|Bd\.?|Books|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[_. ]{0,2}(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:(?:[-_. ]{1}|[-_. ]{3}|[ ]?[–—~][ ]?|[ ](?:to|à|bis)[ ])(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))+|(?<list>[ ]?[+&][ ]?)(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>(?:(?!第?\d{1,3}[-‐~～]\d{1,3}[巻권卷册]|第\d{1,3}巻).)+?)(Complete Series)?[-_. ]+(?:V(?:ol(?:ume)?s?)?|T(?:om[eo]s?)?|Band|Bände|Bd\.?|Books|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[_. ]{0,2}(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:(?:[-_. ]{1}|[-_. ]{3}|[ ]?[–—~][ ]?|[ ](?:to|à|bis)[ ])(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))+|(?<list>[ ]?[+&][ ]?)(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex MultiVolumePackRegex();
 
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+Том[а]?[-_. ]?(?<volume>\d{1,3})[-_. ]+(?<chapter>\d{1,4})-(?<chapter>\d{1,4})[-_. ]+Глав[аы](?=$|[-_. (\[])", RegexOptions.IgnoreCase)]
@@ -1726,7 +1726,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex NumberingWordAtEndRegex();
 
         // Comic - Vol only release
-        [GeneratedRegex(@"(?:.*(?:""|^))(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?|Band|Bd|Tom[eo]|T(?=(?:\d{1,2}|1\d{2}(?!.*[-_. ]V(?:ol(?:ume)?)?\.?\s*\d))(?:[-_. ]|$)))[._\s]*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?![-_. ]*(?:(?:C(?:h(?:ap(?:ter)?)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?[-_. ]*\d|#|\d))[-_. ]*(?<extras>EXTRAS|SUBPACK)?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"(?:.*(?:""|^))(?<title>(?:(?!第?\d{1,3}[-‐~～]\d{1,3}[巻권卷册]|第\d{1,3}巻).)+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?|Band|Bd|Tom[eo]|T(?=(?:\d{1,2}|1\d{2}(?!.*[-_. ]V(?:ol(?:ume)?)?\.?\s*\d))(?:[-_. ]|$)))[._\s]*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?![-_. ]*(?:(?:C(?:h(?:ap(?:ter)?)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?[-_. ]*\d|#|\d))[-_. ]*(?<extras>EXTRAS|SUBPACK)?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ComicVolOnlyRegex();
 
         // Japanese Manga - [SubGroup][第XX話] Title
@@ -1746,12 +1746,15 @@ namespace NzbDrone.Core.Parser
         public static partial Regex JapaneseMangaChapterSimpleRegex();
 
         // Japanese Manga - Title 第XX-YY巻 volume range
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:raw[-_. ]+)?第?(?<volume>\d{1,3})[-~～](?<volume>\d{1,3})[巻권卷册]")]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:raw[-_. ]+)?第?(?<volume>\d{1,3})[-‐~～](?<volume>\d{1,3})[巻권卷册]")]
         public static partial Regex JapaneseMangaVolumeRangeRegex();
 
         // Japanese Manga - Title 第XX巻 single volume
         [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]*(?:raw[-_. ]+)?第(?<volume>\d{1,3})巻")]
         public static partial Regex JapaneseMangaSingleVolumeRegex();
+
+        [GeneratedRegex(@"^[巻권卷册][-_. ]*\[[^\[\]]*?\bvol(?:ume)?\.?[-_. ]*\d{1,3}(?:[-_. ]*[-‐~～][-_. ]*\d{1,3})?[-_. ]*\]", RegexOptions.IgnoreCase)]
+        private static partial Regex RomanizedVolumeTitleRegex();
 
         // Native CJK postfix volume-only: XX巻, XX권, 第XX卷, 第XX册, 卷XX, 册XX
         [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+(?:(?:第)?(?<volume>\d{1,3})[巻권卷册]|第(?<volume>\d{1,3})集)(?:[-_. (\[]|$)")]
