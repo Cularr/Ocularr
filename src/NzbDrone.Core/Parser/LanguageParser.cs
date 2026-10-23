@@ -26,6 +26,22 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex GermanDualLanguageRegex = new(@"(?<!WEB[-_. ]?)\bDL\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex GermanMultiLanguageRegex = new(@"\bML\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex EnglishReleaseGroupRegex = new(@"[(\[](?:[^()\[\]]*?[,+&]\s*)?(?:1r0n|danke-Empire|LuCaZ|Stick|Oak|kaOak|Ushi|Rillant|nao|DigitalMangaFan|CleanBookGuy|XRA-Empire|Shellshock|Digital-Empire)\s*[,+&)\]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        public static List<Language> ParseReleaseLanguages(string releaseTokens, string title)
+        {
+            var languages = ParseLanguages(releaseTokens);
+
+            if (languages.Count == 1 && languages[0] == Language.Unknown &&
+                releaseTokens.IsNotNullOrWhiteSpace() &&
+                EnglishReleaseGroupRegex.IsMatch(releaseTokens) &&
+                !ContainsCjk(title ?? releaseTokens))
+            {
+                return new List<Language> { Language.English };
+            }
+
+            return languages;
+        }
 
         public static List<Language> ParseLanguages(string title)
         {
@@ -418,6 +434,22 @@ namespace NzbDrone.Core.Parser
             }
 
             return languages;
+        }
+
+        private static bool ContainsCjk(string title)
+        {
+            return title.EnumerateRunes().Any(r => (r.Value >= 0x1100 && r.Value <= 0x11FF) ||
+                                                   (r.Value >= 0x2E80 && r.Value <= 0x9FFF) ||
+                                                   (r.Value >= 0xA960 && r.Value <= 0xA97F) ||
+                                                   (r.Value >= 0xAC00 && r.Value <= 0xD7FF) ||
+                                                   (r.Value >= 0xF900 && r.Value <= 0xFAFF) ||
+                                                   (r.Value >= 0xFE30 && r.Value <= 0xFE4F) ||
+                                                   (r.Value >= 0xFF10 && r.Value <= 0xFF19) ||
+                                                   (r.Value >= 0xFF21 && r.Value <= 0xFF3A) ||
+                                                   (r.Value >= 0xFF41 && r.Value <= 0xFF5A) ||
+                                                   (r.Value >= 0xFF66 && r.Value <= 0xFFDC) ||
+                                                   (r.Value >= 0x1AFF0 && r.Value <= 0x1B16F) ||
+                                                   (r.Value >= 0x20000 && r.Value <= 0x3FFFF));
         }
 
         private static Language DetectCjkLanguage(string title)
