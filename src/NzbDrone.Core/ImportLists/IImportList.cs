@@ -7,6 +7,7 @@ namespace NzbDrone.Core.ImportLists
     {
         ImportListType ListType { get; }
         TimeSpan MinRefreshInterval { get; }
+        bool MatchByTitle { get; }
         ImportListFetchResult Fetch();
     }
 }

@@ -10,6 +10,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists.ImportListItems;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.ImportLists
@@ -88,7 +89,7 @@ namespace NzbDrone.Core.ImportLists
 
                              if (!fetchResult.AnyFailure)
                              {
-                                 ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition);
+                                 ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition, importListLocal.MatchByTitle);
                              }
 
                              lock (result)
@@ -152,7 +153,7 @@ namespace NzbDrone.Core.ImportLists
 
                     if (!fetchResult.AnyFailure)
                     {
-                        ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition);
+                        ResolveExternalLinks(importListReports, (ImportListDefinition)importListLocal.Definition, importListLocal.MatchByTitle);
                     }
 
                     lock (result)
@@ -185,7 +186,7 @@ namespace NzbDrone.Core.ImportLists
             return result;
         }
 
-        private void ResolveExternalLinks(List<ImportListItemInfo> items, ImportListDefinition definition)
+        private void ResolveExternalLinks(List<ImportListItemInfo> items, ImportListDefinition definition, bool matchByTitle)
         {
             var unresolved = items.Where(i => i.ForeignSeriesId == Guid.Empty && i.ExternalLinks is { Count: > 0 }).ToList();
 
@@ -200,7 +201,7 @@ namespace NzbDrone.Core.ImportLists
             {
                 try
                 {
-                    ResolveExternalLinks(item, storedItems, definition.Language);
+                    ResolveExternalLinks(item, storedItems, definition.Language, matchByTitle);
                 }
                 catch (Exception ex)
                 {
@@ -220,7 +221,7 @@ namespace NzbDrone.Core.ImportLists
                 .FirstOrDefault();
         }
 
-        private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems, Language language)
+        private void ResolveExternalLinks(ImportListItemInfo item, List<ImportListItemInfo> storedItems, Language language, bool matchByTitle)
         {
             var storedItem = storedItems.FirstOrDefault(s => s.ForeignSeriesId != Guid.Empty &&
                 s.ExternalLinks != null &&
@@ -254,10 +255,36 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
+            if (item.ForeignSeriesId == Guid.Empty && matchByTitle)
+            {
+                var titleSeries = FindSeriesByTitle(item, language);
+
+                if (titleSeries != null)
+                {
+                    item.ForeignSeriesId = titleSeries.ForeignSeriesId;
+                    item.Title = titleSeries.Title;
+                }
+            }
+
             if (item.ForeignSeriesId == Guid.Empty)
             {
                 _logger.Debug("[{0}] Unable to resolve external links to Gutter ID", item.Title);
             }
+        }
+
+        private Series FindSeriesByTitle(ImportListItemInfo item, Language language)
+        {
+            if (item.Title.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            var cleanTitle = item.Title.CleanSeriesTitle();
+            var matches = _seriesSearchService.SearchForNewSeries(item.Title, language)
+                .Where(s => s.Title.IsNotNullOrWhiteSpace() && s.Title.CleanSeriesTitle() == cleanTitle)
+                .ToList();
+
+            return matches.FirstOrDefault(s => item.Year > 0 && s.Year == item.Year) ?? matches.FirstOrDefault();
         }
     }
 }
