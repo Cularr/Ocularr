@@ -102,12 +102,27 @@ namespace NzbDrone.Core.Parser
         {
             var collected = candidates.Where(w => seriesWorks.GetCollections(w).Any(c => c.EditionName.IsNotNullOrWhiteSpace() && Parser.CollectedEditionRegex().IsMatch(c.EditionName))).ToList();
 
-            if (parsedWorkInfo.CollectedEdition)
+            var preferred = parsedWorkInfo.CollectedEdition ? collected : candidates.Except(collected).ToList();
+            var colored = preferred.Where(w => IsColoredEdition(seriesWorks, w)).ToList();
+            var regular = preferred.Except(colored).ToList();
+
+            if (parsedWorkInfo.ColoredEdition && colored.Any())
             {
-                return collected;
+                var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
+                bool InReleaseLanguage(Work work) => seriesWorks.GetCollections(work).Any(c => releaseLanguages.Contains(GetLanguage(c)));
+
+                if (releaseLanguages.Empty() || colored.Any(InReleaseLanguage) || !regular.Any(InReleaseLanguage))
+                {
+                    return colored;
+                }
             }
 
-            return candidates.Except(collected).ToList();
+            return regular;
+        }
+
+        private static bool IsColoredEdition(SeriesWorks seriesWorks, Work work)
+        {
+            return seriesWorks.GetCollections(work).Any(c => c.EditionName.IsNotNullOrWhiteSpace() && Parser.ColoredEditionRegex().IsMatch(c.EditionName));
         }
 
         private List<Work> GetOneShotWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
@@ -186,9 +201,22 @@ namespace NzbDrone.Core.Parser
 
             var chapterIds = volumes.SelectMany(seriesWorks.GetChildren).Select(w => w.Id).ToHashSet();
 
-            var omnibus = PickWork(seriesWorks, series, parsedWorkInfo, seriesWorks.Works
+            var candidates = seriesWorks.Works
                 .Where(w => w.Kind == WorkKind.Volume && !volumes.Contains(w))
-                .Where(w => seriesWorks.GetChildren(w).Select(c => c.Id).ToHashSet().SetEquals(chapterIds)));
+                .Where(w => seriesWorks.GetChildren(w).Select(c => c.Id).ToHashSet().SetEquals(chapterIds))
+                .ToList();
+            var colored = candidates.Where(w => IsColoredEdition(seriesWorks, w)).ToList();
+
+            if (parsedWorkInfo.ColoredEdition)
+            {
+                candidates = colored.Any() || volumes.Any(v => IsColoredEdition(seriesWorks, v)) ? colored : candidates;
+            }
+            else
+            {
+                candidates = candidates.Except(colored).ToList();
+            }
+
+            var omnibus = PickWork(seriesWorks, series, parsedWorkInfo, candidates);
 
             return omnibus == null ? null : new List<Work> { omnibus };
         }

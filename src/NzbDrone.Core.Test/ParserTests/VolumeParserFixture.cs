@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Tonikaku Kawaii Vol-1 (Ch 01-08)", "Tonikaku Kawaii", 1)]
         [TestCase("[SugoiSugoi]_NEEDLESS_Vol.2_-_Disk_The_Informant_5_[ENG].rar", "NEEDLESS", 2)]
         [TestCase("Battle Royale, v01 (2000) [TokyoPop] [Manga-Sketchbook]", "Battle Royale,", 1)]
-        [TestCase("Highschool of the Dead - Full Color Edition v02 [Uasaha] (Yen Press)", "Highschool of the Dead - Full Color Edition", 2)]
+        [TestCase("Highschool of the Dead - Full Color Edition v02 [Uasaha] (Yen Press)", "Highschool of the Dead", 2)]
         [TestCase("Esquire 6권 2021년 10월호", "Esquire", 6)]
         [TestCase("죠시라쿠! 2년 후 1권", "죠시라쿠! 2년 후", 1)]
         [TestCase("Rent-a-(Really Shy)-Girlfriend Vol 01", "Rent-a-(Really Shy)-Girlfriend", 1)]
@@ -193,6 +193,28 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeriesTitle.Should().Be(title);
             result.VolumeNumbers.Should().Equal(1);
             result.CollectedEdition.Should().Be(collected);
+        }
+
+        [TestCase("Chainsaw Man - Digital Colored Comics v01 (2022) (Colored Council)", "Chainsaw Man", true)]
+        [TestCase("Chainsaw Man (Official Colored) v01", "Chainsaw Man", true)]
+        [TestCase("One Piece - Full Color Edition v01 (Digital)", "One Piece", true)]
+        [TestCase("Dragon Ball Full Color v01", "Dragon Ball", true)]
+        [TestCase("ワンピース カラー版 第01巻", "ワンピース", true)]
+        [TestCase("The Colored Pencil v01", "The Colored Pencil", false)]
+        [TestCase("Colorful v01", "Colorful", false)]
+        [TestCase("Chainsaw Man v01 (Digital) (Colored Council)", "Chainsaw Man", false)]
+        [TestCase("Blue Lock Full Color Selection v01 (2026) (Digital) (Stick)", "Blue Lock Full Color Selection", false)]
+        [TestCase("魔都精兵のスレイブ セミカラー版 第01巻", "魔都精兵のスレイブ", true)]
+        [TestCase("ワンピース フルカラー版 第01巻", "ワンピース", true)]
+        [TestCase("Dragon_Ball_Full_Color_v01", "Dragon Ball", true)]
+        [TestCase("Dragon Ball Full Color Vol-01", "Dragon Ball", true)]
+        [TestCase("Chainsaw_Man_-_Digital_Colored_Comics_v01", "Chainsaw Man", true)]
+        public void should_parse_colored_edition(string postTitle, string title, bool colored)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(1);
+            result.ColoredEdition.Should().Be(colored);
         }
 
         [TestCase("Acropolis Series V05 EXTRAS RetailSD-RUNNER", "Acropolis Series", 5)]
@@ -296,6 +318,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("聖樹のパン 第01-12巻 [Masaki no Pan vol 01-12]", "聖樹のパン", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
         [TestCase("ミステリー民俗学者 八雲樹 第01-02巻 [Mystery Minzoku Gakusha Yakumo Itsuki Vol 01-02]", "ミステリー民俗学者 八雲樹", new[] { 1, 2 })]
         [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "ジャイアントお嬢様", new[] { 1, 2, 3 })]
+        [TestCase("Chainsaw Man - Digital Colored Comics v01-11 (2022) (Colored Council)", "Chainsaw Man", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

@@ -546,6 +546,7 @@ namespace NzbDrone.Core.Parser
                                 }
 
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
+                                result.ColoredEdition = ColoredEditionRegex().IsMatch(releaseTitle.Replace('_', ' '));
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -776,6 +777,7 @@ namespace NzbDrone.Core.Parser
         {
             var seriesName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
             seriesName = CollectedEditionRegex().Replace(seriesName, "");
+            seriesName = ColoredEditionRegex().Replace(seriesName, "");
             seriesName = RequestInfoRegex().Replace(seriesName, "").Trim(' ');
             seriesName = UncensoredSuffixRegex().Replace(seriesName, "");
 
@@ -1715,6 +1717,9 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"[ ._]*[(\[]?\b(?:The[ ._]|L')?(?:(?:Omnibus|Kanzenban|[2-9][ ._-]?in[ ._-]?1|Int[ée]grale|Doppelband)(?:[ ._]Edition)?|(?:Deluxe|Perfect|Collector'?s|Ultimate)[ ._]Edition)\b[)\]]?", RegexOptions.IgnoreCase)]
         public static partial Regex CollectedEditionRegex();
+
+        [GeneratedRegex(@"[ ._]*(?:-[ ._]*)?[(\[]?\b(?:(?:Digital[ ._])?(?:Official[ ._])?(?:Full[ ._-]?)?Colou?r(?:ed)?[ ._](?:Comics|Edition|Version)|(?:Official[ ._]Colou?red|Full[ ._-]?Colou?r(?:ed)?)(?=[)\]]|[ ._-]*(?:$|[(\[]|v(?:ol(?:ume)?)?\.?[-_. ]?\d|第|\d)))\b[)\]]?|[ ._]*(?:セミ|フル)?カラー版", RegexOptions.IgnoreCase)]
+        public static partial Regex ColoredEditionRegex();
 
         [GeneratedRegex(@"(?<=\S) +(?:Uncensored|\(Uncensored\)|\[Uncensored\]) *$", RegexOptions.IgnoreCase)]
         private static partial Regex UncensoredSuffixRegex();
