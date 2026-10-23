@@ -330,5 +330,22 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             result.Series.Should().Be(_series);
         }
+
+        [Test]
+        public void should_flag_colored_special_chapter_title()
+        {
+            var special = Builder<Work>.CreateNew()
+                                       .With(e => e.Kind = WorkKind.Chapter)
+                                       .With(e => e.Number = 0)
+                                       .Build();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "30 Stone Special (Full Color)", _series);
+
+            result.ColoredEdition.Should().BeTrue();
+        }
     }
 }

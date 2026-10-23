@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.CustomFormats
@@ -14,6 +15,7 @@ namespace NzbDrone.Core.CustomFormats
         public List<Language> Languages { get; set; }
         public string Filename { get; set; }
         public ReleaseType ReleaseType { get; set; }
+        public ComicColorProfile ColorProfile { get; set; }
 
         public CustomFormatInput()
         {

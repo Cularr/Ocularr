@@ -8,6 +8,7 @@ using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.CustomFormats
@@ -68,7 +69,8 @@ namespace NzbDrone.Core.CustomFormats
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 Languages = blocklist.Languages,
-                ReleaseGroup = parsed?.ReleaseGroup
+                ReleaseGroup = parsed?.ReleaseGroup,
+                ColoredEdition = Parser.Parser.IsColoredEdition(blocklist.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -99,6 +101,7 @@ namespace NzbDrone.Core.CustomFormats
                 Quality = history.Quality,
                 Languages = history.Languages,
                 ReleaseGroup = parsed?.ReleaseGroup,
+                ColoredEdition = Parser.Parser.IsColoredEdition(history.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -116,13 +119,16 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(LocalWork localWork, string fileName)
         {
+            var releaseTitle = localWork.SceneName.IsNotNullOrWhiteSpace() ? localWork.SceneName : Path.GetFileName(localWork.Path);
+
             var chapterInfo = new ParsedWorkInfo
             {
                 SeriesTitle = localWork.Series.Title,
-                ReleaseTitle = localWork.SceneName.IsNotNullOrWhiteSpace() ? localWork.SceneName : Path.GetFileName(localWork.Path),
+                ReleaseTitle = releaseTitle,
                 Quality = localWork.Quality,
                 Languages = localWork.Languages,
-                ReleaseGroup = localWork.ReleaseGroup
+                ReleaseGroup = localWork.ReleaseGroup,
+                ColoredEdition = Parser.Parser.IsColoredEdition(releaseTitle)
             };
 
             var input = new CustomFormatInput
@@ -133,7 +139,8 @@ namespace NzbDrone.Core.CustomFormats
                 Languages = localWork.Languages,
                 IndexerFlags = localWork.IndexerFlags,
                 ReleaseType = localWork.ReleaseType,
-                Filename = fileName
+                Filename = fileName,
+                ColorProfile = localWork.MediaInfo?.ColorProfile ?? ComicColorProfile.Unknown
             };
 
             return ParseCustomFormat(input);
@@ -194,6 +201,7 @@ namespace NzbDrone.Core.CustomFormats
                 Quality = workFile.Quality,
                 Languages = workFile.Languages,
                 ReleaseGroup = workFile.ReleaseGroup,
+                ColoredEdition = Parser.Parser.IsColoredEdition(releaseTitle)
             };
 
             var input = new CustomFormatInput
@@ -205,6 +213,7 @@ namespace NzbDrone.Core.CustomFormats
                 IndexerFlags = workFile.IndexerFlags,
                 ReleaseType = workFile.ReleaseType,
                 Filename = Path.GetFileName(workFile.RelativePath),
+                ColorProfile = workFile.MediaInfo?.ColorProfile ?? ComicColorProfile.Unknown
             };
 
             return ParseCustomFormat(input, allCustomFormats);
