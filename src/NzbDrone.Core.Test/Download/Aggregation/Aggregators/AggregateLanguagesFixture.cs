@@ -59,6 +59,16 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         }
 
         [Test]
+        public void should_resolve_original_language_from_indexer_to_series_original_language()
+        {
+            _series.OriginalLanguage = Language.Korean;
+            _remoteWork.Release.Languages = new List<Language> { Language.Original };
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Chinese }, "月刊ガンガンJOKER 2026年11月号 [雑誌]");
+
+            Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Korean);
+        }
+
+        [Test]
         public void should_return_parsed_language()
         {
             _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.French }, _simpleReleaseTitle);

@@ -9,6 +9,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Nyaa;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
@@ -86,6 +87,39 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
             torrentInfo.MagnetUrl.Should().Be(null);
             torrentInfo.Seeders.Should().Be(4);
             torrentInfo.Peers.Should().Be(3 + 4);
+        }
+
+        [Test]
+        public async Task should_not_set_languages_for_non_literature_categories()
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Nyaa/Nyaa2021.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), recentFeed));
+
+            var releases = await Subject.FetchRecent();
+
+            releases.Should().OnlyContain(r => r.Languages.Count == 0);
+        }
+
+        [Test]
+        public async Task should_set_language_from_literature_category()
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Nyaa/NyaaLiterature.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), recentFeed));
+
+            var releases = await Subject.FetchRecent();
+
+            releases.Should().HaveCount(3);
+            releases[0].Title.Should().Be("Chainsaw Man v01-20 + 187-230 (2020-2025) (Digital) (1r0n)");
+            releases[0].Languages.Should().Equal(Language.English);
+            releases[1].Languages.Should().BeEmpty();
+            releases[2].Title.Should().Be("[Raw Manga] Negative Happy Chainsaw Edge vol.1");
+            releases[2].Languages.Should().Equal(Language.Original);
         }
     }
 }
