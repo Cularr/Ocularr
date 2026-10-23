@@ -564,6 +564,7 @@ namespace NzbDrone.Core.Parser
                 Quality = QualityParser.ParseQuality(releaseTitle),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
+                ColoredEdition = Parser.IsColoredEdition(releaseTitle),
                 Special = true
             };
 

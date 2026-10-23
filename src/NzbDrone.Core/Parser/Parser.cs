@@ -546,7 +546,7 @@ namespace NzbDrone.Core.Parser
                                 }
 
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
-                                result.ColoredEdition = ColoredEditionRegex().IsMatch(releaseTitle.Replace('_', ' '));
+                                result.ColoredEdition = IsColoredEdition(releaseTitle);
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -632,6 +632,7 @@ namespace NzbDrone.Core.Parser
             // chapter numbers. ParsingService will determine the correct series and volume number
             // from scene mappings.
             var seriesTitle = AnimeVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
+            seriesTitle = ColoredEditionRegex().Replace(seriesTitle, " ");
             seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
             seriesTitle = seriesTitle.Trim();
 
@@ -654,6 +655,7 @@ namespace NzbDrone.Core.Parser
                 AbsoluteChapterNumbers = [],
                 FullVolume = true,
                 IsVolumeTitle = true,
+                ColoredEdition = IsColoredEdition(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 Quality = QualityParser.ParseQuality(title),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
@@ -1720,6 +1722,23 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"[ ._]*(?:-[ ._]*)?[(\[]?\b(?:(?:Digital[ ._])?(?:Official[ ._])?(?:Full[ ._-]?)?Colou?r(?:ed)?[ ._](?:Comics|Edition|Version)|(?:Official[ ._]Colou?red|Full[ ._-]?Colou?r(?:ed)?)(?=[)\]]|[ ._-]*(?:$|[(\[]|v(?:ol(?:ume)?)?\.?[-_. ]?\d|第|\d)))\b[)\]]?|[ ._]*(?:セミ|フル)?カラー版", RegexOptions.IgnoreCase)]
         public static partial Regex ColoredEditionRegex();
+
+        public static bool IsColoredEdition(string title)
+        {
+            if (title.IsNullOrWhiteSpace())
+            {
+                return false;
+            }
+
+            title = FileExtensions.RemoveFileExtension(title).Replace("【", "[").Replace("】", "]");
+
+            if (!title.Contains(' ') && title.Contains("__"))
+            {
+                title = UnderscoresRegex().Replace(title, " ");
+            }
+
+            return ColoredEditionRegex().IsMatch(title.Replace('_', ' '));
+        }
 
         [GeneratedRegex(@"(?<=\S) +(?:Uncensored|\(Uncensored\)|\[Uncensored\]) *$", RegexOptions.IgnoreCase)]
         private static partial Regex UncensoredSuffixRegex();

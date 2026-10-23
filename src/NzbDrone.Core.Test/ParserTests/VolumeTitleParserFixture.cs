@@ -25,6 +25,16 @@ public class VolumeTitleParserFixture : CoreTest
         result.AbsoluteChapterNumbers.Should().BeEmpty();
     }
 
+    [TestCase("Look Back (Full Color)", "Look Back")]
+    [TestCase("Look Back Full Color", "Look Back")]
+    public void should_strip_colored_edition_from_volume_title(string releaseTitle, string expectedTitle)
+    {
+        var result = Parser.Parser.ParseVolumeTitle(releaseTitle);
+
+        result.SeriesTitle.Should().Be(expectedTitle);
+        result.ColoredEdition.Should().BeTrue();
+    }
+
     [TestCase("[Group] Series Title Curse (BD 1280x720 x264 AAC)")]
     [TestCase("[Group] Series Title: Curse [Dual Audio 10bit 1080p][HEVC-x265]")]
     public void should_populate_the_fields_the_decision_engine_reads(string releaseTitle)

@@ -217,6 +217,18 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ColoredEdition.Should().Be(colored);
         }
 
+        [TestCase("Chainsaw Man v01 Full Color.cbz", true)]
+        [TestCase("Chainsaw Man v01 (Full Color).cbz", true)]
+        [TestCase("【Full Color】Chainsaw Man v01", true)]
+        [TestCase("Chainsaw_Man_-_Digital_Colored_Comics_v01.cbz", true)]
+        [TestCase("Chainsaw_Man_v01_Full__Color.cbz", true)]
+        [TestCase("Blue Lock Full Color Selection v01.cbz", false)]
+        [TestCase("Chainsaw Man v01.cbz", false)]
+        public void should_detect_colored_edition(string title, bool colored)
+        {
+            Parser.Parser.IsColoredEdition(title).Should().Be(colored);
+        }
+
         [TestCase("Acropolis Series V05 EXTRAS RetailSD-RUNNER", "Acropolis Series", 5)]
         [TestCase("Punky Series V01 EXTRAS RetailSD-RUNNER", "Punky Series", 1)]
         [TestCase("Instant Series V03 EXTRAS RetailSD-OSiTV", "Instant Series", 3)]
