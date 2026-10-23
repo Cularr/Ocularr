@@ -43,6 +43,8 @@ namespace NzbDrone.Core.ImportLists
 
         public abstract TimeSpan MinRefreshInterval { get; }
 
+        public virtual bool MatchByTitle => false;
+
         public ImportListBase(IImportListStatusService importListStatusService, IConfigService configService, IParsingService parsingService, ILocalizationService localizationService, Logger logger)
         {
             _importListStatusService = importListStatusService;
