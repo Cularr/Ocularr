@@ -442,7 +442,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series - v16.Ch.231", "Series", 16, 231)]
         [TestCase("[Group] One Piece Vol.108 Ch.1120 [Digital]", "One Piece", 108, 1120)]
         [TestCase("Tenjou_Tenge_v17_c100[MT].zip", "Tenjou Tenge", 17, 100)]
-        [TestCase("[dmntsf.net] One Piece - Digital Colored Comics Vol. 20 Ch. 177 - 30 Million vs 81 Million.cbz", "One Piece - Digital Colored Comics", 20, 177)]
+        [TestCase("[dmntsf.net] One Piece - Digital Colored Comics Vol. 20 Ch. 177 - 30 Million vs 81 Million.cbz", "One Piece", 20, 177)]
         public void should_parse_high_chapter_as_absolute(string postTitle, string title, int volumeNumber, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

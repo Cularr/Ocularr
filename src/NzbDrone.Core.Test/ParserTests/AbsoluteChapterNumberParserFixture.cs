@@ -247,7 +247,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Batman Wayne Family Adventures - Ep. 014 - Moving In", "Batman Wayne Family Adventures", 14, 0, 0)]
         [TestCase("Initial D - 4th Stage Ep 02.cbz", "Initial D - 4th Stage", 2, 0, 0)]
         [TestCase("Mission Impossible Vol.TBD Ch.3", "Mission Impossible", 3, 0, 0)]
-        [TestCase("Kimetsu no Yaiba - Digital Colored Comics c162 Three Victorious Stars.cbz", "Kimetsu no Yaiba - Digital Colored Comics", 162, 0, 0)]
+        [TestCase("Kimetsu no Yaiba - Digital Colored Comics c162 Three Victorious Stars.cbz", "Kimetsu no Yaiba", 162, 0, 0)]
         [TestCase("Umineko When They Cry Episode 3 - 05", "Umineko When They Cry Episode 3", 5, 0, 0)]
         [TestCase("Noblesse - Episode 406 (c2c).cbz", "Noblesse", 406, 0, 0)]
         [TestCase("Noblesse_-_Episode_406.cbz", "Noblesse", 406, 0, 0)]

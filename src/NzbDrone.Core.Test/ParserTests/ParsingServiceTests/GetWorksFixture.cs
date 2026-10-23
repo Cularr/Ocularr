@@ -474,6 +474,68 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_not_match_colored_omnibus_for_plain_release()
+        {
+            var coloredCollection = GivenCollection(WorkKind.Volume, "en");
+            coloredCollection.EditionName = "Full Color Edition";
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+            var coloredOmnibus = GivenWork(coloredCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(volume2, chapter2);
+            Bind(coloredOmnibus, chapter1, chapter2);
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
+
+        [Test]
+        public void should_not_replace_colored_volumes_with_plain_omnibus()
+        {
+            var coloredCollection = GivenCollection(WorkKind.Volume, "en");
+            coloredCollection.EditionName = "Full Color Edition";
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var colored1 = GivenWork(coloredCollection, 1);
+            var colored2 = GivenWork(coloredCollection, 2);
+            var plainOmnibus = GivenWork(omnibusCollection, 10);
+            Bind(colored1, chapter1);
+            Bind(colored2, chapter2);
+            Bind(plainOmnibus, chapter1, chapter2);
+
+            var info = Volumes(1, 2);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(colored1, colored2);
+        }
+
+        [Test]
+        public void should_prefer_colored_omnibus_for_colored_release()
+        {
+            var coloredCollection = GivenCollection(WorkKind.Volume, "en");
+            coloredCollection.EditionName = "Full Color Edition";
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+            var plainOmnibus = GivenWork(omnibusCollection, 10);
+            var coloredOmnibus = GivenWork(coloredCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(volume2, chapter2);
+            Bind(plainOmnibus, chapter1, chapter2);
+            Bind(coloredOmnibus, chapter1, chapter2);
+            _series.SelectedCollectionId = omnibusCollection.Id;
+
+            var info = Volumes(1, 2);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(coloredOmnibus);
+        }
+
+        [Test]
         public void should_match_nothing_when_range_is_not_fully_known()
         {
             GivenWork(_enVolumes, 1);
@@ -560,6 +622,71 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             info.CollectedEdition = true;
 
             Subject.GetWorks(info, _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_map_colored_release_to_colored_volume()
+        {
+            var colored = GivenCollection(WorkKind.Volume, "en");
+            colored.EditionName = "Full Color Edition";
+            GivenWork(_enVolumes, 1m);
+            var coloredVolume = GivenWork(colored, 1m);
+
+            var info = Volume(1, Language.English);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(coloredVolume);
+        }
+
+        [Test]
+        public void should_map_colored_release_to_regular_volume_in_release_language()
+        {
+            var colored = GivenCollection(WorkKind.Volume, "ja");
+            colored.EditionName = "Full Color Edition";
+            var regular = GivenWork(_enVolumes, 1m);
+            GivenWork(colored, 1m);
+
+            var info = Volume(1, Language.English);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(regular);
+        }
+
+        [Test]
+        public void should_map_colored_release_without_language_to_colored_volume()
+        {
+            var colored = GivenCollection(WorkKind.Volume, "ja");
+            colored.EditionName = "Full Color Edition";
+            GivenWork(_enVolumes, 1m);
+            var coloredVolume = GivenWork(colored, 1m);
+
+            var info = Volume(1, Language.Unknown);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(coloredVolume);
+        }
+
+        [Test]
+        public void should_not_map_plain_release_to_colored_volume()
+        {
+            var colored = GivenCollection(WorkKind.Volume, "en");
+            colored.EditionName = "Full Color Edition";
+            var regular = GivenWork(_enVolumes, 1m);
+            GivenWork(colored, 1m);
+            _series.SelectedCollectionId = colored.Id;
+
+            Subject.GetWorks(Volume(1, Language.English), _series).Should().Equal(regular);
+        }
+
+        [Test]
+        public void should_map_colored_release_to_regular_volume_without_colored_edition()
+        {
+            var regular = GivenWork(_enVolumes, 1m);
+
+            var info = Volume(1, Language.English);
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(regular);
         }
 
         [Test]
