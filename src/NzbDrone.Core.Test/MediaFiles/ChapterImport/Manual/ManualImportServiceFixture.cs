@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
@@ -54,6 +55,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
                 ChapterIds = new List<int> { 10 },
                 Quality = new QualityModel(Quality.ScanMQ)
             };
+        }
+
+        private List<Language> GivenReprocessedLanguages(string path, int? volumeNumber, List<int> chapterIds)
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            return Subject.ReprocessItem(path.AsOsAgnostic(), null, _series.Id, volumeNumber, chapterIds, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).Languages;
+        }
+
+        [Test]
+        public void should_parse_language_from_release_file_name_when_reprocessing_chapters()
+        {
+            GivenReprocessedLanguages(@"C:\Test\Downloads\Japanese Comics\Series Title v01 (Digital) (1r0n).cbz", null, new List<int> { 10 }).Should().Equal(Language.English);
+        }
+
+        [Test]
+        public void should_parse_language_from_release_file_name_when_reprocessing_volume()
+        {
+            GivenReprocessedLanguages(@"C:\Test\Downloads\Japanese Comics\Series Title v01 (Digital) (1r0n).cbz", 1, new List<int>()).Should().Equal(Language.English);
         }
 
         [Test]
