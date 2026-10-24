@@ -28,6 +28,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         private const int MaxAttempts = 4;
         private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(10);
         private static readonly string[] MangaBakaPrefixes = ["baka", "bakaid", "mb", "mbid", "mangabaka", "mangabakaid"];
+        private static readonly string[] TrackerPrefixes = ["anilist", "al", "myanimelist", "mal", "kitsu", "mangaupdates", "mu", "anime-planet", "animeplanet", "ap", "shikimori", "shiki", "animenewsnetwork", "ann", "mangadex", "md", "vndb", "novelupdates", "nu", "wikipedia", "wiki", "bookwalker", "bw", "comicvine", "cv", "metron"];
 
         private readonly IHttpClient _httpClient = httpClient;
         private readonly Logger _logger = logger;
@@ -118,6 +119,21 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                     catch (SeriesNotFoundException)
                     {
                         return [];
+                    }
+                }
+
+                if (Uri.TryCreate(title.Trim(), UriKind.Absolute, out var link) && (link.Scheme == Uri.UriSchemeHttp || link.Scheme == Uri.UriSchemeHttps))
+                {
+                    return LookupByPrefix($"uri/{Uri.EscapeDataString(link.AbsoluteUri)}", language);
+                }
+
+                if (lowerTitle.Contains(':') && TrackerPrefixes.Contains(lowerTitle.Split(':')[0].Trim()))
+                {
+                    var trackerId = title.Split(':', 2)[1].Trim();
+
+                    if (trackerId.IsNotNullOrWhiteSpace() && !trackerId.Any(char.IsWhiteSpace))
+                    {
+                        return LookupByPrefix($"{lowerTitle.Split(':')[0].Trim()}/{Uri.EscapeDataString(trackerId)}", language);
                     }
                 }
 
