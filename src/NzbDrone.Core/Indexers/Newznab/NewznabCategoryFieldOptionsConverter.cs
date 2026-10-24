@@ -9,10 +9,10 @@ namespace NzbDrone.Core.Indexers.Newznab
         public static List<FieldSelectOption<int>> GetFieldSelectOptions(List<NewznabCategory> categories)
         {
             // Categories not relevant for Ocularr
-            var ignoreCategories = new[] { 1000, 3000, 4000, 6000 };
+            var ignoreCategories = new[] { 1000, 3000, 4000 };
 
             // And maybe relevant for specific users
-            var unimportantCategories = new[] { 0, 2000 };
+            var unimportantCategories = new[] { 0, 2000, 6000 };
 
             var result = new List<FieldSelectOption<int>>();
 
@@ -22,19 +22,16 @@ namespace NzbDrone.Core.Indexers.Newznab
                 categories = new List<NewznabCategory>();
                 categories.Add(new NewznabCategory
                 {
-                    Id = 5000,
-                    Name = "TV",
+                    Id = 7000,
+                    Name = "Books",
                     Subcategories = new List<NewznabCategory>
                     {
-                        new NewznabCategory { Id = 5070, Name = "Anime" },
-                        new NewznabCategory { Id = 5080, Name = "Documentary" },
-                        new NewznabCategory { Id = 5020, Name = "Foreign" },
-                        new NewznabCategory { Id = 5040, Name = "HD" },
-                        new NewznabCategory { Id = 5045, Name = "UHD" },
-                        new NewznabCategory { Id = 5050, Name = "Other" },
-                        new NewznabCategory { Id = 5030, Name = "SD" },
-                        new NewznabCategory { Id = 5060, Name = "Sport" },
-                        new NewznabCategory { Id = 5010, Name = "WEB-DL" }
+                        new NewznabCategory { Id = 7010, Name = "Mags" },
+                        new NewznabCategory { Id = 7020, Name = "EBook" },
+                        new NewznabCategory { Id = 7030, Name = "Comics" },
+                        new NewznabCategory { Id = 7040, Name = "Technical" },
+                        new NewznabCategory { Id = 7050, Name = "Other" },
+                        new NewznabCategory { Id = 7060, Name = "Foreign" }
                     }
                 });
             }

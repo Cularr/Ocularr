@@ -47,6 +47,12 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
         }
 
         [Test]
+        public void should_default_manga_categories_to_books_and_comics()
+        {
+            new TorznabSettings().MangaCategories.Should().Equal(7000, 7030);
+        }
+
+        [Test]
         public async Task should_parse_recent_feed_from_torznab_hdaccess_net()
         {
             var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_hdaccess_net.xml");

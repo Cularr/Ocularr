@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Indexers.Torznab
 
         public TorznabSettings()
         {
-            MangaCategories = [7000];
+            MangaCategories = [7000, 7030];
             MinimumSeeders = IndexerDefaults.MINIMUM_SEEDERS;
         }
 
