@@ -66,6 +66,33 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
+        public void should_return_true_if_volumes_matched_and_pack_chapters_were_added()
+        {
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [10, 11];
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(5)
+                                            .All()
+                                            .With(w => w.Kind = WorkKind.Volume)
+                                            .BuildList()
+                                            .Concat(Builder<Work>.CreateListOfSize(2).All().With(w => w.Kind = WorkKind.Chapter).BuildList())
+                                            .ToList();
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_if_chapters_matched_without_pack_chapters()
+        {
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(5)
+                                            .All()
+                                            .With(w => w.Kind = WorkKind.Volume)
+                                            .BuildList()
+                                            .Concat(Builder<Work>.CreateListOfSize(2).All().With(w => w.Kind = WorkKind.Chapter).BuildList())
+                                            .ToList();
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
         public void should_return_true_if_release_matched_an_omnibus()
         {
             _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 1 } };

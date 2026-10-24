@@ -1,3 +1,4 @@
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
@@ -229,6 +230,73 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.IsColoredEdition(title).Should().Be(colored);
         }
 
+        [TestCase("Chainsaw Man v01-08,071-097 (2020-2021) (Digital) (danke-repack+LuCaZ)", "Chainsaw Man", 1, 8, 71, 97)]
+        [TestCase("Dandadan v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", "Dandadan", 1, 17, 148, 224)]
+        [TestCase("The Babe at My Back Has Her Eye on Me. I'm Done For. v01-02,014-028 (2025-2026) (Digital) (nao)", "The Babe at My Back Has Her Eye on Me  I'm Done For", 1, 2, 14, 28)]
+        [TestCase("Series Title v01 + 010-011 (Digital)", "Series Title", 1, 1, 10, 11)]
+        [TestCase("Series Title v01-03 ＋ 020-025", "Series Title", 1, 3, 20, 25)]
+        [TestCase("Series Title v01-03 + 020", "Series Title", 1, 3, 20, 20)]
+        [TestCase("One Piece v100,1001 (Digital)", "One Piece", 100, 100, 1001, 1001)]
+        [TestCase("Series Title v01, 1001", "Series Title", 1, 1, 1001, 1001)]
+        [TestCase("Killer's Familia 001-009 as v01-02 + 010-011 (Digital-Compilation) (Oak)", "Killer's Familia", 1, 2, 10, 11)]
+        [TestCase("Escaping Overwork Via My Stalker 001-006 as v01 + 007-010 (Digital-Compilation) (Oak)", "Escaping Overwork Via My Stalker", 1, 1, 7, 10)]
+        public void should_parse_volume_pack_with_chapters(string postTitle, string title, int firstVolume, int lastVolume, int firstChapter, int lastChapter)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(Enumerable.Range(firstVolume, lastVolume - firstVolume + 1));
+            result.PackChapterNumbers.Should().Equal(Enumerable.Range(firstChapter, lastChapter - firstChapter + 1).Select(c => (decimal)c));
+            result.ChapterNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeTrue();
+        }
+
+        [TestCase("One Piece v01 & v05")]
+        [TestCase("One Piece v01-v03 & v05")]
+        [TestCase("One Piece Vol. 1 & 2")]
+        [TestCase("One Piece v01+v02")]
+        [TestCase("Series Title Vol 1, 3, 5")]
+        [TestCase("Series Title v01, 02")]
+        [TestCase("Series Title v01-08 (2020-2021) (Digital)")]
+        [TestCase("Series Title v01 + 001-1001 (Digital)")]
+        [TestCase("One Piece v099,100,101 (Digital)")]
+        [TestCase("Series Title v001,002")]
+        public void should_not_parse_pack_chapters_for_volume_lists(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).PackChapterNumbers.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_expand_pack_chapter_range_ending_in_decimal()
+        {
+            var result = Parser.Parser.ParseTitle("The Dragon's Sacrificial Bride - A Cursed Girl Beloved as a Soulmate v01 + 005-007.6 (Digital-Compilation) (Oak)");
+
+            result.VolumeNumbers.Should().Equal(1);
+            result.PackChapterNumbers.Should().Equal(5m, 6m, 7m, 7.6m);
+        }
+
+        [Test]
+        public void should_expand_pack_chapter_range_starting_with_decimal()
+        {
+            var result = Parser.Parser.ParseTitle("The Dragon's Sacrificial Bride v01 + 005.5-007.6 (Digital-Compilation) (Oak)");
+
+            result.PackChapterNumbers.Should().Equal(5.5m, 6m, 7m, 7.6m);
+        }
+
+        [Test]
+        public void should_parse_single_chapter_pack_range()
+        {
+            Parser.Parser.ParseTitle("Series Title v01 + 020-020 (Digital)").PackChapterNumbers.Should().Equal(20m);
+        }
+
+        [TestCase("Killer's Familia 001-009 as v01-02 (Digital-Compilation) (Oak)", "Killer's Familia", new[] { 1, 2 })]
+        [TestCase("Escaping Overwork Via My Stalker 001-006 as v01 (Digital-Compilation) (Oak)", "Escaping Overwork Via My Stalker", new[] { 1 })]
+        public void should_strip_compiled_chapter_range_from_series_title(string postTitle, string title, int[] volumes)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(volumes);
+        }
+
         [TestCase("Acropolis Series V05 EXTRAS RetailSD-RUNNER", "Acropolis Series", 5)]
         [TestCase("Punky Series V01 EXTRAS RetailSD-RUNNER", "Punky Series", 1)]
         [TestCase("Instant Series V03 EXTRAS RetailSD-OSiTV", "Instant Series", 3)]
@@ -331,6 +399,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("ミステリー民俗学者 八雲樹 第01-02巻 [Mystery Minzoku Gakusha Yakumo Itsuki Vol 01-02]", "ミステリー民俗学者 八雲樹", new[] { 1, 2 })]
         [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "ジャイアントお嬢様", new[] { 1, 2, 3 })]
         [TestCase("Chainsaw Man - Digital Colored Comics v01-11 (2022) (Colored Council)", "Chainsaw Man", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 })]
+        [TestCase("One Piece v099,100,101 (Digital)", "One Piece", new[] { 99, 100, 101 })]
+        [TestCase("Series Title v001,002", "Series Title", new[] { 1, 2 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

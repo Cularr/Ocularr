@@ -31,6 +31,28 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         }
 
         [Test]
+        public void should_return_true_if_volume_pack_contains_searched_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [148, 149, 150];
+            _searchCriteria.ChapterNumber = 150;
+            _searchCriteria.IsVolumeSearch = false;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_if_volume_pack_spans_searched_decimal_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [148, 149, 150];
+            _searchCriteria.ChapterNumber = 148.5m;
+            _searchCriteria.IsVolumeSearch = false;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
         public void should_return_true_if_not_a_full_volume_result()
         {
             _remoteWork.ParsedWorkInfo.FullVolume = false;

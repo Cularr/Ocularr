@@ -30,7 +30,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         private static bool MatchedVolumes(RemoteWork subject)
         {
-            return subject.Works.Any() && subject.Works.All(w => w.Kind == WorkKind.Volume);
+            var others = subject.Works.Where(w => w.Kind != WorkKind.Volume).ToList();
+
+            return subject.Works.Any(w => w.Kind == WorkKind.Volume) &&
+                   (others.Count == 0 || (subject.ParsedWorkInfo.PackChapterNumbers.Any() && others.All(w => w.Kind == WorkKind.Chapter)));
         }
     }
 }

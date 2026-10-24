@@ -45,6 +45,45 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
         }
 
         [Test]
+        public void should_return_true_if_volume_pack_contains_searched_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1, 2, 3];
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [148, 149, 150];
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _searchCriteria.VolumeNumber = 18;
+            _searchCriteria.ChapterNumber = 150;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_if_volume_pack_spans_searched_decimal_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1];
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [10, 11, 12];
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _searchCriteria.VolumeNumber = 2;
+            _searchCriteria.ChapterNumber = 10.5m;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_if_volume_pack_does_not_contain_searched_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.VolumeNumbers = [1, 2, 3];
+            _remoteWork.ParsedWorkInfo.ChapterNumbers = Array.Empty<decimal>();
+            _remoteWork.ParsedWorkInfo.PackChapterNumbers = [148, 149];
+            _remoteWork.ParsedWorkInfo.FullVolume = true;
+            _searchCriteria.VolumeNumber = 18;
+            _searchCriteria.ChapterNumber = 150;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
+        }
+
+        [Test]
         public void should_return_false_if_chapter_number_does_not_match_search_criteria()
         {
             _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 2 };

@@ -536,6 +536,66 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_map_volume_pack_with_loose_chapters()
+        {
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var chapter3 = GivenWork(_enChapters, 3);
+            var chapter4 = GivenWork(_enChapters, 4);
+            var volume1 = GivenWork(_enVolumes, 1);
+            Bind(volume1, chapter1, chapter2);
+
+            var info = Volume(1, Language.English);
+            info.PackChapterNumbers = [2, 3, 4, 5];
+
+            Subject.GetWorks(info, _series).Should().Equal(volume1, chapter3, chapter4);
+        }
+
+        [Test]
+        public void should_keep_volumes_when_no_pack_chapter_is_known()
+        {
+            var chapter1 = GivenWork(_enChapters, 1);
+            var volume1 = GivenWork(_enVolumes, 1);
+            Bind(volume1, chapter1);
+
+            var info = Volume(1, Language.English);
+            info.PackChapterNumbers = [10, 11];
+
+            Subject.GetWorks(info, _series).Should().Equal(volume1);
+        }
+
+        [Test]
+        public void should_map_main_decimal_chapters_inside_pack_span()
+        {
+            var volume1 = GivenWork(_enVolumes, 1);
+            var chapter5 = GivenWork(_enChapters, 5);
+            var chapter6 = GivenWork(_enChapters, 6);
+            GivenWork(_enChapters, 6.5m, WorkCountType.Extra);
+            var chapter7 = GivenWork(_enChapters, 7);
+            var chapter73 = GivenWork(_enChapters, 7.3m);
+            var chapter76 = GivenWork(_enChapters, 7.6m);
+
+            var info = Volume(1, Language.English);
+            info.PackChapterNumbers = [5, 6, 7, 7.6m];
+
+            Subject.GetWorks(info, _series).Should().Equal(volume1, chapter5, chapter6, chapter7, chapter73, chapter76);
+        }
+
+        [Test]
+        public void should_prefer_searched_pack_chapter_outside_pack_volumes()
+        {
+            GivenWork(_jaVolumes, 1);
+            GivenWork(_jaChapters, 150m).VolumeNumber = 18;
+            var english = GivenWork(_enChapters, 150m);
+            english.VolumeNumber = 18;
+
+            var info = Volume(1, Language.Japanese);
+            info.PackChapterNumbers = [150];
+
+            MapForSearch(info, english).Works.Should().Contain(english);
+        }
+
+        [Test]
         public void should_match_nothing_when_range_is_not_fully_known()
         {
             GivenWork(_enVolumes, 1);
