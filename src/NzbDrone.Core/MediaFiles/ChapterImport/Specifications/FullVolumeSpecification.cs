@@ -22,7 +22,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            if (localWork.FileChapterInfo.FullVolume && localWork.Works.Any() && localWork.Works.All(w => w.Kind == WorkKind.Volume))
+            if (localWork.FileChapterInfo.FullVolume && localWork.Works.Any(w => w.Kind == WorkKind.Volume) &&
+                localWork.Works.All(w => w.Kind == WorkKind.Volume || (w.Kind == WorkKind.Chapter && localWork.FileChapterInfo.PackChapterNumbers.Any())))
             {
                 _logger.Debug("File matched volume works, accepting full volume file");
                 return ImportSpecDecision.Accept();

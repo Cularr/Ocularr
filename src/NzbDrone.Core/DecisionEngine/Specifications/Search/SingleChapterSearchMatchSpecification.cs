@@ -46,6 +46,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             var absoluteOnly = !parsedWorkInfo.ChapterNumbers.Any() && parsedWorkInfo.VolumeNumbers.FirstOrDefault() == 0 && parsedWorkInfo.AbsoluteChapterNumbers?.Any() == true;
             var chapterNumbers = absoluteOnly ? parsedWorkInfo.AbsoluteChapterNumbers : parsedWorkInfo.ChapterNumbers;
 
+            if (parsedWorkInfo.PackSpans(singleChapterSpec.ChapterNumber))
+            {
+                return DownloadSpecDecision.Accept();
+            }
+
             if (!absoluteOnly && !parsedWorkInfo.VolumeNumbers.Contains(singleChapterSpec.VolumeNumber))
             {
                 _logger.Debug("Volume number does not match searched volume number, skipping.");
@@ -69,7 +74,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteWork remoteWork, SequentialChapterSearchCriteria sequentialChapterSpec)
         {
-            if (remoteWork.ParsedWorkInfo.FullVolume && !sequentialChapterSpec.IsVolumeSearch)
+            if (remoteWork.ParsedWorkInfo.FullVolume && !sequentialChapterSpec.IsVolumeSearch &&
+                !remoteWork.ParsedWorkInfo.PackSpans(sequentialChapterSpec.ChapterNumber))
             {
                 _logger.Debug("Full volume result during single chapter search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullVolume, "Full volume pack");

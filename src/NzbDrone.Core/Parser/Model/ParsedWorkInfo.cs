@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Parser.Model
         public List<int> VolumeNumbers { get; set; } = [];
         public decimal[] ChapterNumbers { get; set; }
         public decimal[] AbsoluteChapterNumbers { get; set; }
+        public decimal[] PackChapterNumbers { get; set; }
         public string ReleaseDate { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
@@ -43,6 +44,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             ChapterNumbers = Array.Empty<decimal>();
             AbsoluteChapterNumbers = Array.Empty<decimal>();
+            PackChapterNumbers = Array.Empty<decimal>();
             Languages = new List<Language>();
         }
 
@@ -119,6 +121,8 @@ namespace NzbDrone.Core.Parser.Model
                 return Model.ReleaseType.Unknown;
             }
         }
+
+        public bool PackSpans(decimal chapter) => PackChapterNumbers.Any() && chapter >= PackChapterNumbers.First() && chapter <= PackChapterNumbers.Last();
 
         public bool IsOtherSplitPart(ParsedWorkInfo other) => SplitPartNumber != null && other?.SplitPartNumber != null && SplitPartNumber != other.SplitPartNumber;
 
