@@ -86,6 +86,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Berserk v01 c001 - 005v2 [Group].cbz", "Berserk", 1, new[] { 1, 2, 3, 4, 5 })]
         [TestCase("Historys Strongest Disciple Kenichi_v11_c90-98.zip", "Historys Strongest Disciple Kenichi", 11, new[] { 90, 91, 92, 93, 94, 95, 96, 97, 98 })]
         [TestCase("Манга Том 1 3-4 Глава", "Манга", 1, new[] { 3, 4 })]
+        [TestCase("ワンピース 第10巻 第25-26話", "ワンピース", 10, new[] { 25, 26 })]
+        [TestCase("ワンピース 第10巻 第25~26話", "ワンピース", 10, new[] { 25, 26 })]
         [TestCase("Series.Title.V01C05C06.cbz", "Series Title", 1, new[] { 5, 6 })]
         [TestCase("Series Title - [02x01x02] - Scan.cbz", "Series Title", 2, new[] { 1, 2 })]
         public void should_parse_multiple_chapters(string postTitle, string title, int volume, int[] chapters)

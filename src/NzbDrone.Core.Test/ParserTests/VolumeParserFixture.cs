@@ -240,6 +240,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title v01, 1001", "Series Title", 1, 1, 1001, 1001)]
         [TestCase("Killer's Familia 001-009 as v01-02 + 010-011 (Digital-Compilation) (Oak)", "Killer's Familia", 1, 2, 10, 11)]
         [TestCase("Escaping Overwork Via My Stalker 001-006 as v01 + 007-010 (Digital-Compilation) (Oak)", "Escaping Overwork Via My Stalker", 1, 1, 7, 10)]
+        [TestCase("(一般コミック)[龍幸伸] ダンダダン 第19巻～第25巻 ＋ 第207話～第246話", "ダンダダン", 19, 25, 207, 246)]
+        [TestCase("ダンダダン 第01-05巻 + 第040-045話", "ダンダダン", 1, 5, 40, 45)]
         public void should_parse_volume_pack_with_chapters(string postTitle, string title, int firstVolume, int lastVolume, int firstChapter, int lastChapter)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -398,6 +400,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("聖樹のパン 第01-12巻 [Masaki no Pan vol 01-12]", "聖樹のパン", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
         [TestCase("ミステリー民俗学者 八雲樹 第01-02巻 [Mystery Minzoku Gakusha Yakumo Itsuki Vol 01-02]", "ミステリー民俗学者 八雲樹", new[] { 1, 2 })]
         [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "ジャイアントお嬢様", new[] { 1, 2, 3 })]
+        [TestCase("ドルフィン 第01-14、17巻 [Dolphin vol 01-14、17]", "ドルフィン", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17 })]
+        [TestCase("すいんぐ!! 第01- 05巻 [Swing!! vol 01-05]", "すいんぐ!!", new[] { 1, 2, 3, 4, 5 })]
+        [TestCase("ダンダダン 第19巻～第25巻", "ダンダダン", new[] { 19, 20, 21, 22, 23, 24, 25 })]
         [TestCase("Chainsaw Man - Digital Colored Comics v01-11 (2022) (Colored Council)", "Chainsaw Man", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 })]
         [TestCase("One Piece v099,100,101 (Digital)", "One Piece", new[] { 99, 100, 101 })]
         [TestCase("Series Title v001,002", "Series Title", new[] { 1, 2 })]
