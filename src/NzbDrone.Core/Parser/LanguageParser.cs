@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Parser
 
         public static List<Language> ParseReleaseLanguages(string releaseTokens, string title)
         {
-            var languages = ParseLanguages(releaseTokens);
+            var languages = ParseLanguages(releaseTokens, title);
 
             if (languages.Count == 1 && languages[0] == Language.Unknown &&
                 releaseTokens.IsNotNullOrWhiteSpace() &&
@@ -44,6 +44,11 @@ namespace NzbDrone.Core.Parser
         }
 
         public static List<Language> ParseLanguages(string title)
+        {
+            return ParseLanguages(title, title);
+        }
+
+        private static List<Language> ParseLanguages(string title, string scriptTitle)
         {
             if (title.IsNullOrWhiteSpace())
             {
@@ -217,6 +222,12 @@ namespace NzbDrone.Core.Parser
             if (!languages.Any())
             {
                 var cjk = DetectCjkLanguage(title);
+
+                if (cjk == Language.Chinese && scriptTitle.IsNotNullOrWhiteSpace() && DetectCjkLanguage(scriptTitle) == Language.Japanese)
+                {
+                    cjk = Language.Japanese;
+                }
+
                 languages.Add(cjk ?? Language.Unknown);
             }
 

@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
@@ -95,6 +96,7 @@ namespace NzbDrone.Core.Parser
             ChaptersTitle4DigitVolumeXRegex(),
             ChaptersTitleDotSeparatorRegex(),
             RussianPostfixChapterRangeRegex(),
+            JapaneseMangaVolumeSetRegex(),
             MultiVolumePackRegex(),
             PartialVolumePackRegex(),
             Anime4DigitAbsoluteBatchRegex(),
@@ -983,7 +985,7 @@ namespace NzbDrone.Core.Parser
 
                 foreach (Capture itemCapture in matchCollection[0].Groups["volumeitem"].Captures)
                 {
-                    var bounds = itemCapture.Value.Split('-').Select(v => int.TryParse(v.TrimStart('v', 'V'), out var number) ? number : -1).ToArray();
+                    var bounds = NumberRegex().Matches(itemCapture.Value).Select(m => int.TryParse(m.Value, out var number) ? number : -1).ToArray();
 
                     if (bounds.Any(b => b < 0))
                     {
@@ -1008,7 +1010,7 @@ namespace NzbDrone.Core.Parser
 
                 foreach (Capture packCapture in matchCollection[0].Groups["packchapteritem"].Captures)
                 {
-                    var bounds = packCapture.Value.Split('-').Select(v => decimal.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+                    var bounds = NumberRegex().Matches(packCapture.Value).Select(m => decimal.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
 
                     if (bounds.Length == 2 && (bounds[1] < bounds[0] || bounds[1] - bounds[0] >= MAX_CHAPTER_RANGE))
                     {
@@ -1172,7 +1174,12 @@ namespace NzbDrone.Core.Parser
 
             if (lastVolumeChapterStringIndex < releaseTitle.Length)
             {
-                result.ReleaseTokens = RomanizedVolumeTitleRegex().Replace(releaseTitle.Substring(lastVolumeChapterStringIndex), string.Empty, 1);
+                var releaseTokens = releaseTitle.Substring(lastVolumeChapterStringIndex);
+                var romanizedTitle = RomanizedVolumeTitleRegex().Match(releaseTokens);
+                var prefix = romanizedTitle.Groups["prefix"].Value.Trim();
+                var isLanguageTag = !prefix.Contains(' ') && LanguageParser.ParseLanguages(prefix).Any(l => l != Language.Unknown);
+
+                result.ReleaseTokens = romanizedTitle.Success && !isLanguageTag ? releaseTokens.Remove(romanizedTitle.Index, romanizedTitle.Length) : releaseTokens;
             }
             else
             {
@@ -1804,12 +1811,18 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:raw[-_. ]+)?第?(?<volume>\d{1,3})[-‐~～](?<volume>\d{1,3})[巻권卷册]")]
         public static partial Regex JapaneseMangaVolumeRangeRegex();
 
+        [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]+(?:raw[-_. ]+)?第(?<volumeitem>\d{1,3}(?:巻?[ ]?[-‐~～][ ]?第?\d{1,3})?)(?:(?<list>[、,])(?<volumeitem>\d{1,3}(?:[-‐~～]\d{1,3})?))*巻(?:[-_. \u3000]*[＋+][-_. \u3000]*第(?<packchapteritem>\d{1,4}(?:話?[ ]?[-‐~～][ ]?第?\d{1,4})?)話|(?![-_. \u3000]*第?\d{1,4}(?:[-‐~～]\d{1,4})?[話话화]))")]
+        public static partial Regex JapaneseMangaVolumeSetRegex();
+
         // Japanese Manga - Title 第XX巻 single volume
         [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]*(?:raw[-_. ]+)?第(?<volume>\d{1,3})巻")]
         public static partial Regex JapaneseMangaSingleVolumeRegex();
 
-        [GeneratedRegex(@"^[巻권卷册][-_. ]*\[[^\[\]]*?\bvol(?:ume)?\.?[-_. ]*\d{1,3}(?:[-_. ]*[-‐~～][-_. ]*\d{1,3})?[-_. ]*\]", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^[巻권卷册][-_. ]*\[(?<prefix>[^\[\]]*?)\bvol(?:ume)?\.?[-_. ]*\d{1,3}(?:[-_. ]*[-‐~～、,][-_. ]*\d{1,3})*[-_. ]*\]", RegexOptions.IgnoreCase)]
         private static partial Regex RomanizedVolumeTitleRegex();
+
+        [GeneratedRegex(@"\d+(?:\.\d+)?")]
+        private static partial Regex NumberRegex();
 
         // Native CJK postfix volume-only: XX巻, XX권, 第XX卷, 第XX册, 卷XX, 册XX
         [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+(?:(?:第)?(?<volume>\d{1,3})[巻권卷册]|第(?<volume>\d{1,3})集)(?:[-_. (\[]|$)")]

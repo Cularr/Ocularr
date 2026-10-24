@@ -104,8 +104,26 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.Unknown);
         }
 
+        [TestCase("月刊ガンガンJOKER 2026年11月号 [雑誌] [CBZ]")]
+        [TestCase("週刊少年サンデー 2026年47号（2026年10月21日発売号） [雑誌] [CBZ]")]
+        [TestCase("進撃の巨人 34巻【完】")]
+        [TestCase("(一般コミック) [学慶人] アオバノバスケ 第01-12巻 全")]
+        public void should_parse_japanese_from_kana_in_title_when_tokens_are_kanji_only(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.Japanese);
+        }
+
+        [TestCase("【漫貓&愛戀字幕組】[五等分的新娘/五等分的花嫁/五等分の花嫁][Sequential Series Title][01_03][BIG5][Scan.HD]")]
+        [TestCase("ワンピース 第10巻 [简体]")]
+        public void should_keep_explicit_chinese_marker_when_title_has_kana(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Contain(Language.Chinese);
+        }
+
         [TestCase("One Piece v01 [ENG vol 01]")]
         [TestCase("One Piece v01-03 [English vol 01-03]")]
+        [TestCase("One Piece 第100-101巻 [ENG vol 100-101]")]
+        [TestCase("One Piece 第100巻 [English vol 100]")]
         public void should_keep_language_in_bracket_after_latin_volume(string postTitle)
         {
             Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.English);
