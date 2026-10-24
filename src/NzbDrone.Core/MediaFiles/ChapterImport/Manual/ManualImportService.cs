@@ -158,7 +158,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             var rootFolder = Path.GetDirectoryName(path);
             var series = _seriesService.GetSeries(seriesId);
 
-            var languageParse = LanguageParser.ParseLanguages(path);
+            var languageParse = ParseLanguages(path);
 
             if (languageParse.Count <= 1 && languageParse.First() == Language.Unknown && series != null)
             {
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     ExistingFile = series.Path.IsParentPath(path),
                     Size = _diskProvider.GetMediaSize(path),
                     ReleaseGroup = releaseGroup.IsNullOrWhiteSpace() ? Parser.ReleaseGroupParser.ParseReleaseGroup(path) : releaseGroup,
-                    Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
+                    Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags,
                     ReleaseType = releaseType
@@ -380,7 +380,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     localWork.Path = file;
                     localWork.ReleaseGroup = Parser.ReleaseGroupParser.ParseReleaseGroup(file);
                     localWork.Quality = QualityParser.ParseQuality(file);
-                    localWork.Languages = LanguageParser.ParseLanguages(file);
+                    localWork.Languages = ParseLanguages(file);
                     localWork.Size = _diskProvider.GetMediaSize(file);
 
                     return MapItem(new ImportDecision(localWork,
@@ -441,6 +441,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         private bool SceneSource(Series series, string folder)
         {
             return !(series.Path.PathEquals(folder) || series.Path.IsParentPath(folder));
+        }
+
+        private List<Language> ParseLanguages(string path)
+        {
+            return _diskProvider.ParsePath(path)?.Languages ?? LanguageParser.ParseLanguages(path);
         }
 
         private TrackedDownload GetTrackedDownload(string downloadId)
