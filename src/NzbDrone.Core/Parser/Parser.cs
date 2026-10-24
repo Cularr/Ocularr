@@ -486,17 +486,19 @@ namespace NzbDrone.Core.Parser
                 var subGroupLength = LeadingSubGroupRegex().Match(releaseTitle).Length;
                 var titleNumberIndex = releaseTitle.IndexOfAny("0123456789".ToCharArray(), subGroupLength) is var digit and >= 0 ? digit : releaseTitle.Length;
 
-                var simpleTitle = SimpleTitleRegex().Replace(releaseTitle, m =>
+                var mappedTitle = new MappedTitle(releaseTitle);
+
+                mappedTitle.Replace(SimpleTitleRegex(), m =>
                     m.Groups["word"].Success && (m.Index < subGroupLength || (m.Index < titleNumberIndex && (m.Index == 0 || !"([{".Contains(releaseTitle[m.Index - 1])))) ? m.Value : string.Empty);
 
                 // TODO: Quick fix stripping [url] - prefixes and postfixes.
-                simpleTitle = ParserCommon.WebsitePrefixRegex.Replace(simpleTitle);
-                simpleTitle = ParserCommon.WebsitePostfixRegex.Replace(simpleTitle);
-                simpleTitle = ParserCommon.CleanTorrentSuffixRegex.Replace(simpleTitle);
-                simpleTitle = YearRangeRegex().Replace(simpleTitle, string.Empty);
-                simpleTitle = BracketedRangeRegex().Replace(simpleTitle, m => VolumeMarkerRegex().IsMatch(simpleTitle[..m.Index]) ? m.Value : $" {m.Groups["range"].Value} ");
+                mappedTitle.RemovePrefix(ParserCommon.WebsitePrefixRegex.Replace(mappedTitle.Value));
+                mappedTitle.RemoveSuffix(ParserCommon.WebsitePostfixRegex.Replace(mappedTitle.Value));
+                mappedTitle.RemoveSuffix(ParserCommon.CleanTorrentSuffixRegex.Replace(mappedTitle.Value));
+                mappedTitle.Replace(YearRangeRegex(), _ => string.Empty);
+                mappedTitle.Replace(BracketedRangeRegex(), m => VolumeMarkerRegex().IsMatch(mappedTitle.Value[..m.Index]) ? m.Value : $" {m.Groups["range"].Value} ");
 
-                simpleTitle = CleanQualityBracketsRegex().Replace(simpleTitle, m =>
+                mappedTitle.Replace(CleanQualityBracketsRegex(), m =>
                 {
                     if (QualityParser.ParseQualityName(m.Value).Quality != Qualities.Quality.Unknown)
                     {
@@ -506,8 +508,9 @@ namespace NzbDrone.Core.Parser
                     return m.Value;
                 });
 
-                simpleTitle = EmptyBracketsRegex().Replace(simpleTitle, string.Empty);
+                mappedTitle.Replace(EmptyBracketsRegex(), _ => string.Empty);
 
+                var simpleTitle = mappedTitle.Value;
                 var sixDigitReleaseDateMatch = SixDigitReleaseDateRegex().Match(simpleTitle);
                 if (sixDigitReleaseDateMatch.Success)
                 {
@@ -519,7 +522,8 @@ namespace NzbDrone.Core.Parser
                     {
                         var fixedDate = string.Format("20{0}.{1}.{2}", releaseyear, releasemonth, releaseday);
 
-                        simpleTitle = simpleTitle.Replace(sixDigitReleaseDateMatch.Groups["releasedate"].Value, fixedDate);
+                        mappedTitle.Replace(new Regex(Regex.Escape(sixDigitReleaseDateMatch.Groups["releasedate"].Value)), _ => fixedDate);
+                        simpleTitle = mappedTitle.Value;
                     }
                 }
 
@@ -538,7 +542,7 @@ namespace NzbDrone.Core.Parser
                         Logger.Trace(regex);
                         try
                         {
-                            var result = ParseMatchCollection(match, releaseTitle);
+                            var result = ParseMatchCollection(match, releaseTitle, mappedTitle);
 
                             if (result != null)
                             {
@@ -778,7 +782,7 @@ namespace NzbDrone.Core.Parser
             return seriesTitleInfo;
         }
 
-        private static ParsedWorkInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
+        private static ParsedWorkInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle, MappedTitle mappedTitle)
         {
             var seriesName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
             seriesName = CollectedEditionRegex().Replace(seriesName, "");
@@ -1171,6 +1175,8 @@ namespace NzbDrone.Core.Parser
                     result.DailyPart = Convert.ToInt32(partMatch.Value);
                 }
             }
+
+            lastVolumeChapterStringIndex = mappedTitle.GetOriginalEndIndex(lastVolumeChapterStringIndex);
 
             if (lastVolumeChapterStringIndex < releaseTitle.Length)
             {
