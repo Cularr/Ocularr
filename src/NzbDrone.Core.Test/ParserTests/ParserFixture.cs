@@ -58,6 +58,18 @@ namespace NzbDrone.Core.Test.ParserTests
             seriesTitleInfo.Year.Should().Be(year);
         }
 
+        [TestCase("Chainsaw Man (2020-2021) v01 (Digital) (1r0n)", " (Digital) (1r0n)")]
+        [TestCase("Who Am I? v02 (Digital) [ENG]", " (Digital) [ENG]")]
+        [TestCase("Series [] v03 [ITA]", " [ITA]")]
+        [TestCase("Title [ScanHD] v04 [ITA]", " [ITA]")]
+        [TestCase("www.site.com - Title v05 [ITA]", " [ITA]")]
+        [TestCase("series-v01.com - series-v01 [ITA]", " [ITA]")]
+        [TestCase("Series.240101.ENG.release-group.240101.extra.cbz", ".ENG.release-group.240101.extra")]
+        public void should_take_release_tokens_from_original_title_positions(string postTitle, string tokens)
+        {
+            Parser.Parser.ParseTitle(postTitle).ReleaseTokens.Should().Be(tokens);
+        }
+
         [Test]
         public void should_remove_accents_from_title()
         {
