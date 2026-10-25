@@ -1,4 +1,9 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga приказује сваку фасциклу тома као засебну серију: {series}. Искључите фасциклу тома и преименујте датотеке.",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Фасцикла за пријем",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA фасцикла за пријем онако како је види {appName}. Увезене датотеке се копирају тамо; надоградње могу да направе дупликате у CWA.",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "Фасцикла не постоји",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Није могуће писати у фасциклу",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA брише датотеке које прими, па ова фасцикла мора бити ван ваших коренских фасцикли",
     "NotificationsKomgaValidationVolumeFolders": "Komga приказује сваку фасциклу тома као засебну серију. Искључите фасциклу тома за {count} серија и преименујте датотеке."
 }

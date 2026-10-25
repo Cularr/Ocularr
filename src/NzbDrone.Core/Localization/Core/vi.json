@@ -13,6 +13,11 @@
     "BlocklistReleases": "Phát hành danh sách đen",
     "CalendarOptions": "Tùy chọn lịch",
     "KomgaVolumeFolderHealthCheckMessage": "Komga hiển thị mỗi thư mục tập như một bộ riêng: {series}. Tắt thư mục tập và đổi tên các tệp.",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Thư mục nhập",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "Thư mục nhập của CWA theo đường dẫn mà {appName} sử dụng. Các tệp đã nhập được sao chép vào đó; việc nâng cấp có thể tạo bản trùng lặp trong CWA.",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "Thư mục không tồn tại",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Không thể ghi vào thư mục",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA xóa các tệp mà nó nhập, vì vậy thư mục này phải nằm ngoài các thư mục gốc của bạn",
     "NotificationsKomgaValidationVolumeFolders": "Komga hiển thị mỗi thư mục tập như một bộ riêng. Tắt thư mục tập cho {count} bộ và đổi tên các tệp.",
     "UpdateMechanismHelpText": "Sử dụng trình cập nhật tích hợp của {appName} hoặc một tập lệnh"
 }

@@ -1,4 +1,9 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga ஒவ்வொரு தொகுதி கோப்புறையையும் தனித் தொடராகக் காட்டுகிறது: {series}. “தொகுதி கோப்புறை” அமைப்பை முடக்கி, கோப்புகளின் பெயர்களை மாற்றவும்.",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "உள்ளீர்ப்புக் கோப்புறை",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} பார்க்கும் CWA உள்ளீர்ப்புக் கோப்புறை. இறக்குமதி செய்யப்பட்ட கோப்புகள் அங்கு நகலெடுக்கப்படும்; மேம்படுத்தல்கள் CWA-வில் நகல்களை உருவாக்கக்கூடும்.",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "கோப்புறை இல்லை",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "கோப்புறையில் எழுத முடியவில்லை",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA தான் உள்ளீர்க்கும் கோப்புகளை நீக்குகிறது, எனவே இந்தக் கோப்புறை உங்கள் மூலக் கோப்புறைகளுக்கு வெளியே இருக்க வேண்டும்",
     "NotificationsKomgaValidationVolumeFolders": "Komga ஒவ்வொரு தொகுதி கோப்புறையையும் தனித் தொடராகக் காட்டுகிறது. {count} தொடர்களுக்கு “தொகுதி கோப்புறை” அமைப்பை முடக்கி, கோப்புகளின் பெயர்களை மாற்றவும்."
 }

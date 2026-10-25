@@ -1,4 +1,9 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga kiekvieną tomo aplanką rodo kaip atskirą seriją: {series}. Išjunkite parinktį „Tomo aplankas“ ir pervadinkite failus.",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Įkėlimo aplankas",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA įkėlimo aplankas, kaip jį mato {appName}. Importuoti failai nukopijuojami ten; naujinimai CWA gali sukurti dublikatų.",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "Aplankas neegzistuoja",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Nepavyksta įrašyti į aplanką",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA ištrina įkeltus failus, todėl šis aplankas turi būti už jūsų šakninių aplankų ribų",
     "NotificationsKomgaValidationVolumeFolders": "Komga kiekvieną tomo aplanką rodo kaip atskirą seriją. Išjunkite parinktį „Tomo aplankas“ serijoms (iš viso: {count}) ir pervadinkite failus."
 }
