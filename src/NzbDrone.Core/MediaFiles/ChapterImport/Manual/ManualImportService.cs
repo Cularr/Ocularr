@@ -644,9 +644,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 Import(group.Select(p => p.Decision).ToList(), group.Key.TrackedDownload, group.Key.ExistingFile);
             }
 
-            if (imported.Any())
+            var importedCount = imported.Count(i => i.Result == ImportResultType.Imported);
+
+            if (importedCount > 0)
             {
-                _logger.ProgressTrace("Manually imported {0} files", imported.Count);
+                _logger.ProgressTrace("Manually imported {0} files", importedCount);
             }
 
             _archivePackExtractor.CleanupReviews(message.Files.Select(f => f.Path));

@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Moq;
+using NLog;
+using NLog.Config;
+using NLog.Targets;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
@@ -148,6 +151,59 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             Mocker.GetMock<IImportApprovedChapters>()
                   .Verify(v => v.Import(It.Is<List<ImportDecision>>(d => d.Count == 1), true, null, It.IsAny<ImportMode>()), Times.Exactly(2));
+        }
+
+        private MemoryTarget GivenLogTarget()
+        {
+            var target = new MemoryTarget { Layout = "${message}" };
+            var config = new LoggingConfiguration();
+            config.AddRuleForAllLevels(target);
+
+            Mocker.SetConstant(new LogFactory { Configuration = config }.GetLogger("ManualImportService"));
+
+            return target;
+        }
+
+        [Test]
+        public void should_count_only_imported_files()
+        {
+            var target = GivenLogTarget();
+            var command = new ManualImportCommand
+            {
+                Files = new List<ManualImportFile>
+                {
+                    GivenFile("Series Title v01 Ch.001.cbz"),
+                    GivenFile("Series Title v01 Ch.002.cbz")
+                }
+            };
+
+            var calls = 0;
+
+            Mocker.GetMock<IImportApprovedChapters>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((d, _, _, _) => new List<ImportResult>
+                  {
+                      calls++ == 0 ? new ImportResult(d.First(), new WorkFile { SeriesId = _series.Id }) : new ImportResult(d.First(), "Rejected")
+                  });
+
+            Subject.Execute(command);
+
+            target.Logs.Should().Contain("Manually imported 1 files");
+        }
+
+        [Test]
+        public void should_not_report_import_when_nothing_was_imported()
+        {
+            var target = GivenLogTarget();
+            var command = new ManualImportCommand { Files = new List<ManualImportFile> { GivenFile("Series Title v01 Ch.001.cbz") } };
+
+            Mocker.GetMock<IImportApprovedChapters>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((d, _, _, _) => new List<ImportResult> { new ImportResult(d.First(), "Rejected") });
+
+            Subject.Execute(command);
+
+            target.Logs.Should().NotContain(l => l.StartsWith("Manually imported"));
         }
     }
 }
