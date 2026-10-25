@@ -17,6 +17,7 @@ import {
   getSeriesStatusGroup,
 } from 'Series/SeriesStatus';
 import getPublisher from 'Utilities/Series/getPublisher';
+import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import useSeriesIndexItem from '../useSeriesIndexItem';
 import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 import SeriesIndexOverviewInfo from './SeriesIndexOverviewInfo';
@@ -143,7 +144,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     sizeOnDisk = 0,
   } = statistics;
 
-  const link = `/series/${titleSlug}`;
+  const link = getSeriesPath({ id: seriesId, titleSlug });
 
   const elementStyle = {
     width: `${posterWidth}px`,

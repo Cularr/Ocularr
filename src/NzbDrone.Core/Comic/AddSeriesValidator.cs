@@ -13,16 +13,13 @@ namespace NzbDrone.Core.Comic
     {
         public AddSeriesValidator(RootFolderValidator rootFolderValidator,
                                   SeriesPathValidator seriesPathValidator,
-                                  SeriesAncestorValidator seriesAncestorValidator,
-                                  SeriesTitleSlugValidator seriesTitleSlugValidator)
+                                  SeriesAncestorValidator seriesAncestorValidator)
         {
             RuleFor(c => c.Path).Cascade(CascadeMode.Stop)
                 .IsValidPath()
                                 .SetValidator(rootFolderValidator)
                                 .SetValidator(seriesPathValidator)
                                 .SetValidator(seriesAncestorValidator);
-
-            RuleFor(c => c.TitleSlug).SetValidator(seriesTitleSlugValidator);
 
             RuleFor(c => c.SeriesType).NotEqual(SeriesType.Novel).WithMessage("Novels are not supported");
         }

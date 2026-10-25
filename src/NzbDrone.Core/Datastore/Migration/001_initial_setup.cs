@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("Series")
                 .WithColumn("ForeignSeriesId").AsString().NotNullable().Unique()
                 .WithColumn("Title").AsString().NotNullable()
-                .WithColumn("TitleSlug").AsString().Nullable()
+                .WithColumn("TitleSlug").AsString().Nullable().Indexed()
                 .WithColumn("CleanTitle").AsString().NotNullable()
                 .WithColumn("Status").AsInt32().NotNullable()
                 .WithColumn("Overview").AsString().Nullable()

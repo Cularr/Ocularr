@@ -58,6 +58,8 @@ export function appRouteElements() {
 
       <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
 
+      <Route path="/series/:titleSlug/:seriesId" element={<NotAvailable />} />
+
       <Route path="/series/:titleSlug" element={<NotAvailable />} />
 
       <Route path="/statistics" element={<Statistics />} />

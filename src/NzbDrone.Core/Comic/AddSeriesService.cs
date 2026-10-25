@@ -101,13 +101,6 @@ namespace NzbDrone.Core.Comic
                         continue;
                     }
 
-                    var duplicateSlug = seriesToAdd.FirstOrDefault(f => f.TitleSlug == series.TitleSlug);
-                    if (duplicateSlug != null)
-                    {
-                        _logger.Debug("Gutter ID {0} was not added due to validation failure: Duplicate Slug {1} used by series {2}", s.ForeignSeriesId, s.TitleSlug, duplicateSlug.ForeignSeriesId);
-                        continue;
-                    }
-
                     seriesToAdd.Add(series);
                 }
                 catch (ValidationException ex)
