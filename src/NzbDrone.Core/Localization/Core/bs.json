@@ -1,1 +1,4 @@
-{}
+{
+    "KomgaVolumeFolderHealthCheckMessage": "Komga prikazuje svaki folder toma kao zasebnu seriju: {series}. Isključite folder toma i preimenujte datoteke.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga prikazuje svaki folder toma kao zasebnu seriju. Isključite folder toma za {count} serija i preimenujte datoteke."
+}

@@ -1,4 +1,6 @@
 {
     "About": "के बारे में",
-    "Absolute": "पूर्ण"
+    "Absolute": "पूर्ण",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga हर खंड फ़ोल्डर को अलग सीरीज़ के रूप में दिखाता है: {series}। खंड फ़ोल्डर बंद करें और फ़ाइलों का नाम बदलें।",
+    "NotificationsKomgaValidationVolumeFolders": "Komga हर खंड फ़ोल्डर को अलग सीरीज़ के रूप में दिखाता है। {count} सीरीज़ के लिए खंड फ़ोल्डर बंद करें और फ़ाइलों का नाम बदलें।"
 }

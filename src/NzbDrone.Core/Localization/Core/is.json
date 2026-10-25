@@ -1,1 +1,4 @@
-{}
+{
+    "KomgaVolumeFolderHealthCheckMessage": "Komga sýnir hverja bindismöppu sem sérstaka röð: {series}. Slökktu á bindismöppu og endurnefndu skrárnar.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga sýnir hverja bindismöppu sem sérstaka röð. Slökktu á bindismöppu fyrir {count} raðir og endurnefndu skrárnar."
+}

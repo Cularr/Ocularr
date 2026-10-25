@@ -10,6 +10,8 @@
     "AddCustomFormatError": "カスタムフォーマットを追加できません。もう一度試してください。",
     "AddIndexer": "インデクサーを追加",
     "DeleteAutoTagHelpText": "オートタグ'{name}'を削除してもよろしいですか？",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga は巻フォルダーごとに別のシリーズとして表示します: {series}。巻フォルダーをオフにしてファイル名を変更してください。",
+    "NotificationsKomgaValidationVolumeFolders": "Komga は巻フォルダーごとに別のシリーズとして表示します。{count} 件のシリーズで巻フォルダーをオフにしてファイル名を変更してください。",
     "UseSsl": "SSLを使用する",
     "Yesterday": "昨日"
 }

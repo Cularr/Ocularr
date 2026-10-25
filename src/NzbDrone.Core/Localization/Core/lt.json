@@ -1,1 +1,4 @@
-{}
+{
+    "KomgaVolumeFolderHealthCheckMessage": "Komga kiekvieną tomo aplanką rodo kaip atskirą seriją: {series}. Išjunkite parinktį „Tomo aplankas“ ir pervadinkite failus.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga kiekvieną tomo aplanką rodo kaip atskirą seriją. Išjunkite parinktį „Tomo aplankas“ serijoms (iš viso: {count}) ir pervadinkite failus."
+}

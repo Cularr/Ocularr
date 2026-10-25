@@ -3,5 +3,7 @@
     "Actions": "Acciones",
     "Activity": "Actividad",
     "Add": "Añade",
-    "AddANewPath": "Añade un nuevo pasillo"
+    "AddANewPath": "Añade un nuevo pasillo",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga muestra cada carpeta de volumen como una serie propia: {series}. Desactiva la carpeta de volumen y renombra los archivos.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga muestra cada carpeta de volumen como una serie propia. Desactiva la carpeta de volumen para {count} series y renombra los archivos."
 }
