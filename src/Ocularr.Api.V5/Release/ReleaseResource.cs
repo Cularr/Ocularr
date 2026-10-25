@@ -45,7 +45,7 @@ public static class ReleaseResourceMapper
             Languages = remoteWork.Languages,
             MappedSeriesId = remoteWork.Series?.Id,
             MappedVolumeNumber = remoteWork.Works.FirstOrDefault()?.VolumeNumber,
-            MappedChapterNumbers = remoteWork.Works.Select(v => v.Number ?? 0).ToArray(),
+            MappedChapterNumbers = remoteWork.Works.Select(v => v.EffectiveNumber ?? 0).ToArray(),
             MappedAbsoluteChapterNumbers = remoteWork.Works.Where(v => v.AbsoluteNumber.HasValue).Select(v => v.AbsoluteNumber!.Value).ToArray(),
             MappedWorkInfo = remoteWork.Works.Select(v => new ReleaseWorkResource(v)),
             WorkRequested = remoteWork.ChapterRequested,
@@ -92,7 +92,7 @@ public class ReleaseWorkResource
     {
         Id = chapter.Id;
         VolumeNumber = chapter.VolumeNumber;
-        ChapterNumber = chapter.Number;
+        ChapterNumber = chapter.EffectiveNumber;
         AbsoluteChapterNumber = chapter.AbsoluteNumber;
         Title = chapter.Title;
     }

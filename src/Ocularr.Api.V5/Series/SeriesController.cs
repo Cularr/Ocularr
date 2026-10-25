@@ -228,7 +228,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         lock (_seriesLockPool.GetLock(id))
         {
             var series = _seriesService.GetSeries(id);
-            var volume = _workService.GetWorksBySeries(id).FirstOrDefault(w => w.Kind == WorkKind.Volume && (volumeResource.WorkId > 0 ? w.Id == volumeResource.WorkId : w.Number == volumeResource.VolumeNumber));
+            var volume = _workService.GetWorksBySeries(id).FirstOrDefault(w => w.Kind == WorkKind.Volume && (volumeResource.WorkId > 0 ? w.Id == volumeResource.WorkId : w.MatchesNumber(volumeResource.VolumeNumber)));
 
             if (volume == null)
             {
@@ -308,7 +308,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         {
             foreach (var volume in resource.Volumes)
             {
-                volume.Statistics = seriesStatistics.VolumeStatistics?.SingleOrDefault(s => s.VolumeNumber == volume.VolumeNumber)?.ToResource();
+                volume.Statistics = volume.StatisticsVolumeNumber.HasValue ? seriesStatistics.VolumeStatistics.SingleOrDefault(s => s.VolumeNumber == volume.StatisticsVolumeNumber)?.ToResource() : null;
             }
         }
     }

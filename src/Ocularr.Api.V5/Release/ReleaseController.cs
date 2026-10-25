@@ -233,7 +233,7 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         try
         {
-            var volume = _workService.GetWorksBySeries(seriesId).FirstOrDefault(w => w.Kind == WorkKind.Volume && w.Number == volumeNumber);
+            var volume = _workService.GetWorksBySeries(seriesId).FirstOrDefault(w => w.Kind == WorkKind.Volume && w.MatchesNumber(volumeNumber));
 
             if (volume == null)
             {

@@ -766,5 +766,65 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetWorks(VolumeTitle(), _series).Should().BeEmpty();
         }
+
+        private Work GivenLabelledWork(WorkCollection collection, decimal? position, string label)
+        {
+            var work = GivenWork(collection, 0);
+            work.Number = position;
+            work.NumberLabel = label;
+
+            return work;
+        }
+
+        private List<Work> GivenRenumberedRun()
+        {
+            var run = Enumerable.Range(1, 22).Select(n => GivenLabelledWork(_enChapters, n, n.ToString())).ToList();
+            run.Add(GivenLabelledWork(_enChapters, 23, "1.MU"));
+            run.AddRange(Enumerable.Range(23, 3).Select(n => GivenLabelledWork(_enChapters, n + 1, n.ToString())));
+
+            return run;
+        }
+
+        [Test]
+        public void should_match_issue_by_label_in_renumbered_run()
+        {
+            var run = GivenRenumberedRun();
+
+            Subject.GetWorks(Chapters(23), _series).Should().Equal(run.Single(w => w.NumberLabel == "23"));
+        }
+
+        [Test]
+        public void should_match_issue_range_by_label_in_renumbered_run()
+        {
+            var run = GivenRenumberedRun();
+
+            Subject.GetWorks(Chapters(22, 23, 24), _series).Select(w => w.NumberLabel).Should().Equal("22", "23", "24");
+        }
+
+        [Test]
+        public void should_not_match_plain_number_to_non_numeric_label()
+        {
+            GivenLabelledWork(_jaChapters, 5.5m, "Bonus");
+
+            Subject.GetWorks(Chapters(5.5m), _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_match_negative_issue_label()
+        {
+            var negative = GivenLabelledWork(_enChapters, 1, "-1");
+            GivenLabelledWork(_enChapters, 2, "1");
+
+            Subject.GetWorks(Chapters(-1), _series).Should().Equal(negative);
+        }
+
+        [Test]
+        public void should_match_volume_by_label()
+        {
+            GivenLabelledWork(_jaVolumes, 3, "2.5");
+            var volume = GivenLabelledWork(_jaVolumes, 4, "3");
+
+            Subject.GetWorks(Volume(3, Language.Unknown), _series).Should().Equal(volume);
+        }
     }
 }

@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Works
     {
         public static string Format(Work work, bool includeVolume = true)
         {
-            var number = work.Number?.ToString("0.##", CultureInfo.InvariantCulture) ?? work.NumberLabel;
+            var number = work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
 
             if (work.Kind == WorkKind.Volume)
             {

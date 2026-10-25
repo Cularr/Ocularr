@@ -76,7 +76,7 @@ namespace NzbDrone.Core.SeriesStats
 
             return new SqlBuilder(_database.DatabaseType)
             .Select($@"""Works"".""SeriesId"" AS SeriesId,
-                             ""Works"".""VolumeNumber"",
+                             COALESCE(""Works"".""VolumeNumber"", 0) AS VolumeNumber,
                              COUNT(*) AS TotalChapterCount,
                              SUM(CASE WHEN ""ReleaseDateUtc"" <= @currentDate OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS AvailableChapterCount,
                              SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDateUtc"" <= @currentDate) OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ChapterCount,
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.SeriesStats
                 parameters)
             .Where(WorkAxisSql.Condition(_database.DatabaseType))
             .GroupBy<Work>(x => x.SeriesId)
-            .GroupBy<Work>(x => x.VolumeNumber);
+            .GroupBy(@"COALESCE(""Works"".""VolumeNumber"", 0)");
         }
 
         private SqlBuilder WorkFilesBuilder()
@@ -97,24 +97,24 @@ namespace NzbDrone.Core.SeriesStats
             {
                 return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""SeriesId"",
-                            ""VolumeNumber"",
+                            COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
                             GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS WorkFileQualitiesString")
                 .GroupBy<WorkFile>(x => x.SeriesId)
-                .GroupBy<WorkFile>(x => x.VolumeNumber);
+                .GroupBy(@"COALESCE(""WorkFiles"".""VolumeNumber"", 0)");
             }
 
             return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""SeriesId"",
-                            ""VolumeNumber"",
+                            COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,
                             string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS WorkFileQualitiesString")
                 .GroupBy<WorkFile>(x => x.SeriesId)
-                .GroupBy<WorkFile>(x => x.VolumeNumber);
+                .GroupBy(@"COALESCE(""WorkFiles"".""VolumeNumber"", 0)");
         }
     }
 }

@@ -59,7 +59,7 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.Number != 1))
+            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.EffectiveNumber != 1))
             {
                 continue;
             }

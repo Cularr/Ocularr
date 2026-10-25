@@ -128,8 +128,35 @@ namespace NzbDrone.Core.IndexerSearch
             return await SearchSingle(series, seriesWorks, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
+        private static bool HasNonNumericLabel(Work work)
+        {
+            return work.NumberLabel.IsNotNullOrWhiteSpace() && work.EffectiveNumber == null;
+        }
+
         private async Task<List<DownloadDecision>> SearchVolume(Series series, SeriesWorks seriesWorks, Work volume, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
+            if (HasNonNumericLabel(volume))
+            {
+                if (series.Ordering == Order.Hierarchical)
+                {
+                    return await SearchSpecial(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+                }
+
+                var specialDecisions = await SearchSpecial(series, seriesWorks, new List<Work> { volume }, monitoredOnly, userInvokedSearch, interactiveSearch);
+
+                var chaptersToSearch = works
+                    .Where(w => w.Kind != WorkKind.Volume)
+                    .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
+                    .Where(ep => !ep.ReleaseDateUtc.HasValue || ep.ReleaseDateUtc.Value.Before(DateTime.UtcNow));
+
+                foreach (var chapter in chaptersToSearch)
+                {
+                    specialDecisions.AddRange(await SearchChapter(series, seriesWorks, chapter, monitoredOnly, userInvokedSearch, interactiveSearch));
+                }
+
+                return DeDupeDecisions(specialDecisions);
+            }
+
             if (series.Ordering == Order.Sequential)
             {
                 return await SearchSequentialVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
@@ -141,7 +168,7 @@ namespace NzbDrone.Core.IndexerSearch
             }
 
             var searchSpec = Get<VolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.VolumeNumber = (int)(volume.Number ?? 0);
+            searchSpec.VolumeNumber = (int)(volume.EffectiveNumber ?? 0);
 
             var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
@@ -150,8 +177,13 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSingle(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
+            if (HasNonNumericLabel(chapter))
+            {
+                return await SearchSpecial(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            }
+
             var searchSpec = Get<SingleChapterSearchCriteria>(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.ChapterNumber = chapter.Number ?? 0;
+            searchSpec.ChapterNumber = chapter.EffectiveNumber ?? 0;
             searchSpec.VolumeNumber = (int)(seriesWorks.GetVolumeNumber(chapter, series.SelectedCollectionId) ?? 0);
 
             var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -172,11 +204,16 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSequential(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false)
         {
+            if (HasNonNumericLabel(chapter))
+            {
+                return await SearchSpecial(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            }
+
             var searchSpec = Get<SequentialChapterSearchCriteria>(series, seriesWorks, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
 
             searchSpec.IsVolumeSearch = isVolumeSearch;
             searchSpec.VolumeNumber = (int)(seriesWorks.GetVolumeNumber(chapter, series.SelectedCollectionId) ?? 0);
-            searchSpec.ChapterNumber = chapter.Number ?? 0;
+            searchSpec.ChapterNumber = chapter.EffectiveNumber ?? 0;
             searchSpec.AbsoluteChapterNumber = chapter.AbsoluteNumber ?? 0;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -198,7 +235,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
 
-            foreach (var chapter in chapters.Where(e => e.Number.HasValue))
+            foreach (var chapter in chapters.Where(e => e.EffectiveNumber.HasValue))
             {
                 if (!interactiveSearch && monitoredOnly && !chapter.Monitored)
                 {
@@ -224,7 +261,7 @@ namespace NzbDrone.Core.IndexerSearch
             var allChaptersReleasedOrReleasingSoon = seriesWorks.GetChildren(volume).Where(w => w.Kind != WorkKind.Volume).All(ep => !ep.ReleaseDateUtc.HasValue || !ep.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
             var searchSpec = Get<SequentialVolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.VolumeNumber = (int)(volume.Number ?? 0);
+            searchSpec.VolumeNumber = (int)(volume.EffectiveNumber ?? 0);
 
             downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
 

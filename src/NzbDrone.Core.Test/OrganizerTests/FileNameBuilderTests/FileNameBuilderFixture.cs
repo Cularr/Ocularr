@@ -45,6 +45,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
             _chapter1 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Romance Dawn")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 1)
@@ -455,6 +456,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
             var chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Part 1.")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 1)
@@ -471,6 +473,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.MultiChapterStyle = MultiChapterStyle.Scene;
 
             var chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Part 1?")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 1)
@@ -486,6 +489,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}";
 
             var chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Part 1")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 1)
@@ -501,6 +505,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}";
 
             var chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Part 1")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 1)

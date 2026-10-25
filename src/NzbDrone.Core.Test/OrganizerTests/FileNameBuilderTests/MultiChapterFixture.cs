@@ -38,6 +38,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
             _chapter1 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .Build();
 
             _chapter2 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 7)
@@ -52,6 +54,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .Build();
 
             _chapter3 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 8)
@@ -420,6 +423,36 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Work> { volume }, _series, _workFile)
                    .Should().Be("South Park - V03 - Volume Three");
+        }
+
+        [Test]
+        public void should_name_renumbered_issue_by_label()
+        {
+            _chapter1.Number = 24;
+            _chapter1.NumberLabel = "23";
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 Ch23 Scan MQ");
+        }
+
+        [Test]
+        public void should_name_non_numeric_label_raw_even_with_position()
+        {
+            _chapter1.Number = 23;
+            _chapter1.NumberLabel = "1.MU";
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 Ch1.MU Scan MQ");
+        }
+
+        [Test]
+        public void should_name_negative_fractional_label()
+        {
+            _chapter1.Number = null;
+            _chapter1.NumberLabel = "-1.5";
+
+            Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
+                .Should().Be("South Park - Vol15 Ch-01.5 Scan MQ");
         }
     }
 }

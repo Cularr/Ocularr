@@ -130,10 +130,10 @@ namespace NzbDrone.Core.Works
         {
             if (work.Kind == WorkKind.Volume)
             {
-                return work.Number;
+                return work.EffectiveNumber;
             }
 
-            var volumes = GetParents(work).Where(p => p.Kind == WorkKind.Volume && p.Number.HasValue).ToList();
+            var volumes = GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
 
             if (selectedCollectionId.HasValue)
             {
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Works
                 }
             }
 
-            return volumes.Min(v => v.Number);
+            return volumes.Min(v => v.EffectiveNumber);
         }
 
         public List<Work> GetParents(Work work)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
@@ -44,6 +45,12 @@ namespace NzbDrone.Core.Works
         public bool HasPartialReleaseDate => ReleaseDate?.Length is 4 or 7;
 
         public bool HasExactReleaseDate => ReleaseDateUtc.HasValue && !HasPartialReleaseDate;
+
+        public decimal? LabelNumber => decimal.TryParse(NumberLabel, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+        public decimal? EffectiveNumber => NumberLabel.IsNullOrWhiteSpace() ? Number : LabelNumber;
+
+        public bool MatchesNumber(decimal number) => EffectiveNumber == number;
 
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
 

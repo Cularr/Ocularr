@@ -538,5 +538,125 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Side+Story");
             allCriteria.OfType<SingleChapterSearchCriteria>().Single().ChapterNumber.Should().Be(0.5m);
         }
+
+        [Test]
+        public async Task chapter_search_should_send_label_number_of_renumbered_issue()
+        {
+            var chapter = GivenWork(1, WorkKind.Chapter, 24);
+            chapter.NumberLabel = "23";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.OfType<SingleChapterSearchCriteria>().Single().ChapterNumber.Should().Be(23);
+        }
+
+        [Test]
+        public async Task volume_search_should_send_label_number_of_renumbered_volume()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 4);
+            volume.NumberLabel = "3";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(volume, true, false);
+
+            allCriteria.OfType<VolumeSearchCriteria>().Single().VolumeNumber.Should().Be(3);
+        }
+
+        [Test]
+        public async Task chapter_search_should_not_send_position_for_non_numeric_label()
+        {
+            var chapter = GivenWork(1, WorkKind.Chapter, 23);
+            chapter.NumberLabel = "1.MU";
+            chapter.Title = "Marvel Universe";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false);
+
+            allCriteria.OfType<SingleChapterSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Marvel+Universe");
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_search_non_numeric_label_by_title()
+        {
+            _series.Ordering = Order.Sequential;
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var bonus = GivenWork(2, WorkKind.Chapter, 10.5m);
+            bonus.NumberLabel = "Bonus";
+            bonus.Title = "Bonus Story";
+            var upcoming = GivenWork(3, WorkKind.Chapter, 11);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, bonus);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Bonus+Story");
+        }
+
+        [TestCase(Order.Hierarchical)]
+        [TestCase(Order.Sequential)]
+        public async Task volume_search_should_search_non_numeric_label_by_title(Order ordering)
+        {
+            _series.Ordering = ordering;
+
+            var volume = GivenWork(1, WorkKind.Volume, 4);
+            volume.NumberLabel = "Special";
+            volume.Title = "Special Edition";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<VolumeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SequentialVolumeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Special+Edition");
+        }
+
+        [Test]
+        public async Task volume_search_with_non_numeric_label_should_still_search_its_chapters()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 4);
+            volume.NumberLabel = "Special";
+            var chapter = GivenWork(2, WorkKind.Chapter, 30);
+            GivenBinding(volume, chapter);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SingleChapterSearchCriteria>().Single().ChapterNumber.Should().Be(30);
+        }
+
+        [Test]
+        public async Task sequential_volume_search_with_non_numeric_label_should_search_released_chapters_sequentially()
+        {
+            _series.Ordering = Order.Sequential;
+
+            var volume = GivenWork(1, WorkKind.Volume, 4);
+            volume.NumberLabel = "Special";
+            volume.Title = "Special Edition";
+            var released = GivenWork(2, WorkKind.Chapter, 30);
+            var upcoming = GivenWork(3, WorkKind.Chapter, 31);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, released);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Special+Edition");
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Single().ChapterNumber.Should().Be(30);
+            allCriteria.OfType<SingleChapterSearchCriteria>().Should().BeEmpty();
+        }
     }
 }

@@ -74,7 +74,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private static string FormatNumber(Work work)
         {
-            return work.Number?.ToString("0.##", CultureInfo.InvariantCulture) ?? work.NumberLabel;
+            return work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
         }
     }
 }

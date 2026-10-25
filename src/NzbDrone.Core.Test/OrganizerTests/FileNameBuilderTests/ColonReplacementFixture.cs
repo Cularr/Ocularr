@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
             _chapter1 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "What Happens in Vegas")
                             .With(e => e.VolumeNumber = 1)
                             .With(e => e.Number = 6)
