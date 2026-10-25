@@ -7,5 +7,7 @@
     "AddAutoTag": "添加",
     "AddCondition": "001",
     "AddConditionImplementation": "china",
-    "AddConnection": "Add Connection"
+    "AddConnection": "Add Connection",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga 会把每个卷文件夹显示为单独的系列：{series}。请关闭卷文件夹并重命名文件。",
+    "NotificationsKomgaValidationVolumeFolders": "Komga 会把每个卷文件夹显示为单独的系列。请为 {count} 个系列关闭卷文件夹并重命名文件。"
 }

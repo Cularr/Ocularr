@@ -1,1 +1,4 @@
-{}
+{
+    "KomgaVolumeFolderHealthCheckMessage": "Komga приказује сваку фасциклу тома као засебну серију: {series}. Искључите фасциклу тома и преименујте датотеке.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga приказује сваку фасциклу тома као засебну серију. Искључите фасциклу тома за {count} серија и преименујте датотеке."
+}

@@ -1,10 +1,14 @@
+using System.Collections.Generic;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.Komga;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.Test.NotificationTests.Komga
 {
@@ -102,6 +106,35 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             Mocker.GetMock<IKomgaService>()
                   .Verify(v => v.Scan(It.IsAny<KomgaSettings>(), It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
+        public void should_warn_in_test_when_series_use_volume_folders()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetAllSeries())
+                  .Returns(new List<Series> { new Series { VolumeFolder = true, Tags = new HashSet<int>() }, new Series { VolumeFolder = false, Tags = new HashSet<int>() } });
+
+            var result = Subject.Test();
+
+            result.IsValid.Should().BeTrue();
+            result.Should().BeOfType<NzbDroneValidationResult>().Which.Warnings.Should().ContainSingle();
+
+            Mocker.GetMock<ILocalizationService>()
+                  .Verify(s => s.GetLocalizedString("NotificationsKomgaValidationVolumeFolders", It.Is<Dictionary<string, object>>(d => (int)d["count"] == 1)), Times.Once());
+        }
+
+        [Test]
+        public void should_not_warn_in_test_without_volume_folders()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetAllSeries())
+                  .Returns(new List<Series> { new Series { VolumeFolder = false, Tags = new HashSet<int>() } });
+
+            var result = Subject.Test();
+
+            result.IsValid.Should().BeTrue();
+            result.Should().BeOfType<NzbDroneValidationResult>().Which.Warnings.Should().BeEmpty();
         }
     }
 }

@@ -64,6 +64,8 @@
     "AutoRedownloadFailedFromInteractiveSearch": "失敗時重新下載來自手動搜索的資源",
     "BlocklistRelease": "封鎖清單版本",
     "BlocklistReleases": "封鎖清單版本",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga 會把每個卷資料夾顯示為獨立的系列：{series}。請關閉卷資料夾並重新命名檔案。",
+    "NotificationsKomgaValidationVolumeFolders": "Komga 會把每個卷資料夾顯示為獨立的系列。請為 {count} 個系列關閉卷資料夾並重新命名檔案。",
     "NotificationsPushoverSettingsExpireHelpText": "緊急警報的最大重試時間，最長為 86400 秒 (24 小時)",
     "NotificationsPushoverSettingsTtl": "有效期限",
     "NotificationsPushoverSettingsTtlHelpText": "訊息過期前的秒數。設置為 0 表示無期限",

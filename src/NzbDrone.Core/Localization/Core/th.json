@@ -1,1 +1,4 @@
-{}
+{
+    "KomgaVolumeFolderHealthCheckMessage": "Komga แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน: {series} ปิดโฟลเดอร์เล่มแล้วเปลี่ยนชื่อไฟล์",
+    "NotificationsKomgaValidationVolumeFolders": "Komga แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน ปิดโฟลเดอร์เล่มสำหรับ {count} ซีรีส์แล้วเปลี่ยนชื่อไฟล์"
+}

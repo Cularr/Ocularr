@@ -10,5 +10,7 @@
     "AddDownloadClient": "Pievienot Lejupielādes Klientu",
     "Activity": "Aktivitāte",
     "About": "Par",
-    "Actions": "Darbības"
+    "Actions": "Darbības",
+    "KomgaVolumeFolderHealthCheckMessage": "Komga katru sējuma mapi rāda kā atsevišķu sēriju: {series}. Izslēdziet iestatījumu “Sējuma mape” un pārdēvējiet failus.",
+    "NotificationsKomgaValidationVolumeFolders": "Komga katru sējuma mapi rāda kā atsevišķu sēriju. Izslēdziet iestatījumu “Sējuma mape” {count} sērijām un pārdēvējiet failus."
 }
