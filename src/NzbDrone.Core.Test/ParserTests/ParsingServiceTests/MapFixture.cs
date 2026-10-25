@@ -337,6 +337,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var special = Builder<Work>.CreateNew()
                                        .With(e => e.Kind = WorkKind.Chapter)
                                        .With(e => e.Number = 0)
+                                       .With(e => e.NumberLabel = null)
                                        .Build();
 
             Mocker.GetMock<IWorkService>()
@@ -346,6 +347,30 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "30 Stone Special (Full Color)", _series);
 
             result.ColoredEdition.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_use_label_number_of_title_matched_special()
+        {
+            var special = new Work { Kind = WorkKind.Chapter, Number = 24, NumberLabel = "23" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series).ChapterNumbers.Should().Equal(23m);
+        }
+
+        [Test]
+        public void should_not_use_position_of_title_matched_special_with_non_numeric_label()
+        {
+            var special = new Work { Kind = WorkKind.Chapter, Number = 5.5m, NumberLabel = "Bonus" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series).Should().BeNull();
         }
     }
 }

@@ -49,6 +49,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                   .Returns(new List<Work>());
 
             _chapter = Builder<Work>.CreateNew()
+                .With(e => e.NumberLabel = null)
                 .With(e => e.Title = "Romance Dawn")
                 .With(e => e.VolumeNumber = 1)
                 .With(e => e.Number = 1)

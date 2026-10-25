@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Works
 
         public List<Work> FindWorks(int seriesId, WorkKind kind, decimal number)
         {
-            return _workRepository.GetBySeriesId(seriesId).Where(w => w.Kind == kind && w.Number == number).ToList();
+            return _workRepository.GetBySeriesId(seriesId).Where(w => w.Kind == kind && w.MatchesNumber(number)).ToList();
         }
 
         public WorkCoverage GetCoverage(List<Work> works)

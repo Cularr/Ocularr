@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapters = new List<Work>
                         {
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Chapter Title 1")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 1)

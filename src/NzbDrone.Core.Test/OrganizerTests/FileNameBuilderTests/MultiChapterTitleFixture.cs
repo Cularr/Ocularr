@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
             _chapter1 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
@@ -44,6 +45,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .Build();
 
             _chapter2 = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 7)

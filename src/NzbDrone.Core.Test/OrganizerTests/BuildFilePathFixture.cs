@@ -42,6 +42,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
+                .With(e => e.NumberLabel = null)
                 .With(s => s.Title = volumeNumber == 0 ? "No Regrets" : "The First Adventure")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.Number = 5)
@@ -71,6 +72,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
+                .With(e => e.NumberLabel = null)
                 .With(s => s.Title = "The Rising of the Shield Hero")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.Number = 5)

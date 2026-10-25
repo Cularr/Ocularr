@@ -34,7 +34,7 @@ namespace NzbDrone.Core.IndexerSearch
             var series = _seriesService.GetSeries(message.SeriesId);
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var volume = seriesWorks.Works
-                .Where(w => w.Kind == WorkKind.Volume && w.Number == message.VolumeNumber)
+                .Where(w => w.Kind == WorkKind.Volume && w.MatchesNumber(message.VolumeNumber))
                 .OrderBy(w => series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(c => c.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(w => w.Id)
                 .FirstOrDefault();

@@ -716,7 +716,7 @@ namespace NzbDrone.Core.Organizer
             }
 
             return _workService.GetWorksBySeries(series.Id)
-                .Where(w => w.Kind == WorkKind.Volume && w.InEdition && w.Number == volumeNumber)
+                .Where(w => w.Kind == WorkKind.Volume && w.InEdition && w.MatchesNumber(volumeNumber))
                 .Select(w => w.Title)
                 .FirstOrDefault(t => t.IsNotNullOrWhiteSpace());
         }
@@ -1043,6 +1043,11 @@ namespace NzbDrone.Core.Organizer
 
         private static string FormatWorkNumber(decimal value, string format)
         {
+            if (value < 0)
+            {
+                return "-" + FormatWorkNumber(-value, format);
+            }
+
             var whole = decimal.Truncate(value);
             var fraction = value - whole;
             var text = ((int)whole).ToString(format.IsNullOrWhiteSpace() ? "0" : format);
@@ -1057,8 +1062,13 @@ namespace NzbDrone.Core.Organizer
 
         private static string FormatChapterNumber(Work chapter, string format, decimal splitOffset)
         {
-            if (chapter.Number == null && chapter.NumberLabel.IsNotNullOrWhiteSpace())
+            if (chapter.NumberLabel.IsNotNullOrWhiteSpace())
             {
+                if (chapter.LabelNumber is { } labelNumber)
+                {
+                    return FormatWorkNumber(labelNumber + splitOffset, format);
+                }
+
                 return splitOffset == 0 ? chapter.NumberLabel : chapter.NumberLabel + splitOffset.ToString("0.##########", CultureInfo.InvariantCulture).TrimStart('0');
             }
 

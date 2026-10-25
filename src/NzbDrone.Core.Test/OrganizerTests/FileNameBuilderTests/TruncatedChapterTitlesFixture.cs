@@ -39,42 +39,49 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _chapters = new List<Work>
                         {
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Chapter Title 1")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 1)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Another Chapter Title")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 2)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Yet Another Chapter Title")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 3)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Yet Another Chapter Title Take 2")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 4)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Yet Another Chapter Title Take 3")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 5)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "Yet Another Chapter Title Take 4")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 6)
                                             .Build(),
 
                             Builder<Work>.CreateNew()
+                                            .With(e => e.NumberLabel = null)
                                             .With(e => e.Title = "A Really Really Really Really Long Chapter Title")
                                             .With(e => e.VolumeNumber = 1)
                                             .With(e => e.Number = 7)

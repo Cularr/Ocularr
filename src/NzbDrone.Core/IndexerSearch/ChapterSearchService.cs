@@ -115,7 +115,7 @@ namespace NzbDrone.Core.IndexerSearch
             var number = seriesWorks.GetVolumeNumber(work, selectedCollectionId);
 
             return number.HasValue
-                ? seriesWorks.GetParents(work).FirstOrDefault(p => p.Kind == WorkKind.Volume && p.Number == number)
+                ? seriesWorks.GetParents(work).FirstOrDefault(p => p.Kind == WorkKind.Volume && p.EffectiveNumber == number)
                 : null;
         }
 

@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)

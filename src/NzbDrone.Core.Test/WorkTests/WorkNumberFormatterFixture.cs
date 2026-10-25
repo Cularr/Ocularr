@@ -79,5 +79,13 @@ namespace NzbDrone.Core.Test.WorkTests
 
             WorkNumberFormatter.Format(works).Should().Be("Artbook + Vol 2 Ch 5");
         }
+
+        [Test]
+        public void should_prefer_label_over_position()
+        {
+            var work = new Work { Kind = WorkKind.Chapter, Number = 24, NumberLabel = "23" };
+
+            WorkNumberFormatter.Format(work).Should().Be("Ch 23");
+        }
     }
 }

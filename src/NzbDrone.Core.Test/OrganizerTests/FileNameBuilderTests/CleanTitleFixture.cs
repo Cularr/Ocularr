@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _chapter = Builder<Work>.CreateNew()
+                            .With(e => e.NumberLabel = null)
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
@@ -95,12 +96,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_and_as_separator_for_multiple_chapters()
         {
             var chapters = Builder<Work>.CreateListOfSize(2)
-                                           .TheFirst(1)
-                                           .With(e => e.Title = "Surrender Benson")
-                                           .TheNext(1)
-                                           .With(e => e.Title = "Imprisoned Lives")
-                                           .Build()
-                                           .ToList();
+                                        .All()
+                                        .With(e => e.NumberLabel = null)
+                                        .TheFirst(1)
+                                        .With(e => e.Title = "Surrender Benson")
+                                        .TheNext(1)
+                                        .With(e => e.Title = "Imprisoned Lives")
+                                        .Build()
+                                        .ToList();
 
             _namingConfig.HierarchicalChapterFormat = "{Chapter CleanTitle}";
 

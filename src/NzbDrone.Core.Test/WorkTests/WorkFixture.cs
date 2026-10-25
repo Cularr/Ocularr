@@ -48,5 +48,28 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             new Work { ReleaseDate = releaseDate }.HasPartialReleaseDate.Should().Be(expected);
         }
+
+        [TestCase(5, null, 5)]
+        [TestCase(24, "23", 23)]
+        [TestCase(1, "-1", -1)]
+        [TestCase(7, "7.5", 7.5)]
+        [TestCase(23, "1.MU", null)]
+        [TestCase(5.5, "Bonus", null)]
+        [TestCase(null, "Alpha", null)]
+        public void should_prefer_label_as_effective_number(double? number, string label, double? expected)
+        {
+            var work = new Work { Number = (decimal?)number, NumberLabel = label };
+
+            work.EffectiveNumber.Should().Be((decimal?)expected);
+        }
+
+        [Test]
+        public void should_match_number_through_label()
+        {
+            var work = new Work { Number = 24, NumberLabel = "23" };
+
+            work.MatchesNumber(23).Should().BeTrue();
+            work.MatchesNumber(24).Should().BeFalse();
+        }
     }
 }

@@ -213,5 +213,51 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             stats.Should().HaveCount(1);
             stats.First().SizeOnDisk.Should().Be(_workFile.Size);
         }
+
+        [Test]
+        public void should_count_chapters_without_volume_as_volume_zero()
+        {
+            _chapter.VolumeNumber = 0;
+            GivenChapter();
+
+            var unbound = Builder<Work>.CreateNew()
+                                       .With(e => e.Kind = WorkKind.Chapter)
+                                       .With(e => e.SeriesId = _series.Id)
+                                       .With(e => e.VolumeNumber = null)
+                                       .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                       .BuildNew();
+            Db.Insert(unbound);
+
+            _workFile.VolumeNumber = 0;
+            GivenWorkFile();
+
+            var unboundFile = Builder<WorkFile>.CreateNew()
+                                               .With(e => e.SeriesId = _series.Id)
+                                               .With(e => e.VolumeNumber = null)
+                                               .With(e => e.RelativePath = "Unbound.cbz")
+                                               .With(e => e.Quality = new QualityModel(Quality.ScanMQ))
+                                               .With(e => e.Languages = new List<Language> { Language.English })
+                                               .BuildNew();
+            Db.Insert(unboundFile);
+
+            var stats = Subject.SeriesStatistics(_series.Id);
+
+            stats.Should().ContainSingle();
+            stats.Single().VolumeNumber.Should().Be(0);
+            stats.Single().TotalChapterCount.Should().Be(2);
+            stats.Single().SizeOnDisk.Should().Be(_workFile.Size + unboundFile.Size);
+        }
+
+        [Test]
+        public void should_join_files_of_chapters_without_volume()
+        {
+            _chapter.VolumeNumber = null;
+            GivenChapter();
+
+            _workFile.VolumeNumber = 0;
+            GivenWorkFile();
+
+            Subject.SeriesStatistics(_series.Id).Single().SizeOnDisk.Should().Be(_workFile.Size);
+        }
     }
 }
