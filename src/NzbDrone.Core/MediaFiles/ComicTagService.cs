@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IComicTagService
     {
         ComicInfoModel GetChapterMetadata(WorkFile workFile);
-        void WriteTags(WorkFile workFile, bool newDownload, bool force = false);
+        ComicTagWriteResult WriteTags(WorkFile workFile, bool newDownload, bool force = false);
         void SyncTags(List<Work> works);
         List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId);
         bool CanWriteToFile(string path);
@@ -34,6 +34,8 @@ namespace NzbDrone.Core.MediaFiles
                                    IExecute<RetagWorkFilesCommand>,
                                    IExecute<RetagSeriesCommand>
     {
+        private const int MaxConsecutiveRetagFailures = 5;
+
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IMetronInfoMapper _metronInfoMapper;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
@@ -121,7 +123,7 @@ namespace NzbDrone.Core.MediaFiles
             };
         }
 
-        public void WriteTags(WorkFile workFile, bool newDownload, bool force = false)
+        public ComicTagWriteResult WriteTags(WorkFile workFile, bool newDownload, bool force = false)
         {
             if (!force)
             {
@@ -130,22 +132,30 @@ namespace NzbDrone.Core.MediaFiles
                 if (setting == WriteComicTagsType.No ||
                     (setting == WriteComicTagsType.NewFiles && !newDownload))
                 {
-                    return;
+                    return ComicTagWriteResult.Skipped;
                 }
             }
 
             var path = GetPath(workFile);
 
-            if (!ValidateWritePath(path))
+            try
             {
-                return;
+                if (!ValidateWritePath(path))
+                {
+                    return ComicTagWriteResult.Skipped;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Error(ex, "Unable to inspect chapter file: {0}", path);
+                return ComicTagWriteResult.Failed;
             }
 
             var newTags = GetChapterMetadata(workFile);
 
             if (newTags == null)
             {
-                return;
+                return ComicTagWriteResult.Skipped;
             }
 
             var scrub = _configService.ScrubComicTags;
@@ -168,7 +178,7 @@ namespace NzbDrone.Core.MediaFiles
             if (!writeComicInfo && !writeMetronInfo)
             {
                 _logger.Debug("No tag changes for {0}", workFile);
-                return;
+                return ComicTagWriteResult.Unchanged;
             }
 
             try
@@ -190,7 +200,10 @@ namespace NzbDrone.Core.MediaFiles
             catch (Exception ex)
             {
                 _logger.Error(ex, "Failed to write tags for chapter file: {0}", path);
+                return ComicTagWriteResult.Failed;
             }
+
+            return ComicTagWriteResult.Written;
         }
 
         public void SyncTags(List<Work> works)
@@ -219,8 +232,16 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var path = GetPath(file);
 
-                if (!ValidateWritePath(path))
+                try
                 {
+                    if (!ValidateWritePath(path))
+                    {
+                        continue;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    _logger.Warn(ex, "Unable to inspect chapter file: {0}", path);
                     continue;
                 }
 
@@ -259,17 +280,19 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.ProgressInfo("Re-tagging {0} files for {1}", files.Count, series.Title);
 
-            foreach (var file in files)
-            {
-                WriteTags(file, false, force: true);
-            }
+            var failed = ReportRetag(series, RetagFiles(files));
 
-            _logger.ProgressInfo("Selected chapter files re-tagged for {0}", series.Title);
+            if (failed > 0)
+            {
+                throw new CommandFailedException("Re-tagging failed for {0} files of {1}", failed, series.Title);
+            }
         }
 
         public void Execute(RetagSeriesCommand message)
         {
             _logger.Debug("Re-tagging all files for selected series");
+
+            var failed = 0;
 
             foreach (var seriesId in message.SeriesIds)
             {
@@ -278,13 +301,47 @@ namespace NzbDrone.Core.MediaFiles
 
                 _logger.ProgressInfo("Re-tagging all files in series: {0}", series.Title);
 
-                foreach (var file in files)
-                {
-                    WriteTags(file, false, force: true);
-                }
-
-                _logger.ProgressInfo("All chapter files re-tagged for {0}", series.Title);
+                failed += ReportRetag(series, RetagFiles(files));
             }
+
+            if (failed > 0)
+            {
+                throw new CommandFailedException("Re-tagging failed for {0} files", failed);
+            }
+        }
+
+        private List<ComicTagWriteResult> RetagFiles(List<WorkFile> files)
+        {
+            var results = new List<ComicTagWriteResult>();
+            var consecutiveFailures = 0;
+
+            foreach (var file in files)
+            {
+                var result = WriteTags(file, false, force: true);
+                results.Add(result);
+
+                consecutiveFailures = result == ComicTagWriteResult.Failed ? consecutiveFailures + 1 : 0;
+
+                if (consecutiveFailures >= MaxConsecutiveRetagFailures)
+                {
+                    _logger.Warn("Stopping re-tag after {0} consecutive failures", consecutiveFailures);
+                    break;
+                }
+            }
+
+            return results;
+        }
+
+        private int ReportRetag(Series series, List<ComicTagWriteResult> results)
+        {
+            var written = results.Count(r => r == ComicTagWriteResult.Written);
+            var unchanged = results.Count(r => r == ComicTagWriteResult.Unchanged);
+            var skipped = results.Count(r => r == ComicTagWriteResult.Skipped);
+            var failed = results.Count(r => r == ComicTagWriteResult.Failed);
+
+            _logger.ProgressInfo("Re-tagged {0} files for {1} ({2} unchanged, {3} skipped, {4} failed)", written, series.Title, unchanged, skipped, failed);
+
+            return failed;
         }
 
         private string GetPath(WorkFile workFile)

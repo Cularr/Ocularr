@@ -12,8 +12,10 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -279,6 +281,131 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.WriteTags(_file, false);
 
             Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Never());
+        }
+
+        [Test]
+        public void should_report_written_unchanged_and_skipped_tags()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+
+            Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Written);
+
+            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+
+            Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Unchanged);
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.No);
+
+            Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Skipped);
+        }
+
+        [Test]
+        public void should_report_failed_tag_write()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            Mocker.GetMock<IComicArchiveService>()
+                  .Setup(s => s.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()))
+                  .Throws(new IOException("Disk full"));
+
+            Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Failed);
+
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_report_failed_when_archive_cannot_be_inspected()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            Mocker.GetMock<IComicArchiveService>()
+                  .Setup(s => s.CanWrite(_file.Path))
+                  .Throws(new UnauthorizedAccessException("Access denied"));
+
+            Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Failed);
+
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        private List<WorkFile> GivenRetagFiles(int count, params int[] failing)
+        {
+            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+
+            var series = new Series { Id = 1, Title = "Test Manga", Path = @"C:\library\Test Manga".AsOsAgnostic() };
+            var files = Enumerable.Range(1, count).Select(i => new WorkFile
+            {
+                Id = i,
+                SeriesId = 1,
+                Series = series,
+                RelativePath = $"Chapter {i}.cbz",
+                Works = new List<Work> { new Work { Number = i } },
+                Languages = new List<Language> { Language.English },
+                MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
+            }).ToList();
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(series);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(It.IsAny<IEnumerable<int>>())).Returns(files);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesBySeries(1)).Returns(files);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IComicArchiveService>()
+                  .Setup(s => s.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()))
+                  .Callback<string, ComicInfoModel, MetronInfoModel>((path, _, _) =>
+                  {
+                      if (failing.Any(f => path.EndsWith($"Chapter {f}.cbz")))
+                      {
+                          throw new IOException("Disk full");
+                      }
+                  });
+
+            return files;
+        }
+
+        [Test]
+        public void should_preview_readable_files_when_one_archive_cannot_be_inspected()
+        {
+            var files = GivenRetagFiles(2);
+            var unreadable = Path.Combine(files[0].Series.Value.Path, files[0].RelativePath);
+
+            Mocker.GetMock<IComicArchiveService>()
+                  .Setup(s => s.CanWrite(unreadable))
+                  .Throws(new UnauthorizedAccessException("Access denied"));
+
+            var previews = Subject.GetRetagPreviewsBySeries(1);
+
+            previews.Should().ContainSingle().Which.WorkFileId.Should().Be(2);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_fail_retag_command_when_a_file_fails()
+        {
+            var files = GivenRetagFiles(3, 2);
+
+            Assert.Throws<CommandFailedException>(() => Subject.Execute(new RetagWorkFilesCommand { SeriesId = 1, Files = files.Select(f => f.Id).ToList() }));
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Exactly(3));
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_stop_retag_after_five_consecutive_failures()
+        {
+            GivenRetagFiles(7, 1, 2, 3, 4, 5, 6, 7);
+
+            Assert.Throws<CommandFailedException>(() => Subject.Execute(new RetagSeriesCommand { SeriesIds = new List<int> { 1 } }));
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Exactly(5));
+            ExceptionVerification.ExpectedErrors(5);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_complete_retag_command_when_all_files_are_written()
+        {
+            var files = GivenRetagFiles(3);
+
+            Subject.Execute(new RetagWorkFilesCommand { SeriesId = 1, Files = files.Select(f => f.Id).ToList() });
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Exactly(3));
         }
 
         [Test]

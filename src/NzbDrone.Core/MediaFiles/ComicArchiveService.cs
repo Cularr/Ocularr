@@ -321,17 +321,9 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            try
+            if (!ComicContainerInspector.IsZip(archivePath))
             {
-                if (!ComicContainerInspector.IsZip(archivePath))
-                {
-                    _logger.Debug("Archive is not a zip container and does not support metadata writing: {0}", archivePath);
-                    return false;
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _logger.Warn(ex, "Unable to inspect archive: {0}", archivePath);
+                _logger.Debug("Archive is not a zip container and does not support metadata writing: {0}", archivePath);
                 return false;
             }
 
