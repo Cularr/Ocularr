@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.Works
 {
     public class Work : ModelBase, IComparable
     {
         public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
+
+        private static readonly Regex LabelSeparatorRegex = new(@"(?<=\d)[ ._-]+(?=\p{L})|(?<=\p{L})[ ._-]+(?=\d)", RegexOptions.Compiled);
+        private static readonly Regex LabelLeadingZerosRegex = new(@"(?<![\d.])0+(?=\d)", RegexOptions.Compiled);
 
         public Work()
         {
@@ -46,11 +51,23 @@ namespace NzbDrone.Core.Works
 
         public bool HasExactReleaseDate => ReleaseDateUtc.HasValue && !HasPartialReleaseDate;
 
-        public decimal? LabelNumber => decimal.TryParse(NumberLabel, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
+        public decimal? LabelNumber => NumberLabel.IsNotNullOrWhiteSpace() && decimal.TryParse(ParserCommon.FractionNumberRegex.Replace(NumberLabel.Trim()), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
 
         public decimal? EffectiveNumber => NumberLabel.IsNullOrWhiteSpace() ? Number : LabelNumber;
 
         public bool MatchesNumber(decimal number) => EffectiveNumber == number;
+
+        public bool MatchesLabel(string label) => NumberLabel.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && LabelsMatch(NumberLabel, label);
+
+        public static bool LabelsMatch(string label, string other)
+        {
+            if (label.IsNullOrWhiteSpace() || other.IsNullOrWhiteSpace())
+            {
+                return label.IsNullOrWhiteSpace() && other.IsNullOrWhiteSpace();
+            }
+
+            return NormalizeLabel(label) == NormalizeLabel(other);
+        }
 
         public override string ToString() => $"[{Id}][{Kind} {Number?.ToString() ?? NumberLabel.NullSafe()}]";
 
@@ -79,6 +96,13 @@ namespace NzbDrone.Core.Works
             }
 
             return 0;
+        }
+
+        private static string NormalizeLabel(string label)
+        {
+            var normalized = LabelSeparatorRegex.Replace(label.Trim().ToLowerInvariant(), "");
+
+            return LabelLeadingZerosRegex.Replace(normalized, "");
         }
     }
 }

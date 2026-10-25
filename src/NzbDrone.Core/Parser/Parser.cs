@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex[] ReportTitleRegex =
             [
+            ComicIssueLabelRegex(),
+            ComicNegativeIssueRegex(),
             DailyChapterWithYearInTitleRegex(),
             DailyChaptersWithoutTitleRegex(),
             MultiPartChaptersNoTitleVRegex(),
@@ -925,7 +927,12 @@ namespace NzbDrone.Core.Parser
                         }
                     }
 
-                    if (!chapterCaptures.Any() && !absoluteChapterCaptures.Any())
+                    if (matchGroup.Groups["issuelabel"].Success)
+                    {
+                        result.IssueLabel = matchGroup.Groups["issuelabel"].Value;
+                        lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, matchGroup.Groups["issuelabel"].EndIndex());
+                    }
+                    else if (!chapterCaptures.Any() && !absoluteChapterCaptures.Any())
                     {
                         // Check to see if this is an "Extras" or "SUBPACK" release, if it is, set
                         // IsVolumeExtra so they can be filtered out
@@ -1736,6 +1743,12 @@ namespace NzbDrone.Core.Parser
         // Comic - Issue/# number (supports ranges like #1-5, #Issue10, Issue#1, Issue 1, i.42)
         [GeneratedRegex(@"(?:.*(?:""|^))(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?[-_. ]+(?:Issues?[-_. ]*#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*(?:Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*)?|Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|i[-_. ]*)(?<absolutechapter>-?(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))(?:(?:[-~]|[ ]?[–—][ ]?|[ ]-[ ](?=\d+(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ComicIssueNumberRegex();
+
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?(?:(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>\d{1,4}(?:\.\d{1,2})?\.[A-Z]{1,4}|\d{1,4}(?-i:[A-Z]{1,3})|(?-i:[A-Z])\d{1,3})(?=$|[ (\[{]|[._-]+(?:[(\[{]|v\d))|(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>(?-i:[A-Z](?:[a-z]{1,7})?))(?=[ ]*$|[-_. ]*[(\[{]|[-_. ]+v\d)|(?<!(?:^|[-_. ])Ch(?:ap(?:ter)?)?\.?)[ ](?<issuelabel>\d{1,4}\.(?!(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![A-Z]))(?-i:[A-Z]{2,4}))(?=$|[ ]+(?:v\d|[(\[{])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ComicIssueLabelRegex();
+
+        [GeneratedRegex(@"^(?<title>.+?)(?:[._ ]Issues?)?[._](?<absolutechapter>-0*\d{1,4})(?=[._ ]*[(\[])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex ComicNegativeIssueRegex();
 
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+V[1-9][_. ]+(?<absolutechapter>\d{3})(?=[_. ]+\((?:19|20)\d{2}\)(?:$|[-_. (\[]))", RegexOptions.IgnoreCase)]
         public static partial Regex ComicRunIssueYearRegex();

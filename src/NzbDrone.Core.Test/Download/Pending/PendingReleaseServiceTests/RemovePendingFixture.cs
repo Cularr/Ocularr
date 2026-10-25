@@ -159,6 +159,38 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             AssertRemoved(2);
         }
 
+        [Test]
+        public void should_not_remove_release_with_other_issue_label()
+        {
+            AddPending(id: 1, volumeNumber: 0, chapters: new int[0]);
+            _pending[0].ParsedWorkInfo.IssueLabel = "27AU";
+            AddPending(id: 2, volumeNumber: 0, chapters: new int[0]);
+            _pending[1].ParsedWorkInfo.IssueLabel = "28AU";
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_remove_release_with_equivalent_issue_label()
+        {
+            AddPending(id: 1, volumeNumber: 0, chapters: new int[0]);
+            _pending[0].ParsedWorkInfo.IssueLabel = "078.BEY";
+            AddPending(id: 2, volumeNumber: 0, chapters: new int[0]);
+            _pending[1].ParsedWorkInfo.IssueLabel = "78.bey";
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1, 2);
+        }
+
         private void AssertRemoved(params int[] ids)
         {
             Mocker.GetMock<IPendingReleaseRepository>().Verify(c => c.DeleteMany(It.Is<IEnumerable<int>>(s => s.SequenceEqual(ids))));

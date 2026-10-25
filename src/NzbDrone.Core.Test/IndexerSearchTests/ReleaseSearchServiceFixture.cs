@@ -622,6 +622,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task volume_search_should_search_fractional_label_by_title()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            volume.NumberLabel = "2.5";
+            volume.Title = "Fanbook";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<VolumeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Fanbook");
+        }
+
+        [Test]
         public async Task volume_search_with_non_numeric_label_should_still_search_its_chapters()
         {
             var volume = GivenWork(1, WorkKind.Volume, 4);
