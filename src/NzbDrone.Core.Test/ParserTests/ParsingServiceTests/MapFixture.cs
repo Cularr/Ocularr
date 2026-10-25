@@ -362,7 +362,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_not_use_position_of_title_matched_special_with_non_numeric_label()
+        public void should_carry_label_of_title_matched_special_with_non_numeric_label()
         {
             var special = new Work { Kind = WorkKind.Chapter, Number = 5.5m, NumberLabel = "Bonus" };
 
@@ -370,7 +370,54 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
                   .Returns(special);
 
-            Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series).Should().BeNull();
+            var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series);
+
+            result.IssueLabel.Should().Be("Bonus");
+            result.ChapterNumbers.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_keep_title_matched_volume_with_non_numeric_label_a_volume()
+        {
+            var special = new Work { Kind = WorkKind.Volume, Number = 5, NumberLabel = "Bonus" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series);
+
+            result.IssueLabel.Should().Be("Bonus");
+            result.FullVolume.Should().BeTrue();
+            result.ReleaseType.Should().Be(ReleaseType.VolumePack);
+        }
+
+        [Test]
+        public void should_carry_fractional_label_of_title_matched_volume()
+        {
+            var special = new Work { Kind = WorkKind.Volume, Number = 3, NumberLabel = "2.5" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special", _series);
+
+            result.IssueLabel.Should().Be("2.5");
+            result.VolumeNumbers.Should().BeEmpty();
+            result.FullVolume.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_flag_collected_special_title()
+        {
+            var special = new Work { Kind = WorkKind.Volume, Number = 5, NumberLabel = "Bonus" };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
+                  .Returns(special);
+
+            Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special Omnibus", _series).CollectedEdition.Should().BeTrue();
         }
     }
 }

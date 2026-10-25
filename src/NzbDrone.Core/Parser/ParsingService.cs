@@ -53,6 +53,11 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks, List<Work> searchWorks = null)
         {
+            if (parsedWorkInfo.IssueLabel.IsNotNullOrWhiteSpace())
+            {
+                return GetLabelWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+            }
+
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
             {
                 var absoluteWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.AbsoluteChapterNumbers.Distinct().Order().ToList(), searchWorks, parsedWorkInfo.VolumeNumbers.FirstOrDefault());
@@ -100,6 +105,28 @@ namespace NzbDrone.Core.Parser
             }
 
             return new List<Work>();
+        }
+
+        private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
+        {
+            var candidates = seriesWorks.Works.Where(w => (w.Kind == WorkKind.Volume) == parsedWorkInfo.FullVolume && w.MatchesLabel(parsedWorkInfo.IssueLabel)).ToList();
+
+            if (parsedWorkInfo.FullVolume)
+            {
+                candidates = GetEditionVolumes(seriesWorks, parsedWorkInfo, candidates);
+            }
+
+            var volumeNumber = parsedWorkInfo.VolumeNumbers.FirstOrDefault();
+            var searched = searchWorks?.Where(w => candidates.Any(c => c.Id == w.Id) && (parsedWorkInfo.FullVolume || volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
+
+            if (searched?.Count == 1)
+            {
+                return searched;
+            }
+
+            var work = PickWork(seriesWorks, series, parsedWorkInfo, candidates);
+
+            return work == null ? new List<Work>() : new List<Work> { work };
         }
 
         private static List<decimal> GetPackChapterNumbers(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo)
@@ -562,7 +589,7 @@ namespace NzbDrone.Core.Parser
         {
             var work = _workService.FindWorkByTitle(series.Id, releaseTitle);
 
-            if (work?.EffectiveNumber == null)
+            if (work == null || (work.EffectiveNumber == null && work.NumberLabel.IsNullOrWhiteSpace()))
             {
                 return null;
             }
@@ -580,10 +607,20 @@ namespace NzbDrone.Core.Parser
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 ColoredEdition = Parser.IsColoredEdition(releaseTitle),
+                CollectedEdition = Parser.CollectedEditionRegex().IsMatch(releaseTitle),
                 Special = true
             };
 
-            if (work.Kind == WorkKind.Volume)
+            if (work.EffectiveNumber == null)
+            {
+                info.VolumeNumbers = work.VolumeNumber.HasValue ? [work.VolumeNumber.Value] : [];
+                info.IssueLabel = work.NumberLabel;
+            }
+            else if (work.Kind == WorkKind.Volume && work.NumberLabel.IsNotNullOrWhiteSpace() && work.EffectiveNumber % 1 != 0)
+            {
+                info.IssueLabel = work.NumberLabel;
+            }
+            else if (work.Kind == WorkKind.Volume)
             {
                 info.VolumeNumbers = [(int)work.EffectiveNumber.Value];
             }

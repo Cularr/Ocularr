@@ -135,7 +135,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchVolume(Series series, SeriesWorks seriesWorks, Work volume, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            if (HasNonNumericLabel(volume))
+            if (HasNonNumericLabel(volume) || (volume.NumberLabel.IsNotNullOrWhiteSpace() && volume.EffectiveNumber % 1 != 0))
             {
                 if (series.Ordering == Order.Hierarchical)
                 {

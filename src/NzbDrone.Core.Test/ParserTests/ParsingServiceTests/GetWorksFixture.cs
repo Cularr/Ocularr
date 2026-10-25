@@ -826,5 +826,71 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetWorks(Volume(3, Language.Unknown), _series).Should().Equal(volume);
         }
+
+        private static ParsedWorkInfo Label(string label)
+        {
+            return new ParsedWorkInfo { SeriesTitle = "Series", IssueLabel = label, Languages = new List<Language> { Language.Unknown } };
+        }
+
+        [TestCase("1.MU", "1.MU")]
+        [TestCase("1.mu", "1.MU")]
+        [TestCase("078.BEY", "78.BEY")]
+        [TestCase("1 MU", "1.MU")]
+        [TestCase("Alpha", "alpha")]
+        [TestCase("B01", "B1")]
+        public void should_match_issue_label(string parsed, string label)
+        {
+            GivenLabelledWork(_enChapters, 1, "1");
+            var labelled = GivenLabelledWork(_enChapters, 23, label);
+
+            Subject.GetWorks(Label(parsed), _series).Should().Equal(labelled);
+        }
+
+        [Test]
+        public void should_not_match_issue_label_to_plain_number()
+        {
+            GivenWork(_enChapters, 1);
+
+            Subject.GetWorks(Label("1.MU"), _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_match_volume_label_only_to_volumes()
+        {
+            GivenLabelledWork(_jaChapters, 5, "Bonus");
+            var volume = GivenLabelledWork(_jaVolumes, 5, "Bonus");
+            var info = Label("Bonus");
+            info.FullVolume = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(volume);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_pick_labelled_volume_of_matching_edition(bool colored)
+        {
+            var coloredCollection = GivenCollection(WorkKind.Volume, "ja");
+            coloredCollection.EditionName = "Full Color Edition";
+            var plain = GivenLabelledWork(_jaVolumes, 5, "Bonus");
+            var coloredVolume = GivenLabelledWork(coloredCollection, 5, "Bonus");
+            var info = Label("Bonus");
+            info.FullVolume = true;
+            info.ColoredEdition = colored;
+
+            Subject.GetWorks(info, _series).Should().Equal(colored ? coloredVolume : plain);
+        }
+
+        [Test]
+        public void should_not_prefer_searched_label_from_other_volume()
+        {
+            var first = GivenLabelledWork(_enChapters, 5, "Bonus");
+            first.VolumeNumber = 1;
+            var second = GivenLabelledWork(_jaChapters, 5, "Bonus");
+            second.VolumeNumber = 2;
+            var info = Label("Bonus");
+            info.VolumeNumbers = [2];
+
+            MapForSearch(info, first).Works.Should().Equal(second);
+        }
     }
 }

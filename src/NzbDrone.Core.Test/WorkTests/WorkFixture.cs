@@ -71,5 +71,12 @@ namespace NzbDrone.Core.Test.WorkTests
             work.MatchesNumber(23).Should().BeTrue();
             work.MatchesNumber(24).Should().BeFalse();
         }
+
+        [TestCase("½", 0.5)]
+        [TestCase("1½", 1.5)]
+        public void should_read_fraction_label_as_number(string label, double expected)
+        {
+            new Work { NumberLabel = label }.EffectiveNumber.Should().Be((decimal)expected);
+        }
     }
 }
