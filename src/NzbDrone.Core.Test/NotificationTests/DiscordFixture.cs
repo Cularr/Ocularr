@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Notifications;
+using NzbDrone.Core.Notifications.Discord;
+using NzbDrone.Core.Notifications.Discord.Payloads;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+
+namespace NzbDrone.Core.Test.NotificationTests
+{
+    [TestFixture]
+    public class DiscordFixture : CoreTest<Discord>
+    {
+        [Test]
+        public void should_name_volume_and_chapters_in_grab_title()
+        {
+            DiscordPayload payload = null;
+
+            Mocker.GetMock<IDiscordProxy>()
+                  .Setup(s => s.SendPayload(It.IsAny<DiscordPayload>(), It.IsAny<DiscordSettings>()))
+                  .Callback<DiscordPayload, DiscordSettings>((p, _) => payload = p);
+
+            Subject.Definition = new NotificationDefinition { Settings = new DiscordSettings { GrabFields = new int[0] } };
+
+            var series = new Series { Title = "Chainsaw Man" };
+            var works = new List<Work>
+            {
+                new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Dog" },
+                new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Origins" }
+            };
+
+            Subject.OnGrab(new GrabMessage
+            {
+                Series = series,
+                Quality = new QualityModel(Quality.Unknown),
+                Chapter = new RemoteWork { Series = series, Works = works, ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.Unknown) } }
+            });
+
+            payload.Embeds[0].Title.Should().Be("Chainsaw Man - Vol 1 Ch 5 + Ch Alpha - Dog + Origins");
+        }
+    }
+}

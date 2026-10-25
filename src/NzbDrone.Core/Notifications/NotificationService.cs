@@ -64,11 +64,11 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title} [{qualityString}]";
             }
 
-            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.Number:00.##}"));
+            var chapterNumbers = WorkNumberFormatter.Format(chapters);
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 
-            return $"{series.Title} - {chapters.First().VolumeNumber}{chapterNumbers} - {chapterTitles} [{qualityString}]";
+            return $"{series.Title} - {chapterNumbers} - {chapterTitles} [{qualityString}]";
         }
 
         private string GetFullVolumeMessage(Series series, int volumeNumber, QualityModel quality)

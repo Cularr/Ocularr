@@ -14,6 +14,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             Id = chapter.Id;
             VolumeNumber = chapter.VolumeNumber;
             ChapterNumber = chapter.Number;
+            NumberLabel = chapter.NumberLabel;
             Title = chapter.Title;
             Overview = chapter.Overview;
             ReleaseDate = chapter.ReleaseDate;
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         public int Id { get; set; }
         public decimal? ChapterNumber { get; set; }
+        public string NumberLabel { get; set; }
         public int? VolumeNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
