@@ -724,11 +724,11 @@ namespace NzbDrone.Core.Notifications.Discord
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}".Replace("`", "\\`");
             }
 
-            var chapterNumbers = string.Concat(chapters.Select(e => $"x{e.Number:00.##}"));
+            var chapterNumbers = WorkNumberFormatter.Format(chapters);
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
 
-            var title = $"{series.Title} - {chapters.First().VolumeNumber}{chapterNumbers} - {chapterTitles}".Replace("`", "\\`");
+            var title = $"{series.Title} - {chapterNumbers} - {chapterTitles}".Replace("`", "\\`");
 
             return title.Length > 256 ? $"{title.AsSpan(0, 253).TrimEnd('\\')}..." : title;
         }
