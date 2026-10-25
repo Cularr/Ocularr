@@ -16,6 +16,7 @@ import {
 } from 'InteractiveSearch/useReleases';
 import Series from 'Series/Series';
 import { useSingleSeries } from 'Series/useSeries';
+import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import useWork, {
   getQueryKey,
@@ -125,7 +126,7 @@ function WorkDetailsModalContent({
     setIsInteractiveSearchOpen(true);
   }, []);
 
-  const seriesLink = `/series/${titleSlug}`;
+  const seriesLink = getSeriesPath({ id: seriesId, titleSlug });
 
   return (
     <ModalContent onModalClose={onModalClose}>

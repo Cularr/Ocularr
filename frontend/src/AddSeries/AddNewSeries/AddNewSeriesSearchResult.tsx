@@ -15,6 +15,7 @@ import { SERIES_TYPE_LABELS } from 'Series/seriesTypeLabels';
 import useExistingSeries from 'Series/useExistingSeries';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import getPublisher from 'Utilities/Series/getPublisher';
+import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import AddNewSeriesModal from './AddNewSeriesModal';
 import SeriesCredits from './SeriesCredits';
@@ -46,7 +47,6 @@ interface AddNewSeriesSearchResultProps {
 function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   const {
     foreignSeriesId,
-    titleSlug,
     title: lookupTitle,
     mainTitle,
     year,
@@ -92,7 +92,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   }, []);
 
   const linkProps = isExistingSeries
-    ? { to: `/series/${titleSlug}` }
+    ? { to: getSeriesPath(series) }
     : { onPress: handlePress };
   let volumes = translate('OneVolume');
 
