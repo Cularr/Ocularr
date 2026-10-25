@@ -2,5 +2,10 @@
     "About": "के बारे में",
     "Absolute": "पूर्ण",
     "KomgaVolumeFolderHealthCheckMessage": "Komga हर खंड फ़ोल्डर को अलग सीरीज़ के रूप में दिखाता है: {series}। खंड फ़ोल्डर बंद करें और फ़ाइलों का नाम बदलें।",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "इनजेस्ट फ़ोल्डर",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA इनजेस्ट फ़ोल्डर, जैसा {appName} उसे देखता है। आयात की गई फ़ाइलें वहाँ कॉपी की जाती हैं; अपग्रेड से CWA में डुप्लिकेट बन सकते हैं।",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "फ़ोल्डर मौजूद नहीं है",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "फ़ोल्डर में लिखा नहीं जा सकता",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA जिन फ़ाइलों को इनजेस्ट करता है उन्हें हटा देता है, इसलिए यह फ़ोल्डर आपके रूट फ़ोल्डरों के बाहर होना चाहिए",
     "NotificationsKomgaValidationVolumeFolders": "Komga हर खंड फ़ोल्डर को अलग सीरीज़ के रूप में दिखाता है। {count} सीरीज़ के लिए खंड फ़ोल्डर बंद करें और फ़ाइलों का नाम बदलें।"
 }

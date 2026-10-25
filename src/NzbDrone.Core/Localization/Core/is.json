@@ -1,4 +1,9 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga sýnir hverja bindismöppu sem sérstaka röð: {series}. Slökktu á bindismöppu og endurnefndu skrárnar.",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Innflutningsmappa",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "Innflutningsmappa CWA eins og {appName} sér hana. Innfluttar skrár eru afritaðar þangað; uppfærslur geta búið til tvítök í CWA.",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "Mappan er ekki til",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Ekki er hægt að skrifa í möppuna",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA eyðir skránum sem það flytur inn, svo þessi mappa verður að vera utan rótarmappanna þinna",
     "NotificationsKomgaValidationVolumeFolders": "Komga sýnir hverja bindismöppu sem sérstaka röð. Slökktu á bindismöppu fyrir {count} raðir og endurnefndu skrárnar."
 }

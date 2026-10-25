@@ -1,4 +1,9 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga প্রতিটি খণ্ড ফোল্ডারকে আলাদা সিরিজ হিসেবে দেখায়: {series}। খণ্ড ফোল্ডার বন্ধ করুন এবং ফাইলগুলোর নাম পরিবর্তন করুন।",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolder": "ইনজেস্ট ফোল্ডার",
+    "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} যেভাবে দেখে সেই CWA ইনজেস্ট ফোল্ডার। আমদানি করা ফাইল সেখানে কপি করা হয়; আপগ্রেডের ফলে CWA-তে ডুপ্লিকেট তৈরি হতে পারে।",
+    "NotificationsCalibreWebAutomatedValidationFolderMissing": "ফোল্ডারটি নেই",
+    "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "ফোল্ডারে লেখা যাচ্ছে না",
+    "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA যে ফাইলগুলো ইনজেস্ট করে সেগুলো মুছে ফেলে, তাই এই ফোল্ডারটি আপনার রুট ফোল্ডারের বাইরে থাকতে হবে",
     "NotificationsKomgaValidationVolumeFolders": "Komga প্রতিটি খণ্ড ফোল্ডারকে আলাদা সিরিজ হিসেবে দেখায়। {count}টি সিরিজের জন্য খণ্ড ফোল্ডার বন্ধ করুন এবং ফাইলগুলোর নাম পরিবর্তন করুন।"
 }
