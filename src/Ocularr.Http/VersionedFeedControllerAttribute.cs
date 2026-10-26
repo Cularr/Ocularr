@@ -25,10 +25,10 @@ namespace Ocularr.Http
         }
     }
 
-    public class V5FeedControllerAttribute : VersionedFeedControllerAttribute
+    public class V1FeedControllerAttribute : VersionedFeedControllerAttribute
     {
-        public V5FeedControllerAttribute(string resource = "[controller]")
-            : base(5, resource)
+        public V1FeedControllerAttribute(string resource = "[controller]")
+            : base(1, resource)
         {
         }
     }

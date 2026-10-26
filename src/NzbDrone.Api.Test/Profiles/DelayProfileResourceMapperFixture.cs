@@ -3,7 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Profiles.Delay;
-using Ocularr.Api.V5.Profiles.Delay;
+using Ocularr.Api.V1.Profiles.Delay;
 
 namespace NzbDrone.Api.Test.Profiles
 {

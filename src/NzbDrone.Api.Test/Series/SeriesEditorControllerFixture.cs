@@ -10,7 +10,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Test.Common;
-using Ocularr.Api.V5.Series;
+using Ocularr.Api.V1.Series;
 
 namespace NzbDrone.Api.Test.Series
 {

@@ -1,7 +1,7 @@
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Works;
-using Ocularr.Api.V5.Series;
+using Ocularr.Api.V1.Series;
 
 namespace NzbDrone.Api.Test.Series
 {

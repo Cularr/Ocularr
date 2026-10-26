@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Core.ThingiProvider;
-using Ocularr.Api.V5.System.Plugins;
+using Ocularr.Api.V1.System.Plugins;
 
 namespace NzbDrone.Api.Test.System.Plugins
 {

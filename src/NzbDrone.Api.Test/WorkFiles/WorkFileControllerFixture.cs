@@ -4,7 +4,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Test.Common;
-using Ocularr.Api.V5.WorkFiles;
+using Ocularr.Api.V1.WorkFiles;
 
 namespace NzbDrone.Api.Test.WorkFiles
 {

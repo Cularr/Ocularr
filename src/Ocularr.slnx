@@ -45,7 +45,7 @@
   <Project Path="NzbDrone.Common/Ocularr.Common.csproj" />
   <Project Path="NzbDrone.Core/Ocularr.Core.csproj" />
   <Project Path="NzbDrone.SignalR/Ocularr.SignalR.csproj" />
-  <Project Path="Ocularr.Api.V5/Ocularr.Api.V5.csproj" />
+  <Project Path="Ocularr.Api.V1/Ocularr.Api.V1.csproj" />
   <Project Path="Ocularr.Http/Ocularr.Http.csproj" />
   <Properties Name="JSLint">
     <Property Name="SolutionConfigurationLocation" Value="JSLintOptions.xml" />

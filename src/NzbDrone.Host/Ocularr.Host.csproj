@@ -16,7 +16,7 @@
 		<ProjectReference Include="..\NzbDrone.Common\Ocularr.Common.csproj" />
 		<ProjectReference Include="..\NzbDrone.Core\Ocularr.Core.csproj" />
 		<ProjectReference Include="..\NzbDrone.SignalR\Ocularr.SignalR.csproj" />
-		<ProjectReference Include="..\Ocularr.Api.V5\Ocularr.Api.V5.csproj" />
+		<ProjectReference Include="..\Ocularr.Api.V1\Ocularr.Api.V1.csproj" />
 		<ProjectReference Include="..\Ocularr.Http\Ocularr.Http.csproj" />
 	</ItemGroup>
 	<ItemGroup>

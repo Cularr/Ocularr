@@ -26,7 +26,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Host.AccessControl;
 using NzbDrone.Http.Authentication;
 using NzbDrone.SignalR;
-using Ocularr.Api.V5.Series;
+using Ocularr.Api.V1.Series;
 using Ocularr.Http;
 using Ocularr.Http.Authentication;
 using Ocularr.Http.ClientSchema;
@@ -105,11 +105,11 @@ namespace NzbDrone.Host
 
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v5", new OpenApiInfo
+                c.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Version = "5.0.0",
+                    Version = "1.0.0",
                     Title = "Ocularr",
-                    Description = "Ocularr API docs - The v5 API docs apply to Ocularr v5 only.",
+                    Description = "Ocularr API docs - The v1 API docs apply to Ocularr v1.",
                     License = new OpenApiLicense
                     {
                         Name = "GPL-3.0",
@@ -335,7 +335,7 @@ namespace NzbDrone.Host
             app.UseMiddleware<StartingUpMiddleware>();
             app.UseMiddleware<CacheHeaderMiddleware>();
             app.UseMiddleware<IfModifiedMiddleware>();
-            app.UseMiddleware<BufferingMiddleware>(new List<string> { "/api/v3/command", "/api/v5/command" });
+            app.UseMiddleware<BufferingMiddleware>(new List<string> { "/api/v3/command", "/api/v1/command" });
 
             app.UseWebSockets();
 
