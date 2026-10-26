@@ -455,7 +455,24 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (SupportsSearch)
+            if (SupportsSearch && searchCriteria.SinglePage)
+            {
+                if (SupportsComicIdSearches || SupportsChapterSearch)
+                {
+                    return pageableRequests;
+                }
+
+                var categories = GetSearchCategories(searchCriteria);
+
+                foreach (var queryTitle in GetQueryTitles(searchCriteria))
+                {
+                    pageableRequests.Add(GetPagedRequests(1,
+                        categories,
+                        "search",
+                        $"&q={NewsnabifyTitle(queryTitle)}"));
+                }
+            }
+            else if (SupportsSearch)
             {
                 var categories = GetSearchCategories(searchCriteria);
 

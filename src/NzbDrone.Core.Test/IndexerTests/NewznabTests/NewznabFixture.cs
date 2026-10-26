@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -7,13 +8,20 @@ using System.Threading.Tasks;
 using DryIoc.ImTools;
 using FluentAssertions;
 using Moq;
+using NLog;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Newznab;
+using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Localization;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
@@ -189,6 +197,133 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var release = releases.Should().ContainSingle(r => r.Guid == releaseGuid).Subject;
 
             indexerFlags.ForEach(f => release.IndexerFlags.Should().HaveFlag(f));
+        }
+
+        private SpecialChapterSearchCriteria GivenTitleSearch(string feedFile)
+        {
+            _caps.SupportedComicSearchParameters = new[] { "q", "season", "ep" };
+
+            var feed = ReadAllText(feedFile);
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), feed));
+
+            return new SpecialChapterSearchCriteria
+            {
+                Series = new Series { Title = "Title" },
+                SceneTitles = new List<string> { "Title" },
+                ChapterQueryTitles = new[] { "Title" },
+                Works = new List<Work>(),
+                SinglePage = true
+            };
+        }
+
+        [Test]
+        public async Task should_mark_title_search_complete_when_page_is_not_full()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
+
+            await Subject.Fetch(criteria);
+
+            criteria.CompleteIndexerIds.Keys.Should().Equal(Subject.Definition.Id);
+        }
+
+        [Test]
+        public async Task should_not_mark_title_search_complete_when_page_is_full()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_nzb_su.xml");
+
+            await Subject.Fetch(criteria);
+
+            criteria.CompleteIndexerIds.Should().BeEmpty();
+            Mocker.GetMock<IHttpClient>().Verify(o => o.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
+        }
+
+        [Test]
+        public async Task should_not_mark_title_search_complete_when_request_fails()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.IsAny<HttpRequest>()))
+                .ThrowsAsync(new WebException("boom", WebExceptionStatus.ConnectFailure));
+
+            await Subject.Fetch(criteria);
+
+            criteria.CompleteIndexerIds.Should().BeEmpty();
+            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.IgnoreErrors();
+        }
+
+        [Test]
+        public async Task should_not_mark_title_search_complete_when_full_page_has_unparsable_items()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_nzb_su.xml");
+            var feed = ReadAllText(@"Files/Indexers/Newznab/newznab_nzb_su.xml");
+            var start = feed.IndexOf("<pubDate>", StringComparison.Ordinal);
+            var end = feed.IndexOf("</pubDate>", start, StringComparison.Ordinal);
+            feed = string.Concat(feed.AsSpan(0, start), "<pubDate>not a date", feed.AsSpan(end));
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), feed));
+
+            var releases = await Subject.Fetch(criteria);
+
+            releases.Should().HaveCount(99);
+            criteria.CompleteIndexerIds.Should().BeEmpty();
+            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.IgnoreErrors();
+        }
+
+        [Test]
+        public async Task should_route_title_search_through_fetch_override()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
+
+            var subject = Mocker.Resolve<CountingNewznab>();
+            subject.Definition = Subject.Definition;
+
+            await subject.Fetch(criteria);
+
+            subject.FetchCount.Should().Be(1);
+            criteria.CompleteIndexerIds.Keys.Should().Equal(Subject.Definition.Id);
+        }
+
+        [Test]
+        public async Task should_not_mark_paged_title_search_complete()
+        {
+            var criteria = GivenTitleSearch(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
+            criteria.SinglePage = false;
+
+            await Subject.Fetch(criteria);
+
+            criteria.CompleteIndexerIds.Should().BeEmpty();
+        }
+    }
+
+    public class CountingNewznab : Newznab
+    {
+        public CountingNewznab(INewznabCapabilitiesProvider capabilitiesProvider,
+            IHttpClient httpClient,
+            IIndexerStatusService indexerStatusService,
+            IConfigService configService,
+            IParsingService parsingService,
+            IExternalLinkService externalLinkService,
+            Logger logger,
+            ILocalizationService localizationService)
+            : base(capabilitiesProvider, httpClient, indexerStatusService, configService, parsingService, externalLinkService, logger, localizationService)
+        {
+        }
+
+        public int FetchCount { get; private set; }
+
+        protected override Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, Action allResultsFetched = null)
+        {
+            FetchCount++;
+
+            return base.FetchReleases(pageableRequestChainSelector, isRecent, allResultsFetched);
         }
     }
 }

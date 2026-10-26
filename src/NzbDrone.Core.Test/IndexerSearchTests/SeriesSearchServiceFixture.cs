@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
@@ -47,8 +48,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Setup(s => s.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<TitleSearchResult>()))
                   .ReturnsAsync(new List<DownloadDecision>());
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.TitleSearch(It.IsAny<Series>(), It.IsAny<List<Work>>(), It.IsAny<bool>()))
+                  .ReturnsAsync(new TitleSearchResult(new List<ReleaseInfo>(), new HashSet<int>()));
 
             Mocker.GetMock<IProcessDownloadDecisions>()
                   .Setup(s => s.ProcessDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -137,10 +142,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(It.IsAny<Work>(), true, false), Times.Once());
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), true, false, It.IsAny<TitleSearchResult>()), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(unbound, true, false), Times.Once());
+                .Verify(v => v.WorkSearch(unbound, true, false, It.IsAny<TitleSearchResult>()), Times.Once());
         }
 
         [Test]
@@ -152,7 +157,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+                .Verify(v => v.WorkSearch(chapter, true, false, It.IsAny<TitleSearchResult>()), Times.Once());
         }
 
         [Test]
@@ -167,10 +172,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(undated, true, false), Times.Once());
+                .Verify(v => v.WorkSearch(undated, true, false, It.IsAny<TitleSearchResult>()), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(dated, true, false), Times.Once());
+                .Verify(v => v.WorkSearch(dated, true, false, It.IsAny<TitleSearchResult>()), Times.Once());
         }
 
         [Test]
@@ -182,7 +187,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<TitleSearchResult>()), Times.Never());
         }
 
         [Test]
@@ -202,10 +207,70 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Verify(v => v.VolumeSearch(volume.Id, false, true, true, false), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<TitleSearchResult>()), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+                .Verify(v => v.WorkSearch(chapter, true, false, It.IsAny<TitleSearchResult>()), Times.Once());
+        }
+
+        [Test]
+        public void should_probe_title_before_searching_several_chapters()
+        {
+            var first = GivenWork(1, WorkKind.Chapter, 1, true);
+            var second = GivenWork(2, WorkKind.Chapter, 2, true);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.TitleSearch(_series, It.Is<List<Work>>(l => l.Count == 2 && l.Contains(first) && l.Contains(second)), true), Times.Once());
+        }
+
+        [Test]
+        public void should_not_probe_title_for_a_single_chapter()
+        {
+            GivenWork(1, WorkKind.Chapter, 1, true);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.TitleSearch(It.IsAny<Series>(), It.IsAny<List<Work>>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_probe_title_for_chronological_series()
+        {
+            _series.Ordering = Order.Chronological;
+            GivenWork(1, WorkKind.Chapter, 1, true);
+            GivenWork(2, WorkKind.Chapter, 2, true);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.TitleSearch(It.IsAny<Series>(), It.IsAny<List<Work>>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_pass_title_probe_to_every_chapter_search()
+        {
+            var first = GivenWork(1, WorkKind.Chapter, 1, true);
+            var second = GivenWork(2, WorkKind.Chapter, 2, true);
+
+            var titleSearch = new TitleSearchResult(new List<ReleaseInfo> { new ReleaseInfo() }, new HashSet<int> { 5 });
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.TitleSearch(It.IsAny<Series>(), It.IsAny<List<Work>>(), It.IsAny<bool>()))
+                  .ReturnsAsync(titleSearch);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(first, true, false, titleSearch), Times.Once());
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(second, true, false, titleSearch), Times.Once());
+
+            Mocker.GetMock<IProcessDownloadDecisions>()
+                .Verify(v => v.ProcessDecisions(It.IsAny<List<DownloadDecision>>()), Times.Exactly(2));
         }
     }
 }
