@@ -69,6 +69,29 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             return Subject.ReprocessItem(path.AsOsAgnostic(), null, _series.Id, volumeNumber, chapterIds, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).Languages;
         }
 
+        private string GivenReprocessedReleaseGroup(bool selectChapter, string releaseGroup)
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            return Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 (Digital) (1r0n).cbz".AsOsAgnostic(), null, _series.Id, selectChapter ? null : 1, selectChapter ? new List<int> { 10 } : new List<int>(), releaseGroup, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).ReleaseGroup;
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_keep_cleared_release_group_when_reprocessing(bool selectChapter)
+        {
+            GivenReprocessedReleaseGroup(selectChapter, string.Empty).Should().BeEmpty();
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_parse_release_group_when_reprocessing_without_one(bool selectChapter)
+        {
+            GivenReprocessedReleaseGroup(selectChapter, null).Should().Be("1r0n");
+        }
+
         [Test]
         public void should_parse_language_from_release_file_name_when_reprocessing_chapters()
         {
