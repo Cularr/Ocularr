@@ -1312,6 +1312,7 @@
     "MetadataProvidedBy": "Метаданные предоставлены {provider}",
     "MetadataSectionDescription": "Файлы метаданных, записываемые рядом с вашими медиафайлами для использования другими приложениями.",
     "MetadataSettings": "Настройки метаданных",
+    "MetadataSettingsChapterMetadata": "Метаданные главы",
     "MetadataSettingsDisabledHelpText": "Параметры метаданных нельзя изменить после сканирования папок",
     "MetadataSettingsEpisodeImages": "Изображения эпизодов",
     "MetadataSettingsEpisodeMetadata": "Метаданные эпизода",

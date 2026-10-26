@@ -1324,6 +1324,7 @@
     "MetadataProvidedBy": "Les métadonnées sont fournies par {provider}",
     "MetadataSectionDescription": "Fichiers de métadonnées créés en même temps que vos fichiers multimédias afin que d'autres applications puissent les lire.",
     "MetadataSettings": "Paramètres des métadonnées",
+    "MetadataSettingsChapterMetadata": "Métadonnées des chapitres",
     "MetadataSettingsDisabledHelpText": "Les paramètres des métadonnées ne peuvent plus être modifiés une fois que la recherche dans les dossiers a été effectuée.",
     "MetadataSettingsEpisodeImages": "Images des épisodes",
     "MetadataSettingsEpisodeMetadata": "Métadonnées des épisodes",

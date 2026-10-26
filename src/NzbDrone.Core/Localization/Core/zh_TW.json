@@ -65,6 +65,7 @@
     "BlocklistRelease": "封鎖清單版本",
     "BlocklistReleases": "封鎖清單版本",
     "KomgaVolumeFolderHealthCheckMessage": "Komga 會把每個卷資料夾顯示為獨立的系列：{series}。請關閉卷資料夾並重新命名檔案。",
+    "MetadataSettingsChapterMetadata": "章節中繼資料",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "匯入資料夾",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} 所見的 CWA 匯入資料夾。匯入的檔案會複製到這裡；升級可能會在 CWA 中產生重複項目。",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "資料夾不存在",

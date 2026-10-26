@@ -1302,6 +1302,7 @@
     "MetadataProvidedBy": "Metadaten werden bereitgestellt von {provider}",
     "MetadataSectionDescription": "Metadaten-Dateien, die zusammen mit Ihren Medien erstellt werden, um von anderen Apps ausgelesen zu werden.",
     "MetadataSettings": "Metadaten-Einstellungen",
+    "MetadataSettingsChapterMetadata": "Kapitel-Metadaten",
     "MetadataSettingsEpisodeImages": "Folgenbilder",
     "MetadataSettingsEpisodeMetadata": "Folgen-Metadaten",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Folgen-Metadaten-Vorschaubild",

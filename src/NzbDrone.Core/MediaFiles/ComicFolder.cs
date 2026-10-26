@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles
             return IsPage(path) || IsMetadata(path);
         }
 
-        private static bool IsMetadata(string path)
+        public static bool IsMetadata(string path)
         {
             return MetadataFileNames.Contains(Path.GetFileName(path));
         }

@@ -1312,6 +1312,7 @@
     "MetadataProvidedBy": "A metaadatokat a(z) {provider} biztosítja",
     "MetadataSectionDescription": "A médiafájlok mellé írt metaadatfájlok, amelyeket más alkalmazások olvashatnak.",
     "MetadataSettings": "Metaadat-beállítások",
+    "MetadataSettingsChapterMetadata": "Fejezet metaadatai",
     "MetadataSettingsEpisodeImages": "Epizód képek",
     "MetadataSettingsEpisodeMetadata": "Epizód Metaadat",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Az epizód metaadatainak képei",

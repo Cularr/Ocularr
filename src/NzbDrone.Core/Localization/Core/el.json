@@ -8,6 +8,7 @@
     "DownloadClientCheckNoneAvailableHealthCheckMessage": "Δεν είναι διαθέσιμος κανένας client λήψεων",
     "KomgaVolumeFolderHealthCheckMessage": "Το Komga εμφανίζει κάθε φάκελο τόμου ως ξεχωριστή σειρά: {series}. Απενεργοποιήστε τον φάκελο τόμου και μετονομάστε τα αρχεία.",
     "Language": "Γλώσσα",
+    "MetadataSettingsChapterMetadata": "Μεταδεδομένα κεφαλαίου",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Φάκελος εισαγωγής",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "Ο φάκελος εισαγωγής του CWA όπως τον βλέπει το {appName}. Τα εισαγόμενα αρχεία αντιγράφονται εκεί· οι αναβαθμίσεις μπορεί να δημιουργήσουν διπλότυπα στο CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Ο φάκελος δεν υπάρχει",

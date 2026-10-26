@@ -1324,6 +1324,7 @@
     "MetadataProvidedBy": "Metadane są dostarczane przez {provider}",
     "MetadataSectionDescription": "Pliki metadanych zapisywane obok multimediów, aby inne aplikacje mogły je odczytać.",
     "MetadataSettings": "Ustawienia metadanych",
+    "MetadataSettingsChapterMetadata": "Metadane rozdziałów",
     "MetadataSettingsDisabledHelpText": "Ustawienia metadanych nie mogą być zmienione po przeszukaniu folderów",
     "MetadataSettingsEpisodeImages": "Obrazy odcinków",
     "MetadataSettingsEpisodeMetadata": "Metadane odcinków",

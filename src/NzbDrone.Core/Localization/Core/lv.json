@@ -12,6 +12,7 @@
     "About": "Par",
     "Actions": "Darbības",
     "KomgaVolumeFolderHealthCheckMessage": "Komga katru sējuma mapi rāda kā atsevišķu sēriju: {series}. Izslēdziet iestatījumu “Sējuma mape” un pārdēvējiet failus.",
+    "MetadataSettingsChapterMetadata": "Nodaļas metadati",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Uzņemšanas mape",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA uzņemšanas mape, kā to redz {appName}. Importētie faili tiek kopēti tur; jauninājumi var radīt dublikātus CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Mape neeksistē",

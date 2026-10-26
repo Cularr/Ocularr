@@ -1324,6 +1324,7 @@
     "MetadataProvidedBy": "Os metadados são fornecidos por {provider}",
     "MetadataSectionDescription": "Arquivos de metadados escritos junto com sua mídia para leitura por outros aplicativos.",
     "MetadataSettings": "Configurações de metadados",
+    "MetadataSettingsChapterMetadata": "Metadados do capítulo",
     "MetadataSettingsDisabledHelpText": "As configurações de metadados não podem ser alteradas depois que as pastas forem pesquisadas",
     "MetadataSettingsEpisodeImages": "Imagens do episódio",
     "MetadataSettingsEpisodeMetadata": "Metadados do episódio",

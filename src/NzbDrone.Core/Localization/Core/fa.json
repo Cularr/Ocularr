@@ -1,5 +1,6 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga هر پوشهٔ جلد را به‌عنوان یک مجموعهٔ جداگانه نشان می‌دهد: {series}. گزینهٔ «پوشهٔ جلد» را غیرفعال کنید و نام فایل‌ها را تغییر دهید.",
+    "MetadataSettingsChapterMetadata": "فراداده فصل",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "پوشهٔ دریافت",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "پوشهٔ دریافت CWA آن‌گونه که {appName} آن را می‌بیند. فایل‌های واردشده در آن کپی می‌شوند؛ ارتقاها ممکن است در CWA نسخهٔ تکراری بسازند.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "پوشه وجود ندارد",

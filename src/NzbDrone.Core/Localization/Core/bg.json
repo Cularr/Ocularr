@@ -1221,6 +1221,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Създава файл .plexmatch в папката на сериала",
     "MetadataProvidedBy": "Метаданните се предоставят от {provider}",
     "MetadataSettings": "Настройки на метаданните",
+    "MetadataSettingsChapterMetadata": "Метаданни на глави",
     "MetadataSettingsEpisodeImages": "Изображения на епизоди",
     "MetadataSettingsEpisodeMetadata": "Метаданни на епизоди",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Миниатюри на изображения в метаданните на епизоди",

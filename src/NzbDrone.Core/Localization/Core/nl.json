@@ -1330,6 +1330,7 @@
     "MetadataProvidedBy": "Metadata wordt verstrekt door {provider}",
     "MetadataSectionDescription": "Metadatabestanden die naast je media worden opgeslagen zodat andere apps ze kunnen lezen.",
     "MetadataSettings": "Metadata instellingen",
+    "MetadataSettingsChapterMetadata": "Hoofdstukmetadata",
     "MetadataSettingsDisabledHelpText": "Metadata-instellingen kunnen niet worden gewijzigd nadat mappen zijn doorzocht",
     "MetadataSettingsEpisodeImages": "Aflevering afbeeldingen",
     "MetadataSettingsEpisodeMetadata": "Afleveringsmetadata",

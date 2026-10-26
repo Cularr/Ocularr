@@ -116,6 +116,7 @@
     "KomgaVolumeFolderHealthCheckMessage": "Komga viser hver bindmappe som en egen serie: {series}. Slå av bindmappe og gi filene nytt navn.",
     "ManageCustomFormats": "Egendefinerte formater",
     "ManageDownloadClients": "Nedlastingsklienter",
+    "MetadataSettingsChapterMetadata": "Kapittelmetadata",
     "NoChange": "Ingen Endring",
     "NoChanges": "Ingen Endringer",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Inntaksmappe",

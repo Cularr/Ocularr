@@ -1,5 +1,6 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga prikazuje svaki folder toma kao zasebnu seriju: {series}. Isključite folder toma i preimenujte datoteke.",
+    "MetadataSettingsChapterMetadata": "Metapodaci poglavlja",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Folder za uvoz",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA folder za uvoz kako ga vidi {appName}. Uvezene datoteke se kopiraju tamo; nadogradnje mogu stvoriti duplikate u CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Folder ne postoji",

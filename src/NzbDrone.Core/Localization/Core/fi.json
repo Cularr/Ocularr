@@ -1241,6 +1241,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Luo sarjojen kansioihin .plexmatch-tiedostot.",
     "MetadataProvidedBy": "Metatiedot toimittaa {provider}",
     "MetadataSettings": "Metatietoasetukset",
+    "MetadataSettingsChapterMetadata": "Lukujen metatiedot",
     "MetadataSettingsEpisodeImages": "Jaksojen kuvitukset",
     "MetadataSettingsEpisodeMetadata": "Jaksojen metatiedot",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Jaksojen metatietojen pienoiskuvat",

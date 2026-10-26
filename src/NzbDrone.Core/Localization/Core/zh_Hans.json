@@ -9,6 +9,7 @@
     "AddConditionImplementation": "china",
     "AddConnection": "Add Connection",
     "KomgaVolumeFolderHealthCheckMessage": "Komga 会把每个卷文件夹显示为单独的系列：{series}。请关闭卷文件夹并重命名文件。",
+    "MetadataSettingsChapterMetadata": "章节元数据",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "导入文件夹",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} 所见的 CWA 导入文件夹。导入的文件会复制到这里；升级可能会在 CWA 中产生重复项。",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "文件夹不存在",

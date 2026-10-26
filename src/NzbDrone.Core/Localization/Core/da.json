@@ -90,6 +90,7 @@
     "Interval": "Interval",
     "KomgaVolumeFolderHealthCheckMessage": "Komga viser hver bindmappe som en selvstændig serie: {series}. Slå bindmappe fra, og omdøb filerne.",
     "MappedNetworkDrivesWindowsService": "Tilsluttede netværksdrev er ikke tilgængelige, når programmet kører som en Windows-tjeneste. Se FAQ'en ({url}) for mere information.",
+    "MetadataSettingsChapterMetadata": "Kapitelmetadata",
     "MinutesSixty": "60 minutter: {sixty}",
     "NegateHelpText": "Hvis dette er markeret, gælder det tilpassede format ikke, hvis denne {implementationName}-betingelse stemmer overens.",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Indlæsningsmappe",

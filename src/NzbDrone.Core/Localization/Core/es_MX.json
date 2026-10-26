@@ -5,6 +5,7 @@
     "Add": "Añade",
     "AddANewPath": "Añade un nuevo pasillo",
     "KomgaVolumeFolderHealthCheckMessage": "Komga muestra cada carpeta de volumen como una serie propia: {series}. Desactiva la carpeta de volumen y renombra los archivos.",
+    "MetadataSettingsChapterMetadata": "Metadatos de capítulo",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Carpeta de ingesta",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "Carpeta de ingesta de CWA tal como la ve {appName}. Los archivos importados se copian allí; las mejoras pueden crear duplicados en CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "La carpeta no existe",
