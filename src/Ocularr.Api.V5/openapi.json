@@ -11881,6 +11881,14 @@
           "fullVolume": {
             "type": "boolean"
           },
+          "volumeNumbers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
           "releaseDate": {
             "type": "string",
             "nullable": true
