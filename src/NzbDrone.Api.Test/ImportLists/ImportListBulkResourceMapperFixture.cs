@@ -4,7 +4,7 @@ using FluentValidation;
 using NUnit.Framework;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Languages;
-using Ocularr.Api.V5.ImportLists;
+using Ocularr.Api.V1.ImportLists;
 
 namespace NzbDrone.Api.Test.ImportLists
 {

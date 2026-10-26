@@ -45,7 +45,7 @@ namespace NzbDrone.Host
             "Ocularr.Host",
             "Ocularr.Core",
             "Ocularr.SignalR",
-            "Ocularr.Api.V5",
+            "Ocularr.Api.V1",
             "Ocularr.Http"
         };
 

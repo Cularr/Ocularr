@@ -1,0 +1,20 @@
+using NzbDrone.Core.Configuration;
+using Ocularr.Http.REST;
+
+namespace Ocularr.Api.V1.Settings;
+
+public class MetadataSourceSettingsResource : RestResource
+{
+    public int PreferredMetadataLanguage { get; set; }
+}
+
+public static class MetadataSourceSettingsResourceMapper
+{
+    public static MetadataSourceSettingsResource ToResource(IConfigService model)
+    {
+        return new MetadataSourceSettingsResource
+        {
+            PreferredMetadataLanguage = model.PreferredMetadataLanguage
+        };
+    }
+}

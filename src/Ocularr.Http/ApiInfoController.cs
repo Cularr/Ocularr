@@ -12,8 +12,8 @@ namespace NzbDrone.Http
         {
             return TypedResults.Ok(new ApiInfoResource
             {
-                Current = "v5",
-                Deprecated = ["v3"]
+                Current = "v1",
+                Deprecated = []
             });
         }
     }

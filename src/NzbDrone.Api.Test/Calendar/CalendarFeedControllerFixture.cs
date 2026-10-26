@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
-using Ocularr.Api.V5.Calendar;
+using Ocularr.Api.V1.Calendar;
 
 namespace NzbDrone.Api.Test.Calendar
 {

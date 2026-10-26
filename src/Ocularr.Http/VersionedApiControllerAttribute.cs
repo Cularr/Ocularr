@@ -34,10 +34,10 @@ namespace Ocularr.Http
         }
     }
 
-    public class V5ApiControllerAttribute : VersionedApiControllerAttribute
+    public class V1ApiControllerAttribute : VersionedApiControllerAttribute
     {
-        public V5ApiControllerAttribute(string resource = "[controller]")
-            : base(5, resource)
+        public V1ApiControllerAttribute(string resource = "[controller]")
+            : base(1, resource)
         {
         }
     }
