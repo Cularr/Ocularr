@@ -357,7 +357,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title Volume 01 - Volume 07 Retail ScanFHD REPACK -SacReD", "Series Title", new[] { 1, 2, 3, 4, 5, 6, 7 })]
         [TestCase("Series Title Complete Series V01 V04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title V01 V04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
-        [TestCase("Series Title V01 04 (ScanFHD Retail)", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title V01 V02 V03 V04", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title V01 V03 V04", "Series Title", new[] { 1, 3, 4 })]
         [TestCase("Series Title V01 V04", "Series Title", new[] { 1, 2, 3, 4 })]

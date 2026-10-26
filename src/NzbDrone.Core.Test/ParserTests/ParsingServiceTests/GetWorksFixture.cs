@@ -838,6 +838,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [TestCase("1 MU", "1.MU")]
         [TestCase("Alpha", "alpha")]
         [TestCase("B01", "B1")]
+        [TestCase("007B", "7B")]
+        [TestCase("½", "½")]
         public void should_match_issue_label(string parsed, string label)
         {
             GivenLabelledWork(_enChapters, 1, "1");
