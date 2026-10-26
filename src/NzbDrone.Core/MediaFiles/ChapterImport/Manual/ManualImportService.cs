@@ -107,7 +107,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                         Series = series,
                         VolumeNumber = null,
                         Works = new List<Work>(),
-                        ReleaseGroup = string.Empty,
+                        ReleaseGroup = null,
                         Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
                         Size = _diskProvider.GetMediaSize(file),
@@ -170,9 +170,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
                 var chapters = _workService.GetWorks(chapterIds);
-                var finalReleaseGroup = releaseGroup.IsNullOrWhiteSpace()
-                    ? Parser.ReleaseGroupParser.ParseReleaseGroup(path)
-                    : releaseGroup;
+                var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
                     languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown
@@ -232,7 +230,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     SceneSource = SceneSource(series, rootFolder),
                     ExistingFile = series.Path.IsParentPath(path),
                     Size = _diskProvider.GetMediaSize(path),
-                    ReleaseGroup = releaseGroup.IsNullOrWhiteSpace() ? Parser.ReleaseGroupParser.ParseReleaseGroup(path) : releaseGroup,
+                    ReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path),
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags,
