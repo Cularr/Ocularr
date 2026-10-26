@@ -42,6 +42,8 @@ namespace NzbDrone.Core.Indexers
 
         private IndexerResponse _indexerResponse;
 
+        public int? ItemCount { get; private set; }
+
         public RssParser()
         {
             _logger = NzbDroneLogger.GetLogger(this);
@@ -50,6 +52,7 @@ namespace NzbDrone.Core.Indexers
         public virtual IList<ReleaseInfo> ParseResponse(IndexerResponse indexerResponse)
         {
             _indexerResponse = indexerResponse;
+            ItemCount = null;
 
             var releases = new List<ReleaseInfo>();
 
@@ -60,6 +63,7 @@ namespace NzbDrone.Core.Indexers
 
             var document = LoadXmlDocument(indexerResponse);
             var items = GetItems(document).ToList();
+            ItemCount = items.Count;
 
             foreach (var item in items)
             {

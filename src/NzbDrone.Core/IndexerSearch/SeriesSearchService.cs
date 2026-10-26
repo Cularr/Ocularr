@@ -59,9 +59,16 @@ namespace NzbDrone.Core.IndexerSearch
                 .OrderBy(w => w.Number)
                 .ToList();
 
+            TitleSearchResult titleSearch = null;
+
+            if (chapters.Count > 1 && series.Ordering != Order.Chronological)
+            {
+                titleSearch = _releaseSearchService.TitleSearch(series, chapters, userInvokedSearch).GetAwaiter().GetResult();
+            }
+
             foreach (var chapter in chapters)
             {
-                var decisions = _releaseSearchService.WorkSearch(chapter, userInvokedSearch, false).GetAwaiter().GetResult();
+                var decisions = _releaseSearchService.WorkSearch(chapter, userInvokedSearch, false, titleSearch).GetAwaiter().GetResult();
                 var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                 downloadedCount += processDecisions.Grabbed.Count;
             }

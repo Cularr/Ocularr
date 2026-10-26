@@ -673,5 +673,223 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().ChapterNumber.Should().Be(30);
             allCriteria.OfType<SingleChapterSearchCriteria>().Should().BeEmpty();
         }
+
+        private Mock<IIndexer> GivenIndexers(DownloadProtocol second)
+        {
+            _mockIndexer.SetupGet(s => s.Protocol).Returns(DownloadProtocol.Usenet);
+
+            var other = new Mock<IIndexer>();
+            other.SetupGet(s => s.Definition).Returns(new IndexerDefinition { Id = 2 });
+            other.SetupGet(s => s.SupportsSearch).Returns(true);
+            other.SetupGet(s => s.Protocol).Returns(second);
+            other.Setup(v => v.Fetch(It.IsAny<SequentialChapterSearchCriteria>())).ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+            other.Setup(v => v.Fetch(It.IsAny<SingleChapterSearchCriteria>())).ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+            other.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>())).ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+            other.Setup(v => v.Fetch(It.IsAny<SequentialVolumeSearchCriteria>())).ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+
+            Mocker.GetMock<IIndexerFactory>()
+                  .Setup(s => s.AutomaticSearchEnabled(true))
+                  .Returns(new List<IIndexer> { _mockIndexer.Object, other.Object });
+
+            return other;
+        }
+
+        [Test]
+        public async Task title_search_should_search_usenet_indexers_by_title_only_with_a_single_page()
+        {
+            var torrent = GivenIndexers(DownloadProtocol.Torrent);
+            var first = GivenWork(1, WorkKind.Chapter, 1);
+            var second = GivenWork(2, WorkKind.Chapter, 2);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.TitleSearch(_series, new List<Work> { first, second }, true);
+
+            var criteria = allCriteria.OfType<SpecialChapterSearchCriteria>().Single();
+            criteria.SinglePage.Should().BeTrue();
+            criteria.ChapterQueryTitles.Should().Equal("Series+Title");
+            criteria.Works.Should().Equal(first, second);
+
+            torrent.Verify(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()), Times.Never());
+        }
+
+        [Test]
+        public async Task title_search_should_return_indexers_with_complete_results()
+        {
+            GivenIndexers(DownloadProtocol.Usenet);
+            var first = GivenWork(1, WorkKind.Chapter, 1);
+            var second = GivenWork(2, WorkKind.Chapter, 2);
+
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .Callback<SpecialChapterSearchCriteria>(s => s.CompleteIndexerIds.TryAdd(1, true))
+                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+
+            var result = await Subject.TitleSearch(_series, new List<Work> { first, second }, true);
+
+            result.CompleteIndexerIds.Should().BeEquivalentTo(new[] { 1 });
+        }
+
+        [Test]
+        public async Task title_search_should_keep_only_releases_from_complete_indexers()
+        {
+            var other = GivenIndexers(DownloadProtocol.Usenet);
+            var first = GivenWork(1, WorkKind.Chapter, 1);
+            var second = GivenWork(2, WorkKind.Chapter, 2);
+
+            var fromComplete = new Parser.Model.ReleaseInfo { Title = "complete", IndexerId = 1 };
+            var fromIncomplete = new Parser.Model.ReleaseInfo { Title = "incomplete", IndexerId = 2 };
+
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .Callback<SpecialChapterSearchCriteria>(s => s.CompleteIndexerIds.TryAdd(1, true))
+                .ReturnsAsync(new List<Parser.Model.ReleaseInfo> { fromComplete });
+
+            other.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .ReturnsAsync(new List<Parser.Model.ReleaseInfo> { fromIncomplete });
+
+            var result = await Subject.TitleSearch(_series, new List<Work> { first, second }, true);
+
+            result.Releases.Should().Equal(fromComplete);
+
+            Mocker.GetMock<IMakeDownloadDecision>()
+                .Verify(v => v.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
+        }
+
+        [Test]
+        public async Task special_search_should_not_skip_complete_indexers()
+        {
+            _series.Ordering = Order.Sequential;
+            var chapter = GivenWork(1, WorkKind.Chapter, 7);
+            chapter.CountType = WorkCountType.Extra;
+            chapter.Title = "Special Edition";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false, new TitleSearchResult(new List<Parser.Model.ReleaseInfo>(), new HashSet<int> { 1 }));
+
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Should().ContainSingle();
+        }
+
+        [Test]
+        public async Task work_search_should_skip_complete_indexers_and_use_their_title_releases()
+        {
+            _series.Ordering = Order.Sequential;
+            var other = GivenIndexers(DownloadProtocol.Torrent);
+            var chapter = GivenWork(1, WorkKind.Chapter, 7);
+            var cached = new Parser.Model.ReleaseInfo { Title = "Series Title 007", IndexerId = 1 };
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(chapter, true, false, new TitleSearchResult(new List<Parser.Model.ReleaseInfo> { cached }, new HashSet<int> { 1 }));
+
+            allCriteria.Should().BeEmpty();
+            other.Verify(v => v.Fetch(It.IsAny<SequentialChapterSearchCriteria>()), Times.Once());
+
+            Mocker.GetMock<IMakeDownloadDecision>()
+                .Verify(v => v.GetSearchDecision(It.Is<List<Parser.Model.ReleaseInfo>>(r => r.Contains(cached)), It.Is<SearchCriteriaBase>(c => c is SequentialChapterSearchCriteria && c.Works.Single() == chapter)), Times.Once());
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_probe_title_before_searching_chapters()
+        {
+            _series.Ordering = Order.Sequential;
+            _mockIndexer.SetupGet(s => s.Protocol).Returns(DownloadProtocol.Usenet);
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var first = GivenWork(2, WorkKind.Chapter, 10);
+            var second = GivenWork(3, WorkKind.Chapter, 11);
+            var upcoming = GivenWork(4, WorkKind.Chapter, 12);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, first);
+            GivenBinding(volume, second);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .Callback<SpecialChapterSearchCriteria>(s =>
+                {
+                    allCriteria.Add(s);
+                    s.CompleteIndexerIds.TryAdd(1, true);
+                })
+                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().SinglePage.Should().BeTrue();
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_search_chapters_on_other_indexers_after_complete_probe()
+        {
+            _series.Ordering = Order.Sequential;
+            var torrent = GivenIndexers(DownloadProtocol.Torrent);
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var first = GivenWork(2, WorkKind.Chapter, 10);
+            var second = GivenWork(3, WorkKind.Chapter, 11);
+            var upcoming = GivenWork(4, WorkKind.Chapter, 12);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, first);
+            GivenBinding(volume, second);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
+                .Callback<SpecialChapterSearchCriteria>(s => s.CompleteIndexerIds.TryAdd(1, true))
+                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
+            torrent.Verify(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()), Times.Never());
+            torrent.Verify(v => v.Fetch(It.Is<SequentialChapterSearchCriteria>(c => c.Works.Contains(first))), Times.Once());
+            torrent.Verify(v => v.Fetch(It.Is<SequentialChapterSearchCriteria>(c => c.Works.Contains(second))), Times.Once());
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_search_chapters_on_incomplete_usenet_indexers()
+        {
+            _series.Ordering = Order.Sequential;
+            _mockIndexer.SetupGet(s => s.Protocol).Returns(DownloadProtocol.Usenet);
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var first = GivenWork(2, WorkKind.Chapter, 10);
+            var second = GivenWork(3, WorkKind.Chapter, 11);
+            var upcoming = GivenWork(4, WorkKind.Chapter, 12);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, first);
+            GivenBinding(volume, second);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Should().ContainSingle();
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Should().HaveCount(2);
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_not_probe_for_a_single_chapter()
+        {
+            _series.Ordering = Order.Sequential;
+            _mockIndexer.SetupGet(s => s.Protocol).Returns(DownloadProtocol.Usenet);
+
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var released = GivenWork(2, WorkKind.Chapter, 10);
+            var upcoming = GivenWork(3, WorkKind.Chapter, 11);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, released);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Should().ContainSingle();
+        }
     }
 }

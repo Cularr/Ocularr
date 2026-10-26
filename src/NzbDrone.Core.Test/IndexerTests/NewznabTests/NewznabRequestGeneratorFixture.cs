@@ -656,5 +656,71 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             results.GetAllTiers().Should().NotBeEmpty();
         }
+
+        private SpecialChapterSearchCriteria GivenTitleProbe()
+        {
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "season", "ep" };
+
+            return new SpecialChapterSearchCriteria
+            {
+                Series = _sequentialSearchCriteria.Series,
+                SceneTitles = new List<string> { "Edith & Little" },
+                ChapterQueryTitles = new[] { "Edith+and+Little" },
+                SinglePage = true
+            };
+        }
+
+        [Test]
+        public void should_fetch_only_one_page_for_single_page_title_search()
+        {
+            var requests = Subject.GetSearchRequests(GivenTitleProbe()).GetAllTiers().ToList();
+
+            requests.Should().ContainSingle();
+            requests.Single().Should().ContainSingle().Which.Url.FullUri.Should().EndWith("q=Edith%20and%20Little");
+        }
+
+        [Test]
+        public void should_include_raw_titles_in_title_probe_for_raw_search_engines()
+        {
+            var criteria = GivenTitleProbe();
+            _capabilities.TextSearchEngine = "raw";
+
+            var requests = Subject.GetSearchRequests(criteria).GetAllTiers().Select(r => r.Single().Url.FullUri).ToList();
+
+            requests.Should().HaveCount(2);
+            requests.Should().Contain(u => u.EndsWith("q=Edith%20%26%20Little"));
+            requests.Should().Contain(u => u.EndsWith("q=Edith%20and%20Little"));
+        }
+
+        [Test]
+        public void should_not_probe_indexers_with_structured_chapter_search()
+        {
+            var criteria = GivenTitleProbe();
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+
+            Subject.GetSearchRequests(criteria).GetAllTiers().Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_probe_indexers_that_search_by_id()
+        {
+            var criteria = GivenTitleProbe();
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ep" };
+
+            Subject.GetSearchRequests(criteria).GetAllTiers().Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_page_title_search_by_default()
+        {
+            var criteria = new SpecialChapterSearchCriteria
+            {
+                Series = _sequentialSearchCriteria.Series,
+                SceneTitles = new List<string> { "Monkey Island" },
+                ChapterQueryTitles = new[] { "Monkey+Island" }
+            };
+
+            Subject.GetSearchRequests(criteria).GetAllTiers().Single().Take(3).Should().HaveCount(3);
+        }
     }
 }

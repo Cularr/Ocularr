@@ -111,14 +111,19 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SpecialChapterSearchCriteria searchCriteria)
+        public override async Task<IList<ReleaseInfo>> Fetch(SpecialChapterSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
+                return Array.Empty<ReleaseInfo>();
             }
 
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
+            if (!searchCriteria.SinglePage)
+            {
+                return await FetchReleases(g => g.GetSearchRequests(searchCriteria));
+            }
+
+            return await FetchReleases(g => g.GetSearchRequests(searchCriteria), allResultsFetched: () => searchCriteria.CompleteIndexerIds.TryAdd(Definition.Id, true));
         }
 
         public override HttpRequest GetDownloadRequest(string link)
@@ -126,9 +131,11 @@ namespace NzbDrone.Core.Indexers
             return new HttpRequest(link);
         }
 
-        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false)
+        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, Action allResultsFetched = null)
         {
             var releases = new List<ReleaseInfo>();
+            var fetchedAll = PageSize != 0;
+            var fetchedAny = false;
             var url = string.Empty;
             var minimumBackoff = TimeSpan.FromHours(1);
 
@@ -159,6 +166,9 @@ namespace NzbDrone.Core.Indexers
                             url = request.Url.FullUri;
 
                             var page = await FetchPage(request, parser);
+
+                            fetchedAny = true;
+                            fetchedAll &= !IsFullPage(page) && parser is RssParser { ItemCount: { } itemCount } && itemCount < PageSize;
 
                             pagedReleases.AddRange(page);
 
@@ -220,6 +230,11 @@ namespace NzbDrone.Core.Indexers
                 }
 
                 _indexerStatusService.RecordSuccess(Definition.Id);
+
+                if (fetchedAny && fetchedAll)
+                {
+                    allResultsFetched?.Invoke();
+                }
             }
             catch (WebException webException)
             {
