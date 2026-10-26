@@ -350,10 +350,15 @@ namespace NzbDrone.Core.Indexers.Newznab
             {
                 var categories = GetSearchCategories(searchCriteria);
 
-                AddComicIdPageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&q={searchCriteria.ChapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}");
+                var chapterNumbers = GetSequentialChapterNumbers(searchCriteria.ChapterNumber);
+
+                foreach (var chapterNumber in chapterNumbers)
+                {
+                    AddComicIdPageableRequests(pageableRequests,
+                        categories,
+                        searchCriteria,
+                        $"&q={chapterNumber}");
+                }
 
                 var includeSequentialFormatSearch = Settings.SequentialFormatSearch &&
                                                        searchCriteria.VolumeNumber > 0 &&
@@ -371,10 +376,13 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                 foreach (var queryTitle in queryTitles)
                 {
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.ChapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}"));
+                    foreach (var chapterNumber in chapterNumbers)
+                    {
+                        pageableRequests.Add(GetPagedRequests(MaxPages,
+                            categories,
+                            "search",
+                            $"&q={NewsnabifyTitle(queryTitle)}+{chapterNumber}"));
+                    }
 
                     if (includeSequentialFormatSearch && SupportsChapterSearch)
                     {
@@ -634,6 +642,14 @@ namespace NzbDrone.Core.Indexers.Newznab
         private static string[] GetChapterSuffixes(decimal chapterNumber)
         {
             var number = chapterNumber.ToString("0.##", CultureInfo.InvariantCulture);
+            var padded = chapterNumber.ToString("000.##", CultureInfo.InvariantCulture);
+
+            return number == padded ? [number] : [number, padded];
+        }
+
+        private static string[] GetSequentialChapterNumbers(decimal chapterNumber)
+        {
+            var number = chapterNumber.ToString("00.##", CultureInfo.InvariantCulture);
             var padded = chapterNumber.ToString("000.##", CultureInfo.InvariantCulture);
 
             return number == padded ? [number] : [number, padded];
