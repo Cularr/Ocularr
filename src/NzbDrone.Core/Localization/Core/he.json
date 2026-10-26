@@ -1228,6 +1228,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "יוצר קובץ .plexmatch בתיקיית הסדרה",
     "MetadataProvidedBy": "מטא-דאטה מסופק על ידי {provider}",
     "MetadataSettings": "הגדרות מטא-דאטה",
+    "MetadataSettingsChapterMetadata": "מטא-דאטה לפרק",
     "MetadataSettingsEpisodeImages": "תמונות פרק",
     "MetadataSettingsEpisodeMetadata": "מטא-דאטה לפרק",
     "MetadataSettingsEpisodeMetadataImageThumbs": "תמונות ממוזערות של מטא-דאטה לפרק",

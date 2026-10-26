@@ -5,6 +5,7 @@
     "AutoTaggingNegateHelpText": "إذا تم تحديده ، فلن يتم تطبيق التنسيق المخصص إذا تطابق شرط {implementationName} هذا.",
     "ConnectionLostReconnect": "سيحاول {appName} الاتصال تلقائيًا ، أو يمكنك النقر فوق إعادة التحميل أدناه.",
     "KomgaVolumeFolderHealthCheckMessage": "يعرض Komga مجلد كل جزء كسلسلة مستقلة: {series}. عطّل خيار «مجلد الجزء» وأعد تسمية الملفات.",
+    "MetadataSettingsChapterMetadata": "بيانات الفصل الوصفية",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "مجلد الاستيراد",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "مجلد الاستيراد في CWA كما يراه {appName}. تُنسخ الملفات المستوردة إليه؛ قد تؤدي الترقيات إلى نسخ مكررة في CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "المجلد غير موجود",

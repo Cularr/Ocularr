@@ -1330,6 +1330,7 @@
     "MetadataProvidedBy": "메타데이터 제공: {provider}",
     "MetadataSectionDescription": "다른 앱이 읽을 수 있도록 미디어와 함께 저장하는 메타데이터 파일입니다.",
     "MetadataSettings": "메타데이터 설정",
+    "MetadataSettingsChapterMetadata": "챕터 메타데이터",
     "MetadataSettingsDisabledHelpText": "폴더를 검색한 뒤에는 메타데이터 설정을 바꿀 수 없습니다",
     "MetadataSettingsEpisodeImages": "에피소드 이미지",
     "MetadataSettingsEpisodeMetadata": "에피소드 메타데이터",

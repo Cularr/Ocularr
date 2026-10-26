@@ -1364,6 +1364,7 @@
   "MetadataProvidedBy": "Metadata is provided by {provider}",
   "MetadataSectionDescription": "Metadata files written alongside your media for other apps to read.",
   "MetadataSettings": "Metadata Settings",
+  "MetadataSettingsChapterMetadata": "Chapter Metadata",
   "MetadataSettingsDisabledHelpText": "Metadata settings cannot be changed once folders have been searched",
   "MetadataSettingsEpisodeImages": "Episode Images",
   "MetadataSettingsEpisodeMetadata": "Episode Metadata",

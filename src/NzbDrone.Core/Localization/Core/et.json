@@ -1250,6 +1250,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Loob sarja kausta .plexmatch-faili",
     "MetadataProvidedBy": "Metaandmeid pakub {provider}",
     "MetadataSettings": "Metaandmete seaded",
+    "MetadataSettingsChapterMetadata": "Peatüki metaandmed",
     "MetadataSettingsEpisodeImages": "Episoodi pildid",
     "MetadataSettingsEpisodeMetadata": "Episoodi metaandmed",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Episoodi metaandmete pisipildid",

@@ -764,6 +764,7 @@
     "MetadataLoadError": "Impossibile caricare i Metadati",
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Crea un file .plexmatch nella cartella della serie",
     "MetadataSettings": "Impostazioni Metadati",
+    "MetadataSettingsChapterMetadata": "Metadati del Capitolo",
     "MetadataSettingsEpisodeImages": "Immagini dell'Episodio",
     "MetadataSettingsEpisodeMetadata": "Metadati dell'Episodio",
     "MetadataSettingsSeasonImages": "Immagini della Stagione",

@@ -1159,6 +1159,7 @@
     "MetadataLoadError": "无法加载元数据",
     "MetadataProvidedBy": "元数据由 {provider} 提供",
     "MetadataSettings": "元数据设置",
+    "MetadataSettingsChapterMetadata": "章节元数据",
     "MetadataSettingsSeriesMetadata": "季元数据",
     "MetadataSettingsSeriesSummary": "导入或刷新剧集时创建元数据文件",
     "MetadataSource": "元数据源",

@@ -1188,6 +1188,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Створювати файл .plexmatch у теці серіалу",
     "MetadataProvidedBy": "Метадані надані {provider}",
     "MetadataSettings": "Налаштування метаданих",
+    "MetadataSettingsChapterMetadata": "Метадані розділу",
     "MetadataSettingsEpisodeImages": "Зображення епізодів",
     "MetadataSettingsEpisodeMetadata": "Метадані епізоду",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Прев'ю зображень метаданих епізоду",

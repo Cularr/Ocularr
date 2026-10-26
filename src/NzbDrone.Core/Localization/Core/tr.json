@@ -1223,6 +1223,7 @@
     "MetadataPlexSettingsSeriesPlexMatchFileHelpText": "Dizi klasöründe bir .plexmatch dosyası oluşturur",
     "MetadataProvidedBy": "Meta veriler {provider} tarafından sağlanmaktadır",
     "MetadataSettings": "Meta Veri Ayarları",
+    "MetadataSettingsChapterMetadata": "Bölüm Meta Verisi",
     "MetadataSettingsEpisodeImages": "Bölüm Görüntüleri",
     "MetadataSettingsEpisodeMetadata": "Bölüm Meta Verisi",
     "MetadataSettingsEpisodeMetadataImageThumbs": "Bölüm Meta Verisi Görüntü Küçük Resimleri",

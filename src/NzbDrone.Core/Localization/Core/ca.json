@@ -1324,6 +1324,7 @@
     "MetadataProvidedBy": "{provider} proporciona les metadades",
     "MetadataSectionDescription": "Fitxers de metadades escrits al costat dels vostres fitxers multimèdia perquè altres aplicacions els puguin llegir.",
     "MetadataSettings": "Paràmetres de les metadades",
+    "MetadataSettingsChapterMetadata": "Metadades del capítol",
     "MetadataSettingsDisabledHelpText": "La configuració de metadades no es pot canviar un cop s'han cercat les carpetes",
     "MetadataSettingsEpisodeImages": "Imatges de l'episodi",
     "MetadataSettingsEpisodeMetadata": "Metadades de l'episodi",

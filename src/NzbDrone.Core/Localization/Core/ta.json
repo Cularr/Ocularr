@@ -1,5 +1,6 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga ஒவ்வொரு தொகுதி கோப்புறையையும் தனித் தொடராகக் காட்டுகிறது: {series}. “தொகுதி கோப்புறை” அமைப்பை முடக்கி, கோப்புகளின் பெயர்களை மாற்றவும்.",
+    "MetadataSettingsChapterMetadata": "அத்தியாய மெட்டாடேட்டா",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "உள்ளீர்ப்புக் கோப்புறை",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} பார்க்கும் CWA உள்ளீர்ப்புக் கோப்புறை. இறக்குமதி செய்யப்பட்ட கோப்புகள் அங்கு நகலெடுக்கப்படும்; மேம்படுத்தல்கள் CWA-வில் நகல்களை உருவாக்கக்கூடும்.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "கோப்புறை இல்லை",

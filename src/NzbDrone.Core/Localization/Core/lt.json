@@ -1,5 +1,6 @@
 {
     "KomgaVolumeFolderHealthCheckMessage": "Komga kiekvieną tomo aplanką rodo kaip atskirą seriją: {series}. Išjunkite parinktį „Tomo aplankas“ ir pervadinkite failus.",
+    "MetadataSettingsChapterMetadata": "Skyriaus metaduomenys",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Įkėlimo aplankas",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA įkėlimo aplankas, kaip jį mato {appName}. Importuoti failai nukopijuojami ten; naujinimai CWA gali sukurti dublikatų.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Aplankas neegzistuoja",
