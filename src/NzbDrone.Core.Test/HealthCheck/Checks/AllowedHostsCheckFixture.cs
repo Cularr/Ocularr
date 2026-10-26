@@ -89,8 +89,8 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             ExceptionVerification.ExpectedWarns(1);
         }
 
-        [TestCase("sonarr.local, 0.0.0.0")]
-        [TestCase("[::], sonarr.local")]
+        [TestCase("ocularr.local, 0.0.0.0")]
+        [TestCase("[::], ocularr.local")]
         public void should_return_ok_when_allowed_hosts_contains_bind_addresses_and_host_names(string allowedHosts)
         {
             GivenAllowedHosts(allowedHosts);
