@@ -77,7 +77,7 @@ public class CalendarFeedController : Controller
 
             if (asAllDay)
             {
-                occurrence.Start = new CalDateTime(chapter.ReleaseDateUtc!.Value.ToLocalTime(), false);
+                occurrence.Start = new CalDateTime(chapter.ReleaseDateUtc!.Value, false);
             }
             else
             {
