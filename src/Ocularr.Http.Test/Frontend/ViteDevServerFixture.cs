@@ -10,7 +10,7 @@ namespace Ocularr.Http.Test.Frontend
     [TestFixture]
     public class ViteDevServerFixture : TestBase
     {
-        private const string EnvironmentVariable = "SONARR_VITE_DEV_SERVER";
+        private const string EnvironmentVariable = "OCULARR_VITE_DEV_SERVER";
 
         private string _previousAddress;
 

@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.Configuration
         }
 
         [TestCase("*")]
-        [TestCase("sonarr.local")]
+        [TestCase("ocularr.local")]
         [TestCase("*.example.com")]
         [TestCase("192.168.1.5")]
         [TestCase("[::1]")]
