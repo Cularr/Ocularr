@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists.Exclusions;
@@ -9,6 +10,7 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
 using Ocularr.Http;
 using Ocularr.Http.REST;
@@ -23,19 +25,32 @@ public class SeriesLookupController : Controller
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IImportListExclusionService _importListExclusionService;
     private readonly IConfigService _configService;
+    private readonly IRootFolderService _rootFolderService;
+    private readonly ILibraryIdReader _libraryIdReader;
+    private readonly IExternalLinkResolver _externalLinkResolver;
 
-    public SeriesLookupController(ISearchForNewSeries searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService, IConfigService configService)
+    public SeriesLookupController(ISearchForNewSeries searchProxy,
+                                  IBuildFileNames fileNameBuilder,
+                                  IMapCoversToLocal coverMapper,
+                                  IImportListExclusionService importListExclusionService,
+                                  IConfigService configService,
+                                  IRootFolderService rootFolderService,
+                                  ILibraryIdReader libraryIdReader,
+                                  IExternalLinkResolver externalLinkResolver)
     {
         _searchProxy = searchProxy;
         _fileNameBuilder = fileNameBuilder;
         _coverMapper = coverMapper;
         _importListExclusionService = importListExclusionService;
         _configService = configService;
+        _rootFolderService = rootFolderService;
+        _libraryIdReader = libraryIdReader;
+        _externalLinkResolver = externalLinkResolver;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null)
+    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null, [FromQuery] string? path = null)
     {
         var languageId = language ?? _configService.PreferredMetadataLanguage;
         var searchLanguage = Language.All.FirstOrDefault(l => l.Id == languageId);
@@ -46,7 +61,40 @@ public class SeriesLookupController : Controller
         }
 
         var results = _searchProxy.SearchForNewSeries(term, searchLanguage);
+        var storedIdMatch = FindByStoredIds(path, searchLanguage);
+
+        if (storedIdMatch != null)
+        {
+            results = results.Where(s => s.ForeignSeriesId != storedIdMatch.ForeignSeriesId).Prepend(storedIdMatch).ToList();
+        }
+
         return TypedResults.Ok(MapToResource(results));
+    }
+
+    private NzbDrone.Core.Comic.Series? FindByStoredIds(string? path, Language language)
+    {
+        if (path.IsNullOrWhiteSpace() || !path.IsPathValid(PathValidationType.CurrentOs) || !_rootFolderService.All().Any(r => r.Path.IsParentPath(path)))
+        {
+            return null;
+        }
+
+        var matches = _libraryIdReader.Read(path)
+            .Select(link =>
+            {
+                try
+                {
+                    return _externalLinkResolver.Resolve(link, language);
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            })
+            .Where(s => s != null)
+            .DistinctBy(s => s!.ForeignSeriesId)
+            .ToList();
+
+        return matches.Count == 1 ? matches[0] : null;
     }
 
     private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Comic.Series> series)

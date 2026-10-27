@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Comic
         List<ExternalLink> GetBySeriesId(int seriesId);
         ExternalLink FindBySeriesIdAndName(int seriesId, string name);
         ExternalLink FindByExternalId(string name, string externalId);
+        ExternalLink FindByUrl(string url);
         void DeleteBySeriesId(int seriesId);
     }
 
@@ -33,6 +34,11 @@ namespace NzbDrone.Core.Comic
         public ExternalLink FindByExternalId(string name, string externalId)
         {
             return Query(x => x.Name == name && x.ExternalId == externalId).FirstOrDefault();
+        }
+
+        public ExternalLink FindByUrl(string url)
+        {
+            return Query(x => x.Url == url).FirstOrDefault();
         }
 
         public void DeleteBySeriesId(int seriesId)

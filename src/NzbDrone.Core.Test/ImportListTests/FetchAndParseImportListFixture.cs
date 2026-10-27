@@ -38,6 +38,8 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListItemService>()
                   .Setup(v => v.GetAllForLists(It.IsAny<List<int>>()))
                   .Returns(new List<ImportListItemInfo>());
+
+            Mocker.SetConstant<IExternalLinkResolver>(Mocker.Resolve<ExternalLinkResolver>());
         }
 
         private Mock<IImportList> WithList(int id, bool enabled, bool enabledAuto, ImportListFetchResult fetchResult, TimeSpan? minRefresh = null, int? lastSyncOffset = null, int? syncDeletedCount = null)
