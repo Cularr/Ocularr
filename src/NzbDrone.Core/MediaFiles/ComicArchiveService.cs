@@ -34,6 +34,7 @@ namespace NzbDrone.Core.MediaFiles
         private const int MaxImageEntryCount = 10_000;
 
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
+        private readonly ICoMetXmlParser _coMetXmlParser;
         private readonly IComicInfoXmlWriter _comicInfoXmlWriter;
         private readonly IMetronInfoXmlParser _metronInfoXmlParser;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
@@ -51,10 +52,11 @@ namespace NzbDrone.Core.MediaFiles
             "ComicInfo.xml", "MetronInfo.xml"
         };
 
-        private static readonly string[] CopiedMetadataEntryNames = { "ComicInfo.xml", "MetronInfo.xml", "Comicbook.xml" };
+        private static readonly string[] CopiedMetadataEntryNames = { "ComicInfo.xml", "MetronInfo.xml", "Comicbook.xml", "CoMet.xml" };
 
         public ComicArchiveService(
             IComicInfoXmlParser comicInfoXmlParser,
+            ICoMetXmlParser coMetXmlParser,
             IComicInfoXmlWriter comicInfoXmlWriter,
             IMetronInfoXmlParser metronInfoXmlParser,
             IMetronInfoXmlWriter metronInfoXmlWriter,
@@ -63,6 +65,7 @@ namespace NzbDrone.Core.MediaFiles
             Logger logger)
         {
             _comicInfoXmlParser = comicInfoXmlParser;
+            _coMetXmlParser = coMetXmlParser;
             _comicInfoXmlWriter = comicInfoXmlWriter;
             _metronInfoXmlParser = metronInfoXmlParser;
             _metronInfoXmlWriter = metronInfoXmlWriter;
@@ -161,6 +164,12 @@ namespace NzbDrone.Core.MediaFiles
                 try
                 {
                     metadata.ComicInfo = ExtractComicInfo(archivePath);
+
+                    if (FindFolderFile(archivePath, "ComicInfo.xml") == null && FindFolderFile(archivePath, "Comicbook.xml") == null)
+                    {
+                        using var coMetXml = ReadFolderXml(archivePath, "CoMet.xml");
+                        metadata.ComicInfo = coMetXml == null ? null : _coMetXmlParser.Parse(coMetXml);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -182,6 +191,7 @@ namespace NzbDrone.Core.MediaFiles
                 IArchiveEntry metronInfoEntry = null;
                 IArchiveEntry comicInfoEntry = null;
                 IArchiveEntry comicbookEntry = null;
+                IArchiveEntry coMetEntry = null;
 
                 foreach (var entry in archive.Entries)
                 {
@@ -203,6 +213,10 @@ namespace NzbDrone.Core.MediaFiles
                     else if (string.Equals(fileName, "Comicbook.xml", StringComparison.OrdinalIgnoreCase))
                     {
                         comicbookEntry = Prefer(comicbookEntry, entry);
+                    }
+                    else if (string.Equals(fileName, "CoMet.xml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        coMetEntry = Prefer(coMetEntry, entry);
                     }
 
                     if (IsRoot(metronInfoEntry) && IsRoot(comicInfoEntry))
@@ -236,6 +250,18 @@ namespace NzbDrone.Core.MediaFiles
                     catch (Exception ex)
                     {
                         _logger.Warn(ex, "Failed to parse ComicInfo.xml from archive: {0}", archivePath);
+                    }
+                }
+                else if (coMetEntry != null)
+                {
+                    try
+                    {
+                        using var ms = ReadEntryLimited(coMetEntry, MaxXmlEntryBytes);
+                        metadata.ComicInfo = _coMetXmlParser.Parse(ms);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warn(ex, "Failed to parse CoMet.xml from archive: {0}", archivePath);
                     }
                 }
 

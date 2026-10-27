@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(d => d.GetParentFolder(It.IsAny<string>())).Returns((string p) => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(p)));
 
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
-            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(new ComicInfoXmlParser(TestLogger), new ComicInfoXmlWriter(), new MetronInfoXmlParser(TestLogger), new MetronInfoXmlWriter(), disk.Object, Mocker.GetMock<IMediaFileAttributeService>().Object, TestLogger));
+            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(new ComicInfoXmlParser(TestLogger), new CoMetXmlParser(TestLogger), new ComicInfoXmlWriter(), new MetronInfoXmlParser(TestLogger), new MetronInfoXmlWriter(), disk.Object, Mocker.GetMock<IMediaFileAttributeService>().Object, TestLogger));
         }
 
         private string GivenFixture(string relative)
