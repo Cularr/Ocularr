@@ -356,6 +356,17 @@ namespace NzbDrone.Common.Disk
             }
         }
 
+        public void WriteAllBytes(string filename, byte[] contents)
+        {
+            Ensure.That(filename, () => filename).IsValidPath(PathValidationType.CurrentOs);
+            RemoveReadOnly(filename);
+
+            using (var fs = new FileStream(filename, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                fs.Write(contents);
+            }
+        }
+
         public void FolderSetLastWriteTime(string path, DateTime dateTime)
         {
             Ensure.That(path, () => path).IsValidPath(PathValidationType.CurrentOs);

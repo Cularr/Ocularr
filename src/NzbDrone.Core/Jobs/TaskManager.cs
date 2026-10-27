@@ -17,6 +17,7 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.MetadataSource.Credits;
 using NzbDrone.Core.Plugins.Commands;
 using NzbDrone.Core.Update.Commands;
 
@@ -96,6 +97,12 @@ namespace NzbDrone.Core.Jobs
                     {
                         Interval = 24 * 60,
                         TypeName = typeof(CheckPluginUpdatesCommand).FullName
+                    },
+
+                    new ScheduledTask
+                    {
+                        Interval = 24 * 60,
+                        TypeName = typeof(RefreshSourceCreditsCommand).FullName
                     },
 
                     new ScheduledTask

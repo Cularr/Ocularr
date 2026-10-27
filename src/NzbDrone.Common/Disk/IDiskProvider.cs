@@ -39,6 +39,7 @@ namespace NzbDrone.Common.Disk
         void DeleteFolder(string path, bool recursive);
         string ReadAllText(string filePath);
         void WriteAllText(string filename, string contents);
+        void WriteAllBytes(string filename, byte[] contents);
         void FolderSetLastWriteTime(string path, DateTime dateTime);
         void FileSetLastWriteTime(string path, DateTime dateTime);
         bool IsFileLocked(string path);

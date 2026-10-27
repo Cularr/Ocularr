@@ -27,6 +27,7 @@ using NzbDrone.Core.Jobs;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.MetadataSource.Credits;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
@@ -192,6 +193,8 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
 
             Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
+
+            Mapper.Entity<SourceCredit>("SourceCredits").RegisterModel();
 
             Mapper.Entity<Work>("Works").RegisterModel()
                   .Ignore(w => w.HasFile)
