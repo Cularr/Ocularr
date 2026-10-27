@@ -158,6 +158,7 @@ namespace NzbDrone.Core.Test.PluginTests
             GivenActive("2.0.0", "a2");
 
             Subject.CanRollback("owner", "name").Should().BeTrue();
+            Subject.GetState("owner", "name").Previous.Version.ToString().Should().Be("1.0.0");
 
             Subject.QueueRollback("owner", "name");
             PluginActivator.ActivatePending(Subject.PluginFolder);

@@ -1,13 +1,12 @@
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
+using Ocularr.Api.V1.Provider;
 using Ocularr.Http.ClientSchema;
-using Ocularr.Http.REST;
 
 namespace Ocularr.Api.V1.System.Plugins
 {
-    public class PluginResource : RestResource
+    public class PluginResource : ProviderResource<PluginResource>
     {
-        public string? Name { get; set; }
         public string? Owner { get; set; }
         public PluginState State { get; set; }
         public string? GithubUrl { get; set; }
@@ -29,9 +28,11 @@ namespace Ocularr.Api.V1.System.Plugins
         public string? SourceName { get; set; }
         public string? SourceImplementation { get; set; }
         public bool UnknownSource { get; set; }
-        public string? Implementation { get; set; }
-        public string? ConfigContract { get; set; }
-        public List<Field> Fields { get; set; } = [];
+    }
+
+    public class PluginBulkResource : ProviderBulkResource<PluginBulkResource>
+    {
+        public bool? AutoUpdate { get; set; }
     }
 
     public static class PluginResourceMapper
@@ -67,8 +68,27 @@ namespace Ocularr.Api.V1.System.Plugins
                 SourceImplementation = status.Source?.Implementation,
                 UnknownSource = status.Source == null,
                 Implementation = definition.Implementation,
+                ImplementationName = plugin?.Name ?? definition.Name,
                 ConfigContract = definition.ConfigContract,
+                InfoLink = plugin?.GithubUrl,
+                Message = plugin?.Message,
                 Fields = status.State == PluginState.Loaded ? SchemaBuilder.ToSchema(definition.Settings) : []
+            };
+        }
+
+        public static PluginResource ToTemplate(this PluginSourceDefinition source, PluginKey key)
+        {
+            return new PluginResource
+            {
+                Name = key.Name,
+                Owner = key.Owner,
+                State = PluginState.Missing,
+                SourceId = source.Id,
+                SourceName = source.Name,
+                SourceImplementation = source.Implementation,
+                Implementation = key.Name,
+                ImplementationName = key.Name,
+                ConfigContract = nameof(NzbDrone.Core.ThingiProvider.NullConfig)
             };
         }
     }

@@ -62,6 +62,25 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        public void should_find_stored_definition_by_plugin_key()
+        {
+            var definition = Subject.GetDefinition(_plugin);
+
+            Subject.FindDefinition("OWNER", "repo").Should().BeSameAs(definition);
+            Subject.FindDefinition("owner", "other").Should().BeNull();
+        }
+
+        [Test]
+        public void should_give_plugins_provider_defaults()
+        {
+            IPlugin plugin = _plugin;
+
+            plugin.Message.Should().BeNull();
+            plugin.Test(new TestPluginSettings()).IsValid.Should().BeTrue();
+            plugin.RequestAction("anything", new Dictionary<string, string>(), new TestPluginSettings()).Should().BeNull();
+        }
+
+        [Test]
         public void should_leave_source_unknown_when_nothing_matches()
         {
             _sourceInstance.Setup(s => s.GetPluginKey()).Returns(new PluginKey("other", "repo"));
@@ -99,6 +118,16 @@ namespace NzbDrone.Core.Test.PluginTests
             Subject.GetDefinition(_plugin);
 
             Assert.Throws<ValidationException>(() => Subject.Update(new PluginDefinition { Id = 1, Settings = new TestPluginSettings { Limit = 0 } }));
+        }
+
+        [Test]
+        public void should_save_invalid_settings_when_validation_is_skipped()
+        {
+            Subject.GetDefinition(_plugin);
+
+            Subject.Update(new PluginDefinition { Id = 1, Settings = new TestPluginSettings { Limit = 0 } }, false);
+
+            Mocker.GetMock<IPluginRepository>().Verify(r => r.UpdateSettings(It.Is<PluginDefinition>(d => ((TestPluginSettings)d.Settings).Limit == 0)), Times.Once());
         }
 
         [Test]
