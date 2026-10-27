@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using NzbDrone.Common.Extensions;
@@ -9,6 +11,8 @@ namespace NzbDrone.Core.MediaFiles
 {
     public static class MetadataXml
     {
+        private static readonly Regex InvalidXmlCharsRegex = new(@"[^\x09\x0A\x0D\u0020-\uFFFD]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]", RegexOptions.Compiled);
+
         private static readonly XmlReaderSettings ReaderSettings = new()
         {
             DtdProcessing = DtdProcessing.Prohibit,
@@ -33,6 +37,16 @@ namespace NzbDrone.Core.MediaFiles
 
         public static string Write(XElement root, string indentChars)
         {
+            foreach (var text in root.DescendantNodes().OfType<XText>())
+            {
+                text.Value = InvalidXmlCharsRegex.Replace(text.Value, string.Empty);
+            }
+
+            foreach (var attribute in root.DescendantsAndSelf().SelectMany(e => e.Attributes()))
+            {
+                attribute.Value = InvalidXmlCharsRegex.Replace(attribute.Value, string.Empty);
+            }
+
             var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), root);
 
             var settings = new XmlWriterSettings

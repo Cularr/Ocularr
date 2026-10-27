@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Xml.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
@@ -159,6 +161,56 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             xml.Should().Contain("urn:vendor");
             xml.Should().NotContain("urn:comicinfo");
+        }
+
+        [Test]
+        public void should_write_elements_in_schema_order()
+        {
+            var model = new ComicInfoModel
+            {
+                Title = "Title", Series = "Series", Number = "1", Count = 10, Volume = 1,
+                AlternateSeries = "Alt", AlternateNumber = 2, AlternateCount = 3,
+                Summary = "Summary", Notes = "Notes", Year = 2020, Month = 1, Day = 2,
+                Writer = "W", Penciller = "P", Inker = "I", Colorist = "C", Letterer = "L",
+                CoverArtist = "CA", Editor = "E", Translator = "T",
+                Publisher = "Pub", Imprint = "Imp", Genre = "G", Tags = "Tag", Web = "https://example.com",
+                PageCount = 1, LanguageISO = "en", Format = "Digital", BlackAndWhite = "No", Manga = "Yes",
+                Characters = "Ch", Teams = "Te", Locations = "Lo", MainCharacterOrTeam = "Main",
+                ScanInformation = "Scan", StoryArc = "Arc", StoryArcNumber = 1, SeriesGroup = "Group",
+                AgeRating = "Everyone", CommunityRating = 4.5m, Review = "Review", GTIN = "9780000000002",
+                Pages = new List<ComicPageInfo> { new ComicPageInfo { Image = 0 } }
+            };
+
+            var expected = new[]
+            {
+                "Title", "Series", "Number", "Count", "Volume", "AlternateSeries", "AlternateNumber", "AlternateCount",
+                "Summary", "Notes", "Year", "Month", "Day", "Writer", "Penciller", "Inker", "Colorist", "Letterer",
+                "CoverArtist", "Editor", "Translator", "Publisher", "Imprint", "Genre", "Tags", "Web", "PageCount",
+                "LanguageISO", "Format", "BlackAndWhite", "Manga", "Characters", "Teams", "Locations", "ScanInformation",
+                "StoryArc", "StoryArcNumber", "SeriesGroup", "AgeRating", "Pages", "CommunityRating", "MainCharacterOrTeam",
+                "Review", "GTIN"
+            };
+
+            var names = XDocument.Parse(Subject.Write(model)).Root.Elements().Select(e => e.Name.LocalName);
+
+            names.Should().Equal(expected);
+        }
+
+        [Test]
+        public void should_drop_invalid_xml_characters()
+        {
+            var xml = Subject.Write(new ComicInfoModel { Summary = "Bad\u0008Char", Pages = new List<ComicPageInfo> { new ComicPageInfo { Image = 0, Bookmark = "Mark\u0001" } } });
+
+            xml.Should().Contain("<Summary>BadChar</Summary>");
+            xml.Should().Contain("Bookmark=\"Mark\"");
+        }
+
+        [Test]
+        public void should_keep_characters_outside_the_basic_plane()
+        {
+            var xml = Subject.Write(new ComicInfoModel { Series = "\U00020BB7野家 \U0001F600" });
+
+            xml.Should().Contain("<Series>\U00020BB7野家 \U0001F600</Series>");
         }
     }
 }

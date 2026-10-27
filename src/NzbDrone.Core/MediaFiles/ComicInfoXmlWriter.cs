@@ -121,7 +121,6 @@ namespace NzbDrone.Core.MediaFiles
             MetadataXml.AddElementIfNotEmpty(root, "Characters", model.Characters);
             MetadataXml.AddElementIfNotEmpty(root, "Teams", model.Teams);
             MetadataXml.AddElementIfNotEmpty(root, "Locations", model.Locations);
-            MetadataXml.AddElementIfNotEmpty(root, "MainCharacterOrTeam", model.MainCharacterOrTeam);
 
             // Scan information
             MetadataXml.AddElementIfNotEmpty(root, "ScanInformation", model.ScanInformation);
@@ -139,18 +138,6 @@ namespace NzbDrone.Core.MediaFiles
 
             // Age rating
             MetadataXml.AddElementIfNotEmpty(root, "AgeRating", model.AgeRating);
-
-            // Community rating (0-5 scale)
-            if (model.CommunityRating.HasValue)
-            {
-                root.Add(new XElement("CommunityRating", model.CommunityRating.Value.ToString("F1", CultureInfo.InvariantCulture)));
-            }
-
-            // Review
-            MetadataXml.AddElementIfNotEmpty(root, "Review", model.Review);
-
-            // GTIN (ISBN/UPC)
-            MetadataXml.AddElementIfNotEmpty(root, "GTIN", model.GTIN);
 
             // Pages metadata (ComicInfo v2.0 spec)
             if (model.Pages != null && model.Pages.Count > 0)
@@ -198,6 +185,20 @@ namespace NzbDrone.Core.MediaFiles
 
                 root.Add(pagesEl);
             }
+
+            // Community rating (0-5 scale)
+            if (model.CommunityRating.HasValue)
+            {
+                root.Add(new XElement("CommunityRating", model.CommunityRating.Value.ToString("F1", CultureInfo.InvariantCulture)));
+            }
+
+            MetadataXml.AddElementIfNotEmpty(root, "MainCharacterOrTeam", model.MainCharacterOrTeam);
+
+            // Review
+            MetadataXml.AddElementIfNotEmpty(root, "Review", model.Review);
+
+            // GTIN (ISBN/UPC)
+            MetadataXml.AddElementIfNotEmpty(root, "GTIN", model.GTIN);
 
             if (model.OtherElements != null)
             {
