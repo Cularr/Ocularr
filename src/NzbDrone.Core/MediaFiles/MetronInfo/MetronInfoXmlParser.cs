@@ -161,10 +161,20 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 Volume = MetadataXml.GetInt(seriesElement, "Volume", false),
                 Format = MetadataXml.GetString(seriesElement, "Format"),
                 StartYear = GetYearValue(seriesElement, "StartYear"),
+                EndYear = GetYearValue(seriesElement, "EndYear"),
+                Status = GetSeriesStatus(seriesElement),
                 IssueCount = MetadataXml.GetInt(seriesElement, "IssueCount", false),
                 VolumeCount = MetadataXml.GetInt(seriesElement, "VolumeCount", false),
-                AlternativeNames = ParseAlternativeNames(seriesElement.Element("AlternativeNames"))
+                AlternativeNames = ParseAlternativeNames(seriesElement.Element("AlternativeNames")),
+                Summary = MetadataXml.GetString(seriesElement, "Summary")
             };
+        }
+
+        private static string GetSeriesStatus(XElement seriesElement)
+        {
+            var status = MetadataXml.GetString(seriesElement, "Status");
+
+            return status is MetronSeriesStatus.Cancelled or MetronSeriesStatus.Completed or MetronSeriesStatus.Hiatus or MetronSeriesStatus.Ongoing ? status : null;
         }
 
         private List<MetronInfoAlternativeName> ParseAlternativeNames(XElement altNamesElement)

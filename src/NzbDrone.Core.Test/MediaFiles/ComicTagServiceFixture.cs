@@ -249,7 +249,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(existingMetronInfo);
 
             Mocker.GetMock<IMetronInfoMapper>()
-                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns(() => new MetronInfoModel { Number = "1" });
         }
 
@@ -539,8 +539,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "6" });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(new ComicInfoModel { Number = "6" });
             Mocker.GetMock<IMetronInfoMapper>()
-                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
-                  .Returns<ComicInfoModel>(c => new MetronInfoMapper().ConvertFromComicInfo(c));
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
+                  .Returns<ComicInfoModel, Series>((c, _) => new MetronInfoMapper().ConvertFromComicInfo(c));
 
             Subject.WriteTags(_file, false);
 
@@ -560,12 +560,50 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GivenWritableFile(WriteComicTagsFormat.MetronInfo, existing);
             Mocker.GetMock<IMetronInfoMapper>()
-                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>()))
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns(() => new MetronInfoModel { Number = "1", CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m } });
 
             Subject.WriteTags(_file, false);
 
             Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.MangaVolume == "3" && m.CommunityRating.RatingCount == 1250)), Times.Once());
+        }
+
+        private void GivenRealMetronInfoMapper(MetronInfoModel existingMetronInfo)
+        {
+            GivenWritableFile(WriteComicTagsFormat.MetronInfo, existingMetronInfo);
+            Mocker.GetMock<IMetronInfoMapper>()
+                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
+                  .Returns<ComicInfoModel, Series>((c, s) => new MetronInfoMapper().ConvertFromComicInfo(c, s));
+        }
+
+        [Test]
+        public void should_write_series_status_years_and_summary_to_metron_info()
+        {
+            GivenEditionWorks(SeriesStatusType.Completed);
+            _file.Series.Value.FirstReleased = new DateTime(1970, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+            _file.Series.Value.LastReleased = new DateTime(1975, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+            _file.Series.Value.Overview = "Series overview";
+            GivenRealMetronInfoMapper(null);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Series.Status == "Completed" && m.Series.StartYear == 1970 && m.Series.EndYear == 1975 && m.Series.Summary == "Series overview")), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_existing_series_status_years_and_summary_when_series_has_none()
+        {
+            var existing = new MetronInfoModel
+            {
+                Number = "2",
+                Series = new MetronInfoSeries { Name = "Test Manga", Status = "Completed", StartYear = 1970, EndYear = 1975, Summary = "Old summary" }
+            };
+
+            GivenRealMetronInfoMapper(existing);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Series.Status == "Completed" && m.Series.StartYear == 1970 && m.Series.EndYear == 1975 && m.Series.Summary == "Old summary")), Times.Once());
         }
     }
 }
