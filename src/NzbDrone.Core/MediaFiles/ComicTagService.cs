@@ -170,7 +170,8 @@ namespace NzbDrone.Core.MediaFiles
             var writeMetronInfo = format == WriteComicTagsFormat.ExistingOnly
                 ? archiveState.HasMetronInfo
                 : format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
-            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, scrub, archiveState.MetronInfo, force) : null;
+            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, series, scrub, archiveState.MetronInfo, force) : null;
 
             writeComicInfo &= force || diff.Any();
             writeMetronInfo = targetMetronInfo != null;
@@ -194,7 +195,6 @@ namespace NzbDrone.Core.MediaFiles
                     _mediaFileService.Update(workFile);
                 }
 
-                var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
                 _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(series, workFile, diff, scrub));
             }
             catch (Exception ex)
@@ -417,12 +417,12 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, bool scrub, MetronInfoModel existingMetronInfo, bool force)
+        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, Series series, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
             {
                 var existingXml = existingMetronInfo == null ? null : _metronInfoXmlWriter.Write(existingMetronInfo);
-                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo);
+                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo, series);
 
                 if (target != null && !scrub && existingMetronInfo != null)
                 {
@@ -522,6 +522,10 @@ namespace NzbDrone.Core.MediaFiles
                     existing.Series.Format = Merge(existing.Series.Format, incoming.Series.Format);
                     existing.Series.Language = Merge(existing.Series.Language, incoming.Series.Language);
                     existing.Series.IssueCount = incoming.Series.IssueCount ?? existing.Series.IssueCount;
+                    existing.Series.StartYear = incoming.Series.StartYear ?? existing.Series.StartYear;
+                    existing.Series.EndYear = incoming.Series.EndYear ?? existing.Series.EndYear;
+                    existing.Series.Status = incoming.Series.Status ?? existing.Series.Status;
+                    existing.Series.Summary = Merge(existing.Series.Summary, incoming.Series.Summary);
 
                     if (incoming.Series.Volume.HasValue)
                     {

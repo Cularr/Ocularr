@@ -257,5 +257,62 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             result.CommunityRating.Should().BeNull();
         }
+
+        private const string SampleSeries = @"<Series id=""65478"" lang=""en"">
+    <Name>Justice League</Name>
+    <SortName>Justice League</SortName>
+    <Volume>2</Volume>
+    <Format>Single Issue</Format>
+    <StartYear>1970</StartYear>
+    <EndYear>1975</EndYear>
+    <Status>Completed</Status>
+    <IssueCount>60</IssueCount>
+    <VolumeCount>3</VolumeCount>
+    <AlternativeNames>
+      <AlternativeName id=""1234"">Foo</AlternativeName>
+      <AlternativeName lang=""de"">Hüsker Dü</AlternativeName>
+    </AlternativeNames>
+    <Summary>The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.</Summary>
+  </Series>";
+
+        [Test]
+        public void should_parse_v1_2_series()
+        {
+            var result = Subject.Parse($"<MetronInfo>{SampleSeries}</MetronInfo>");
+
+            result.Series.Language.Should().Be("en");
+            result.Series.StartYear.Should().Be(1970);
+            result.Series.EndYear.Should().Be(1975);
+            result.Series.Status.Should().Be("Completed");
+            result.Series.IssueCount.Should().Be(60);
+            result.Series.VolumeCount.Should().Be(3);
+            result.Series.Summary.Should().Be("The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.");
+            result.Series.AlternativeNames[1].Language.Should().Be("de");
+        }
+
+        [Test]
+        public void should_keep_bcp47_language_tags()
+        {
+            var result = Subject.Parse("<MetronInfo><Series lang=\"pt-BR\"><Name>X</Name><AlternativeNames><AlternativeName lang=\"zh-Hant\">Y</AlternativeName></AlternativeNames></Series></MetronInfo>");
+
+            result.Series.Language.Should().Be("pt-BR");
+            result.Series.AlternativeNames[0].Language.Should().Be("zh-Hant");
+        }
+
+        [TestCase("1975", 1975)]
+        [TestCase("1975Z", 1975)]
+        [TestCase("1975+05:00", 1975)]
+        public void should_parse_end_year_with_time_zone(string value, int expected)
+        {
+            Subject.Parse($"<MetronInfo><Series><Name>X</Name><EndYear>{value}</EndYear></Series></MetronInfo>").Series.EndYear.Should().Be(expected);
+        }
+
+        [TestCase("ongoing")]
+        [TestCase("Unknown")]
+        [TestCase("Ended")]
+        public void should_ignore_invalid_series_status(string status)
+        {
+            Subject.Parse($"<MetronInfo><Series><Name>X</Name><Status>{status}</Status></Series></MetronInfo>").Series.Status.Should().BeNull();
+        }
     }
 }

@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Xml.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles.MetronInfo;
@@ -193,7 +195,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var model = new MetronInfoModel
             {
-                Series = new MetronInfoSeries { Name = "Test", Language = "pt-BR", IssueCount = 0, VolumeCount = 0, Volume = -1, Format = "Web Comic" },
+                Series = new MetronInfoSeries { Name = "Test", Language = "en_US", IssueCount = 0, VolumeCount = 0, Volume = -1, Format = "Web Comic" },
                 Ids = [new MetronInfoId { Source = "Unknown Source", Value = "1" }],
                 Prices = [new MetronInfoPrice { Country = "usa", Value = 1m }],
                 Arcs = [new MetronInfoArc { Name = "Arc", Number = 0 }],
@@ -266,6 +268,128 @@ namespace NzbDrone.Core.Test.MediaFiles
             var xml = Subject.Write(model);
 
             xml.Should().Contain(">BadStory</Story>");
+        }
+
+        [Test]
+        public void should_write_v1_2_series_elements_in_sample_order()
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries
+                {
+                    Name = "Justice League",
+                    StartYear = 1970,
+                    EndYear = 1975,
+                    Status = "Completed",
+                    IssueCount = 60,
+                    VolumeCount = 3,
+                    AlternativeNames = [new MetronInfoAlternativeName { Name = "Foo" }],
+                    Summary = "Series summary"
+                }
+            };
+
+            var series = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
+
+            series.Elements().Select(e => e.Name.LocalName).Should().Equal("Name", "StartYear", "EndYear", "Status", "IssueCount", "VolumeCount", "AlternativeNames", "Summary");
+            series.Element("Summary").Value.Should().Be("Series summary");
+        }
+
+        [TestCase("en")]
+        [TestCase("fil")]
+        [TestCase("pt-br")]
+        [TestCase("pt-BR")]
+        [TestCase("zh-Hant")]
+        [TestCase("sr-latn")]
+        [TestCase("es-419")]
+        public void should_write_valid_language_tags(string lang)
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "X", Language = lang, AlternativeNames = [new MetronInfoAlternativeName { Name = "Y", Language = lang }] }
+            };
+
+            var series = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
+
+            series.Attribute("lang").Value.Should().Be(lang);
+
+            if (lang != "en")
+            {
+                series.Element("AlternativeNames").Element("AlternativeName").Attribute("lang").Value.Should().Be(lang);
+            }
+        }
+
+        [TestCase("e")]
+        [TestCase("english")]
+        [TestCase("en_US")]
+        [TestCase("en-")]
+        [TestCase("pt--br")]
+        public void should_drop_invalid_language_tags(string lang)
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "X", Language = lang, AlternativeNames = [new MetronInfoAlternativeName { Name = "Y", Language = lang }] }
+            };
+
+            var series = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
+
+            series.Attribute("lang").Should().BeNull();
+            series.Element("AlternativeNames").Element("AlternativeName").Attribute("lang").Should().BeNull();
+        }
+
+        [TestCase("Ongoing", 1970, 1975, false)]
+        [TestCase("Completed", 1976, 1975, false)]
+        [TestCase("Completed", 1975, 1975, true)]
+        [TestCase("Cancelled", null, 1975, true)]
+        [TestCase(null, 1970, 1975, true)]
+        public void should_only_write_valid_end_year(string status, int? startYear, int endYear, bool written)
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "X", Status = status, StartYear = startYear, EndYear = endYear }
+            };
+
+            var series = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
+
+            (series.Element("EndYear") != null).Should().Be(written);
+        }
+
+        [TestCase("ongoing")]
+        [TestCase("Unknown")]
+        public void should_not_write_invalid_series_status(string status)
+        {
+            var model = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "X", Status = status }
+            };
+
+            XDocument.Parse(Subject.Write(model)).Root.Element("Series").Element("Status").Should().BeNull();
+        }
+
+        [Test]
+        public void should_round_trip_sample_series()
+        {
+            const string series = @"<Series id=""65478"" lang=""en"">
+    <Name>Justice League</Name>
+    <SortName>Justice League</SortName>
+    <Volume>2</Volume>
+    <Format>Single Issue</Format>
+    <StartYear>1970</StartYear>
+    <EndYear>1975</EndYear>
+    <Status>Completed</Status>
+    <IssueCount>60</IssueCount>
+    <VolumeCount>3</VolumeCount>
+    <AlternativeNames>
+      <AlternativeName id=""1234"">Foo</AlternativeName>
+      <AlternativeName lang=""de"">Hüsker Dü</AlternativeName>
+    </AlternativeNames>
+    <Summary>The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.</Summary>
+  </Series>";
+
+            var model = new MetronInfoXmlParser(TestLogger).Parse($"<MetronInfo>{series}</MetronInfo>");
+
+            var written = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
+
+            XNode.DeepEquals(written, XElement.Parse(series)).Should().BeTrue();
         }
     }
 }

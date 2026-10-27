@@ -82,9 +82,12 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public int? Volume { get; set; }
         public string Format { get; set; }
         public int? StartYear { get; set; }
+        public int? EndYear { get; set; }
+        public string Status { get; set; }
         public int? IssueCount { get; set; }
         public int? VolumeCount { get; set; }
         public List<MetronInfoAlternativeName> AlternativeNames { get; set; }
+        public string Summary { get; set; }
     }
 
     public class MetronInfoAlternativeName
@@ -178,6 +181,14 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public const string Metron = "Metron";
         public const string MyAnimeList = "MyAnimeList";
         public const string LeagueOfComicGeeks = "League of Comic Geeks";
+    }
+
+    public static class MetronSeriesStatus
+    {
+        public const string Cancelled = "Cancelled";
+        public const string Completed = "Completed";
+        public const string Hiatus = "Hiatus";
+        public const string Ongoing = "Ongoing";
     }
 
     public static class MetronSeriesFormat

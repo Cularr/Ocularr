@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
     public class MetronInfoXmlWriter : IMetronInfoXmlWriter
     {
         private static readonly XNamespace Xsi = "http://www.w3.org/2001/XMLSchema-instance";
-        private static readonly Regex LanguageCode = new("^[a-z]{2}$", RegexOptions.Compiled);
+        internal static readonly Regex LanguageCode = new("^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*$", RegexOptions.Compiled);
         private static readonly Regex CountryCode = new("^[A-Z]{2}$", RegexOptions.Compiled);
 
         private static readonly HashSet<string> Sources = typeof(MetronInformationSource).GetFields()
@@ -26,6 +26,10 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             .ToHashSet();
 
         private static readonly HashSet<string> Formats = typeof(MetronSeriesFormat).GetFields()
+            .Select(f => (string)f.GetValue(null))
+            .ToHashSet();
+
+        private static readonly HashSet<string> Statuses = typeof(MetronSeriesStatus).GetFields()
             .Select(f => (string)f.GetValue(null))
             .ToHashSet();
 
@@ -261,6 +265,16 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 element.Add(new XElement("StartYear", series.StartYear.Value));
             }
 
+            if (series.EndYear is >= 1000 and <= 9999 && series.Status != MetronSeriesStatus.Ongoing && !(series.StartYear is >= 1000 and <= 9999 && series.StartYear > series.EndYear))
+            {
+                element.Add(new XElement("EndYear", series.EndYear.Value));
+            }
+
+            if (series.Status != null && Statuses.Contains(series.Status))
+            {
+                element.Add(new XElement("Status", series.Status));
+            }
+
             if (series.IssueCount > 0)
             {
                 element.Add(new XElement("IssueCount", series.IssueCount.Value));
@@ -294,6 +308,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
 
                 element.Add(altNamesElement);
             }
+
+            MetadataXml.AddElementIfNotEmpty(element, "Summary", series.Summary);
 
             return element;
         }

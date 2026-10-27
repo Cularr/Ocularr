@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
@@ -11,10 +13,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class MetronInfoMapperFixture : CoreTest<MetronInfoMapper>
     {
         [TestCase("ja", "ja")]
-        [TestCase("pt-BR", "pt")]
         [TestCase("jpn", "ja")]
         [TestCase("sw", "sw")]
-        [TestCase("fr-CA", "fr")]
         [TestCase("english", null)]
         [TestCase(null, null)]
         public void should_write_two_letter_series_language(string languageIso, string expected)
@@ -94,6 +94,79 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.StoryArc.Should().Be("First, Second");
             result.StoryArcNumber.Should().Be(1);
             result.Manga.Should().Be("YesAndRightToLeft");
+        }
+
+        [TestCase("pt-BR", "pt-BR")]
+        [TestCase("fr-CA", "fr-CA")]
+        [TestCase("zh-Hant", "zh-Hant")]
+        [TestCase("en_US", "en")]
+        public void should_keep_bcp47_series_language(string languageIso, string expected)
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", LanguageISO = languageIso });
+
+            result.Series.Language.Should().Be(expected);
+        }
+
+        [TestCase(SeriesStatusType.Ongoing, "Ongoing")]
+        [TestCase(SeriesStatusType.Completed, "Completed")]
+        [TestCase(SeriesStatusType.Cancelled, "Cancelled")]
+        [TestCase(SeriesStatusType.Hiatus, "Hiatus")]
+        [TestCase(SeriesStatusType.Unknown, null)]
+        [TestCase(SeriesStatusType.Upcoming, null)]
+        [TestCase(SeriesStatusType.Deleted, null)]
+        public void should_map_series_status(SeriesStatusType status, string expected)
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test" }, new Series { Status = status });
+
+            result.Series.Status.Should().Be(expected);
+        }
+
+        [TestCase(SeriesStatusType.Completed, 1975)]
+        [TestCase(SeriesStatusType.Cancelled, 1975)]
+        [TestCase(SeriesStatusType.Ongoing, null)]
+        [TestCase(SeriesStatusType.Hiatus, null)]
+        public void should_map_series_years(SeriesStatusType status, int? endYear)
+        {
+            var series = new Series
+            {
+                Status = status,
+                Year = 1969,
+                FirstReleased = new DateTime(1970, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+                LastReleased = new DateTime(1975, 6, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test" }, series);
+
+            result.Series.StartYear.Should().Be(1970);
+            result.Series.EndYear.Should().Be(endYear);
+        }
+
+        [Test]
+        public void should_fall_back_to_series_year_for_start_year()
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test" }, new Series { Year = 1969 });
+
+            result.Series.StartYear.Should().Be(1969);
+        }
+
+        [Test]
+        public void should_map_series_summary_from_overview()
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Summary = "Chapter" }, new Series { Overview = "Series" });
+
+            result.Series.Summary.Should().Be("Series");
+            result.Summary.Should().Be("Chapter");
+        }
+
+        [Test]
+        public void should_not_map_series_fields_without_series()
+        {
+            var result = Subject.ConvertFromComicInfo(new ComicInfoModel { Series = "Test", Year = 2001 });
+
+            result.Series.Status.Should().BeNull();
+            result.Series.StartYear.Should().BeNull();
+            result.Series.EndYear.Should().BeNull();
+            result.Series.Summary.Should().BeNull();
         }
     }
 }

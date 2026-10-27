@@ -3,19 +3,20 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MediaFiles.MetronInfo
 {
     public interface IMetronInfoMapper
     {
-        MetronInfoModel ConvertFromComicInfo(ComicInfoModel comicInfo);
+        MetronInfoModel ConvertFromComicInfo(ComicInfoModel comicInfo, Series series = null);
         ComicInfoModel ConvertToComicInfo(MetronInfoModel metronInfo);
     }
 
     public class MetronInfoMapper : IMetronInfoMapper
     {
-        public MetronInfoModel ConvertFromComicInfo(ComicInfoModel comicInfo)
+        public MetronInfoModel ConvertFromComicInfo(ComicInfoModel comicInfo, Series series = null)
         {
             if (comicInfo == null)
             {
@@ -30,7 +31,11 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                     Language = GetLanguageCode(comicInfo.LanguageISO),
                     Volume = IsRightToLeft(comicInfo) ? null : comicInfo.Volume,
                     Format = MapComicInfoFormat(comicInfo.Format),
-                    IssueCount = comicInfo.Count > 0 ? comicInfo.Count : null
+                    StartYear = series?.FirstReleased?.Year ?? (series?.Year > 0 ? series.Year : null),
+                    EndYear = series?.Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled ? series.LastReleased?.Year : null,
+                    Status = GetSeriesStatus(series?.Status),
+                    IssueCount = comicInfo.Count > 0 ? comicInfo.Count : null,
+                    Summary = series?.Overview
                 },
                 MangaVolume = IsRightToLeft(comicInfo) ? comicInfo.Volume?.ToString(CultureInfo.InvariantCulture) : null,
                 Number = comicInfo.Number,
@@ -411,9 +416,27 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             }
 
             var code = isoCode.Trim();
+
+            if (code.Contains('-') && MetronInfoXmlWriter.LanguageCode.IsMatch(code))
+            {
+                return code;
+            }
+
             var prefix = code.Split('-', '_')[0].ToLowerInvariant();
 
             return IsoLanguages.Find(code)?.TwoLetterCode ?? (prefix.Length == 2 && prefix.All(char.IsAsciiLetterLower) ? prefix : null);
+        }
+
+        private static string GetSeriesStatus(SeriesStatusType? status)
+        {
+            return status switch
+            {
+                SeriesStatusType.Ongoing => MetronSeriesStatus.Ongoing,
+                SeriesStatusType.Completed => MetronSeriesStatus.Completed,
+                SeriesStatusType.Cancelled => MetronSeriesStatus.Cancelled,
+                SeriesStatusType.Hiatus => MetronSeriesStatus.Hiatus,
+                _ => null
+            };
         }
 
         private static bool IsRightToLeft(ComicInfoModel comicInfo)
