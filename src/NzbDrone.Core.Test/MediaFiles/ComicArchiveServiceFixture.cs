@@ -133,6 +133,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private void GivenRealParsers()
         {
             Mocker.SetConstant<IComicInfoXmlParser>(Mocker.Resolve<ComicInfoXmlParser>());
+            Mocker.SetConstant<ICoMetXmlParser>(Mocker.Resolve<CoMetXmlParser>());
             Mocker.SetConstant<IMetronInfoXmlParser>(Mocker.Resolve<MetronInfoXmlParser>());
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns<string>(Directory.Exists);
@@ -179,6 +180,67 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = GivenZip(".cbz", ("ComicInfo.xml", "<ComicInfo><Series>First</Series></ComicInfo>"), ("extra/ComicInfo.xml", "<ComicInfo><Series>Second</Series></ComicInfo>"), ("001.jpg", "page"));
 
             Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be(Subject.ExtractComicInfo(path).Series);
+        }
+
+        [Test]
+        public void should_fall_back_to_comet_of_archive()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("Captain Science 001/CoMet.xml", "<comet><series>Captain Science</series><issue>1</issue><writer>Joe Orlando</writer></comet>"), ("Captain Science 001/001.jpg", "page"));
+
+            var metadata = Subject.ExtractMetadata(path);
+
+            metadata.ComicInfo.Series.Should().Be("Captain Science");
+            metadata.ComicInfo.Number.Should().Be("1");
+            metadata.ComicInfo.Writer.Should().Be("Joe Orlando");
+        }
+
+        [Test]
+        public void should_not_treat_comet_as_existing_comicinfo()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("CoMet.xml", "<comet><series>Captain Science</series></comet>"), ("001.jpg", "page"));
+            var folder = GivenComicFolder();
+            File.WriteAllText(Path.Combine(folder, "CoMet.xml"), "<comet><series>Captain Science</series></comet>");
+
+            Subject.ExtractComicInfo(path).Should().BeNull();
+            Subject.ExtractComicInfo(folder).Should().BeNull();
+        }
+
+        [Test]
+        public void should_prefer_comicinfo_over_comet()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("comet.xml", "<comet><series>CoMet</series></comet>"), ("ComicInfo.xml", "<ComicInfo><Series>ComicInfo</Series></ComicInfo>"), ("001.jpg", "page"));
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("ComicInfo");
+            Subject.ExtractComicInfo(path).Series.Should().Be("ComicInfo");
+        }
+
+        [Test]
+        public void should_fall_back_to_comet_of_folder()
+        {
+            GivenRealParsers();
+            var folder = GivenComicFolder();
+            File.WriteAllText(Path.Combine(folder, "comet.xml"), "<comet><series>Captain Science</series></comet>");
+
+            Subject.ExtractMetadata(folder).ComicInfo.Series.Should().Be("Captain Science");
+        }
+
+        [Test]
+        public void should_copy_comet_when_converting()
+        {
+            var path = GivenZip(".cbz", ("comet.xml", "<comet><series>Captain Science</series></comet>"), ("001.jpg", "page"));
+
+            using var buffer = new MemoryStream();
+
+            using (var target = new ZipArchive(buffer, ZipArchiveMode.Create, true))
+            {
+                Subject.CopyToZip(path, target, long.MaxValue);
+            }
+
+            using var result = new ZipArchive(new MemoryStream(buffer.ToArray()));
+            result.Entries.Select(e => e.FullName).Should().Contain("CoMet.xml");
         }
 
         [Test]
