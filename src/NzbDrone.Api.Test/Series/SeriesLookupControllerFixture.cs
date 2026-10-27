@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.RootFolders;
+using NzbDrone.Test.Common;
+using Ocularr.Api.V1.Series;
+
+namespace NzbDrone.Api.Test.Series
+{
+    [TestFixture]
+    public class SeriesLookupControllerFixture : TestBase<SeriesLookupController>
+    {
+        private readonly string _root = @"C:\library".AsOsAgnostic();
+        private readonly string _folder = @"C:\library\Saga".AsOsAgnostic();
+        private NzbDrone.Core.Comic.Series _saga;
+        private NzbDrone.Core.Comic.Series _other;
+        private NzbDrone.Core.Comic.Series _byId;
+
+        [SetUp]
+        public void Setup()
+        {
+            _saga = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Saga" };
+            _other = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000002"), Title = "Saga of Tanya" };
+            _byId = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Saga (2012)" };
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Setup(s => s.SearchForNewSeries("Saga", It.IsAny<Language>()))
+                  .Returns(() => new List<NzbDrone.Core.Comic.Series> { _saga, _other, _byId });
+
+            Mocker.GetMock<IRootFolderService>()
+                  .Setup(s => s.All())
+                  .Returns(new List<RootFolder> { new RootFolder { Path = _root } });
+        }
+
+        private void GivenLinks(params ExternalLink[] links)
+        {
+            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.Read(_folder)).Returns(links.ToList());
+        }
+
+        private void GivenResolved(ExternalLink link, NzbDrone.Core.Comic.Series series)
+        {
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, It.IsAny<Language>())).Returns(series);
+        }
+
+        private List<string> Lookup(string path = null)
+        {
+            return Subject.Search("Saga", Language.English.Id, path).Value.Select(r => r.Title).ToList();
+        }
+
+        [Test]
+        public void should_put_series_matched_by_stored_id_first()
+        {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            GivenLinks(link);
+            GivenResolved(link, _byId);
+
+            Lookup(_folder).Should().Equal("Saga (2012)", "Saga", "Saga of Tanya");
+        }
+
+        [Test]
+        public void should_use_title_results_when_stored_ids_disagree()
+        {
+            var first = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            var second = new ExternalLink { Name = "Metron", ExternalId = "2185" };
+            GivenLinks(first, second);
+            GivenResolved(first, _byId);
+            GivenResolved(second, _other);
+
+            Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+        }
+
+        [Test]
+        public void should_use_title_results_when_stored_ids_are_unknown()
+        {
+            GivenLinks(new ExternalLink { Name = "ComicVine", ExternalId = "1" });
+
+            Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+        }
+
+        [Test]
+        public void should_ignore_path_outside_root_folders()
+        {
+            Lookup(@"C:\etc".AsOsAgnostic()).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+
+            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_ignore_path_escaping_root_folder()
+        {
+            Lookup(@"C:\library\..\etc".AsOsAgnostic()).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+
+            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_read_ids_without_path()
+        {
+            Lookup().Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+
+            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_add_id_match_missing_from_title_results()
+        {
+            var unlisted = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Saga Deluxe" };
+            var link = new ExternalLink { Url = "https://metron.cloud/series/saga-deluxe/" };
+            GivenLinks(link);
+            GivenResolved(link, unlisted);
+
+            Lookup(_folder).Should().Equal("Saga Deluxe", "Saga", "Saga of Tanya", "Saga (2012)");
+        }
+    }
+}

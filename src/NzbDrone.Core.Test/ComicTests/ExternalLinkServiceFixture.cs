@@ -114,6 +114,22 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
+        public void should_find_series_by_url()
+        {
+            var series = new Series { Id = 1, Title = "One Piece" };
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Setup(r => r.FindByUrl("https://myanimelist.net/manga/12345"))
+                .Returns(new ExternalLink { SeriesId = 1, Name = "MyAnimeList", ExternalId = "12345" });
+
+            Mocker.GetMock<ISeriesService>()
+                .Setup(s => s.GetSeries(1))
+                .Returns(series);
+
+            Subject.FindSeriesByUrl("https://myanimelist.net/manga/12345").Should().BeSameAs(series);
+        }
+
+        [Test]
         public void should_return_null_when_external_link_not_found()
         {
             Mocker.GetMock<IExternalLinkRepository>()

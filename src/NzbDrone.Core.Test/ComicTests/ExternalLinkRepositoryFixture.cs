@@ -51,6 +51,21 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
+        public void should_find_by_url()
+        {
+            var result = Subject.FindByUrl("https://anilist.co/manga/67890");
+
+            result.Should().NotBeNull();
+            result.SeriesId.Should().Be(1);
+        }
+
+        [Test]
+        public void should_return_null_for_unknown_url()
+        {
+            Subject.FindByUrl("https://anilist.co/manga/1").Should().BeNull();
+        }
+
+        [Test]
         public void should_return_null_when_name_not_found()
         {
             var result = Subject.FindBySeriesIdAndName(1, "Unknown");

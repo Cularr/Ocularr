@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Comic
         ExternalLink FindByExternalId(string name, string externalId);
 
         Series FindSeriesByExternalId(string name, string externalId);
+        Series FindSeriesByUrl(string url);
         void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks);
     }
 
@@ -72,6 +73,18 @@ namespace NzbDrone.Core.Comic
         public Series FindSeriesByExternalId(string name, string externalId)
         {
             var link = _externalLinkRepository.FindByExternalId(name, externalId);
+
+            if (link == null)
+            {
+                return null;
+            }
+
+            return _seriesService.Value.GetSeries(link.SeriesId);
+        }
+
+        public Series FindSeriesByUrl(string url)
+        {
+            var link = _externalLinkRepository.FindByUrl(url);
 
             if (link == null)
             {
