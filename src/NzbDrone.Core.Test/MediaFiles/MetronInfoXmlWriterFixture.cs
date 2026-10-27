@@ -254,5 +254,18 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             xml.Should().Contain("<Role>Other</Role>");
         }
+
+        [Test]
+        public void should_drop_invalid_xml_characters()
+        {
+            var model = new MetronInfoModel
+            {
+                Stories = [new MetronInfoStory { Title = "Bad\u0008Story" }]
+            };
+
+            var xml = Subject.Write(model);
+
+            xml.Should().Contain(">BadStory</Story>");
+        }
     }
 }
