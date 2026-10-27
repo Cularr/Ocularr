@@ -562,6 +562,12 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("Name").Ascending()
                 .OnColumn("ExternalId").Ascending();
 
+            Create.TableForModel("SourceCredits")
+                .WithColumn("Code").AsString().NotNullable().Unique()
+                .WithColumn("Title").AsString().NotNullable()
+                .WithColumn("Text").AsString().Nullable()
+                .WithColumn("Icon").AsString().Nullable();
+
             Alter.Table("VersionInfo").AlterColumn("AppliedOn").AsDateTimeOffset().Nullable();
         }
 

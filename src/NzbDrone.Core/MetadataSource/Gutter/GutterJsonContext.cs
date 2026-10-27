@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 
@@ -16,6 +17,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
     [JsonSerializable(typeof(WorkBindingResource))]
     [JsonSerializable(typeof(WorkCollectionResource))]
     [JsonSerializable(typeof(WorkReplacementResource))]
+    [JsonSerializable(typeof(List<SourceResource>))]
     [JsonSourceGenerationOptions(
         PropertyNameCaseInsensitive = true,
         PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
