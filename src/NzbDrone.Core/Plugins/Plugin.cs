@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
+using FluentValidation.Results;
 using NzbDrone.Common.Composition;
 using NzbDrone.Core.ThingiProvider;
 
@@ -13,6 +15,9 @@ namespace NzbDrone.Core.Plugins
         string Owner { get; }
         string GithubUrl { get; }
         Type ConfigContract { get; }
+        ProviderMessage Message { get; }
+        ValidationResult Test(IProviderConfig settings);
+        object RequestAction(string action, IDictionary<string, string> query, IProviderConfig settings);
     }
 
     public abstract class Plugin : IPlugin
@@ -21,6 +26,17 @@ namespace NzbDrone.Core.Plugins
         public virtual string Owner => GetFolderKey(GetType().Assembly).Owner;
         public virtual string GithubUrl { get; }
         public virtual Type ConfigContract => typeof(NullConfig);
+        public virtual ProviderMessage Message => null;
+
+        public virtual ValidationResult Test(IProviderConfig settings)
+        {
+            return new ValidationResult();
+        }
+
+        public virtual object RequestAction(string action, IDictionary<string, string> query, IProviderConfig settings)
+        {
+            return null;
+        }
 
         public static PluginKey GetKey(IPlugin plugin)
         {
@@ -52,5 +68,25 @@ namespace NzbDrone.Core.Plugins
         where TSettings : IProviderConfig, new()
     {
         public override Type ConfigContract => typeof(TSettings);
+
+        public sealed override ValidationResult Test(IProviderConfig settings)
+        {
+            return Test((TSettings)settings);
+        }
+
+        public sealed override object RequestAction(string action, IDictionary<string, string> query, IProviderConfig settings)
+        {
+            return RequestAction(action, query, (TSettings)settings);
+        }
+
+        protected virtual ValidationResult Test(TSettings settings)
+        {
+            return new ValidationResult();
+        }
+
+        protected virtual object RequestAction(string action, IDictionary<string, string> query, TSettings settings)
+        {
+            return null;
+        }
     }
 }

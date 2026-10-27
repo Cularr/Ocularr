@@ -96,6 +96,19 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        public void should_install_plugin_from_requested_source()
+        {
+            var definition = new PluginDefinition { Id = 1, Owner = "owner", Name = "Repo", SourceId = 8 };
+
+            Mocker.GetMock<IPluginService>().Setup(s => s.FindDefinition(1)).Returns(definition);
+            Mocker.GetMock<IPluginService>().Setup(s => s.GetSource(definition)).Returns(new PluginSourceDefinition { Id = 8, Name = "owner/Repo main" });
+
+            Subject.Execute(new InstallPluginCommand { PluginId = 1, SourceId = 7, Restart = false });
+
+            Mocker.GetMock<IPluginService>().Verify(s => s.SetSource("owner", "Repo", 7), Times.Once());
+        }
+
+        [Test]
         public void should_not_restart_when_not_requested()
         {
             Subject.Execute(new InstallPluginCommand { SourceId = 7, Restart = false });

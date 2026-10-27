@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Plugins
         public PluginState State { get; set; }
         public InstalledPlugin Active { get; set; }
         public InstalledPlugin Pending { get; set; }
+        public InstalledPlugin Previous { get; set; }
         public bool PendingRemoval { get; set; }
         public bool CanRollback { get; set; }
         public PluginSourceDefinition Source { get; set; }
@@ -56,6 +57,7 @@ namespace NzbDrone.Core.Plugins
                 State = _pluginService.GetState(definition),
                 Active = folder.Active,
                 Pending = folder.Pending,
+                Previous = folder.Previous,
                 PendingRemoval = folder.PendingRemoval,
                 CanRollback = folder.CanRollback,
                 Source = _pluginService.GetSource(definition)

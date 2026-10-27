@@ -74,8 +74,8 @@ namespace NzbDrone.Core.Plugins
         {
             var definition = message switch
             {
-                { PluginId: { } pluginId } => GetPluginSource(pluginId),
                 { SourceId: { } sourceId } => _sourceFactory.Find(sourceId) ?? throw new CommandFailedException($"Plugin source {sourceId} does not exist"),
+                { PluginId: { } pluginId } => GetPluginSource(pluginId),
                 _ => GetOrAddGitHubSource(message.GithubUrl)
             };
 
