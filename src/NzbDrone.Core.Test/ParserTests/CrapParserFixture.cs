@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using FluentAssertions;
 using NUnit.Framework;
@@ -123,6 +123,25 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Volume 12 - Janken Boy is Coming!.cbz")]
         [TestCase("Chapter 12 - The Promise")]
         [TestCase("나루토 1.5권")]
+        [TestCase("작품 2.5 권")]
+        [TestCase("作品 2.5 巻")]
+        [TestCase("작품 제 2.5 권")]
+        [TestCase("제12권")]
+        [TestCase("제14권 솔로 레벨링")]
+        [TestCase("제1화–제551화 (완결)")]
+        [TestCase("[완결] 제12권")]
+        [TestCase("[완결] 제1화–제10화")]
+        [TestCase("제 12권")]
+        [TestCase("[완결] 제 12권")]
+        [TestCase("제 1화–제 551화 (완결)")]
+        [TestCase("제1권-제3권")]
+        [TestCase("第1巻～第3巻")]
+        [TestCase("1권-5권")]
+        [TestCase("나루토 제10.5화-제11화")]
+        [TestCase("나루토 제1화-제10.5화")]
+        [TestCase("ワンピース 第10.5話-11話")]
+        [TestCase("ワンピース 第10.5話-第11話")]
+        [TestCase("나루토 제10.5화-11화")]
         [TestCase("[Group] 나루토 1.25卷")]
         [TestCase("Teen Titans (v1 Annual 01).cbz")]
         [TestCase("Mob Psycho 100 SP01v2.cbz")]

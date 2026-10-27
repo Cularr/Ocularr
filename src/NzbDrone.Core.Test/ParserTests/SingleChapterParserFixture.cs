@@ -151,6 +151,10 @@ namespace NzbDrone.Core.Test.ParserTests
 
         // Korean native markers (권 = volume, 화 = chapter)
         [TestCase("원피스 10권 25화", "원피스", 10, 25)]
+        [TestCase("나루토 1권 제1화", "나루토", 1, 1)]
+        [TestCase("나루토 제1권 제 2화", "나루토", 1, 2)]
+        [TestCase("우주형제1권 제1화", "우주형제", 1, 1)]
+        [TestCase("나루토 제 1 권 제1화", "나루토", 1, 1)]
 
         // Chinese native markers (卷 = volume, 话 = chapter)
         [TestCase("海贼王 第10卷 第25话", "海贼王", 10, 25)]

@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
@@ -308,6 +308,29 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Batman-89 001.cbz", "Batman-89", 1, 0, 0)]
 
         // [TestCase("", "", 0, 0, 0)]
+        [TestCase("작품명 제007화", "작품명", 7, 0, 0)]
+        [TestCase("[Group] 작품 10.5화", "작품", 10.5, 0, 0)]
+        [TestCase("[Group] 作品 10.5話", "作品", 10.5, 0, 0)]
+        [TestCase("[Group] 나루토 01화.v2", "나루토", 1, 0, 0)]
+        [TestCase("[Group] 作品 01話.v2", "作品", 1, 0, 0)]
+        [TestCase("[Group] 작품 10.5화.v2", "작품", 10.5, 0, 0)]
+        [TestCase("우주형제 01화", "우주형제", 1, 0, 0)]
+        [TestCase("우주형제1화", "우주형제", 1, 0, 0)]
+        [TestCase("大正処女御伽話 第1話", "大正処女御伽話", 1, 0, 0)]
+        [TestCase("천일야화 제1화", "천일야화", 1, 0, 0)]
+        [TestCase("천일야화 제 1화", "천일야화", 1, 0, 0)]
+        [TestCase("별의 여행 - 제10.5화", "별의 여행", 10.5, 0, 0)]
+        [TestCase("作品 - 第10.5話", "作品", 10.5, 0, 0)]
+        [TestCase("마귀001화", "마귀", 1, 0, 0)]
+        [TestCase("海贼王1话", "海贼王", 1, 0, 0)]
+        [TestCase("シリーズ 3話", "シリーズ", 3, 0, 0)]
+        [TestCase("[Group] 작품 01화", "작품", 1, 0, 0)]
+        [TestCase("[Group] 作品 01話", "作品", 1, 0, 0)]
+        [TestCase("마린블루스 시즌2-10화", "마린블루스 시즌2", 10, 0, 0)]
+        [TestCase("[Group] 나루토 10.5화 [ABCDEF12]", "나루토", 10.5, 0, 0)]
+        [TestCase("ゴルゴ13-第100話", "ゴルゴ13", 100, 0, 0)]
+        [TestCase("ワンピース 第598話 - 2年後", "ワンピース", 598, 0, 0)]
+        [TestCase("[Group] ワンピース 第598話 - 2年後", "ワンピース", 598, 0, 0)]
         public void should_parse_absolute_numbers(string postTitle, string title, decimal absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -317,6 +340,16 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers.SingleOrDefault().Should().Be(chapterNumber);
             result.SeriesTitle.Should().Be(title);
             result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("[Group] 작품 10화 [ABCDEF12]", "ABCDEF12")]
+        [TestCase("[Group] 作品 10話 [ABCDEF12]", "ABCDEF12")]
+        [TestCase("[Group] 나루토 10화 [abcdef12]", "abcdef12")]
+        [TestCase("[Group] 나루토 01화-10화 [ABCDEF12]", "ABCDEF12")]
+        [TestCase("나루토 01~10 [ABCDEF12]", "ABCDEF12")]
+        public void should_keep_hash_after_native_chapter(string postTitle, string hash)
+        {
+            Parser.Parser.ParseTitle(postTitle).ReleaseHash.Should().Be(hash);
         }
 
         [TestCase("[DeadFish] Another Sequential Show - 01 - Special [Retail][ScanHD]", "Another Sequential Show", 1)]
@@ -419,6 +452,34 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Série Chapitres 1 à 12 (Digital)", "Série", 1, 12)]
         [TestCase("Serie Kapitel 1 bis 12 (Digital)", "Serie", 1, 12)]
         [TestCase("シリーズ 第1-12話 (Digital)", "シリーズ", 1, 12)]
+
+        [TestCase("마귀 001~100화", "마귀", 1, 100)]
+        [TestCase("作品 001~100話", "作品", 1, 100)]
+        [TestCase("作品 001~100话", "作品", 1, 100)]
+        [TestCase("作品 第1話～第10話", "作品", 1, 10)]
+        [TestCase("作品 第1话～第10话", "作品", 1, 10)]
+        [TestCase("마귀 제1화～제10화", "마귀", 1, 10)]
+        [TestCase("그린월드 Z 번역본 1-112화 [완결] 720px", "그린월드 Z 번역본", 1, 112)]
+        [TestCase("Series Season 2 Part 3 10-12화", "Series Season 2 Part 3", 10, 12)]
+        [TestCase("Series Chapter 1 - Chapter 100", "Series", 1, 100)]
+        [TestCase("Série Chapitre 1 - Chapitre 12", "Série", 1, 12)]
+        [TestCase("Serie Kapitel 1 - Kapitel 12", "Serie", 1, 12)]
+        [TestCase("Serie Capítulo 1 - Capítulo 12", "Serie", 1, 12)]
+        [TestCase("황천의 츠가이 1~10", "황천의 츠가이", 1, 10)]
+        [TestCase("作品 1~10", "作品", 1, 10)]
+        [TestCase("作品 1話-10話", "作品", 1, 10)]
+        [TestCase("作品 1话 - 10话", "作品", 1, 10)]
+        [TestCase("마귀 1화-10화", "마귀", 1, 10)]
+        [TestCase("마귀1화-10화", "마귀", 1, 10)]
+        [TestCase("나루토 제 1화-10화", "나루토", 1, 10)]
+        [TestCase("우주형제1화-10화", "우주형제", 1, 10)]
+        [TestCase("나루토 1화-제10화", "나루토", 1, 10)]
+        [TestCase("나루토 1-제10화", "나루토", 1, 10)]
+        [TestCase("作品 1-第10話", "作品", 1, 10)]
+        [TestCase("作品 1話-第10話", "作品", 1, 10)]
+        [TestCase("作品 第1話-10話", "作品", 1, 10)]
+        [TestCase("作品 第1話 — 10話", "作品", 1, 10)]
+        [TestCase("작품 제1화-10화", "작품", 1, 10)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
