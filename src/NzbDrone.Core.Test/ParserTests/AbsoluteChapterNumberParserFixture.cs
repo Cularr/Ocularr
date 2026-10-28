@@ -329,6 +329,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("ゴルゴ13-第100話", "ゴルゴ13", 100, 0, 0)]
         [TestCase("ワンピース 第598話 - 2年後", "ワンピース", 598, 0, 0)]
         [TestCase("[Group] ワンピース 第598話 - 2年後", "ワンピース", 598, 0, 0)]
+        [TestCase("Title Ep 5 - Kapitel 3", "Title Ep 5", 3, 0, 0)]
+        [TestCase("Title Ep 5 - Chapitre 3", "Title Ep 5", 3, 0, 0)]
+        [TestCase("Title Episode 12 - Capitulo 4", "Title Episode 12", 4, 0, 0)]
         public void should_parse_absolute_numbers(string postTitle, string title, decimal absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
