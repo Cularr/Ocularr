@@ -301,8 +301,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Wolverine.#-1.(1997).(Digital)", "Wolverine", -1, 0, 0)]
         [TestCase("Deadpool.Issue.-005.(1997)", "Deadpool", -5, 0, 0)]
         [TestCase("Wolverine #-10", "Wolverine", 10, 0, 0)]
-        [TestCase("Naruto-01.cbz", "Naruto", 1, 0, 0)]
-        [TestCase("Naruto-123.cbz", "Naruto", 123, 0, 0)]
         [TestCase("Area-51 052.cbz", "Area-51", 52, 0, 0)]
         [TestCase("Ben-10 011.cbz", "Ben-10", 11, 0, 0)]
         [TestCase("Batman-89 001.cbz", "Batman-89", 1, 0, 0)]

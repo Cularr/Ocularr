@@ -76,5 +76,17 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeriesTitle.Should().Be("Series Title");
             result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).Should().Equal(1m);
         }
+
+        [TestCase("Series Title Ch. 001.HQ (2020).cbz", 1)]
+        [TestCase("Series Title Chapter 001.HQ (2020).cbz", 1)]
+        [TestCase("Series Title Ch. 012.LQ.cbz", 12)]
+        public void should_parse_spaced_chapter_with_quality_suffix(string postTitle, int chapter)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.SeriesTitle.Should().Be("Series Title");
+            result.IssueLabel.Should().BeNull();
+            result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).Should().Equal((decimal)chapter);
+        }
     }
 }
