@@ -19,6 +19,14 @@ namespace NzbDrone.Core.Parser
     {
         private const int TO_ABSOLUTE_THRESHOLD = 100;
         private const int MAX_CHAPTER_RANGE = 1000;
+
+        // Chapter prefix pieces shared by the chapter word and episode rules
+        private const string ChapterPrefixTitle = @"^(?<title>.+?)(?:[-_. ]+-)?[-_. ]+";
+        private const string ChapterPrefixWords = @"Chapitres?\.?[-_. ]?|Ch(?:ap(?:ters?)?)?\.?[-_. ]?|Cap(?:[íi]tulo|\.)[-_. ]?|Kap(?:itel|\.)[-_. ]?|c\.?";
+        private const string ChapterPrefixEpisode = @"Ep(?:isode)?\.?[-_. ]*(?!\d+(?:\.\d+)?(?:[ _]-[ _]\d|(?![\d.]).*?(?:(?<![a-z])(?:V(?:ol(?:ume)?)?|Ch(?:ap(?:ters?)?)?|c)\.?[-_ ]?\d+(?![a-z])|#[ ]?\d)))";
+        private const string ChapterPrefixNumber = @"(?<absolutechapter>(?<!\d)\d{1,4}(?:\.\d{1,2})?)";
+        private const string ChapterPrefixRange = @"(?:(?:[_. ]*[-–—~][_. ]*|[_. ]+(?:à|bis)[_. ]+)(?:(?:Chapitres?|Ch(?:ap(?:ters?)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?[_. ]?)?(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?(?:v\d)?";
+        private const string ChapterPrefixEnd = @"(?=[-_. ]*(?:$|[(\[]|-[-_. ]|[–—](?![_. ]*\d)|\.(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![a-z0-9])|\.[a-z0-9]{2,4}$))";
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
 
         private static readonly Regex[] ReportTitleRegex =
@@ -176,6 +184,7 @@ namespace NzbDrone.Core.Parser
             AnimeRangeEpRegex(),
             AnimeTitleAbsoluteE66Regex(),
             ChapterPrefixAbsoluteRegex(),
+            EpisodePrefixAbsoluteRegex(),
             AnimeTitleChapterAbsoluteRegex(),
             AnimeRange1to10Regex(),
             AnimeTitleChapitreAbsoluteRegex(),
@@ -1267,6 +1276,11 @@ namespace NzbDrone.Core.Parser
         {
             var explicitChapter = ChapterPrefixAbsoluteRegex().Match(title);
 
+            if (!explicitChapter.Success)
+            {
+                explicitChapter = EpisodePrefixAbsoluteRegex().Match(title);
+            }
+
             foreach (Match match in matchCollection)
             {
                 var numbers = match.Groups["chapter"].Captures
@@ -1811,8 +1825,11 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]*)?(?<title>.+?)[-_. ]+V(?:ol(?:ume)?)?\.?[-_ ]?(?<volume>0*\d{1,3})(?!\d|\.\d)[ ]+-[ ]+(?=[1-9]\d*(?:st|nd|rd|th)?[ ]+\p{L}|(?:19|20)\d{2}[-–—](?:19|20)\d{2}(?=$|[ (\[]))(?!.*?(?:\b(?:Ch(?:ap(?:ters?)?)?|c|Issue)\.?[ ]?\d|#[ ]?\d))", RegexOptions.IgnoreCase)]
         public static partial Regex VolumeNumberedSubtitleRegex();
 
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+-)?[-_. ]+(?:Chapitres?\.?[-_. ]?|Ch(?:ap(?:ters?)?)?\.?[-_. ]?|Ep(?:isode)?\.?[-_. ]*(?!\d+(?:\.\d+)?(?:[ _]-[ _]\d|(?![\d.]).*?(?:(?<![a-z])(?:V(?:ol(?:ume)?)?|Ch(?:ap(?:ters?)?)?|c)\.?[-_ ]?\d+(?![a-z])|#[ ]?\d)))|Cap(?:[íi]tulo|\.)[-_. ]?|Kap(?:itel|\.)[-_. ]?|c\.?)(?<absolutechapter>(?<!\d)\d{1,4}(?:\.\d{1,2})?)(?:(?:[_. ]*[-–—~][_. ]*|[_. ]+(?:à|bis)[_. ]+)(?:(?:Chapitres?|Ch(?:ap(?:ters?)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?[_. ]?)?(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?(?:v\d)?(?=[-_. ]*(?:$|[(\[]|-[-_. ]|[–—](?![_. ]*\d)|\.(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![a-z0-9])|\.[a-z0-9]{2,4}$))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(ChapterPrefixTitle + "(?:" + ChapterPrefixWords + ")" + ChapterPrefixNumber + ChapterPrefixRange + ChapterPrefixEnd, RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChapterPrefixAbsoluteRegex();
+
+        [GeneratedRegex(ChapterPrefixTitle + "(?:" + ChapterPrefixEpisode + ")" + ChapterPrefixNumber + ChapterPrefixRange + ChapterPrefixEnd, RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        public static partial Regex EpisodePrefixAbsoluteRegex();
 
         [GeneratedRegex(@"^\.\d{1,2}(?=$|[ _\[(]|v\d|\.(?!\d)|-|[–—~])", RegexOptions.IgnoreCase)]
         private static partial Regex DecimalSuffixRegex();
