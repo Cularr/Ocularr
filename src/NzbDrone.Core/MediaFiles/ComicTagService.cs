@@ -44,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IWorkService _workService;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -56,6 +57,7 @@ namespace NzbDrone.Core.MediaFiles
             IMediaFileService mediaFileService,
             IWorkService workService,
             IDiskProvider diskProvider,
+            IComicFileInfoReader comicFileInfoReader,
             IEventAggregator eventAggregator,
             Logger logger)
         {
@@ -67,6 +69,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _workService = workService;
             _diskProvider = diskProvider;
+            _comicFileInfoReader = comicFileInfoReader;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -189,6 +192,11 @@ namespace NzbDrone.Core.MediaFiles
                 _comicArchiveService.WriteMetadata(path, writeComicInfo ? targetTags : null, writeMetronInfo ? targetMetronInfo : null);
 
                 workFile.Size = _diskProvider.GetMediaSize(path);
+
+                if (_configService.EnableMediaInfo)
+                {
+                    workFile.MediaInfo = _comicFileInfoReader.GetComicInfo(path) ?? workFile.MediaInfo;
+                }
 
                 if (workFile.Id > 0)
                 {

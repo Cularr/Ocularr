@@ -605,5 +605,53 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IComicArchiveService>().Verify(v => v.WriteMetadata(_file.Path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Series.Status == "Completed" && m.Series.StartYear == 1970 && m.Series.EndYear == 1975 && m.Series.Summary == "Old summary")), Times.Once());
         }
+
+        [Test]
+        public void should_refresh_media_info_after_writing_tags()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
+            Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.GetComicInfo(_file.Path)).Returns(new ComicMediaInfoModel { Title = "Written" });
+
+            Subject.WriteTags(_file, false);
+
+            _file.MediaInfo.Title.Should().Be("Written");
+        }
+
+        [Test]
+        public void should_refresh_media_info_from_library_path_while_importing()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            var libraryPath = _file.Path;
+            _file.Series.Value.Path = Path.GetDirectoryName(libraryPath);
+            _file.RelativePath = Path.GetFileName(libraryPath);
+            _file.Path = @"C:\downloads\Chapter 1.cbz".AsOsAgnostic();
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(libraryPath), Times.Once());
+        }
+
+        [Test]
+        public void should_not_refresh_media_info_when_disabled()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, null);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_refresh_media_info_when_tags_are_current()
+        {
+            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
+        }
     }
 }
