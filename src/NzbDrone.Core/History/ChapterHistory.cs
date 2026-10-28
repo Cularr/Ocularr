@@ -44,6 +44,7 @@ namespace NzbDrone.Core.History
         DownloadFailed = 4,
         WorkFileDeleted = 5,
         WorkFileRenamed = 6,
-        DownloadIgnored = 7
+        DownloadIgnored = 7,
+        WorkFileRetagged = 8
     }
 }
