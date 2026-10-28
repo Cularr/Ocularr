@@ -1,13 +1,17 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Parser.Model;
@@ -16,6 +20,7 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Qualities;
 using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.HistoryTests
 {
@@ -71,6 +76,76 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localWork.Path))));
+        }
+
+        private List<ChapterHistory> GivenRetagged(Dictionary<string, Tuple<string, string>> diff)
+        {
+            var series = Builder<Series>.CreateNew().With(s => s.Id = 3).With(s => s.Path = @"C:\Comics\Series".AsOsAgnostic()).Build();
+            var works = Builder<Work>.CreateListOfSize(2).Build().ToList();
+            var workFile = Builder<WorkFile>.CreateNew()
+                                            .With(f => f.SeriesId = 3)
+                                            .With(f => f.RelativePath = "Series v01.cbz")
+                                            .With(f => f.ReleaseGroup = "Group")
+                                            .With(f => f.Quality = new QualityModel(Quality.RetailMQ))
+                                            .With(f => f.Languages = new List<Language> { Language.English })
+                                            .With(f => f.Works = works)
+                                            .Build();
+
+            var inserted = new List<ChapterHistory>();
+            Mocker.GetMock<IHistoryRepository>()
+                  .Setup(s => s.Insert(It.IsAny<ChapterHistory>()))
+                  .Callback<ChapterHistory>(inserted.Add);
+
+            Subject.Handle(new WorkFileRetaggedEvent(series, workFile, diff, true));
+
+            return inserted;
+        }
+
+        [Test]
+        public void should_record_retag_for_every_work_of_the_file()
+        {
+            var inserted = GivenRetagged(new Dictionary<string, Tuple<string, string>> { { "Series", Tuple.Create("Old", "New") } });
+
+            inserted.Should().HaveCount(2);
+            inserted.Select(h => h.WorkId).Should().BeEquivalentTo(new[] { 1, 2 });
+            inserted.Should().OnlyContain(h => h.EventType == ChapterHistoryEventType.WorkFileRetagged &&
+                                               h.SeriesId == 3 &&
+                                               h.SourceTitle == Path.Combine(@"C:\Comics\Series".AsOsAgnostic(), "Series v01.cbz") &&
+                                               h.Quality.Quality == Quality.RetailMQ &&
+                                               h.Languages.Contains(Language.English) &&
+                                               h.DownloadId == null);
+        }
+
+        [Test]
+        public void should_record_retag_diff()
+        {
+            var inserted = GivenRetagged(new Dictionary<string, Tuple<string, string>> { { "Series", Tuple.Create("Old", "New") } });
+
+            inserted[0].Data["TagsScrubbed"].Should().Be("True");
+            inserted[0].Data["ReleaseGroup"].Should().Be("Group");
+            var diff = STJson.Deserialize<List<Dictionary<string, string>>>(inserted[0].Data["Diff"]);
+
+            diff.Should().ContainSingle();
+            diff[0].Should().Equal(new Dictionary<string, string> { { "field", "Series" }, { "oldValue", "Old" }, { "newValue", "New" } });
+        }
+
+        [Test]
+        public void should_leave_out_missing_old_value_of_retag_diff()
+        {
+            var inserted = GivenRetagged(new Dictionary<string, Tuple<string, string>> { { "Title", Tuple.Create<string, string>(null, "New") } });
+
+            var diff = STJson.Deserialize<List<Dictionary<string, string>>>(inserted[0].Data["Diff"]);
+
+            diff[0].Should().Equal(new Dictionary<string, string> { { "field", "Title" }, { "newValue", "New" } });
+        }
+
+        [Test]
+        public void should_record_retag_without_changed_fields()
+        {
+            var inserted = GivenRetagged(new Dictionary<string, Tuple<string, string>>());
+
+            inserted.Should().HaveCount(2);
+            STJson.Deserialize<List<Dictionary<string, string>>>(inserted[0].Data["Diff"]).Should().BeEmpty();
         }
     }
 }

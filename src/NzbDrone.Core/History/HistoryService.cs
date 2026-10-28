@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Download;
@@ -38,6 +39,7 @@ namespace NzbDrone.Core.History
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<WorkFileDeletedEvent>,
                                   IHandle<WorkFileRenamedEvent>,
+                                  IHandle<WorkFileRetaggedEvent>,
                                   IHandle<SeriesDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
@@ -336,6 +338,36 @@ namespace NzbDrone.Core.History
                 history.Data.Add("Size", message.WorkFile.Size.ToString());
                 history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
                 history.Data.Add("ReleaseType", message.WorkFile.ReleaseType.ToString());
+
+                _historyRepository.Insert(history);
+            }
+        }
+
+        public void Handle(WorkFileRetaggedEvent message)
+        {
+            var path = Path.Combine(message.Series.Path, message.WorkFile.RelativePath);
+
+            foreach (var chapter in message.WorkFile.Works.Value)
+            {
+                var history = new ChapterHistory
+                {
+                    EventType = ChapterHistoryEventType.WorkFileRetagged,
+                    Date = DateTime.UtcNow,
+                    Quality = message.WorkFile.Quality,
+                    SourceTitle = path,
+                    SeriesId = message.WorkFile.SeriesId,
+                    WorkId = chapter.Id,
+                    Languages = message.WorkFile.Languages
+                };
+
+                history.Data.Add("TagsScrubbed", message.Scrubbed.ToString());
+                history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
+                history.Data.Add("Diff", STJson.ToJson(message.Diff.Select(x => new
+                {
+                    Field = x.Key,
+                    OldValue = x.Value.Item1,
+                    NewValue = x.Value.Item2
+                })));
 
                 _historyRepository.Insert(history);
             }

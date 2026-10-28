@@ -79,6 +79,8 @@ function SeriesHistoryRow({
         return 'Episode File Deleted';
       case 'episodeFileRenamed':
         return 'Episode File Renamed';
+      case 'workFileRetagged':
+        return 'Work File Retagged';
       default:
         return 'Unknown';
     }
