@@ -1,13 +1,16 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.HistoryTests
 {
@@ -156,6 +159,47 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);
+        }
+
+        private void GivenPagedHistory()
+        {
+            var series = Db.Insert(new Series { Title = "Paged", CleanTitle = "paged", SortTitle = "paged", TitleSlug = "paged", Path = "/series/paged", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });
+            var works = Enumerable.Range(1, 3)
+                                  .Select(n => Db.Insert(new Work { SeriesId = series.Id, ForeignWorkId = Guid.NewGuid(), Number = n, Title = $"c{n}", Monitored = true }))
+                                  .ToList();
+
+            void Add(int seriesId, int workId, Quality quality, Language language) => Db.Insert(new ChapterHistory
+            {
+                SeriesId = seriesId,
+                WorkId = workId,
+                SourceTitle = "test",
+                Date = DateTime.UtcNow,
+                Quality = new QualityModel(quality),
+                EventType = ChapterHistoryEventType.Grabbed,
+                Languages = new List<Language> { language }
+            });
+
+            Add(series.Id, works[0].Id, Quality.ScanMQ, Language.English);
+            Add(series.Id, works[1].Id, Quality.HybridHQ, Language.English);
+            Add(series.Id, works[2].Id, Quality.ScanMQ, Language.French);
+            Add(series.Id, 999, Quality.ScanMQ, Language.English);
+            Add(999, works[0].Id, Quality.ScanMQ, Language.English);
+        }
+
+        [TestCase(null, null, "date", 3)]
+        [TestCase(new[] { 2 }, null, "date", 1)]
+        [TestCase(null, new[] { 32 }, "date", 2)]
+        [TestCase(null, null, "quality", 3)]
+        public void should_count_paged_history(int[] languages, int[] qualities, string sortKey, int expected)
+        {
+            GivenPagedHistory();
+
+            var spec = new PagingSpec<ChapterHistory> { Page = 1, PageSize = 1, SortKey = sortKey, SortDirection = SortDirection.Descending };
+
+            var result = Subject.GetPaged(spec, languages, qualities);
+
+            result.TotalRecords.Should().Be(expected);
+            result.Records.Should().HaveCount(1);
         }
     }
 }

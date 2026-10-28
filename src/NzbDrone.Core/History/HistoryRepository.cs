@@ -161,18 +161,33 @@ namespace NzbDrone.Core.History
             var customSortExpression = sortingByQuality ? "COALESCE(\"r\".\"Score\", -1)" : null;
 
             pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
-
-            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(ChapterHistory)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(CountBuilder(languages, qualities).SelectCount(), pagingSpec);
 
             return pagingSpec;
         }
 
-        private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
+        private SqlBuilder CountBuilder(int[] languages, int[] qualities)
         {
             var builder = Builder()
                 .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
                 .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id);
+
+            if (languages is { Length: > 0 })
+            {
+                builder.Where($"({BuildLanguageWhereClause(languages)})");
+            }
+
+            if (qualities is { Length: > 0 })
+            {
+                builder.Where($"({BuildQualityWhereClause(qualities)})");
+            }
+
+            return builder;
+        }
+
+        private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
+        {
+            var builder = CountBuilder(languages, qualities);
 
             if (joinQualityRanks)
             {
@@ -184,16 +199,6 @@ namespace NzbDrone.Core.History
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
                     $"ON \"r\".\"ProfileId\" = \"Series\".\"QualityProfileId\" " +
                     $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
-            }
-
-            if (languages is { Length: > 0 })
-            {
-                builder.Where($"({BuildLanguageWhereClause(languages)})");
-            }
-
-            if (qualities is { Length: > 0 })
-            {
-                builder.Where($"({BuildQualityWhereClause(qualities)})");
             }
 
             return builder;
