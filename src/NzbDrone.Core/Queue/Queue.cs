@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Queue
     {
         public Series Series { get; set; }
 
-        public int? VolumeNumber { get; set; }
+        public List<int> VolumeWorkIds { get; set; } = [];
 
         public List<Work> Works { get; set; }
         public List<Language> Languages { get; set; }

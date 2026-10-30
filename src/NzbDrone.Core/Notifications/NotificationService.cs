@@ -11,6 +11,7 @@ using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Update.History.Events;
@@ -64,6 +65,11 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title} [{qualityString}]";
             }
 
+            if (chapters.Where(c => c.VolumeNumber.HasValue).Select(c => c.VolumeNumber.Value).Distinct().Count() > 1)
+            {
+                return GetFullVolumeMessage(series, chapters, quality);
+            }
+
             var chapterNumbers = WorkNumberFormatter.Format(chapters);
 
             var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
@@ -71,11 +77,12 @@ namespace NzbDrone.Core.Notifications
             return $"{series.Title} - {chapterNumbers} - {chapterTitles} [{qualityString}]";
         }
 
-        private string GetFullVolumeMessage(Series series, int volumeNumber, QualityModel quality)
+        private string GetFullVolumeMessage(Series series, List<Work> chapters, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
+            var volumeNumbers = chapters.Where(c => c.VolumeNumber.HasValue).Select(c => c.VolumeNumber.Value).ToList();
 
-            return $"{series.Title} - Volume {volumeNumber} [{qualityString}]";
+            return $"{series.Title} - {VolumeNumbersFormatter.Format(volumeNumbers.Any() ? volumeNumbers : [0])} [{qualityString}]";
         }
 
         private string GetQualityString(Series series, QualityModel quality)
@@ -228,7 +235,7 @@ namespace NzbDrone.Core.Notifications
             var downloadMessage = new ImportCompleteMessage
             {
                 Message = parsedWorkInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber ?? 0, parsedWorkInfo.Quality)
+                    ? GetFullVolumeMessage(series, chapters, parsedWorkInfo.Quality)
                     : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
                 Works = chapters,
@@ -272,7 +279,7 @@ namespace NzbDrone.Core.Notifications
             var downloadMessage = new ImportCompleteMessage
             {
                 Message = parsedWorkInfo.FullVolume
-                    ? GetFullVolumeMessage(series, chapters.First().VolumeNumber ?? 0, parsedWorkInfo.Quality)
+                    ? GetFullVolumeMessage(series, chapters, parsedWorkInfo.Quality)
                     : GetMessage(series, chapters, parsedWorkInfo.Quality),
                 Series = series,
                 Works = chapters,

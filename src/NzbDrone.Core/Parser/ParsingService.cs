@@ -90,8 +90,10 @@ namespace NzbDrone.Core.Parser
                     .Where(w => w != null)
                     .ToList();
 
-                var works = GetOmnibus(seriesWorks, series, parsedWorkInfo, volumes) ??
-                            (volumes.Count == parsedWorkInfo.VolumeNumbers.Count ? volumes : new List<Work>());
+                var works = (GetOmnibus(seriesWorks, series, parsedWorkInfo, volumes) ??
+                             (volumes.Count == parsedWorkInfo.VolumeNumbers.Count ? volumes : new List<Work>()))
+                    .DistinctBy(w => w.Id)
+                    .ToList();
 
                 if (works.Any() && parsedWorkInfo.PackChapterNumbers.Any())
                 {

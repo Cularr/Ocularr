@@ -10,6 +10,7 @@ using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications.Discord.Payloads;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Works;
 
@@ -722,6 +723,13 @@ namespace NzbDrone.Core.Notifications.Discord
                 var chapter = chapters.First();
 
                 return $"{series.Title} - {chapter.ReleaseDate} - {chapter.Title}".Replace("`", "\\`");
+            }
+
+            var volumeNumbers = chapters.Where(c => c.VolumeNumber.HasValue).Select(c => c.VolumeNumber.Value).Distinct().Order().ToList();
+
+            if (volumeNumbers.Count > 1)
+            {
+                return $"{series.Title} - {VolumeNumbersFormatter.Format(volumeNumbers)}".Replace("`", "\\`");
             }
 
             var chapterNumbers = WorkNumberFormatter.Format(chapters);

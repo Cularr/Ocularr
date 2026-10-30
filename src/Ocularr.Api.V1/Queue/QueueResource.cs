@@ -14,7 +14,7 @@ namespace Ocularr.Api.V1.Queue
     {
         public int? SeriesId { get; set; }
         public IEnumerable<int> WorkIds { get; set; } = [];
-        public List<int> VolumeNumbers { get; set; } = [];
+        public List<int> VolumeWorkIds { get; set; } = [];
         public SeriesResource? Series { get; set; }
         public List<WorkResource>? Works { get; set; }
         public List<Language> Languages { get; set; } = [];
@@ -54,7 +54,7 @@ namespace Ocularr.Api.V1.Queue
                 Id = model.Id,
                 SeriesId = model.Series?.Id,
                 WorkIds = model.Works?.Select(e => e.Id).ToList() ?? [],
-                VolumeNumbers = model.VolumeNumber.HasValue ? [model.VolumeNumber.Value] : [],
+                VolumeWorkIds = model.VolumeWorkIds,
                 Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
                 Works = includeWorks ? model.Works?.ToResource() : null,
                 Languages = model.Languages,
