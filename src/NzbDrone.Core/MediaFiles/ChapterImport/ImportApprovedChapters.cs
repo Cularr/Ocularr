@@ -274,6 +274,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                     importResults.Add(new ImportResult(importDecision, "Failed to import chapter, unable to move existing file to the Recycle Bin."));
                 }
+                catch (UnauthorizedAccessException e)
+                {
+                    _logger.Warn(e, "Couldn't import chapter " + localWork);
+                    _eventAggregator.PublishEvent(new ChapterImportFailedEvent(e, localWork, newDownload, downloadClientItem));
+
+                    importResults.Add(new ImportResult(importDecision, "Failed to import chapter due to permission issues.", e.Message));
+                }
                 catch (Exception e)
                 {
                     _logger.Warn(e, "Couldn't import chapter " + localWork);
