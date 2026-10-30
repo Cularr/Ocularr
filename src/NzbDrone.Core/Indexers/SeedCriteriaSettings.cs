@@ -61,16 +61,16 @@ namespace NzbDrone.Core.Indexers
         [FieldDefinition(0, Type = FieldType.Number, Label = "IndexerSettingsSeedRatio", HelpText = "IndexerSettingsSeedRatioHelpText")]
         public double? SeedRatio { get; set; }
 
-        [FieldDefinition(1, Type = FieldType.Number, Label = "IndexerSettingsSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeedTimeHelpText", Advanced = true)]
+        [FieldDefinition(1, Type = FieldType.Number, Label = "IndexerSettingsSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeedTimeHelpText")]
         public int? SeedTime { get; set; }
 
-        [FieldDefinition(2, Type = FieldType.Select, Label = "IndexerSettingsVolumePackSeedGoal", SelectOptions = typeof(VolumePackSeedGoal), HelpText = "IndexerSettingsVolumePackSeedGoalHelpText", Advanced = true)]
+        [FieldDefinition(2, Type = FieldType.Select, Label = "IndexerSettingsVolumePackSeedGoal", SelectOptions = typeof(VolumePackSeedGoal), HelpText = "IndexerSettingsVolumePackSeedGoalHelpText")]
         public int VolumePackSeedGoal { get; set; }
 
-        [FieldDefinition(3, Type = FieldType.Number, Label = "IndexerSettingsVolumePackSeedRatio", HelpText = "IndexerSettingsVolumePackSeedRatioHelpText", Advanced = true)]
+        [FieldDefinition(3, Type = FieldType.Number, Label = "IndexerSettingsVolumePackSeedRatio", HelpText = "IndexerSettingsVolumePackSeedRatioHelpText")]
         public double? VolumePackSeedRatio { get; set; }
 
-        [FieldDefinition(4, Type = FieldType.Number, Label = "IndexerSettingsVolumePackSeedTime", Unit = "minutes", HelpText = "IndexerSettingsVolumePackSeedTimeHelpText", Advanced = true)]
+        [FieldDefinition(4, Type = FieldType.Number, Label = "IndexerSettingsVolumePackSeedTime", Unit = "minutes", HelpText = "IndexerSettingsVolumePackSeedTimeHelpText")]
         public int? VolumePackSeedTime { get; set; }
     }
 }

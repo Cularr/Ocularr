@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Notifications
         [FieldDefinition(2, Label = "UseSsl", Type = FieldType.Checkbox, HelpText = "NotificationsSettingsUseSslHelpText")]
         public bool UseSsl { get; set; }
 
-        [FieldDefinition(3, Label = "UrlBase", Type = FieldType.Textbox, Advanced = true, HelpText = "ConnectionSettingsUrlBaseHelpText")]
+        [FieldDefinition(3, Label = "UrlBase", Type = FieldType.Textbox, HelpText = "ConnectionSettingsUrlBaseHelpText")]
         public string UrlBase { get; set; }
 
         [FieldDefinition(4, Label = "ApiKey", Privacy = PrivacyLevel.ApiKey, HelpText = "NotificationsLibraryScanSettingsApiKeyHelpText")]

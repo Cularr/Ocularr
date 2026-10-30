@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Notifications.Kavita
         {
         }
 
-        [FieldDefinition(7, Label = "NotificationsSettingsUpdateMapPathsFrom", HelpText = "NotificationsSettingsUpdateMapPathsFromSeriesHelpText", Type = FieldType.Textbox, Advanced = true)]
+        [FieldDefinition(7, Label = "NotificationsSettingsUpdateMapPathsFrom", HelpText = "NotificationsSettingsUpdateMapPathsFromSeriesHelpText", Type = FieldType.Textbox)]
         [FieldToken(TokenField.HelpText, "NotificationsSettingsUpdateMapPathsFrom", "serviceName", "Kavita")]
         [FieldToken(TokenField.HelpText, "UseSsl", "serviceName", "Kavita")]
         [FieldToken(TokenField.HelpText, "UrlBase", "connectionName", "Kavita")]
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Kavita
         [FieldToken(TokenField.HelpText, "NotificationsSettingsUpdateLibrary", "serviceName", "Kavita")]
         public string MapFrom { get; set; }
 
-        [FieldDefinition(8, Label = "NotificationsSettingsUpdateMapPathsTo", HelpText = "NotificationsSettingsUpdateMapPathsToSeriesHelpText", Type = FieldType.Textbox, Advanced = true)]
+        [FieldDefinition(8, Label = "NotificationsSettingsUpdateMapPathsTo", HelpText = "NotificationsSettingsUpdateMapPathsToSeriesHelpText", Type = FieldType.Textbox)]
         [FieldToken(TokenField.HelpText, "NotificationsSettingsUpdateMapPathsTo", "serviceName", "Kavita")]
         public string MapTo { get; set; }
 
