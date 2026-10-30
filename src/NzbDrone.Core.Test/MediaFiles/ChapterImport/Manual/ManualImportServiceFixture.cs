@@ -23,7 +23,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 {
     [TestFixture]
-    public class ManualImportServiceFixture : CoreTest<ManualImportService>
+    public partial class ManualImportServiceFixture : CoreTest<ManualImportService>
     {
         private Series _series;
 

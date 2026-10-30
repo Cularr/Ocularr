@@ -13,6 +13,9 @@ namespace NzbDrone.Core.Parser.Model
         MultiChapter = 2,
 
         [FieldOption(label: "Volume Pack")]
-        VolumePack = 3
+        VolumePack = 3,
+
+        [FieldOption(label: "Multi-Volume Pack")]
+        MultiVolumePack = 4
     }
 }

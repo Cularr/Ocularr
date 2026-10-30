@@ -207,7 +207,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 localWork.IndexerFlags = (IndexerFlags)indexerFlags;
                 localWork.ReleaseType = releaseType;
 
-                return MapItem(_importDecisionMaker.GetDecision(localWork, downloadClientItem), rootFolder, downloadId, null);
+                var decision = _importDecisionMaker.GetDecision(localWork, downloadClientItem);
+
+                // The user picked the chapters, so the volume no longer has to come from the file name
+                var rejections = decision.Rejections.Where(r => r.Reason != ImportRejectionReason.MultiVolume).ToArray();
+
+                return MapItem(new ImportDecision(localWork, rejections), rootFolder, downloadId, null);
             }
 
             // This case will happen if the user selected a volume, but didn't select the chapters in the volume then changed the language or quality.

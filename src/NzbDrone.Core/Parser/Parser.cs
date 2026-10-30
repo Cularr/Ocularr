@@ -451,6 +451,30 @@ namespace NzbDrone.Core.Parser
             return simpleTitle;
         }
 
+        public static int? ParseVolumeFolder(string folderName)
+        {
+            if (folderName.IndexOfAny(['+', '＋', '&']) >= 0)
+            {
+                return null;
+            }
+
+            var volumeMatch = VolumeFolderRegex().Match(folderName);
+
+            if (volumeMatch.Success && volumeMatch.Groups["volume"].Success)
+            {
+                return ParseNumber(volumeMatch.Groups["volume"].Value);
+            }
+
+            var folderInfo = ParseTitle(folderName);
+
+            if (folderInfo is { FullVolume: true, VolumeNumbers.Count: 1, PackChapterNumbers.Length: 0 })
+            {
+                return folderInfo.VolumeNumbers.First();
+            }
+
+            return null;
+        }
+
         public static ParsedWorkInfo ParseTitle(string title)
         {
             try
