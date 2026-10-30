@@ -34,7 +34,7 @@ namespace NzbDrone.Core.History
 
         public ChapterHistory MostRecentForWork(int workId)
         {
-            return Query(h => h.WorkId == workId).MaxBy(h => h.Date);
+            return Query(h => h.WorkId == workId && h.EventType != ChapterHistoryEventType.WorkFileRetagged).MaxBy(h => h.Date);
         }
 
         public List<ChapterHistory> FindByWorkId(int workId)
