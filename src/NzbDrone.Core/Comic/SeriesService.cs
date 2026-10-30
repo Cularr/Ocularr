@@ -124,11 +124,11 @@ namespace NzbDrone.Core.Comic
                         .Where(t => t.IsNotNullOrWhiteSpace())
                         .Select(t => new
                         {
-                            position = cleanTitle.IndexOf(t),
+                            position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
                             length = t.Length,
                             series = series
                         }))
-                    .Where(s => (s.position >= 0))
+                    .Where(s => s.position >= 0)
                     .ToList()
                     .OrderBy(s => s.position)
                     .ThenByDescending(s => s.length)

@@ -67,12 +67,13 @@ namespace NzbDrone.Core.DecisionEngine
             foreach (var report in reports)
             {
                 DownloadDecision decision = null;
+                ParsedWorkInfo parsedWorkInfo = null;
                 _logger.ProgressTrace("Processing release {0}/{1}", reportNumber, reports.Count);
                 _logger.Debug("Processing release '{0}' from '{1}'", report.Title, report.Indexer);
 
                 try
                 {
-                    var parsedWorkInfo = Parser.Parser.ParseTitle(report.Title);
+                    parsedWorkInfo = Parser.Parser.ParseTitle(report.Title);
 
                     if (parsedWorkInfo == null || parsedWorkInfo.IsPossibleSpecialChapter)
                     {
@@ -147,7 +148,19 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    var remoteWork = new RemoteWork { Release = report, ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria) };
+                    parsedWorkInfo ??= new ParsedWorkInfo
+                    {
+                        Languages = LanguageParser.ParseLanguages(report.Title),
+                        Quality = QualityParser.ParseQuality(report.Title)
+                    };
+
+                    var remoteWork = new RemoteWork
+                    {
+                        Release = report,
+                        ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
+                        ParsedWorkInfo = parsedWorkInfo,
+                        Languages = parsedWorkInfo.Languages,
+                    };
 
                     decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
                 }
