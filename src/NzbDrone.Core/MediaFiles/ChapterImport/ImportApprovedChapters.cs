@@ -284,7 +284,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 catch (Exception e)
                 {
                     _logger.Warn(e, "Couldn't import chapter " + localWork);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import chapter"));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import chapter", e.Message));
                 }
             }
 
