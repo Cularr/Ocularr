@@ -87,6 +87,18 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_ignore_retag_for_most_recent_history()
+        {
+            var grab = GivenHistory(1, "DOWNLOAD", ChapterHistoryEventType.Grabbed);
+            var retag = GivenHistory(1, null, ChapterHistoryEventType.WorkFileRetagged);
+
+            retag.Date = grab.Date.AddHours(1);
+            Subject.Update(retag);
+
+            Subject.MostRecentForWork(1).Id.Should().Be(grab.Id);
+        }
+
+        [Test]
         public void should_find_every_imported_grab_for_work()
         {
             var olderGrab = GivenHistory(1, "IMPORTED", ChapterHistoryEventType.Grabbed);
