@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Parser.Model
 
                 if (FullVolume)
                 {
-                    return Model.ReleaseType.VolumePack;
+                    return IsMultiVolume ? Model.ReleaseType.MultiVolumePack : Model.ReleaseType.VolumePack;
                 }
 
                 return Model.ReleaseType.Unknown;

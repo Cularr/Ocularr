@@ -66,5 +66,14 @@ namespace NzbDrone.Core.Test.ParserTests
 
             parsedWorkInfo.ToString().Should().Contain("V02C05-06");
         }
+
+        [TestCase("Series Title v01-03 (Digital) (Group)", ReleaseType.MultiVolumePack)]
+        [TestCase("Series Title v01 (Digital) (Group)", ReleaseType.VolumePack)]
+        [TestCase("Series Title 001-002 (Digital) (Group)", ReleaseType.MultiChapter)]
+        [TestCase("Series Title 001 (Digital) (Group)", ReleaseType.SingleChapter)]
+        public void should_get_release_type(string title, ReleaseType expected)
+        {
+            Parser.Parser.ParseTitle(title).ReleaseType.Should().Be(expected);
+        }
     }
 }

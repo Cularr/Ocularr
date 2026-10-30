@@ -242,5 +242,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             result.Should().HaveCount(parts);
             result.Should().OnlyContain(d => d.Approved == approved);
         }
+
+        [Test]
+        public void should_use_multi_volume_pack_release_type_from_download_client_item()
+        {
+            GivenAugmentationSuccess();
+            GivenSpecifications(_pass1);
+
+            var downloadClientItemInfo = Parser.Parser.ParseTitle("One Piece v01-03 (Digital) (Group)");
+
+            var result = Subject.GetImportDecisions(_mediaFiles, _series, new DownloadClientItem(), downloadClientItemInfo, null, true);
+
+            result.Single().LocalWork.ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
+            result.Single().LocalWork.ToWorkFile().ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
+        }
     }
 }
