@@ -10,36 +10,42 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
     [TestFixture]
     public class FindByTitleInexactFixture : CoreTest<SeriesService>
     {
-        private void GivenCandidates(params Series[] series)
+        private void GivenSeries(params Series[] series)
         {
             Mocker.GetMock<ISeriesRepository>()
-                  .Setup(s => s.FindByTitleInexact(It.IsAny<string>()))
-                  .Returns(new List<Series>(series));
+                .Setup(s => s.FindByTitleInexact(It.IsAny<string>()))
+                .Returns(new List<Series>(series));
         }
 
         [Test]
-        public void should_rank_series_matched_only_by_original_title()
+        public void should_return_series_when_multiple_match_only_by_original_title()
         {
-            GivenCandidates(new Series { Id = 1, CleanTitle = "attackontitan", CleanOriginalTitle = "shingekinokyojin" },
-                            new Series { Id = 2, CleanTitle = "titan", CleanOriginalTitle = "shingeki" });
+            var first = new Series { Title = "Translated One", CleanTitle = "translatedone", CleanOriginalTitle = "kaguya" };
+            var second = new Series { Title = "Translated Two", CleanTitle = "translatedtwo", CleanOriginalTitle = "railgun" };
 
-            Subject.FindByTitleInexact("Shingeki no Kyojin v01").Id.Should().Be(1);
+            GivenSeries(first, second);
+
+            Subject.FindByTitleInexact("Kaguya Railgun 1080p").Should().Be(first);
         }
 
         [Test]
-        public void should_prefer_leftmost_original_title_over_later_clean_title()
+        public void should_prefer_leftmost_match_across_title_and_original_title()
         {
-            GivenCandidates(new Series { Id = 1, CleanTitle = "attackontitan", CleanOriginalTitle = "shingekinokyojin" },
-                            new Series { Id = 2, CleanTitle = "titan", CleanOriginalTitle = null });
+            var first = new Series { Title = "Railgun", CleanTitle = "railgun" };
+            var second = new Series { Title = "Translated", CleanTitle = "translated", CleanOriginalTitle = "kaguya" };
 
-            Subject.FindByTitleInexact("Shingeki no Kyojin Titan v01").Id.Should().Be(1);
+            GivenSeries(first, second);
+
+            Subject.FindByTitleInexact("Kaguya Railgun 1080p").Should().Be(second);
         }
 
         [Test]
         public void should_return_null_when_no_candidate_title_is_contained()
         {
-            GivenCandidates(new Series { Id = 1, CleanTitle = "attackontitan", CleanOriginalTitle = null },
-                            new Series { Id = 2, CleanTitle = "titan", CleanOriginalTitle = null });
+            var first = new Series { Title = "Attack on Titan", CleanTitle = "attackontitan" };
+            var second = new Series { Title = "Titan", CleanTitle = "titan" };
+
+            GivenSeries(first, second);
 
             Subject.FindByTitleInexact("Berserk v01").Should().BeNull();
         }

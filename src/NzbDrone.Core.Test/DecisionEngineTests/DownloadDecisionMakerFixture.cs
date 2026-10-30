@@ -348,5 +348,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             ExceptionVerification.ExpectedErrors(1);
         }
+
+        [Test]
+        public void should_include_parsed_work_info_when_exception_is_caught()
+        {
+            GivenSpecifications(_pass1);
+
+            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()))
+                     .Throws<TestException>();
+
+            _reports = new List<ReleaseInfo>
+                {
+                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" },
+                };
+
+            var result = Subject.GetRssDecision(_reports);
+
+            result.Should().HaveCount(1);
+            result.First().RemoteWork.ParsedWorkInfo.Should().NotBeNull();
+
+            ExceptionVerification.ExpectedErrors(1);
+        }
     }
 }
