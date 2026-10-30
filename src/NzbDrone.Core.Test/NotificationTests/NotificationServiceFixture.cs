@@ -1,14 +1,19 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.TrackedDownloads;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.NotificationTests
 {
@@ -16,18 +21,53 @@ namespace NzbDrone.Core.Test.NotificationTests
     public class NotificationServiceFixture : CoreTest<NotificationService>
     {
         private GrabMessage _grabMessage;
+        private ImportCompleteMessage _importCompleteMessage;
 
         [SetUp]
         public void Setup()
         {
             var notification = new Mock<INotification>();
 
-            notification.SetupGet(s => s.Definition).Returns(new NotificationDefinition { Tags = new HashSet<int>() });
+            notification.SetupGet(s => s.Definition).Returns(new NotificationDefinition { Tags = new HashSet<int>(), OnImportComplete = true });
             notification.Setup(s => s.OnGrab(It.IsAny<GrabMessage>())).Callback<GrabMessage>(m => _grabMessage = m);
+
+            notification.Setup(s => s.OnImportComplete(It.IsAny<ImportCompleteMessage>())).Callback<ImportCompleteMessage>(m => _importCompleteMessage = m);
 
             Mocker.GetMock<INotificationFactory>()
                   .Setup(s => s.OnGrabEnabled(It.IsAny<bool>()))
-                  .Returns(new List<INotification> { notification.Object });
+                  .Returns([notification.Object]);
+
+            Mocker.GetMock<INotificationFactory>()
+                  .Setup(s => s.OnImportCompleteEnabled(It.IsAny<bool>()))
+                  .Returns([notification.Object]);
+        }
+
+        private static Work[] Volumes(params int?[] volumeNumbers)
+        {
+            return volumeNumbers.Select(v => new Work { Kind = WorkKind.Volume, VolumeNumber = v, Number = v, Title = $"Volume {v}" }).ToArray();
+        }
+
+        private string ImportComplete(params Work[] works)
+        {
+            var series = new Series { Title = "Chainsaw Man", Path = @"C:\Comics\Chainsaw Man".AsOsAgnostic(), Tags = new HashSet<int>() };
+            var trackedDownload = new TrackedDownload
+            {
+                RemoteWork = new RemoteWork
+                {
+                    Series = series,
+                    Works = new List<Work>(works),
+                    ParsedWorkInfo = new ParsedWorkInfo { FullVolume = true, Quality = new QualityModel(Quality.Unknown) }
+                },
+                DownloadItem = new DownloadClientItem
+                {
+                    DownloadClientInfo = new DownloadClientItemClientInfo(),
+                    OutputPath = new OsPath(@"C:\Downloads\Chainsaw Man".AsOsAgnostic())
+                }
+            };
+
+            Subject.Handle(new DownloadCompletedEvent(trackedDownload, series, new List<Work>(works), [new WorkFile { RelativePath = "file.cbz" }], null));
+
+            return _importCompleteMessage.Message;
         }
 
         private string Grab(params Work[] works)
@@ -51,6 +91,36 @@ namespace NzbDrone.Core.Test.NotificationTests
             Grab(new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Dog" },
                  new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 6, Title = "Chainsaw" })
                 .Should().Be("Chainsaw Man - Vol 1 Ch 5 + Ch 6 - Dog + Chainsaw [Unknown]");
+        }
+
+        [Test]
+        public void should_show_volume_range_when_grabbing_multi_volume_pack()
+        {
+            Grab(Volumes(1, 2, 3)).Should().Be("Chainsaw Man - Volumes 1-3 [Unknown]");
+        }
+
+        [Test]
+        public void should_show_volume_range_when_multi_volume_pack_is_imported()
+        {
+            ImportComplete(Volumes(1, 2, 3)).Should().Be("Chainsaw Man - Volumes 1-3 [Unknown]");
+        }
+
+        [Test]
+        public void should_list_volumes_when_imported_volumes_are_not_contiguous()
+        {
+            ImportComplete(Volumes(1, 3)).Should().Be("Chainsaw Man - Volumes 1, 3 [Unknown]");
+        }
+
+        [Test]
+        public void should_show_volume_when_volume_pack_is_imported()
+        {
+            ImportComplete(Volumes(2)).Should().Be("Chainsaw Man - Volume 2 [Unknown]");
+        }
+
+        [Test]
+        public void should_keep_volume_zero_when_imported_volume_has_no_number()
+        {
+            ImportComplete(Volumes((int?)null)).Should().Be("Chainsaw Man - Volume 0 [Unknown]");
         }
 
         [Test]

@@ -894,5 +894,15 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             MapForSearch(info, first).Works.Should().Equal(second);
         }
+
+        [Test]
+        public void should_not_return_duplicate_works_when_volume_numbers_resolve_to_the_same_volume()
+        {
+            var volume = GivenWork(_enVolumes, 2);
+            var info = Volume(2, Language.English);
+            info.VolumeNumbers = [2, 2];
+
+            Subject.GetWorks(info, _series).Should().Equal(volume);
+        }
     }
 }

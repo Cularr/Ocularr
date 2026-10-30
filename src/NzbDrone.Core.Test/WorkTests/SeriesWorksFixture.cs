@@ -37,5 +37,45 @@ namespace NzbDrone.Core.Test.WorkTests
 
             seriesWorks.GetVolumeNumber(chapter, null).Should().Be(3);
         }
+
+        [Test]
+        public void should_take_volume_itself_as_its_volume()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
+
+            seriesWorks.Works.Add(volume);
+
+            seriesWorks.GetVolumes(volume).Should().Equal(volume);
+        }
+
+        [Test]
+        public void should_take_every_parent_volume_of_chapter()
+        {
+            var seriesWorks = new SeriesWorks();
+            var single = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
+            var omnibus = new Work { Id = 2, Kind = WorkKind.Volume, Number = 1 };
+            var other = new Work { Id = 3, Kind = WorkKind.Other, Number = 1 };
+            var chapter = new Work { Id = 4, Kind = WorkKind.Chapter, Number = 5 };
+
+            seriesWorks.Works.AddRange(new[] { single, omnibus, other, chapter });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = single.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = omnibus.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = other.Id, ChildWorkId = chapter.Id });
+
+            seriesWorks.GetVolumes(chapter).Should().BeEquivalentTo(new[] { single, omnibus });
+        }
+
+        [Test]
+        public void should_take_own_number_of_volume_outside_selected_collection()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 4 };
+
+            seriesWorks.Works.Add(volume);
+            seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 11, WorkId = volume.Id });
+
+            seriesWorks.GetVolumeNumber(volume, 10).Should().Be(4);
+        }
     }
 }

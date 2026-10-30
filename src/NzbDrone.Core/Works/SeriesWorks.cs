@@ -126,6 +126,13 @@ namespace NzbDrone.Core.Works
             return Works.Where(w => childIds.Contains(w.Id)).ToList();
         }
 
+        public List<Work> GetVolumes(Work work)
+        {
+            return work.Kind == WorkKind.Volume
+                ? [work]
+                : GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
+        }
+
         public decimal? GetVolumeNumber(Work work, int? selectedCollectionId)
         {
             if (work.Kind == WorkKind.Volume)
@@ -133,7 +140,7 @@ namespace NzbDrone.Core.Works
                 return work.EffectiveNumber;
             }
 
-            var volumes = GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
+            var volumes = GetVolumes(work);
 
             if (selectedCollectionId.HasValue)
             {

@@ -141,14 +141,7 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (FullVolume)
             {
-                if (IsMultiVolume)
-                {
-                    chapterString = string.Format("Volume {0:00}-{1:00}", VolumeNumbers.First(), VolumeNumbers.Last());
-                }
-                else
-                {
-                    chapterString = VolumeNumbers.Any() ? string.Format("Volume {0:00}", VolumeNumbers.First()) : "[Unknown Volume]";
-                }
+                chapterString = VolumeNumbers.Any() ? VolumeNumbersFormatter.Format(VolumeNumbers, "00") : "[Unknown Volume]";
             }
             else if (ChapterNumbers != null && ChapterNumbers.Any())
             {
