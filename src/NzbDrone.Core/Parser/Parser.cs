@@ -574,6 +574,12 @@ namespace NzbDrone.Core.Parser
                             return null;
                         }
 
+                        if (IsAmbiguousVolumeList(match, simpleTitle))
+                        {
+                            Logger.Debug("Unable to parse {0}", title);
+                            return null;
+                        }
+
                         Logger.Trace(regex);
                         try
                         {
@@ -1032,24 +1038,13 @@ namespace NzbDrone.Core.Parser
                 }
 
                 var volumes = new List<int>();
-                var volumeItems = matchCollection[0].Groups["volumeitem"].Captures;
-                decimal? listPackChapter = null;
 
-                foreach (Capture itemCapture in volumeItems)
+                foreach (Capture itemCapture in matchCollection[0].Groups["volumeitem"].Captures)
                 {
                     var bounds = NumberRegex().Matches(itemCapture.Value).Select(m => int.TryParse(m.Value, out var number) ? number : -1).ToArray();
 
                     if (bounds.Any(b => b < 0))
                     {
-                        continue;
-                    }
-
-                    if (itemCapture == volumeItems[^1] && volumes.Count > 0 && bounds.Length == 1 && itemCapture.Value.Length >= 3 && bounds[0] != volumes[^1] + 1 &&
-                        BareCommaRegex().IsMatch(matchCollection[0].Value[(volumeItems[^2].EndIndex() - matchCollection[0].Index)..(itemCapture.Index - matchCollection[0].Index)]) &&
-                        !matchCollection[0].Value[(itemCapture.EndIndex() - matchCollection[0].Index)..].StartsWith('巻'))
-                    {
-                        listPackChapter = bounds[0];
-                        lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, itemCapture.EndIndex());
                         continue;
                     }
 
@@ -1086,11 +1081,6 @@ namespace NzbDrone.Core.Parser
                     packChapters.AddRange(bounds);
 
                     lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, packCapture.EndIndex());
-                }
-
-                if (listPackChapter.HasValue)
-                {
-                    packChapters.Add(listPackChapter.Value);
                 }
 
                 result.PackChapterNumbers = packChapters.Distinct().Order().ToArray();
@@ -1338,6 +1328,26 @@ namespace NzbDrone.Core.Parser
             }
 
             return false;
+        }
+
+        private static bool IsAmbiguousVolumeList(MatchCollection matchCollection, string title)
+        {
+            var volumeItems = matchCollection[0].Groups["volumeitem"].Captures;
+
+            if (volumeItems.Count < 2)
+            {
+                return false;
+            }
+
+            var lastItem = volumeItems[^1];
+            var previousNumbers = NumberRegex().Matches(volumeItems[^2].Value);
+
+            return lastItem.Value.Length >= 3 &&
+                   int.TryParse(lastItem.Value, out var lastNumber) &&
+                   int.TryParse(previousNumbers[^1].Value, out var previousNumber) &&
+                   lastNumber != previousNumber + 1 &&
+                   BareCommaRegex().IsMatch(title[volumeItems[^2].EndIndex()..lastItem.Index]) &&
+                   !VolumeSuffixRegex().IsMatch(title[lastItem.EndIndex()..]);
         }
 
         private static bool IsPartOfRange(Group group, string title)
@@ -1914,6 +1924,9 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"^[_. ]*,[_. ]*$")]
         private static partial Regex BareCommaRegex();
+
+        [GeneratedRegex(@"^[ ]?[巻卷권]")]
+        private static partial Regex VolumeSuffixRegex();
 
         [GeneratedRegex(@"\d+(?:\.\d+)?")]
         private static partial Regex NumberRegex();
