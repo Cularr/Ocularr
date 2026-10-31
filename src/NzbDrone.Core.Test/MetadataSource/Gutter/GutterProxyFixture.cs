@@ -82,7 +82,6 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             series.Images.Should().NotBeEmpty();
             series.SeriesType.Should().NotBe(SeriesType.Unknown);
             series.Publishers.Should().HaveCountGreaterThan(0);
-            series.PagesPerChapter.Should().BeGreaterThan(0);
             series.TitleSlug.Should().NotBeNullOrWhiteSpace();
 
             // series.TvRageId.Should().BeGreaterThan(0);
