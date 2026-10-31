@@ -272,6 +272,21 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Escaping Overwork Via My Stalker 001-006 as v01 + 007-010 (Digital-Compilation) (Oak)", "Escaping Overwork Via My Stalker", 1, 1, 7, 10)]
         [TestCase("(一般コミック)[龍幸伸] ダンダダン 第19巻～第25巻 ＋ 第207話～第246話", "ダンダダン", 19, 25, 207, 246)]
         [TestCase("ダンダダン 第01-05巻 + 第040-045話", "ダンダダン", 1, 5, 40, 45)]
+        [TestCase("作品 第1,2巻 第3話", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第1-2巻 第3話", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02 卷 第 3话", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02卷 第 3话", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02卷 + 第3话", "作品", 1, 2, 3, 3)]
+        [TestCase("작품 제01,02권 ＋ 제3화", "작품", 1, 2, 3, 3)]
+        [TestCase("작품 제01,02권 (2020) + 제3화", "작품", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02卷 [第3话]", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02巻 (第3話)", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02巻 【第3話】", "作品", 1, 2, 3, 3)]
+        [TestCase("작품 제01,02권 [제3화]", "작품", 1, 2, 3, 3)]
+        [TestCase("作品 第1-2巻 (2020) [第3話]", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第1,2巻 (2020) [第3話]", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第1,2巻 （第3話）", "作品", 1, 2, 3, 3)]
+        [TestCase("作品 第01,02卷 （第3话）", "作品", 1, 2, 3, 3)]
         public void should_parse_volume_pack_with_chapters(string postTitle, string title, int firstVolume, int lastVolume, int firstChapter, int lastChapter)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -484,16 +499,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsPartialVolume.Should().BeFalse();
             result.IsMultiVolume.Should().BeTrue();
             result.VolumeNumbers.Should().Equal(expectedVolumes);
-        }
-
-        [TestCase("作品 第01,02 卷 第 3话")]
-        [TestCase("作品 第01,02卷 第 3话")]
-        [TestCase("作品 第01,02卷 + 第3话")]
-        [TestCase("작품 제01,02권 ＋ 제3화")]
-        [TestCase("작품 제01,02권 (2020) + 제3화")]
-        public void should_not_drop_chapter_after_volume_list(string postTitle)
-        {
-            Parser.Parser.ParseTitle(postTitle).FullVolume.Should().BeFalse();
         }
 
         [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", 4)]
