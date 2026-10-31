@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -108,14 +107,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
             foreach (var title in titles)
             {
-                foreach (var series in Lookup(title, () => _seriesService.FindByTitle(title)))
+                foreach (var series in _seriesService.FindAllByTitle(title))
                 {
                     yield return series;
                 }
 
                 if (year.HasValue)
                 {
-                    foreach (var series in Lookup(title, () => _seriesService.FindByTitle(title, year.Value)))
+                    foreach (var series in _seriesService.FindAllByTitle(title, year.Value))
                     {
                         yield return series;
                     }
@@ -131,11 +130,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
             foreach (var title in titles)
             {
-                foreach (var series in Lookup(title, () => _seriesService.FindByTitleInexact(title)).Where(s => s != null))
+                foreach (var series in _seriesService.FindAllByTitleInexact(title))
                 {
                     yield return series;
 
-                    foreach (var sibling in Lookup(series.Title, () => _seriesService.FindByTitle(series.Title)))
+                    foreach (var sibling in _seriesService.FindAllByTitle(series.Title))
                     {
                         yield return sibling;
                     }
@@ -144,25 +143,28 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
             foreach (var name in config.Names.Where(n => n.IsNotNullOrWhiteSpace()))
             {
-                foreach (var series in Lookup(name, () => _parsingService.GetSeries(name)))
+                foreach (var series in Lookup(name))
                 {
                     yield return series;
                 }
             }
         }
 
-        private IEnumerable<Series> Lookup(string title, Func<Series> lookup)
+        private IEnumerable<Series> Lookup(string title)
         {
-            try
-            {
-                return new[] { lookup() };
-            }
-            catch (MultipleSeriesFoundException e)
-            {
-                _logger.Debug(e, "Multiple series found for {0}", title);
+            var match = _parsingService.GetSeriesMatch(title);
 
-                return e.Series;
+            if (match.Series != null)
+            {
+                return new[] { match.Series };
             }
+
+            if (match.AmbiguousSeries.Any())
+            {
+                _logger.Debug("Multiple series found for {0}", title);
+            }
+
+            return match.AmbiguousSeries;
         }
 
         private CandidateSeries ToCandidate(Series series, List<LocalWorkEvidence> files)

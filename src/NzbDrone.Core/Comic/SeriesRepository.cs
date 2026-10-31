@@ -10,8 +10,8 @@ namespace NzbDrone.Core.Comic
     public interface ISeriesRepository : IBasicRepository<Series>
     {
         bool SeriesPathExists(string path);
-        Series FindByTitle(string cleanTitle);
-        Series FindByTitle(string cleanTitle, int year);
+        List<Series> FindAllByTitle(string cleanTitle);
+        List<Series> FindAllByTitle(string cleanTitle, int year);
         List<Series> FindByTitleInexact(string cleanTitle);
         Series FindByForeignSeriesId(Guid foreignSeriesId);
         Series FindByPath(string path);
@@ -33,23 +33,23 @@ namespace NzbDrone.Core.Comic
             return Query(c => c.Path == path).Any();
         }
 
-        public Series FindByTitle(string cleanTitle)
+        public List<Series> FindAllByTitle(string cleanTitle)
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
             var series = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle)
                                         .ToList();
 
-            return ReturnSingleSeriesOrThrow(PreferCleanTitleMatches(series, cleanTitle));
+            return PreferCleanTitleMatches(series, cleanTitle);
         }
 
-        public Series FindByTitle(string cleanTitle, int year)
+        public List<Series> FindAllByTitle(string cleanTitle, int year)
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
             var series = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
 
-            return ReturnSingleSeriesOrThrow(PreferCleanTitleMatches(series, cleanTitle));
+            return PreferCleanTitleMatches(series, cleanTitle);
         }
 
         public List<Series> FindByTitleInexact(string cleanTitle)
@@ -121,21 +121,6 @@ namespace NzbDrone.Core.Comic
             var exactMatches = series.Where(s => s.CleanTitle == cleanTitle).ToList();
 
             return exactMatches.Count > 0 ? exactMatches : series;
-        }
-
-        private Series ReturnSingleSeriesOrThrow(List<Series> series)
-        {
-            if (series.Count == 0)
-            {
-                return null;
-            }
-
-            if (series.Count == 1)
-            {
-                return series.First();
-            }
-
-            throw new MultipleSeriesFoundException(series, "Expected one series, but found {0}. Matching series: {1}", series.Count, string.Join(", ", series));
         }
     }
 }

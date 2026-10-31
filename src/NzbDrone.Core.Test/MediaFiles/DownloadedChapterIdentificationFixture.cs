@@ -35,6 +35,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenDownloadImport();
 
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
+                  .Returns(new FindSeriesResult(null, SeriesMatchType.Unknown));
+
             _saga = new Series { Id = 1, Title = "Saga", Path = @"C:\Comics\Saga".AsOsAgnostic() };
             _other = new Series { Id = 2, Title = "Other", Path = @"C:\Comics\Other".AsOsAgnostic() };
             _imported = null;
@@ -108,7 +112,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenIdentification(_saga, IdentificationDecision.Automatic, link);
 
             Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
-            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeries("Some Release")).Returns(_other);
+            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeriesMatch("Some Release")).Returns(new FindSeriesResult(_other, SeriesMatchType.Title));
 
             Subject.ProcessPath(_folder);
 
@@ -120,7 +124,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenIdentification(_saga, IdentificationDecision.Automatic);
 
-            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeries("Some Release")).Returns(_other);
+            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeriesMatch("Some Release")).Returns(new FindSeriesResult(_other, SeriesMatchType.Title));
 
             Subject.ProcessPath(_folder);
 
@@ -132,7 +136,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenIdentification(_saga, IdentificationDecision.Automatic);
 
-            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeries(It.IsAny<string>())).Returns(_other);
+            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeriesMatch(It.IsAny<string>())).Returns(new FindSeriesResult(_other, SeriesMatchType.Title));
 
             Subject.ProcessPath(_folder, ImportMode.Auto, _other, new DownloadClientItem { DownloadId = "nograb", Title = "Other 001" });
 
@@ -163,7 +167,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             };
 
             Mocker.GetMock<ISeriesIdentificationService>().Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>())).Returns(groups);
-            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeries("Some Release")).Returns(_other);
+            Mocker.GetMock<IParsingService>().Setup(s => s.GetSeriesMatch("Some Release")).Returns(new FindSeriesResult(_other, SeriesMatchType.Title));
             Mocker.GetMock<ISeriesIdentificationService>()
                   .Setup(s => s.MatchNamedSeries(groups, _other))
                   .Returns(new LocalSeriesGroup("name", groups.SelectMany(g => g.Files).ToList())

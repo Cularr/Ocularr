@@ -42,6 +42,7 @@ public enum ImportRejectionReason
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
     MultiVolume,
+    MultipleSeries,
     UnpackFailed,
     FewerPages,
     SeriesMatchNotClose,

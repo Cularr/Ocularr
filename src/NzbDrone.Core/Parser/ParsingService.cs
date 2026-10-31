@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Parser
     public interface IParsingService
     {
         Series GetSeries(string title);
+        FindSeriesResult GetSeriesMatch(string title);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds);
@@ -480,47 +481,63 @@ namespace NzbDrone.Core.Parser
                 }
             };
 
-            try
-            {
-                return FindSeriesByTitles(named);
-            }
-            catch (MultipleSeriesFoundException)
-            {
-                return null;
-            }
+            return FindSeriesByTitles(named, null);
         }
 
         public Series GetSeries(string title)
+        {
+            return GetSeriesMatch(title).Series;
+        }
+
+        public FindSeriesResult GetSeriesMatch(string title)
+        {
+            var ambiguousSeries = new List<Series>();
+            var result = FindSeriesByTitle(title, ambiguousSeries);
+
+            if (result.Series == null && ambiguousSeries.Any())
+            {
+                _logger.Debug("Title {0} matches multiple series: {1}", title, string.Join(", ", ambiguousSeries));
+                result.AmbiguousSeries = ambiguousSeries;
+            }
+
+            return result;
+        }
+
+        private FindSeriesResult FindSeriesByTitle(string title, List<Series> ambiguousSeries)
         {
             var parsedWorkInfo = Parser.ParseTitle(title);
 
             if (parsedWorkInfo == null)
             {
-                return _seriesService.FindByTitle(title);
+                return CreateResult(SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries), SeriesMatchType.Title);
             }
 
-            return FindSeriesByTitles(parsedWorkInfo);
+            return CreateResult(FindSeriesByTitles(parsedWorkInfo, ambiguousSeries), SeriesMatchType.Title);
         }
 
-        private Series FindSeriesByTitles(ParsedWorkInfo parsedWorkInfo)
+        private Series FindSeriesByTitles(ParsedWorkInfo parsedWorkInfo, List<Series> ambiguousSeries)
         {
-            var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle) ?? _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
+            var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle) ?? SelectTitleMatch(_seriesService.FindAllByTitle(parsedWorkInfo.SeriesTitle), ambiguousSeries);
 
             if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedWorkInfo);
+                series = GetSeriesByAllTitles(parsedWorkInfo, ambiguousSeries);
             }
 
             if (series == null)
             {
-                series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear,
-                                                    parsedWorkInfo.SeriesTitleInfo.Year);
+                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, parsedWorkInfo.SeriesTitleInfo.Year), ambiguousSeries);
             }
 
             return series;
         }
 
-        private Series GetSeriesByAllTitles(ParsedWorkInfo parsedWorkInfo)
+        private static FindSeriesResult CreateResult(Series series, SeriesMatchType matchType)
+        {
+            return new FindSeriesResult(series, series == null ? SeriesMatchType.Unknown : matchType);
+        }
+
+        private Series GetSeriesByAllTitles(ParsedWorkInfo parsedWorkInfo, List<Series> ambiguousSeries)
         {
             var year = parsedWorkInfo.SeriesTitleInfo.Year;
             Series foundSeries = null;
@@ -533,18 +550,18 @@ namespace NzbDrone.Core.Parser
 
                 if (year > 0)
                 {
-                    series = _seriesService.FindByTitle(title, year);
+                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title, year), ambiguousSeries);
 
                     // Fall back to title + year being part of the title, this will allow
                     // matching series with the same name that include the year in the title.
                     if (series == null)
                     {
-                        series = _seriesService.FindByTitle($"{title} {year}");
+                        series = SelectTitleMatch(_seriesService.FindAllByTitle($"{title} {year}"), ambiguousSeries);
                     }
                 }
                 else
                 {
-                    series = _seriesService.FindByTitle(title);
+                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries);
                 }
 
                 series ??= FindByAlternativeTitle(title);
@@ -602,14 +619,14 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            var titleMatch = _seriesService.FindByTitle(title);
+            var titleMatches = _seriesService.FindAllByTitle(title);
 
-            if (titleMatch != null && titleMatch.Id != seriesIds.First())
+            if (titleMatches.Count > 1 || (titleMatches.Count == 1 && titleMatches[0].Id != seriesIds.First()))
             {
                 return null;
             }
 
-            return titleMatch ?? _seriesService.GetSeries(seriesIds.First());
+            return titleMatches.FirstOrDefault() ?? _seriesService.GetSeries(seriesIds.First());
         }
 
         public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null)
@@ -648,6 +665,7 @@ namespace NzbDrone.Core.Parser
                 {
                     series = seriesMatch.Series;
                     remoteWork.SeriesMatchType = seriesMatch.MatchType;
+                    remoteWork.AmbiguousSeries = seriesMatch.AmbiguousSeries;
                 }
             }
 
@@ -860,8 +878,9 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
+            var ambiguousSeries = new List<Series>();
             var matchType = SeriesMatchType.Unknown;
-            series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
+            series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedWorkInfo.SeriesTitle), ambiguousSeries);
 
             if (series != null)
             {
@@ -870,13 +889,13 @@ namespace NzbDrone.Core.Parser
 
             if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedWorkInfo);
+                series = GetSeriesByAllTitles(parsedWorkInfo, ambiguousSeries);
                 matchType = SeriesMatchType.Title;
             }
 
             if (series == null && parsedWorkInfo.SeriesTitleInfo.Year > 0)
             {
-                series = _seriesService.FindByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, parsedWorkInfo.SeriesTitleInfo.Year);
+                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, parsedWorkInfo.SeriesTitleInfo.Year), ambiguousSeries);
                 matchType = SeriesMatchType.Title;
 
                 if (series == null)
@@ -927,6 +946,12 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
+            if (series == null && ambiguousSeries.Any())
+            {
+                _logger.Debug("Unable to select a series for {0}, matches multiple series: {1}", parsedWorkInfo.SeriesTitle, string.Join(", ", ambiguousSeries));
+                return new FindSeriesResult(null, SeriesMatchType.Unknown) { AmbiguousSeries = ambiguousSeries };
+            }
+
             if (series == null)
             {
                 _logger.Debug("No matching series {0}", parsedWorkInfo.SeriesTitle);
@@ -934,6 +959,23 @@ namespace NzbDrone.Core.Parser
             }
 
             return new FindSeriesResult(series, matchType);
+        }
+
+        private static Series SelectTitleMatch(List<Series> titleMatches, List<Series> ambiguousSeries)
+        {
+            if (titleMatches.Count == 1)
+            {
+                return titleMatches.First();
+            }
+
+            AddAmbiguousSeries(titleMatches, ambiguousSeries);
+
+            return null;
+        }
+
+        private static void AddAmbiguousSeries(List<Series> matches, List<Series> ambiguousSeries)
+        {
+            ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
         }
     }
 }

@@ -80,5 +80,6 @@ public enum DownloadRejectionReason
     DiskUpgradesNotAllowed,
     DiskNotUpgrade,
     BeforeReleaseDate,
+    MultipleSeries,
     NotComic
 }

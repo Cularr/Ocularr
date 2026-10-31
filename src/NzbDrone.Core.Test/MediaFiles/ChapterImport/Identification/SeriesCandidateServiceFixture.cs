@@ -32,6 +32,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(5))
                   .Returns(_saga);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitleInexact(It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
+                  .Returns(new FindSeriesResult(null, SeriesMatchType.Unknown));
         }
 
         private static LocalSeriesGroup Group(params LocalWorkEvidence[] files)
@@ -50,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var candidates = Subject.GetLibraryCandidates(Group(File("Monstress 001.cbz", "Monstress")), new IdentificationConfig { OverrideSeries = _saga });
 
             candidates.Should().ContainSingle().Which.Series.Should().BeSameAs(_saga);
-            Mocker.GetMock<ISeriesService>().Verify(s => s.FindByTitle(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.FindAllByTitle(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -85,8 +101,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         public void should_find_series_by_tag_title()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("Saga"))
-                  .Returns(_saga);
+                  .Setup(s => s.FindAllByTitle("Saga"))
+                  .Returns(new List<Series> { _saga });
 
             Subject.GetLibraryCandidates(Group(File("001.cbz", "Saga")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
         }
@@ -105,8 +121,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         public void should_find_series_by_title_and_year()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("Saga", 2012))
-                  .Returns(_saga);
+                  .Setup(s => s.FindAllByTitle("Saga", 2012))
+                  .Returns(new List<Series> { _saga });
 
             Subject.GetLibraryCandidates(Group(File("Saga (2012) 001.cbz")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
         }
@@ -116,11 +132,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var batman2011 = new Series { Id = 6, Title = "Batman", Year = 2011 };
             var batman2016 = new Series { Id = 7, Title = "Batman", Year = 2016 };
-            var ambiguous = new MultipleSeriesFoundException(new List<Series> { batman2011, batman2016 }, "Multiple series");
 
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Batman")).Throws(ambiguous);
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Batman", 2016)).Returns(batman2016);
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitleInexact("Batman")).Throws(ambiguous);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Batman")).Returns(new List<Series> { batman2011, batman2016 });
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Batman", 2016)).Returns(new List<Series> { batman2016 });
 
             Subject.GetLibraryCandidates(Group(File("Batman (2016) 001.cbz")), new IdentificationConfig())
                    .Select(c => c.Series.Id).Should().BeEquivalentTo(new[] { batman2011.Id, batman2016.Id });
@@ -151,8 +165,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         public void should_find_series_by_inexact_title()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitleInexact("Saga Comic"))
-                  .Returns(_saga);
+                  .Setup(s => s.FindAllByTitleInexact("Saga Comic"))
+                  .Returns(new List<Series> { _saga });
 
             Subject.GetLibraryCandidates(Group(File("001.cbz", "Saga Comic")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
         }
@@ -161,8 +175,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         public void should_keep_name_matching_as_lowest_tier()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries("Saga - Deluxe"))
-                  .Returns(_saga);
+                  .Setup(s => s.GetSeriesMatch("Saga - Deluxe"))
+                  .Returns(new FindSeriesResult(_saga, SeriesMatchType.Title));
 
             Subject.GetLibraryCandidates(Group(File("x.cbz")), new IdentificationConfig { Names = new List<string> { "Saga - Deluxe" } })
                    .Should().ContainSingle(c => c.Series == _saga);
@@ -172,12 +186,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         public void should_return_each_series_once()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("Saga"))
-                  .Returns(_saga);
+                  .Setup(s => s.FindAllByTitle("Saga"))
+                  .Returns(new List<Series> { _saga });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries("Saga"))
-                  .Returns(_saga);
+                  .Setup(s => s.GetSeriesMatch("Saga"))
+                  .Returns(new FindSeriesResult(_saga, SeriesMatchType.Title));
 
             Subject.GetLibraryCandidates(Group(File("Saga 001.cbz", "Saga")), new IdentificationConfig { Names = new List<string> { "Saga" } })
                    .Should().ContainSingle();
@@ -189,7 +203,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var file = File("Saga 001.cbz", "Saga");
             var work = new Work { Id = 1, Number = 1 };
 
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Saga")).Returns(_saga);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Saga")).Returns(new List<Series> { _saga });
             Mocker.GetMock<IExternalLinkService>().Setup(s => s.GetBySeriesId(5)).Returns(new List<ExternalLink> { new ExternalLink { Name = "Metron", ExternalId = "1" } });
             Mocker.GetMock<IAlternativeTitleService>().Setup(s => s.GetAllTitlesForSeries(5)).Returns(new List<AlternativeTitle> { new AlternativeTitle { Title = "Saga Alt" } });
             Mocker.GetMock<ISeriesTranslationService>().Setup(s => s.GetTranslations(5)).Returns(new List<SeriesTranslation> { new SeriesTranslation { Title = "Saga FR" } });
@@ -210,8 +224,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var amazing2014 = new Series { Id = 6, Title = "The Amazing Spider-Man", Year = 2014 };
             var amazing2018 = new Series { Id = 7, Title = "The Amazing Spider-Man", Year = 2018 };
 
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitleInexact("The Amazing Spider-Man (2014)")).Returns(amazing2018);
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("The Amazing Spider-Man")).Throws(new MultipleSeriesFoundException(new List<Series> { amazing2014, amazing2018 }, "Multiple series"));
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitleInexact("The Amazing Spider-Man (2014)")).Returns(new List<Series> { amazing2014, amazing2018 });
 
             Subject.GetLibraryCandidates(Group(File("001.cbz", "The Amazing Spider-Man (2014)")), new IdentificationConfig())
                    .Select(c => c.Series.Id).Should().BeEquivalentTo(new[] { amazing2014.Id, amazing2018.Id });
@@ -258,7 +271,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var file = new LocalWorkEvidence { Path = "/unsorted/x.cbz", SeriesTitle = "Saga" };
 
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Saga")).Returns(_saga);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Saga")).Returns(new List<Series> { _saga });
 
             Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Single().MappedWorks.Should().NotContainKey(file.Path);
             Mocker.GetMock<IParsingService>().Verify(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>()), Times.Never());

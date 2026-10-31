@@ -5,13 +5,14 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 {
     public interface IDownloadSeriesResolver
     {
         bool IsGrabbed(DownloadClientItem downloadClientItem);
-        (Series Series, LocalSeriesGroup Match, IReadOnlyDictionary<string, LocalWorkEvidence> Evidence) Resolve(List<string> files, params string[] names);
+        DownloadSeriesResolution Resolve(List<string> files, params string[] names);
     }
 
     public class DownloadSeriesResolver : IDownloadSeriesResolver
@@ -37,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             return downloadClientItem != null && _historyService.Find(downloadClientItem.DownloadId, WorkHistoryEventType.Grabbed).Any();
         }
 
-        public (Series Series, LocalSeriesGroup Match, IReadOnlyDictionary<string, LocalWorkEvidence> Evidence) Resolve(List<string> files, params string[] names)
+        public DownloadSeriesResolution Resolve(List<string> files, params string[] names)
         {
             var fallbacks = names.Where(n => n.IsNotNullOrWhiteSpace()).Distinct().ToList();
             var groups = files.Count == 0 ? new List<LocalSeriesGroup>() : _seriesIdentificationService.Identify(files, new IdentificationConfig { Names = fallbacks, ForImport = true });
@@ -47,17 +48,32 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
             if (linked != null)
             {
-                return (linked, null, evidence);
+                return new DownloadSeriesResolution(linked, null, new List<Series>(), evidence);
             }
 
             if (group?.Decision == IdentificationDecision.Automatic)
             {
-                return (group.Candidate.Series, group, evidence);
+                return new DownloadSeriesResolution(group.Candidate.Series, group, new List<Series>(), evidence);
             }
 
-            var named = fallbacks.Select(_parsingService.GetSeries).FirstOrDefault(s => s != null);
+            var ambiguousSeries = new List<Series>();
 
-            return named == null ? (null, null, evidence) : (named, groups.Count == 0 ? null : _seriesIdentificationService.MatchNamedSeries(groups, named), evidence);
+            foreach (var name in fallbacks)
+            {
+                var seriesMatch = _parsingService.GetSeriesMatch(name);
+
+                if (seriesMatch.Series != null)
+                {
+                    return new DownloadSeriesResolution(seriesMatch.Series, groups.Count == 0 ? null : _seriesIdentificationService.MatchNamedSeries(groups, seriesMatch.Series), new List<Series>(), evidence);
+                }
+
+                if (!ambiguousSeries.IsAmbiguous())
+                {
+                    ambiguousSeries = seriesMatch.AmbiguousSeries;
+                }
+            }
+
+            return new DownloadSeriesResolution(null, null, ambiguousSeries, evidence);
         }
     }
 }

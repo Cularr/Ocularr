@@ -49,5 +49,45 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
 
             Subject.FindByTitleInexact("Berserk v01").Should().BeNull();
         }
+
+        [Test]
+        public void should_return_longest_match_when_multiple_series_match()
+        {
+            var longest = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra" };
+
+            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show" }, longest);
+
+            Subject.FindByTitleInexact("Show.Extra.Special.Title").Should().Be(longest);
+        }
+
+        [Test]
+        public void should_return_series_when_its_title_and_original_title_are_the_same()
+        {
+            var match = new Series { Id = 2, Title = "Show Extra", CleanTitle = "showextra", CleanOriginalTitle = "showextra" };
+
+            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show" }, match);
+
+            Subject.FindByTitleInexact("Show.Extra.Special.Title").Should().Be(match);
+        }
+
+        [Test]
+        public void should_return_null_when_multiple_series_match_equally()
+        {
+            GivenSeries(new Series { Id = 1, Title = "Show", CleanTitle = "show" },
+                        new Series { Id = 2, Title = "Show", CleanTitle = "show" });
+
+            Subject.FindByTitleInexact("Show.Special.Title").Should().BeNull();
+        }
+
+        [Test]
+        public void should_return_all_series_that_match_equally()
+        {
+            var first = new Series { Id = 1, Title = "Show", CleanTitle = "show" };
+            var second = new Series { Id = 2, Title = "Show", CleanTitle = "show" };
+
+            GivenSeries(first, second, new Series { Id = 3, Title = "Show Extra", CleanTitle = "showextraspecial" });
+
+            Subject.FindAllByTitleInexact("Show.Special.Title").Should().BeEquivalentTo(new[] { first, second });
+        }
     }
 }

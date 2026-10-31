@@ -14,6 +14,7 @@ namespace NzbDrone.Core.Parser.Model
         public ReleaseInfo Release { get; set; }
         public ParsedWorkInfo ParsedWorkInfo { get; set; }
         public Series Series { get; set; }
+        public List<Series> AmbiguousSeries { get; set; } = new List<Series>();
         public List<Work> Works { get; set; }
         public SeriesWorks SeriesWorks { get; set; }
         public SeriesWorks SharedSeriesWorks { get; set; }

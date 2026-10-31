@@ -359,6 +359,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var relativeFile = baseFolder.GetRelativePath(file);
                 ManualSeriesIdentification identified = default;
 
+                var candidateMatches = new List<List<Series>>();
+
                 if (series == null)
                 {
                     identified = _manualImportSeriesResolver.Identify(new List<string> { file }, relativeFile.Split('\\', '/')[0], relativeFile);
@@ -370,6 +372,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     series = trackedDownload?.RemoteWork?.Series;
                 }
 
+                candidateMatches.Add(trackedDownload?.RemoteWork?.AmbiguousSeries);
+
                 if (series == null)
                 {
                     var localWork = new LocalWork();
@@ -379,8 +383,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     localWork.Languages = ParseLanguages(file);
                     localWork.Size = _diskProvider.GetMediaSize(file);
 
-                    return MapItem(new ImportDecision(localWork,
-                        new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")),
+                    var ambiguousSeries = candidateMatches.FirstOrDefault(c => c.IsAmbiguous());
+
+                    var rejection = ambiguousSeries != null
+                        ? new ImportRejection(ImportRejectionReason.MultipleSeries, ambiguousSeries.ToAmbiguousSeriesMessage())
+                        : new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series");
+
+                    return MapItem(new ImportDecision(localWork, rejection),
                         rootFolder,
                         downloadId,
                         null);

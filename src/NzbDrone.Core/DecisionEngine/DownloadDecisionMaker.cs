@@ -101,7 +101,14 @@ namespace NzbDrone.Core.DecisionEngine
 
                         if (remoteWork.Series == null)
                         {
-                            decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
+                            if (remoteWork.AmbiguousSeries.IsAmbiguous())
+                            {
+                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.MultipleSeries, remoteWork.AmbiguousSeries.ToAmbiguousSeriesMessage()));
+                            }
+                            else
+                            {
+                                decision = new DownloadDecision(remoteWork, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
+                            }
                         }
                         else if (remoteWork.Works.Empty())
                         {
