@@ -41,10 +41,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             InvokeMapSeriesType(input).Should().Be(expected);
         }
 
-        [TestCase("00000000-0000-0000-0000-000000007423", "MY HERO ACADEMIA")]
-        [TestCase("00000000-0000-0000-0000-000000000270", "NARUTO")]
-        [TestCase("00000000-0000-0000-0000-000000003397", "Solo Leveling")]
-        [TestCase("00000000-0000-0000-0000-000000005072", "The Promised Neverland")]
+        [TestCase("95413f5d-7740-8608-a77c-0a6e0220b886", "MY HERO ACADEMIA")]
+        [TestCase("31b9ed1a-d31e-860c-9776-26a12907ce5b", "NARUTO")]
+        [TestCase("464a081a-96cf-83dc-af37-ec8b21d426b1", "Solo Leveling")]
+        [TestCase("5481a85a-d917-8bd9-a7f0-20dfdbccca57", "The Promised Neverland")]
         public void should_be_able_to_get_series_detail(string foreignSeriesId, string title)
         {
             var details = Subject.GetSeriesInfo(new Guid(foreignSeriesId), Language.English);
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_not_have_period_at_start_of_title_slug()
         {
-            var details = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000027419"), Language.English);
+            var details = Subject.GetSeriesInfo(new Guid("9e5373dd-0988-85f1-bc5f-96f8bb408838"), Language.English);
 
             details.Series.TitleSlug.Should().Be("hack-Link");
         }

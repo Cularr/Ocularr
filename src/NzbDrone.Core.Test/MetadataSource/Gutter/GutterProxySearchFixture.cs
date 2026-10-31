@@ -35,10 +35,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("Batman: Justice Buster", "Batman: Justice Buster")]
 
         [TestCase("baka:46063", "Joker: One Operation Joker")]
-        [TestCase("baka:4088", "One Punch Man")]
+        [TestCase("baka:4088", "One Punch-Man")]
         [TestCase("baka:677", "HUNTER×HUNTER")]
-        [TestCase("bakaid:4088", "One Punch Man")]
-        [TestCase("bakaid: 4088 ", "One Punch Man")]
+        [TestCase("bakaid:4088", "One Punch-Man")]
+        [TestCase("bakaid: 4088 ", "One Punch-Man")]
         [TestCase("baka:725", "ONE-PUNCH MAN")]
         [TestCase("bakaid:725", "ONE-PUNCH MAN")]
         [TestCase("bakaid: 725 ", "ONE-PUNCH MAN")]
