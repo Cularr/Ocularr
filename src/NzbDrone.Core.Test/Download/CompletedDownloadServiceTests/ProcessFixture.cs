@@ -57,8 +57,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(new List<WorkHistory>());
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries("Drone.S01E01.HDTV"))
-                  .Returns(remoteWork.Series);
+                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindSeriesResult(remoteWork.Series, SeriesMatchType.Title));
         }
 
         private RemoteWork BuildRemoteWork()
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         private void GivenSeriesMatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries(It.IsAny<string>()))
-                  .Returns(_trackedDownload.RemoteWork.Series);
+                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
+                  .Returns(new FindSeriesResult(_trackedDownload.RemoteWork.Series, SeriesMatchType.Title));
         }
 
         private void GivenABadlyNamedDownload()
@@ -96,12 +96,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries(It.IsAny<string>()))
-                  .Returns((Series)null);
+                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
+                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries("Droned S01E01"))
-                  .Returns(BuildRemoteWork().Series);
+                  .Setup(s => s.GetSeriesMatch("Droned S01E01"))
+                  .Returns(new FindSeriesResult(BuildRemoteWork().Series, SeriesMatchType.Title));
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -172,8 +172,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_process_when_there_is_a_title_mismatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeries("Drone.S01E01.HDTV"))
-                  .Returns((Series)null);
+                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
 
             Subject.Check(_trackedDownload);
 

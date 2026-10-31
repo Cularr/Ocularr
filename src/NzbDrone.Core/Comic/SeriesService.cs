@@ -22,9 +22,10 @@ namespace NzbDrone.Core.Comic
         Series AddSeries(Series newSeries);
         List<Series> AddSeries(List<Series> newSeries);
         Series FindByForeignSeriesId(Guid foreignSeriesId);
-        Series FindByTitle(string title);
-        Series FindByTitle(string title, int year);
+        List<Series> FindAllByTitle(string title);
+        List<Series> FindAllByTitle(string title, int year);
         Series FindByTitleInexact(string title);
+        List<Series> FindAllByTitleInexact(string title);
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
         List<Series> GetAllSeries();
@@ -100,60 +101,61 @@ namespace NzbDrone.Core.Comic
             return _seriesRepository.FindByForeignSeriesId(foreignSeriesId);
         }
 
-        public Series FindByTitle(string title)
+        public List<Series> FindAllByTitle(string title)
         {
-            return _seriesRepository.FindByTitle(title.CleanSeriesTitle());
+            return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle());
         }
 
         public Series FindByTitleInexact(string title)
         {
-            // find any series clean title within the provided release title
+            var matches = FindAllByTitleInexact(title);
+
+            if (matches.Count > 1)
+            {
+                _logger.Debug("Multiple series equally match title {0}, unable to select one", title);
+                return null;
+            }
+
+            return matches.SingleOrDefault();
+        }
+
+        public List<Series> FindAllByTitleInexact(string title)
+        {
             var cleanTitle = title.CleanSeriesTitle();
             var list = _seriesRepository.FindByTitleInexact(cleanTitle);
-            if (!list.Any())
+
+            if (list.Count <= 1)
             {
-                // no series matched
-                return null;
+                return list;
             }
 
-            if (list.Count == 1)
+            var query = RankByPosition(list, cleanTitle);
+            var matches = query.Where(s => s.Position == query[0].Position && s.Length == query[0].Length)
+                               .Select(s => s.Series)
+                               .Distinct()
+                               .ToList();
+
+            if (matches.Count == 1)
             {
-                // return the first series if there is only one
-                return list.Single();
+                _logger.Debug("Multiple series matched {0} from title {1}", matches[0].Title, title);
+                foreach (var entry in list)
+                {
+                    _logger.Debug("Multiple series match candidate: {0} cleantitle: {1}", entry.Title, entry.CleanTitle);
+                }
             }
 
-            // build ordered list of series by position in the search string
-            var query =
-                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle }
-                        .Where(t => t.IsNotNullOrWhiteSpace())
-                        .Select(t => new
-                        {
-                            position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
-                            length = t.Length,
-                            series = series
-                        }))
-                    .Where(s => s.position >= 0)
-                    .ToList()
-                    .OrderBy(s => s.position)
-                    .ThenByDescending(s => s.length)
-                    .ToList();
+            return matches;
+        }
 
-            if (!query.Any())
-            {
-                return null;
-            }
-
-            // get the leftmost series that is the longest
-            // series are usually the first thing in release title, so we select the leftmost and longest match
-            var match = query.First().series;
-
-            _logger.Debug("Multiple series matched {0} from title {1}", match.Title, title);
-            foreach (var entry in list)
-            {
-                _logger.Debug("Multiple series match candidate: {0} cleantitle: {1}", entry.Title, entry.CleanTitle);
-            }
-
-            return match;
+        private List<TitleRank> RankByPosition(List<Series> list, string cleanTitle)
+        {
+            return list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle }
+                           .Where(t => t.IsNotNullOrWhiteSpace())
+                           .Select(t => new TitleRank(cleanTitle.IndexOf(t, StringComparison.Ordinal), t.Length, series)))
+                       .Where(s => s.Position >= 0)
+                       .OrderBy(s => s.Position)
+                       .ThenByDescending(s => s.Length)
+                       .ToList();
         }
 
         public Series FindByPath(string path)
@@ -161,9 +163,9 @@ namespace NzbDrone.Core.Comic
             return _seriesRepository.FindByPath(path);
         }
 
-        public Series FindByTitle(string title, int year)
+        public List<Series> FindAllByTitle(string title, int year)
         {
-            return _seriesRepository.FindByTitle(title.CleanSeriesTitle(), year);
+            return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle(), year);
         }
 
         public void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion)
@@ -463,5 +465,7 @@ namespace NzbDrone.Core.Comic
 
             series.Ordering = DefaultCollectionSelector.OrderingFor(collection.Kind);
         }
+
+        private sealed record TitleRank(int Position, int Length, Series Series);
     }
 }

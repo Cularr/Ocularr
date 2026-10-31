@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using NLog;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
@@ -21,26 +20,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
         private readonly IParsingService _parsingService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
-        private readonly Logger _logger;
 
-        public ManualImportSeriesResolver(IParsingService parsingService, ISeriesIdentificationService seriesIdentificationService, Logger logger)
+        public ManualImportSeriesResolver(IParsingService parsingService, ISeriesIdentificationService seriesIdentificationService)
         {
             _parsingService = parsingService;
             _seriesIdentificationService = seriesIdentificationService;
-            _logger = logger;
         }
 
         public Series FindSeries(string title)
         {
-            try
-            {
-                return _parsingService.GetSeries(title);
-            }
-            catch (MultipleSeriesFoundException e)
-            {
-                _logger.Warn(e, "Unable to find series from title");
-                return null;
-            }
+            return _parsingService.GetSeries(title);
         }
 
         public ManualSeriesIdentification Identify(List<string> files, params string[] names)

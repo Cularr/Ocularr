@@ -35,6 +35,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.GetSeriesWorks(_series.Id))
                   .Returns(_seriesWorks);
 
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(Moq.It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(Moq.It.IsAny<string>(), Moq.It.IsAny<int>()))
+                  .Returns(new List<Series>());
+
             Mocker.GetMock<IAlternativeTitleService>()
                   .Setup(s => s.FindSeriesIdsByCleanTitles(Moq.It.IsAny<List<string>>()))
                   .Returns(new List<int>());
@@ -87,12 +95,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         private void GivenLinkedSeries(Work bleach, Work onePiece)
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("One Piece"))
-                  .Returns(new Series { Id = 2, Title = "One Piece" });
+                  .Setup(s => s.FindAllByTitle("One Piece"))
+                  .Returns(new List<Series> { new Series { Id = 2, Title = "One Piece" } });
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("Series"))
-                  .Returns(_series);
+                  .Setup(s => s.FindAllByTitle("Series"))
+                  .Returns(new List<Series> { _series });
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorkLinks(Moq.It.IsAny<IEnumerable<int>>()))
@@ -139,8 +147,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenLinkedSeries(bleach, onePiece);
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("One Piece", 1997))
-                  .Returns(new Series { Id = 2, Title = "One Piece" });
+                  .Setup(s => s.FindAllByTitle("One Piece", 1997))
+                  .Returns(new List<Series> { new Series { Id = 2, Title = "One Piece" } });
 
             var info = Parsed();
             info.SeriesTitle = "Series - One Piece 1997";
@@ -158,8 +166,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenLinkedSeries(bleach, welcome);
 
             var named = new Series { Id = 2, Title = "Welcome", ForeignSeriesId = Guid.NewGuid() };
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Welcome")).Returns(named);
-            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Mairimashita")).Returns(named);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Welcome")).Returns(new List<Series> { named });
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Mairimashita")).Returns(new List<Series> { named });
 
             var info = Parser.Parser.ParseTitle("Series - Welcome (Mairimashita) Ch001.cbz");
 
@@ -243,8 +251,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenLinkedSeries(bleach, onePiece);
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle("One Piece"))
-                  .Throws(new MultipleSeriesFoundException(new List<Series>(), "Expected one series"));
+                  .Setup(s => s.FindAllByTitle("One Piece"))
+                  .Returns(new List<Series>());
 
             var info = Parsed();
             info.SeriesTitle = "One Piece";
@@ -268,7 +276,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetWorks(info, _series);
 
-            Mocker.GetMock<ISeriesService>().Verify(v => v.FindByTitle("One Piece"), Moq.Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(v => v.FindAllByTitle("One Piece"), Moq.Times.Once());
         }
     }
 }

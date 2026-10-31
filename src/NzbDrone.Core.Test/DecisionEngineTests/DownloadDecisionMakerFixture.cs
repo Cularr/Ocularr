@@ -369,5 +369,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             ExceptionVerification.ExpectedErrors(1);
         }
+
+        [Test]
+        public void should_return_multiple_series_rejection_if_title_matches_multiple_series()
+        {
+            GivenSpecifications(_pass1, _pass2, _pass3);
+
+            _remoteWork.Series = null;
+            _remoteWork.AmbiguousSeries = new List<Series> { new Series { Title = "Series A" }, new Series { Title = "Series B" } };
+
+            var result = Subject.GetRssDecision(_reports);
+
+            result.Should().HaveCount(1);
+            result.First().Rejections.First().Reason.Should().Be(DownloadRejectionReason.MultipleSeries);
+            result.First().Rejections.First().Message.Should().Contain("Series A").And.Contain("Series B");
+        }
     }
 }

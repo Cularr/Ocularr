@@ -632,5 +632,106 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Subject.TrackDownload(client, item);
         }
+
+        private void GivenTrackedDownloadForSeries(Series series, List<Series> ambiguousSeries = null)
+        {
+            GivenDownloadHistory();
+
+            var remoteWork = new RemoteWork
+                                {
+                                    Series = series,
+                                    AmbiguousSeries = ambiguousSeries ?? [],
+                                    Works = [new Work { Id = 4 }],
+                                    ParsedWorkInfo = new ParsedWorkInfo
+                                                        {
+                                                            SeriesTitle = "Comic Series",
+                                                            VolumeNumbers = [1],
+                                                            ChapterNumbers = [1]
+                                                        }
+                                };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
+                  .Returns(remoteWork);
+
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
+                  .Returns([]);
+
+            var client = new DownloadClientDefinition
+            {
+                Id = 1,
+                Protocol = DownloadProtocol.Torrent
+            };
+
+            var item = new DownloadClientItem
+            {
+                Title = "Comic.Series.V01.MULTi.ScanHD-RlsGroup",
+                DownloadId = "12345",
+                DownloadClientInfo = new DownloadClientItemClientInfo
+                                     {
+                                         Id = 1,
+                                         Type = "Blackhole",
+                                         Name = "Blackhole Client",
+                                         Protocol = DownloadProtocol.Torrent
+                                     }
+            };
+
+            Subject.TrackDownload(client, item);
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
+                  .Returns(new RemoteWork { Works = [] });
+        }
+
+        [Test]
+        public void should_refresh_ambiguous_tracked_download_when_one_of_its_series_is_deleted()
+        {
+            var series = new Series { Id = 5, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189") };
+            var otherSeries = new Series { Id = 6, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081190") };
+
+            GivenTrackedDownloadForSeries(null, [series, otherSeries]);
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
+                  .Returns(new RemoteWork { Series = series, Works = [] });
+
+            Subject.Handle(new SeriesDeletedEvent([otherSeries], false, false));
+
+            Subject.GetTrackedDownloads().First().RemoteWork.Series.Should().Be(series);
+        }
+
+        [Test]
+        public void should_refresh_tracked_download_when_added_series_shares_its_title()
+        {
+            var series = new Series { Id = 5, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189"), CleanTitle = "comicseries" };
+            var addedSeries = new Series { Id = 6, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081190"), CleanTitle = "comicseries" };
+
+            GivenTrackedDownloadForSeries(series);
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
+                  .Returns(new RemoteWork { AmbiguousSeries = [series, addedSeries], Works = [] });
+
+            Subject.Handle(new SeriesAddedEvent(addedSeries));
+
+            var trackedDownload = Subject.GetTrackedDownloads().First();
+
+            trackedDownload.RemoteWork.Series.Should().BeNull();
+            trackedDownload.StatusMessages.Should().ContainSingle();
+        }
+
+        [Test]
+        public void should_not_refresh_tracked_download_when_added_series_has_a_different_title()
+        {
+            var series = new Series { Id = 5, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189"), CleanTitle = "comicseries" };
+            var addedSeries = new Series { Id = 6, ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081190"), CleanTitle = "othercomicseries" };
+
+            GivenTrackedDownloadForSeries(series);
+
+            Subject.Handle(new SeriesAddedEvent(addedSeries));
+
+            Subject.GetTrackedDownloads().First().RemoteWork.Series.Should().Be(series);
+        }
     }
 }

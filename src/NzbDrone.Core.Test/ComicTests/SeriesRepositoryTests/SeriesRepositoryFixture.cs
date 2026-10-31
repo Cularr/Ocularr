@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
         {
             GivenSeriesWithOriginalTitles();
 
-            Subject.FindByTitle("haganenorenkinjutsushi").CleanTitle.Should().Be("fullmetalalchemist");
+            Subject.FindAllByTitle("haganenorenkinjutsushi").Should().ContainSingle().Which.CleanTitle.Should().Be("fullmetalalchemist");
         }
 
         [Test]
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
         {
             GivenSeriesWithOriginalTitles();
 
-            Subject.FindByTitle("shingekinokyojin").CleanTitle.Should().Be("shingekinokyojin");
+            Subject.FindAllByTitle("shingekinokyojin").Should().ContainSingle().Which.CleanTitle.Should().Be("shingekinokyojin");
         }
 
         [Test]
@@ -137,6 +137,22 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
             var found = Subject.FindByTitleInexact("haganenorenkinjutsushiv01");
 
             found.Should().ContainSingle().Which.CleanTitle.Should().Be("fullmetalalchemist");
+        }
+
+        [Test]
+        public void should_find_all_series_with_an_ambiguous_title()
+        {
+            var series = Builder<Series>.CreateListOfSize(2)
+                .All()
+                .With(a => a.Id = 0)
+                .With(a => a.CleanTitle = "breakingbad")
+                .With(a => a.Year = 2008)
+                .BuildList();
+
+            Subject.InsertMany(series);
+
+            Subject.FindAllByTitle("breakingbad").Should().HaveCount(2);
+            Subject.FindAllByTitle("breakingbad", 2008).Should().HaveCount(2);
         }
     }
 }

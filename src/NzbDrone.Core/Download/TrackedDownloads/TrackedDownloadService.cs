@@ -217,17 +217,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.RemoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteWork, downloadItem.TotalSize);
                 }
 
+                WarnIfAmbiguous(trackedDownload);
+
                 // Track it so it can be displayed in the queue even though we can't determine which series it is for
                 if (trackedDownload.RemoteWork == null)
                 {
                     _logger.Trace("No Chapter found for download '{0}'", trackedDownload.DownloadItem.Title);
                 }
-            }
-            catch (MultipleSeriesFoundException e)
-            {
-                _logger.Debug(e, "Found multiple series for " + downloadItem.Title);
-
-                trackedDownload.Warn("Unable to import automatically, found multiple series: {0}", string.Join(", ", e.Series));
             }
             catch (Exception e)
             {
@@ -294,6 +290,16 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo, Guid.Empty);
 
             _aggregationService.Augment(trackedDownload.RemoteWork);
+
+            WarnIfAmbiguous(trackedDownload);
+        }
+
+        private static void WarnIfAmbiguous(TrackedDownload trackedDownload)
+        {
+            if (trackedDownload.RemoteWork is { Series: null } && trackedDownload.RemoteWork.AmbiguousSeries.IsAmbiguous())
+            {
+                trackedDownload.Warn("Unable to import automatically. {0}", trackedDownload.RemoteWork.AmbiguousSeries.ToAmbiguousSeriesMessage());
+            }
         }
 
         private static TrackedDownloadState GetStateFromHistory(DownloadHistoryEventType eventType)
@@ -350,7 +356,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series == null ||
-                    message.Series?.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId)
+                    message.Series?.ForeignSeriesId == t.RemoteWork.Series.ForeignSeriesId ||
+                    SharesTitle(t.RemoteWork, message.Series))
                 .ToList();
 
             if (cachedItems.Any())
@@ -366,7 +373,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    (t.RemoteWork.Series.Id == message.Series?.Id || t.RemoteWork.Series.ForeignSeriesId == message.Series?.ForeignSeriesId))
+                    t.RemoteWork.Series.Id == message.Series?.Id)
                 .ToList();
 
             if (cachedItems.Any())
@@ -380,12 +387,11 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         public void Handle(SeriesBulkEditedEvent message)
         {
             var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
-            var foreignSeriesIds = message.Series.Select(s => s.ForeignSeriesId).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteWork?.Series != null &&
-                    (seriesIds.Contains(t.RemoteWork.Series.Id) || foreignSeriesIds.Contains(t.RemoteWork.Series.ForeignSeriesId)))
+                    seriesIds.Contains(t.RemoteWork.Series.Id))
                 .ToList();
 
             if (cachedItems.Any())
@@ -399,12 +405,12 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         public void Handle(SeriesDeletedEvent message)
         {
             var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
-            var foreignSeriesIds = message.Series.Select(s => s.ForeignSeriesId).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteWork?.Series != null &&
-                    (seriesIds.Contains(t.RemoteWork.Series.Id) || foreignSeriesIds.Contains(t.RemoteWork.Series.ForeignSeriesId)))
+                    t.RemoteWork != null &&
+                    ((t.RemoteWork.Series != null && seriesIds.Contains(t.RemoteWork.Series.Id)) ||
+                     (t.RemoteWork.AmbiguousSeries?.Any(a => seriesIds.Contains(a.Id)) ?? false)))
                 .ToList();
 
             if (cachedItems.Any())
@@ -413,6 +419,18 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                 _eventAggregator.PublishEvent(new TrackedDownloadRefreshedEvent(GetTrackedDownloads()));
             }
+        }
+
+        private static bool SharesTitle(RemoteWork remoteWork, Series series)
+        {
+            var cleanTitle = remoteWork.ParsedWorkInfo?.SeriesTitle?.CleanSeriesTitle();
+
+            if (cleanTitle.IsNullOrWhiteSpace() || series == null)
+            {
+                return false;
+            }
+
+            return cleanTitle == series.CleanTitle || cleanTitle == series.CleanOriginalTitle;
         }
     }
 }

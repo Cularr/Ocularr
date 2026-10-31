@@ -31,6 +31,14 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
                   .Returns(new List<int>());
 
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()))
+                  .Returns(new List<Series>());
+
             _series = Builder<Series>.CreateNew()
                 .With(s => s.Title = "30 Stone")
                 .With(s => s.CleanTitle = "stone")
@@ -69,8 +77,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         private void GivenMatchBySeriesTitle()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle(It.IsAny<string>()))
-                  .Returns(_series);
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series> { _series });
         }
 
         private void GivenMatchByForeignSeriesId()
@@ -104,7 +112,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.Map(_parsedWorkInfo, _series.ForeignSeriesId);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Once());
+                  .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -149,8 +157,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenAlternativeTitleMatch(aliasSeries);
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle(It.IsAny<string>()))
-                  .Returns(_series);
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series> { _series });
 
             var result = Subject.Map(_parsedWorkInfo, Guid.Empty, (SearchCriteriaBase)null);
 
@@ -166,7 +174,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.Map(_parsedWorkInfo, _series.ForeignSeriesId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Never());
+                  .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -177,7 +185,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.Map(_parsedWorkInfo, new Guid("00000000-0000-0000-0000-000000000010"), _singleChapterSearchCriteria);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Once());
+                  .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -193,13 +201,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             };
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindByTitle(_parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, _parsedWorkInfo.SeriesTitleInfo.Year))
-                  .Returns(_series);
+                  .Setup(s => s.FindAllByTitle(_parsedWorkInfo.SeriesTitleInfo.TitleWithoutYear, _parsedWorkInfo.SeriesTitleInfo.Year))
+                  .Returns(new List<Series> { _series });
 
             Subject.Map(_parsedWorkInfo, new Guid("00000000-0000-0000-0000-000000000010"), _singleChapterSearchCriteria);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>(), It.IsAny<int>()), Times.Once());
+                  .Verify(v => v.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -244,7 +252,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.Map(_parsedWorkInfo, _series.ForeignSeriesId, _singleChapterSearchCriteria);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.FindByTitle(It.IsAny<string>()), Times.Never());
+                  .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -301,8 +309,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedWorkInfo.SeriesTitleInfo.Year = _series.Year;
 
             Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByTitle(title, _series.Year))
-                .Returns(_series);
+                .Setup(s => s.FindAllByTitle(title, _series.Year))
+                .Returns(new List<Series> { _series });
 
             var result = Subject.Map(_parsedWorkInfo, Guid.Empty, (SearchCriteriaBase)null);
 
@@ -323,12 +331,52 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedWorkInfo.SeriesTitleInfo.Year = _series.Year;
 
             Mocker.GetMock<ISeriesService>()
-                .Setup(s => s.FindByTitle($"{title} {_series.Year}"))
-                .Returns(_series);
+                .Setup(s => s.FindAllByTitle($"{title} {_series.Year}"))
+                .Returns(new List<Series> { _series });
 
             var result = Subject.Map(_parsedWorkInfo, Guid.Empty, (SearchCriteriaBase)null);
 
             result.Series.Should().Be(_series);
+        }
+
+        [Test]
+        public void should_report_ambiguous_series_when_title_matches_multiple_series()
+        {
+            var otherSeries = Builder<Series>.CreateNew()
+                                             .With(s => s.Id = 2)
+                                             .Build();
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series> { _series, otherSeries });
+
+            var result = Subject.Map(_parsedWorkInfo, Guid.Empty, (SearchCriteriaBase)null);
+
+            result.Series.Should().BeNull();
+            result.AmbiguousSeries.Should().BeEquivalentTo(new[] { _series, otherSeries });
+        }
+
+        [Test]
+        public void should_match_by_id_when_title_matches_multiple_series()
+        {
+            var otherSeries = Builder<Series>.CreateNew()
+                                             .With(s => s.Id = 2)
+                                             .Build();
+
+            _series.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000081189");
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
+                  .Returns(new List<Series> { _series, otherSeries });
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByForeignSeriesId(_series.ForeignSeriesId))
+                  .Returns(_series);
+
+            var result = Subject.Map(_parsedWorkInfo, _series.ForeignSeriesId, (SearchCriteriaBase)null);
+
+            result.Series.Should().Be(_series);
+            result.SeriesMatchType.Should().Be(SeriesMatchType.Id);
         }
 
         [Test]

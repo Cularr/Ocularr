@@ -185,7 +185,7 @@ namespace NzbDrone.Core.MediaFiles
             var files = _diskProvider.IsComicFolder(directoryInfo.FullName)
                 ? new List<string> { directoryInfo.FullName }
                 : _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName)).ToList();
-            var (series, match, evidence) = _downloadSeriesResolver.Resolve(files, cleanedUpName, downloadClientItem?.Title);
+            var (series, match, ambiguousSeries, evidence) = _downloadSeriesResolver.Resolve(files, cleanedUpName, downloadClientItem?.Title);
 
             if (series == null)
             {
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownSeriesResult("Unknown Series")
+                           UnknownSeriesResult("Unknown Series", ambiguousSeries)
                        };
             }
 
@@ -259,7 +259,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
-            var (series, match, evidence) = _downloadSeriesResolver.Resolve(new List<string> { fileInfo.FullName }, Path.GetFileNameWithoutExtension(fileInfo.Name), downloadClientItem?.Title);
+            var (series, match, ambiguousSeries, evidence) = _downloadSeriesResolver.Resolve(new List<string> { fileInfo.FullName }, Path.GetFileNameWithoutExtension(fileInfo.Name), downloadClientItem?.Title);
 
             if (series == null)
             {
@@ -267,7 +267,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownSeriesResult(string.Format("Unknown Series for file: {0}", fileInfo.Name), fileInfo.FullName)
+                           UnknownSeriesResult(string.Format("Unknown Series for file: {0}", fileInfo.Name), ambiguousSeries, fileInfo.FullName)
                        };
             }
 
@@ -312,9 +312,17 @@ namespace NzbDrone.Core.MediaFiles
             return folder;
         }
 
-        private ImportResult UnknownSeriesResult(string message, string mediaFile = null)
+        private ImportResult UnknownSeriesResult(string message, List<Series> ambiguousSeries, string mediaFile = null)
         {
             var localWork = mediaFile == null ? null : new LocalWork { Path = mediaFile };
+
+            if (ambiguousSeries.IsAmbiguous())
+            {
+                var multipleSeriesMessage = ambiguousSeries.ToAmbiguousSeriesMessage();
+                var errorMessage = mediaFile == null ? multipleSeriesMessage : $"{multipleSeriesMessage} (file: {Path.GetFileName(mediaFile)})";
+
+                return new ImportResult(new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.MultipleSeries, multipleSeriesMessage)), errorMessage);
+            }
 
             return new ImportResult(new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
         }
