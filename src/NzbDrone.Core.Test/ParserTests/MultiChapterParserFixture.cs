@@ -77,6 +77,8 @@ namespace NzbDrone.Core.Test.ParserTests
         // Korean native markers
         [TestCase("원피스 108권 1-7화", "원피스", 108, new[] { 1, 2, 3, 4, 5, 6, 7 })]
         [TestCase("나루토 제1권 제1화-제10화", "나루토", 1, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })]
+        [TestCase("작품 제1권 제2–3화", "작품", 1, new[] { 2, 3 })]
+        [TestCase("작품 제1권 제2-제3화", "작품", 1, new[] { 2, 3 })]
         [TestCase("ワンピース 第10巻 第25話-第26話", "ワンピース", 10, new[] { 25, 26 })]
         [TestCase("Series Title 01 Ch 05-06", "Series Title", 1, new[] { 5, 6 })]
         [TestCase("Title Vol.1 Ch. 5 - 6", "Title", 1, new[] { 5, 6 })]

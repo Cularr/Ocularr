@@ -109,6 +109,7 @@ namespace NzbDrone.Core.Parser
             ChaptersTitleDotSeparatorRegex(),
             RussianPostfixChapterRangeRegex(),
             JapaneseMangaVolumeSetRegex(),
+            CjkVolumeListRegex(),
             MultiVolumePackRegex(),
             PartialVolumePackRegex(),
             Anime4DigitAbsoluteBatchRegex(),
@@ -1914,6 +1915,9 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]+(?:raw[-_. ]+)?第(?<volumeitem>\d{1,3}(?:巻?[ ]?[-‐~～][ ]?第?\d{1,3})?)(?:(?<list>[、,])(?<volumeitem>\d{1,3}(?:[-‐~～]\d{1,3})?))*巻(?:[-_. \u3000]*[＋+][-_. \u3000]*第(?<packchapteritem>\d{1,4}(?:話?[ ]?[-‐~～][ ]?第?\d{1,4})?)話|(?![-_. \u3000]*第?\d{1,4}(?:[-‐~～]\d{1,4})?[話话화]))")]
         public static partial Regex JapaneseMangaVolumeSetRegex();
+
+        [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]+(?:第|제[ ]?|(?<=[ \u3000])(?=0\d{1,2}[、,]|\d{1,3}[、,](?!\d{3}(?!\d))))(?<volumeitem>\d{1,3})(?:(?<list>[、,])(?<volumeitem>\d{1,3}))+[ ]?[巻卷권](?!(?:[^(\[（【\d]|[(\[（【][^)\]）】]*[)\]）】])*\d)")]
+        public static partial Regex CjkVolumeListRegex();
 
         // Japanese Manga - Title 第XX巻 single volume
         [GeneratedRegex(@"^(?<title>.+?)[-_. \u3000]*(?:raw[-_. ]+)?第(?<volume>\d{1,3})巻")]
