@@ -30,7 +30,6 @@ namespace Ocularr.Api.V1.Works
         public List<int> WorkFileIds { get; set; } = [];
         public List<WorkFileResource>? WorkFiles { get; set; }
         public List<int> ParentWorkIds { get; set; } = [];
-        public List<int> ChildWorkIds { get; set; } = [];
         public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
         public SeriesResource? Series { get; set; }

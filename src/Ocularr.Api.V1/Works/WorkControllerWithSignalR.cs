@@ -88,7 +88,6 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
             }
 
             resource.ParentWorkIds = seriesWorks.GetParents(work).Select(w => w.Id).ToList();
-            resource.ChildWorkIds = seriesWorks.GetChildren(work).Select(w => w.Id).ToList();
 
             var workFiles = work.FileState is WorkFileState.Direct or WorkFileState.Partial ? filesByWork[work.Id].ToList() : new List<WorkFile>();
             resource.WorkFileIds = workFiles.Select(f => f.Id).ToList();
