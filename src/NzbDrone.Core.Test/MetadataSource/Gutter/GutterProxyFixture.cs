@@ -11,7 +11,7 @@ using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common.Categories;
 
-namespace NzbDrone.Core.Test.MetadataSource.SkyHook
+namespace NzbDrone.Core.Test.MetadataSource.Gutter
 {
     [TestFixture]
     [IntegrationTest]
