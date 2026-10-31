@@ -437,15 +437,26 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title v099,100", "Series Title", new[] { 99, 100 })]
         [TestCase("Series Title v098,100巻", "Series Title", new[] { 98, 100 })]
         [TestCase("Series Title v098,100 권", "Series Title", new[] { 98, 100 })]
+        [TestCase("名探偵コナン 第098,100卷 (2020)", "名探偵コナン", new[] { 98, 100 })]
+        [TestCase("名探偵コナン 第098,100卷 (2020) [Digital]", "名探偵コナン", new[] { 98, 100 })]
         [TestCase("One Piece v01,03,05 (Digital)", "One Piece", new[] { 1, 3, 5 })]
         [TestCase("Series Title v001,002", "Series Title", new[] { 1, 2 })]
         [TestCase("One Piece v098 & v100 (Digital)", "One Piece", new[] { 98, 100 })]
         [TestCase("名探偵コナン 第098、100巻", "名探偵コナン", new[] { 98, 100 })]
         [TestCase("名探偵コナン 第098,100巻", "名探偵コナン", new[] { 98, 100 })]
+        [TestCase("名探偵コナン 第098,100卷", "名探偵コナン", new[] { 98, 100 })]
+        [TestCase("名探偵コナン 第098,100 巻", "名探偵コナン", new[] { 98, 100 })]
+        [TestCase("名探偵コナン 第098、100卷", "名探偵コナン", new[] { 98, 100 })]
+        [TestCase("명탐정 코난 098,100권", "명탐정 코난", new[] { 98, 100 })]
+        [TestCase("명탐정 코난 제98,100권", "명탐정 코난", new[] { 98, 100 })]
         [TestCase("One Piece v001 & v005 (Digital)", "One Piece", new[] { 1, 5 })]
         [TestCase("One Piece v001, v005 (Digital)", "One Piece", new[] { 1, 5 })]
         [TestCase("기존 제목 제1권～제3권", "기존 제목", new[] { 1, 2, 3 })]
         [TestCase("作品 第1卷～第3卷", "作品", new[] { 1, 2, 3 })]
+        [TestCase("작품 제1권—제3권", "작품", new[] { 1, 2, 3 })]
+        [TestCase("작품 제1권–제3권", "작품", new[] { 1, 2, 3 })]
+        [TestCase("작품 제1 권-3 권", "작품", new[] { 1, 2, 3 })]
+        [TestCase("作品 第1 巻-3 巻", "作品", new[] { 1, 2, 3 })]
         [TestCase("작품 1권-3권", "작품", new[] { 1, 2, 3 })]
         [TestCase("NARUTO1권-3권", "NARUTO", new[] { 1, 2, 3 })]
         [TestCase("우주형제 1권-3권", "우주형제", new[] { 1, 2, 3 })]
@@ -473,6 +484,16 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsPartialVolume.Should().BeFalse();
             result.IsMultiVolume.Should().BeTrue();
             result.VolumeNumbers.Should().Equal(expectedVolumes);
+        }
+
+        [TestCase("作品 第01,02 卷 第 3话")]
+        [TestCase("作品 第01,02卷 第 3话")]
+        [TestCase("作品 第01,02卷 + 第3话")]
+        [TestCase("작품 제01,02권 ＋ 제3화")]
+        [TestCase("작품 제01,02권 (2020) + 제3화")]
+        public void should_not_drop_chapter_after_volume_list(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).FullVolume.Should().BeFalse();
         }
 
         [TestCase("30.Series.Volume.04.ScanSD-DIMENSION", 4)]
