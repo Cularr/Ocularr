@@ -388,6 +388,7 @@ namespace NzbDrone.Core.Download.Pending
                 if (knownRemoteWorks != null && knownRemoteWorks.TryGetValue(release.Release.Title, out var knownRemoteWork))
                 {
                     release.RemoteWork.Works = knownRemoteWork.Works;
+                    release.RemoteWork.SeriesWorks = knownRemoteWork.SeriesWorks;
                 }
                 else if (ValidateParsedWorkInfo.ValidateForSeriesType(release.ParsedWorkInfo, series))
                 {
@@ -396,6 +397,7 @@ namespace NzbDrone.Core.Download.Pending
                         var remoteWork = _parsingService.Map(release.ParsedWorkInfo, series);
 
                         release.RemoteWork.Works = remoteWork.Works;
+                        release.RemoteWork.SeriesWorks = remoteWork.SeriesWorks;
                     }
                     catch (InvalidOperationException ex)
                     {
@@ -447,6 +449,7 @@ namespace NzbDrone.Core.Download.Pending
                 Id = GetQueueId(pendingRelease),
                 Series = pendingRelease.RemoteWork.Series,
                 Works = chapters,
+                VolumeWorkIds = pendingRelease.RemoteWork.SeriesWorks?.GetVolumeIds(chapters) ?? [],
                 Languages = pendingRelease.RemoteWork.Languages,
                 Quality = pendingRelease.RemoteWork.ParsedWorkInfo.Quality,
                 Title = pendingRelease.Title,
@@ -500,6 +503,7 @@ namespace NzbDrone.Core.Download.Pending
                 Id = GetQueueId(pendingRelease, chapter),
                 Series = pendingRelease.RemoteWork.Series,
                 Works = chapter == null ? new List<Work>() : new List<Work> { chapter },
+                VolumeWorkIds = chapter == null ? [] : pendingRelease.RemoteWork.SeriesWorks?.GetVolumeIds([chapter]) ?? [],
                 Languages = pendingRelease.RemoteWork.Languages,
                 Quality = pendingRelease.RemoteWork.ParsedWorkInfo.Quality,
                 Title = pendingRelease.Title,

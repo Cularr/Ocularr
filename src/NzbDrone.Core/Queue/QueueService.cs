@@ -55,22 +55,12 @@ namespace NzbDrone.Core.Queue
             }
         }
 
-        private static List<int> GetVolumeWorkIds(SeriesWorks seriesWorks, List<Work> works)
-        {
-            if (seriesWorks == null)
-            {
-                return [];
-            }
-
-            return works.SelectMany(seriesWorks.GetVolumes).Select(v => v.Id).Distinct().ToList();
-        }
-
         private Queue MapQueueItem(TrackedDownload trackedDownload, List<Work> chapters)
         {
             var queue = new Queue
             {
                 Series = trackedDownload.RemoteWork?.Series,
-                VolumeWorkIds = GetVolumeWorkIds(trackedDownload.RemoteWork?.SeriesWorks, chapters),
+                VolumeWorkIds = trackedDownload.RemoteWork?.SeriesWorks?.GetVolumeIds(chapters) ?? [],
                 Works = chapters,
                 Languages = trackedDownload.RemoteWork?.Languages ?? new List<Language> { Language.Unknown },
                 Quality = trackedDownload.RemoteWork?.ParsedWorkInfo.Quality ?? new QualityModel(Quality.Unknown),
