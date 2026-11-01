@@ -49,7 +49,7 @@ function CalendarLinkModalContent({
   );
 
   const { iCalHttpUrl, iCalWebCalUrl } = useMemo(() => {
-    let icalUrl = `${window.location.host}${window.Sonarr.urlBase}/feed/v1/calendar/Ocularr.ics?`;
+    let icalUrl = `${window.location.host}${window.Ocularr.urlBase}/feed/v1/calendar/Ocularr.ics?`;
 
     if (unmonitored) {
       icalUrl += 'unmonitored=true&';
@@ -67,7 +67,7 @@ function CalendarLinkModalContent({
       icalUrl += `tags=${tags.toString()}&`;
     }
 
-    icalUrl += `apikey=${encodeURIComponent(window.Sonarr.apiKey)}`;
+    icalUrl += `apikey=${encodeURIComponent(window.Ocularr.apiKey)}`;
 
     return {
       iCalHttpUrl: `${window.location.protocol}//${icalUrl}`,

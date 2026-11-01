@@ -315,10 +315,10 @@ function PageSidebar() {
             <Link className={styles.logoLink} to="/">
               <img
                 className={styles.logo}
-                src={`${window.Sonarr.urlBase}/Content/Images/logo.svg`}
+                src={`${window.Ocularr.urlBase}/Content/Images/logo.svg`}
                 alt=""
               />
-              <span className={styles.brandName}>Sonarr</span>
+              <span className={styles.brandName}>Ocularr</span>
             </Link>
           </div>
 

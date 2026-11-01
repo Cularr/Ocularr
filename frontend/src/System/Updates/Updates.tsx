@@ -264,8 +264,8 @@ function Updates() {
               <div>
                 <InlineMarkdown
                   data={translate('InstallMajorVersionUpdateMessageLink', {
-                    domain: 'sonarr.tv',
-                    url: 'https://sonarr.tv/#downloads',
+                    domain: 'ocularr.ink',
+                    url: 'https://ocularr.ink/#downloads',
                   })}
                 />
               </div>
