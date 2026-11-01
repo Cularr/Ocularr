@@ -1,3 +1,4 @@
+import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import { Order } from 'Series/Series';
@@ -28,7 +29,13 @@ interface WorkFileId {
 
 export type WorkFilter = SeriesWorks | VolumeWorks | WorkIds | WorkFileId;
 
-const useWorks = (params: WorkFilter, isShared = true) => {
+interface UseWorksOptions {
+  isShared?: boolean;
+  keepPreviousData?: boolean;
+}
+
+const useWorks = (params: WorkFilter, options: UseWorksOptions = {}) => {
+  const { isShared = true } = options;
   const enabled =
     ('seriesId' in params && params.seriesId !== undefined) ||
     ('workIds' in params && params.workIds?.length > 0) ||
@@ -47,6 +54,7 @@ const useWorks = (params: WorkFilter, isShared = true) => {
     queryOptions: {
       enabled,
       refetchOnMount: isShared,
+      placeholderData: options.keepPreviousData ? keepPreviousData : undefined,
     },
   });
 
@@ -58,6 +66,7 @@ const useWorks = (params: WorkFilter, isShared = true) => {
 
   return {
     ...result,
+    isPlaceholderData,
     queryKey,
     data: result.data ?? DEFAULT_WORKS,
   };
@@ -79,7 +88,7 @@ export const useVolumeChapters = (
   seriesId: number | undefined,
   volumeWorkId: number
 ) => {
-  const { data } = useWorks({ seriesId }, false);
+  const { data } = useWorks({ seriesId }, { isShared: false });
 
   return useMemo(
     () => getVolumeChapters(data, volumeWorkId),

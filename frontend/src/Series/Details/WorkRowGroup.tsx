@@ -27,7 +27,7 @@ interface WorkRowGroupProps extends Work {
 function WorkRowGroup(props: WorkRowGroupProps) {
   const { id, seriesId, columns } = props;
   const { ordering, chapterTerm } = useSingleSeries(seriesId)!;
-  const { data: works } = useWorks({ seriesId }, false);
+  const { data: works } = useWorks({ seriesId }, { isShared: false });
   const children = useMemo(
     () => getChildWorks(works, id).filter((work) => work.inEdition),
     [works, id]

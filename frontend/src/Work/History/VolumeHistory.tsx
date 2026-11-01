@@ -16,7 +16,7 @@ interface VolumeHistoryProps {
 }
 
 function VolumeHistory({ seriesId, volumeWorkId }: VolumeHistoryProps) {
-  const { data: works } = useWorks({ seriesId }, false);
+  const { data: works } = useWorks({ seriesId }, { isShared: false });
   const workById = useMemo(
     () => new Map(works.map((work) => [work.id, work])),
     [works]
