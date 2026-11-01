@@ -15,7 +15,7 @@ public class LogFileController : LogFileControllerBase
     public LogFileController(IAppFolderInfo appFolderInfo,
                          IDiskProvider diskProvider,
                          IConfigFileProvider configFileProvider)
-        : base(diskProvider, configFileProvider, "")
+        : base(diskProvider, configFileProvider, "log/file")
     {
         _appFolderInfo = appFolderInfo;
         _diskProvider = diskProvider;
