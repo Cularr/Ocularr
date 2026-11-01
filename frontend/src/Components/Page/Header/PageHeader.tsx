@@ -50,10 +50,10 @@ function PageHeader() {
         >
           <img
             className={styles.logo}
-            src={`${window.Sonarr.urlBase}/Content/Images/logo.svg`}
+            src={`${window.Ocularr.urlBase}/Content/Images/logo.svg`}
             alt=""
           />
-          <span className={styles.brandName}>Sonarr</span>
+          <span className={styles.brandName}>Ocularr</span>
         </Link>
       </div>
 
@@ -75,7 +75,7 @@ function PageHeader() {
           iconClassName={styles.donateIcon}
           name={icons.HEART}
           aria-label={translate('Donate')}
-          to="https://sonarr.tv/donate.html"
+          to="https://ocularr.ink/"
           title={translate('Donate')}
         />
 

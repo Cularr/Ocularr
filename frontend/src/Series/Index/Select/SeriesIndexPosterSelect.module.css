@@ -22,7 +22,7 @@
 }
 
 .selected {
-  color: var(--sonarrBlue);
+  color: var(--ocularrBlue);
 }
 
 .unselected {
@@ -32,7 +32,7 @@
 .checkButton {
   &:hover {
     .unselected {
-      color: var(--sonarrBlue);
+      color: var(--ocularrBlue);
     }
   }
 }

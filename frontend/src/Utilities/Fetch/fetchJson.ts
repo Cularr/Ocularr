@@ -33,8 +33,8 @@ export interface FetchJsonOptions<TData> extends Omit<RequestInit, 'body'> {
   timeout?: number;
 }
 
-export const urlBase = window.Sonarr.urlBase;
-export const apiRoot = '/api/v1'; // window.Sonarr.apiRoot;
+export const urlBase = window.Ocularr.urlBase;
+export const apiRoot = '/api/v1'; // window.Ocularr.apiRoot;
 
 async function fetchJson<T, TData>({
   body,
