@@ -181,7 +181,7 @@ const DEFAULT_WORKS: Work[] = [];
 
 export const useWorksWithIds = (workIds: number[]) => {
   const queryClient = useQueryClient();
-  const queryKey = getQueryKey('works');
+  const queryKey = workQueryKeyStore((state) => state.works);
 
   return queryKey
     ? queryClient

@@ -27,7 +27,7 @@ function PartialWorkStatus({
 }: PartialWorkStatusProps) {
   const { data: seriesWorks } = useWorks(
     { seriesId: hasParts ? work.seriesId : undefined },
-    false
+    { isShared: false }
   );
 
   const parts = useMemo(() => {
