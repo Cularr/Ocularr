@@ -11,8 +11,8 @@ import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons } from 'Helpers/Props';
-import formatSeason from 'Season/formatSeason';
 import translate from 'Utilities/String/translate';
+import formatVolume from 'Volume/formatVolume';
 import SeriesHistoryRow from './SeriesHistoryRow';
 import styles from './SeriesHistoryModalContent.module.css';
 
@@ -23,7 +23,7 @@ const columns: Column[] = [
     isVisible: true,
   },
   {
-    name: 'episode',
+    name: 'work',
     label: () => translate('Episode'),
     isVisible: true,
   },
@@ -71,30 +71,30 @@ const columns: Column[] = [
 
 export interface SeriesHistoryModalContentProps {
   seriesId: number;
-  seasonNumber?: number;
+  volumeNumber?: number;
   onModalClose: () => void;
 }
 
 function SeriesHistoryModalContent({
   seriesId,
-  seasonNumber,
+  volumeNumber,
   onModalClose,
 }: SeriesHistoryModalContentProps) {
   const { isFetching, isFetched, error, data } = useSeriesHistory(
     seriesId,
-    seasonNumber
+    volumeNumber
   );
 
-  const fullSeries = seasonNumber == null;
+  const fullSeries = volumeNumber == null;
   const hasItems = !!data.length;
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {seasonNumber == null
+        {volumeNumber == null
           ? translate('History')
           : translate('HistoryModalHeaderSeason', {
-              season: formatSeason(seasonNumber)!,
+              volume: formatVolume(volumeNumber)!,
             })}
       </ModalHeader>
 

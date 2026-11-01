@@ -5,8 +5,8 @@ import {
   setAddSeriesOption,
   useAddSeriesOptions,
 } from 'AddSeries/addSeriesOptionsStore';
+import OrderPopoverContent from 'AddSeries/OrderPopoverContent';
 import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
-import SeriesTypePopoverContent from 'AddSeries/SeriesTypePopoverContent';
 import { useAppDimension } from 'App/appStore';
 import CheckInput from 'Components/Form/CheckInput';
 import Form from 'Components/Form/Form';
@@ -26,7 +26,7 @@ import Popover from 'Components/Tooltip/Popover';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
-import { SeriesType } from 'Series/Series';
+import { Order } from 'Series/Series';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import { useIsWindows } from 'System/Status/useSystemStatus';
@@ -38,13 +38,13 @@ import styles from './AddNewSeriesModalContent.module.css';
 
 export interface AddNewSeriesModalContentProps {
   series: AddSeries;
-  initialSeriesType: SeriesType;
+  initialOrdering: Order;
   onModalClose: () => void;
 }
 
 function AddNewSeriesModalContent({
   series,
-  initialSeriesType,
+  initialOrdering,
   onModalClose,
 }: AddNewSeriesModalContentProps) {
   const {
@@ -53,7 +53,7 @@ function AddNewSeriesModalContent({
     year,
     overview: lookupOverview,
     images,
-    seasonTypes,
+    volumeTypes,
     translations,
     folder: originalFolder,
     folders,
@@ -87,15 +87,15 @@ function AddNewSeriesModalContent({
     return selectSettings(options, {}, addError);
   }, [options, addError]);
 
-  const [seriesType, setSeriesType] = useState<SeriesType>(
-    initialSeriesType === 'standard'
-      ? settings.seriesType.value
-      : initialSeriesType
+  const [ordering, setOrdering] = useState<Order>(
+    initialOrdering === 'hierarchical'
+      ? settings.ordering.value
+      : initialOrdering
   );
-  const [seasonType, setSeasonType] = useState(
+  const [volumeType, setVolumeType] = useState(
     () =>
-      seasonTypes.find((s) => s.type === 'official')?.type ??
-      seasonTypes[0]?.type ??
+      volumeTypes.find((s) => s.type === 'official')?.type ??
+      volumeTypes[0]?.type ??
       'official'
   );
 
@@ -103,10 +103,10 @@ function AddNewSeriesModalContent({
     monitor,
     qualityProfileId,
     rootFolderPath,
-    searchForCutoffUnmetEpisodes,
-    searchForMissingEpisodes,
-    seasonFolder,
-    seriesType: seriesTypeSetting,
+    searchForCutoffUnmetChapters,
+    searchForMissingChapters,
+    volumeFolder,
+    ordering: orderingSetting,
     tags,
   } = settings;
 
@@ -124,9 +124,9 @@ function AddNewSeriesModalContent({
     []
   );
 
-  const handleSeasonTypeChange = useCallback(
+  const handleVolumeTypeChange = useCallback(
     ({ value }: InputChanged<string>) => {
-      setSeasonType(value);
+      setVolumeType(value);
     },
     []
   );
@@ -144,34 +144,34 @@ function AddNewSeriesModalContent({
       rootFolderPath: rootFolderPath.value,
       addOptions: {
         monitor: monitor.value,
-        searchForMissingEpisodes: searchForMissingEpisodes.value,
-        searchForCutoffUnmetEpisodes: searchForCutoffUnmetEpisodes.value,
+        searchForMissingChapters: searchForMissingChapters.value,
+        searchForCutoffUnmetChapters: searchForCutoffUnmetChapters.value,
       },
       qualityProfileId: qualityProfileId.value,
-      seriesType,
-      seasonType,
+      ordering,
+      volumeType,
       language,
-      seasonFolder: seasonFolder.value,
+      volumeFolder: volumeFolder.value,
       tags: tags.value,
     });
   }, [
     series,
-    seriesType,
-    seasonType,
+    ordering,
+    volumeType,
     rootFolderPath,
     language,
     monitor,
     qualityProfileId,
-    seasonFolder,
-    searchForMissingEpisodes,
-    searchForCutoffUnmetEpisodes,
+    volumeFolder,
+    searchForMissingChapters,
+    searchForCutoffUnmetChapters,
     tags,
     addSeries,
   ]);
 
   useEffect(() => {
-    setSeriesType(seriesTypeSetting.value);
-  }, [seriesTypeSetting]);
+    setOrdering(orderingSetting.value);
+  }, [orderingSetting]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -251,7 +251,7 @@ function AddNewSeriesModalContent({
                 </FormLabel>
 
                 <FormInput
-                  type={inputTypes.MONITOR_EPISODES_SELECT}
+                  type={inputTypes.MONITOR_WORKS_SELECT}
                   name="monitor"
                   onChange={handleInputChange}
                   {...monitor}
@@ -263,9 +263,9 @@ function AddNewSeriesModalContent({
 
                 <FormInput
                   type={inputTypes.CHECK}
-                  name="seasonFolder"
+                  name="volumeFolder"
                   onChange={handleInputChange}
-                  {...seasonFolder}
+                  {...volumeFolder}
                 />
               </FormRow>
 
@@ -289,17 +289,17 @@ function AddNewSeriesModalContent({
                       <Icon className={styles.labelIcon} name={icons.INFO} />
                     }
                     title={translate('SeriesTypes')}
-                    body={<SeriesTypePopoverContent />}
+                    body={<OrderPopoverContent />}
                     position={tooltipPositions.RIGHT}
                   />
                 </FormLabel>
                 <FormInputHelpText text={translate('SeriesTypesHelpText')} />
                 <FormInput
-                  type={inputTypes.SERIES_TYPE_SELECT}
-                  name="seriesType"
+                  type={inputTypes.ORDER_SELECT}
+                  name="ordering"
                   onChange={handleInputChange}
-                  {...seriesTypeSetting}
-                  value={seriesType}
+                  {...orderingSetting}
+                  value={ordering}
                 />
               </FormRow>
 
@@ -321,13 +321,13 @@ function AddNewSeriesModalContent({
 
                 <FormInputHelpText text={translate('SeasonTypeHelpText')} />
                 <FormInput
-                  type={inputTypes.SEASON_TYPE_SELECT}
-                  name="seasonType"
-                  value={seasonType}
-                  seasonTypes={seasonTypes}
+                  type={inputTypes.VOLUME_TYPE_SELECT}
+                  name="volumeType"
+                  value={volumeType}
+                  volumeTypes={volumeTypes}
                   includeNoChange={false}
                   includeMixed={false}
-                  onChange={handleSeasonTypeChange}
+                  onChange={handleVolumeTypeChange}
                 />
               </FormRow>
             </Form>
@@ -341,18 +341,18 @@ function AddNewSeriesModalContent({
 
           <CheckInput
             containerClassName={styles.searchOption}
-            name="searchForMissingEpisodes"
+            name="searchForMissingChapters"
             helpText={translate('Missing')}
             onChange={handleInputChange}
-            {...searchForMissingEpisodes}
+            {...searchForMissingChapters}
           />
 
           <CheckInput
             containerClassName={styles.searchOption}
-            name="searchForCutoffUnmetEpisodes"
+            name="searchForCutoffUnmetChapters"
             helpText={translate('CutoffUnmet')}
             onChange={handleInputChange}
-            {...searchForCutoffUnmetEpisodes}
+            {...searchForCutoffUnmetChapters}
           />
         </div>
 

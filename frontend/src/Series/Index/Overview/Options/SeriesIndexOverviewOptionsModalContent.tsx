@@ -51,9 +51,9 @@ function SeriesIndexOverviewOptionsModalContent({
     showMonitored,
     showNetwork,
     showQualityProfile,
-    showPreviousAiring,
+    showPreviousReleasing,
     showAdded,
-    showSeasonCount,
+    showVolumeCount,
     showPath,
     showSizeOnDisk,
     showTags,
@@ -135,8 +135,8 @@ function SeriesIndexOverviewOptionsModalContent({
             <FormInputHelpText text={translate('ShowPreviousAiringHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="showPreviousAiring"
-              value={showPreviousAiring}
+              name="showPreviousReleasing"
+              value={showPreviousReleasing}
               onChange={onOverviewOptionChange}
             />
           </FormRow>
@@ -157,8 +157,8 @@ function SeriesIndexOverviewOptionsModalContent({
             <FormInputHelpText text={translate('ShowSeasonCountHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="showSeasonCount"
-              value={showSeasonCount}
+              name="showVolumeCount"
+              value={showVolumeCount}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

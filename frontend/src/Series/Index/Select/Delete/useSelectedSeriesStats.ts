@@ -17,18 +17,18 @@ function useSelectedSeriesStats() {
     return seriesList.sort(sortByProp('sortTitle'));
   }, [allSeries, seriesIds]);
 
-  const { totalEpisodeFileCount, totalSizeOnDisk } = useMemo(() => {
+  const { totalWorkFileCount, totalSizeOnDisk } = useMemo(() => {
     return series.reduce(
       (acc, { statistics = {} }) => {
-        const { episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+        const { workFileCount = 0, sizeOnDisk = 0 } = statistics;
 
-        acc.totalEpisodeFileCount += episodeFileCount;
+        acc.totalWorkFileCount += workFileCount;
         acc.totalSizeOnDisk += sizeOnDisk;
 
         return acc;
       },
       {
-        totalEpisodeFileCount: 0,
+        totalWorkFileCount: 0,
         totalSizeOnDisk: 0,
       }
     );
@@ -37,7 +37,7 @@ function useSelectedSeriesStats() {
   return {
     series,
     seriesIds,
-    totalEpisodeFileCount,
+    totalWorkFileCount,
     totalSizeOnDisk,
   };
 }

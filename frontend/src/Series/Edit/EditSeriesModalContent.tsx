@@ -54,11 +54,11 @@ function EditSeriesModalContent({
     title,
     monitored,
     monitorNewItems,
-    seasonFolder,
+    volumeFolder,
     qualityProfileId,
-    seriesType,
-    seasonType,
-    seasonTypes,
+    ordering,
+    volumeType,
+    volumeTypes,
     language,
     path,
     pendingPath,
@@ -67,7 +67,7 @@ function EditSeriesModalContent({
     statistics = {} as Statistics,
   } = series;
 
-  const { episodeFileCount = 0 } = statistics;
+  const { workFileCount = 0 } = statistics;
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
     usePendingChangesStore<Series>({}, series);
@@ -93,10 +93,10 @@ function EditSeriesModalContent({
       {
         monitored,
         monitorNewItems,
-        seasonFolder,
+        volumeFolder,
         qualityProfileId,
-        seriesType,
-        seasonType,
+        ordering,
+        volumeType,
         language,
         path,
         tags,
@@ -107,10 +107,10 @@ function EditSeriesModalContent({
   }, [
     monitored,
     monitorNewItems,
-    seasonFolder,
+    volumeFolder,
     qualityProfileId,
-    seriesType,
-    seasonType,
+    ordering,
+    volumeType,
     language,
     path,
     tags,
@@ -231,8 +231,8 @@ function EditSeriesModalContent({
             <FormInputHelpText text={translate('UseSeasonFolderHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="seasonFolder"
-              {...settings.seasonFolder}
+              name="volumeFolder"
+              {...settings.volumeFolder}
               onChange={handleInputChange}
             />
           </FormRow>
@@ -253,9 +253,9 @@ function EditSeriesModalContent({
 
             <FormInputHelpText text={translate('SeriesTypesHelpText')} />
             <FormInput
-              type={inputTypes.SERIES_TYPE_SELECT}
-              name="seriesType"
-              {...settings.seriesType}
+              type={inputTypes.ORDER_SELECT}
+              name="ordering"
+              {...settings.ordering}
               onChange={handleInputChange}
             />
           </FormRow>
@@ -278,18 +278,18 @@ function EditSeriesModalContent({
             <FormInputHelpText text={translate('SeasonTypeHelpText')} />
             <FormInputHelpText
               text={
-                !seasonTypes.length || episodeFileCount > 0
+                !volumeTypes.length || workFileCount > 0
                   ? translate('SeasonTypeHelpTextWarning')
                   : undefined
               }
               isWarning={true}
             />
             <FormInput
-              type={inputTypes.SEASON_TYPE_SELECT}
-              name="seasonType"
-              {...settings.seasonType}
-              seasonTypes={seasonTypes}
-              isDisabled={!seasonTypes.length || episodeFileCount > 0}
+              type={inputTypes.VOLUME_TYPE_SELECT}
+              name="volumeType"
+              {...settings.volumeType}
+              volumeTypes={volumeTypes}
+              isDisabled={!volumeTypes.length || workFileCount > 0}
               includeNoChange={false}
               includeMixed={false}
               onChange={handleInputChange}

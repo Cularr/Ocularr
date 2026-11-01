@@ -127,8 +127,8 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     originalCountry,
     originalLanguage,
     network,
-    nextAiring,
-    previousAiring,
+    nextReleasing,
+    previousReleasing,
     added,
     statistics = {} as Statistics,
     images,
@@ -137,10 +137,10 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
   } = series;
 
   const {
-    seasonCount = 0,
-    episodeCount = 0,
-    episodeFileCount = 0,
-    totalEpisodeCount = 0,
+    volumeCount = 0,
+    chapterCount = 0,
+    workFileCount = 0,
+    totalChapterCount = 0,
     sizeOnDisk = 0,
   } = statistics;
 
@@ -209,9 +209,9 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         seriesId={seriesId}
         monitored={monitored}
         status={status}
-        episodeCount={episodeCount}
-        episodeFileCount={episodeFileCount}
-        totalEpisodeCount={totalEpisodeCount}
+        chapterCount={chapterCount}
+        workFileCount={workFileCount}
+        totalChapterCount={totalChapterCount}
         width={posterWidth}
         detailedProgressBar={detailedProgressBar}
         isStandalone={false}
@@ -236,17 +236,17 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         </div>
       ) : null}
 
-      {nextAiring ? (
+      {nextReleasing ? (
         <div
-          className={styles.nextAiring}
+          className={styles.nextReleasing}
           title={`${translate('NextAiring')}: ${formatDateTime(
-            nextAiring,
+            nextReleasing,
             longDateFormat,
             timeFormat
           )}`}
         >
           {getRelativeDate({
-            date: nextAiring,
+            date: nextReleasing,
             shortDateFormat,
             showRelativeDates,
             timeFormat,
@@ -265,9 +265,9 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         originalCountry={originalCountry}
         originalLanguage={originalLanguage}
         network={network}
-        previousAiring={previousAiring}
+        previousReleasing={previousReleasing}
         added={added}
-        seasonCount={seasonCount}
+        volumeCount={volumeCount}
         sizeOnDisk={sizeOnDisk}
         path={path}
         qualityProfile={qualityProfile}

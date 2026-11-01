@@ -101,7 +101,7 @@
 }
 
 .continuing::before {
-  background: var(--statusAiring);
+  background: var(--statusReleasing);
 }
 
 .upcoming::before {

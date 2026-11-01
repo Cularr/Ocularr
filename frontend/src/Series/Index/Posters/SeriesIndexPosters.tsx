@@ -151,8 +151,8 @@ export default function SeriesIndexPosters({
 
     switch (sortKey) {
       case 'network':
-      case 'seasons':
-      case 'previousAiring':
+      case 'volumes':
+      case 'previousReleasing':
       case 'added':
       case 'path':
       case 'sizeOnDisk':

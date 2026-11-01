@@ -16,8 +16,6 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
-import Episode from 'Episode/Episode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import { align, icons } from 'Helpers/Props';
@@ -25,9 +23,11 @@ import NoSeries from 'Series/NoSeries';
 import { useHasSeries } from 'Series/useSeries';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import translate from 'Utilities/String/translate';
+import Work from 'Work/Work';
+import WorkFileProvider from 'WorkFile/WorkFileProvider';
 import Calendar from './Calendar';
 import CalendarFilterModal from './CalendarFilterModal';
-import CalendarMissingEpisodeSearchButton from './CalendarMissingEpisodeSearchButton';
+import CalendarMissingChapterSearchButton from './CalendarMissingChapterSearchButton';
 import { setCalendarOption, useCalendarOption } from './calendarOptionsStore';
 import CalendarLinkModal from './iCal/CalendarLinkModal';
 import Legend from './Legend/Legend';
@@ -86,12 +86,12 @@ function CalendarPage() {
     setCalendarOption('selectedFilterKey', key);
   }, []);
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'id');
+  const workIds = useMemo(() => {
+    return selectUniqueIds<Work, number>(data, 'id');
   }, [data]);
 
-  const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'episodeFileId');
+  const workFileIds = useMemo(() => {
+    return selectUniqueIds<Work, number>(data, 'workFileId');
   }, [data]);
 
   useEffect(() => {
@@ -108,10 +108,7 @@ function CalendarPage() {
   }, [width]);
 
   return (
-    <CalendarPageProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
-    >
+    <CalendarPageProvider workIds={workIds} workFileIds={workFileIds}>
       <PageContent title={translate('Calendar')}>
         <PageToolbar>
           <ToolbarItem
@@ -138,7 +135,7 @@ function CalendarPage() {
           />
 
           <ToolbarItem id="search-missing" priority={1} groupId="left-b">
-            <CalendarMissingEpisodeSearchButton />
+            <CalendarMissingChapterSearchButton />
           </ToolbarItem>
 
           <PageToolbarSpacer />
@@ -191,15 +188,13 @@ function CalendarPage() {
 export default CalendarPage;
 
 function CalendarPageProvider({
-  episodeIds,
-  episodeFileIds,
+  workIds,
+  workFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ workIds: number[]; workFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
-        {children}
-      </EpisodeFileProvider>
+    <QueueDetailsProvider workIds={workIds}>
+      <WorkFileProvider workFileIds={workFileIds}>{children}</WorkFileProvider>
     </QueueDetailsProvider>
   );
 }

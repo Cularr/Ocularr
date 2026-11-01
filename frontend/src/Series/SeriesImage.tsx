@@ -65,7 +65,7 @@ function SeriesImage({
       case 'fanart':
         type = translate('ImageFanart');
         break;
-      case 'season':
+      case 'volume':
         type = translate('ImageSeason');
         break;
       default:

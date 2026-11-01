@@ -18,7 +18,7 @@
   flex-grow: 1;
 }
 
-.seriesType {
+.ordering {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 100px;
@@ -46,46 +46,46 @@
   flex: 0 0 180px;
 }
 
-.episodeFileQualities {
+.workFileQualities {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 220px;
 }
 
-.nextAiring,
-.previousAiring,
+.nextReleasing,
+.previousReleasing,
 .added {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 160px;
 }
 
-.seasonCount {
+.volumeCount {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 80px;
 }
 
-.certification {
+.contentRating {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 100px;
 }
 
-.seasonFolder {
+.volumeFolder {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 150px;
 }
 
-.episodeProgress,
-.latestSeason {
+.workProgress,
+.latestVolume {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 150px;
 }
 
-.episodeCount {
+.chapterCount {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 130px;
@@ -109,7 +109,7 @@
   flex: 0 0 120px;
 }
 
-.averageSizePerEpisode {
+.averageSizePerWork {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 160px;
@@ -145,7 +145,7 @@
   flex: 0 0 130px;
 }
 
-.seasonType {
+.volumeType {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 110px;

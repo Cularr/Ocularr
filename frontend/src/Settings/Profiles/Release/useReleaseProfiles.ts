@@ -10,9 +10,9 @@ export interface ReleaseProfileModel extends ModelBase {
   enabled: boolean;
   required: string[];
   ignored: string[];
-  airDateRestriction: boolean;
-  airDateGracePeriod: number;
-  allowSeasonPackWithoutAllEpisodesAired: boolean;
+  releaseDateRestriction: boolean;
+  releaseDateGracePeriod: number;
+  allowVolumePackWithoutAllWorksReleased: boolean;
   indexerIds: number[];
   tags: number[];
   excludedTags: number[];
@@ -26,9 +26,9 @@ const NEW_RELEASE_PROFILE: ReleaseProfileModel = {
   enabled: true,
   required: [],
   ignored: [],
-  airDateRestriction: false,
-  airDateGracePeriod: 0,
-  allowSeasonPackWithoutAllEpisodesAired: false,
+  releaseDateRestriction: false,
+  releaseDateGracePeriod: 0,
+  allowVolumePackWithoutAllWorksReleased: false,
   indexerIds: [],
   tags: [],
   excludedTags: [],

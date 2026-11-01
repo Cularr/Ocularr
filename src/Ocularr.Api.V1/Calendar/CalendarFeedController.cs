@@ -28,7 +28,7 @@ public class CalendarFeedController : Controller
     }
 
     [HttpGet("Ocularr.ics")]
-    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool premieresOnly = false, bool asAllDay = false, bool includeSpecials = true)
+    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool firstChaptersOnly = false, bool asAllDay = false, bool includeSpecials = true)
     {
         var start = DateTime.Today.AddDays(-pastDays);
         var end = DateTime.Today.AddDays(futureDays);
@@ -59,7 +59,7 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (chapter.VolumeNumber == 0 || chapter.EffectiveNumber != 1))
+            if (firstChaptersOnly && (chapter.VolumeNumber == 0 || chapter.EffectiveNumber != 1))
             {
                 continue;
             }

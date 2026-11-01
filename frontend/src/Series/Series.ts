@@ -2,8 +2,9 @@ import ModelBase from 'App/ModelBase';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
+import Guid from 'typings/Guid';
 
-export type SeriesType = 'anime' | 'daily' | 'standard';
+export type Order = 'sequential' | 'chronological' | 'hierarchical';
 export type SeriesMonitor =
   | 'all'
   | 'future'
@@ -11,8 +12,8 @@ export type SeriesMonitor =
   | 'existing'
   | 'recent'
   | 'pilot'
-  | 'firstSeason'
-  | 'lastSeason'
+  | 'firstVolume'
+  | 'lastVolume'
   | 'monitorSpecials'
   | 'unmonitorSpecials'
   | 'none';
@@ -21,7 +22,7 @@ export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
 
 export type MonitorNewItems = 'all' | 'none';
 
-export type CoverType = 'poster' | 'banner' | 'fanart' | 'season';
+export type CoverType = 'poster' | 'banner' | 'fanart' | 'volume';
 
 export interface Image {
   coverType: CoverType;
@@ -30,22 +31,22 @@ export interface Image {
 }
 
 export interface Statistics {
-  seasonCount: number;
-  episodeCount: number;
-  episodeFileCount: number;
-  percentOfEpisodes: number;
-  previousAiring?: Date;
+  volumeCount: number;
+  chapterCount: number;
+  workFileCount: number;
+  percentOfChapters: number;
+  previousReleasing?: Date;
   releaseGroups: string[];
   releaseTypes: ReleaseType[];
-  episodeFileQualities: Quality[];
+  workFileQualities: Quality[];
   sizeOnDisk: number;
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
+  totalChapterCount: number;
+  monitoredChapterCount: number;
 }
 
-export interface Season {
+export interface Volume {
   monitored: boolean;
-  seasonNumber: number;
+  volumeNumber: number;
   statistics: Statistics;
   title?: string;
 }
@@ -56,8 +57,8 @@ export interface Ratings {
 }
 
 export interface AlternateTitle {
-  seasonNumber: number;
-  sceneSeasonNumber?: number;
+  volumeNumber: number;
+  sceneVolumeNumber?: number;
   title: string;
   sceneOrigin: 'unknown' | 'unknown:tvdb' | 'mixed' | 'tvdb';
   comment?: string;
@@ -65,8 +66,8 @@ export interface AlternateTitle {
 
 export interface SeriesAddOptions {
   monitor: SeriesMonitor;
-  searchForMissingEpisodes: boolean;
-  searchForCutoffUnmetEpisodes: boolean;
+  searchForMissingChapters: boolean;
+  searchForCutoffUnmetChapters: boolean;
 }
 
 export interface Translation {
@@ -75,21 +76,21 @@ export interface Translation {
   overview: string;
 }
 
-export interface SeasonType {
+export interface VolumeType {
   name: string;
   type: string;
-  seasonNumbers: number[];
-  episodeCount: number;
+  volumeNumbers: number[];
+  chapterCount: number;
 }
 
 interface Series extends ModelBase {
   added: string;
   alternateTitles: AlternateTitle[];
-  certification: string;
+  contentRating: string;
   cleanTitle: string;
   ended: boolean;
-  firstAired?: string;
-  lastAired?: string;
+  firstReleased?: string;
+  lastReleased?: string;
   genres: string[];
   images: Image[];
   imdbId?: string;
@@ -102,15 +103,15 @@ interface Series extends ModelBase {
   overview: string;
   path: string;
   pendingPath?: string;
-  previousAiring?: string;
-  nextAiring?: string;
+  previousReleasing?: string;
+  nextReleasing?: string;
   qualityProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
   runtime: number;
-  seasonFolder: boolean;
-  seasons: Season[];
-  seriesType: SeriesType;
+  volumeFolder: boolean;
+  volumes: Volume[];
+  ordering: Order;
   sortTitle: string;
   statistics?: Statistics;
   status: SeriesStatus;
@@ -118,13 +119,13 @@ interface Series extends ModelBase {
   title: string;
   originalTitle?: string;
   titleSlug: string;
-  tvdbId: number;
+  foreignSeriesId: Guid;
   tvMazeId: number;
   tvRageId: number;
   tmdbId: number;
   useSceneNumbering: boolean;
-  seasonType: string;
-  seasonTypes: SeasonType[];
+  volumeType: string;
+  volumeTypes: VolumeType[];
   translations: Translation[];
   year: number;
   addOptions: SeriesAddOptions;

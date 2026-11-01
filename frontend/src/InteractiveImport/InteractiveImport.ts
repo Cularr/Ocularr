@@ -1,24 +1,24 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
+import Work from 'Work/Work';
 
 export interface InteractiveImportCommandOptions {
   path: string;
   folderName: string;
   seriesId: number;
-  episodeIds: number[];
+  workIds: number[];
   releaseGroup?: string;
   quality: QualityModel;
   languages: Language[];
   indexerFlags: number;
   releaseType: ReleaseType;
   downloadId?: string;
-  episodeFileId?: number;
+  workFileId?: number;
 }
 
 interface InteractiveImport extends ModelBase {
@@ -31,14 +31,14 @@ interface InteractiveImport extends ModelBase {
   quality: QualityModel;
   languages: Language[];
   series?: Series;
-  seasonNumber: number;
-  episodes: Episode[];
+  volumeNumber: number;
+  works: Work[];
   qualityWeight: number;
   customFormats: CustomFormat[];
   indexerFlags: number;
   releaseType: ReleaseType;
   rejections: Rejection[];
-  episodeFileId?: number;
+  workFileId?: number;
   downloadId?: string;
 }
 

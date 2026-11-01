@@ -5,28 +5,28 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import Episode from 'Episode/Episode';
-import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
-import EpisodeStatus from 'Episode/EpisodeStatus';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { useSingleSeries } from 'Series/useSeries';
 import { SelectStateInputProps } from 'typings/props';
+import ChapterSearchCell from 'Work/ChapterSearchCell';
+import ChapterTitleLink from 'Work/ChapterTitleLink';
+import VolumeChapterNumber from 'Work/VolumeChapterNumber';
+import Work from 'Work/Work';
+import WorkStatus from 'Work/WorkStatus';
 import styles from './MissingRow.module.css';
 
 interface MissingRowProps {
   id: number;
   seriesId: number;
-  episodeFileId?: number;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
+  workFileId?: number;
+  volumeNumber: number;
+  chapterNumber: number;
+  absoluteChapterNumber?: number;
+  sceneVolumeNumber?: number;
+  sceneChapterNumber?: number;
+  sceneAbsoluteChapterNumber?: number;
   unverifiedSceneNumbering: boolean;
-  airDateUtc?: string;
+  releaseDateUtc?: string;
   lastSearchTime?: string;
   title: string;
   columns: Column[];
@@ -35,21 +35,21 @@ interface MissingRowProps {
 function MissingRow({
   id,
   seriesId,
-  episodeFileId = 0,
-  seasonNumber,
-  episodeNumber,
-  absoluteEpisodeNumber,
-  sceneSeasonNumber,
-  sceneEpisodeNumber,
-  sceneAbsoluteEpisodeNumber,
+  workFileId = 0,
+  volumeNumber,
+  chapterNumber,
+  absoluteChapterNumber,
+  sceneVolumeNumber,
+  sceneChapterNumber,
+  sceneAbsoluteChapterNumber,
   unverifiedSceneNumbering,
-  airDateUtc,
+  releaseDateUtc,
   lastSearchTime,
   title,
   columns,
 }: MissingRowProps) {
   const series = useSingleSeries(seriesId);
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const { toggleSelected, useIsSelected } = useSelect<Work>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
@@ -93,42 +93,42 @@ function MissingRow({
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'work') {
           return (
-            <TableRowCell key={name} className={styles.episode}>
-              <SeasonEpisodeNumber
-                seasonNumber={seasonNumber}
-                episodeNumber={episodeNumber}
-                absoluteEpisodeNumber={absoluteEpisodeNumber}
-                seriesType={series.seriesType}
+            <TableRowCell key={name} className={styles.work}>
+              <VolumeChapterNumber
+                volumeNumber={volumeNumber}
+                chapterNumber={chapterNumber}
+                absoluteChapterNumber={absoluteChapterNumber}
+                ordering={series.ordering}
                 alternateTitles={series.alternateTitles}
-                sceneSeasonNumber={sceneSeasonNumber}
-                sceneEpisodeNumber={sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
+                sceneVolumeNumber={sceneVolumeNumber}
+                sceneChapterNumber={sceneChapterNumber}
+                sceneAbsoluteChapterNumber={sceneAbsoluteChapterNumber}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'works.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={id}
+              <ChapterTitleLink
+                workId={id}
                 seriesId={series.id}
-                episodeEntity="wanted.missing"
-                episodeTitle={title}
+                workEntity="wanted.missing"
+                chapterTitle={title}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
-          return <RelativeDateCell key={name} date={airDateUtc} />;
+        if (name === 'works.releaseDateUtc') {
+          return <RelativeDateCell key={name} date={releaseDateUtc} />;
         }
 
-        if (name === 'episodes.lastSearchTime') {
+        if (name === 'works.lastSearchTime') {
           return (
             <RelativeDateCell
               key={name}
@@ -141,10 +141,10 @@ function MissingRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus
-                episodeId={id}
-                episodeFileId={episodeFileId}
-                episodeEntity="wanted.missing"
+              <WorkStatus
+                workId={id}
+                workFileId={workFileId}
+                workEntity="wanted.missing"
               />
             </TableRowCell>
           );
@@ -152,15 +152,15 @@ function MissingRow({
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <ChapterSearchCell
               key={name}
-              episodeId={id}
+              workId={id}
               seriesId={series.id}
               seriesTitle={series.title}
-              seasonNumber={seasonNumber}
-              episodeNumber={episodeNumber}
-              episodeTitle={title}
-              episodeEntity="wanted.missing"
+              volumeNumber={volumeNumber}
+              chapterNumber={chapterNumber}
+              chapterTitle={title}
+              workEntity="wanted.missing"
             />
           );
         }

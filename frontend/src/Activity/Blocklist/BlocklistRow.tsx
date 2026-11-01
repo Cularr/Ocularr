@@ -6,15 +6,15 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
 import { icons, kinds } from 'Helpers/Props';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { useSingleSeries } from 'Series/useSeries';
 import Blocklist from 'typings/Blocklist';
 import { SelectStateInputProps } from 'typings/props';
 import translate from 'Utilities/String/translate';
+import ChapterFormats from 'Work/ChapterFormats';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import BlocklistDetailsModal from './BlocklistDetailsModal';
 import { useRemoveBlocklistItem } from './useBlocklist';
 import styles from './BlocklistRow.module.css';
@@ -104,7 +104,7 @@ function BlocklistRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeLanguages languages={languages} />
+              <WorkLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -112,7 +112,7 @@ function BlocklistRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name} className={styles.quality}>
-              <EpisodeQuality quality={quality} />
+              <WorkQuality quality={quality} />
             </TableRowCell>
           );
         }
@@ -120,7 +120,7 @@ function BlocklistRow({
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ChapterFormats formats={customFormats} />
             </TableRowCell>
           );
         }

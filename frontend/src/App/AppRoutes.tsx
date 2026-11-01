@@ -63,7 +63,7 @@ export function appRouteElements() {
       />
 
       <Route
-        path="/seasonpass"
+        path="/volumepass"
         element={<Navigate to="/series" replace={true} />}
       />
 

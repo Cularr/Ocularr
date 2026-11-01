@@ -13,7 +13,7 @@ export const MONITORED_STATUS = 'monitoredStatus';
 export const RELEASE_TYPES = 'releaseTypes';
 export const SERIES = 'series';
 export const SERIES_STATUS = 'seriesStatus';
-export const SERIES_TYPES = 'seriesType';
+export const SERIES_TYPES = 'ordering';
 export const TAG = 'tag';
 
 export type FilterBuildValueType =
@@ -32,5 +32,5 @@ export type FilterBuildValueType =
   | 'releaseTypes'
   | 'series'
   | 'seriesStatus'
-  | 'seriesType'
+  | 'ordering'
   | 'tag';

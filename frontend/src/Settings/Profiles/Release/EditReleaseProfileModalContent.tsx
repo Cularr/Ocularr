@@ -46,9 +46,9 @@ function EditReleaseProfileModalContent({
     enabled,
     required,
     ignored,
-    airDateRestriction,
-    airDateGracePeriod,
-    allowSeasonPackWithoutAllEpisodesAired,
+    releaseDateRestriction,
+    releaseDateGracePeriod,
+    allowVolumePackWithoutAllWorksReleased,
     indexerIds,
     tags,
     excludedTags,
@@ -146,24 +146,24 @@ function EditReleaseProfileModalContent({
                 text={translate('AirDateRestrictionHelpText')}
               />
               <FormInput
-                {...airDateRestriction}
+                {...releaseDateRestriction}
                 type={inputTypes.CHECK}
-                name="airDateRestriction"
+                name="releaseDateRestriction"
                 onChange={handleInputChange}
               />
             </FormRow>
 
-            {airDateRestriction.value ? (
+            {releaseDateRestriction.value ? (
               <FormRow>
                 <FormLabel>{translate('AirDateGracePeriod')}</FormLabel>
                 <FormInputHelpText
                   text={translate('AirDateGracePeriodHelpText')}
                 />
                 <FormInput
-                  {...airDateGracePeriod}
+                  {...releaseDateGracePeriod}
                   type={inputTypes.NUMBER}
                   unit="hours"
-                  name="airDateGracePeriod"
+                  name="releaseDateGracePeriod"
                   onChange={handleInputChange}
                 />
               </FormRow>
@@ -185,9 +185,9 @@ function EditReleaseProfileModalContent({
                 isWarning={true}
               />
               <FormInput
-                {...allowSeasonPackWithoutAllEpisodesAired}
+                {...allowVolumePackWithoutAllWorksReleased}
                 type={inputTypes.CHECK}
-                name="allowSeasonPackWithoutAllEpisodesAired"
+                name="allowVolumePackWithoutAllWorksReleased"
                 onChange={handleInputChange}
               />
             </FormRow>

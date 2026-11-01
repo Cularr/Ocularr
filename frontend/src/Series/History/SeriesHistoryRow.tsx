@@ -9,12 +9,6 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeNumber from 'Episode/EpisodeNumber';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import useEpisode from 'Episode/useEpisode';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -23,12 +17,18 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 import { HistoryData, HistoryEventType } from 'typings/History';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import ChapterFormats from 'Work/ChapterFormats';
+import ChapterNumber from 'Work/ChapterNumber';
+import useWork from 'Work/useWork';
+import VolumeChapterNumber from 'Work/VolumeChapterNumber';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import styles from './SeriesHistoryRow.module.css';
 
 interface SeriesHistoryRowProps {
   id: number;
   seriesId: number;
-  episodeId: number;
+  workId: number;
   eventType: HistoryEventType;
   sourceTitle: string;
   languages?: Language[];
@@ -45,7 +45,7 @@ interface SeriesHistoryRowProps {
 function SeriesHistoryRow({
   id,
   seriesId,
-  episodeId,
+  workId,
   eventType,
   sourceTitle,
   languages = [],
@@ -59,11 +59,11 @@ function SeriesHistoryRow({
   customFormatScore,
 }: SeriesHistoryRowProps) {
   const series = useSingleSeries(seriesId);
-  const episode = useEpisode(episodeId, 'episodes');
+  const work = useWork(workId, 'works');
   const { markAsFailed } = useMarkAsFailed(id, 'series');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 
-  const EpisodeComponent = fullSeries ? SeasonEpisodeNumber : EpisodeNumber;
+  const WorkComponent = fullSeries ? VolumeChapterNumber : ChapterNumber;
 
   const title = useMemo(() => {
     switch (eventType) {
@@ -75,10 +75,10 @@ function SeriesHistoryRow({
         return 'Download Folder Imported';
       case 'downloadFailed':
         return 'Download Failed';
-      case 'episodeFileDeleted':
-        return 'Episode File Deleted';
-      case 'episodeFileRenamed':
-        return 'Episode File Renamed';
+      case 'workFileDeleted':
+        return 'Work File Deleted';
+      case 'workFileRenamed':
+        return 'Work File Renamed';
       default:
         return 'Unknown';
     }
@@ -97,7 +97,7 @@ function SeriesHistoryRow({
     setIsMarkAsFailedModalOpen(false);
   }, []);
 
-  if (!series || !episode) {
+  if (!series || !work) {
     return null;
   }
 
@@ -111,33 +111,30 @@ function SeriesHistoryRow({
       <HistoryEventTypeCell eventType={eventType} data={data} />
 
       <TableRowCell>
-        <EpisodeComponent
-          seasonNumber={episode.seasonNumber}
-          episodeNumber={episode.episodeNumber}
-          absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
-          seriesType={series.seriesType}
+        <WorkComponent
+          volumeNumber={work.volumeNumber}
+          chapterNumber={work.chapterNumber}
+          absoluteChapterNumber={work.absoluteChapterNumber}
+          ordering={series.ordering}
           alternateTitles={series.alternateTitles}
-          sceneSeasonNumber={episode.sceneSeasonNumber}
-          sceneEpisodeNumber={episode.sceneEpisodeNumber}
-          sceneAbsoluteEpisodeNumber={episode.sceneAbsoluteEpisodeNumber}
+          sceneVolumeNumber={work.sceneVolumeNumber}
+          sceneChapterNumber={work.sceneChapterNumber}
+          sceneAbsoluteChapterNumber={work.sceneAbsoluteChapterNumber}
         />
       </TableRowCell>
 
       <TableRowCell className={styles.sourceTitle}>{sourceTitle}</TableRowCell>
 
       <TableRowCell>
-        <EpisodeLanguages languages={languages} />
+        <WorkLanguages languages={languages} />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeQuality
-          quality={quality}
-          isCutoffNotMet={qualityCutoffNotMet}
-        />
+        <WorkQuality quality={quality} isCutoffNotMet={qualityCutoffNotMet} />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeFormats formats={customFormats} />
+        <ChapterFormats formats={customFormats} />
       </TableRowCell>
 
       <TableRowCell>

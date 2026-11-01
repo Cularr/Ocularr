@@ -1,16 +1,17 @@
 import { useMemo } from 'react';
 import useSeries from 'Series/useSeries';
+import Guid from 'typings/Guid';
 
-function useExistingSeries(tvdbId: number | undefined) {
+function useExistingSeries(foreignSeriesId: Guid | undefined) {
   const { data: series = [] } = useSeries();
 
   return useMemo(() => {
-    if (tvdbId == null) {
+    if (foreignSeriesId == null) {
       return false;
     }
 
-    return series.some((s) => s.tvdbId === tvdbId);
-  }, [tvdbId, series]);
+    return series.some((s) => s.foreignSeriesId === foreignSeriesId);
+  }, [foreignSeriesId, series]);
 }
 
 export default useExistingSeries;

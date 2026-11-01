@@ -4,10 +4,10 @@ import dimensions from 'Styles/Variables/dimensions';
 import { CalendarView } from './calendarViews';
 
 export interface CalendarOptions {
-  collapseMultipleEpisodes: boolean;
+  collapseMultipleWorks: boolean;
   showCoverArt: boolean;
-  showEpisodeInformation: boolean;
-  showFinaleIcon: boolean;
+  showChapterInformation: boolean;
+  showLastChapterIcon: boolean;
   showSpecialIcon: boolean;
   showCutoffUnmetIcon: boolean;
   fullColorEvents: boolean;
@@ -18,10 +18,10 @@ export interface CalendarOptions {
 const { useOptions, useOption, getOptions, getOption, setOptions, setOption } =
   createOptionsStore<CalendarOptions>('calendar_options', () => {
     return {
-      collapseMultipleEpisodes: false,
+      collapseMultipleWorks: false,
       showCoverArt: true,
-      showEpisodeInformation: true,
-      showFinaleIcon: false,
+      showChapterInformation: true,
+      showLastChapterIcon: false,
       showSpecialIcon: false,
       showCutoffUnmetIcon: false,
       fullColorEvents: false,

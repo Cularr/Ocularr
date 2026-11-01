@@ -4,17 +4,17 @@ import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
 
-function getEpisodeCountKind(
+function getChapterCountKind(
   monitored: boolean,
-  episodeFileCount: number,
-  episodeCount: number,
+  workFileCount: number,
+  chapterCount: number,
   isDownloading: boolean
 ) {
   if (isDownloading) {
     return kinds.PURPLE;
   }
 
-  if (episodeFileCount === episodeCount && episodeCount > 0) {
+  if (workFileCount === chapterCount && chapterCount > 0) {
     return kinds.SUCCESS;
   }
 
@@ -25,7 +25,7 @@ function getEpisodeCountKind(
   return kinds.DANGER;
 }
 
-function getEpisodeCountIcon(kind: Kind, episodeCount: number) {
+function getChapterCountIcon(kind: Kind, chapterCount: number) {
   switch (kind) {
     case kinds.PURPLE:
       return icons.DOWNLOADING;
@@ -34,7 +34,7 @@ function getEpisodeCountIcon(kind: Kind, episodeCount: number) {
     case kinds.WARNING:
       return icons.UNMONITORED;
     default:
-      return episodeCount === 0 ? icons.NOT_AIRED : icons.MISSING;
+      return chapterCount === 0 ? icons.NOT_RELEASED : icons.MISSING;
   }
 }
 
@@ -42,28 +42,28 @@ interface SeriesProgressLabelProps {
   className: string;
   seriesId: number;
   monitored: boolean;
-  episodeCount: number;
-  episodeFileCount: number;
+  chapterCount: number;
+  workFileCount: number;
 }
 
 function SeriesProgressLabel({
   className,
   seriesId,
   monitored,
-  episodeCount,
-  episodeFileCount,
+  chapterCount,
+  workFileCount,
 }: SeriesProgressLabelProps) {
   const queueDetails = useQueueDetailsForSeries(seriesId);
 
-  const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
+  const newDownloads = queueDetails.count - queueDetails.worksWithFiles;
   const text = newDownloads
-    ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
-    : `${episodeFileCount} / ${episodeCount}`;
+    ? `${workFileCount} + ${newDownloads} / ${chapterCount}`
+    : `${workFileCount} / ${chapterCount}`;
 
-  const kind = getEpisodeCountKind(
+  const kind = getChapterCountKind(
     monitored,
-    episodeFileCount,
-    episodeCount,
+    workFileCount,
+    chapterCount,
     queueDetails.count > 0
   );
 
@@ -72,7 +72,7 @@ function SeriesProgressLabel({
       className={className}
       kind={kind}
       size={sizes.LARGE}
-      icon={getEpisodeCountIcon(kind, episodeCount)}
+      icon={getChapterCountIcon(kind, chapterCount)}
     >
       <span>{text}</span>
     </Label>

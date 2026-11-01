@@ -1,12 +1,13 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import { sizes } from 'Helpers/Props';
+import Guid from 'typings/Guid';
 import EditImportListExclusionModalContent from './EditImportListExclusionModalContent';
 
 interface EditImportListExclusionModalProps {
   id?: number;
   title?: string;
-  tvdbId?: number;
+  foreignSeriesId?: Guid;
   isOpen: boolean;
   onModalClose: () => void;
   onDeleteImportListExclusionPress?: () => void;

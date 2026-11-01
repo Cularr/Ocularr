@@ -15,13 +15,13 @@ export interface QualityProfileStatistics {
   qualityProfileId: number;
   name: string;
   seriesCount: number;
-  episodeFileCount: number;
+  workFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface QualityStatistics {
   quality: Quality;
-  episodeFileCount: number;
+  workFileCount: number;
   sizeOnDisk: number;
 }
 
@@ -29,7 +29,7 @@ export interface TagStatistics {
   tagId: number;
   label: string;
   seriesCount: number;
-  episodeFileCount: number;
+  workFileCount: number;
   sizeOnDisk: number;
 }
 
@@ -41,17 +41,17 @@ export interface Statistics {
   endedSeriesCount: number;
   upcomingSeriesCount: number;
   deletedSeriesCount: number;
-  standardSeriesCount: number;
-  dailySeriesCount: number;
-  animeSeriesCount: number;
-  seasonCount: number;
-  completedSeasonCount: number;
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
-  downloadedEpisodeCount: number;
-  missingEpisodeCount: number;
-  unairedEpisodeCount: number;
-  episodeFileCount: number;
+  hierarchicalSeriesCount: number;
+  chronologicalSeriesCount: number;
+  sequentialSeriesCount: number;
+  volumeCount: number;
+  completedVolumeCount: number;
+  totalChapterCount: number;
+  monitoredChapterCount: number;
+  downloadedChapterCount: number;
+  missingChapterCount: number;
+  unreleasedChapterCount: number;
+  workFileCount: number;
   sizeOnDisk: number;
   qualityProfileStatistics: QualityProfileStatistics[];
   qualityStatistics: QualityStatistics[];
@@ -85,7 +85,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'seriesType',
+    name: 'ordering',
     label: () => translate('SeriesType'),
     type: 'exact',
     valueType: filterBuilderValueTypes.SERIES_TYPES,
@@ -106,8 +106,8 @@ interface StatisticsQueryParams {
   qualityProfileIds?: number[];
   qualityProfileIdsNot?: boolean;
   monitored?: boolean;
-  seriesTypes?: string[];
-  seriesTypesNot?: boolean;
+  orders?: string[];
+  ordersNot?: boolean;
 }
 
 const mapFiltersToQueryParams = (
@@ -146,9 +146,9 @@ const mapFiltersToQueryParams = (
       case 'monitored':
         params.monitored = isNegated ? !values[0] : Boolean(values[0]);
         break;
-      case 'seriesType':
-        params.seriesTypes = values.map(String);
-        params.seriesTypesNot = isNegated || undefined;
+      case 'ordering':
+        params.orders = values.map(String);
+        params.ordersNot = isNegated || undefined;
         break;
       default:
         break;

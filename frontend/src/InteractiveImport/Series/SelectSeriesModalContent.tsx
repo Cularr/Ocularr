@@ -39,7 +39,7 @@ const columns = [
     isVisible: true,
   },
   {
-    name: 'tvdbId',
+    name: 'foreignSeriesId',
     label: () => translate('TvdbId'),
     isVisible: true,
   },
@@ -90,7 +90,7 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
       <SelectSeriesRow
         key={series.id}
         title={series.title}
-        tvdbId={series.tvdbId}
+        foreignSeriesId={series.foreignSeriesId}
         imdbId={series.imdbId}
         year={series.year}
       />
@@ -171,7 +171,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
       sortedSeries.filter(
         (item) =>
           item.title.toLowerCase().includes(filter.toLowerCase()) ||
-          item.tvdbId.toString().includes(filter) ||
+          item.foreignSeriesId.toString().includes(filter) ||
           item.imdbId?.includes(filter)
       ),
     [sortedSeries, filter]

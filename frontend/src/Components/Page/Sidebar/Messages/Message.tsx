@@ -25,7 +25,7 @@ function Message({ id, hideAfter, name, message, type }: MessageProps) {
         return icons.BACKUP;
       case 'CheckHealth':
         return icons.HEALTH;
-      case 'EpisodeSearch':
+      case 'ChapterSearch':
         return icons.SEARCH;
       case 'Housekeeping':
         return icons.HOUSEKEEPING;
@@ -33,7 +33,7 @@ function Message({ id, hideAfter, name, message, type }: MessageProps) {
         return icons.REFRESH;
       case 'RssSync':
         return icons.RSS;
-      case 'SeasonSearch':
+      case 'VolumeSearch':
         return icons.SEARCH;
       case 'SeriesSearch':
         return icons.SEARCH;

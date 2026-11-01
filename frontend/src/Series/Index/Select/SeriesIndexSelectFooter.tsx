@@ -17,15 +17,15 @@ import DeleteSeriesModal from './Delete/DeleteSeriesModal';
 import DeleteSeriesFilesModal from './Delete/Files/DeleteSeriesFilesModal';
 import EditSeriesModal from './Edit/EditSeriesModal';
 import OrganizeSeriesModal from './Organize/OrganizeSeriesModal';
-import ChangeMonitoringModal from './SeasonPass/ChangeMonitoringModal';
 import TagsModal from './Tags/TagsModal';
+import ChangeMonitoringModal from './VolumePass/ChangeMonitoringModal';
 import styles from './SeriesIndexSelectFooter.module.css';
 
 interface SavePayload {
   monitored?: boolean;
   qualityProfileId?: number;
-  seriesType?: string;
-  seasonFolder?: boolean;
+  ordering?: string;
+  volumeFolder?: boolean;
   rootFolderPath?: string;
   moveFiles?: boolean;
 }

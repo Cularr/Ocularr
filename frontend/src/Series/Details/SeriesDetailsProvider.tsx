@@ -1,19 +1,19 @@
 import React, { PropsWithChildren } from 'react';
 import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
-import { EpisodeFileContext } from 'EpisodeFile/EpisodeFileProvider';
-import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
+import useWorkFiles from 'WorkFile/useWorkFiles';
+import { WorkFileContext } from 'WorkFile/WorkFileProvider';
 
 function SeriesDetailsProvider({
   seriesId,
   children,
 }: PropsWithChildren<{ seriesId: number }>) {
-  const { data } = useEpisodeFiles({ seriesId });
+  const { data } = useWorkFiles({ seriesId });
 
   return (
     <QueueDetailsProvider seriesId={seriesId}>
-      <EpisodeFileContext.Provider value={data}>
+      <WorkFileContext.Provider value={data}>
         {children}
-      </EpisodeFileContext.Provider>
+      </WorkFileContext.Provider>
     </QueueDetailsProvider>
   );
 }

@@ -25,17 +25,17 @@ function CalendarLinkModalContent({
 }: CalendarLinkModalContentProps) {
   const [state, setState] = useState<{
     unmonitored: boolean;
-    premieresOnly: boolean;
+    firstChaptersOnly: boolean;
     asAllDay: boolean;
     tags: number[];
   }>({
     unmonitored: false,
-    premieresOnly: false,
+    firstChaptersOnly: false,
     asAllDay: false,
     tags: [],
   });
 
-  const { unmonitored, premieresOnly, asAllDay, tags } = state;
+  const { unmonitored, firstChaptersOnly, asAllDay, tags } = state;
 
   const handleInputChange = useCallback(({ name, value }: InputChanged) => {
     setState((prevState) => ({ ...prevState, [name]: value }));
@@ -49,14 +49,14 @@ function CalendarLinkModalContent({
   );
 
   const { iCalHttpUrl, iCalWebCalUrl } = useMemo(() => {
-    let icalUrl = `${window.location.host}${window.Sonarr.urlBase}/feed/v5/calendar/Sonarr.ics?`;
+    let icalUrl = `${window.location.host}${window.Sonarr.urlBase}/feed/v1/calendar/Ocularr.ics?`;
 
     if (unmonitored) {
       icalUrl += 'unmonitored=true&';
     }
 
-    if (premieresOnly) {
-      icalUrl += 'premieresOnly=true&';
+    if (firstChaptersOnly) {
+      icalUrl += 'firstChaptersOnly=true&';
     }
 
     if (asAllDay) {
@@ -73,7 +73,7 @@ function CalendarLinkModalContent({
       iCalHttpUrl: `${window.location.protocol}//${icalUrl}`,
       iCalWebCalUrl: `webcal://${icalUrl}`,
     };
-  }, [unmonitored, premieresOnly, asAllDay, tags]);
+  }, [unmonitored, firstChaptersOnly, asAllDay, tags]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -101,8 +101,8 @@ function CalendarLinkModalContent({
             />
             <FormInput
               type={inputTypes.CHECK}
-              name="premieresOnly"
-              value={premieresOnly}
+              name="firstChaptersOnly"
+              value={firstChaptersOnly}
               onChange={handleInputChange}
             />
           </FormRow>

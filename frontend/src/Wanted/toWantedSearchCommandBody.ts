@@ -5,7 +5,7 @@ export interface WantedSearchCommandBody extends NewCommandBody {
   name: string;
   seriesIds?: number[];
   qualityProfileIds?: number[];
-  seriesType?: string[];
+  ordering?: string[];
   seriesTags?: number[];
   quality?: number[];
 }
@@ -23,8 +23,8 @@ const toWantedSearchCommandBody = (
       body.seriesIds = value as number[];
     } else if (f.key === 'qualityProfileIds') {
       body.qualityProfileIds = value as number[];
-    } else if (f.key === 'seriesType') {
-      body.seriesType = value as string[];
+    } else if (f.key === 'ordering') {
+      body.ordering = value as string[];
     } else if (f.key === 'seriesTags') {
       body.seriesTags = value as number[];
     } else if (f.key === 'quality') {

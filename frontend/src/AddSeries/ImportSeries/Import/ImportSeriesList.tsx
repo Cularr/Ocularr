@@ -98,8 +98,8 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
 
   useEnsureImportSeriesItems(items);
 
-  const existingTvdbIds = useMemo(() => {
-    return new Set(existingSeries.map((series) => series.tvdbId));
+  const existingForeignSeriesIds = useMemo(() => {
+    return new Set(existingSeries.map((series) => series.foreignSeriesId));
   }, [existingSeries]);
 
   const importSeriesItemById = useMemo(() => {
@@ -107,8 +107,9 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
   }, [importSeriesItems]);
 
   const eligibility = useMemo(
-    () => getImportSeriesEligibility(importSeriesItems, existingTvdbIds),
-    [importSeriesItems, existingTvdbIds]
+    () =>
+      getImportSeriesEligibility(importSeriesItems, existingForeignSeriesIds),
+    [importSeriesItems, existingForeignSeriesIds]
   );
 
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -116,15 +117,16 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
   const rows = useMemo(() => {
     return items.map((item) => {
       const importSeriesItem = importSeriesItemById.get(item.id);
-      const tvdbId = importSeriesItem?.selectedSeries?.tvdbId;
+      const foreignSeriesId = importSeriesItem?.selectedSeries?.foreignSeriesId;
       const status = eligibility.eligibilityById.get(item.id) ?? 'unmatched';
 
       return {
         item,
         duplicateIds:
-          tvdbId == null
+          foreignSeriesId == null
             ? []
-            : eligibility.duplicateIdsByTvdbId.get(tvdbId) ?? [],
+            : eligibility.duplicateIdsByForeignSeriesId.get(foreignSeriesId) ??
+              [],
         eligibility: status,
         isReady:
           status === 'ready' ||

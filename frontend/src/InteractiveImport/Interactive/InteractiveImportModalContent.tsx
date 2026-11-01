@@ -21,15 +21,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
-import {
-  useDeleteEpisodeFiles,
-  useUpdateEpisodeFiles,
-} from 'EpisodeFile/useEpisodeFiles';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
 import ImportMode from 'InteractiveImport/ImportMode';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport, {
@@ -44,13 +37,15 @@ import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import useInteractiveImport, {
   useReprocessInteractiveImportItems,
   useUpdateInteractiveImportItem,
   useUpdateInteractiveImportItems,
 } from 'InteractiveImport/useInteractiveImport';
+import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
+import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
+import { SelectedWork } from 'InteractiveImport/Work/SelectWorkModalContent';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
@@ -59,14 +54,16 @@ import { CheckInputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import hasDifferentItems from 'Utilities/Object/hasDifferentItems';
 import translate from 'Utilities/String/translate';
+import { useDeleteWorkFiles, useUpdateWorkFiles } from 'WorkFile/useWorkFiles';
+import { WorkFile } from 'WorkFile/WorkFile';
 import InteractiveImportRow from './InteractiveImportRow';
 import styles from './InteractiveImportModalContent.module.css';
 
 type SelectType =
   | 'select'
   | 'series'
-  | 'season'
-  | 'episode'
+  | 'volume'
+  | 'work'
   | 'releaseGroup'
   | 'quality'
   | 'language'
@@ -92,12 +89,12 @@ const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'season',
+    name: 'volume',
     label: () => translate('Season'),
     isVisible: true,
   },
   {
-    name: 'episodes',
+    name: 'works',
     label: () => translate('Episodes'),
     isVisible: true,
   },
@@ -176,11 +173,11 @@ const importModeOptions: SelectInputOption[] = [
   },
 ];
 
-function isSameEpisodeFile(
+function isSameWorkFile(
   file: InteractiveImport,
   originalFile?: InteractiveImport
 ) {
-  const { series, seasonNumber, episodes } = file;
+  const { series, volumeNumber, works } = file;
 
   if (!originalFile) {
     return false;
@@ -190,11 +187,11 @@ function isSameEpisodeFile(
     return false;
   }
 
-  if (seasonNumber !== originalFile.seasonNumber) {
+  if (volumeNumber !== originalFile.volumeNumber) {
     return false;
   }
 
-  return !hasDifferentItems(originalFile.episodes, episodes);
+  return !hasDifferentItems(originalFile.works, works);
 }
 
 const filterExistingFilesStore = create<boolean>(() => false);
@@ -202,7 +199,7 @@ const filterExistingFilesStore = create<boolean>(() => false);
 export interface InteractiveImportModalContentProps {
   downloadIds?: string[];
   seriesId?: number;
-  seasonNumber?: number;
+  volumeNumber?: number;
   showSeries?: boolean;
   allowSeriesChange?: boolean;
   showDelete?: boolean;
@@ -223,7 +220,7 @@ function InteractiveImportModalContentInner(
   const {
     downloadIds,
     seriesId,
-    seasonNumber,
+    volumeNumber,
     allowSeriesChange = true,
     showSeries = true,
     showFilterExistingFiles = false,
@@ -251,7 +248,7 @@ function InteractiveImportModalContentInner(
     {
       downloadIds,
       seriesId,
-      seasonNumber,
+      volumeNumber,
       folder,
       filterExistingFiles,
     },
@@ -270,16 +267,13 @@ function InteractiveImportModalContentInner(
 
   const items = data;
 
-  const { isDeleting, deleteEpisodeFiles, deleteError } =
-    useDeleteEpisodeFiles();
+  const { isDeleting, deleteWorkFiles, deleteError } = useDeleteWorkFiles();
 
-  const { updateEpisodeFiles } = useUpdateEpisodeFiles();
+  const { updateWorkFiles } = useUpdateWorkFiles();
 
   const [invalidRowsSelected, setInvalidRowsSelected] = useState<number[]>([]);
-  const [
-    withoutEpisodeFileIdRowsSelected,
-    setWithoutEpisodeFileIdRowsSelected,
-  ] = useState<number[]>([]);
+  const [withoutWorkFileIdRowsSelected, setWithoutWorkFileIdRowsSelected] =
+    useState<number[]>([]);
   const [selectModalOpen, setSelectModalOpen] = useState<SelectType | null>(
     null
   );
@@ -326,26 +320,26 @@ function InteractiveImportModalContentInner(
   const selectedIds = useSelectedIds();
 
   const bulkSelectOptions = useMemo(() => {
-    const { seasonSelectDisabled, episodeSelectDisabled } = items.reduce(
+    const { volumeSelectDisabled, workSelectDisabled } = items.reduce(
       (acc, item) => {
         if (!selectedIds.includes(item.id)) {
           return acc;
         }
 
-        const lastSelectedSeason = acc.lastSelectedSeason;
+        const lastSelectedVolume = acc.lastSelectedVolume;
 
-        acc.seasonSelectDisabled ||= !item.series;
-        acc.episodeSelectDisabled ||=
-          item.seasonNumber === undefined ||
-          (lastSelectedSeason >= 0 && item.seasonNumber !== lastSelectedSeason);
-        acc.lastSelectedSeason = item.seasonNumber ?? -1;
+        acc.volumeSelectDisabled ||= !item.series;
+        acc.workSelectDisabled ||=
+          item.volumeNumber === undefined ||
+          (lastSelectedVolume >= 0 && item.volumeNumber !== lastSelectedVolume);
+        acc.lastSelectedVolume = item.volumeNumber ?? -1;
 
         return acc;
       },
       {
-        seasonSelectDisabled: false,
-        episodeSelectDisabled: false,
-        lastSelectedSeason: -1,
+        volumeSelectDisabled: false,
+        workSelectDisabled: false,
+        lastSelectedVolume: -1,
       }
     );
 
@@ -356,14 +350,14 @@ function InteractiveImportModalContentInner(
         disabled: true,
       },
       {
-        key: 'season',
+        key: 'volume',
         value: translate('SelectSeason'),
-        disabled: seasonSelectDisabled,
+        disabled: volumeSelectDisabled,
       },
       {
-        key: 'episode',
+        key: 'work',
         value: translate('SelectEpisodes'),
-        disabled: episodeSelectDisabled,
+        disabled: workSelectDisabled,
       },
       {
         key: 'quality',
@@ -415,22 +409,22 @@ function InteractiveImportModalContentInner(
   );
 
   const handleSelectedChange = useCallback<OnSelectedChangeCallback>(
-    ({ id, value, hasEpisodeFileId, shiftKey = false }) => {
+    ({ id, value, hasWorkFileId, shiftKey = false }) => {
       toggleSelected({
         id,
         isSelected: value,
         shiftKey,
       });
 
-      setWithoutEpisodeFileIdRowsSelected(
-        hasEpisodeFileId || !value
-          ? without(withoutEpisodeFileIdRowsSelected, id as number)
-          : [...withoutEpisodeFileIdRowsSelected, id as number]
+      setWithoutWorkFileIdRowsSelected(
+        hasWorkFileId || !value
+          ? without(withoutWorkFileIdRowsSelected, id as number)
+          : [...withoutWorkFileIdRowsSelected, id as number]
       );
     },
     [
-      withoutEpisodeFileIdRowsSelected,
-      setWithoutEpisodeFileIdRowsSelected,
+      withoutWorkFileIdRowsSelected,
+      setWithoutWorkFileIdRowsSelected,
       toggleSelected,
     ]
   );
@@ -453,16 +447,16 @@ function InteractiveImportModalContentInner(
   const handleConfirmDelete = useCallback(() => {
     setIsConfirmDeleteModalOpen(false);
 
-    const episodeFileIds = items.reduce((acc: number[], item) => {
-      if (selectedIds.indexOf(item.id) > -1 && item.episodeFileId) {
-        acc.push(item.episodeFileId);
+    const workFileIds = items.reduce((acc: number[], item) => {
+      if (selectedIds.indexOf(item.id) > -1 && item.workFileId) {
+        acc.push(item.workFileId);
       }
 
       return acc;
     }, []);
 
-    deleteEpisodeFiles({ episodeFileIds });
-  }, [items, selectedIds, setIsConfirmDeleteModalOpen, deleteEpisodeFiles]);
+    deleteWorkFiles({ workFileIds });
+  }, [items, selectedIds, setIsConfirmDeleteModalOpen, deleteWorkFiles]);
 
   const handleConfirmDeleteModalClose = useCallback(() => {
     setIsConfirmDeleteModalOpen(false);
@@ -472,7 +466,7 @@ function InteractiveImportModalContentInner(
     const finalImportMode =
       downloadIds || !showImportMode ? 'auto' : importMode;
 
-    const existingFiles: Partial<EpisodeFile>[] = [];
+    const existingFiles: Partial<WorkFile>[] = [];
     const files: InteractiveImportCommandOptions[] = [];
 
     if (finalImportMode === 'chooseImportMode') {
@@ -483,8 +477,8 @@ function InteractiveImportModalContentInner(
       return;
     }
 
-    const seenEpisodeIds = new Set<number>();
-    let hasDuplicateEpisodes = false;
+    const seenWorkIds = new Set<number>();
+    let hasDuplicateWorks = false;
 
     items.forEach((item) => {
       const isSelected = selectedIds.indexOf(item.id) > -1;
@@ -493,13 +487,13 @@ function InteractiveImportModalContentInner(
         const {
           downloadId,
           series,
-          seasonNumber,
-          episodes,
+          volumeNumber,
+          works,
           releaseGroup,
           quality,
           languages,
           indexerFlags,
-          episodeFileId,
+          workFileId,
           releaseType,
         } = item;
 
@@ -510,14 +504,14 @@ function InteractiveImportModalContentInner(
           return;
         }
 
-        if (isNaN(seasonNumber)) {
+        if (isNaN(volumeNumber)) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoSeason')
           );
           return;
         }
 
-        if (!episodes || !episodes.length) {
+        if (!works || !works.length) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoEpisode')
           );
@@ -538,14 +532,14 @@ function InteractiveImportModalContentInner(
           return;
         }
 
-        if (!hasDuplicateEpisodes) {
-          for (const episode of episodes) {
-            const hasAlreadySeen = seenEpisodeIds.has(episode.id);
+        if (!hasDuplicateWorks) {
+          for (const work of works) {
+            const hasAlreadySeen = seenWorkIds.has(work.id);
 
-            seenEpisodeIds.add(episode.id);
+            seenWorkIds.add(work.id);
 
             if (hasAlreadySeen) {
-              hasDuplicateEpisodes = true;
+              hasDuplicateWorks = true;
               return;
             }
           }
@@ -553,12 +547,12 @@ function InteractiveImportModalContentInner(
 
         setInteractiveImportErrorMessage(null);
 
-        if (episodeFileId) {
+        if (workFileId) {
           const originalItem = originalItems.find((i) => i.id === item.id);
 
-          if (isSameEpisodeFile(item, originalItem)) {
+          if (isSameWorkFile(item, originalItem)) {
             existingFiles.push({
-              id: episodeFileId,
+              id: workFileId,
               releaseGroup,
               quality,
               languages,
@@ -574,19 +568,19 @@ function InteractiveImportModalContentInner(
           path: item.path,
           folderName: item.folderName,
           seriesId: series.id,
-          episodeIds: episodes.map((e) => e.id),
+          workIds: works.map((e) => e.id),
           releaseGroup,
           quality,
           languages,
           indexerFlags,
           releaseType,
           downloadId,
-          episodeFileId,
+          workFileId,
         });
       }
     });
 
-    if (hasDuplicateEpisodes) {
+    if (hasDuplicateWorks) {
       setInteractiveImportErrorMessage(
         translate('InteractiveImportDuplicateEpisodes')
       );
@@ -597,7 +591,7 @@ function InteractiveImportModalContentInner(
     let shouldClose = false;
 
     if (existingFiles.length) {
-      updateEpisodeFiles(existingFiles);
+      updateWorkFiles(existingFiles);
 
       shouldClose = true;
     }
@@ -625,7 +619,7 @@ function InteractiveImportModalContentInner(
     selectedIds,
     onModalClose,
     executeCommand,
-    updateEpisodeFiles,
+    updateWorkFiles,
   ]);
 
   const handleSetInteractiveImportMode = useCallback(
@@ -691,8 +685,8 @@ function InteractiveImportModalContentInner(
     (series: Series) => {
       const updates = {
         series,
-        seasonNumber: undefined,
-        episodes: [],
+        volumeNumber: undefined,
+        works: [],
       };
 
       updateInteractiveImportItems(selectedIds, updates);
@@ -708,11 +702,11 @@ function InteractiveImportModalContentInner(
     ]
   );
 
-  const handleSeasonSelect = useCallback(
-    (seasonNumber: number) => {
+  const handleVolumeSelect = useCallback(
+    (volumeNumber: number) => {
       const updates = {
-        seasonNumber,
-        episodes: [],
+        volumeNumber,
+        works: [],
       };
 
       updateInteractiveImportItems(selectedIds, updates);
@@ -728,13 +722,13 @@ function InteractiveImportModalContentInner(
     ]
   );
 
-  const handleEpisodesSelect = useCallback(
-    (selectedEpisodes: SelectedEpisode[]) => {
-      selectedEpisodes.forEach(({ id, episodes }) => {
-        updateInteractiveImportItem(id, { episodes });
+  const handleWorksSelect = useCallback(
+    (selectedWorks: SelectedWork[]) => {
+      selectedWorks.forEach(({ id, works }) => {
+        updateInteractiveImportItem(id, { works });
       });
 
-      const selectedIds = selectedEpisodes.map(({ id }) => id);
+      const selectedIds = selectedWorks.map(({ id }) => id);
       handleReprocessItems(selectedIds);
       setSelectModalOpen(null);
     },
@@ -931,7 +925,7 @@ function InteractiveImportModalContentInner(
               kind={kinds.DANGER}
               isSpinning={isDeleting}
               isDisabled={
-                !selectedIds.length || !!withoutEpisodeFileIdRowsSelected.length
+                !selectedIds.length || !!withoutWorkFileIdRowsSelected.length
               }
               onPress={handleDeleteSelectedPress}
             >
@@ -985,26 +979,26 @@ function InteractiveImportModalContentInner(
         onModalClose={handleSelectModalClose}
       />
 
-      <SelectSeasonModal
-        isOpen={selectModalOpen === 'season'}
+      <SelectVolumeModal
+        isOpen={selectModalOpen === 'volume'}
         seriesId={selectedItem?.series?.id}
         modalTitle={modalTitle}
-        onSeasonSelect={handleSeasonSelect}
+        onVolumeSelect={handleVolumeSelect}
         onModalClose={handleSelectModalClose}
       />
 
-      <SelectEpisodeModal
-        isOpen={selectModalOpen === 'episode'}
+      <SelectWorkModal
+        isOpen={selectModalOpen === 'work'}
         selectedIds={orderedSelectedIds}
         seriesId={selectedItem?.series?.id}
-        seasonNumbers={
-          selectedItem?.seasonNumber == null
+        volumeNumbers={
+          selectedItem?.volumeNumber == null
             ? undefined
-            : [selectedItem.seasonNumber]
+            : [selectedItem.volumeNumber]
         }
-        isAnime={selectedItem?.series?.seriesType === 'anime'}
+        isSequential={selectedItem?.series?.ordering === 'sequential'}
         modalTitle={modalTitle}
-        onEpisodesSelect={handleEpisodesSelect}
+        onWorksSelect={handleWorksSelect}
         onModalClose={handleSelectModalClose}
       />
 
@@ -1071,7 +1065,7 @@ function InteractiveImportModalContent(
   const {
     downloadIds,
     seriesId,
-    seasonNumber,
+    volumeNumber,
     folder,
     optionsStore = interactiveImportOptionsStore,
   } = props;
@@ -1080,7 +1074,7 @@ function InteractiveImportModalContent(
     {
       downloadIds,
       seriesId,
-      seasonNumber,
+      volumeNumber,
       folder,
       filterExistingFiles,
     },

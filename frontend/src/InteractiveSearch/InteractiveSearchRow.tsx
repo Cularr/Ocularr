@@ -13,10 +13,6 @@ import ConfirmModal from 'Components/Modal/ConfirmModal';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import IndexerFlags from 'Episode/IndexerFlags';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -24,6 +20,10 @@ import formatAge from 'Utilities/Number/formatAge';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import ChapterFormats from 'Work/ChapterFormats';
+import IndexerFlags from 'Work/IndexerFlags';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import InteractiveSearchPayload from './InteractiveSearchPayload';
 import OverrideMatchModal from './OverrideMatch/OverrideMatchModal';
 import Peers from './Peers';
@@ -94,10 +94,10 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
     customFormats,
     sceneMapping,
     mappedSeriesId,
-    mappedEpisodeNumbers,
-    mappedAbsoluteEpisodeNumbers,
-    mappedEpisodeInfo,
-    episodeRequested,
+    mappedChapterNumbers,
+    mappedAbsoluteChapterNumbers,
+    mappedWorkInfo,
+    workRequested,
     downloadAllowed,
     searchPayload,
   } = props;
@@ -105,10 +105,10 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
   const { rejections = [] } = decision;
 
   const {
-    absoluteEpisodeNumbers,
-    episodeNumbers,
-    isDaily,
-    seasonNumbers,
+    absoluteChapterNumbers,
+    chapterNumbers,
+    isChronological,
+    volumeNumbers,
     quality,
   } = parsedInfo;
 
@@ -160,11 +160,11 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
     );
   }, [decision]);
 
-  const mappedSeasonNumbers = useMemo(() => {
-    return [...new Set(mappedEpisodeInfo.map((e) => e.seasonNumber))].sort(
+  const mappedVolumeNumbers = useMemo(() => {
+    return [...new Set(mappedWorkInfo.map((e) => e.volumeNumber))].sort(
       (a, b) => a - b
     );
-  }, [mappedEpisodeInfo]);
+  }, [mappedWorkInfo]);
 
   const handleGrabPress = useCallback(() => {
     if (downloadAllowed) {
@@ -230,15 +230,15 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
           <Link to={infoUrl}>{title}</Link>
           <ReleaseSceneIndicator
             className={styles.sceneMapping}
-            seasonNumbers={mappedSeasonNumbers}
-            episodeNumbers={mappedEpisodeNumbers}
-            absoluteEpisodeNumbers={mappedAbsoluteEpisodeNumbers}
-            sceneSeasonNumbers={seasonNumbers}
-            sceneEpisodeNumbers={episodeNumbers}
-            sceneAbsoluteEpisodeNumbers={absoluteEpisodeNumbers}
+            volumeNumbers={mappedVolumeNumbers}
+            chapterNumbers={mappedChapterNumbers}
+            absoluteChapterNumbers={mappedAbsoluteChapterNumbers}
+            sceneVolumeNumbers={volumeNumbers}
+            sceneChapterNumbers={chapterNumbers}
+            sceneAbsoluteChapterNumbers={absoluteChapterNumbers}
             sceneMapping={sceneMapping}
-            episodeRequested={episodeRequested}
-            isDaily={isDaily}
+            workRequested={workRequested}
+            isChronological={isChronological}
           />
         </div>
       </VirtualTableRowCell>
@@ -308,11 +308,11 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
       </VirtualTableRowCell>
 
       <VirtualTableRowCell className={styles.languages}>
-        <EpisodeLanguages languages={languages} />
+        <WorkLanguages languages={languages} />
       </VirtualTableRowCell>
 
       <VirtualTableRowCell className={styles.quality}>
-        <EpisodeQuality quality={quality} showRevision={true} />
+        <WorkQuality quality={quality} showRevision={true} />
       </VirtualTableRowCell>
 
       <VirtualTableRowCell className={styles.customFormatScore}>
@@ -321,7 +321,7 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
             customFormatScore,
             customFormats.length
           )}
-          tooltip={<EpisodeFormats formats={customFormats} />}
+          tooltip={<ChapterFormats formats={customFormats} />}
           position={tooltipPositions.LEFT}
         />
       </VirtualTableRowCell>
@@ -402,7 +402,7 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
         indexerId={indexerId}
         guid={guid}
         seriesId={mappedSeriesId}
-        episodes={mappedEpisodeInfo}
+        works={mappedWorkInfo}
         languages={languages}
         quality={quality}
         protocol={protocol}

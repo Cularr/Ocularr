@@ -9,27 +9,27 @@ const PATH = '/settings/naming';
 const EXAMPLES_PATH = '/settings/naming/examples';
 
 export interface NamingSettingsModel {
-  renameEpisodes: boolean;
+  renameChapters: boolean;
   replaceIllegalCharacters: boolean;
   colonReplacementFormat: number;
   customColonReplacementFormat: string;
-  multiEpisodeStyle: number;
-  standardEpisodeFormat: string;
-  dailyEpisodeFormat: string;
-  animeEpisodeFormat: string;
+  multiChapterStyle: number;
+  hierarchicalChapterFormat: string;
+  chronologicalChapterFormat: string;
+  sequentialChapterFormat: string;
   seriesFolderFormat: string;
-  seasonFolderFormat: string;
+  volumeFolderFormat: string;
   specialsFolderFormat: string;
 }
 
 export interface NamingExamples {
-  singleEpisodeExample: string;
-  multiEpisodeExample: string;
-  dailyEpisodeExample: string;
-  animeEpisodeExample: string;
-  animeMultiEpisodeExample: string;
+  singleChapterExample: string;
+  multiChapterExample: string;
+  chronologicalWorkExample: string;
+  sequentialWorkExample: string;
+  sequentialMultiChapterExample: string;
   seriesFolderExample: string;
-  seasonFolderExample: string;
+  volumeFolderExample: string;
   specialsFolderExample: string;
 }
 

@@ -11,7 +11,7 @@
 .enableAutomaticSearch,
 .enableInteractiveSearch,
 .priority,
-.seasonSearchMaximumSingleEpisodeAge {
+.volumeSearchMaximumSingleChapterAge {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
   width: 1%;

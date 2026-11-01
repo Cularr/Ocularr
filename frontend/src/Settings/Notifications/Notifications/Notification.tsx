@@ -21,8 +21,8 @@ function Notification({
   onRename,
   onSeriesAdd,
   onSeriesDelete,
-  onEpisodeFileDelete,
-  onEpisodeFileDeleteForUpgrade,
+  onWorkFileDelete,
+  onWorkFileDeleteForUpgrade,
   onHealthIssue,
   onHealthRestored,
   onApplicationUpdate,
@@ -34,8 +34,8 @@ function Notification({
   supportsOnRename,
   supportsOnSeriesAdd,
   supportsOnSeriesDelete,
-  supportsOnEpisodeFileDelete,
-  supportsOnEpisodeFileDeleteForUpgrade,
+  supportsOnWorkFileDelete,
+  supportsOnWorkFileDeleteForUpgrade,
   supportsOnHealthIssue,
   supportsOnHealthRestored,
   supportsOnApplicationUpdate,
@@ -81,7 +81,7 @@ function Notification({
     onApplicationUpdate ||
     onSeriesAdd ||
     onSeriesDelete ||
-    onEpisodeFileDelete ||
+    onWorkFileDelete ||
     onManualInteractionRequired;
 
   return (
@@ -156,15 +156,15 @@ function Notification({
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDelete && onEpisodeFileDelete ? (
+        {supportsOnWorkFileDelete && onWorkFileDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnEpisodeFileDelete')}
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDeleteForUpgrade &&
-        onEpisodeFileDelete &&
-        onEpisodeFileDeleteForUpgrade ? (
+        {supportsOnWorkFileDeleteForUpgrade &&
+        onWorkFileDelete &&
+        onWorkFileDeleteForUpgrade ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnEpisodeFileDeleteForUpgrade')}
           </Label>

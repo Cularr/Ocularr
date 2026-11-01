@@ -27,12 +27,10 @@ import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import useEpisodes from 'Episode/useEpisodes';
-import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
-import { manageEpisodesOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
+import { manageWorksOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
@@ -58,11 +56,13 @@ import {
 import filterAlternateTitles from 'Utilities/Series/filterAlternateTitles';
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
+import useWorks from 'Work/useWorks';
+import useWorkFiles from 'WorkFile/useWorkFiles';
 import SeriesAlternateTitles from './SeriesAlternateTitles';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
 import SeriesDetailsPath from './SeriesDetailsPath';
 import SeriesDetailsProvider from './SeriesDetailsProvider';
-import SeriesDetailsSeason from './SeriesDetailsSeason';
+import SeriesDetailsVolume from './SeriesDetailsVolume';
 import SeriesProgressLabel from './SeriesProgressLabel';
 import SeriesTags from './SeriesTags';
 import styles from './SeriesDetails.module.css';
@@ -78,21 +78,21 @@ function getDateYear(date: string) {
 function getRunningYears(
   status: SeriesStatus,
   year: number,
-  lastAired: string | undefined
+  lastReleased: string | undefined
 ) {
   if (year === 0) {
     return null;
   }
 
-  return status === 'ended' && lastAired
-    ? `${year}-${getDateYear(lastAired)}`
+  return status === 'ended' && lastReleased
+    ? `${year}-${getDateYear(lastReleased)}`
     : `${year}-`;
 }
 
 interface ExpandedState {
   allExpanded: boolean;
   allCollapsed: boolean;
-  seasons: Record<number, boolean>;
+  volumes: Record<number, boolean>;
 }
 
 interface SeriesDetailsProps {
@@ -110,27 +110,27 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const monitored = series?.monitored ?? false;
 
   const {
-    isFetching: isEpisodesFetching,
-    isFetched: isEpisodesFetched,
-    error: episodesError,
+    isFetching: isWorksFetching,
+    isFetched: isWorksFetched,
+    error: worksError,
     data,
-    refetch: refetchEpisodes,
-  } = useEpisodes({ seriesId });
+    refetch: refetchWorks,
+  } = useWorks({ seriesId });
 
-  const { hasEpisodes, hasMonitoredEpisodes } = useMemo(() => {
+  const { hasWorks, hasMonitoredWorks } = useMemo(() => {
     return {
-      hasEpisodes: data.length > 0,
-      hasMonitoredEpisodes: data.some((e) => e.monitored),
+      hasWorks: data.length > 0,
+      hasMonitoredWorks: data.some((e) => e.monitored),
     };
   }, [data]);
 
   const {
-    isFetching: isEpisodeFilesFetching,
-    isFetched: isEpisodeFilesFetched,
-    error: episodeFilesError,
-    hasEpisodeFiles,
-    refetch: refetchEpisodeFiles,
-  } = useEpisodeFiles({ seriesId });
+    isFetching: isWorkFilesFetching,
+    isFetched: isWorkFilesFetched,
+    error: workFilesError,
+    hasWorkFiles,
+    refetch: refetchWorkFiles,
+  } = useWorkFiles({ seriesId });
 
   const { data: commands } = useCommands();
 
@@ -216,7 +216,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   }, [seriesId, allSeries]);
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
-  const [isManageEpisodesOpen, setIsManageEpisodesOpen] = useState(false);
+  const [isManageWorksOpen, setIsManageWorksOpen] = useState(false);
   const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
   const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
@@ -231,7 +231,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const [expandedState, setExpandedState] = useState<ExpandedState>({
     allExpanded: false,
     allCollapsed: false,
-    seasons: {},
+    volumes: {},
   });
   const wasRefreshing = usePrevious(isRefreshing);
   const wasRenaming = usePrevious(isRenaming);
@@ -256,12 +256,12 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     setIsOrganizeModalOpen(false);
   }, []);
 
-  const handleManageEpisodesPress = useCallback(() => {
-    setIsManageEpisodesOpen(true);
+  const handleManageWorksPress = useCallback(() => {
+    setIsManageWorksOpen(true);
   }, []);
 
-  const handleManageEpisodesModalClose = useCallback(() => {
-    setIsManageEpisodesOpen(false);
+  const handleManageWorksModalClose = useCallback(() => {
+    setIsManageWorksOpen(false);
   }, []);
 
   const handleEditSeriesPress = useCallback(() => {
@@ -300,7 +300,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const handleExpandAllPress = useCallback(() => {
     const expandAll = !expandedState.allExpanded;
 
-    const newSeasons = Object.keys(expandedState.seasons).reduce<
+    const newVolumes = Object.keys(expandedState.volumes).reduce<
       Record<number | string, boolean>
     >((acc, item) => {
       acc[item] = expandAll;
@@ -310,26 +310,26 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     setExpandedState({
       allExpanded: expandAll,
       allCollapsed: !expandAll,
-      seasons: newSeasons,
+      volumes: newVolumes,
     });
   }, [expandedState]);
 
   const handleExpandPress = useCallback(
-    (seasonNumber: number, isExpanded: boolean) => {
+    (volumeNumber: number, isExpanded: boolean) => {
       setExpandedState((state) => {
         const { allExpanded, allCollapsed } = state;
 
         const convertedState = {
           allSelected: allExpanded,
           allUnselected: allCollapsed,
-          selectedState: state.seasons,
+          selectedState: state.volumes,
           lastToggled: null,
         };
 
         const newState = toggleSelected(
           convertedState,
           [],
-          seasonNumber,
+          volumeNumber,
           isExpanded,
           false
         );
@@ -337,7 +337,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
         return {
           allExpanded: newState.allSelected,
           allCollapsed: newState.allUnselected,
-          seasons: newState.selectedState,
+          volumes: newState.selectedState,
         };
       });
     },
@@ -365,9 +365,9 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   }, [seriesId, executeCommand]);
 
   const populate = useCallback(() => {
-    refetchEpisodes();
-    refetchEpisodeFiles();
-  }, [refetchEpisodes, refetchEpisodeFiles]);
+    refetchWorks();
+    refetchWorkFiles();
+  }, [refetchWorks, refetchWorkFiles]);
 
   const originalCountryName = useCountryName(series?.originalCountry);
 
@@ -425,7 +425,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   }
 
   const {
-    tvdbId,
+    foreignSeriesId,
     tvMazeId,
     imdbId,
     tmdbId,
@@ -442,33 +442,33 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     originalLanguage,
     overview,
     images,
-    seasons,
-    seasonType,
-    seasonTypes,
+    volumes,
+    volumeType,
+    volumeTypes,
     genres,
     tags,
     year,
-    lastAired,
+    lastReleased,
   } = series;
 
-  const { episodeCount = 0, episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const { chapterCount = 0, workFileCount = 0, sizeOnDisk = 0 } = statistics;
 
   const statusDetails = getSeriesStatusDetails(status);
-  const runningYears = getRunningYears(status, year, lastAired);
+  const runningYears = getRunningYears(status, year, lastReleased);
 
-  let episodeFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
+  let workFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
 
-  if (episodeFileCount === 1) {
-    episodeFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
-  } else if (episodeFileCount > 1) {
-    episodeFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
-      episodeFileCount,
+  if (workFileCount === 1) {
+    workFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
+  } else if (workFileCount > 1) {
+    workFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
+      workFileCount,
     });
   }
 
   const fanartUrl = getFanartUrl(images);
-  const isFetching = isEpisodesFetching || isEpisodeFilesFetching;
-  const isPopulated = isEpisodesFetched && isEpisodeFilesFetched;
+  const isFetching = isWorksFetching || isWorkFilesFetching;
+  const isPopulated = isWorksFetched && isWorkFilesFetched;
 
   return (
     <SeriesDetailsProvider seriesId={seriesId}>
@@ -492,12 +492,10 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-a"
             label={translate('SearchMonitored')}
             iconName={icons.SEARCH}
-            isDisabled={!monitored || !hasMonitoredEpisodes || !hasEpisodes}
+            isDisabled={!monitored || !hasMonitoredWorks || !hasWorks}
             isSpinning={isSearching}
             title={
-              hasMonitoredEpisodes
-                ? undefined
-                : translate('NoMonitoredEpisodes')
+              hasMonitoredWorks ? undefined : translate('NoMonitoredEpisodes')
             }
             onPress={handleSearchPress}
           />
@@ -512,17 +510,17 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-b"
             label={translate('PreviewRename')}
             iconName={icons.ORGANIZE}
-            isDisabled={!hasEpisodeFiles}
+            isDisabled={!hasWorkFiles}
             onPress={handleOrganizePress}
           />
 
           <ToolbarItem
-            id="manage-episodes"
+            id="manage-works"
             priority={1}
             groupId="left-b"
             label={translate('ManageEpisodes')}
-            iconName={icons.EPISODE_FILE}
-            onPress={handleManageEpisodesPress}
+            iconName={icons.WORK_FILE}
+            onPress={handleManageWorksPress}
           />
 
           <ToolbarItem
@@ -531,7 +529,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-b"
             label={translate('History')}
             iconName={icons.HISTORY}
-            isDisabled={!hasEpisodes}
+            isDisabled={!hasWorks}
             onPress={handleSeriesHistoryPress}
           />
 
@@ -540,7 +538,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
           </OverflowDivider>
 
           <ToolbarItem
-            id="episode-monitoring"
+            id="work-monitoring"
             priority={1}
             groupId="left-c"
             label={translate('EpisodeMonitoring')}
@@ -715,7 +713,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       contentRole="dialog"
                       tooltip={
                         <SeriesDetailsLinks
-                          tvdbId={tvdbId}
+                          foreignSeriesId={foreignSeriesId}
                           tvMazeId={tvMazeId}
                           imdbId={imdbId}
                           tmdbId={tmdbId}
@@ -751,8 +749,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       className={styles.seriesProgressLabel}
                       seriesId={seriesId}
                       monitored={monitored}
-                      episodeCount={episodeCount}
-                      episodeFileCount={episodeFileCount}
+                      chapterCount={chapterCount}
+                      workFileCount={workFileCount}
                     />
 
                     <Tooltip
@@ -768,7 +766,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                           </span>
                         </Label>
                       }
-                      tooltip={<span>{episodeFilesCountMessage}</span>}
+                      tooltip={<span>{workFilesCountMessage}</span>}
                       kind={kinds.DEFAULT}
                       position={tooltipPositions.BOTTOM}
                     />
@@ -790,11 +788,11 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       className={styles.detailsLabel}
                       title={translate('SeasonType')}
                       size={sizes.LARGE}
-                      icon={icons.SEASON_TYPE}
+                      icon={icons.VOLUME_TYPE}
                     >
-                      <span className={styles.seasonTypeName}>
-                        {seasonTypes.find((s) => s.type === seasonType)?.name ??
-                          seasonType}
+                      <span className={styles.volumeTypeName}>
+                        {volumeTypes.find((s) => s.type === volumeType)?.name ??
+                          volumeType}
                       </span>
                     </Label>
 
@@ -899,34 +897,34 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
               </section>
             ) : null}
 
-            {!isPopulated && !episodesError && !episodeFilesError ? (
+            {!isPopulated && !worksError && !workFilesError ? (
               <LoadingIndicator />
             ) : null}
 
-            {!isFetching && episodesError ? (
+            {!isFetching && worksError ? (
               <Alert kind={kinds.DANGER}>
                 {translate('EpisodesLoadError')}
               </Alert>
             ) : null}
 
-            {!isFetching && episodeFilesError ? (
+            {!isFetching && workFilesError ? (
               <Alert kind={kinds.DANGER}>
                 {translate('EpisodeFilesLoadError')}
               </Alert>
             ) : null}
 
-            {isPopulated && !!seasons.length ? (
+            {isPopulated && !!volumes.length ? (
               <div>
-                {seasons
+                {volumes
                   .slice(0)
                   .reverse()
-                  .map((season) => {
+                  .map((volume) => {
                     return (
-                      <SeriesDetailsSeason
-                        key={season.seasonNumber}
+                      <SeriesDetailsVolume
+                        key={volume.volumeNumber}
                         seriesId={seriesId}
-                        {...season}
-                        isExpanded={expandedState.seasons[season.seasonNumber]}
+                        {...volume}
+                        isExpanded={expandedState.volumes[volume.volumeNumber]}
                         onExpandPress={handleExpandPress}
                       />
                     );
@@ -934,7 +932,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
               </div>
             ) : null}
 
-            {isPopulated && !seasons.length ? (
+            {isPopulated && !volumes.length ? (
               <Alert kind={kinds.WARNING}>
                 {translate('NoEpisodeInformation')}
               </Alert>
@@ -948,17 +946,17 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
           />
 
           <InteractiveImportModal
-            isOpen={isManageEpisodesOpen}
+            isOpen={isManageWorksOpen}
             seriesId={seriesId}
             title={title}
             folder={path}
-            optionsStore={manageEpisodesOptionsStore}
+            optionsStore={manageWorksOptionsStore}
             showSeries={false}
             allowSeriesChange={false}
             showDelete={true}
             showImportMode={false}
             modalTitle={translate('ManageEpisodes')}
-            onModalClose={handleManageEpisodesModalClose}
+            onModalClose={handleManageWorksModalClose}
           />
 
           <SeriesHistoryModal

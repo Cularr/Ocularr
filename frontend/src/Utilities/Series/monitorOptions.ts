@@ -44,13 +44,13 @@ const monitorOptions: MonitorOption[] = [
     },
   },
   {
-    key: 'firstSeason',
+    key: 'firstVolume',
     get value() {
       return translate('MonitorFirstSeason');
     },
   },
   {
-    key: 'lastSeason',
+    key: 'lastVolume',
     get value() {
       return translate('MonitorLastSeason');
     },

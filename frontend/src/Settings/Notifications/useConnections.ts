@@ -21,8 +21,8 @@ export interface NotificationModel extends Provider {
   onRename: boolean;
   onSeriesAdd: boolean;
   onSeriesDelete: boolean;
-  onEpisodeFileDelete: boolean;
-  onEpisodeFileDeleteForUpgrade: boolean;
+  onWorkFileDelete: boolean;
+  onWorkFileDeleteForUpgrade: boolean;
   onHealthIssue: boolean;
   includeHealthWarnings: boolean;
   onHealthRestored: boolean;
@@ -35,8 +35,8 @@ export interface NotificationModel extends Provider {
   supportsOnRename: boolean;
   supportsOnSeriesAdd: boolean;
   supportsOnSeriesDelete: boolean;
-  supportsOnEpisodeFileDelete: boolean;
-  supportsOnEpisodeFileDeleteForUpgrade: boolean;
+  supportsOnWorkFileDelete: boolean;
+  supportsOnWorkFileDeleteForUpgrade: boolean;
   supportsOnHealthIssue: boolean;
   supportsOnHealthRestored: boolean;
   supportsOnApplicationUpdate: boolean;
@@ -105,9 +105,9 @@ export const useManageConnection = (
           onRename: schema.supportsOnRename || false,
           onSeriesAdd: schema.supportsOnSeriesAdd || false,
           onSeriesDelete: schema.supportsOnSeriesDelete || false,
-          onEpisodeFileDelete: schema.supportsOnEpisodeFileDelete || false,
-          onEpisodeFileDeleteForUpgrade:
-            schema.supportsOnEpisodeFileDeleteForUpgrade || false,
+          onWorkFileDelete: schema.supportsOnWorkFileDelete || false,
+          onWorkFileDeleteForUpgrade:
+            schema.supportsOnWorkFileDeleteForUpgrade || false,
           onApplicationUpdate: schema.supportsOnApplicationUpdate || false,
           onManualInteractionRequired:
             schema.supportsOnManualInteractionRequired || false,

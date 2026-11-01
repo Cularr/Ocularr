@@ -7,7 +7,7 @@ import styles from './Legend.module.css';
 
 function Legend() {
   const {
-    showFinaleIcon,
+    showLastChapterIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
@@ -15,11 +15,11 @@ function Legend() {
 
   const iconsToShow = [];
 
-  if (showFinaleIcon) {
+  if (showLastChapterIcon) {
     iconsToShow.push(
       <LegendItem
         name={translate('SeasonFinale')}
-        icon={icons.FINALE_SEASON}
+        icon={icons.LAST_CHAPTER_VOLUME}
         kind={kinds.WARNING}
         fullColorEvents={fullColorEvents}
         tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
@@ -29,7 +29,7 @@ function Legend() {
     iconsToShow.push(
       <LegendItem
         name={translate('SeriesFinale')}
-        icon={icons.FINALE_SERIES}
+        icon={icons.LAST_CHAPTER_SERIES}
         kind={kinds.DANGER}
         fullColorEvents={fullColorEvents}
         tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
@@ -65,7 +65,7 @@ function Legend() {
     <div className={styles.legend}>
       <div>
         <LegendItem
-          status="unaired"
+          status="unreleased"
           tooltip={translate('CalendarLegendEpisodeUnairedTooltip')}
           fullColorEvents={fullColorEvents}
         />
@@ -79,8 +79,8 @@ function Legend() {
 
       <div>
         <LegendItem
-          status="onAir"
-          name="On Air"
+          status="onRelease"
+          name="On Release"
           tooltip={translate('CalendarLegendEpisodeOnAirTooltip')}
           fullColorEvents={fullColorEvents}
         />
@@ -109,7 +109,7 @@ function Legend() {
       <div>
         <LegendItem
           name={translate('Premiere')}
-          icon={icons.PREMIERE}
+          icon={icons.FIRST_CHAPTER}
           kind={kinds.INFO}
           fullColorEvents={fullColorEvents}
           tooltip={translate('CalendarLegendSeriesPremiereTooltip')}

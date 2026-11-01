@@ -1,11 +1,12 @@
 import React from 'react';
 import Label from 'Components/Label';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
+import Guid from 'typings/Guid';
 import styles from './SelectSeriesRow.module.css';
 
 interface SelectSeriesRowProps {
   title: string;
-  tvdbId: number;
+  foreignSeriesId: Guid;
   imdbId?: string;
   year: number;
 }
@@ -13,7 +14,7 @@ interface SelectSeriesRowProps {
 function SelectSeriesRow({
   title,
   year,
-  tvdbId,
+  foreignSeriesId,
   imdbId,
 }: SelectSeriesRowProps) {
   return (
@@ -24,8 +25,8 @@ function SelectSeriesRow({
 
       <VirtualTableRowCell className={styles.year}>{year}</VirtualTableRowCell>
 
-      <VirtualTableRowCell className={styles.tvdbId}>
-        <Label>{tvdbId}</Label>
+      <VirtualTableRowCell className={styles.foreignSeriesId}>
+        <Label>{foreignSeriesId}</Label>
       </VirtualTableRowCell>
 
       <VirtualTableRowCell className={styles.imdbId}>

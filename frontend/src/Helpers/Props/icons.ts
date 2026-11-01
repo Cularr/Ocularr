@@ -106,10 +106,10 @@ import {
 } from 'lucide-react';
 import {
   CalendarCutoffNotMet,
-  CalendarPremiere,
-  CalendarSeasonFinale,
-  CalendarSeriesFinale,
+  CalendarFirstChapter,
+  CalendarSeriesLastChapter,
   CalendarSpecial,
+  CalendarVolumeLastChapter,
 } from './customIcons';
 
 export const ACTIONS = EllipsisVertical;
@@ -145,7 +145,7 @@ export const DOWNLOADED = Download;
 export const DOWNLOADING = CloudDownload;
 export const DRIVE = HardDrive;
 export const EDIT = Wrench;
-export const EPISODE_FILE = FileVideo;
+export const WORK_FILE = FileVideo;
 export const EXPAND = ChevronDown;
 export const EXPAND_INDETERMINATE = ChevronRight;
 export const EXPORT = FileOutput;
@@ -154,8 +154,8 @@ export const FATAL = CircleX;
 export const FILE = File;
 export const FILE_MISSING = FileQuestion;
 export const FILTER = ListFilter;
-export const FINALE_SEASON = CalendarSeasonFinale;
-export const FINALE_SERIES = CalendarSeriesFinale;
+export const LAST_CHAPTER_VOLUME = CalendarVolumeLastChapter;
+export const LAST_CHAPTER_SERIES = CalendarSeriesLastChapter;
 export const FLAG = Flag;
 export const FOOTNOTE = Asterisk;
 export const FOLDER = Folder;
@@ -182,7 +182,7 @@ export const MISSING = TriangleAlert;
 export const MONITORED = Bookmark;
 export const NETWORK = Radio;
 export const NAVBAR_COLLAPSE = Menu;
-export const NOT_AIRED = Clock;
+export const NOT_RELEASED = Clock;
 export const ORGANIZE = FolderPen;
 export const OVERFLOW = EllipsisVertical;
 export const OVERVIEW = LayoutList;
@@ -194,7 +194,7 @@ export const PARENT = CornerLeftUp;
 export const PARSE = Calculator;
 export const PAUSED = Pause;
 export const PENDING = Clock;
-export const PREMIERE = CalendarPremiere;
+export const FIRST_CHAPTER = CalendarFirstChapter;
 export const PROFILE = User;
 export const POSTER = LayoutGrid;
 export const QUEUED = Cloud;
@@ -207,7 +207,7 @@ export const REORDER = Menu;
 export const ROOT_FOLDER = FolderTree;
 export const RSS = Rss;
 export const SAVE = Save;
-export const SEASON_TYPE = ListOrdered;
+export const VOLUME_TYPE = ListOrdered;
 export const SCENE_MAPPING = Network;
 export const SCHEDULED = Clock;
 export const SCORE = UserPlus;

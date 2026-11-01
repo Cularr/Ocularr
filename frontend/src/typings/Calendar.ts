@@ -1,7 +1,7 @@
-import Episode from 'Episode/Episode';
+import Work from 'Work/Work';
 
-export interface CalendarItem extends Omit<Episode, 'airDateUtc'> {
-  airDateUtc: string;
+export interface CalendarItem extends Omit<Work, 'releaseDateUtc'> {
+  releaseDateUtc: string;
 }
 
 export interface CalendarEvent extends CalendarItem {
@@ -11,8 +11,8 @@ export interface CalendarEvent extends CalendarItem {
 export interface CalendarEventGroup {
   isGroup: true;
   seriesId: number;
-  seasonNumber: number;
-  episodeIds: number[];
+  volumeNumber: number;
+  workIds: number[];
   events: CalendarItem[];
 }
 
@@ -20,6 +20,6 @@ export type CalendarStatus =
   | 'downloaded'
   | 'downloading'
   | 'unmonitored'
-  | 'onAir'
+  | 'onRelease'
   | 'missing'
-  | 'unaired';
+  | 'unreleased';

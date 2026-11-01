@@ -8,7 +8,7 @@ import {
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
 import { UnmappedFolder } from 'RootFolder/useRootFolders';
-import Series, { SeriesMonitor, SeriesType } from 'Series/Series';
+import Series, { Order, SeriesMonitor } from 'Series/Series';
 
 interface ImportSeriesViewOptions {
   compactRows: boolean;
@@ -37,10 +37,10 @@ export interface ImportSeriesItem {
   path: string;
   qualityProfileId: number;
   relativePath: string;
-  seasonFolder: boolean;
-  seasonType: string;
+  volumeFolder: boolean;
+  volumeType: string;
   selectedSeries?: Series;
-  seriesType: SeriesType;
+  ordering: Order;
   name: string;
   hasSearched: boolean;
 }
@@ -62,7 +62,7 @@ const importSeriesStore = create<ImportSeriesState>()(() => defaultState);
 export const useEnsureImportSeriesItems = (
   unmappedFolders: UnamppedFolderItem[]
 ) => {
-  const { monitor, qualityProfileId, seriesType, seasonFolder } =
+  const { monitor, qualityProfileId, ordering, volumeFolder } =
     useAddSeriesOptions();
   const language = useAddSeriesLanguage();
 
@@ -80,9 +80,9 @@ export const useEnsureImportSeriesItems = (
         language,
         monitor,
         qualityProfileId,
-        seriesType,
-        seasonFolder,
-        seasonType: 'official',
+        ordering,
+        volumeFolder,
+        volumeType: 'official',
         hasSearched: false,
       };
 
@@ -98,8 +98,8 @@ export const useEnsureImportSeriesItems = (
     language,
     monitor,
     qualityProfileId,
-    seriesType,
-    seasonFolder,
+    ordering,
+    volumeFolder,
   ]);
 };
 

@@ -26,9 +26,9 @@ export interface SeriesOptions {
     showMonitored: boolean;
     showNetwork: boolean;
     showQualityProfile: boolean;
-    showPreviousAiring: boolean;
+    showPreviousReleasing: boolean;
     showAdded: boolean;
-    showSeasonCount: boolean;
+    showVolumeCount: boolean;
     showPath: boolean;
     showSizeOnDisk: boolean;
     showTags: boolean;
@@ -68,9 +68,9 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         showMonitored: true,
         showNetwork: true,
         showQualityProfile: true,
-        showPreviousAiring: false,
+        showPreviousReleasing: false,
         showAdded: false,
-        showSeasonCount: true,
+        showVolumeCount: true,
         showPath: false,
         showSizeOnDisk: false,
         showTags: false,
@@ -100,7 +100,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isModifiable: 'disabled',
         },
         {
-          name: 'seriesType',
+          name: 'ordering',
           label: () => translate('Type'),
           isSortable: true,
           isVisible: false,
@@ -118,13 +118,13 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: true,
         },
         {
-          name: 'nextAiring',
+          name: 'nextReleasing',
           label: () => translate('NextAiring'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'previousAiring',
+          name: 'previousReleasing',
           label: () => translate('PreviousAiring'),
           isSortable: true,
           isVisible: false,
@@ -148,31 +148,31 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'seasonCount',
+          name: 'volumeCount',
           label: () => translate('Seasons'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'seasonFolder',
+          name: 'volumeFolder',
           label: () => translate('SeasonFolder'),
           isSortable: true,
           isVisible: false,
         },
         {
-          name: 'episodeProgress',
+          name: 'workProgress',
           label: () => translate('Episodes'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodeCount',
+          name: 'chapterCount',
           label: () => translate('EpisodeCount'),
           isSortable: true,
           isVisible: false,
         },
         {
-          name: 'latestSeason',
+          name: 'latestVolume',
           label: () => translate('LatestSeason'),
           isSortable: true,
           isVisible: false,
@@ -196,7 +196,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'averageSizePerEpisode',
+          name: 'averageSizePerWork',
           label: () => translate('AverageSize'),
           isSortable: true,
           isVisible: false,
@@ -214,7 +214,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'certification',
+          name: 'contentRating',
           label: () => translate('Certification'),
           isSortable: false,
           isVisible: false,
@@ -232,7 +232,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'episodeFileQualities',
+          name: 'workFileQualities',
           label: () => translate('EpisodeFileQualities'),
           isSortable: false,
           isVisible: false,
@@ -262,7 +262,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'seasonType',
+          name: 'volumeType',
           label: () => translate('SeasonType'),
           isSortable: true,
           isVisible: false,

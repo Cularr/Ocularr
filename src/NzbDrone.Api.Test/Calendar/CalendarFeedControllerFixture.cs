@@ -76,7 +76,7 @@ namespace NzbDrone.Api.Test.Calendar
         }
 
         [Test]
-        public void should_count_renumbered_first_issue_as_premiere()
+        public void should_count_renumbered_first_issue_as_first_chapter()
         {
             var work = new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 2, NumberLabel = "1", Title = "Dog", SeriesId = 1, ReleaseDateUtc = DateTime.UtcNow };
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Api.Test.Calendar
                   .Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .Returns(new List<Work> { work });
 
-            Subject.GetCalendarFeed(premieresOnly: true).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent
+            Subject.GetCalendarFeed(firstChaptersOnly: true).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent
                 .Should().Contain("SUMMARY:Chainsaw Man - Vol 1 Ch 1 - Dog");
         }
     }

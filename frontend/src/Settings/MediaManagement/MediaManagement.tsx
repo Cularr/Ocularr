@@ -27,7 +27,7 @@ import {
   useManageMediaManagementSettings,
 } from './useMediaManagementSettings';
 
-const episodeTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
+const chapterTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'always',
     get value() {
@@ -35,7 +35,7 @@ const episodeTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'bulkSeasonReleases',
+    key: 'bulkVolumeReleases',
     get value() {
       return translate('OnlyForBulkSeasonReleases');
     },
@@ -98,20 +98,20 @@ const fileDateOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'localAirDate',
+    key: 'localReleaseDate',
     get value() {
       return translate('LocalAirDate');
     },
   },
   {
-    key: 'utcAirDate',
+    key: 'utcReleaseDate',
     get value() {
       return translate('UtcAirDate');
     },
   },
 ];
 
-const seasonPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
+const volumePackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'all',
     get value() {
@@ -132,27 +132,25 @@ const seasonPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const seasonPackUpgradeThresholdExampleTotals = [8, 12, 24];
+const volumePackUpgradeThresholdExampleTotals = [8, 12, 24];
 
-function getSeasonPackUpgradeThresholdExamples(threshold: number) {
+function getVolumePackUpgradeThresholdExamples(threshold: number) {
   if (typeof threshold !== 'number' || threshold < 0 || threshold > 100) {
     return undefined;
   }
 
-  const examples = seasonPackUpgradeThresholdExampleTotals.map(
-    (totalEpisodes) => {
-      let numberEpisodes = 0;
+  const examples = volumePackUpgradeThresholdExampleTotals.map((totalWorks) => {
+    let numberWorks = 0;
 
-      while ((numberEpisodes / totalEpisodes) * 100 < threshold) {
-        numberEpisodes++;
-      }
-
-      return translate('SeasonPackUpgradeThresholdHelpTextExample', {
-        numberEpisodes,
-        totalEpisodes,
-      });
+    while ((numberWorks / totalWorks) * 100 < threshold) {
+      numberWorks++;
     }
-  );
+
+    return translate('SeasonPackUpgradeThresholdHelpTextExample', {
+      numberWorks,
+      totalWorks,
+    });
+  });
 
   return translate('SeasonPackUpgradeThresholdHelpTextExamples', {
     examples: examples.join(', '),
@@ -305,10 +303,10 @@ function MediaManagement() {
                     />
                     <FormInput
                       type={inputTypes.SELECT}
-                      name="episodeTitleRequired"
-                      values={episodeTitleRequiredOptions}
+                      name="chapterTitleRequired"
+                      values={chapterTitleRequiredOptions}
                       onChange={handleInputChange}
-                      {...settings.episodeTitleRequired}
+                      {...settings.chapterTitleRequired}
                     />
                   </FormRow>
 
@@ -497,7 +495,7 @@ function MediaManagement() {
                         />
                         <FormInputHelpText
                           text={
-                            settings.seasonPackUpgrade.value === 'any'
+                            settings.volumePackUpgrade.value === 'any'
                               ? translate('SeasonPackUpgradeAllowAnyWarning')
                               : undefined
                           }
@@ -505,14 +503,14 @@ function MediaManagement() {
                         />
                         <FormInput
                           type={inputTypes.SELECT}
-                          name="seasonPackUpgrade"
-                          values={seasonPackUpgradeOptions}
+                          name="volumePackUpgrade"
+                          values={volumePackUpgradeOptions}
                           onChange={handleInputChange}
-                          {...settings.seasonPackUpgrade}
+                          {...settings.volumePackUpgrade}
                         />
                       </FormRow>
 
-                      {settings.seasonPackUpgrade.value === 'threshold' ? (
+                      {settings.volumePackUpgrade.value === 'threshold' ? (
                         <FormRow
                           advancedSettings={showAdvancedSettings}
                           isAdvanced={true}
@@ -527,19 +525,19 @@ function MediaManagement() {
                             )}
                           />
                           <FormInputHelpText
-                            text={getSeasonPackUpgradeThresholdExamples(
-                              settings.seasonPackUpgradeThreshold.value
+                            text={getVolumePackUpgradeThresholdExamples(
+                              settings.volumePackUpgradeThreshold.value
                             )}
                           />
                           <FormInput
                             type={inputTypes.FLOAT}
-                            name="seasonPackUpgradeThreshold"
+                            name="volumePackUpgradeThreshold"
                             unit="%"
                             step={0.01}
                             min={0}
                             max={100}
                             onChange={handleInputChange}
-                            {...settings.seasonPackUpgradeThreshold}
+                            {...settings.volumePackUpgradeThreshold}
                           />
                         </FormRow>
                       ) : null}
@@ -559,9 +557,9 @@ function MediaManagement() {
                   />
                   <FormInput
                     type={inputTypes.CHECK}
-                    name="autoUnmonitorPreviouslyDownloadedEpisodes"
+                    name="autoUnmonitorPreviouslyDownloadedChapters"
                     onChange={handleInputChange}
-                    {...settings.autoUnmonitorPreviouslyDownloadedEpisodes}
+                    {...settings.autoUnmonitorPreviouslyDownloadedChapters}
                   />
                 </FormRow>
 

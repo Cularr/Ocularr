@@ -1,9 +1,5 @@
 import Language from 'Language/Language';
-import Series, {
-  MonitorNewItems,
-  SeriesMonitor,
-  SeriesType,
-} from 'Series/Series';
+import Series, { MonitorNewItems, Order, SeriesMonitor } from 'Series/Series';
 
 interface NewSeriesPayload {
   rootFolderPath: string;
@@ -11,12 +7,12 @@ interface NewSeriesPayload {
   monitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
   qualityProfileId: number;
-  seriesType: SeriesType;
-  seasonFolder: boolean;
-  seasonType: string;
+  ordering: Order;
+  volumeFolder: boolean;
+  volumeType: string;
   tags: number[];
-  searchForMissingEpisodes?: boolean;
-  searchForCutoffUnmetEpisodes?: boolean;
+  searchForMissingChapters?: boolean;
+  searchForCutoffUnmetChapters?: boolean;
 }
 
 function getNewSeries(series: Series, payload: NewSeriesPayload) {
@@ -25,19 +21,19 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
     monitor,
     monitorNewItems,
     qualityProfileId,
-    seriesType,
-    seasonType,
+    ordering,
+    volumeType,
     language,
-    seasonFolder,
+    volumeFolder,
     tags,
-    searchForMissingEpisodes = false,
-    searchForCutoffUnmetEpisodes = false,
+    searchForMissingChapters = false,
+    searchForCutoffUnmetChapters = false,
   } = payload;
 
   const addOptions = {
     monitor,
-    searchForMissingEpisodes,
-    searchForCutoffUnmetEpisodes,
+    searchForMissingChapters,
+    searchForCutoffUnmetChapters,
   };
 
   series.addOptions = addOptions;
@@ -45,10 +41,10 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   series.monitorNewItems = monitorNewItems;
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;
-  series.seriesType = seriesType;
-  series.seasonType = seasonType;
+  series.ordering = ordering;
+  series.volumeType = volumeType;
   series.language = language;
-  series.seasonFolder = seasonFolder;
+  series.volumeFolder = volumeFolder;
   series.tags = tags;
 
   return series;

@@ -8,12 +8,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useIsDownloadingEpisodes } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useIsDownloadingWorks } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
 import { icons, kinds } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
@@ -21,29 +20,30 @@ import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
+import getLastChapterTypeName from 'Work/getLastChapterTypeName';
 import CalendarEvent from './CalendarEvent';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
 
 interface CalendarEventGroupProps {
-  episodeIds: number[];
+  workIds: number[];
   seriesId: number;
   events: CalendarItem[];
   onEventModalOpenToggle: (isOpen: boolean) => void;
 }
 
 function CalendarEventGroup({
-  episodeIds,
+  workIds,
   seriesId,
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
-  const isDownloading = useIsDownloadingEpisodes(episodeIds);
+  const isDownloading = useIsDownloadingWorks(workIds);
   const series = useSingleSeries(seriesId)!;
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, showFinaleIcon, fullColorEvents } =
+  const { showChapterInformation, showLastChapterIcon, fullColorEvents } =
     useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -51,22 +51,25 @@ function CalendarEventGroup({
   const toggleButtonId = useId();
   const restoreToggleFocus = useRef(false);
 
-  const firstEpisode = events[0];
-  const lastEpisode = events[events.length - 1];
-  const airDateUtc = firstEpisode.airDateUtc;
-  const startTime = moment(airDateUtc);
-  const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
-  const seasonNumber = firstEpisode.seasonNumber;
+  const firstChapter = events[0];
+  const lastWork = events[events.length - 1];
+  const releaseDateUtc = firstChapter.releaseDateUtc;
+  const startTime = moment(releaseDateUtc);
+  const endTime = moment(lastWork.releaseDateUtc).add(
+    series.runtime,
+    'minutes'
+  );
+  const volumeNumber = firstChapter.volumeNumber;
 
-  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteEpisodeNumbers } =
+  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteChapterNumbers } =
     useMemo(() => {
       let files = 0;
       let grabbed = 0;
       let monitored = 0;
-      let absoluteEpisodeNumbers = 0;
+      let absoluteChapterNumbers = 0;
 
       events.forEach((event) => {
-        if (event.episodeFileId) {
+        if (event.workFileId) {
           files++;
         }
 
@@ -78,8 +81,8 @@ function CalendarEventGroup({
           monitored++;
         }
 
-        if (event.absoluteEpisodeNumber) {
-          absoluteEpisodeNumbers++;
+        if (event.absoluteChapterNumber) {
+          absoluteChapterNumbers++;
         }
       });
 
@@ -87,7 +90,7 @@ function CalendarEventGroup({
         allDownloaded: files === events.length,
         anyGrabbed: grabbed > 0,
         anyMonitored: monitored > 0,
-        allAbsoluteEpisodeNumbers: absoluteEpisodeNumbers === events.length,
+        allAbsoluteChapterNumbers: absoluteChapterNumbers === events.length,
       };
     }, [series, events]);
 
@@ -101,18 +104,18 @@ function CalendarEventGroup({
     anyMonitored
   );
   const isMissingAbsoluteNumber =
-    series.seriesType === 'anime' &&
-    seasonNumber > 0 &&
-    !allAbsoluteEpisodeNumbers;
+    series.ordering === 'sequential' &&
+    volumeNumber > 0 &&
+    !allAbsoluteChapterNumbers;
   const expandLabel = translate('CalendarExpandEpisodeGroup', {
     count: events.length,
     series: series.title,
-    season: seasonNumber,
+    volume: volumeNumber,
     status: getCalendarStatusLabel(statusStyle),
   });
   const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
     series: series.title,
-    season: seasonNumber,
+    volume: volumeNumber,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -136,7 +139,7 @@ function CalendarEventGroup({
               return (
                 <li key={event.id}>
                   <CalendarEvent
-                    episodeId={event.id}
+                    workId={event.id}
                     {...event}
                     onEventModalOpenToggle={onEventModalOpenToggle}
                   />
@@ -196,56 +199,56 @@ function CalendarEventGroup({
             />
           ) : null}
 
-          {firstEpisode.episodeNumber === 1 && seasonNumber > 0 ? (
+          {firstChapter.chapterNumber === 1 && volumeNumber > 0 ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
-              name={icons.PREMIERE}
+              name={icons.FIRST_CHAPTER}
               kind={kinds.INFO}
               title={
-                seasonNumber === 1
+                volumeNumber === 1
                   ? translate('SeriesPremiere')
                   : translate('SeasonPremiere')
               }
             />
           ) : null}
 
-          {showFinaleIcon && lastEpisode.finaleType ? (
+          {showLastChapterIcon && lastWork.lastChapterType ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={
-                lastEpisode.finaleType === 'series'
-                  ? icons.FINALE_SERIES
-                  : icons.FINALE_SEASON
+                lastWork.lastChapterType === 'series'
+                  ? icons.LAST_CHAPTER_SERIES
+                  : icons.LAST_CHAPTER_VOLUME
               }
               kind={
-                lastEpisode.finaleType === 'series'
+                lastWork.lastChapterType === 'series'
                   ? kinds.DANGER
                   : kinds.WARNING
               }
-              title={getFinaleTypeName(lastEpisode.finaleType)}
+              title={getLastChapterTypeName(lastWork.lastChapterType)}
             />
           ) : null}
         </div>
       </div>
 
-      <div className={styles.airingInfo}>
-        <div className={styles.airTime}>
-          {formatTime(airDateUtc, timeFormat)} -{' '}
+      <div className={styles.releasingInfo}>
+        <div className={styles.releaseTime}>
+          {formatTime(releaseDateUtc, timeFormat)} -{' '}
           {formatTime(endTime.toISOString(), timeFormat, {
             includeMinuteZero: true,
           })}
         </div>
 
-        {showEpisodeInformation ? (
-          <div className={styles.episodeInfo}>
-            {seasonNumber}x{padNumber(firstEpisode.episodeNumber, 2)}-
-            {padNumber(lastEpisode.episodeNumber, 2)}
-            {series.seriesType === 'anime' &&
-            firstEpisode.absoluteEpisodeNumber &&
-            lastEpisode.absoluteEpisodeNumber ? (
-              <span className={styles.absoluteEpisodeNumber}>
-                ({firstEpisode.absoluteEpisodeNumber}-
-                {lastEpisode.absoluteEpisodeNumber})
+        {showChapterInformation ? (
+          <div className={styles.chapterInfo}>
+            {volumeNumber}x{padNumber(firstChapter.chapterNumber, 2)}-
+            {padNumber(lastWork.chapterNumber, 2)}
+            {series.ordering === 'sequential' &&
+            firstChapter.absoluteChapterNumber &&
+            lastWork.absoluteChapterNumber ? (
+              <span className={styles.absoluteChapterNumber}>
+                ({firstChapter.absoluteChapterNumber}-
+                {lastWork.absoluteChapterNumber})
               </span>
             ) : null}
           </div>
@@ -263,7 +266,7 @@ function CalendarEventGroup({
         )}
       </div>
 
-      {showEpisodeInformation ? (
+      {showChapterInformation ? (
         <Link
           id={toggleButtonId}
           className={styles.expandContainer}

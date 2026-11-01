@@ -4,11 +4,11 @@ function filterAlternateTitles(
   alternateTitles: AlternateTitle[],
   seriesTitle: string | null,
   useSceneNumbering: boolean,
-  seasonNumber?: number,
-  sceneSeasonNumber?: number
+  volumeNumber?: number,
+  sceneVolumeNumber?: number
 ) {
   const globalTitles: AlternateTitle[] = [];
-  const seasonTitles: AlternateTitle[] = [];
+  const volumeTitles: AlternateTitle[] = [];
 
   if (alternateTitles) {
     alternateTitles.forEach((alternateTitle) => {
@@ -24,17 +24,17 @@ function filterAlternateTitles(
         return;
       }
 
-      const hasAltSeasonNumber =
-        alternateTitle.seasonNumber !== -1 &&
-        alternateTitle.seasonNumber !== undefined;
-      const hasAltSceneSeasonNumber =
-        alternateTitle.sceneSeasonNumber !== -1 &&
-        alternateTitle.sceneSeasonNumber !== undefined;
+      const hasAltVolumeNumber =
+        alternateTitle.volumeNumber !== -1 &&
+        alternateTitle.volumeNumber !== undefined;
+      const hasAltSceneVolumeNumber =
+        alternateTitle.sceneVolumeNumber !== -1 &&
+        alternateTitle.sceneVolumeNumber !== undefined;
 
       // Global alias that should be displayed global
       if (
-        !hasAltSeasonNumber &&
-        !hasAltSceneSeasonNumber &&
+        !hasAltVolumeNumber &&
+        !hasAltSceneVolumeNumber &&
         alternateTitle.title !== seriesTitle &&
         (!alternateTitle.sceneOrigin || !useSceneNumbering)
       ) {
@@ -42,42 +42,42 @@ function filterAlternateTitles(
         return;
       }
 
-      // Global alias that should be displayed per episode
+      // Global alias that should be displayed per work
       if (
-        !hasAltSeasonNumber &&
-        !hasAltSceneSeasonNumber &&
+        !hasAltVolumeNumber &&
+        !hasAltSceneVolumeNumber &&
         alternateTitle.sceneOrigin &&
         useSceneNumbering
       ) {
-        seasonTitles.push(alternateTitle);
+        volumeTitles.push(alternateTitle);
         return;
       }
 
       // Apply the alternative mapping (release to scene)
-      const mappedAltSeasonNumber = hasAltSeasonNumber
-        ? alternateTitle.seasonNumber
-        : alternateTitle.sceneSeasonNumber;
-      // Select scene or tvdb on the episode
-      const mappedSeasonNumber =
-        alternateTitle.sceneOrigin !== 'tvdb' && sceneSeasonNumber !== undefined
-          ? sceneSeasonNumber
-          : seasonNumber;
+      const mappedAltVolumeNumber = hasAltVolumeNumber
+        ? alternateTitle.volumeNumber
+        : alternateTitle.sceneVolumeNumber;
+      // Select scene or tvdb on the work
+      const mappedVolumeNumber =
+        alternateTitle.sceneOrigin !== 'tvdb' && sceneVolumeNumber !== undefined
+          ? sceneVolumeNumber
+          : volumeNumber;
 
       if (
-        mappedSeasonNumber !== undefined &&
-        mappedSeasonNumber === mappedAltSeasonNumber
+        mappedVolumeNumber !== undefined &&
+        mappedVolumeNumber === mappedAltVolumeNumber
       ) {
-        seasonTitles.push(alternateTitle);
+        volumeTitles.push(alternateTitle);
         return;
       }
     });
   }
 
-  if (seasonNumber === undefined) {
+  if (volumeNumber === undefined) {
     return globalTitles;
   }
 
-  return seasonTitles;
+  return volumeTitles;
 }
 
 export default filterAlternateTitles;

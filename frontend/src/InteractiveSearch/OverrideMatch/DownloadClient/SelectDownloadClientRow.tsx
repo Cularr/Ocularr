@@ -3,17 +3,17 @@ import Link from 'Components/Link/Link';
 import translate from 'Utilities/String/translate';
 import styles from './SelectDownloadClientRow.module.css';
 
-interface SelectSeasonRowProps {
+interface SelectVolumeRowProps {
   id: number;
   name: string;
   priority: number;
   onDownloadClientSelect(downloadClientId: number): unknown;
 }
 
-function SelectDownloadClientRow(props: SelectSeasonRowProps) {
+function SelectDownloadClientRow(props: SelectVolumeRowProps) {
   const { id, name, priority, onDownloadClientSelect } = props;
 
-  const onSeasonSelectWrapper = useCallback(() => {
+  const onVolumeSelectWrapper = useCallback(() => {
     onDownloadClientSelect(id);
   }, [id, onDownloadClientSelect]);
 
@@ -21,7 +21,7 @@ function SelectDownloadClientRow(props: SelectSeasonRowProps) {
     <Link
       className={styles.downloadClient}
       component="div"
-      onPress={onSeasonSelectWrapper}
+      onPress={onVolumeSelectWrapper}
     >
       <div>{name}</div>
       <div>{translate('PrioritySettings', { priority })}</div>

@@ -162,8 +162,8 @@
   background: var(--statusFinished);
 }
 
-.chipDotAiring {
-  background: var(--statusAiring);
+.chipDotReleasing {
+  background: var(--statusReleasing);
 }
 
 .chipDotUpcoming {

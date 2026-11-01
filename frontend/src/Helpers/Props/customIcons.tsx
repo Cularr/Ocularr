@@ -24,18 +24,18 @@ function customIcon(displayName: string, children: ReactNode): LucideIcon {
   return Component as unknown as LucideIcon;
 }
 
-export const CalendarPremiere = customIcon(
-  'CalendarPremiere',
+export const CalendarFirstChapter = customIcon(
+  'CalendarFirstChapter',
   <path d="M8 5.5a1 1 0 0 1 1.5-.87l9 6.5a1 1 0 0 1 0 1.74l-9 6.5A1 1 0 0 1 8 18.5z" />
 );
 
-export const CalendarSeasonFinale = customIcon(
-  'CalendarSeasonFinale',
+export const CalendarVolumeLastChapter = customIcon(
+  'CalendarVolumeLastChapter',
   <rect x="6" y="6" width="12" height="12" rx="2.5" />
 );
 
-export const CalendarSeriesFinale = customIcon(
-  'CalendarSeriesFinale',
+export const CalendarSeriesLastChapter = customIcon(
+  'CalendarSeriesLastChapter',
   <>
     <rect
       x="3"

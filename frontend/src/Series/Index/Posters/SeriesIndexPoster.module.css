@@ -98,7 +98,7 @@
   }
 
   &.continuing::before {
-    background-color: var(--statusAiring);
+    background-color: var(--statusReleasing);
   }
 
   &.upcoming::before {
@@ -185,7 +185,7 @@
   color: var(--inkFaint);
 }
 
-.nextAiring {
+.nextReleasing {
   background-color: transparent;
   color: var(--inkSoft);
   text-align: left;

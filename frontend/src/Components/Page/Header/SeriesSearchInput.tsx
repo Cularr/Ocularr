@@ -52,7 +52,7 @@ export interface SuggestedSeries
     | 'images'
     | 'alternateTitles'
     | 'translations'
-    | 'tvdbId'
+    | 'foreignSeriesId'
     | 'tvMazeId'
     | 'imdbId'
     | 'tmdbId'
@@ -91,7 +91,7 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         images,
         alternateTitles = [],
         translations = [],
-        tvdbId,
+        foreignSeriesId,
         tvMazeId,
         imdbId,
         tmdbId,
@@ -105,7 +105,7 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         images,
         alternateTitles,
         translations,
-        tvdbId,
+        foreignSeriesId,
         tvMazeId,
         imdbId,
         tmdbId,

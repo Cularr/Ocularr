@@ -128,7 +128,7 @@
     "SearchByTvdbId": "Kamu juga bisa menelusuri dengan ID TVDB dari serialnya, misalnya tvdb:71663",
     "SeasonInformation": "Informasi Musim",
     "SelectSeries": "Pilih Serial",
-    "SeriesDetailsCountEpisodeFiles": "{episodeFileCount} file episode",
+    "SeriesDetailsCountEpisodeFiles": "{workFileCount} file episode",
     "ShowEpisodes": "Tampilkan episode",
     "Sunday": "Minggu",
     "Today": "Hari Ini",

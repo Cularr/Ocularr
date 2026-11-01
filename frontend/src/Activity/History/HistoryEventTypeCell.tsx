@@ -3,10 +3,10 @@ import Icon from 'Components/Icon';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { icons, kinds } from 'Helpers/Props';
 import {
-  EpisodeFileDeletedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
+  WorkFileDeletedHistory,
 } from 'typings/History';
 import translate from 'Utilities/String/translate';
 import styles from './HistoryEventTypeCell.module.css';
@@ -21,11 +21,11 @@ function getIconName(eventType: HistoryEventType, data: HistoryData) {
       return icons.DOWNLOADED;
     case 'downloadFailed':
       return icons.DOWNLOADING;
-    case 'episodeFileDeleted':
-      return (data as EpisodeFileDeletedHistory).reason === 'MissingFromDisk'
+    case 'workFileDeleted':
+      return (data as WorkFileDeletedHistory).reason === 'MissingFromDisk'
         ? icons.FILE_MISSING
         : icons.DELETE;
-    case 'episodeFileRenamed':
+    case 'workFileRenamed':
       return icons.ORGANIZE;
     case 'downloadIgnored':
       return icons.IGNORE;
@@ -56,11 +56,11 @@ function getTooltip(eventType: HistoryEventType, data: HistoryData) {
       return translate('EpisodeImportedTooltip');
     case 'downloadFailed':
       return translate('DownloadFailedEpisodeTooltip');
-    case 'episodeFileDeleted':
-      return (data as EpisodeFileDeletedHistory).reason === 'MissingFromDisk'
+    case 'workFileDeleted':
+      return (data as WorkFileDeletedHistory).reason === 'MissingFromDisk'
         ? translate('EpisodeFileMissingTooltip')
         : translate('EpisodeFileDeletedTooltip');
-    case 'episodeFileRenamed':
+    case 'workFileRenamed':
       return translate('EpisodeFileRenamedTooltip');
     case 'downloadIgnored':
       return translate('DownloadIgnoredEpisodeTooltip');

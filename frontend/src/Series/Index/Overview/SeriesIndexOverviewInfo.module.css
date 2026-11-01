@@ -19,9 +19,9 @@
   line-height: 1;
 }
 
-.chipAiring {
-  background: color-mix(in srgb, var(--statusAiring) 12%, transparent);
-  color: var(--statusAiring);
+.chipReleasing {
+  background: color-mix(in srgb, var(--statusReleasing) 12%, transparent);
+  color: var(--statusReleasing);
 }
 
 .chipPath {

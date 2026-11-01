@@ -3,20 +3,20 @@ import useApiQuery from 'Helpers/Hooks/useApiQuery';
 
 export interface OrganizePreviewModel extends ModelBase {
   seriesId: number;
-  seasonNumber: number;
-  episodeNumbers: number[];
-  episodeFileId: number;
+  volumeNumber: number;
+  chapterNumbers: number[];
+  workFileId: number;
   existingPath: string;
   newPath: string;
 }
 
 const DEFAULT_ORGANIZE_PREVIEW: OrganizePreviewModel[] = [];
 
-const useOrganizePreview = (seriesId: number, seasonNumber?: number) => {
-  const queryParams: { seriesId: number; seasonNumber?: number } = { seriesId };
+const useOrganizePreview = (seriesId: number, volumeNumber?: number) => {
+  const queryParams: { seriesId: number; volumeNumber?: number } = { seriesId };
 
-  if (seasonNumber != null) {
-    queryParams.seasonNumber = seasonNumber;
+  if (volumeNumber != null) {
+    queryParams.volumeNumber = volumeNumber;
   }
 
   const { data, ...result } = useApiQuery<OrganizePreviewModel[]>({

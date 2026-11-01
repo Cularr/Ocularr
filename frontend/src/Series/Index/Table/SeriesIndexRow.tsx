@@ -10,7 +10,6 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import VirtualTableSelectCell from 'Components/Table/Cells/VirtualTableSelectCell';
 import Column from 'Components/Table/Column';
-import getReleaseTypeName from 'Episode/getReleaseTypeName';
 import useCountryName from 'Internationalization/useCountryName';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
@@ -23,13 +22,14 @@ import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
+import getReleaseTypeName from 'Work/getReleaseTypeName';
 import SeriesIndexProgressBar from '../ProgressBar/SeriesIndexProgressBar';
 import SeriesIndexActions from '../SeriesIndexActions';
 import useSeriesIndexItem from '../useSeriesIndexItem';
 import hasGrowableColumns from './hasGrowableColumns';
-import SeasonsCell from './SeasonsCell';
 import SeriesStatusCell from './SeriesStatusCell';
 import TagsCell from './TagsCell';
+import VolumesCell from './VolumesCell';
 import styles from './SeriesIndexRow.module.css';
 
 interface SeriesIndexRowProps {
@@ -45,7 +45,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
   const {
     series,
     qualityProfile,
-    latestSeason,
+    latestVolume,
     isRefreshingSeries,
     isSearchingSeries,
   } = useSeriesIndexItem(seriesId);
@@ -113,7 +113,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     [toggleSelected]
   );
 
-  const nextAiring = series?.nextAiring;
+  const nextReleasing = series?.nextReleasing;
 
   if (!series) {
     return null;
@@ -127,35 +127,35 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     path,
     titleSlug,
     pendingPath,
-    previousAiring,
+    previousReleasing,
     added,
     statistics = {} as Statistics,
-    seasonFolder,
+    volumeFolder,
     images,
-    seriesType,
+    ordering,
     network,
     originalLanguage,
-    certification,
+    contentRating,
     year,
     useSceneNumbering,
     language,
-    seasonType,
-    seasonTypes,
+    volumeType,
+    volumeTypes,
     genres = [],
     ratings,
-    seasons = [],
+    volumes = [],
     tags = [],
   } = series;
 
   const {
-    seasonCount = 0,
-    episodeCount = 0,
-    episodeFileCount = 0,
-    totalEpisodeCount = 0,
+    volumeCount = 0,
+    chapterCount = 0,
+    workFileCount = 0,
+    totalChapterCount = 0,
     sizeOnDisk = 0,
     releaseGroups = [],
     releaseTypes = [],
-    episodeFileQualities = [],
+    workFileQualities = [],
   } = statistics;
 
   return (
@@ -223,10 +223,10 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'seriesType') {
+        if (name === 'ordering') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {titleCase(seriesType)}
+              {titleCase(ordering)}
             </VirtualTableRowCell>
           );
         }
@@ -265,11 +265,11 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'nextAiring') {
-          if (!nextAiring) {
+        if (name === 'nextReleasing') {
+          if (!nextReleasing) {
             return (
               <VirtualTableRowCell key={name} className={styles[name]}>
-                <span className={styles.nextAiringEmpty}>—</span>
+                <span className={styles.nextReleasingEmpty}>—</span>
               </VirtualTableRowCell>
             );
           }
@@ -280,20 +280,20 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
             <RelativeDateCell
               key={name}
               className={styles[name]}
-              date={nextAiring}
+              date={nextReleasing}
               component={VirtualTableRowCell}
             />
           );
         }
 
-        if (name === 'previousAiring') {
+        if (name === 'previousReleasing') {
           return (
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore ts(2739)
             <RelativeDateCell
               key={name}
               className={styles[name]}
-              date={previousAiring}
+              date={previousReleasing}
               component={VirtualTableRowCell}
             />
           );
@@ -312,25 +312,25 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'seasonCount') {
+        if (name === 'volumeCount') {
           return (
-            <SeasonsCell
+            <VolumesCell
               key={name}
               className={styles[name]}
               seriesId={seriesId}
-              seasonCount={seasonCount}
-              seasons={seasons}
+              volumeCount={volumeCount}
+              volumes={volumes}
               isSelectMode={isSelectMode}
             />
           );
         }
 
-        if (name === 'seasonFolder') {
+        if (name === 'volumeFolder') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <CheckInput
-                name="seasonFolder"
-                value={seasonFolder}
+                name="volumeFolder"
+                value={volumeFolder}
                 isDisabled={true}
                 onChange={checkInputCallback}
               />
@@ -338,16 +338,16 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'episodeProgress') {
+        if (name === 'workProgress') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <SeriesIndexProgressBar
                 seriesId={seriesId}
                 monitored={monitored}
                 status={status}
-                episodeCount={episodeCount}
-                episodeFileCount={episodeFileCount}
-                totalEpisodeCount={totalEpisodeCount}
+                chapterCount={chapterCount}
+                workFileCount={workFileCount}
+                totalChapterCount={totalChapterCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -356,23 +356,23 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'latestSeason') {
-          if (!latestSeason) {
+        if (name === 'latestVolume') {
+          if (!latestVolume) {
             return <VirtualTableRowCell key={name} className={styles[name]} />;
           }
 
-          const seasonStatistics = latestSeason.statistics || {};
+          const volumeStatistics = latestVolume.statistics || {};
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <SeriesIndexProgressBar
                 seriesId={seriesId}
-                seasonNumber={latestSeason.seasonNumber}
+                volumeNumber={latestVolume.volumeNumber}
                 monitored={monitored}
                 status={status}
-                episodeCount={seasonStatistics.episodeCount}
-                episodeFileCount={seasonStatistics.episodeFileCount}
-                totalEpisodeCount={seasonStatistics.totalEpisodeCount}
+                chapterCount={volumeStatistics.chapterCount}
+                workFileCount={volumeStatistics.workFileCount}
+                totalChapterCount={volumeStatistics.totalChapterCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -381,24 +381,24 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'episodeCount') {
+        if (name === 'chapterCount') {
           const isComplete =
-            totalEpisodeCount > 0 && episodeFileCount >= totalEpisodeCount;
+            totalChapterCount > 0 && workFileCount >= totalChapterCount;
           const fillPercent =
-            totalEpisodeCount > 0
-              ? Math.min(100, (episodeFileCount / totalEpisodeCount) * 100)
+            totalChapterCount > 0
+              ? Math.min(100, (workFileCount / totalChapterCount) * 100)
               : 0;
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <span>
-                {episodeFileCount} / {totalEpisodeCount}
+                {workFileCount} / {totalChapterCount}
               </span>
-              <div className={styles.episodeBar}>
+              <div className={styles.workBar}>
                 <div
                   className={classNames(
-                    styles.episodeBarFill,
-                    isComplete && styles.episodeBarFillComplete
+                    styles.workBarFill,
+                    isComplete && styles.workBarFillComplete
                   )}
                   style={{ width: `${fillPercent}%` }}
                 />
@@ -438,9 +438,9 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'averageSizePerEpisode') {
+        if (name === 'averageSizePerWork') {
           const averageSize =
-            episodeFileCount > 0 ? sizeOnDisk / episodeFileCount : 0;
+            workFileCount > 0 ? sizeOnDisk / workFileCount : 0;
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -467,10 +467,10 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'certification') {
+        if (name === 'contentRating') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {certification}
+              {contentRating}
             </VirtualTableRowCell>
           );
         }
@@ -508,13 +508,13 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'episodeFileQualities') {
-          const joinedQualities = episodeFileQualities
+        if (name === 'workFileQualities') {
+          const joinedQualities = workFileQualities
             .map((q) => q.name)
             .join(', ');
           const truncatedQualities =
-            episodeFileQualities.length > 3
-              ? `${episodeFileQualities
+            workFileQualities.length > 3
+              ? `${workFileQualities
                   .slice(0, 3)
                   .map((q) => q.name)
                   .join(', ')}...`
@@ -563,11 +563,11 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'seasonType') {
+        if (name === 'volumeType') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {seasonTypes.find((s) => s.type === seasonType)?.name ??
-                seasonType}
+              {volumeTypes.find((s) => s.type === volumeType)?.name ??
+                volumeType}
             </VirtualTableRowCell>
           );
         }

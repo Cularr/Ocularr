@@ -12,9 +12,9 @@ function Agenda() {
   return (
     <div className={styles.agenda}>
       {data.map((item, index) => {
-        const date = moment(item.airDateUtc);
+        const date = moment(item.releaseDateUtc);
         const previousDate =
-          index > 0 ? moment(data[index - 1].airDateUtc) : null;
+          index > 0 ? moment(data[index - 1].releaseDateUtc) : null;
         const showHeader = !previousDate || !date.isSame(previousDate, 'day');
 
         return (

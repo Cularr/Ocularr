@@ -26,9 +26,6 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import Episode from 'Episode/Episode';
-import { useToggleEpisodesMonitored } from 'Episode/useEpisode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
 import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
@@ -43,6 +40,9 @@ import {
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
 import toWantedSearchCommandBody from 'Wanted/toWantedSearchCommandBody';
+import { useToggleWorksMonitored } from 'Work/useWork';
+import Work from 'Work/Work';
+import WorkFileProvider from 'WorkFile/WorkFileProvider';
 import CutoffUnmetFilterModal from './CutoffUnmetFilterModal';
 import {
   setCutoffUnmetOption,
@@ -81,11 +81,11 @@ function CutoffUnmetContent() {
   const { columns, pageSize, sortKey, sortDirection, selectedFilterKey } =
     useCutoffUnmetOptions();
 
-  const isSearchingForAllEpisodes = useCommandExecuting(
-    CommandNames.CutoffUnmetEpisodeSearch
+  const isSearchingForAllWorks = useCommandExecuting(
+    CommandNames.CutoffUnmetChapterSearch
   );
-  const isSearchingForSelectedEpisodes = useCommandExecuting(
-    CommandNames.EpisodeSearch
+  const isSearchingForSelectedWorks = useCommandExecuting(
+    CommandNames.ChapterSearch
   );
 
   const {
@@ -95,25 +95,25 @@ function CutoffUnmetContent() {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Work>();
 
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored([
+  const { toggleWorksMonitored, isToggling } = useToggleWorksMonitored([
     '/wanted/cutoff',
   ]);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
-  const isSearchingForEpisodes =
-    isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
+  const isSearchingForWorks =
+    isSearchingForAllWorks || isSearchingForSelectedWorks;
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'id');
+  const workIds = useMemo(() => {
+    return selectUniqueIds<Work, number>(records, 'id');
   }, [records]);
 
-  const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'episodeFileId');
+  const workFileIds = useMemo(() => {
+    return selectUniqueIds<Work, number>(records, 'workFileId');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -130,8 +130,8 @@ function CutoffUnmetContent() {
   const handleSearchSelectedPress = useCallback(() => {
     executeCommand(
       {
-        name: CommandNames.EpisodeSearch,
-        episodeIds: getSelectedIds(),
+        name: CommandNames.ChapterSearch,
+        chapterIds: getSelectedIds(),
       },
       () => {
         refetch();
@@ -150,7 +150,7 @@ function CutoffUnmetContent() {
   const handleSearchAllCutoffUnmetConfirmed = useCallback(() => {
     executeCommand(
       toWantedSearchCommandBody(
-        CommandNames.CutoffUnmetEpisodeSearch,
+        CommandNames.CutoffUnmetChapterSearch,
         activeFilters
       ),
       () => {
@@ -162,11 +162,11 @@ function CutoffUnmetContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleEpisodesMonitored({
-      episodeIds: getSelectedIds(),
+    toggleWorksMonitored({
+      workIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
-  }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
+  }, [isShowingMonitored, getSelectedIds, toggleWorksMonitored]);
 
   const handleFilterSelect = useCallback((filterKey: number | string) => {
     setCutoffUnmetOption('selectedFilterKey', filterKey);
@@ -210,8 +210,8 @@ function CutoffUnmetContent() {
 
     registerPagePopulator(repopulate, [
       'seriesUpdated',
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'workFileUpdated',
+      'workFileDeleted',
     ]);
 
     return () => {
@@ -220,10 +220,7 @@ function CutoffUnmetContent() {
   }, [refetch]);
 
   return (
-    <CutoffUnmetProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
-    >
+    <CutoffUnmetProvider workIds={workIds} workFileIds={workFileIds}>
       <PageContent title={translate('CutoffUnmet')}>
         <PageToolbar>
           <ToolbarItem
@@ -234,8 +231,8 @@ function CutoffUnmetContent() {
               anySelected ? translate('SearchSelected') : translate('SearchAll')
             }
             iconName={icons.SEARCH}
-            isDisabled={isSearchingForEpisodes}
-            isSpinning={isSearchingForEpisodes}
+            isDisabled={isSearchingForWorks}
+            isSpinning={isSearchingForWorks}
             onPress={
               anySelected ? handleSearchSelectedPress : handleSearchAllPress
             }
@@ -375,22 +372,20 @@ export default function CutoffUnmet() {
   const { records } = useCutoffUnmet();
 
   return (
-    <SelectProvider<Episode> items={records}>
+    <SelectProvider<Work> items={records}>
       <CutoffUnmetContent />
     </SelectProvider>
   );
 }
 
 function CutoffUnmetProvider({
-  episodeIds,
-  episodeFileIds,
+  workIds,
+  workFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ workIds: number[]; workFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
-        {children}
-      </EpisodeFileProvider>
+    <QueueDetailsProvider workIds={workIds}>
+      <WorkFileProvider workFileIds={workFileIds}>{children}</WorkFileProvider>
     </QueueDetailsProvider>
   );
 }

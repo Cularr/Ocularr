@@ -5,30 +5,30 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import Episode from 'Episode/Episode';
-import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
-import EpisodeStatus from 'Episode/EpisodeStatus';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
-import EpisodeFileQuality from 'EpisodeFile/EpisodeFileQuality';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { useSingleSeries } from 'Series/useSeries';
 import { SelectStateInputProps } from 'typings/props';
+import ChapterSearchCell from 'Work/ChapterSearchCell';
+import ChapterTitleLink from 'Work/ChapterTitleLink';
+import VolumeChapterNumber from 'Work/VolumeChapterNumber';
+import Work from 'Work/Work';
+import WorkStatus from 'Work/WorkStatus';
+import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
+import WorkFileQuality from 'WorkFile/WorkFileQuality';
 import styles from './CutoffUnmetRow.module.css';
 
 interface CutoffUnmetRowProps {
   id: number;
   seriesId: number;
-  episodeFileId?: number;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
+  workFileId?: number;
+  volumeNumber: number;
+  chapterNumber: number;
+  absoluteChapterNumber?: number;
+  sceneVolumeNumber?: number;
+  sceneChapterNumber?: number;
+  sceneAbsoluteChapterNumber?: number;
   unverifiedSceneNumbering: boolean;
-  airDateUtc?: string;
+  releaseDateUtc?: string;
   lastSearchTime?: string;
   title: string;
   columns: Column[];
@@ -37,21 +37,21 @@ interface CutoffUnmetRowProps {
 function CutoffUnmetRow({
   id,
   seriesId,
-  episodeFileId,
-  seasonNumber,
-  episodeNumber,
-  absoluteEpisodeNumber,
-  sceneSeasonNumber,
-  sceneEpisodeNumber,
-  sceneAbsoluteEpisodeNumber,
+  workFileId,
+  volumeNumber,
+  chapterNumber,
+  absoluteChapterNumber,
+  sceneVolumeNumber,
+  sceneChapterNumber,
+  sceneAbsoluteChapterNumber,
   unverifiedSceneNumbering,
-  airDateUtc,
+  releaseDateUtc,
   lastSearchTime,
   title,
   columns,
 }: CutoffUnmetRowProps) {
   const series = useSingleSeries(seriesId);
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const { toggleSelected, useIsSelected } = useSelect<Work>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
@@ -65,7 +65,7 @@ function CutoffUnmetRow({
     [toggleSelected]
   );
 
-  if (!series || !episodeFileId) {
+  if (!series || !workFileId) {
     return null;
   }
 
@@ -95,42 +95,42 @@ function CutoffUnmetRow({
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'work') {
           return (
-            <TableRowCell key={name} className={styles.episode}>
-              <SeasonEpisodeNumber
-                seasonNumber={seasonNumber}
-                episodeNumber={episodeNumber}
-                absoluteEpisodeNumber={absoluteEpisodeNumber}
-                seriesType={series.seriesType}
+            <TableRowCell key={name} className={styles.work}>
+              <VolumeChapterNumber
+                volumeNumber={volumeNumber}
+                chapterNumber={chapterNumber}
+                absoluteChapterNumber={absoluteChapterNumber}
+                ordering={series.ordering}
                 alternateTitles={series.alternateTitles}
-                sceneSeasonNumber={sceneSeasonNumber}
-                sceneEpisodeNumber={sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
+                sceneVolumeNumber={sceneVolumeNumber}
+                sceneChapterNumber={sceneChapterNumber}
+                sceneAbsoluteChapterNumber={sceneAbsoluteChapterNumber}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'works.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={id}
+              <ChapterTitleLink
+                workId={id}
                 seriesId={series.id}
-                episodeEntity="wanted.cutoffUnmet"
-                episodeTitle={title}
+                workEntity="wanted.cutoffUnmet"
+                chapterTitle={title}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
-          return <RelativeDateCell key={name} date={airDateUtc} />;
+        if (name === 'works.releaseDateUtc') {
+          return <RelativeDateCell key={name} date={releaseDateUtc} />;
         }
 
-        if (name === 'episodes.lastSearchTime') {
+        if (name === 'works.lastSearchTime') {
           return (
             <RelativeDateCell
               key={name}
@@ -143,7 +143,7 @@ function CutoffUnmetRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeFileLanguages episodeFileId={episodeFileId} />
+              <WorkFileLanguages workFileId={workFileId} />
             </TableRowCell>
           );
         }
@@ -151,7 +151,7 @@ function CutoffUnmetRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFileQuality episodeFileId={episodeFileId} />
+              <WorkFileQuality workFileId={workFileId} />
             </TableRowCell>
           );
         }
@@ -159,10 +159,10 @@ function CutoffUnmetRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus
-                episodeId={id}
-                episodeFileId={episodeFileId}
-                episodeEntity="wanted.cutoffUnmet"
+              <WorkStatus
+                workId={id}
+                workFileId={workFileId}
+                workEntity="wanted.cutoffUnmet"
               />
             </TableRowCell>
           );
@@ -170,15 +170,15 @@ function CutoffUnmetRow({
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <ChapterSearchCell
               key={name}
-              episodeId={id}
+              workId={id}
               seriesId={series.id}
               seriesTitle={series.title}
-              seasonNumber={seasonNumber}
-              episodeNumber={episodeNumber}
-              episodeTitle={title}
-              episodeEntity="wanted.cutoffUnmet"
+              volumeNumber={volumeNumber}
+              chapterNumber={chapterNumber}
+              chapterTitle={title}
+              workEntity="wanted.cutoffUnmet"
             />
           );
         }

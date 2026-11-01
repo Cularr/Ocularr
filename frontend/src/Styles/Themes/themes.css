@@ -19,7 +19,7 @@
   --accentGlow: oklch(85% 0.100 215);
 
   /* Status */
-  --statusAiring: oklch(62% 0.105 195);
+  --statusReleasing: oklch(62% 0.105 195);
   --statusUpcoming: oklch(74% 0.145 75);
   --statusFinished: oklch(60% 0.008 260);
   --statusHiatus: oklch(58% 0.008 260);
@@ -172,7 +172,7 @@
   --calendarTodayColor: oklch(56% 0.130 215);
   --calendarDownloadedColor: oklch(62% 0.170 148);
   --calendarDownloadingColor: var(--purple);
-  --calendarOnAirColor: oklch(76% 0.140 84);
+  --calendarOnReleaseColor: oklch(76% 0.140 84);
   --calendarMissingColor: oklch(56% 0.170 22);
   --calendarUnairedColor: oklch(60% 0.095 255);
   --calendarBackgroundColor: var(--paperCard);
@@ -197,8 +197,8 @@
 
   --searchIconContainerBackgroundColor: var(--paper);
   --collapseButtonBackgroundColor: var(--paper);
-  --seasonBackgroundColor: var(--paperCard);
-  --episodesBackgroundColor: var(--paper);
+  --volumeBackgroundColor: var(--paperCard);
+  --worksBackgroundColor: var(--paper);
   --progressBarFrontTextColor: oklch(100% 0 0);
   --progressBarBackTextColor: oklch(32% 0.012 260);
   --progressBarBackgroundColor: var(--hairline);
@@ -241,7 +241,7 @@
   --accentGlow: oklch(85% 0.100 215);
 
   /* Status */
-  --statusAiring: oklch(66% 0.105 195);
+  --statusReleasing: oklch(66% 0.105 195);
   --statusUpcoming: oklch(82% 0.150 80);
   --statusFinished: oklch(60% 0.008 260);
   --statusHiatus: oklch(58% 0.008 260);
@@ -393,7 +393,7 @@
   --calendarTodayBackgroundColor: var(--paperWarm);
   --calendarTodayColor: var(--accent);
   --calendarDownloadedColor: oklch(66% 0.115 148);
-  --calendarOnAirColor: oklch(78% 0.135 86);
+  --calendarOnReleaseColor: oklch(78% 0.135 86);
   --calendarMissingColor: oklch(60% 0.165 22);
   --calendarUnairedColor: oklch(66% 0.085 255);
   --calendarBackgroundColor: oklch(27% 0.014 260);
@@ -408,8 +408,8 @@
   --seriesBackgroundColor: oklch(27% 0.014 260);
   --searchIconContainerBackgroundColor: oklch(27% 0.014 260);
   --collapseButtonBackgroundColor: oklch(27% 0.014 260);
-  --seasonBackgroundColor: oklch(29% 0.015 260);
-  --episodesBackgroundColor: oklch(27% 0.014 260);
+  --volumeBackgroundColor: oklch(29% 0.015 260);
+  --worksBackgroundColor: oklch(27% 0.014 260);
   --progressBarFrontTextColor: oklch(90% 0.007 260);
   --progressBarBackTextColor: oklch(90% 0.007 260);
   --progressBarBackgroundColor: oklch(36% 0.016 260);

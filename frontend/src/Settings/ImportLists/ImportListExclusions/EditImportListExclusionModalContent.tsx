@@ -12,6 +12,7 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { inputTypes, kinds } from 'Helpers/Props';
+import Guid from 'typings/Guid';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import { useManageImportListExclusion } from './useImportListExclusions';
@@ -20,7 +21,7 @@ import styles from './EditImportListExclusionModalContent.module.css';
 interface EditImportListExclusionModalContentProps {
   id?: number;
   title?: string;
-  tvdbId?: number;
+  foreignSeriesId?: Guid;
   onModalClose: () => void;
   onDeleteImportListExclusionPress?: () => void;
 }
@@ -28,7 +29,7 @@ interface EditImportListExclusionModalContentProps {
 function EditImportListExclusionModalContent({
   id,
   title: existingTitle,
-  tvdbId: existingTvdbId,
+  foreignSeriesId: existingForeignSeriesId,
   onModalClose,
   onDeleteImportListExclusionPress,
 }: EditImportListExclusionModalContentProps) {
@@ -43,10 +44,10 @@ function EditImportListExclusionModalContent({
   } = useManageImportListExclusion({
     id,
     title: existingTitle,
-    tvdbId: existingTvdbId,
+    foreignSeriesId: existingForeignSeriesId,
   });
 
-  const { title, tvdbId } = item;
+  const { title, foreignSeriesId } = item;
   const wasSaving = usePrevious(isSaving);
 
   useEffect(() => {
@@ -100,9 +101,9 @@ function EditImportListExclusionModalContent({
             <FormInputHelpText text={translate('TvdbIdExcludeHelpText')} />
 
             <FormInput
-              type={inputTypes.NUMBER}
-              name="tvdbId"
-              {...tvdbId}
+              type={inputTypes.TEXT}
+              name="foreignSeriesId"
+              {...foreignSeriesId}
               onChange={handleInputChange}
             />
           </FormRow>

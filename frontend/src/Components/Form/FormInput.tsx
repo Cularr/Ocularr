@@ -31,12 +31,15 @@ import IndexerSelectInput, {
 import LanguageSelectInput, {
   LanguageSelectInputProps,
 } from './Select/LanguageSelectInput';
-import MonitorEpisodesSelectInput, {
-  MonitorEpisodesSelectInputProps,
-} from './Select/MonitorEpisodesSelectInput';
 import MonitorNewItemsSelectInput, {
   MonitorNewItemsSelectInputProps,
 } from './Select/MonitorNewItemsSelectInput';
+import MonitorWorksSelectInput, {
+  MonitorWorksSelectInputProps,
+} from './Select/MonitorWorksSelectInput';
+import OrderSelectInput, {
+  OrderSelectInputProps,
+} from './Select/OrderSelectInput';
 import ProviderDataSelectInput, {
   ProviderOptionSelectInputProps,
 } from './Select/ProviderOptionSelectInput';
@@ -46,13 +49,10 @@ import QualityProfileSelectInput, {
 import RootFolderSelectInput, {
   RootFolderSelectInputProps,
 } from './Select/RootFolderSelectInput';
-import SeasonTypeSelectInput, {
-  SeasonTypeSelectInputProps,
-} from './Select/SeasonTypeSelectInput';
-import SeriesTypeSelectInput, {
-  SeriesTypeSelectInputProps,
-} from './Select/SeriesTypeSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
+import VolumeTypeSelectInput, {
+  VolumeTypeSelectInputProps,
+} from './Select/VolumeTypeSelectInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
 import SeriesTagInput, { SeriesTagInputProps } from './Tag/SeriesTagInput';
 import TagSelectInput, { TagSelectInputProps } from './Tag/TagSelectInput';
@@ -75,7 +75,7 @@ const componentMap: Record<InputType, ElementType> = {
   indexerSelect: IndexerSelectInput,
   keyValueList: KeyValueListInput,
   languageSelect: LanguageSelectInput,
-  monitorEpisodesSelect: MonitorEpisodesSelectInput,
+  monitorWorksSelect: MonitorWorksSelectInput,
   monitorNewItemsSelect: MonitorNewItemsSelectInput,
   number: NumberInput,
   oauth: OAuthInput,
@@ -83,10 +83,10 @@ const componentMap: Record<InputType, ElementType> = {
   path: PathInput,
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
-  seasonTypeSelect: SeasonTypeSelectInput,
+  volumeTypeSelect: VolumeTypeSelectInput,
   select: EnhancedSelectInput,
   seriesTag: SeriesTagInput,
-  seriesTypeSelect: SeriesTypeSelectInput,
+  orderSelect: OrderSelectInput,
   tag: SeriesTagInput,
   tagSelect: TagSelectInput,
   text: TextInput,
@@ -121,8 +121,8 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? KeyValueListInputProps
   : C extends 'languageSelect'
   ? LanguageSelectInputProps
-  : C extends 'monitorEpisodesSelect'
-  ? MonitorEpisodesSelectInputProps
+  : C extends 'monitorWorksSelect'
+  ? MonitorWorksSelectInputProps
   : C extends 'monitorNewItemsSelect'
   ? MonitorNewItemsSelectInputProps
   : C extends 'number'
@@ -137,15 +137,15 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? QualityProfileSelectInputProps
   : C extends 'rootFolderSelect'
   ? RootFolderSelectInputProps
-  : C extends 'seasonTypeSelect'
-  ? SeasonTypeSelectInputProps
+  : C extends 'volumeTypeSelect'
+  ? VolumeTypeSelectInputProps
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>
   : C extends 'seriesTag'
   ? SeriesTagInputProps<V>
-  : C extends 'seriesTypeSelect'
-  ? SeriesTypeSelectInputProps
+  : C extends 'orderSelect'
+  ? OrderSelectInputProps
   : C extends 'tag'
   ? SeriesTagInputProps<V>
   : C extends 'tagSelect'

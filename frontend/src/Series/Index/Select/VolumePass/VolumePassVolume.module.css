@@ -1,0 +1,25 @@
+.volume {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  margin: 2px 4px;
+  border: 1px solid var(--borderColor);
+  border-radius: 8px;
+  background-color: var(--volumeBackgroundColor);
+  cursor: default;
+}
+
+.info {
+  padding: 0 4px;
+}
+
+.works {
+  padding: 0 4px;
+  background-color: var(--worksBackgroundColor);
+  color: var(--defaultColor);
+}
+
+.allWorks {
+  background-color: #e0ffe0;
+  color: var(--darkGray);
+}

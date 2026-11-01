@@ -38,7 +38,7 @@ function DeleteSeriesModalContent({
   } = useSingleSeries(seriesId)!;
 
   const { addImportListExclusion } = useSeriesDeleteOptions();
-  const { episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const { workFileCount = 0, sizeOnDisk = 0 } = statistics;
   const [deleteFiles, setDeleteFiles] = useState(false);
 
   const { deleteSeries } = useDeleteSeries(seriesId, {
@@ -95,14 +95,14 @@ function DeleteSeriesModalContent({
 
         <FormRow>
           <FormLabel>
-            {episodeFileCount === 0
+            {workFileCount === 0
               ? translate('DeleteSeriesFolder')
-              : translate('DeleteEpisodesFiles', { episodeFileCount })}
+              : translate('DeleteEpisodesFiles', { workFileCount })}
           </FormLabel>
 
           <FormInputHelpText
             text={
-              episodeFileCount === 0
+              workFileCount === 0
                 ? translate('DeleteSeriesFolderHelpText')
                 : translate('DeleteEpisodesFilesHelpText')
             }
@@ -125,10 +125,10 @@ function DeleteSeriesModalContent({
               />
             </div>
 
-            {episodeFileCount ? (
+            {workFileCount ? (
               <div className={styles.deleteCount}>
                 {translate('DeleteSeriesFolderEpisodeCount', {
-                  episodeFileCount,
+                  workFileCount,
                   size: formatBytes(sizeOnDisk),
                 })}
               </div>

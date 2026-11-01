@@ -9,12 +9,12 @@ import styles from './SeriesIndexProgressBar.module.css';
 
 interface SeriesIndexProgressBarProps {
   seriesId: number;
-  seasonNumber?: number;
+  volumeNumber?: number;
   monitored: boolean;
   status: SeriesStatus;
-  episodeCount: number;
-  episodeFileCount: number;
-  totalEpisodeCount: number;
+  chapterCount: number;
+  workFileCount: number;
+  totalChapterCount: number;
   width: number;
   detailedProgressBar: boolean;
   isStandalone: boolean;
@@ -23,18 +23,18 @@ interface SeriesIndexProgressBarProps {
 function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
   const {
     seriesId,
-    seasonNumber,
+    volumeNumber,
     monitored,
     status,
-    episodeCount,
-    episodeFileCount,
-    totalEpisodeCount,
+    chapterCount,
+    workFileCount,
+    totalChapterCount,
     width,
     detailedProgressBar,
     isStandalone,
   } = props;
 
-  const queueDetails = useQueueDetailsForSeries(seriesId, seasonNumber);
+  const queueDetails = useQueueDetailsForSeries(seriesId, volumeNumber);
 
   const containerClassName = useMemo(() => {
     if (isStandalone) {
@@ -48,11 +48,11 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
     return styles.progress;
   }, [isStandalone, detailedProgressBar]);
 
-  const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
-  const progress = episodeCount ? (episodeFileCount / episodeCount) * 100 : 100;
+  const newDownloads = queueDetails.count - queueDetails.worksWithFiles;
+  const progress = chapterCount ? (workFileCount / chapterCount) * 100 : 100;
   const text = newDownloads
-    ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
-    : `${episodeFileCount} / ${episodeCount}`;
+    ? `${workFileCount} + ${newDownloads} / ${chapterCount}`
+    : `${workFileCount} / ${chapterCount}`;
 
   return (
     <ProgressBar
@@ -71,9 +71,9 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
       showText={detailedProgressBar}
       text={text}
       title={translate('SeriesProgressBarText', {
-        episodeFileCount,
-        episodeCount,
-        totalEpisodeCount,
+        workFileCount,
+        chapterCount,
+        totalChapterCount,
         downloadingCount: queueDetails.count,
       })}
       width={width}
