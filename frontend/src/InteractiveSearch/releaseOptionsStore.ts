@@ -15,16 +15,16 @@ export interface ReleaseOptions
     PageableOptions,
     'pageSize' | 'selectedFilterKey' | 'sortKey' | 'sortDirection'
   > {
-  episodeSelectedFilterKey: SelectedFilterKey;
-  seasonSelectedFilterKey: SelectedFilterKey;
+  workSelectedFilterKey: SelectedFilterKey;
+  volumeSelectedFilterKey: SelectedFilterKey;
   rejectionFilterTags: FilterBuilderTag<string, string>[];
 }
 
 const { useOptions, useOption, getOptions, getOption, setOptions, setOption } =
   createOptionsStore<ReleaseOptions>('release_options', () => {
     return {
-      episodeSelectedFilterKey: 'all',
-      seasonSelectedFilterKey: 'season-pack',
+      workSelectedFilterKey: 'all',
+      volumeSelectedFilterKey: 'volume-pack',
       rejectionFilterTags: [],
       columns: [
         {
@@ -130,5 +130,5 @@ export const setReleaseOption = setOption;
 
 export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
   'seriesId' in payload
-    ? ('seasonSelectedFilterKey' as const)
-    : ('episodeSelectedFilterKey' as const);
+    ? ('volumeSelectedFilterKey' as const)
+    : ('workSelectedFilterKey' as const);

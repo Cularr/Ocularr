@@ -19,7 +19,7 @@ export interface DeleteSeriesFilesModalContentProps {
 function DeleteSeriesFilesModalContent({
   onModalClose,
 }: DeleteSeriesFilesModalContentProps) {
-  const { series, seriesIds, totalEpisodeFileCount, totalSizeOnDisk } =
+  const { series, seriesIds, totalWorkFileCount, totalSizeOnDisk } =
     useSelectedSeriesStats();
   const executeCommand = useExecuteCommand();
 
@@ -46,7 +46,7 @@ function DeleteSeriesFilesModalContent({
         <SeriesDeleteList
           series={series}
           showFileDetails={true}
-          totalEpisodeFileCount={totalEpisodeFileCount}
+          totalWorkFileCount={totalWorkFileCount}
           totalSizeOnDisk={totalSizeOnDisk}
           styles={styles}
         />

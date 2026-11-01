@@ -22,7 +22,7 @@ interface ManageIndexersModalRowProps {
   enableAutomaticSearch: boolean;
   enableInteractiveSearch: boolean;
   priority: number;
-  seasonSearchMaximumSingleEpisodeAge: number;
+  volumeSearchMaximumSingleChapterAge: number;
   implementation: string;
   tags: number[];
   columns: Column[];
@@ -37,7 +37,7 @@ function ManageIndexersModalRow(props: ManageIndexersModalRowProps) {
     enableAutomaticSearch,
     enableInteractiveSearch,
     priority,
-    seasonSearchMaximumSingleEpisodeAge,
+    volumeSearchMaximumSingleChapterAge,
     implementation,
     tags,
   } = props;
@@ -103,8 +103,8 @@ function ManageIndexersModalRow(props: ManageIndexersModalRowProps) {
 
       <TableRowCell className={styles.priority}>{priority}</TableRowCell>
 
-      <TableRowCell className={styles.seasonSearchMaximumSingleEpisodeAge}>
-        {seasonSearchMaximumSingleEpisodeAge}
+      <TableRowCell className={styles.volumeSearchMaximumSingleChapterAge}>
+        {volumeSearchMaximumSingleChapterAge}
       </TableRowCell>
 
       <TableRowCell className={styles.tags}>

@@ -11,9 +11,9 @@
     background-image: var(--calendarColorImpairedDiagonalPattern);
   }
 
-  &.onAir .underlay,
+  &.onRelease .underlay,
   &.missing .underlay,
-  &.unaired .underlay {
+  &.unreleased .underlay {
     background-image: var(--calendarColorImpairedPattern);
   }
 }
@@ -88,8 +88,8 @@
     color: var(--inkSoft);
   }
 
-  &.onAir::before {
-    background-color: var(--calendarOnAirColor);
+  &.onRelease::before {
+    background-color: var(--calendarOnReleaseColor);
     animation: agendaNowPulse 1.5s ease-in-out infinite;
   }
 
@@ -97,7 +97,7 @@
     background-color: var(--calendarMissingColor);
   }
 
-  &.unaired::before {
+  &.unreleased::before {
     background-color: var(--calendarUnairedColor);
   }
 }
@@ -114,7 +114,7 @@
 }
 
 .seriesTitle,
-.episodeTitle {
+.chapterTitle {
   @add-mixin truncate;
 
   flex: 0 1 300px;
@@ -127,23 +127,23 @@
   font-weight: 500;
 }
 
-.episodeTitle {
+.chapterTitle {
   flex: 1 1 1px;
   color: var(--inkSoft);
 }
 
-.seasonEpisodeNumber {
+.volumeChapterNumber {
   flex: 0 0 90px;
   color: var(--inkMuted);
   font-size: 12px;
   font-family: var(--monoSpaceFontFamily);
 }
 
-.episodeSeparator {
+.chapterSeparator {
   display: none;
 }
 
-.absoluteEpisodeNumber {
+.absoluteChapterNumber {
   margin-left: 3px;
 }
 
@@ -194,8 +194,8 @@
 
   .time,
   .seriesTitle,
-  .seasonEpisodeNumber,
-  .episodeTitle {
+  .volumeChapterNumber,
+  .chapterTitle {
     flex: 0 0 auto;
     margin: 0;
   }
@@ -204,7 +204,7 @@
     white-space: normal;
   }
 
-  .episodeSeparator {
+  .chapterSeparator {
     display: inline-block;
     margin: 0 5px;
   }

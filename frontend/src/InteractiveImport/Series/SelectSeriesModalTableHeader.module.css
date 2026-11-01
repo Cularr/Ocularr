@@ -11,7 +11,7 @@
 }
 
 .imdbId,
-.tvdbId {
+.foreignSeriesId {
   composes: headerCell  from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 110px;

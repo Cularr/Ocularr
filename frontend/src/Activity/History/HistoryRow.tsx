@@ -5,13 +5,6 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import episodeEntities from 'Episode/episodeEntities';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import useEpisode from 'Episode/useEpisode';
 import { icons, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -21,13 +14,20 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 import { HistoryData, HistoryEventType } from 'typings/History';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import ChapterFormats from 'Work/ChapterFormats';
+import ChapterTitleLink from 'Work/ChapterTitleLink';
+import useWork from 'Work/useWork';
+import VolumeChapterNumber from 'Work/VolumeChapterNumber';
+import workEntities from 'Work/workEntities';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import HistoryDetailsModal from './Details/HistoryDetailsModal';
 import HistoryEventTypeCell from './HistoryEventTypeCell';
 import styles from './HistoryRow.module.css';
 
 interface HistoryRowProps {
   id: number;
-  episodeId: number;
+  workId: number;
   seriesId: number;
   languages: Language[];
   quality: QualityModel;
@@ -47,7 +47,7 @@ interface HistoryRowProps {
 function HistoryRow(props: HistoryRowProps) {
   const {
     id,
-    episodeId,
+    workId,
     seriesId,
     languages,
     quality,
@@ -63,7 +63,7 @@ function HistoryRow(props: HistoryRowProps) {
   } = props;
 
   const series = useSingleSeries(seriesId);
-  const episode = useEpisode(episodeId, 'episodes');
+  const work = useWork(workId, 'works');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -75,7 +75,7 @@ function HistoryRow(props: HistoryRowProps) {
     setIsDetailsModalOpen(false);
   }, [setIsDetailsModalOpen]);
 
-  if (!series || !episode) {
+  if (!series || !work) {
     return null;
   }
 
@@ -111,31 +111,31 @@ function HistoryRow(props: HistoryRowProps) {
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'work') {
           return (
             <TableRowCell key={name}>
-              <SeasonEpisodeNumber
-                seasonNumber={episode.seasonNumber}
-                episodeNumber={episode.episodeNumber}
-                absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
-                seriesType={series.seriesType}
+              <VolumeChapterNumber
+                volumeNumber={work.volumeNumber}
+                chapterNumber={work.chapterNumber}
+                absoluteChapterNumber={work.absoluteChapterNumber}
+                ordering={series.ordering}
                 alternateTitles={series.alternateTitles}
-                sceneSeasonNumber={episode.sceneSeasonNumber}
-                sceneEpisodeNumber={episode.sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={episode.sceneAbsoluteEpisodeNumber}
+                sceneVolumeNumber={work.sceneVolumeNumber}
+                sceneChapterNumber={work.sceneChapterNumber}
+                sceneAbsoluteChapterNumber={work.sceneAbsoluteChapterNumber}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'works.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={episodeId}
-                episodeEntity={episodeEntities.EPISODES}
+              <ChapterTitleLink
+                workId={workId}
+                workEntity={workEntities.WORKS}
                 seriesId={series.id}
-                episodeTitle={episode.title}
+                chapterTitle={work.title}
               />
             </TableRowCell>
           );
@@ -144,7 +144,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <WorkLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -152,7 +152,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeQuality
+              <WorkQuality
                 quality={quality}
                 isCutoffNotMet={qualityCutoffNotMet}
               />
@@ -163,7 +163,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ChapterFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -201,7 +201,7 @@ function HistoryRow(props: HistoryRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<ChapterFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>

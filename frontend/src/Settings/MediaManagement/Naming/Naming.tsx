@@ -62,37 +62,37 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     [updateSetting]
   );
 
-  const handleStandardNamingModalOpenClick = useCallback(() => {
+  const handleHierarchicalNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'standardEpisodeFormat',
-      season: true,
-      episode: true,
+      name: 'hierarchicalChapterFormat',
+      volume: true,
+      work: true,
       additional: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleDailyNamingModalOpenClick = useCallback(() => {
+  const handleChronologicalNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'dailyEpisodeFormat',
-      season: true,
-      episode: true,
-      daily: true,
+      name: 'chronologicalChapterFormat',
+      volume: true,
+      work: true,
+      chronological: true,
       additional: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleAnimeNamingModalOpenClick = useCallback(() => {
+  const handleSequentialNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'animeEpisodeFormat',
-      season: true,
-      episode: true,
-      anime: true,
+      name: 'sequentialChapterFormat',
+      volume: true,
+      work: true,
+      sequential: true,
       additional: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
@@ -105,13 +105,13 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleSeasonFolderNamingModalOpenClick = useCallback(() => {
+  const handleVolumeFolderNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'seasonFolderFormat',
-      season: true,
-      seasonTitle: true,
+      name: 'volumeFolderFormat',
+      volume: true,
+      volumeTitle: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
@@ -120,16 +120,16 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     setNamingModalOptions({
       name: 'specialsFolderFormat',
-      season: true,
-      seasonTitle: true,
+      volume: true,
+      volumeTitle: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const renameEpisodes = hasSettings && settings.renameEpisodes.value;
+  const renameChapters = hasSettings && settings.renameChapters.value;
   const replaceIllegalCharacters =
     hasSettings && settings.replaceIllegalCharacters.value;
 
-  const multiEpisodeStyleOptions: EnhancedSelectInputValue<number>[] = [
+  const multiChapterStyleOptions: EnhancedSelectInputValue<number>[] = [
     { key: 0, value: translate('Extend'), hint: 'S01E01-02-03' },
     { key: 1, value: translate('Duplicate'), hint: 'S01E01.S01E02' },
     { key: 2, value: translate('Repeat'), hint: 'S01E01E02E03' },
@@ -155,64 +155,68 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     },
   ];
 
-  const standardEpisodeFormatHelpTexts = [];
-  const standardEpisodeFormatErrors = [];
-  const dailyEpisodeFormatHelpTexts = [];
-  const dailyEpisodeFormatErrors = [];
-  const animeEpisodeFormatHelpTexts = [];
-  const animeEpisodeFormatErrors = [];
+  const hierarchicalChapterFormatHelpTexts = [];
+  const hierarchicalChapterFormatErrors = [];
+  const chronologicalChapterFormatHelpTexts = [];
+  const chronologicalChapterFormatErrors = [];
+  const sequentialChapterFormatHelpTexts = [];
+  const sequentialChapterFormatErrors = [];
   const seriesFolderFormatHelpTexts = [];
   const seriesFolderFormatErrors = [];
-  const seasonFolderFormatHelpTexts = [];
-  const seasonFolderFormatErrors = [];
+  const volumeFolderFormatHelpTexts = [];
+  const volumeFolderFormatErrors = [];
   const specialsFolderFormatHelpTexts = [];
   const specialsFolderFormatErrors = [];
 
   if (examplesPopulated) {
-    if (examples.singleEpisodeExample) {
-      standardEpisodeFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.singleEpisodeExample}`
+    if (examples.singleChapterExample) {
+      hierarchicalChapterFormatHelpTexts.push(
+        `${translate('SingleEpisode')}: ${examples.singleChapterExample}`
       );
     } else {
-      standardEpisodeFormatErrors.push({
+      hierarchicalChapterFormatErrors.push({
         message: translate('SingleEpisodeInvalidFormat'),
       });
     }
 
-    if (examples.multiEpisodeExample) {
-      standardEpisodeFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.multiEpisodeExample}`
+    if (examples.multiChapterExample) {
+      hierarchicalChapterFormatHelpTexts.push(
+        `${translate('MultiEpisode')}: ${examples.multiChapterExample}`
       );
     } else {
-      standardEpisodeFormatErrors.push({
+      hierarchicalChapterFormatErrors.push({
         message: translate('MultiEpisodeInvalidFormat'),
       });
     }
 
-    if (examples.dailyEpisodeExample) {
-      dailyEpisodeFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.dailyEpisodeExample}`
+    if (examples.chronologicalWorkExample) {
+      chronologicalChapterFormatHelpTexts.push(
+        `${translate('Example')}: ${examples.chronologicalWorkExample}`
       );
     } else {
-      dailyEpisodeFormatErrors.push({ message: translate('InvalidFormat') });
+      chronologicalChapterFormatErrors.push({
+        message: translate('InvalidFormat'),
+      });
     }
 
-    if (examples.animeEpisodeExample) {
-      animeEpisodeFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.animeEpisodeExample}`
+    if (examples.sequentialWorkExample) {
+      sequentialChapterFormatHelpTexts.push(
+        `${translate('SingleEpisode')}: ${examples.sequentialWorkExample}`
       );
     } else {
-      animeEpisodeFormatErrors.push({
+      sequentialChapterFormatErrors.push({
         message: translate('SingleEpisodeInvalidFormat'),
       });
     }
 
-    if (examples.animeMultiEpisodeExample) {
-      animeEpisodeFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.animeMultiEpisodeExample}`
+    if (examples.sequentialMultiChapterExample) {
+      sequentialChapterFormatHelpTexts.push(
+        `${translate('MultiEpisode')}: ${
+          examples.sequentialMultiChapterExample
+        }`
       );
     } else {
-      animeEpisodeFormatErrors.push({
+      sequentialChapterFormatErrors.push({
         message: translate('MultiEpisodeInvalidFormat'),
       });
     }
@@ -225,12 +229,12 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       seriesFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
 
-    if (examples.seasonFolderExample) {
-      seasonFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.seasonFolderExample}`
+    if (examples.volumeFolderExample) {
+      volumeFolderFormatHelpTexts.push(
+        `${translate('Example')}: ${examples.volumeFolderExample}`
       );
     } else {
-      seasonFolderFormatErrors.push({ message: translate('InvalidFormat') });
+      volumeFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
 
     if (examples.specialsFolderExample) {
@@ -271,9 +275,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
             <FormInputHelpText text={translate('RenameEpisodesHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="renameEpisodes"
+              name="renameChapters"
               onChange={handleInputChange}
-              {...settings.renameEpisodes}
+              {...settings.renameChapters}
             />
           </FormRow>
 
@@ -322,31 +326,31 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
             </FormRow>
           ) : null}
 
-          {renameEpisodes ? (
+          {renameChapters ? (
             <>
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
 
-                {standardEpisodeFormatHelpTexts.map((text, index) => (
+                {hierarchicalChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
                 ))}
 
                 <FormInput
                   inputClassName={styles.namingInput}
                   type={inputTypes.TEXT}
-                  name="standardEpisodeFormat"
+                  name="hierarchicalChapterFormat"
                   buttons={
                     <FormInputButton
-                      onPress={handleStandardNamingModalOpenClick}
+                      onPress={handleHierarchicalNamingModalOpenClick}
                     >
                       ?
                     </FormInputButton>
                   }
                   onChange={handleInputChange}
-                  {...settings.standardEpisodeFormat}
+                  {...settings.hierarchicalChapterFormat}
                   errors={[
-                    ...standardEpisodeFormatErrors,
-                    ...settings.standardEpisodeFormat.errors,
+                    ...hierarchicalChapterFormatErrors,
+                    ...settings.hierarchicalChapterFormat.errors,
                   ]}
                 />
               </FormRow>
@@ -354,24 +358,26 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('DailyEpisodeFormat')}</FormLabel>
 
-                {dailyEpisodeFormatHelpTexts.map((text, index) => (
+                {chronologicalChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
                 ))}
 
                 <FormInput
                   inputClassName={styles.namingInput}
                   type={inputTypes.TEXT}
-                  name="dailyEpisodeFormat"
+                  name="chronologicalChapterFormat"
                   buttons={
-                    <FormInputButton onPress={handleDailyNamingModalOpenClick}>
+                    <FormInputButton
+                      onPress={handleChronologicalNamingModalOpenClick}
+                    >
                       ?
                     </FormInputButton>
                   }
                   onChange={handleInputChange}
-                  {...settings.dailyEpisodeFormat}
+                  {...settings.chronologicalChapterFormat}
                   errors={[
-                    ...dailyEpisodeFormatErrors,
-                    ...settings.dailyEpisodeFormat.errors,
+                    ...chronologicalChapterFormatErrors,
+                    ...settings.chronologicalChapterFormat.errors,
                   ]}
                 />
               </FormRow>
@@ -379,24 +385,26 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('AnimeEpisodeFormat')}</FormLabel>
 
-                {animeEpisodeFormatHelpTexts.map((text, index) => (
+                {sequentialChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
                 ))}
 
                 <FormInput
                   inputClassName={styles.namingInput}
                   type={inputTypes.TEXT}
-                  name="animeEpisodeFormat"
+                  name="sequentialChapterFormat"
                   buttons={
-                    <FormInputButton onPress={handleAnimeNamingModalOpenClick}>
+                    <FormInputButton
+                      onPress={handleSequentialNamingModalOpenClick}
+                    >
                       ?
                     </FormInputButton>
                   }
                   onChange={handleInputChange}
-                  {...settings.animeEpisodeFormat}
+                  {...settings.sequentialChapterFormat}
                   errors={[
-                    ...animeEpisodeFormatErrors,
-                    ...settings.animeEpisodeFormat.errors,
+                    ...sequentialChapterFormatErrors,
+                    ...settings.sequentialChapterFormat.errors,
                   ]}
                 />
               </FormRow>
@@ -439,26 +447,26 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
 
-            {seasonFolderFormatHelpTexts.map((text, index) => (
+            {volumeFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
             <FormInput
               inputClassName={styles.namingInput}
               type={inputTypes.TEXT}
-              name="seasonFolderFormat"
+              name="volumeFolderFormat"
               buttons={
                 <FormInputButton
-                  onPress={handleSeasonFolderNamingModalOpenClick}
+                  onPress={handleVolumeFolderNamingModalOpenClick}
                 >
                   ?
                 </FormInputButton>
               }
               onChange={handleInputChange}
-              {...settings.seasonFolderFormat}
+              {...settings.volumeFolderFormat}
               errors={[
-                ...seasonFolderFormatErrors,
-                ...settings.seasonFolderFormat.errors,
+                ...volumeFolderFormatErrors,
+                ...settings.volumeFolderFormat.errors,
               ]}
             />
           </FormRow>
@@ -499,10 +507,10 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
             <FormInput
               type={inputTypes.SELECT}
-              name="multiEpisodeStyle"
-              values={multiEpisodeStyleOptions}
+              name="multiChapterStyle"
+              values={multiChapterStyleOptions}
               onChange={handleInputChange}
-              {...settings.multiEpisodeStyle}
+              {...settings.multiChapterStyle}
             />
           </FormRow>
 

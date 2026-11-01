@@ -4,7 +4,7 @@ import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
-import { MonitorNewItems, SeriesMonitor, SeriesType } from 'Series/Series';
+import { MonitorNewItems, Order, SeriesMonitor } from 'Series/Series';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import {
   getProviderTestAllResults,
@@ -29,14 +29,14 @@ export type TagExisting = 'none' | 'add' | 'sync';
 
 export interface ImportListModel extends Provider {
   enableAutomaticAdd: boolean;
-  searchForMissingEpisodes: boolean;
+  searchForMissingChapters: boolean;
   shouldMonitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
   rootFolderPath: string;
   qualityProfileId: number;
-  seriesType: SeriesType;
+  ordering: Order;
   language: Language;
-  seasonFolder: boolean;
+  volumeFolder: boolean;
   listType: string;
   listOrder: number;
   minRefreshInterval: string;
@@ -175,9 +175,9 @@ export const useManageImportList = (
         name: selectedSchema.presetName ?? schema.implementationName,
         enableAutomaticAdd: true,
         shouldMonitor: 'all' as SeriesMonitor,
-        seriesType: 'standard' as SeriesType,
+        ordering: 'hierarchical' as Order,
         language: preferredLanguage,
-        seasonFolder: true,
+        volumeFolder: true,
         rootFolderPath: '',
       };
     }

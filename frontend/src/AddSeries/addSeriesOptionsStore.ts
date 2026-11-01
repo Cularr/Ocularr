@@ -1,17 +1,17 @@
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
-import { SeriesMonitor, SeriesType } from 'Series/Series';
+import { Order, SeriesMonitor } from 'Series/Series';
 
 export interface AddSeriesOptions {
   rootFolderPath: string;
   language: Language | null;
   monitor: SeriesMonitor;
   qualityProfileId: number;
-  seriesType: SeriesType;
-  seasonFolder: boolean;
-  searchForMissingEpisodes: boolean;
-  searchForCutoffUnmetEpisodes: boolean;
+  ordering: Order;
+  volumeFolder: boolean;
+  searchForMissingChapters: boolean;
+  searchForCutoffUnmetChapters: boolean;
   tags: number[];
 }
 
@@ -22,10 +22,10 @@ const { useOptions, useOption, setOption } =
       language: null,
       monitor: 'all',
       qualityProfileId: 0,
-      seriesType: 'standard',
-      seasonFolder: true,
-      searchForMissingEpisodes: false,
-      searchForCutoffUnmetEpisodes: false,
+      ordering: 'hierarchical',
+      volumeFolder: true,
+      searchForMissingChapters: false,
+      searchForCutoffUnmetChapters: false,
       tags: [],
     };
   });

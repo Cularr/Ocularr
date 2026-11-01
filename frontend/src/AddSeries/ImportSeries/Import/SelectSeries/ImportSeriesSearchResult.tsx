@@ -4,30 +4,31 @@ import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
 import useExistingSeries from 'Series/useExistingSeries';
+import Guid from 'typings/Guid';
 import translate from 'Utilities/String/translate';
 import ImportSeriesTitle from './ImportSeriesTitle';
 import styles from './ImportSeriesSearchResult.module.css';
 
 interface ImportSeriesSearchResultProps {
   id: string;
-  tvdbId: number;
+  foreignSeriesId: Guid;
   title: string;
   year: number;
   network?: string;
   isHighlighted: boolean;
-  onPress: (tvdbId: number) => void;
+  onPress: (foreignSeriesId: Guid) => void;
 }
 
 function ImportSeriesSearchResult({
   id,
-  tvdbId,
+  foreignSeriesId,
   title,
   year,
   network,
   isHighlighted,
   onPress,
 }: ImportSeriesSearchResultProps) {
-  const isExistingSeries = useExistingSeries(tvdbId);
+  const isExistingSeries = useExistingSeries(foreignSeriesId);
 
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -38,8 +39,8 @@ function ImportSeriesSearchResult({
   }, [isHighlighted]);
 
   const handlePress = useCallback(() => {
-    onPress(tvdbId);
-  }, [tvdbId, onPress]);
+    onPress(foreignSeriesId);
+  }, [foreignSeriesId, onPress]);
 
   return (
     <div
@@ -69,7 +70,7 @@ function ImportSeriesSearchResult({
           iconClassName={styles.tvdbLinkIcon}
           name={icons.EXTERNAL_LINK}
           size={16}
-          to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
+          to={`https://www.thetvdb.com/?tab=series&id=${foreignSeriesId}`}
           title={translate('ViewSeriesOnTvdb', { title })}
           aria-label={translate('ViewSeriesOnTvdb', { title })}
         />

@@ -15,7 +15,7 @@ const DEFAULT_ITEMS: InteractiveImport[] = [];
 interface InteractiveImportParams {
   downloadIds?: string[];
   seriesId?: number;
-  seasonNumber?: number;
+  volumeNumber?: number;
   folder?: string;
   filterExistingFiles?: boolean;
 }
@@ -121,8 +121,8 @@ interface ReprocessInteractiveImportItem extends ModelBase {
   path: string;
   relativePath: string;
   seriesId: number | undefined;
-  seasonNumber: number | undefined;
-  episodeIds: number[] | undefined;
+  volumeNumber: number | undefined;
+  workIds: number[] | undefined;
   quality: QualityModel | undefined;
   languages: Language[];
   releaseGroup: string | undefined;
@@ -185,8 +185,8 @@ export const useReprocessInteractiveImportItems = () => {
             path: item.path,
             relativePath: item.relativePath,
             seriesId: item.series ? item.series.id : undefined,
-            seasonNumber: item.seasonNumber,
-            episodeIds: (item.episodes || []).map((e) => e.id),
+            volumeNumber: item.volumeNumber,
+            workIds: (item.works || []).map((e) => e.id),
             quality: item.quality,
             languages: item.languages,
             releaseGroup: item.releaseGroup,

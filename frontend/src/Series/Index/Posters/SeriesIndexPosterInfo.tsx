@@ -17,9 +17,9 @@ interface SeriesIndexPosterInfoProps {
   network?: string;
   showQualityProfile: boolean;
   qualityProfile?: QualityProfileModel;
-  previousAiring?: string;
+  previousReleasing?: string;
   added?: string;
-  seasonCount: number;
+  volumeCount: number;
   path: string;
   sizeOnDisk?: number;
   ratings: Ratings;
@@ -39,9 +39,9 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     network,
     qualityProfile,
     showQualityProfile,
-    previousAiring,
+    previousReleasing,
     added,
-    seasonCount,
+    volumeCount,
     path,
     sizeOnDisk = 0,
     ratings,
@@ -92,18 +92,18 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     );
   }
 
-  if (sortKey === 'previousAiring' && previousAiring) {
+  if (sortKey === 'previousReleasing' && previousReleasing) {
     return (
       <div
         className={styles.info}
         title={`${translate('PreviousAiring')}: ${formatDateTime(
-          previousAiring,
+          previousReleasing,
           longDateFormat,
           timeFormat
         )}`}
       >
         {getRelativeDate({
-          date: previousAiring,
+          date: previousReleasing,
           shortDateFormat,
           showRelativeDates,
           timeFormat,
@@ -132,16 +132,16 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     );
   }
 
-  if (sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
+  if (sortKey === 'volumeCount') {
+    let volumes = translate('OneSeason');
 
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
+    if (volumeCount === 0) {
+      volumes = translate('NoSeasons');
+    } else if (volumeCount > 1) {
+      volumes = translate('CountSeasons', { count: volumeCount });
     }
 
-    return <div className={styles.info}>{seasons}</div>;
+    return <div className={styles.info}>{volumes}</div>;
   }
 
   if (!showTags && sortKey === 'tags' && tags.length) {

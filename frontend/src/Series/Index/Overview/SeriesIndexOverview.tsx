@@ -124,8 +124,8 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     status,
     path,
     titleSlug,
-    nextAiring,
-    previousAiring,
+    nextReleasing,
+    previousReleasing,
     added,
     overview,
     statistics = {} as Statistics,
@@ -135,10 +135,10 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
   } = series;
 
   const {
-    seasonCount = 0,
-    episodeCount = 0,
-    episodeFileCount = 0,
-    totalEpisodeCount = 0,
+    volumeCount = 0,
+    chapterCount = 0,
+    workFileCount = 0,
+    totalChapterCount = 0,
     sizeOnDisk = 0,
   } = statistics;
 
@@ -191,9 +191,9 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             seriesId={seriesId}
             monitored={monitored}
             status={status}
-            episodeCount={episodeCount}
-            episodeFileCount={episodeFileCount}
-            totalEpisodeCount={totalEpisodeCount}
+            chapterCount={chapterCount}
+            workFileCount={workFileCount}
+            totalChapterCount={totalChapterCount}
             width={posterWidth}
             detailedProgressBar={overviewOptions.detailedProgressBar}
             isStandalone={false}
@@ -232,10 +232,10 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             ref={chipStripRef}
             monitored={monitored}
             network={network}
-            nextAiring={nextAiring}
-            previousAiring={previousAiring}
+            nextReleasing={nextReleasing}
+            previousReleasing={previousReleasing}
             added={added}
-            seasonCount={seasonCount}
+            volumeCount={volumeCount}
             qualityProfile={qualityProfile}
             sizeOnDisk={sizeOnDisk}
             path={path}
@@ -243,9 +243,9 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             showNetwork={overviewOptions.showNetwork}
             showMonitored={overviewOptions.showMonitored}
             showQualityProfile={overviewOptions.showQualityProfile}
-            showPreviousAiring={overviewOptions.showPreviousAiring}
+            showPreviousReleasing={overviewOptions.showPreviousReleasing}
             showAdded={overviewOptions.showAdded}
-            showSeasonCount={overviewOptions.showSeasonCount}
+            showVolumeCount={overviewOptions.showVolumeCount}
             showPath={overviewOptions.showPath}
             showSizeOnDisk={overviewOptions.showSizeOnDisk}
             showTags={overviewOptions.showTags}

@@ -22,7 +22,7 @@ interface ImportListExclusionRowProps extends ImportListExclusion {
 
 function ImportListExclusionRow({
   id,
-  tvdbId,
+  foreignSeriesId,
   title,
   onModalClose,
 }: ImportListExclusionRowProps) {
@@ -72,7 +72,7 @@ function ImportListExclusionRow({
       />
 
       <TableRowCell>{title}</TableRowCell>
-      <TableRowCell>{tvdbId}</TableRowCell>
+      <TableRowCell>{foreignSeriesId}</TableRowCell>
 
       <TableRowCell className={styles.actions}>
         <IconButton
@@ -85,7 +85,7 @@ function ImportListExclusionRow({
       <EditImportListExclusionModal
         id={id}
         title={title}
-        tvdbId={tvdbId}
+        foreignSeriesId={foreignSeriesId}
         isOpen={isEditImportListExclusionModalOpen}
         onModalClose={handleEditModalClose}
         onDeleteImportListExclusionPress={setDeleteImportListExclusionModalOpen}

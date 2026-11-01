@@ -24,12 +24,12 @@ export const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'season',
+    name: 'volume',
     label: 'Season',
     isVisible: true,
   },
   {
-    name: 'episodes',
+    name: 'works',
     label: 'Episodes',
     isVisible: true,
   },
@@ -107,7 +107,7 @@ export const interactiveImportOptionsStore =
     'ascending'
   );
 
-export const manageEpisodesOptionsStore = createInteractiveImportOptionsStore(
-  'manage_episodes_options',
+export const manageWorksOptionsStore = createInteractiveImportOptionsStore(
+  'manage_works_options',
   'descending'
 );

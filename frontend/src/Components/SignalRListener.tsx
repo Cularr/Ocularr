@@ -9,8 +9,6 @@ import { setAppValue, setVersion } from 'App/appStore';
 import ModelBase from 'App/ModelBase';
 import Command from 'Commands/Command';
 import { useUpdateCommand } from 'Commands/useCommands';
-import Episode from 'Episode/Episode';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import Series from 'Series/Series';
 import { DownloadClientModel } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
@@ -20,6 +18,8 @@ import { MetadataModel } from 'Settings/Metadata/useMetadata';
 import { NotificationModel } from 'Settings/Notifications/useConnections';
 import { repopulatePage } from 'Utilities/pagePopulator';
 import SignalRLogger from 'Utilities/SignalRLogger';
+import Work from 'Work/Work';
+import { WorkFile } from 'WorkFile/WorkFile';
 
 type SignalRAction = 'sync' | 'created' | 'updated' | 'deleted';
 
@@ -106,7 +106,7 @@ function SignalRListener() {
 
     if (name === 'calendar') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Work;
         updateQueryClientItem(queryClient, ['/calendar'], updatedItem, true);
 
         return;
@@ -147,29 +147,29 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'episode') {
+    if (name === 'work') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Work;
 
-        updateQueryClientItem(queryClient, ['/episode'], updatedItem, false);
+        updateQueryClientItem(queryClient, ['/work'], updatedItem, false);
       }
 
       return;
     }
 
-    if (name === 'episodefile') {
+    if (name === 'workfile') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as EpisodeFile;
+        const updatedItem = body.resource as WorkFile;
 
-        updateQueryClientItem(queryClient, ['/episodeFile'], updatedItem, true);
+        updateQueryClientItem(queryClient, ['/workFile'], updatedItem, true);
 
         // Repopulate the page to handle recently imported file
-        repopulatePage('episodeFileUpdated');
+        repopulatePage('workFileUpdated');
       } else if (body.action === 'deleted') {
         const id = body.resource.id;
 
-        removeQueryClientItem(queryClient, ['/episodeFile'], id);
-        repopulatePage('episodeFileDeleted');
+        removeQueryClientItem(queryClient, ['/workFile'], id);
+        repopulatePage('workFileDeleted');
       }
 
       return;
@@ -299,10 +299,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Work>(
         queryClient,
         ['/wanted/cutoff'],
-        body.resource as Episode
+        body.resource as Work
       );
 
       return;
@@ -313,10 +313,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Work>(
         queryClient,
         ['/wanted/missing'],
-        body.resource as Episode
+        body.resource as Work
       );
 
       return;

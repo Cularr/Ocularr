@@ -13,7 +13,7 @@ interface SeriesDeleteListStyles {
 interface SeriesDeleteListProps {
   series: Series[];
   showFileDetails: boolean;
-  totalEpisodeFileCount: number;
+  totalWorkFileCount: number;
   totalSizeOnDisk: number;
   styles: SeriesDeleteListStyles;
 }
@@ -21,7 +21,7 @@ interface SeriesDeleteListProps {
 function SeriesDeleteList({
   series,
   showFileDetails,
-  totalEpisodeFileCount,
+  totalWorkFileCount,
   totalSizeOnDisk,
   styles,
 }: SeriesDeleteListProps) {
@@ -29,7 +29,7 @@ function SeriesDeleteList({
     <>
       <ul>
         {series.map(({ title, path, statistics = {} }) => {
-          const { episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+          const { workFileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
             <li key={title}>
@@ -41,11 +41,11 @@ function SeriesDeleteList({
                     -<span className={styles.path}>{path}</span>
                   </span>
 
-                  {episodeFileCount ? (
+                  {workFileCount ? (
                     <span className={styles.statistics}>
                       (
                       {translate('DeleteSeriesFolderEpisodeCount', {
-                        episodeFileCount,
+                        workFileCount,
                         size: formatBytes(sizeOnDisk),
                       })}
                       )
@@ -58,10 +58,10 @@ function SeriesDeleteList({
         })}
       </ul>
 
-      {showFileDetails && totalEpisodeFileCount ? (
+      {showFileDetails && totalWorkFileCount ? (
         <div className={styles.deleteFilesMessage}>
           {translate('DeleteSeriesFolderEpisodeCount', {
-            episodeFileCount: totalEpisodeFileCount,
+            workFileCount: totalWorkFileCount,
             size: formatBytes(totalSizeOnDisk),
           })}
         </div>

@@ -11,10 +11,6 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import { useEpisodesWithIds } from 'Episode/useEpisode';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import Language from 'Language/Language';
@@ -25,9 +21,9 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { SelectStateInputProps } from 'typings/props';
 import Queue, {
-  QueueSeason,
   QueueTrackedDownloadState,
   QueueTrackedDownloadStatus,
+  QueueVolume,
   StatusMessage,
 } from 'typings/Queue';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -35,18 +31,22 @@ import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
-import EpisodeCellContent from './EpisodeCellContent';
-import EpisodeTitleCellContent from './EpisodeTitleCellContent';
+import ChapterFormats from 'Work/ChapterFormats';
+import { useWorksWithIds } from 'Work/useWork';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
+import ChapterTitleCellContent from './ChapterTitleCellContent';
 import QueueStatusCell from './QueueStatusCell';
 import RemoveQueueItemModal from './RemoveQueueItemModal';
 import TimeLeftCell from './TimeLeftCell';
 import { useGrabQueueItem, useRemoveQueueItem } from './useQueue';
+import WorkCellContent from './WorkCellContent';
 import styles from './QueueRow.module.css';
 
 interface QueueRowProps {
   id: number;
   seriesId?: number;
-  episodeIds: number[];
+  workIds: number[];
   downloadId: string;
   title: string;
   status: string;
@@ -60,8 +60,8 @@ interface QueueRowProps {
   customFormatScore: number;
   protocol: DownloadProtocol;
   indexer?: string;
-  isFullSeason: boolean;
-  seasons: QueueSeason[];
+  isFullVolume: boolean;
+  volumes: QueueVolume[];
   outputPath?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
@@ -79,7 +79,7 @@ function QueueRow(props: QueueRowProps) {
   const {
     id,
     seriesId,
-    episodeIds,
+    workIds,
     downloadId,
     title,
     status,
@@ -97,8 +97,8 @@ function QueueRow(props: QueueRowProps) {
     downloadClient,
     downloadClientHasPostImportCategory,
     estimatedCompletionTime,
-    isFullSeason,
-    seasons,
+    isFullVolume,
+    volumes,
     added,
     timeLeft,
     size,
@@ -108,7 +108,7 @@ function QueueRow(props: QueueRowProps) {
   } = props;
 
   const series = useSingleSeries(seriesId);
-  const episodes = useEpisodesWithIds(episodeIds);
+  const works = useWorksWithIds(workIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
   const { removeQueueItem, isRemoving } = useRemoveQueueItem(id);
@@ -222,39 +222,39 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'work') {
           return (
             <TableRowCell key={name}>
-              <EpisodeCellContent
-                episodes={episodes}
-                isFullSeason={isFullSeason}
-                seasonNumbers={seasons.map((s) => s.seasonNumber)}
+              <WorkCellContent
+                works={works}
+                isFullVolume={isFullVolume}
+                volumeNumbers={volumes.map((s) => s.volumeNumber)}
                 series={series}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'works.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleCellContent
-                episodes={episodes}
-                isMultiSeason={seasons.length > 1}
+              <ChapterTitleCellContent
+                works={works}
+                isMultiVolume={volumes.length > 1}
                 series={series}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
-          if (episodes.length === 0) {
+        if (name === 'works.releaseDateUtc') {
+          if (works.length === 0) {
             return <TableRowCell key={name}>-</TableRowCell>;
           }
 
-          if (episodes.length === 1) {
+          if (works.length === 1) {
             return (
-              <RelativeDateCell key={name} date={episodes[0].airDateUtc} />
+              <RelativeDateCell key={name} date={works[0].releaseDateUtc} />
             );
           }
 
@@ -262,14 +262,14 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <span
                 title={`${formatDateTime(
-                  episodes[0].airDateUtc,
+                  works[0].releaseDateUtc,
                   longDateFormat,
                   timeFormat,
                   {
                     includeRelativeDay: !showRelativeDates,
                   }
                 )} - ${formatDateTime(
-                  episodes[episodes.length - 1].airDateUtc,
+                  works[works.length - 1].releaseDateUtc,
                   longDateFormat,
                   timeFormat,
                   {
@@ -278,7 +278,7 @@ function QueueRow(props: QueueRowProps) {
                 )}`}
               >
                 {getRelativeDate({
-                  date: episodes[0].airDateUtc,
+                  date: works[0].releaseDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -286,7 +286,7 @@ function QueueRow(props: QueueRowProps) {
                 })}
                 {' - '}
                 {getRelativeDate({
-                  date: episodes[episodes.length - 1].airDateUtc,
+                  date: works[works.length - 1].releaseDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -300,7 +300,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <WorkLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -308,7 +308,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              {quality ? <EpisodeQuality quality={quality} /> : null}
+              {quality ? <WorkQuality quality={quality} /> : null}
             </TableRowCell>
           );
         }
@@ -316,7 +316,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ChapterFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -329,7 +329,7 @@ function QueueRow(props: QueueRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<ChapterFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>

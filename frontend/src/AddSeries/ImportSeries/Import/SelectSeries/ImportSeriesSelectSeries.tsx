@@ -27,6 +27,7 @@ import useDebounce from 'Helpers/Hooks/useDebounce';
 import { icons, kinds } from 'Helpers/Props';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 import useExistingSeries from 'Series/useExistingSeries';
+import Guid from 'typings/Guid';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
@@ -62,7 +63,7 @@ function ImportSeriesSelectSeries({
   const importSeriesItem = useImportSeriesItem(id);
   const { selectedSeries, name } = importSeriesItem ?? {};
   const language = usePreferredMetadataLanguage();
-  const isExistingSeries = useExistingSeries(selectedSeries?.tvdbId);
+  const isExistingSeries = useExistingSeries(selectedSeries?.foreignSeriesId);
 
   const [term, setTerm] = useState(name);
   const [editText, setEditText] = useState('');
@@ -149,8 +150,10 @@ function ImportSeriesSelectSeries({
   );
 
   const handleSeriesSelect = useCallback(
-    (tvdbId: number) => {
-      const nextSeries = data.find((item) => item.tvdbId === tvdbId);
+    (foreignSeriesId: Guid) => {
+      const nextSeries = data.find(
+        (item) => item.foreignSeriesId === foreignSeriesId
+      );
 
       if (!nextSeries) {
         return;
@@ -160,8 +163,8 @@ function ImportSeriesSelectSeries({
       setIsEditing(false);
       inputRef.current?.blur();
 
-      if (nextSeries.seriesType !== 'standard') {
-        onInputChange({ name: 'seriesType', value: nextSeries.seriesType });
+      if (nextSeries.ordering !== 'hierarchical') {
+        onInputChange({ name: 'ordering', value: nextSeries.ordering });
       }
     },
     [id, data, onInputChange]
@@ -180,7 +183,7 @@ function ImportSeriesSelectSeries({
 
         if (item) {
           event.preventDefault();
-          handleSeriesSelect(item.tvdbId);
+          handleSeriesSelect(item.foreignSeriesId);
         }
       } else if (event.key === 'Escape') {
         setIsEditing(false);
@@ -336,9 +339,9 @@ function ImportSeriesSelectSeries({
               {data.map((item, index) => {
                 return (
                   <ImportSeriesSearchResult
-                    key={item.tvdbId}
+                    key={item.foreignSeriesId}
                     id={`${resultsId}_${index}`}
-                    tvdbId={item.tvdbId}
+                    foreignSeriesId={item.foreignSeriesId}
                     title={item.title}
                     year={item.year}
                     network={item.network}

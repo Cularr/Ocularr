@@ -1,8 +1,8 @@
 type ReleaseType =
   | 'unknown'
-  | 'singleEpisode'
-  | 'multiEpisode'
-  | 'seasonPack'
-  | 'multiSeasonPack';
+  | 'singleChapter'
+  | 'multiChapter'
+  | 'volumePack'
+  | 'multiVolumePack';
 
 export default ReleaseType;

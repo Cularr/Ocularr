@@ -1,9 +1,9 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import Work from 'Work/Work';
 
 export interface SeriesTitleInfo {
   title: string;
@@ -12,37 +12,36 @@ export interface SeriesTitleInfo {
   allTitles: string[];
 }
 
-export interface ParsedEpisodeInfo {
+export interface ParsedWorkInfo {
   releaseTitle: string;
   seriesTitle: string;
   seriesTitleInfo: SeriesTitleInfo;
   quality: QualityModel;
-  seasonNumber: number | null;
-  episodeNumbers: number[];
-  absoluteEpisodeNumbers: number[];
-  specialAbsoluteEpisodeNumbers: number[];
+  volumeNumbers: number[] | undefined;
+  chapterNumbers: number[];
+  absoluteChapterNumbers: number[];
   languages: Language[];
-  fullSeason: boolean;
-  isPartialSeason: boolean;
-  isMultiSeason: boolean;
-  isSeasonExtra: boolean;
+  fullVolume: boolean;
+  isPartialVolume: boolean;
+  isMultiVolume: boolean;
+  isVolumeExtra: boolean;
   special: boolean;
   releaseHash: string;
-  seasonPart: number;
+  volumePart: number;
   releaseGroup?: string;
   releaseTokens: string;
-  airDate?: string;
-  isDaily: boolean;
+  releaseDate?: string;
+  isChronological: boolean;
   isAbsoluteNumbering: boolean;
-  isPossibleSpecialEpisode: boolean;
-  isPossibleSceneSeasonSpecial: boolean;
+  isPossibleSpecialChapter: boolean;
+  isPossibleSceneVolumeSpecial: boolean;
 }
 
 export interface ParseModel extends ModelBase {
   title: string;
-  parsedEpisodeInfo: ParsedEpisodeInfo;
+  parsedWorkInfo: ParsedWorkInfo;
   series?: Series;
-  episodes: Episode[];
+  works: Work[];
   languages?: Language[];
   customFormats?: CustomFormat[];
   customFormatScore?: number;

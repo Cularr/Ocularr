@@ -1,0 +1,37 @@
+.downloaded,
+.downloading,
+.onRelease,
+.missing,
+.unreleased {
+  composes: label tinted from 'Components/Label.module.css';
+}
+
+.unmonitored {
+  composes: label from 'Components/Label.module.css';
+}
+
+.downloaded {
+  --labelKindColor: var(--calendarDownloadedColor);
+}
+
+.downloading {
+  --labelKindColor: var(--calendarDownloadingColor);
+}
+
+.onRelease {
+  --labelKindColor: var(--calendarOnReleaseColor);
+}
+
+.missing {
+  --labelKindColor: var(--calendarMissingColor);
+}
+
+.unreleased {
+  --labelKindColor: var(--calendarUnairedColor);
+}
+
+.progress {
+  composes: circularProgressBarContainer from 'Components/CircularProgressBar.module.css';
+
+  flex-shrink: 0;
+}

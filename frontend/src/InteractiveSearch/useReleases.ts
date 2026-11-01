@@ -17,6 +17,7 @@ import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import { AlternateTitle } from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import Guid from 'typings/Guid';
 import Rejection from 'typings/Rejection';
 import sortByProp from 'Utilities/Array/sortByProp';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
@@ -30,12 +31,12 @@ import {
   useReleaseOption,
 } from './releaseOptionsStore';
 
-export interface ReleaseEpisode {
+export interface ReleaseWork {
   id: number;
-  episodeFileId: number;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
+  workFileId: number;
+  volumeNumber: number;
+  chapterNumber: number;
+  absoluteChapterNumber?: number;
   title: string;
 }
 
@@ -47,11 +48,11 @@ export interface Release extends ModelBase {
   qualityWeight: number;
   languages: Language[];
   mappedSeriesId?: number;
-  mappedSeasonNumber?: number;
-  mappedEpisodeNumbers?: number[];
-  mappedAbsoluteEpisodeNumbers?: number[];
-  mappedEpisodeInfo: ReleaseEpisode[];
-  episodeRequested: boolean;
+  mappedVolumeNumber?: number;
+  mappedChapterNumbers?: number[];
+  mappedAbsoluteChapterNumbers?: number[];
+  mappedWorkInfo: ReleaseWork[];
+  workRequested: boolean;
   downloadAllowed: boolean;
   releaseWeight: number;
   customFormats: CustomFormat[];
@@ -63,14 +64,14 @@ export interface ParsedInfo {
   quality: QualityModel;
   releaseGroup: string;
   releaseHash: string;
-  fullSeason: boolean;
-  seasonNumbers: number[];
+  fullVolume: boolean;
+  volumeNumbers: number[];
   seriesTitle: string;
-  episodeNumbers: number[];
-  absoluteEpisodeNumbers?: number[];
-  isDaily: boolean;
+  chapterNumbers: number[];
+  absoluteChapterNumbers?: number[];
+  isChronological: boolean;
   isAbsoluteNumbering: boolean;
-  isPossibleSpecialEpisode: boolean;
+  isPossibleSpecialChapter: boolean;
   special: boolean;
 }
 
@@ -83,7 +84,7 @@ export interface ReleaseInfo {
   indexerId: number;
   indexer: string;
   title: string;
-  tvdbId: number;
+  foreignSeriesId: Guid;
   tvRageId: number;
   publishDate: string;
   commentUrl: string;
@@ -116,22 +117,22 @@ export const FILTERS: Filter[] = [
     filters: [],
   },
   {
-    key: 'season-pack',
+    key: 'volume-pack',
     label: () => translate('SeasonPack'),
     filters: [
       {
-        key: 'fullSeason',
+        key: 'fullVolume',
         value: [true],
         type: 'equal',
       },
     ],
   },
   {
-    key: 'not-season-pack',
+    key: 'not-volume-pack',
     label: () => translate('NotSeasonPack'),
     filters: [
       {
-        key: 'fullSeason',
+        key: 'fullVolume',
         value: [false],
         type: 'equal',
       },
@@ -227,19 +228,19 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     },
   },
   {
-    name: 'fullSeason',
+    name: 'fullVolume',
     label: () => translate('SeasonPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'multiSeason',
+    name: 'multiVolume',
     label: () => translate('MultiSeasonPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'episodeRequested',
+    name: 'workRequested',
     label: () => translate('EpisodeRequested'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
@@ -251,17 +252,17 @@ const FILTER_PREDICATES = {
     return applyFilterPredicate(item.release.age, value, type);
   },
 
-  episodeRequested: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.episodeRequested, value, type);
+  workRequested: (item: Release, value: boolean, type: FilterType) => {
+    return applyFilterPredicate(item.workRequested, value, type);
   },
 
-  fullSeason: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.parsedInfo.fullSeason, value, type);
+  fullVolume: (item: Release, value: boolean, type: FilterType) => {
+    return applyFilterPredicate(item.parsedInfo.fullVolume, value, type);
   },
 
-  multiSeason: (item: Release, value: boolean, type: FilterType) => {
+  multiVolume: (item: Release, value: boolean, type: FilterType) => {
     return applyFilterPredicate(
-      item.parsedInfo.fullSeason && item.parsedInfo.seasonNumbers.length > 1,
+      item.parsedInfo.fullVolume && item.parsedInfo.volumeNumbers.length > 1,
       value,
       type
     );
@@ -521,7 +522,7 @@ export const useClearReleasesOnUnmount = (
 
 interface OverrideRelease {
   seriesId: number;
-  episodeIds: number[];
+  workIds: number[];
   downloadClientId: number | null;
   quality: QualityModel;
   languages: Language[];

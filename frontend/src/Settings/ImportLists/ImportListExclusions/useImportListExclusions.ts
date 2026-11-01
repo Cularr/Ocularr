@@ -5,11 +5,12 @@ import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import usePage from 'Helpers/Hooks/usePage';
 import usePagedApiQuery from 'Helpers/Hooks/usePagedApiQuery';
 import { usePendingChangesStore } from 'Helpers/Hooks/usePendingChangesStore';
+import Guid from 'typings/Guid';
 import selectSettings from 'Utilities/selectSettings';
 import { useImportListExclusionOptions } from './importListExclusionOptionsStore';
 
 export interface ImportListExclusion extends ModelBase {
-  tvdbId: number;
+  foreignSeriesId: Guid;
   title: string;
 }
 
@@ -17,7 +18,7 @@ const PATH = '/importlistexclusion';
 
 const NEW_IMPORT_LIST_EXCLUSION = {
   title: '',
-  tvdbId: 0,
+  foreignSeriesId: '',
 };
 
 interface BulkImportListExclusionData {
@@ -52,21 +53,21 @@ export default useImportListExclusions;
 interface ManageImportListExclusionOptions {
   id?: number;
   title?: string;
-  tvdbId?: number;
+  foreignSeriesId?: Guid;
 }
 
 export const useManageImportListExclusion = ({
   id,
   title,
-  tvdbId,
+  foreignSeriesId,
 }: ManageImportListExclusionOptions) => {
   const queryClient = useQueryClient();
 
   const item = useMemo(() => {
     return id
-      ? { title: title ?? '', tvdbId: tvdbId ?? 0 }
+      ? { title: title ?? '', foreignSeriesId: foreignSeriesId ?? '' }
       : NEW_IMPORT_LIST_EXCLUSION;
-  }, [id, title, tvdbId]);
+  }, [id, title, foreignSeriesId]);
 
   const { pendingChanges, setPendingChange } =
     usePendingChangesStore<ImportListExclusion>({});

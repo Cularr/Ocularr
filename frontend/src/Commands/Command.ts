@@ -37,18 +37,18 @@ export interface MultipleSeriesCommandBody extends BaseCommandBody {
   seriesIds: number[];
 }
 
-export interface SeasonCommandBody extends BaseCommandBody {
+export interface VolumeCommandBody extends BaseCommandBody {
   seriesId: number;
-  seasonNumber: number;
+  volumeNumber: number;
 }
 
-export interface EpisodeCommandBody extends BaseCommandBody {
-  episodeIds: number[];
+export interface ChapterCommandBody extends BaseCommandBody {
+  chapterIds: number[];
 }
 
-export interface SeriesEpisodeCommandBody extends BaseCommandBody {
+export interface SeriesChapterCommandBody extends BaseCommandBody {
   seriesId: number;
-  episodeIds: number[];
+  chapterIds: number[];
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {
@@ -65,7 +65,7 @@ export interface ManualImportCommandBody extends BaseCommandBody {
   files: Array<{
     path: string;
     seriesId: number;
-    episodeIds: number[];
+    workIds: number[];
     quality: Record<string, unknown>;
     language: Record<string, unknown>;
     releaseGroup?: string;
@@ -75,9 +75,9 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 export type CommandBody =
   | SeriesCommandBody
   | MultipleSeriesCommandBody
-  | SeasonCommandBody
-  | EpisodeCommandBody
-  | SeriesEpisodeCommandBody
+  | VolumeCommandBody
+  | ChapterCommandBody
+  | SeriesChapterCommandBody
   | RenameFilesCommandBody
   | MoveSeriesCommandBody
   | ManualImportCommandBody
@@ -89,8 +89,8 @@ export interface NewCommandBody {
   priority?: CommandPriority;
   seriesId?: number;
   seriesIds?: number[];
-  seasonNumber?: number;
-  episodeIds?: number[];
+  volumeNumber?: number;
+  workIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
   destinationPath?: string;
   [key: string]: string | number | boolean | number[] | object | undefined;
@@ -99,15 +99,15 @@ export interface NewCommandBody {
 export interface CommandBodyMap {
   RefreshSeries: SeriesCommandBody | MultipleSeriesCommandBody;
   SeriesSearch: SeriesCommandBody;
-  SeasonSearch: SeasonCommandBody;
-  EpisodeSearch: EpisodeCommandBody | SeriesEpisodeCommandBody;
-  MissingEpisodeSearch: BaseCommandBody;
-  CutoffUnmetEpisodeSearch: BaseCommandBody;
+  VolumeSearch: VolumeCommandBody;
+  ChapterSearch: ChapterCommandBody | SeriesChapterCommandBody;
+  MissingChapterSearch: BaseCommandBody;
+  CutoffUnmetChapterSearch: BaseCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameSeries: MultipleSeriesCommandBody;
   MoveSeries: MoveSeriesCommandBody;
   ManualImport: ManualImportCommandBody;
-  DownloadedEpisodesScan: SeriesCommandBody | BaseCommandBody;
+  DownloadedChaptersScan: SeriesCommandBody | BaseCommandBody;
   RssSync: BaseCommandBody;
   ApplicationUpdate: BaseCommandBody;
   Backup: BaseCommandBody;

@@ -9,8 +9,8 @@ import styles from './SeriesIndexFooter.module.css';
 export default function SeriesIndexFooter() {
   const { data: series } = useSeriesIndex();
   const count = series.length;
-  let episodes = 0;
-  let episodeFiles = 0;
+  let works = 0;
+  let workFiles = 0;
   let ended = 0;
   let continuing = 0;
   let monitored = 0;
@@ -18,17 +18,13 @@ export default function SeriesIndexFooter() {
 
   series.forEach((s) => {
     const {
-      statistics = { episodeCount: 0, episodeFileCount: 0, sizeOnDisk: 0 },
+      statistics = { chapterCount: 0, workFileCount: 0, sizeOnDisk: 0 },
     } = s;
 
-    const {
-      episodeCount = 0,
-      episodeFileCount = 0,
-      sizeOnDisk = 0,
-    } = statistics;
+    const { chapterCount = 0, workFileCount = 0, sizeOnDisk = 0 } = statistics;
 
-    episodes += episodeCount;
-    episodeFiles += episodeFileCount;
+    works += chapterCount;
+    workFiles += workFileCount;
 
     if (s.status === 'ended') {
       ended++;
@@ -97,9 +93,9 @@ export default function SeriesIndexFooter() {
         </DescriptionList>
 
         <DescriptionList>
-          <DescriptionListItem title={translate('Episodes')} data={episodes} />
+          <DescriptionListItem title={translate('Episodes')} data={works} />
 
-          <DescriptionListItem title={translate('Files')} data={episodeFiles} />
+          <DescriptionListItem title={translate('Files')} data={workFiles} />
         </DescriptionList>
 
         <DescriptionList>

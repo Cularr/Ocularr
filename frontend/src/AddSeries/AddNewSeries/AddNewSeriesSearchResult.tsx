@@ -20,7 +20,7 @@ import styles from './AddNewSeriesSearchResult.module.css';
 function getStatusChip(status: string) {
   switch (status) {
     case 'continuing':
-      return { dot: styles.chipDotAiring, label: translate('Continuing') };
+      return { dot: styles.chipDotReleasing, label: translate('Continuing') };
     case 'upcoming':
       return { dot: styles.chipDotUpcoming, label: translate('Upcoming') };
     case 'ended':
@@ -38,7 +38,7 @@ interface AddNewSeriesSearchResultProps {
 
 function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   const {
-    tvdbId,
+    foreignSeriesId,
     titleSlug,
     title: lookupTitle,
     originalTitle,
@@ -50,7 +50,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     statistics = {} as Statistics,
     ratings,
     overview: lookupOverview,
-    seriesType,
+    ordering,
     translations,
     images,
     isExcluded,
@@ -58,11 +58,11 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
 
   const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
   const language = useLanguageById(preferredMetadataLanguage);
-  const isExistingSeries = useExistingSeries(tvdbId);
+  const isExistingSeries = useExistingSeries(foreignSeriesId);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const [isNewAddSeriesModalOpen, setIsNewAddSeriesModalOpen] = useState(false);
 
-  const seasonCount = statistics.seasonCount;
+  const volumeCount = statistics.volumeCount;
   const translation = translations.find((t) => t.language.id === language?.id);
   const title = translation?.title ?? originalTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
@@ -82,10 +82,10 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   const linkProps = isExistingSeries
     ? { to: `/series/${titleSlug}` }
     : { onPress: handlePress };
-  let seasons = translate('OneSeason');
+  let volumes = translate('OneSeason');
 
-  if (seasonCount > 1) {
-    seasons = translate('CountSeasons', { count: seasonCount });
+  if (volumeCount > 1) {
+    volumes = translate('CountSeasons', { count: volumeCount });
   }
 
   const statusChip = getStatusChip(status);
@@ -150,7 +150,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
 
               <Link
                 className={styles.tvdbLink}
-                to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
+                to={`https://www.thetvdb.com/?tab=series&id=${foreignSeriesId}`}
                 aria-label={translate('ViewSeriesOnTvdb', { title })}
                 onPress={handleTvdbLinkPress}
               >
@@ -189,8 +189,8 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
               </span>
             ) : null}
 
-            {seasonCount ? (
-              <span className={styles.chip}>{seasons}</span>
+            {volumeCount ? (
+              <span className={styles.chip}>{volumes}</span>
             ) : null}
           </div>
 
@@ -203,7 +203,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
       <AddNewSeriesModal
         isOpen={isNewAddSeriesModalOpen && !isExistingSeries}
         series={series}
-        initialSeriesType={seriesType}
+        initialOrdering={ordering}
         onModalClose={handleAddSeriesModalClose}
       />
     </div>

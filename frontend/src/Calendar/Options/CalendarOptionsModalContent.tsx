@@ -38,10 +38,10 @@ function CalendarOptionsModalContent({
   onModalClose,
 }: CalendarOptionsModalContentProps) {
   const {
-    collapseMultipleEpisodes,
+    collapseMultipleWorks,
     showCoverArt,
-    showEpisodeInformation,
-    showFinaleIcon,
+    showChapterInformation,
+    showLastChapterIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
@@ -104,8 +104,8 @@ function CalendarOptionsModalContent({
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="collapseMultipleEpisodes"
-                value={collapseMultipleEpisodes}
+                name="collapseMultipleWorks"
+                value={collapseMultipleWorks}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />
@@ -132,8 +132,8 @@ function CalendarOptionsModalContent({
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showEpisodeInformation"
-                value={showEpisodeInformation}
+                name="showChapterInformation"
+                value={showChapterInformation}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />
@@ -145,8 +145,8 @@ function CalendarOptionsModalContent({
               <FormInputHelpText text={translate('IconForFinalesHelpText')} />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showFinaleIcon"
-                value={showFinaleIcon}
+                name="showLastChapterIcon"
+                value={showLastChapterIcon}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

@@ -14,19 +14,19 @@ interface SeriesIndexOverviewInfoProps {
   showNetwork: boolean;
   showMonitored: boolean;
   showQualityProfile: boolean;
-  showPreviousAiring: boolean;
+  showPreviousReleasing: boolean;
   showAdded: boolean;
-  showSeasonCount: boolean;
+  showVolumeCount: boolean;
   showPath: boolean;
   showSizeOnDisk: boolean;
   showTags: boolean;
   monitored: boolean;
-  nextAiring?: string;
+  nextReleasing?: string;
   network?: string;
   qualityProfile?: QualityProfileModel;
-  previousAiring?: string;
+  previousReleasing?: string;
   added?: string;
-  seasonCount: number;
+  volumeCount: number;
   path: string;
   sizeOnDisk?: number;
   tags: number[];
@@ -41,19 +41,19 @@ const SeriesIndexOverviewInfo = forwardRef<
     showNetwork,
     showMonitored,
     showQualityProfile,
-    showPreviousAiring,
+    showPreviousReleasing,
     showAdded,
-    showSeasonCount,
+    showVolumeCount,
     showPath,
     showSizeOnDisk,
     showTags,
     monitored,
-    nextAiring,
+    nextReleasing,
     network,
     qualityProfile,
-    previousAiring,
+    previousReleasing,
     added,
-    seasonCount,
+    volumeCount,
     path,
     sizeOnDisk = 0,
     tags,
@@ -67,15 +67,15 @@ const SeriesIndexOverviewInfo = forwardRef<
 
   const chips: ReactNode[] = [];
 
-  if (nextAiring) {
+  if (nextReleasing) {
     chips.push(
       <span
-        key="nextAiring"
-        className={classNames(styles.chip, styles.chipAiring)}
-        title={formatDateTime(nextAiring, longDateFormat, timeFormat)}
+        key="nextReleasing"
+        className={classNames(styles.chip, styles.chipReleasing)}
+        title={formatDateTime(nextReleasing, longDateFormat, timeFormat)}
       >
         {getRelativeDate({
-          date: nextAiring,
+          date: nextReleasing,
           shortDateFormat,
           showRelativeDates,
           timeFormat,
@@ -112,16 +112,19 @@ const SeriesIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (previousAiring && (showPreviousAiring || sortKey === 'previousAiring')) {
+  if (
+    previousReleasing &&
+    (showPreviousReleasing || sortKey === 'previousReleasing')
+  ) {
     chips.push(
       <span
-        key="previousAiring"
+        key="previousReleasing"
         className={styles.chip}
-        title={formatDateTime(previousAiring, longDateFormat, timeFormat)}
+        title={formatDateTime(previousReleasing, longDateFormat, timeFormat)}
       >
         <span className={styles.dateLabel}>{translate('Aired')}</span>
         {getRelativeDate({
-          date: previousAiring,
+          date: previousReleasing,
           shortDateFormat,
           showRelativeDates,
           timeFormat,
@@ -150,18 +153,18 @@ const SeriesIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (showSeasonCount || sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
+  if (showVolumeCount || sortKey === 'volumeCount') {
+    let volumes = translate('OneSeason');
 
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
+    if (volumeCount === 0) {
+      volumes = translate('NoSeasons');
+    } else if (volumeCount > 1) {
+      volumes = translate('CountSeasons', { count: volumeCount });
     }
 
     chips.push(
-      <span key="seasonCount" className={styles.chip}>
-        {seasons}
+      <span key="volumeCount" className={styles.chip}>
+        {volumes}
       </span>
     );
   }

@@ -8,24 +8,24 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
-import { ReleaseEpisode, useGrabRelease } from 'InteractiveSearch/useReleases';
+import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
+import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
+import { SelectedWork } from 'InteractiveImport/Work/SelectWorkModalContent';
+import { ReleaseWork, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
 import Series from 'Series/Series';
 import { useSingleSeries } from 'Series/useSeries';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
+import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
 import OverrideMatchData from './OverrideMatchData';
 import styles from './OverrideMatchModalContent.module.css';
@@ -33,8 +33,8 @@ import styles from './OverrideMatchModalContent.module.css';
 type SelectType =
   | 'select'
   | 'series'
-  | 'season'
-  | 'episode'
+  | 'volume'
+  | 'work'
   | 'quality'
   | 'language'
   | 'downloadClient';
@@ -44,7 +44,7 @@ export interface OverrideMatchModalContentProps {
   title: string;
   guid: string;
   seriesId?: number;
-  episodes: ReleaseEpisode[];
+  works: ReleaseWork[];
   languages: Language[];
   quality: QualityModel;
   protocol: DownloadProtocol;
@@ -68,12 +68,10 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   } = props;
 
   const [seriesId, setSeriesId] = useState(props.seriesId);
-  const [seasonNumbers, setSeasonNumbers] = useState(() =>
-    [...new Set(props.episodes.map((e) => e.seasonNumber))].sort(
-      (a, b) => a - b
-    )
+  const [volumeNumbers, setVolumeNumbers] = useState(() =>
+    [...new Set(props.works.map((e) => e.volumeNumber))].sort((a, b) => a - b)
   );
-  const [episodes, setEpisodes] = useState(props.episodes);
+  const [works, setWorks] = useState(props.works);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
@@ -86,20 +84,20 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const series: Series | undefined = useSingleSeries(seriesId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
-  const episodeInfo = useMemo(() => {
-    return episodes.map((episode) => {
+  const chapterInfo = useMemo(() => {
+    return works.map((work) => {
       return (
-        <div key={episode.id}>
-          {episode.seasonNumber}x{padNumber(episode.episodeNumber, 2)}
-          {series?.seriesType === 'anime' &&
-          episode.absoluteEpisodeNumber != null
-            ? ` (${episode.absoluteEpisodeNumber})`
+        <div key={work.id}>
+          {work.volumeNumber}x{padNumber(work.chapterNumber, 2)}
+          {series?.ordering === 'sequential' &&
+          work.absoluteChapterNumber != null
+            ? ` (${work.absoluteChapterNumber})`
             : ''}
-          {` - ${episode.title}`}
+          {` - ${work.title}`}
         </div>
       );
     });
-  }, [series, episodes]);
+  }, [series, works]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -112,36 +110,36 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const onSeriesSelect = useCallback(
     (s: Series) => {
       setSeriesId(s.id);
-      setSeasonNumbers([]);
-      setEpisodes([]);
+      setVolumeNumbers([]);
+      setWorks([]);
       setSelectModalOpen(null);
     },
-    [setSeriesId, setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setSeriesId, setVolumeNumbers, setWorks, setSelectModalOpen]
   );
 
-  const onSelectSeasonPress = useCallback(() => {
-    setSelectModalOpen('season');
+  const onSelectVolumePress = useCallback(() => {
+    setSelectModalOpen('volume');
   }, [setSelectModalOpen]);
 
-  const onSeasonsSelect = useCallback(
+  const onVolumesSelect = useCallback(
     (s: number[]) => {
-      setSeasonNumbers(s);
-      setEpisodes([]);
+      setVolumeNumbers(s);
+      setWorks([]);
       setSelectModalOpen(null);
     },
-    [setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setVolumeNumbers, setWorks, setSelectModalOpen]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
-    setSelectModalOpen('episode');
+  const onSelectWorkPress = useCallback(() => {
+    setSelectModalOpen('work');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (episodeMap: SelectedEpisode[]) => {
-      setEpisodes(episodeMap[0].episodes);
+  const onWorksSelect = useCallback(
+    (workMap: SelectedWork[]) => {
+      setWorks(workMap[0].works);
       setSelectModalOpen(null);
     },
-    [setEpisodes, setSelectModalOpen]
+    [setWorks, setSelectModalOpen]
   );
 
   const onSelectQualityPress = useCallback(() => {
@@ -184,7 +182,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     if (!seriesId) {
       setError(translate('OverrideGrabNoSeries'));
       return;
-    } else if (!episodes.length) {
+    } else if (!works.length) {
       setError(translate('OverrideGrabNoEpisode'));
       return;
     } else if (!quality) {
@@ -200,7 +198,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       guid,
       override: {
         seriesId,
-        episodeIds: episodes.map((e) => e.id),
+        workIds: works.map((e) => e.id),
         quality,
         languages,
         downloadClientId,
@@ -210,7 +208,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     indexerId,
     guid,
     seriesId,
-    episodes,
+    works,
     quality,
     languages,
     downloadClientId,
@@ -249,12 +247,12 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  seasonNumbers.length > 1
-                    ? formatSeasonNumbers(seasonNumbers)
-                    : seasonNumbers[0]
+                  volumeNumbers.length > 1
+                    ? formatVolumeNumbers(volumeNumbers)
+                    : volumeNumbers[0]
                 }
                 isDisabled={!series}
-                onPress={onSelectSeasonPress}
+                onPress={onSelectVolumePress}
               />
             }
           />
@@ -264,9 +262,9 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             title={translate('Episodes')}
             data={
               <OverrideMatchData
-                value={episodeInfo}
-                isDisabled={!series || !seasonNumbers.length}
-                onPress={onSelectEpisodePress}
+                value={chapterInfo}
+                isDisabled={!series || !volumeNumbers.length}
+                onPress={onSelectWorkPress}
               />
             }
           />
@@ -277,7 +275,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeQuality className={styles.label} quality={quality} />
+                  <WorkQuality className={styles.label} quality={quality} />
                 }
                 onPress={onSelectQualityPress}
               />
@@ -290,7 +288,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeLanguages
+                  <WorkLanguages
                     className={styles.label}
                     languages={languages}
                   />
@@ -342,24 +340,24 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         onModalClose={onSelectModalClose}
       />
 
-      <SelectSeasonModal
-        isOpen={selectModalOpen === 'season'}
+      <SelectVolumeModal
+        isOpen={selectModalOpen === 'volume'}
         modalTitle={modalTitle}
         seriesId={seriesId}
-        selectedSeasonNumbers={seasonNumbers}
-        onSeasonsSelect={onSeasonsSelect}
+        selectedVolumeNumbers={volumeNumbers}
+        onVolumesSelect={onVolumesSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
-        isOpen={selectModalOpen === 'episode'}
+      <SelectWorkModal
+        isOpen={selectModalOpen === 'work'}
         selectedIds={[guid]}
         seriesId={seriesId}
-        isAnime={series?.seriesType === 'anime'}
-        seasonNumbers={seasonNumbers}
+        isSequential={series?.ordering === 'sequential'}
+        volumeNumbers={volumeNumbers}
         selectedDetails={title}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onWorksSelect={onWorksSelect}
         onModalClose={onSelectModalClose}
       />
 

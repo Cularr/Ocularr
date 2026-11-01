@@ -30,7 +30,7 @@ function DeleteSeriesModalContent({
   const { addImportListExclusion } = useSeriesDeleteOptions();
   const { bulkDeleteSeries } = useBulkDeleteSeries();
   const [deleteFiles, setDeleteFiles] = useState(false);
-  const { series, seriesIds, totalEpisodeFileCount, totalSizeOnDisk } =
+  const { series, seriesIds, totalWorkFileCount, totalSizeOnDisk } =
     useSelectedSeriesStats();
 
   const onDeleteFilesChange = useCallback(
@@ -122,7 +122,7 @@ function DeleteSeriesModalContent({
         <SeriesDeleteList
           series={series}
           showFileDetails={deleteFiles}
-          totalEpisodeFileCount={totalEpisodeFileCount}
+          totalWorkFileCount={totalWorkFileCount}
           totalSizeOnDisk={totalSizeOnDisk}
           styles={styles}
         />

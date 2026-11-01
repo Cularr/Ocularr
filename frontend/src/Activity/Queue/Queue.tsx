@@ -25,7 +25,6 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import useEpisodes from 'Episode/useEpisodes';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
@@ -39,6 +38,7 @@ import {
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
+import useWorks from 'Work/useWorks';
 import QueueFilterModal from './QueueFilterModal';
 import {
   setQueueOption,
@@ -80,15 +80,15 @@ function QueueContent() {
 
   const { count } = useQueueStatus();
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<QueueModel, number>(records, 'episodeIds');
+  const workIds = useMemo(() => {
+    return selectUniqueIds<QueueModel, number>(records, 'workIds');
   }, [records]);
 
   const {
-    isFetching: isEpisodesFetching,
-    isFetched: isEpisodesFetched,
-    error: episodesError,
-  } = useEpisodes({ episodeIds });
+    isFetching: isWorksFetching,
+    isFetched: isWorksFetched,
+    error: worksError,
+  } = useWorks({ workIds });
 
   const customFilters = useCustomFiltersList('queue');
 
@@ -130,15 +130,15 @@ function QueueContent() {
     useState<string[]>(() => []);
 
   const isRefreshing =
-    isLoading || isEpisodesFetching || isRefreshMonitoredDownloadsExecuting;
+    isLoading || isWorksFetching || isRefreshMonitoredDownloadsExecuting;
 
   // Use isLoading over isFetched to avoid losing the table UI when switching pages
   const isAllPopulated =
     !isLoading &&
-    (isEpisodesFetched ||
+    (isWorksFetched ||
       !records.length ||
-      records.every((e) => !e.episodeIds?.length));
-  const hasError = error || episodesError;
+      records.every((e) => !e.workIds?.length));
+  const hasError = error || worksError;
   const selectedCount = selectedIds.length;
   const disableSelectedActions = selectedCount === 0;
   const disableImportSelected =
@@ -401,7 +401,7 @@ function QueueContent() {
           selectedIds.every((id: number) => {
             const item = records.find((i) => i.id === id);
 
-            return !!(item && item.seriesId && item.episodeIds.length);
+            return !!(item && item.seriesId && item.workIds.length);
           })
         }
         isPending={

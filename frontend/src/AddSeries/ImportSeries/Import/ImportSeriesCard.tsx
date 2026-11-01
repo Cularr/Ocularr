@@ -6,10 +6,10 @@ import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
-import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
+import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectInput';
+import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
-import SeasonTypeSelectInput from 'Components/Form/Select/SeasonTypeSelectInput';
-import SeriesTypeSelectInput from 'Components/Form/Select/SeriesTypeSelectInput';
+import VolumeTypeSelectInput from 'Components/Form/Select/VolumeTypeSelectInput';
 import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
@@ -65,9 +65,9 @@ function ImportSeriesCard({
     language,
     monitor,
     qualityProfileId,
-    seasonFolder,
-    seasonType,
-    seriesType,
+    volumeFolder,
+    volumeType,
+    ordering,
     selectedSeries,
   } = item ?? {};
 
@@ -112,16 +112,16 @@ function ImportSeriesCard({
 
   const [isSearching, setIsSearching] = useState(false);
 
-  const seasonTypes = useMemo(
+  const volumeTypes = useMemo(
     () =>
-      selectedSeries?.seasonTypes?.length
-        ? selectedSeries.seasonTypes
+      selectedSeries?.volumeTypes?.length
+        ? selectedSeries.volumeTypes
         : [
             {
               type: 'official',
               name: translate('AiredOrder'),
-              seasonNumbers: [],
-              episodeCount: 0,
+              volumeNumbers: [],
+              chapterCount: 0,
             },
           ],
     [selectedSeries]
@@ -130,14 +130,14 @@ function ImportSeriesCard({
   useEffect(() => {
     if (
       selectedSeries &&
-      seasonType &&
-      !seasonTypes.some((s) => s.type === seasonType)
+      volumeType &&
+      !volumeTypes.some((s) => s.type === volumeType)
     ) {
-      updateImportSeriesItem({ id, seasonType: 'official' });
+      updateImportSeriesItem({ id, volumeType: 'official' });
     }
-  }, [id, selectedSeries, seasonType, seasonTypes]);
+  }, [id, selectedSeries, volumeType, volumeTypes]);
 
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
+  const volumeFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
       { key: true, value: translate('Yes') },
       { key: false, value: translate('No') },
@@ -239,7 +239,7 @@ function ImportSeriesCard({
             <div className={styles.setting}>
               <div className={styles.settingLabel}>{translate('Monitor')}</div>
 
-              <MonitorEpisodesSelectInput
+              <MonitorWorksSelectInput
                 name="monitor"
                 value={monitor}
                 modalTitle={translate('Monitor')}
@@ -267,9 +267,9 @@ function ImportSeriesCard({
                 {translate('SeriesType')}
               </div>
 
-              <SeriesTypeSelectInput
-                name="seriesType"
-                value={seriesType}
+              <OrderSelectInput
+                name="ordering"
+                value={ordering}
                 modalTitle={translate('SeriesType')}
                 isDisabled={!selectedSeries}
                 selectedValueOptions={HIDE_HINT}
@@ -282,10 +282,10 @@ function ImportSeriesCard({
                 {translate('SeasonType')}
               </div>
 
-              <SeasonTypeSelectInput
-                name="seasonType"
-                value={seasonType}
-                seasonTypes={seasonTypes}
+              <VolumeTypeSelectInput
+                name="volumeType"
+                value={volumeType}
+                volumeTypes={volumeTypes}
                 modalTitle={translate('SeasonType')}
                 isDisabled={!selectedSeries}
                 includeMixed={false}
@@ -315,10 +315,10 @@ function ImportSeriesCard({
               </div>
 
               <EnhancedSelectInput
-                name="seasonFolder"
-                value={seasonFolder}
+                name="volumeFolder"
+                value={volumeFolder}
                 modalTitle={translate('SeasonFolder')}
-                values={seasonFolderOptions}
+                values={volumeFolderOptions}
                 isDisabled={!selectedSeries}
                 onChange={handleInputChange}
               />

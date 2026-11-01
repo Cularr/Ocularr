@@ -17,7 +17,7 @@
   flex: 4 0 110px;
 }
 
-.seriesType {
+.ordering {
   composes: cell;
 
   flex: 0 0 100px;
@@ -96,40 +96,40 @@
   flex: 0 0 180px;
 }
 
-.episodeFileQualities {
+.workFileQualities {
   composes: cell;
 
   flex: 0 0 220px;
 }
 
-.nextAiring,
-.previousAiring,
+.nextReleasing,
+.previousReleasing,
 .added {
   composes: cell;
 
   flex: 0 0 160px;
 }
 
-.seasonCount {
+.volumeCount {
   composes: cell;
 
   flex: 0 0 80px;
 }
 
-.certification {
+.contentRating {
   composes: cell;
 
   flex: 0 0 100px;
 }
 
-.seasonFolder {
+.volumeFolder {
   composes: cell;
 
   flex: 0 0 150px;
 }
 
-.episodeProgress,
-.latestSeason {
+.workProgress,
+.latestVolume {
   composes: cell;
 
   display: flex;
@@ -138,7 +138,7 @@
   flex-direction: column;
 }
 
-.episodeCount {
+.chapterCount {
   composes: cell;
 
   display: flex;
@@ -149,7 +149,7 @@
   gap: 4px;
 }
 
-.episodeBar {
+.workBar {
   overflow: hidden;
   width: 72px;
   height: 3px;
@@ -157,14 +157,14 @@
   background-color: var(--progressBarBackgroundColor);
 }
 
-.episodeBarFill {
+.workBarFill {
   height: 100%;
   border-radius: 4px;
   background-color: var(--accent);
   transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.episodeBarFillComplete {
+.workBarFillComplete {
   background-color: var(--successColor);
 }
 
@@ -190,7 +190,7 @@
   flex: 0 0 120px;
 }
 
-.averageSizePerEpisode {
+.averageSizePerWork {
   composes: cell;
 
   flex: 0 0 160px;
@@ -226,7 +226,7 @@
   flex: 0 0 130px;
 }
 
-.seasonType {
+.volumeType {
   composes: cell;
 
   flex: 0 0 110px;
@@ -260,13 +260,13 @@
   line-height: 1;
 }
 
-.nextAiringMono {
+.nextReleasingMono {
   color: var(--inkMuted);
   letter-spacing: 0.02em;
   font-size: 11px;
   font-family: var(--monoSpaceFontFamily);
 }
 
-.nextAiringEmpty {
+.nextReleasingEmpty {
   color: var(--inkFaint);
 }

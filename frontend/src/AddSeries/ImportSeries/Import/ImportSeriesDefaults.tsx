@@ -9,9 +9,9 @@ import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
-import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
+import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectInput';
+import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
-import SeriesTypeSelectInput from 'Components/Form/Select/SeriesTypeSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
 import Language from 'Language/Language';
@@ -30,11 +30,11 @@ function ImportSeriesDefaults({
   isApplyDisabled,
   onApplyDefaults,
 }: ImportSeriesDefaultsProps) {
-  const { monitor, qualityProfileId, seasonFolder, seriesType } =
+  const { monitor, qualityProfileId, volumeFolder, ordering } =
     useAddSeriesOptions();
   const language = useAddSeriesLanguage();
 
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
+  const volumeFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
       { key: true, value: translate('Yes') },
       { key: false, value: translate('No') },
@@ -61,7 +61,7 @@ function ImportSeriesDefaults({
 
         <div className={styles.setting}>
           <div className={styles.settingLabel}>{translate('Monitor')}</div>
-          <MonitorEpisodesSelectInput
+          <MonitorWorksSelectInput
             name="monitor"
             value={monitor}
             modalTitle={translate('Monitor')}
@@ -83,9 +83,9 @@ function ImportSeriesDefaults({
 
         <div className={styles.setting}>
           <div className={styles.settingLabel}>{translate('SeriesType')}</div>
-          <SeriesTypeSelectInput
-            name="seriesType"
-            value={seriesType}
+          <OrderSelectInput
+            name="ordering"
+            value={ordering}
             modalTitle={translate('SeriesType')}
             selectedValueOptions={HIDE_HINT}
             onChange={handleInputChange}
@@ -108,10 +108,10 @@ function ImportSeriesDefaults({
         <div className={styles.setting}>
           <div className={styles.settingLabel}>{translate('SeasonFolder')}</div>
           <EnhancedSelectInput
-            name="seasonFolder"
-            value={seasonFolder}
+            name="volumeFolder"
+            value={volumeFolder}
             modalTitle={translate('SeasonFolder')}
-            values={seasonFolderOptions}
+            values={volumeFolderOptions}
             onChange={handleInputChange}
           />
         </div>

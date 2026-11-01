@@ -23,18 +23,18 @@ function getStatusStyle(
   }
 
   if (!startTime || !endTime) {
-    return 'unaired';
+    return 'unreleased';
   }
 
   if (currentTime.isAfter(startTime) && currentTime.isBefore(endTime)) {
-    return 'onAir';
+    return 'onRelease';
   }
 
   if (endTime.isBefore(currentTime) && !hasFile) {
     return 'missing';
   }
 
-  return 'unaired';
+  return 'unreleased';
 }
 
 export default getStatusStyle;

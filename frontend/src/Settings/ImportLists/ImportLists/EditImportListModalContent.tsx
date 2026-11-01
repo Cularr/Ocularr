@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
+import OrderPopoverContent from 'AddSeries/OrderPopoverContent';
 import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
 import SeriesMonitorNewItemsOptionsPopoverContent from 'AddSeries/SeriesMonitorNewItemsOptionsPopoverContent';
-import SeriesTypePopoverContent from 'AddSeries/SeriesTypePopoverContent';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
@@ -66,15 +66,15 @@ function EditImportListModalContent({
     implementationName = '',
     name,
     enableAutomaticAdd,
-    searchForMissingEpisodes,
+    searchForMissingChapters,
     minRefreshInterval,
     shouldMonitor,
     rootFolderPath,
     monitorNewItems,
     qualityProfileId,
-    seriesType,
+    ordering,
     language,
-    seasonFolder,
+    volumeFolder,
     tags,
     tagExisting,
     fields,
@@ -164,8 +164,8 @@ function EditImportListModalContent({
             />
             <FormInput
               type={inputTypes.CHECK}
-              name="searchForMissingEpisodes"
-              {...searchForMissingEpisodes}
+              name="searchForMissingChapters"
+              {...searchForMissingChapters}
               onChange={handleInputChange}
             />
           </FormRow>
@@ -186,7 +186,7 @@ function EditImportListModalContent({
               </FormLabel>
 
               <FormInput
-                type={inputTypes.MONITOR_EPISODES_SELECT}
+                type={inputTypes.MONITOR_WORKS_SELECT}
                 name="shouldMonitor"
                 onChange={handleInputChange}
                 {...shouldMonitor}
@@ -262,16 +262,16 @@ function EditImportListModalContent({
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
                   title={translate('SeriesTypes')}
-                  body={<SeriesTypePopoverContent />}
+                  body={<OrderPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
 
               <FormInput
-                type={inputTypes.SERIES_TYPE_SELECT}
-                name="seriesType"
+                type={inputTypes.ORDER_SELECT}
+                name="ordering"
                 onChange={handleInputChange}
-                {...seriesType}
+                {...ordering}
               />
             </FormRow>
 
@@ -280,9 +280,9 @@ function EditImportListModalContent({
 
               <FormInput
                 type={inputTypes.CHECK}
-                name="seasonFolder"
+                name="volumeFolder"
                 onChange={handleInputChange}
-                {...seasonFolder}
+                {...volumeFolder}
               />
             </FormRow>
           </ModalSection>

@@ -26,8 +26,8 @@ function NotificationEventItems({
     onRename,
     onSeriesAdd,
     onSeriesDelete,
-    onEpisodeFileDelete,
-    onEpisodeFileDeleteForUpgrade,
+    onWorkFileDelete,
+    onWorkFileDeleteForUpgrade,
     onHealthIssue,
     onHealthRestored,
     onApplicationUpdate,
@@ -39,8 +39,8 @@ function NotificationEventItems({
     supportsOnRename,
     supportsOnSeriesAdd,
     supportsOnSeriesDelete,
-    supportsOnEpisodeFileDelete,
-    supportsOnEpisodeFileDeleteForUpgrade,
+    supportsOnWorkFileDelete,
+    supportsOnWorkFileDeleteForUpgrade,
     supportsOnApplicationUpdate,
     supportsOnManualInteractionRequired,
     supportsOnHealthIssue,
@@ -131,21 +131,21 @@ function NotificationEventItems({
 
           <div>
             <CheckInput
-              name="onEpisodeFileDelete"
+              name="onWorkFileDelete"
               helpText={translate('OnEpisodeFileDelete')}
-              isDisabled={!supportsOnEpisodeFileDelete.value}
-              {...onEpisodeFileDelete}
+              isDisabled={!supportsOnWorkFileDelete.value}
+              {...onWorkFileDelete}
               onChange={onInputChange}
             />
           </div>
 
-          {onEpisodeFileDelete.value && (
+          {onWorkFileDelete.value && (
             <div>
               <CheckInput
-                name="onEpisodeFileDeleteForUpgrade"
+                name="onWorkFileDeleteForUpgrade"
                 helpText={translate('OnEpisodeFileDeleteForUpgrade')}
-                isDisabled={!supportsOnEpisodeFileDeleteForUpgrade.value}
-                {...onEpisodeFileDeleteForUpgrade}
+                isDisabled={!supportsOnWorkFileDeleteForUpgrade.value}
+                {...onWorkFileDeleteForUpgrade}
                 onChange={onInputChange}
               />
             </div>

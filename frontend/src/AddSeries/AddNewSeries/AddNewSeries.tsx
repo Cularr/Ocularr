@@ -127,7 +127,10 @@ function AddNewSeries() {
             </div>
 
             {data.map((item) => (
-              <AddNewSeriesSearchResult key={item.tvdbId} series={item} />
+              <AddNewSeriesSearchResult
+                key={item.foreignSeriesId}
+                series={item}
+              />
             ))}
           </div>
         ) : null}

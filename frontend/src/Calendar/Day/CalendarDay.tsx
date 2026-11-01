@@ -18,12 +18,12 @@ import styles from './CalendarDay.module.css';
 function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
   return items.sort((a, b) => {
     const aDate = a.isGroup
-      ? moment(a.events[0].airDateUtc).unix()
-      : moment(a.airDateUtc).unix();
+      ? moment(a.events[0].releaseDateUtc).unix()
+      : moment(a.releaseDateUtc).unix();
 
     const bDate = b.isGroup
-      ? moment(b.events[0].airDateUtc).unix()
-      : moment(b.airDateUtc).unix();
+      ? moment(b.events[0].releaseDateUtc).unix()
+      : moment(b.releaseDateUtc).unix();
 
     return aDate - bDate;
   });
@@ -31,17 +31,15 @@ function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
 
 const useCalendarEvents = (date: string) => {
   const { data } = useCalendar();
-  const collapseMultipleEpisodes = useCalendarOption(
-    'collapseMultipleEpisodes'
-  );
+  const collapseMultipleWorks = useCalendarOption('collapseMultipleWorks');
 
   const momentDate = moment(date);
 
   const filtered = data.filter((item) => {
-    return momentDate.isSame(moment(item.airDateUtc), 'day');
+    return momentDate.isSame(moment(item.releaseDateUtc), 'day');
   });
 
-  if (!collapseMultipleEpisodes) {
+  if (!collapseMultipleWorks) {
     return sort(
       filtered.map((item) => ({
         isGroup: false,
@@ -52,7 +50,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.seriesId}-${item.seasonNumber}`
+    (item: CalendarItem) => `${item.seriesId}-${item.volumeNumber}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -71,10 +69,11 @@ const useCalendarEvents = (date: string) => {
       acc.push({
         isGroup: true,
         seriesId: events[0].seriesId,
-        seasonNumber: events[0].seasonNumber,
-        episodeIds: events.map((event) => event.id),
+        volumeNumber: events[0].volumeNumber,
+        workIds: events.map((event) => event.id),
         events: events.sort(
-          (a, b) => moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()
+          (a, b) =>
+            moment(a.releaseDateUtc).unix() - moment(b.releaseDateUtc).unix()
         ),
       });
     }
@@ -158,9 +157,9 @@ function CalendarDay({
             <CalendarEvent
               key={event.id}
               {...event}
-              episodeId={event.id}
+              workId={event.id}
               seriesId={event.seriesId}
-              airDateUtc={event.airDateUtc as string}
+              releaseDateUtc={event.releaseDateUtc as string}
               onEventModalOpenToggle={onEventModalOpenToggle}
             />
           );

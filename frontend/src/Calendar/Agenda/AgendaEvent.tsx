@@ -1,17 +1,13 @@
 import classNames from 'classnames';
 import moment from 'moment-timezone';
 import React, { useCallback, useState } from 'react';
-import { useQueueItemForEpisode } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueItemForWork } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
 import getCalendarStatusLabel from 'Calendar/Events/getCalendarStatusLabel';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
-import episodeEntities from 'Episode/episodeEntities';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
-import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
 import { icons, kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useSingleSeries } from 'Series/useSeries';
@@ -20,20 +16,24 @@ import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
+import getLastChapterTypeName from 'Work/getLastChapterTypeName';
+import WorkDetailsModal from 'Work/WorkDetailsModal';
+import workEntities from 'Work/workEntities';
+import { useWorkFile } from 'WorkFile/WorkFileProvider';
 import styles from './AgendaEvent.module.css';
 
 interface AgendaEventProps {
   id: number;
   seriesId: number;
-  episodeFileId: number;
+  workFileId: number;
   title: string;
-  seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
-  airDateUtc: string;
+  volumeNumber: number;
+  chapterNumber: number;
+  absoluteChapterNumber?: number;
+  releaseDateUtc: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
-  finaleType?: string;
+  lastChapterType?: string;
   hasFile: boolean;
   grabbed?: boolean;
 }
@@ -42,36 +42,36 @@ function AgendaEvent(props: AgendaEventProps) {
   const {
     id,
     seriesId,
-    episodeFileId,
+    workFileId,
     title,
-    seasonNumber,
-    episodeNumber,
-    absoluteEpisodeNumber,
-    airDateUtc,
+    volumeNumber,
+    chapterNumber,
+    absoluteChapterNumber,
+    releaseDateUtc,
     monitored,
     unverifiedSceneNumbering,
-    finaleType,
+    lastChapterType,
     hasFile,
     grabbed,
   } = props;
 
   const series = useSingleSeries(seriesId)!;
-  const episodeFile = useEpisodeFile(episodeFileId);
-  const queueItem = useQueueItemForEpisode(id);
+  const workFile = useWorkFile(workFileId);
+  const queueItem = useQueueItemForWork(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
   const {
     showCoverArt,
-    showEpisodeInformation,
-    showFinaleIcon,
+    showChapterInformation,
+    showLastChapterIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
   } = useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const startTime = moment(releaseDateUtc);
+  const endTime = moment(releaseDateUtc).add(series.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -82,12 +82,14 @@ function AgendaEvent(props: AgendaEventProps) {
     isMonitored
   );
   const missingAbsoluteNumber =
-    series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
+    series.ordering === 'sequential' &&
+    volumeNumber > 0 &&
+    !absoluteChapterNumber;
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
-    episode: `${seasonNumber}x${padNumber(episodeNumber, 2)}`,
+    work: `${volumeNumber}x${padNumber(chapterNumber, 2)}`,
     title,
-    airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
+    releaseDate: formatDateTime(releaseDateUtc, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -120,7 +122,7 @@ function AgendaEvent(props: AgendaEventProps) {
       <div className={styles.overlay}>
         <div className={classNames(styles.eventWrapper, styles[statusStyle])}>
           <div className={styles.time}>
-            {formatTime(airDateUtc, timeFormat)} -{' '}
+            {formatTime(releaseDateUtc, timeFormat)} -{' '}
             {formatTime(endTime.toISOString(), timeFormat, {
               includeMinuteZero: true,
             })}
@@ -128,20 +130,20 @@ function AgendaEvent(props: AgendaEventProps) {
 
           <div className={styles.seriesTitle}>{series.title}</div>
 
-          {showEpisodeInformation ? (
-            <div className={styles.seasonEpisodeNumber}>
-              {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber && (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
+          {showChapterInformation ? (
+            <div className={styles.volumeChapterNumber}>
+              {volumeNumber}x{padNumber(chapterNumber, 2)}
+              {series.ordering === 'sequential' && absoluteChapterNumber && (
+                <span className={styles.absoluteChapterNumber}>
+                  ({absoluteChapterNumber})
                 </span>
               )}
-              <div className={styles.episodeSeparator}> - </div>
+              <div className={styles.chapterSeparator}> - </div>
             </div>
           ) : null}
 
-          <div className={styles.episodeTitle}>
-            {showEpisodeInformation ? title : null}
+          <div className={styles.chapterTitle}>
+            {showChapterInformation ? title : null}
           </div>
 
           {missingAbsoluteNumber ? (
@@ -176,9 +178,7 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {showCutoffUnmetIcon &&
-          episodeFile &&
-          episodeFile.qualityCutoffNotMet ? (
+          {showCutoffUnmetIcon && workFile && workFile.qualityCutoffNotMet ? (
             <Icon
               className={styles.statusIcon}
               name={icons.CUTOFF_NOT_MET}
@@ -187,33 +187,33 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {episodeNumber === 1 && seasonNumber > 0 && (
+          {chapterNumber === 1 && volumeNumber > 0 && (
             <Icon
               className={styles.statusIcon}
-              name={icons.PREMIERE}
+              name={icons.FIRST_CHAPTER}
               kind={kinds.INFO}
               title={
-                seasonNumber === 1
+                volumeNumber === 1
                   ? translate('SeriesPremiere')
                   : translate('SeasonPremiere')
               }
             />
           )}
 
-          {showFinaleIcon && finaleType ? (
+          {showLastChapterIcon && lastChapterType ? (
             <Icon
               className={styles.statusIcon}
               name={
-                finaleType === 'series'
-                  ? icons.FINALE_SERIES
-                  : icons.FINALE_SEASON
+                lastChapterType === 'series'
+                  ? icons.LAST_CHAPTER_SERIES
+                  : icons.LAST_CHAPTER_VOLUME
               }
-              kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
-              title={getFinaleTypeName(finaleType)}
+              kind={lastChapterType === 'series' ? kinds.DANGER : kinds.WARNING}
+              title={getLastChapterTypeName(lastChapterType)}
             />
           ) : null}
 
-          {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
+          {showSpecialIcon && (chapterNumber === 0 || volumeNumber === 0) ? (
             <Icon
               className={styles.statusIcon}
               name={icons.SPECIAL}
@@ -224,12 +224,12 @@ function AgendaEvent(props: AgendaEventProps) {
         </div>
       </div>
 
-      <EpisodeDetailsModal
+      <WorkDetailsModal
         isOpen={isDetailsModalOpen}
-        episodeId={id}
-        episodeEntity={episodeEntities.CALENDAR}
+        workId={id}
+        workEntity={workEntities.CALENDAR}
         seriesId={series.id}
-        episodeTitle={title}
+        chapterTitle={title}
         onModalClose={handleDetailsModalClose}
       />
     </div>

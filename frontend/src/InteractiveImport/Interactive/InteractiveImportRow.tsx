@@ -8,15 +8,7 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import getReleaseTypeName from 'Episode/getReleaseTypeName';
-import IndexerFlags from 'Episode/IndexerFlags';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport from 'InteractiveImport/InteractiveImport';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
@@ -24,9 +16,11 @@ import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
+import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
+import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
+import { SelectedWork } from 'InteractiveImport/Work/SelectWorkModalContent';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
@@ -36,13 +30,19 @@ import Rejection from 'typings/Rejection';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import ChapterFormats from 'Work/ChapterFormats';
+import getReleaseTypeName from 'Work/getReleaseTypeName';
+import IndexerFlags from 'Work/IndexerFlags';
+import Work from 'Work/Work';
+import WorkLanguages from 'Work/WorkLanguages';
+import WorkQuality from 'Work/WorkQuality';
 import InteractiveImportRowCellPlaceholder from './InteractiveImportRowCellPlaceholder';
 import styles from './InteractiveImportRow.module.css';
 
 type SelectType =
   | 'series'
-  | 'season'
-  | 'episode'
+  | 'volume'
+  | 'work'
   | 'releaseGroup'
   | 'quality'
   | 'language'
@@ -50,7 +50,7 @@ type SelectType =
   | 'releaseType';
 
 type SelectedChangeProps = SelectStateInputProps & {
-  hasEpisodeFileId: boolean;
+  hasWorkFileId: boolean;
 };
 
 interface InteractiveImportRowProps {
@@ -58,8 +58,8 @@ interface InteractiveImportRowProps {
   allowSeriesChange: boolean;
   relativePath: string;
   series?: Series;
-  seasonNumber?: number;
-  episodes?: Episode[];
+  volumeNumber?: number;
+  works?: Work[];
   releaseGroup?: string;
   quality?: QualityModel;
   languages?: Language[];
@@ -70,7 +70,7 @@ interface InteractiveImportRowProps {
   indexerFlags: number;
   rejections: Rejection[];
   columns: Column[];
-  episodeFileId?: number;
+  workFileId?: number;
   isReprocessing?: boolean;
   modalTitle: string;
   onReprocessItems: (ids: number[]) => void;
@@ -84,8 +84,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     allowSeriesChange,
     relativePath,
     series,
-    seasonNumber,
-    episodes = [],
+    volumeNumber,
+    works = [],
     quality,
     languages,
     releaseGroup,
@@ -97,7 +97,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     rejections,
     isReprocessing,
     modalTitle,
-    episodeFileId,
+    workFileId,
     columns,
     onReprocessItems,
     onSelectedChange,
@@ -126,15 +126,15 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       if (
         allowSeriesChange &&
         series &&
-        seasonNumber != null &&
-        episodes.length &&
+        volumeNumber != null &&
+        works.length &&
         quality &&
         languages &&
         size > 0
       ) {
         onSelectedChange({
           id,
-          hasEpisodeFileId: !!episodeFileId,
+          hasWorkFileId: !!workFileId,
           value: true,
           shiftKey: false,
         });
@@ -147,8 +147,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   useEffect(() => {
     const isValid = !!(
       series &&
-      seasonNumber != null &&
-      episodes.length &&
+      volumeNumber != null &&
+      works.length &&
       quality &&
       languages
     );
@@ -161,8 +161,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   }, [
     id,
     series,
-    seasonNumber,
-    episodes,
+    volumeNumber,
+    works,
     quality,
     languages,
     isSelected,
@@ -173,22 +173,22 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (result: SelectStateInputProps) => {
       onSelectedChange({
         ...result,
-        hasEpisodeFileId: !!episodeFileId,
+        hasWorkFileId: !!workFileId,
       });
     },
-    [episodeFileId, onSelectedChange]
+    [workFileId, onSelectedChange]
   );
 
   const selectRowAfterChange = useCallback(() => {
     if (!isSelected) {
       onSelectedChange({
         id,
-        hasEpisodeFileId: !!episodeFileId,
+        hasWorkFileId: !!workFileId,
         value: true,
         shiftKey: false,
       });
     }
-  }, [id, episodeFileId, isSelected, onSelectedChange]);
+  }, [id, workFileId, isSelected, onSelectedChange]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -202,8 +202,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (series: Series) => {
       updateInteractiveImportItem(id, {
         series,
-        seasonNumber: undefined,
-        episodes: [],
+        volumeNumber: undefined,
+        works: [],
       });
 
       onReprocessItems([id]);
@@ -219,15 +219,15 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectSeasonPress = useCallback(() => {
-    setSelectModalOpen('season');
+  const onSelectVolumePress = useCallback(() => {
+    setSelectModalOpen('volume');
   }, [setSelectModalOpen]);
 
-  const onSeasonSelect = useCallback(
-    (seasonNumber: number) => {
+  const onVolumeSelect = useCallback(
+    (volumeNumber: number) => {
       updateInteractiveImportItem(id, {
-        seasonNumber,
-        episodes: [],
+        volumeNumber,
+        works: [],
       });
 
       onReprocessItems([id]);
@@ -243,14 +243,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
-    setSelectModalOpen('episode');
+  const onSelectWorkPress = useCallback(() => {
+    setSelectModalOpen('work');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (selectedEpisodes: SelectedEpisode[]) => {
-      const episodes = selectedEpisodes[0].episodes;
-      updateInteractiveImportItem(id, { episodes });
+  const onWorksSelect = useCallback(
+    (selectedWorks: SelectedWork[]) => {
+      const works = selectedWorks[0].works;
+      updateInteractiveImportItem(id, { works });
       onReprocessItems([id]);
 
       setSelectModalOpen(null);
@@ -371,28 +371,28 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   );
 
   const seriesTitle = series ? series.title : '';
-  const isAnime = series?.seriesType === 'anime';
+  const isSequential = series?.ordering === 'sequential';
 
-  const episodeInfo = episodes.map((episode) => {
+  const chapterInfo = works.map((work) => {
     return (
-      <div key={episode.id}>
-        {episode.episodeNumber}
+      <div key={work.id}>
+        {work.chapterNumber}
 
-        {isAnime && episode.absoluteEpisodeNumber != null
-          ? ` (${episode.absoluteEpisodeNumber})`
+        {isSequential && work.absoluteChapterNumber != null
+          ? ` (${work.absoluteChapterNumber})`
           : ''}
 
-        {` - ${episode.title}`}
+        {` - ${work.title}`}
       </div>
     );
   });
 
-  const requiresSeasonNumber = isNaN(Number(seasonNumber));
+  const requiresVolumeNumber = isNaN(Number(volumeNumber));
   const showSeriesPlaceholder = isSelected && !series;
-  const showSeasonNumberPlaceholder =
-    isSelected && !!series && requiresSeasonNumber && !isReprocessing;
-  const showEpisodeNumbersPlaceholder =
-    isSelected && Number.isInteger(seasonNumber) && !episodes.length;
+  const showVolumeNumberPlaceholder =
+    isSelected && !!series && requiresVolumeNumber && !isReprocessing;
+  const showChapterNumbersPlaceholder =
+    isSelected && Number.isInteger(volumeNumber) && !works.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
   const showQualityPlaceholder = isSelected && !quality;
   const showLanguagePlaceholder = isSelected && !languages;
@@ -429,32 +429,32 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       <TableRowCellButton
         isDisabled={!series}
         title={series ? translate('ClickToChangeSeason') : undefined}
-        onPress={onSelectSeasonPress}
+        onPress={onSelectVolumePress}
       >
-        {showSeasonNumberPlaceholder ? (
+        {showVolumeNumberPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
-          seasonNumber
+          volumeNumber
         )}
 
-        {isReprocessing && seasonNumber == null ? (
+        {isReprocessing && volumeNumber == null ? (
           <LoadingIndicator className={styles.reprocessing} size={20} />
         ) : null}
       </TableRowCellButton>
 
       <TableRowCellButton
-        isDisabled={!series || requiresSeasonNumber}
+        isDisabled={!series || requiresVolumeNumber}
         title={
-          series && !requiresSeasonNumber
+          series && !requiresVolumeNumber
             ? translate('ClickToChangeEpisode')
             : undefined
         }
-        onPress={onSelectEpisodePress}
+        onPress={onSelectWorkPress}
       >
-        {showEpisodeNumbersPlaceholder ? (
+        {showChapterNumbersPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
-          episodeInfo
+          chapterInfo
         )}
       </TableRowCellButton>
 
@@ -477,7 +477,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showQualityPlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showQualityPlaceholder && !!quality && (
-          <EpisodeQuality className={styles.label} quality={quality} />
+          <WorkQuality className={styles.label} quality={quality} />
         )}
       </TableRowCellButton>
 
@@ -489,7 +489,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showLanguagePlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showLanguagePlaceholder && !!languages && (
-          <EpisodeLanguages className={styles.label} languages={languages} />
+          <WorkLanguages className={styles.label} languages={languages} />
         )}
       </TableRowCellButton>
 
@@ -512,7 +512,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
             title={translate('CustomFormats')}
             body={
               <div className={styles.customFormatTooltip}>
-                <EpisodeFormats formats={customFormats} />
+                <ChapterFormats formats={customFormats} />
               </div>
             }
             position={tooltipPositions.LEFT}
@@ -568,23 +568,23 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         onModalClose={onSelectModalClose}
       />
 
-      <SelectSeasonModal
-        isOpen={selectModalOpen === 'season'}
+      <SelectVolumeModal
+        isOpen={selectModalOpen === 'volume'}
         seriesId={series?.id}
         modalTitle={modalTitle}
-        onSeasonSelect={onSeasonSelect}
+        onVolumeSelect={onVolumeSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
-        isOpen={selectModalOpen === 'episode'}
+      <SelectWorkModal
+        isOpen={selectModalOpen === 'work'}
         selectedIds={[id]}
         seriesId={series?.id}
-        isAnime={isAnime}
-        seasonNumbers={seasonNumber == null ? undefined : [seasonNumber]}
+        isSequential={isSequential}
+        volumeNumbers={volumeNumber == null ? undefined : [volumeNumber]}
         selectedDetails={relativePath}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onWorksSelect={onWorksSelect}
         onModalClose={onSelectModalClose}
       />
 

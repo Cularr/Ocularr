@@ -64,10 +64,7 @@ function Calendar() {
       refetch();
     };
 
-    registerPagePopulator(repopulate, [
-      'episodeFileUpdated',
-      'episodeFileDeleted',
-    ]);
+    registerPagePopulator(repopulate, ['workFileUpdated', 'workFileDeleted']);
 
     return () => {
       unregisterPagePopulator(repopulate);

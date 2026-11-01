@@ -6,41 +6,41 @@ import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem'
 import Icon from 'Components/Icon';
 import Popover from 'Components/Tooltip/Popover';
 import { icons, tooltipPositions } from 'Helpers/Props';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
 import translate from 'Utilities/String/translate';
+import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import styles from './ReleaseSceneIndicator.module.css';
 
 function formatReleaseNumber(
-  seasonNumbers: number[],
-  episodeNumbers: number[] | undefined,
-  absoluteEpisodeNumbers: number[] | undefined
+  volumeNumbers: number[],
+  chapterNumbers: number[] | undefined,
+  absoluteChapterNumbers: number[] | undefined
 ) {
-  if (episodeNumbers && episodeNumbers.length) {
-    if (episodeNumbers.length > 1) {
-      return `${seasonNumbers[0]}x${episodeNumbers[0]}-${
-        episodeNumbers[episodeNumbers.length - 1]
+  if (chapterNumbers && chapterNumbers.length) {
+    if (chapterNumbers.length > 1) {
+      return `${volumeNumbers[0]}x${chapterNumbers[0]}-${
+        chapterNumbers[chapterNumbers.length - 1]
       }`;
     }
 
-    return `${seasonNumbers[0]}x${episodeNumbers[0]}`;
+    return `${volumeNumbers[0]}x${chapterNumbers[0]}`;
   }
 
-  if (absoluteEpisodeNumbers && absoluteEpisodeNumbers.length) {
-    if (absoluteEpisodeNumbers.length > 1) {
-      return `${absoluteEpisodeNumbers[0]}-${
-        absoluteEpisodeNumbers[absoluteEpisodeNumbers.length - 1]
+  if (absoluteChapterNumbers && absoluteChapterNumbers.length) {
+    if (absoluteChapterNumbers.length > 1) {
+      return `${absoluteChapterNumbers[0]}-${
+        absoluteChapterNumbers[absoluteChapterNumbers.length - 1]
       }`;
     }
 
-    return absoluteEpisodeNumbers[0];
+    return absoluteChapterNumbers[0];
   }
 
-  if (seasonNumbers.length > 1) {
-    return formatSeasonNumbers(seasonNumbers);
+  if (volumeNumbers.length > 1) {
+    return formatVolumeNumbers(volumeNumbers);
   }
 
-  if (seasonNumbers.length === 1) {
-    return translate('SeasonNumberToken', { seasonNumber: seasonNumbers[0] });
+  if (volumeNumbers.length === 1) {
+    return translate('SeasonNumberToken', { volumeNumber: volumeNumbers[0] });
   }
 
   return null;
@@ -48,50 +48,50 @@ function formatReleaseNumber(
 
 interface ReleaseSceneIndicatorProps {
   className: string;
-  seasonNumbers: number[];
-  episodeNumbers?: number[];
-  absoluteEpisodeNumbers?: number[];
-  sceneSeasonNumbers: number[];
-  sceneEpisodeNumbers?: number[];
-  sceneAbsoluteEpisodeNumbers?: number[];
+  volumeNumbers: number[];
+  chapterNumbers?: number[];
+  absoluteChapterNumbers?: number[];
+  sceneVolumeNumbers: number[];
+  sceneChapterNumbers?: number[];
+  sceneAbsoluteChapterNumbers?: number[];
   sceneMapping?: {
     sceneOrigin?: string;
     title?: string;
     comment?: string;
   };
-  episodeRequested: boolean;
-  isDaily: boolean;
+  workRequested: boolean;
+  isChronological: boolean;
 }
 
 function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   const {
     className,
-    seasonNumbers,
-    episodeNumbers,
-    absoluteEpisodeNumbers,
-    sceneSeasonNumbers,
-    sceneEpisodeNumbers,
-    sceneAbsoluteEpisodeNumbers,
+    volumeNumbers,
+    chapterNumbers,
+    absoluteChapterNumbers,
+    sceneVolumeNumbers,
+    sceneChapterNumbers,
+    sceneAbsoluteChapterNumbers,
     sceneMapping = {},
-    episodeRequested,
-    isDaily,
+    workRequested,
+    isChronological,
   } = props;
 
   const { sceneOrigin, title, comment } = sceneMapping;
 
-  if (isDaily) {
+  if (isChronological) {
     return null;
   }
 
-  let mappingDifferent = !_.isEqual(sceneSeasonNumbers, seasonNumbers);
+  let mappingDifferent = !_.isEqual(sceneVolumeNumbers, volumeNumbers);
 
-  if (sceneEpisodeNumbers !== undefined) {
+  if (sceneChapterNumbers !== undefined) {
     mappingDifferent =
-      mappingDifferent || !_.isEqual(sceneEpisodeNumbers, episodeNumbers);
-  } else if (sceneAbsoluteEpisodeNumbers !== undefined) {
+      mappingDifferent || !_.isEqual(sceneChapterNumbers, chapterNumbers);
+  } else if (sceneAbsoluteChapterNumbers !== undefined) {
     mappingDifferent =
       mappingDifferent ||
-      !_.isEqual(sceneAbsoluteEpisodeNumbers, absoluteEpisodeNumbers);
+      !_.isEqual(sceneAbsoluteChapterNumbers, absoluteChapterNumbers);
   }
 
   if (!sceneMapping && !mappingDifferent) {
@@ -99,14 +99,14 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   }
 
   const releaseNumber = formatReleaseNumber(
-    sceneSeasonNumbers,
-    sceneEpisodeNumbers,
-    sceneAbsoluteEpisodeNumbers
+    sceneVolumeNumbers,
+    sceneChapterNumbers,
+    sceneAbsoluteChapterNumbers
   );
   const mappedNumber = formatReleaseNumber(
-    seasonNumbers,
-    episodeNumbers,
-    absoluteEpisodeNumbers
+    volumeNumbers,
+    chapterNumbers,
+    absoluteChapterNumbers
   );
   const messages = [];
 
@@ -149,7 +149,7 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     level = styles.levelNormal;
   }
 
-  if (!episodeRequested) {
+  if (!workRequested) {
     if (!isMixed && !isUnknown) {
       level = styles.levelNotRequested;
     }

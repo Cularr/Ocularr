@@ -9,7 +9,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
     return {
       pageSize: 20,
       selectedFilterKey: 'monitored',
-      sortKey: 'episodes.airDateUtc',
+      sortKey: 'works.releaseDateUtc',
       sortDirection: 'descending',
       columns: [
         {
@@ -19,23 +19,23 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
-          name: 'episode',
+          name: 'work',
           label: () => translate('Episode'),
           isVisible: true,
         },
         {
-          name: 'episodes.title',
+          name: 'works.title',
           label: () => translate('EpisodeTitle'),
           isVisible: true,
         },
         {
-          name: 'episodes.airDateUtc',
+          name: 'works.releaseDateUtc',
           label: () => translate('AirDate'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodes.lastSearchTime',
+          name: 'works.lastSearchTime',
           label: () => translate('LastSearched'),
           isSortable: true,
           isVisible: false,

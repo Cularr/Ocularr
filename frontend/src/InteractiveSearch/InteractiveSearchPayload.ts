@@ -1,12 +1,12 @@
-interface EpisodeSearchPayload {
-  episodeId: number;
+interface ChapterSearchPayload {
+  workId: number;
 }
 
-interface SeasonSearchPayload {
+interface VolumeSearchPayload {
   seriesId: number;
-  seasonNumber: number;
+  volumeNumber: number;
 }
 
-type InteractiveSearchPayload = EpisodeSearchPayload | SeasonSearchPayload;
+type InteractiveSearchPayload = ChapterSearchPayload | VolumeSearchPayload;
 
 export default InteractiveSearchPayload;

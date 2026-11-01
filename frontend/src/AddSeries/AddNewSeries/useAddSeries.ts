@@ -12,7 +12,7 @@ interface AddSeriesPayload
   extends AddSeries,
     Omit<
       AddSeriesOptions,
-      'monitor' | 'searchForMissingEpisodes' | 'searchForCutoffUnmetEpisodes'
+      'monitor' | 'searchForMissingChapters' | 'searchForCutoffUnmetChapters'
     > {
   language: Language;
 }

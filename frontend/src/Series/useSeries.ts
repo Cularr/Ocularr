@@ -18,7 +18,7 @@ import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import translate from 'Utilities/String/translate';
-import Series, { Season, Statistics } from './Series';
+import Series, { Statistics, Volume } from './Series';
 import { useSeriesOptions } from './seriesOptionsStore';
 
 export const FILTERS: Filter[] = [
@@ -103,11 +103,11 @@ const SORT_PREDICATES = {
     return item.statistics?.sizeOnDisk ?? 0;
   },
 
-  averageSizePerEpisode: (item: Series, _: SortDirection) => {
-    const episodeFileCount = item.statistics?.episodeFileCount ?? 0;
+  averageSizePerWork: (item: Series, _: SortDirection) => {
+    const workFileCount = item.statistics?.workFileCount ?? 0;
 
-    return episodeFileCount > 0
-      ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
+    return workFileCount > 0
+      ? (item.statistics?.sizeOnDisk ?? 0) / workFileCount
       : 0;
   },
 
@@ -117,21 +117,21 @@ const SORT_PREDICATES = {
     return network?.toLowerCase() ?? '';
   },
 
-  nextAiring: (item: Series, direction: SortDirection) => {
-    const { nextAiring } = item;
+  nextReleasing: (item: Series, direction: SortDirection) => {
+    const { nextReleasing } = item;
 
-    if (nextAiring) {
-      return moment(nextAiring).unix();
+    if (nextReleasing) {
+      return moment(nextReleasing).unix();
     }
 
     return direction === sortDirections.DESCENDING ? 0 : Number.MAX_VALUE;
   },
 
-  previousAiring: (item: Series, direction: SortDirection) => {
-    const { previousAiring } = item;
+  previousReleasing: (item: Series, direction: SortDirection) => {
+    const { previousReleasing } = item;
 
-    if (previousAiring) {
-      return moment(previousAiring).unix();
+    if (previousReleasing) {
+      return moment(previousReleasing).unix();
     }
 
     return direction === sortDirections.DESCENDING
@@ -139,25 +139,23 @@ const SORT_PREDICATES = {
       : Number.MAX_VALUE;
   },
 
-  episodeProgress: (item: Series, _: SortDirection) => {
+  workProgress: (item: Series, _: SortDirection) => {
     const statistics = item.statistics;
 
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
+    const chapterCount = statistics?.chapterCount ?? 0;
+    const workFileCount = statistics?.workFileCount ?? 0;
 
-    const progress = episodeCount
-      ? (episodeFileCount / episodeCount) * 100
-      : 100;
+    const progress = chapterCount ? (workFileCount / chapterCount) * 100 : 100;
 
-    return progress + episodeCount / 1000000;
+    return progress + chapterCount / 1000000;
   },
 
-  episodeCount: (item: Series, _: SortDirection) => {
-    return item.statistics?.totalEpisodeCount ?? 0;
+  chapterCount: (item: Series, _: SortDirection) => {
+    return item.statistics?.totalChapterCount ?? 0;
   },
 
-  seasonCount: (item: Series, _: SortDirection) => {
-    return item.statistics?.seasonCount ?? 0;
+  volumeCount: (item: Series, _: SortDirection) => {
+    return item.statistics?.volumeCount ?? 0;
   },
 
   originalLanguage: (item: Series, _: SortDirection) => {
@@ -172,10 +170,10 @@ const SORT_PREDICATES = {
     return language?.name ?? '';
   },
 
-  seasonType: (item: Series, _: SortDirection) => {
-    const { seasonType, seasonTypes } = item;
+  volumeType: (item: Series, _: SortDirection) => {
+    const { volumeType, volumeTypes } = item;
 
-    return seasonTypes?.find((s) => s.type === seasonType)?.name ?? seasonType;
+    return volumeTypes?.find((s) => s.type === volumeType)?.name ?? volumeType;
   },
 
   ratings: (item: Series, _: SortDirection) => {
@@ -190,14 +188,12 @@ const SORT_PREDICATES = {
 } as const;
 
 const FILTER_PREDICATES = {
-  episodeProgress: (item: Series, filterValue: number, type: FilterType) => {
+  workProgress: (item: Series, filterValue: number, type: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
+    const chapterCount = statistics?.chapterCount ?? 0;
+    const workFileCount = statistics?.workFileCount ?? 0;
 
-    const progress = episodeCount
-      ? (episodeFileCount / episodeCount) * 100
-      : 100;
+    const progress = chapterCount ? (workFileCount / chapterCount) * 100 : 100;
 
     const predicate = getFilterTypePredicate(type);
     return predicate(progress, filterValue);
@@ -205,25 +201,25 @@ const FILTER_PREDICATES = {
 
   missing: (item: Series, _filterValue: boolean, _: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
-    return episodeCount - episodeFileCount > 0;
+    const chapterCount = statistics?.chapterCount ?? 0;
+    const workFileCount = statistics?.workFileCount ?? 0;
+    return chapterCount - workFileCount > 0;
   },
 
-  nextAiring: (
+  nextReleasing: (
     item: Series,
     filterValue: string | { time: string; value: number },
     type: FilterType
   ) => {
-    return dateFilterPredicate(item.nextAiring, filterValue, type);
+    return dateFilterPredicate(item.nextReleasing, filterValue, type);
   },
 
-  previousAiring: (
+  previousReleasing: (
     item: Series,
     filterValue: string | { time: string; value: number },
     type: FilterType
   ) => {
-    return dateFilterPredicate(item.previousAiring, filterValue, type);
+    return dateFilterPredicate(item.previousReleasing, filterValue, type);
   },
 
   added: (
@@ -264,22 +260,22 @@ const FILTER_PREDICATES = {
     return predicate(releaseTypes, filterValue);
   },
 
-  episodeFileQualities: (
+  workFileQualities: (
     item: Series,
     filterValue: number[],
     type: FilterType
   ) => {
-    const episodeFileQualities = (
-      item.statistics?.episodeFileQualities ?? []
-    ).map((q) => q.id);
+    const workFileQualities = (item.statistics?.workFileQualities ?? []).map(
+      (q) => q.id
+    );
     const predicate = getFilterTypePredicate(type);
-    return predicate(episodeFileQualities, filterValue);
+    return predicate(workFileQualities, filterValue);
   },
 
-  seasonCount: (item: Series, filterValue: number, type: FilterType) => {
+  volumeCount: (item: Series, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const seasonCount = item.statistics?.seasonCount ?? 0;
-    return predicate(seasonCount, filterValue);
+    const volumeCount = item.statistics?.volumeCount ?? 0;
+    return predicate(volumeCount, filterValue);
   },
 
   sizeOnDisk: (item: Series, filterValue: number, type: FilterType) => {
@@ -288,53 +284,49 @@ const FILTER_PREDICATES = {
     return predicate(sizeOnDisk, filterValue);
   },
 
-  averageSizePerEpisode: (
-    item: Series,
-    filterValue: number,
-    type: FilterType
-  ) => {
+  averageSizePerWork: (item: Series, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const episodeFileCount = item.statistics?.episodeFileCount ?? 0;
+    const workFileCount = item.statistics?.workFileCount ?? 0;
     const averageSize =
-      episodeFileCount > 0
-        ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
+      workFileCount > 0
+        ? (item.statistics?.sizeOnDisk ?? 0) / workFileCount
         : 0;
     return predicate(averageSize, filterValue);
   },
 
-  hasMissingSeason: (item: Series, filterValue: boolean, type: FilterType) => {
+  hasMissingVolume: (item: Series, filterValue: boolean, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
+    const { volumes = [] } = item;
 
-    const hasMissingSeason = seasons.some((season) => {
-      const { seasonNumber } = season;
-      const statistics = season.statistics;
-      const episodeFileCount = statistics?.episodeFileCount ?? 0;
-      const episodeCount = statistics?.episodeCount ?? 0;
-      const totalEpisodeCount = statistics?.totalEpisodeCount ?? 0;
+    const hasMissingVolume = volumes.some((volume) => {
+      const { volumeNumber } = volume;
+      const statistics = volume.statistics;
+      const workFileCount = statistics?.workFileCount ?? 0;
+      const chapterCount = statistics?.chapterCount ?? 0;
+      const totalChapterCount = statistics?.totalChapterCount ?? 0;
 
       return (
-        seasonNumber > 0 &&
-        totalEpisodeCount > 0 &&
-        episodeCount === totalEpisodeCount &&
-        episodeFileCount === 0
+        volumeNumber > 0 &&
+        totalChapterCount > 0 &&
+        chapterCount === totalChapterCount &&
+        workFileCount === 0
       );
     });
 
-    return predicate(hasMissingSeason, filterValue);
+    return predicate(hasMissingVolume, filterValue);
   },
 
-  seasonsMonitoredStatus: (
+  volumesMonitoredStatus: (
     item: Series,
     filterValue: string,
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
+    const { volumes = [] } = item;
 
-    const { monitoredCount, unmonitoredCount } = seasons.reduce(
-      (acc, { seasonNumber, monitored }) => {
-        if (seasonNumber <= 0) {
+    const { monitoredCount, unmonitoredCount } = volumes.reduce(
+      (acc, { volumeNumber, monitored }) => {
+        if (volumeNumber <= 0) {
           return acc;
         }
 
@@ -349,46 +341,46 @@ const FILTER_PREDICATES = {
       { monitoredCount: 0, unmonitoredCount: 0 }
     );
 
-    let seasonsMonitoredStatus = 'partial';
+    let volumesMonitoredStatus = 'partial';
 
     if (monitoredCount === 0) {
-      seasonsMonitoredStatus = 'none';
+      volumesMonitoredStatus = 'none';
     } else if (unmonitoredCount === 0) {
-      seasonsMonitoredStatus = 'all';
+      volumesMonitoredStatus = 'all';
     }
 
-    return predicate(seasonsMonitoredStatus, filterValue);
+    return predicate(volumesMonitoredStatus, filterValue);
   },
 
-  episodesMonitoredStatus: (
+  worksMonitoredStatus: (
     item: Series,
     filterValue: string,
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons, statistics = {} as Statistics } = item;
-    const { monitoredEpisodeCount = 0, totalEpisodeCount = 0 } = statistics;
-    const specials = seasons?.find((s) => s.seasonNumber === 0);
+    const { volumes, statistics = {} as Statistics } = item;
+    const { monitoredChapterCount = 0, totalChapterCount = 0 } = statistics;
+    const specials = volumes?.find((s) => s.volumeNumber === 0);
 
     // The monitored count and total count include specials, but those areskipped
-    // for seasons monitored status so we should to exclude them here too.
+    // for volumes monitored status so we should to exclude them here too.
 
     const monitoredCount =
-      monitoredEpisodeCount -
-      (specials?.statistics?.monitoredEpisodeCount ?? 0);
+      monitoredChapterCount -
+      (specials?.statistics?.monitoredChapterCount ?? 0);
 
     const totalCount =
-      totalEpisodeCount - (specials?.statistics?.totalEpisodeCount ?? 0);
+      totalChapterCount - (specials?.statistics?.totalChapterCount ?? 0);
 
-    let episodesMonitoredStatus = 'partial';
+    let worksMonitoredStatus = 'partial';
 
     if (monitoredCount === 0) {
-      episodesMonitoredStatus = 'none';
+      worksMonitoredStatus = 'none';
     } else if (totalCount - monitoredCount === 0) {
-      episodesMonitoredStatus = 'all';
+      worksMonitoredStatus = 'all';
     }
 
-    return predicate(episodesMonitoredStatus, filterValue);
+    return predicate(worksMonitoredStatus, filterValue);
   },
 } as const;
 
@@ -406,7 +398,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.SERIES_STATUS,
   },
   {
-    name: 'seriesType',
+    name: 'ordering',
     label: () => translate('Type'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.SERIES_TYPES,
@@ -445,13 +437,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'nextAiring',
+    name: 'nextReleasing',
     label: () => translate('NextAiring'),
     type: filterBuilderTypes.DATE,
     valueType: filterBuilderValueTypes.DATE,
   },
   {
-    name: 'previousAiring',
+    name: 'previousReleasing',
     label: () => translate('PreviousAiring'),
     type: filterBuilderTypes.DATE,
     valueType: filterBuilderValueTypes.DATE,
@@ -463,12 +455,12 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.DATE,
   },
   {
-    name: 'seasonCount',
+    name: 'volumeCount',
     label: () => translate('SeasonCount'),
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'episodeProgress',
+    name: 'workProgress',
     label: () => translate('EpisodeProgress'),
     type: filterBuilderTypes.NUMBER,
   },
@@ -489,7 +481,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.BYTES,
   },
   {
-    name: 'averageSizePerEpisode',
+    name: 'averageSizePerWork',
     label: () => translate('AverageSizePerEpisode'),
     type: filterBuilderTypes.NUMBER,
     valueType: filterBuilderValueTypes.BYTES,
@@ -550,7 +542,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.RELEASE_TYPES,
   },
   {
-    name: 'episodeFileQualities',
+    name: 'workFileQualities',
     label: () => translate('EpisodeFileQualities'),
     type: filterBuilderTypes.ARRAY,
     valueType: filterBuilderValueTypes.QUALITY,
@@ -566,7 +558,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'certification',
+    name: 'contentRating',
     label: () => translate('Certification'),
     type: filterBuilderTypes.EXACT,
   },
@@ -582,19 +574,19 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     type: filterBuilderTypes.EXACT,
   },
   {
-    name: 'hasMissingSeason',
+    name: 'hasMissingVolume',
     label: () => translate('HasMissingSeason'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'seasonsMonitoredStatus',
+    name: 'volumesMonitoredStatus',
     label: () => translate('SeasonsMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
   },
   {
-    name: 'episodesMonitoredStatus',
+    name: 'worksMonitoredStatus',
     label: () => translate('EpisodesMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
@@ -708,8 +700,8 @@ interface SaveSeriesPayload extends Partial<Series> {
   id: number;
 }
 
-interface SaveSeriesRequest extends Omit<SaveSeriesPayload, 'seasons'> {
-  seasons?: Omit<Season, 'statistics'>[];
+interface SaveSeriesRequest extends Omit<SaveSeriesPayload, 'volumes'> {
+  volumes?: Omit<Volume, 'statistics'>[];
 }
 
 interface DeleteSeriesPayload {
@@ -721,8 +713,8 @@ interface ToggleSeriesMonitoredPayload {
   monitored: boolean;
 }
 
-interface ToggleSeasonMonitoredPayload {
-  seasonNumber: number;
+interface ToggleVolumeMonitoredPayload {
+  volumeNumber: number;
   monitored: boolean;
 }
 
@@ -730,8 +722,8 @@ interface UpdateSeriesMonitorPayload {
   series: {
     id: number;
     monitored?: boolean;
-    seasons?: {
-      seasonNumber: number;
+    volumes?: {
+      volumeNumber: number;
       monitored: boolean;
     }[];
   }[];
@@ -750,8 +742,8 @@ interface SaveSeriesEditorPayload {
   seriesIds: number[];
   monitored?: boolean;
   qualityProfileId?: number;
-  seriesType?: string;
-  seasonFolder?: boolean;
+  ordering?: string;
+  volumeFolder?: boolean;
   rootFolderPath?: string;
   tags?: number[];
   applyTags?: string;
@@ -798,8 +790,8 @@ export const useSaveSeries = () => {
       {
         alternateTitles,
         images,
-        seasons,
-        seasonTypes,
+        volumes,
+        volumeTypes,
         statistics,
         translations,
         ...payload
@@ -809,7 +801,7 @@ export const useSaveSeries = () => {
       mutate({
         data: {
           ...payload,
-          seasons: seasons?.map(({ statistics, ...season }) => season),
+          volumes: volumes?.map(({ statistics, ...volume }) => volume),
         },
         moveFiles,
       });
@@ -894,14 +886,14 @@ export const useToggleSeriesMonitored = (seriesId: number) => {
   };
 };
 
-export const useToggleSeasonMonitored = (seriesId: number) => {
+export const useToggleVolumeMonitored = (seriesId: number) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
     Series,
-    ToggleSeasonMonitoredPayload
+    ToggleVolumeMonitoredPayload
   >({
-    path: `/series/${seriesId}/season`,
+    path: `/series/${seriesId}/volume`,
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedSeries) => {
@@ -914,19 +906,19 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
             if (series.id === updatedSeries.id) {
               return {
                 ...series,
-                seasons: series.seasons.map((season) => {
-                  const updatedSeason = updatedSeries.seasons.find(
-                    (s) => s.seasonNumber === season.seasonNumber
+                volumes: series.volumes.map((volume) => {
+                  const updatedVolume = updatedSeries.volumes.find(
+                    (s) => s.volumeNumber === volume.volumeNumber
                   );
 
-                  if (updatedSeason) {
+                  if (updatedVolume) {
                     return {
-                      ...season,
-                      ...updatedSeason,
+                      ...volume,
+                      ...updatedVolume,
                     };
                   }
 
-                  return season;
+                  return volume;
                 }),
               };
             }
@@ -939,29 +931,27 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
   });
 
   return {
-    toggleSeasonMonitored: mutate,
-    isTogglingSeasonMonitored: isPending,
-    toggleSeasonMonitoredError: error,
+    toggleVolumeMonitored: mutate,
+    isTogglingVolumeMonitored: isPending,
+    toggleVolumeMonitoredError: error,
   };
 };
 
-export const useUpdateSeriesMonitor = (
-  shouldFetchEpisodesAfterUpdate = false
-) => {
+export const useUpdateSeriesMonitor = (shouldFetchWorksAfterUpdate = false) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
     void,
     UpdateSeriesMonitorPayload
   >({
-    path: '/seasonPass',
+    path: '/volumePass',
     method: 'POST',
     mutationOptions: {
       onSuccess: (_, variables) => {
-        if (shouldFetchEpisodesAfterUpdate) {
+        if (shouldFetchWorksAfterUpdate) {
           variables.series.forEach((s) => {
             queryClient.invalidateQueries({
-              queryKey: ['/episode', { seriesId: s.id }],
+              queryKey: ['/work', { seriesId: s.id }],
             });
           });
         }
@@ -983,19 +973,19 @@ export const useUpdateSeriesMonitor = (
             return {
               ...series,
               monitored: updatedSeries.monitored ?? series.monitored,
-              seasons: series.seasons.map((season) => {
-                const updatedSeason = updatedSeries.seasons?.find(
-                  (s) => s.seasonNumber === season.seasonNumber
+              volumes: series.volumes.map((volume) => {
+                const updatedVolume = updatedSeries.volumes?.find(
+                  (s) => s.volumeNumber === volume.volumeNumber
                 );
 
-                if (updatedSeason) {
+                if (updatedVolume) {
                   return {
-                    ...season,
-                    monitored: updatedSeason.monitored,
+                    ...volume,
+                    monitored: updatedVolume.monitored,
                   };
                 }
 
-                return season;
+                return volume;
               }),
             };
           });

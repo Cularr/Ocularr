@@ -7,8 +7,8 @@ import React, {
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Queue from 'typings/Queue';
 
-interface EpisodeDetails {
-  episodeIds: number[];
+interface WorkDetails {
+  workIds: number[];
 }
 
 interface SeriesDetails {
@@ -19,7 +19,7 @@ interface AllDetails {
   all: boolean;
 }
 
-type QueueDetailsFilter = AllDetails | EpisodeDetails | SeriesDetails;
+type QueueDetailsFilter = AllDetails | WorkDetails | SeriesDetails;
 
 const QueueDetailsContext = createContext<ReadonlyArray<Queue> | undefined>(
   undefined
@@ -48,10 +48,10 @@ export default function QueueDetailsProvider({
   );
 }
 
-export function EpisodeQueueDetailsProvider({
-  episodeIds,
+export function WorkQueueDetailsProvider({
+  workIds,
   children,
-}: PropsWithChildren<EpisodeDetails>) {
+}: PropsWithChildren<WorkDetails>) {
   const hasQueueDetails = useContext(HasQueueDetailsContext);
 
   if (hasQueueDetails) {
@@ -59,9 +59,7 @@ export function EpisodeQueueDetailsProvider({
   }
 
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      {children}
-    </QueueDetailsProvider>
+    <QueueDetailsProvider workIds={workIds}>{children}</QueueDetailsProvider>
   );
 }
 
@@ -69,15 +67,15 @@ export function useIsQueueDetailsLoaded() {
   return useContext(QueueDetailsContext) !== undefined;
 }
 
-export function useQueueItemForEpisode(episodeId: number) {
+export function useQueueItemForWork(workId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
-    return queue?.find((item) => item.episodeIds?.includes(episodeId));
-  }, [episodeId, queue]);
+    return queue?.find((item) => item.workIds?.includes(workId));
+  }, [workId, queue]);
 }
 
-export function useIsDownloadingEpisodes(episodeIds: number[]) {
+export function useIsDownloadingWorks(workIds: number[]) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
@@ -85,26 +83,24 @@ export function useIsDownloadingEpisodes(episodeIds: number[]) {
       return false;
     }
 
-    return queue.some((item) =>
-      item.episodeIds?.some((e) => episodeIds.includes(e))
-    );
-  }, [episodeIds, queue]);
+    return queue.some((item) => item.workIds?.some((e) => workIds.includes(e)));
+  }, [workIds, queue]);
 }
 
 export interface SeriesQueueDetails {
   count: number;
-  episodesWithFiles: number;
+  worksWithFiles: number;
 }
 
 export function useQueueDetailsForSeries(
   seriesId: number,
-  seasonNumber?: number
+  volumeNumber?: number
 ) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo<SeriesQueueDetails>(() => {
     if (!queue) {
-      return { count: 0, episodesWithFiles: 0 };
+      return { count: 0, worksWithFiles: 0 };
     }
 
     return queue.reduce<SeriesQueueDetails>(
@@ -116,28 +112,28 @@ export function useQueueDetailsForSeries(
           return acc;
         }
 
-        if (seasonNumber != null) {
-          const season = item.seasons?.find(
-            (s) => s.seasonNumber === seasonNumber
+        if (volumeNumber != null) {
+          const volume = item.volumes?.find(
+            (s) => s.volumeNumber === volumeNumber
           );
 
-          acc.count += season?.episodeCount ?? 0;
-          acc.episodesWithFiles += season?.episodesWithFilesCount ?? 0;
+          acc.count += volume?.chapterCount ?? 0;
+          acc.worksWithFiles += volume?.chaptersWithFilesCount ?? 0;
 
           return acc;
         }
 
-        acc.count += item.episodeIds.length;
-        acc.episodesWithFiles += item.episodesWithFilesCount;
+        acc.count += item.workIds.length;
+        acc.worksWithFiles += item.chaptersWithFilesCount;
 
         return acc;
       },
       {
         count: 0,
-        episodesWithFiles: 0,
+        worksWithFiles: 0,
       }
     );
-  }, [seriesId, seasonNumber, queue]);
+  }, [seriesId, volumeNumber, queue]);
 }
 
 export const useQueueDetails = () => {

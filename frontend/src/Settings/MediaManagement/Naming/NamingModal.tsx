@@ -51,11 +51,11 @@ function withFootNotes(
 }
 
 interface TokenFlags {
-  season: boolean;
-  seasonTitle: boolean;
-  episode: boolean;
-  daily: boolean;
-  anime: boolean;
+  volume: boolean;
+  volumeTitle: boolean;
+  work: boolean;
+  chronological: boolean;
+  sequential: boolean;
   additional: boolean;
 }
 
@@ -118,56 +118,56 @@ const caseOptions: CaseInputOption[] = [
 const fileNameTokens = [
   {
     token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {Episode CleanTitle} {Quality Full}',
+      '{Series TitleYear} - S{volume:00}E{chapter:00} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - Episode Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - S01E01 - Work Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {Episode CleanTitle} {Quality Full}',
+      '{Series TitleYear} - {volume:0}x{chapter:00} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 1x01 - Episode Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - 1x01 - Work Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{Episode.CleanTitle}.{Quality.Full}',
-    example: "The.Series.Title's!.2010.S01E01.Episode.Title.WEBDL-1080p.Proper",
-  },
-];
-
-const fileNameDailyTokens = [
-  {
-    token:
-      '{Series TitleYear} - {Air-Date} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - 2013-10-30 - Episode Title WEBDL-1080p Proper",
-  },
-  {
-    token:
-      '{Series.CleanTitleYear}.{Air.Date}.{Episode.CleanTitle}.{Quality.Full}',
-    example:
-      "The.Series.Title's!.2010.2013.10.30.Episode.Title.WEBDL-1080p.Proper",
+      '{Series.CleanTitleYear}.S{volume:00}E{chapter:00}.{Chapter.CleanTitle}.{Quality.Full}',
+    example: "The.Series.Title's!.2010.S01E01.Work.Title.WEBDL-1080p.Proper",
   },
 ];
 
-const fileNameAnimeTokens = [
+const fileNameChronologicalTokens = [
   {
     token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
+      '{Series TitleYear} - {Release-Date} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - 001- Episode Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - 2013-10-30 - Work Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
+      '{Series.CleanTitleYear}.{Release.Date}.{Chapter.CleanTitle}.{Quality.Full}',
     example:
-      "The Series Title's! (2010) - 1x01 - 001 - Episode Title WEBDL-1080p Proper",
+      "The.Series.Title's!.2010.2013.10.30.Work.Title.WEBDL-1080p.Proper",
+  },
+];
+
+const fileNameSequentialTokens = [
+  {
+    token:
+      '{Series TitleYear} - S{volume:00}E{chapter:00} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
+    example:
+      "The Series Title's! (2010) - S01E01 - 001- Work Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{absolute:000}.{Episode.CleanTitle}.{Quality.Full}',
+      '{Series TitleYear} - {volume:0}x{chapter:00} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The.Series.Title's!.2010.S01E01.001.Episode.Title.WEBDL-1080p.Proper",
+      "The Series Title's! (2010) - 1x01 - 001 - Work Title WEBDL-1080p Proper",
+  },
+  {
+    token:
+      '{Series.CleanTitleYear}.S{volume:00}E{chapter:00}.{absolute:000}.{Chapter.CleanTitle}.{Quality.Full}',
+    example:
+      "The.Series.Title's!.2010.S01E01.001.Work.Title.WEBDL-1080p.Proper",
   },
 ];
 
@@ -234,29 +234,29 @@ const seriesTokens = [
 
 const seriesIdTokens = [
   { token: '{ImdbId}', example: 'tt12345' },
-  { token: '{TvdbId}', example: '12345' },
+  { token: '{ForeignSeriesId}', example: '12345' },
   { token: '{TmdbId}', example: '11223' },
   { token: '{TvMazeId}', example: '54321' },
 ];
 
-const seasonTokens = [
-  { token: '{season:0}', example: '1' },
-  { token: '{season:00}', example: '01' },
+const volumeTokens = [
+  { token: '{volume:0}', example: '1' },
+  { token: '{volume:00}', example: '01' },
 ];
 
-const seasonTitleTokens = [
-  { token: '{Season Title}', example: 'Part 1!' },
-  { token: '{Season CleanTitle}', example: 'Part 1' },
+const volumeTitleTokens = [
+  { token: '{Volume Title}', example: 'Part 1!' },
+  { token: '{Volume CleanTitle}', example: 'Part 1' },
 ];
 
-const episodeTokens = [
-  { token: '{episode:0}', example: '1' },
-  { token: '{episode:00}', example: '01' },
+const workTokens = [
+  { token: '{chapter:0}', example: '1' },
+  { token: '{chapter:00}', example: '01' },
 ];
 
-const airDateTokens = [
-  { token: '{Air-Date}', example: '2016-03-20' },
-  { token: '{Air Date}', example: '2016 03 20' },
+const releaseDateTokens = [
+  { token: '{Release-Date}', example: '2016-03-20' },
+  { token: '{Release Date}', example: '2016 03 20' },
 ];
 
 const absoluteTokens = [
@@ -265,9 +265,9 @@ const absoluteTokens = [
   { token: '{absolute:000}', example: '001' },
 ];
 
-const episodeTitleTokens = [
-  { token: '{Episode Title}', example: "Episode's Title", footNotes: '1' },
-  { token: '{Episode CleanTitle}', example: 'Episodes Title', footNotes: '1' },
+const chapterTitleTokens = [
+  { token: '{Chapter Title}', example: "Chapter's Title", footNotes: '1' },
+  { token: '{Chapter CleanTitle}', example: 'Chapters Title', footNotes: '1' },
 ];
 
 const qualityTokens = [
@@ -309,7 +309,9 @@ const otherTokens = [
   },
 ];
 
-const otherAnimeTokens = [{ token: '{Release Hash}', example: 'ABCDEFGH' }];
+const otherSequentialTokens = [
+  { token: '{Release Hash}', example: 'ABCDEFGH' },
+];
 
 const originalTokens = [
   {
@@ -323,24 +325,24 @@ const originalTokens = [
 ];
 
 function getNamingTokenGroups({
-  season,
-  seasonTitle,
-  episode,
-  daily,
-  anime,
+  volume,
+  volumeTitle,
+  work,
+  chronological,
+  sequential,
   additional,
 }: TokenFlags): TokenGroup[] {
   const groups: TokenGroup[] = [];
 
-  if (episode) {
+  if (work) {
     const presets: Token[] = [];
 
-    if (daily) {
-      presets.push(...fileNameDailyTokens);
+    if (chronological) {
+      presets.push(...fileNameChronologicalTokens);
     }
 
-    if (anime) {
-      presets.push(...fileNameAnimeTokens);
+    if (sequential) {
+      presets.push(...fileNameSequentialTokens);
     }
 
     presets.push(...fileNameTokens);
@@ -361,21 +363,21 @@ function getNamingTokenGroups({
 
   groups.push({ legend: translate('SeriesID'), tokens: seriesIdTokens });
 
-  if (season || seasonTitle) {
+  if (volume || volumeTitle) {
     groups.push({
       legend: translate('Season'),
       tokens: [
-        ...(season ? seasonTokens : []),
-        ...(seasonTitle ? seasonTitleTokens : []),
+        ...(volume ? volumeTokens : []),
+        ...(volumeTitle ? volumeTitleTokens : []),
       ],
     });
   }
 
-  if (episode) {
-    groups.push({ legend: translate('Episode'), tokens: episodeTokens });
-    groups.push({ legend: translate('AirDate'), tokens: airDateTokens });
+  if (work) {
+    groups.push({ legend: translate('Episode'), tokens: workTokens });
+    groups.push({ legend: translate('AirDate'), tokens: releaseDateTokens });
 
-    if (anime) {
+    if (sequential) {
       groups.push({
         legend: translate('AbsoluteEpisodeNumber'),
         tokens: absoluteTokens,
@@ -386,7 +388,7 @@ function getNamingTokenGroups({
   if (additional) {
     groups.push({
       legend: translate('EpisodeTitle'),
-      tokens: withFootNotes(episodeTitleTokens, {
+      tokens: withFootNotes(chapterTitleTokens, {
         1: translate('EpisodeTitleFootNote'),
       }),
     });
@@ -404,7 +406,7 @@ function getNamingTokenGroups({
     groups.push({
       legend: translate('Other'),
       tokens: withFootNotes(
-        anime ? [...otherTokens, ...otherAnimeTokens] : otherTokens,
+        sequential ? [...otherTokens, ...otherSequentialTokens] : otherTokens,
         {
           1: translate('ReleaseGroupFootNote'),
           2: translate('CustomFormatFootNote'),
@@ -425,18 +427,18 @@ function getNamingTokenGroups({
 export interface NamingModalOptions {
   name: keyof Pick<
     NamingSettingsModel,
-    | 'standardEpisodeFormat'
-    | 'dailyEpisodeFormat'
-    | 'animeEpisodeFormat'
+    | 'hierarchicalChapterFormat'
+    | 'chronologicalChapterFormat'
+    | 'sequentialChapterFormat'
     | 'seriesFolderFormat'
-    | 'seasonFolderFormat'
+    | 'volumeFolderFormat'
     | 'specialsFolderFormat'
   >;
-  season?: boolean;
-  seasonTitle?: boolean;
-  episode?: boolean;
-  daily?: boolean;
-  anime?: boolean;
+  volume?: boolean;
+  volumeTitle?: boolean;
+  work?: boolean;
+  chronological?: boolean;
+  sequential?: boolean;
   additional?: boolean;
 }
 
@@ -452,11 +454,11 @@ function NamingModal(props: NamingModalProps) {
     isOpen,
     name,
     value,
-    season = false,
-    seasonTitle = false,
-    episode = false,
-    daily = false,
-    anime = false,
+    volume = false,
+    volumeTitle = false,
+    work = false,
+    chronological = false,
+    sequential = false,
     additional = false,
     onInputChange,
     onModalClose,
@@ -520,11 +522,11 @@ function NamingModal(props: NamingModalProps) {
   );
 
   const tokenGroups = getNamingTokenGroups({
-    season,
-    seasonTitle,
-    episode,
-    daily,
-    anime,
+    volume,
+    volumeTitle,
+    work,
+    chronological,
+    sequential,
     additional,
   });
 
@@ -532,9 +534,7 @@ function NamingModal(props: NamingModalProps) {
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          {episode
-            ? translate('FileNameTokens')
-            : translate('FolderNameTokens')}
+          {work ? translate('FileNameTokens') : translate('FolderNameTokens')}
         </ModalHeader>
 
         <ModalBody>

@@ -41,20 +41,20 @@ function Statistics() {
       return [];
     }
 
-    const downloadedPercent = data.totalEpisodeCount
+    const downloadedPercent = data.totalChapterCount
       ? roundNumber(
-          (data.downloadedEpisodeCount / data.totalEpisodeCount) * 100
+          (data.downloadedChapterCount / data.totalChapterCount) * 100
         )
       : 0;
 
-    const wantedEpisodeCount =
-      data.downloadedEpisodeCount + data.missingEpisodeCount;
-    const completedPercent = wantedEpisodeCount
-      ? roundNumber((data.downloadedEpisodeCount / wantedEpisodeCount) * 100)
+    const wantedChapterCount =
+      data.downloadedChapterCount + data.missingChapterCount;
+    const completedPercent = wantedChapterCount
+      ? roundNumber((data.downloadedChapterCount / wantedChapterCount) * 100)
       : 0;
 
-    const averageSizePerEpisode = data.episodeFileCount
-      ? data.sizeOnDisk / data.episodeFileCount
+    const averageSizePerWork = data.workFileCount
+      ? data.sizeOnDisk / data.workFileCount
       : 0;
 
     return [
@@ -69,32 +69,32 @@ function Statistics() {
       },
       {
         label: translate('Seasons'),
-        value: data.seasonCount.toLocaleString(),
-        secondary: `${data.completedSeasonCount.toLocaleString()} ${translate(
+        value: data.volumeCount.toLocaleString(),
+        secondary: `${data.completedVolumeCount.toLocaleString()} ${translate(
           'Completed'
         )}`,
       },
       {
         label: translate('TotalEpisodes'),
-        value: data.totalEpisodeCount.toLocaleString(),
-        secondary: `${data.monitoredEpisodeCount.toLocaleString()} ${translate(
+        value: data.totalChapterCount.toLocaleString(),
+        secondary: `${data.monitoredChapterCount.toLocaleString()} ${translate(
           'Monitored'
         )}`,
       },
       {
         label: translate('EpisodeFiles'),
-        value: data.episodeFileCount.toLocaleString(),
+        value: data.workFileCount.toLocaleString(),
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
       {
         label: translate('MissingEpisodes'),
-        value: data.missingEpisodeCount.toLocaleString(),
+        value: data.missingChapterCount.toLocaleString(),
         secondary: `${completedPercent}% ${translate('Completed')}`,
       },
       {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
-        secondary: `${formatBytes(averageSizePerEpisode)} ${translate(
+        secondary: `${formatBytes(averageSizePerWork)} ${translate(
           'AverageSizePerEpisode'
         )}`,
       },
@@ -138,49 +138,49 @@ function Statistics() {
     return [
       {
         label: translate('Standard'),
-        value: data.standardSeriesCount,
+        value: data.hierarchicalSeriesCount,
         color: colors.bar,
       },
       {
         label: translate('Daily'),
-        value: data.dailySeriesCount,
+        value: data.chronologicalSeriesCount,
         color: colors.warningColor,
       },
       {
         label: translate('Anime'),
-        value: data.animeSeriesCount,
+        value: data.sequentialSeriesCount,
         color: colors.palette[4],
       },
     ];
   }, [colors, data]);
 
-  const episodeItems = useMemo<DoughnutChartItem[]>(() => {
+  const workItems = useMemo<DoughnutChartItem[]>(() => {
     if (!data) {
       return [];
     }
 
     const otherCount = Math.max(
       0,
-      data.totalEpisodeCount -
-        data.downloadedEpisodeCount -
-        data.missingEpisodeCount -
-        data.unairedEpisodeCount
+      data.totalChapterCount -
+        data.downloadedChapterCount -
+        data.missingChapterCount -
+        data.unreleasedChapterCount
     );
 
     return [
       {
         label: translate('Downloaded'),
-        value: data.downloadedEpisodeCount,
+        value: data.downloadedChapterCount,
         color: colors.successColor,
       },
       {
         label: translate('Missing'),
-        value: data.missingEpisodeCount,
+        value: data.missingChapterCount,
         color: colors.dangerColor,
       },
       {
         label: translate('Unaired'),
-        value: data.unairedEpisodeCount,
+        value: data.unreleasedChapterCount,
         color: colors.palette[6],
       },
       {
@@ -203,7 +203,7 @@ function Statistics() {
         tooltipLines: [
           `${translate(
             'EpisodeFiles'
-          )}: ${profile.episodeFileCount.toLocaleString()}`,
+          )}: ${profile.workFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
         ],
       };
@@ -218,7 +218,7 @@ function Statistics() {
     return data.qualityStatistics.map((quality) => {
       return {
         label: quality.quality.name,
-        value: quality.episodeFileCount,
+        value: quality.workFileCount,
         tooltipLines: [
           `${translate('SizeOnDisk')}: ${formatBytes(quality.sizeOnDisk)}`,
         ],
@@ -236,9 +236,7 @@ function Statistics() {
         label: tag.label,
         value: tag.seriesCount,
         tooltipLines: [
-          `${translate(
-            'EpisodeFiles'
-          )}: ${tag.episodeFileCount.toLocaleString()}`,
+          `${translate('EpisodeFiles')}: ${tag.workFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(tag.sizeOnDisk)}`,
         ],
       };
@@ -289,10 +287,7 @@ function Statistics() {
                 items={typeItems}
               />
 
-              <DoughnutChart
-                title={translate('Episodes')}
-                items={episodeItems}
-              />
+              <DoughnutChart title={translate('Episodes')} items={workItems} />
             </div>
 
             <div className={styles.charts}>

@@ -43,8 +43,8 @@ function ImportSeriesFooter() {
   const isLookingUpSeries = useLookupQueueHasItems();
   const { data: existingSeries = [] } = useSeries();
 
-  const existingTvdbIds = useMemo(() => {
-    return new Set(existingSeries.map((series) => series.tvdbId));
+  const existingForeignSeriesIds = useMemo(() => {
+    return new Set(existingSeries.map((series) => series.foreignSeriesId));
   }, [existingSeries]);
 
   const { setItemStates, unselectAll, useSelectedIds } =
@@ -54,8 +54,8 @@ function ImportSeriesFooter() {
   const { importSeries, isImporting, importError } = useImportSeries();
 
   const eligibility = useMemo(
-    () => getImportSeriesEligibility(items, existingTvdbIds),
-    [items, existingTvdbIds]
+    () => getImportSeriesEligibility(items, existingForeignSeriesIds),
+    [items, existingForeignSeriesIds]
   );
 
   const { importableIds } = useMemo(
@@ -69,7 +69,7 @@ function ImportSeriesFooter() {
   );
 
   const selectableCount = useMemo(() => {
-    let count = eligibility.duplicateIdsByTvdbId.size;
+    let count = eligibility.duplicateIdsByForeignSeriesId.size;
 
     eligibility.eligibilityById.forEach((status) => {
       if (status === 'ready') {
@@ -135,7 +135,7 @@ function ImportSeriesFooter() {
         const selectedIdSet = new Set(selectedIds);
         const duplicateChoiceIds = new Set<string>();
 
-        eligibility.duplicateIdsByTvdbId.forEach((ids) => {
+        eligibility.duplicateIdsByForeignSeriesId.forEach((ids) => {
           duplicateChoiceIds.add(
             ids.find((id) => selectedIdSet.has(id)) ?? ids[0]
           );
@@ -197,8 +197,8 @@ function ImportSeriesFooter() {
         language: defaultLanguage,
         monitor: defaults.monitor,
         qualityProfileId: defaults.qualityProfileId,
-        seasonFolder: defaults.seasonFolder,
-        seriesType: defaults.seriesType,
+        volumeFolder: defaults.volumeFolder,
+        ordering: defaults.ordering,
       });
     });
   }, [defaults, defaultLanguage, importableIds]);

@@ -1,14 +1,15 @@
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import Guid from 'typings/Guid';
 
 export type HistoryEventType =
   | 'grabbed'
   | 'seriesFolderImported'
   | 'downloadFolderImported'
   | 'downloadFailed'
-  | 'episodeFileDeleted'
-  | 'episodeFileRenamed'
+  | 'workFileDeleted'
+  | 'workFileRenamed'
   | 'downloadIgnored';
 
 export interface GrabbedHistoryData {
@@ -24,7 +25,7 @@ export interface GrabbedHistoryData {
   size: string;
   downloadUrl: string;
   guid: string;
-  tvdbId: string;
+  foreignSeriesId: Guid;
   tvRageId: string;
   protocol: string;
   customFormatScore?: string;
@@ -49,13 +50,13 @@ export interface DownloadFolderImportedHistory {
   size: string;
 }
 
-export interface EpisodeFileDeletedHistory {
+export interface WorkFileDeletedHistory {
   customFormatScore?: string;
   reason: 'Manual' | 'MissingFromDisk' | 'Upgrade';
   size: string;
 }
 
-export interface EpisodeFileRenamedHistory {
+export interface WorkFileRenamedHistory {
   sourcePath: string;
   sourceRelativePath: string;
   path: string;
@@ -70,12 +71,12 @@ export type HistoryData =
   | GrabbedHistoryData
   | DownloadFailedHistory
   | DownloadFolderImportedHistory
-  | EpisodeFileDeletedHistory
-  | EpisodeFileRenamedHistory
+  | WorkFileDeletedHistory
+  | WorkFileRenamedHistory
   | DownloadIgnoredHistory;
 
 export default interface History {
-  episodeId: number;
+  workId: number;
   seriesId: number;
   sourceTitle: string;
   languages: Language[];

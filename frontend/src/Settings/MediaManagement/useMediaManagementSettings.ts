@@ -8,7 +8,7 @@ import {
 export interface MediaManagementSettingsModel {
   createEmptySeriesFolders: boolean;
   deleteEmptyFolders: boolean;
-  episodeTitleRequired: string;
+  chapterTitleRequired: string;
   skipFreeSpaceCheckWhenGrabbing: boolean;
   skipFreeSpaceCheckWhenImporting: boolean;
   minimumFreeSpaceWhenImporting: number;
@@ -18,7 +18,7 @@ export interface MediaManagementSettingsModel {
   importExtraFiles: boolean;
   extraFileExtensions: string;
   userRejectedExtensions: string;
-  autoUnmonitorPreviouslyDownloadedEpisodes: boolean;
+  autoUnmonitorPreviouslyDownloadedChapters: boolean;
   downloadPropersAndRepacks: string;
   enableMediaInfo: boolean;
   rescanAfterRefresh: string;
@@ -29,8 +29,8 @@ export interface MediaManagementSettingsModel {
   recycleBin: string;
   recycleBinCleanupDays: number;
   allowFingerprinting: string;
-  seasonPackUpgrade: string;
-  seasonPackUpgradeThreshold: number;
+  volumePackUpgrade: string;
+  volumePackUpgradeThreshold: number;
 }
 
 const PATH = '/settings/mediamanagement';

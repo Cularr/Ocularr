@@ -8,7 +8,7 @@ import styles from './SeriesDetailsLinks.module.css';
 
 type SeriesDetailsLinksProps = Pick<
   Series,
-  'tvdbId' | 'tvMazeId' | 'imdbId' | 'tmdbId'
+  'foreignSeriesId' | 'tvMazeId' | 'imdbId' | 'tmdbId'
 >;
 
 interface SeriesDetailsLink {
@@ -18,16 +18,16 @@ interface SeriesDetailsLink {
 }
 
 function SeriesDetailsLinks(props: SeriesDetailsLinksProps) {
-  const { tvdbId, tvMazeId, imdbId, tmdbId } = props;
+  const { foreignSeriesId, tvMazeId, imdbId, tmdbId } = props;
 
   const links = useMemo(() => {
     const validLinks: SeriesDetailsLink[] = [];
 
-    if (tvdbId) {
+    if (foreignSeriesId) {
       validLinks.push({
-        externalId: tvdbId,
+        externalId: foreignSeriesId,
         name: 'The TVDB',
-        url: `https://www.thetvdb.com/?tab=series&id=${tvdbId}`,
+        url: `https://www.thetvdb.com/?tab=series&id=${foreignSeriesId}`,
       });
     }
 
@@ -68,7 +68,7 @@ function SeriesDetailsLinks(props: SeriesDetailsLinksProps) {
     return validLinks.sort(
       (a, b) => Number(!a.externalId) - Number(!b.externalId)
     );
-  }, [tvdbId, tvMazeId, imdbId, tmdbId]);
+  }, [foreignSeriesId, tvMazeId, imdbId, tmdbId]);
 
   return (
     <div className={styles.links}>

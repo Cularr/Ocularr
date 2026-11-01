@@ -39,19 +39,19 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
-          name: 'episode',
+          name: 'work',
           label: () => translate('EpisodeMaybePlural'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodes.title',
+          name: 'works.title',
           label: () => translate('EpisodeTitleMaybePlural'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodes.airDateUtc',
+          name: 'works.releaseDateUtc',
           label: () => translate('EpisodeAirDate'),
           isSortable: true,
           isVisible: false,
