@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Comic
         Series FindByPath(string path);
         void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
         List<Series> GetAllSeries();
+        List<Series> GetSeriesByStatus(SeriesStatusType status);
         Dictionary<int, Guid> AllSeriesForeignSeriesIds();
         Dictionary<int, string> GetAllSeriesPaths();
         Dictionary<int, List<int>> GetAllSeriesTags();
@@ -184,6 +185,11 @@ namespace NzbDrone.Core.Comic
         public List<Series> GetAllSeries()
         {
             return _seriesRepository.All().ToList();
+        }
+
+        public List<Series> GetSeriesByStatus(SeriesStatusType status)
+        {
+            return _seriesRepository.FindByStatus(status);
         }
 
         public Dictionary<int, Guid> AllSeriesForeignSeriesIds()
