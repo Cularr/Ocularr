@@ -38,7 +38,7 @@ namespace Ocularr.Api.V1.Calendar
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
             var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
-            var allSeries = _seriesService.GetAllSeries();
+            var seriesById = _seriesService.FindSeries(chapters.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Work>();
 
@@ -49,9 +49,7 @@ namespace Ocularr.Api.V1.Calendar
 
             foreach (var chapter in chapters)
             {
-                var series = allSeries.SingleOrDefault(s => s.Id == chapter.SeriesId);
-
-                if (series == null)
+                if (!seriesById.TryGetValue(chapter.SeriesId, out var series))
                 {
                     continue;
                 }
@@ -61,10 +59,11 @@ namespace Ocularr.Api.V1.Calendar
                     continue;
                 }
 
+                chapter.Series = series;
+
                 result.Add(chapter);
             }
 
-            var seriesById = allSeries.ToDictionary(s => s.Id);
             result = result.GroupBy(w => w.Id)
                            .Select(g => WorkOwner.PickOwner(g, seriesById))
                            .ToList();

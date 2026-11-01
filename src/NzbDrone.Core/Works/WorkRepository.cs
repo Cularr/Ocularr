@@ -240,6 +240,7 @@ namespace NzbDrone.Core.Works
         public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
             var builder = SeriesBuilder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
+                .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.InEdition == true);
 
             if (!includeSpecials)
@@ -250,7 +251,6 @@ namespace NzbDrone.Core.Works
             if (!includeUnmonitored)
             {
                 builder = builder.Where<Work>(w => w.Monitored == true)
-                    .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                     .Where<Series>(s => s.Monitored == true);
             }
 

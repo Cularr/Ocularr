@@ -40,7 +40,7 @@ public class CalendarFeedController : Controller
         }
 
         var chapters = _workService.WorksBetweenDates(start, end, unmonitored, includeSpecials);
-        var allSeries = _seriesService.GetAllSeries();
+        var seriesById = _seriesService.FindSeries(chapters.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
             ProductId = "-//ocularr.ink//Ocularr//EN"
@@ -50,7 +50,6 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        var seriesById = allSeries.ToDictionary(s => s.Id);
         var shown = chapters.Where(w => seriesById.ContainsKey(w.SeriesId))
                             .Where(w => parsedTags.Empty() || parsedTags.Any(seriesById[w.SeriesId].Tags.Contains))
                             .GroupBy(w => w.Id)
