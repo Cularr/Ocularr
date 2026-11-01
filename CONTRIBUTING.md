@@ -24,7 +24,7 @@ Setup guides, [FAQ](https://wiki.servarr.com/ocularr/faq), the more information 
 4. Start the Vite dev server to monitor your dev environment for any frontend changes using the `yarn start` command
 5. Build the project in Visual Studio, Setting startup project to `Ocularr.Console` and framework to `x86`
 6. Debug the project in Visual Studio
-7. Open http://localhost:8989
+7. Open http://localhost:8484
 
 ### Issues
 

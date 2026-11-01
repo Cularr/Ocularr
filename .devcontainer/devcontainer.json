@@ -10,7 +10,7 @@
       "nvmVersion": "latest"
     }
   },
-  "forwardPorts": [8989],
+  "forwardPorts": [8484],
   "customizations": {
     "vscode": {
       "extensions": ["esbenp.prettier-vscode"]
