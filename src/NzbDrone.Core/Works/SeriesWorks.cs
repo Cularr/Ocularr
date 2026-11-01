@@ -133,6 +133,11 @@ namespace NzbDrone.Core.Works
                 : GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
         }
 
+        public List<int> GetVolumeIds(IEnumerable<Work> works)
+        {
+            return works.SelectMany(GetVolumes).Select(v => v.Id).Distinct().ToList();
+        }
+
         public decimal? GetVolumeNumber(Work work, int? selectedCollectionId)
         {
             if (work.Kind == WorkKind.Volume)

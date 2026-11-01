@@ -419,5 +419,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Special Omnibus", _series).CollectedEdition.Should().BeTrue();
         }
+
+        [Test]
+        public void should_load_series_works_when_mapping_known_work_ids()
+        {
+            var seriesWorks = new SeriesWorks();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(_series.Id))
+                  .Returns(seriesWorks);
+
+            Subject.Map(_parsedWorkInfo, _series.Id, _chapters.Select(c => c.Id)).SeriesWorks.Should().BeSameAs(seriesWorks);
+        }
     }
 }
