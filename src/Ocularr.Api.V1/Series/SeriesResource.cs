@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
@@ -86,7 +85,7 @@ public static class SeriesResourceMapper
             Publishers = model.Publishers?.Select(p => p.ToResource()).ToList() ?? new List<SeriesPublisherResource>(),
             Creators = model.Creators?.Select(c => new CreatorResource { Name = c.Name, Roles = c.Roles }).ToList() ?? new List<CreatorResource>(),
             ReleaseSchedule = model.ReleaseSchedule,
-            Images = model.Images.JsonClone(),
+            Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Language = model.Language ?? Language.English,
             Translations = model.Translations.ToResource(),
             Year = model.Year,
