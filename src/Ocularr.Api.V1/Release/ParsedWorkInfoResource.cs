@@ -14,6 +14,7 @@ public class ParsedWorkInfoResource
     public string? SeriesTitle { get; set; }
     public decimal[] ChapterNumbers { get; set; } = [];
     public decimal[] AbsoluteChapterNumbers { get; set; } = [];
+    public decimal[] PackChapterNumbers { get; set; } = [];
     public bool IsDaily { get; set; }
     public bool IsAbsoluteNumbering { get; set; }
     public bool IsPossibleSpecialChapter { get; set; }
@@ -36,6 +37,7 @@ public static class ParsedWorkInfoResourceMapper
         SeriesTitle = parsedWorkInfo.SeriesTitle,
         ChapterNumbers = parsedWorkInfo.ChapterNumbers,
         AbsoluteChapterNumbers = parsedWorkInfo.AbsoluteChapterNumbers,
+        PackChapterNumbers = parsedWorkInfo.PackChapterNumbers,
         IsDaily = parsedWorkInfo.IsDaily,
         IsAbsoluteNumbering = parsedWorkInfo.IsAbsoluteNumbering,
         IsPossibleSpecialChapter = parsedWorkInfo.IsPossibleSpecialChapter,
