@@ -19,7 +19,7 @@ namespace NzbDrone.Api.Test.Calendar
         public void Setup()
         {
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetAllSeries())
+                  .Setup(s => s.FindSeries(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<NzbDrone.Core.Comic.Series>
                   {
                       new() { Id = 2, SeriesType = SeriesType.Magazine, Tags = new HashSet<int> { 5 } },

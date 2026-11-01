@@ -23,7 +23,7 @@ namespace NzbDrone.Api.Test.Calendar
             _series = new NzbDrone.Core.Comic.Series { Id = 1, Title = "Chainsaw Man", Tags = new HashSet<int>(), Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetAllSeries())
+                  .Setup(s => s.FindSeries(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<NzbDrone.Core.Comic.Series> { _series });
         }
 
@@ -94,7 +94,7 @@ namespace NzbDrone.Api.Test.Calendar
             var magazine = new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Shonen Jump", SeriesType = SeriesType.Magazine, Tags = new HashSet<int> { 5 }, Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetAllSeries())
+                  .Setup(s => s.FindSeries(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<NzbDrone.Core.Comic.Series> { magazine, _series });
 
             Mocker.GetMock<ITagService>()

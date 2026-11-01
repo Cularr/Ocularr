@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Comic
     {
         Series GetSeries(int seriesId);
         List<Series> GetSeries(IEnumerable<int> seriesIds);
+        List<Series> FindSeries(IEnumerable<int> seriesIds);
         Series AddSeries(Series newSeries);
         List<Series> AddSeries(List<Series> newSeries);
         Series FindByForeignSeriesId(Guid foreignSeriesId);
@@ -78,6 +79,11 @@ namespace NzbDrone.Core.Comic
         public List<Series> GetSeries(IEnumerable<int> seriesIds)
         {
             return _seriesRepository.Get(seriesIds).ToList();
+        }
+
+        public List<Series> FindSeries(IEnumerable<int> seriesIds)
+        {
+            return _seriesRepository.FindByIds(seriesIds.ToList());
         }
 
         public Series AddSeries(Series newSeries)

@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Comic
         List<Series> FindByTitleInexact(string cleanTitle);
         Series FindByForeignSeriesId(Guid foreignSeriesId);
         Series FindByPath(string path);
+        List<Series> FindByIds(List<int> ids);
         Dictionary<int, Guid> AllSeriesForeignSeriesIds();
         Dictionary<int, string> AllSeriesPaths();
         Dictionary<int, List<int>> AllSeriesTags();
@@ -73,6 +74,11 @@ namespace NzbDrone.Core.Comic
         {
             return Query(s => s.Path == path)
                         .FirstOrDefault();
+        }
+
+        public List<Series> FindByIds(List<int> ids)
+        {
+            return Query(s => ids.Contains(s.Id));
         }
 
         public Dictionary<int, Guid> AllSeriesForeignSeriesIds()
