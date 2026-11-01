@@ -100,7 +100,7 @@ function SignalRListener() {
       return;
     }
 
-    if (version < 5) {
+    if (version < 1) {
       return;
     }
 
