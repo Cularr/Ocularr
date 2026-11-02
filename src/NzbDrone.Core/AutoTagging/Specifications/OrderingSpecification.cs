@@ -18,7 +18,7 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         private static readonly OrderingSpecificationValidator Validator = new OrderingSpecificationValidator();
 
         public override int Order => 2;
-        public override string ImplementationName => "Series Type";
+        public override string ImplementationName => "Ordering";
 
         [FieldDefinition(1, Label = "AutoTaggingSpecificationOrdering", Type = FieldType.Select, SelectOptions = typeof(Order))]
         public int Value { get; set; }
