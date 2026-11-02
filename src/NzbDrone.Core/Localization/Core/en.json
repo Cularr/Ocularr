@@ -476,6 +476,8 @@
   "DisabledForLocalAddresses": "Disabled for Local Addresses",
   "DisabledForLocalhost": "Disabled for Localhost",
   "Discord": "Discord",
+  "DiscordServarrNotice": "Not supported by the Servarr team: Ocularr is an independent fork. Ask there only general *arr questions, not about Ocularr problems.",
+  "Discussions": "Discussions",
   "DiskSpace": "Disk Space",
   "DoNotBlocklist": "Do not Blocklist",
   "DoNotBlocklistHint": "Remove without blocklisting",
