@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MetadataSource.Credits
     public interface ISourceCreditService
     {
         List<SourceCredit> All();
+        string IconFolder { get; }
         string GetIconPath(string code);
     }
 
@@ -50,6 +51,8 @@ namespace NzbDrone.Core.MetadataSource.Credits
             _logger = logger;
             _iconFolder = Path.Combine(appFolderInfo.GetAppDataPath(), "SourceIcons");
         }
+
+        public string IconFolder => _iconFolder;
 
         public List<SourceCredit> All()
         {

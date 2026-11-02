@@ -107,6 +107,12 @@ namespace Ocularr.Http.Extensions
             return NzbDrone.Common.Http.UserAgentParser.ParseSource(request.Headers["User-Agent"]);
         }
 
+        public static void SandboxUntrustedContent(this IHeaderDictionary headers)
+        {
+            headers["X-Content-Type-Options"] = "nosniff";
+            headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+        }
+
         public static void DisableCache(this IHeaderDictionary headers)
         {
             headers.Remove("Last-Modified");

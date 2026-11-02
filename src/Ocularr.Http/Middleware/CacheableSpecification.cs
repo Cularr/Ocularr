@@ -42,7 +42,8 @@ namespace Ocularr.Http.Middleware
             }
 
             // This will be cached when the query has a key for `h`, if not we don't want to cache it.
-            if (request.Path.StartsWithSegments("/MediaCover", StringComparison.CurrentCultureIgnoreCase))
+            if (request.Path.StartsWithSegments("/MediaCover", StringComparison.CurrentCultureIgnoreCase) ||
+                request.Path.StartsWithSegments("/SourceIcons", StringComparison.CurrentCultureIgnoreCase))
             {
                 return false;
             }

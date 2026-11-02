@@ -47,6 +47,7 @@ namespace Ocularr.Http.Frontend.Mappers
 
             return !resourceUrl.StartsWith("/content") &&
                    !resourceUrl.StartsWith("/mediacover") &&
+                   !resourceUrl.StartsWith("/sourceicons") &&
                    !resourceUrl.Contains('.') &&
                    !resourceUrl.StartsWith("/login") &&
                    !resourceUrl.StartsWith("/logout");

@@ -31,7 +31,8 @@ namespace Ocularr.Http.Frontend.Mappers
             resourceUrl = resourceUrl.ToLowerInvariant();
 
             if (resourceUrl.StartsWith("/content/manifest") ||
-                resourceUrl.StartsWith("/content/browserconfig"))
+                resourceUrl.StartsWith("/content/browserconfig") ||
+                resourceUrl.StartsWith("/sourceicons/"))
             {
                 return false;
             }
