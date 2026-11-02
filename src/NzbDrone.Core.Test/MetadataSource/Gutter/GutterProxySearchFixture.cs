@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [TestCase("On the Way to Meet Mom", "On the Way to Meet Mom")]
-        [TestCase("FULL METAL ALCHEMIST", "FULL METAL ALCHEMIST")]
+        [TestCase("FULL METAL ALCHEMIST", "FULLMETAL ALCHEMIST")]
         [TestCase("Slam Dunk", "Slam Dunk")]
         [TestCase("Yotsuba&!", "Yotsuba&!")]
         [TestCase("よつばと！", "Yotsuba&!")]
