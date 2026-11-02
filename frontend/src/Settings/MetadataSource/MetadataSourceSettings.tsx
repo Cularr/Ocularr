@@ -14,7 +14,7 @@ import { inputTypes, kinds } from 'Helpers/Props';
 import settingsStyles from 'Settings/Settings.module.css';
 import SettingsPage from 'Settings/SettingsPage';
 import translate from 'Utilities/String/translate';
-import TheTvdb from './TheTvdb';
+import MetadataSources from './MetadataSources';
 import {
   MetadataSourceSettingsModel,
   useManageMetadataSourceSettings,
@@ -95,8 +95,8 @@ function MetadataSourceSettings() {
             </Form>
           ) : null}
 
-          <FieldSet legend={translate('Source')}>
-            <TheTvdb />
+          <FieldSet legend={translate('Sources')}>
+            <MetadataSources />
           </FieldSet>
         </div>
       </PageContentBody>

@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource.Credits;
 using NzbDrone.Test.Common;
 using Ocularr.Api.V1.SourceCredits;
+using Ocularr.Http.Frontend.Mappers;
 
 namespace NzbDrone.Api.Test.SourceCredits
 {
@@ -32,6 +33,10 @@ namespace NzbDrone.Api.Test.SourceCredits
                   });
 
             Mocker.GetMock<ISourceCreditService>().Setup(s => s.GetIconPath("mangadex")).Returns(_icon);
+
+            Mocker.GetMock<ICacheBreakerProvider>()
+                  .Setup(s => s.AddCacheBreakerToPath(It.IsAny<string>()))
+                  .Returns<string>(p => p + "?h=hash");
         }
 
         [Test]
@@ -41,29 +46,9 @@ namespace NzbDrone.Api.Test.SourceCredits
 
             resources.Should().BeEquivalentTo(new[]
             {
-                new { Code = "mangadex", Title = "MangaDex", Text = "Uses data from [MangaDex](https://mangadex.org).", IconUrl = "/ocularr/api/v1/sourcecredit/mangadex/icon" },
+                new { Code = "mangadex", Title = "MangaDex", Text = "Uses data from [MangaDex](https://mangadex.org).", IconUrl = "/ocularr/SourceIcons/mangadex?h=hash" },
                 new { Code = "opentome", Title = "OpenTome", Text = "Data from OpenTome.", IconUrl = (string)null }
             });
-        }
-
-        [Test]
-        public void should_serve_icon_without_running_scripts()
-        {
-            var result = Subject.GetIcon("mangadex").Result;
-
-            var file = result.Should().BeOfType<PhysicalFileHttpResult>().Subject;
-            file.FileName.Should().Be(_icon);
-            file.ContentType.Should().Be("image/svg+xml");
-
-            var headers = Subject.Response.Headers;
-            headers["X-Content-Type-Options"].ToString().Should().Be("nosniff");
-            headers["Content-Security-Policy"].ToString().Should().Be("default-src 'none'; style-src 'unsafe-inline'; sandbox");
-        }
-
-        [Test]
-        public void should_not_find_missing_icon()
-        {
-            Subject.GetIcon("opentome").Result.Should().BeOfType<NotFound>();
         }
     }
 }

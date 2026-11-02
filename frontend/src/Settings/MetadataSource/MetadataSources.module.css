@@ -1,0 +1,17 @@
+.container {
+  display: flex;
+}
+
+.icon {
+  flex: 0 0 96px;
+}
+
+.info {
+  margin-left: 30px;
+}
+
+.image {
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+}
