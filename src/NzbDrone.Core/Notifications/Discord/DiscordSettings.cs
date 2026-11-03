@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 (int)DiscordGrabFieldType.Size,
                 (int)DiscordGrabFieldType.Links,
                 (int)DiscordGrabFieldType.Release,
-                (int)DiscordGrabFieldType.Poster,
+                (int)DiscordGrabFieldType.Cover,
                 (int)DiscordGrabFieldType.Fanart,
                 (int)DiscordGrabFieldType.Indexer,
                 (int)DiscordGrabFieldType.CustomFormats,
@@ -40,14 +40,14 @@ namespace NzbDrone.Core.Notifications.Discord
                 (int)DiscordImportFieldType.Rating,
                 (int)DiscordImportFieldType.Genres,
                 (int)DiscordImportFieldType.Quality,
-                (int)DiscordImportFieldType.Codecs,
+                (int)DiscordImportFieldType.Format,
                 (int)DiscordImportFieldType.Group,
                 (int)DiscordImportFieldType.Size,
                 (int)DiscordImportFieldType.Languages,
-                (int)DiscordImportFieldType.Subtitles,
+                (int)DiscordImportFieldType.Pages,
                 (int)DiscordImportFieldType.Links,
                 (int)DiscordImportFieldType.Release,
-                (int)DiscordImportFieldType.Poster,
+                (int)DiscordImportFieldType.Cover,
                 (int)DiscordImportFieldType.Fanart
             };
             ManualInteractionFields = new[]
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 (int)DiscordManualInteractionFieldType.Size,
                 (int)DiscordManualInteractionFieldType.Links,
                 (int)DiscordManualInteractionFieldType.DownloadTitle,
-                (int)DiscordManualInteractionFieldType.Poster,
+                (int)DiscordManualInteractionFieldType.Cover,
                 (int)DiscordManualInteractionFieldType.Fanart
             };
         }
