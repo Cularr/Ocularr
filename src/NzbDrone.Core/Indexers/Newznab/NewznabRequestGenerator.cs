@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                 return capabilities.SupportedComicSearchParameters != null &&
                        capabilities.SupportedComicSearchParameters.Contains("volume") &&
-                       capabilities.SupportedComicSearchParameters.Contains("ep");
+                       capabilities.SupportedComicSearchParameters.Contains("ch");
             }
         }
 
@@ -228,14 +228,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddComicIdPageableRequests(pageableRequests,
                 categories,
                 searchCriteria,
-                $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
+                $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ch={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 categories,
                 searchCriteria,
-                $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
+                $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ch={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
 
             return pageableRequests;
         }
@@ -297,14 +297,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddComicIdPageableRequests(pageableRequests,
                 GetSearchCategories(searchCriteria),
                 searchCriteria,
-                $"&volume={searchCriteria.ReleaseDate:yyyy}&ep={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
+                $"&volume={searchCriteria.ReleaseDate:yyyy}&ch={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 GetSearchCategories(searchCriteria),
                 searchCriteria,
-                $"&volume={searchCriteria.ReleaseDate:yyyy}&ep={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
+                $"&volume={searchCriteria.ReleaseDate:yyyy}&ch={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
 
             return pageableRequests;
         }
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                     AddComicIdPageableRequests(pageableRequests,
                         categories,
                         searchCriteria,
-                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
+                        $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ch={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
                 }
 
                 var queryTitles = GetQueryTitles(searchCriteria);
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                         pageableRequests.Add(GetPagedRequests(MaxPages,
                             categories,
                             "tvsearch",
-                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ep={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
+                            $"&q={NewsnabifyTitle(queryTitle)}&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}&ch={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}"));
                     }
                 }
             }

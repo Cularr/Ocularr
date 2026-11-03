@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _capabilities = new NewznabCapabilities
             {
-                SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ep" }
+                SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ch" }
             };
 
             Mocker.GetMock<INewznabCapabilitiesProvider>()
@@ -252,10 +252,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages[0].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=04");
             pages[1].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=004");
-            pages[2].Url.FullUri.Should().Contain("gutterid=00000000-0000-0000-0000-000000000010&volume=5&ep=4");
+            pages[2].Url.FullUri.Should().Contain("gutterid=00000000-0000-0000-0000-000000000010&volume=5&ch=4");
             pages[3].Url.FullUri.Should().EndWith("q=Monkey%20Island+04");
             pages[4].Url.FullUri.Should().EndWith("q=Monkey%20Island+004");
-            pages[5].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ep=4");
+            pages[5].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ch=4");
         }
 
         [Test]
@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_search_by_bakaid_if_not_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ch" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
 
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_malid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "malid", "volume", "ch" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_anilistid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "anilistid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "anilistid", "volume", "ch" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -382,7 +382,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_search_by_mangaupdatesid_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "mangaupdatesid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "mangaupdatesid", "volume", "ch" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -395,7 +395,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_prefer_bakaid_over_malid_if_both_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ch" };
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
@@ -409,7 +409,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_aggregrated_id_search_if_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -424,7 +424,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_supported()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -439,7 +439,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_use_aggregrated_id_search_if_no_ids_are_known()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleChapterSearchCriteria.Series.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000");
@@ -458,7 +458,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_title()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "gutterid", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "gutterid", "malid", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -475,7 +475,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_url_encode_title()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "gutterid", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "title", "gutterid", "malid", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             _singleChapterSearchCriteria.SceneTitles[0] = "Elith & Little";
@@ -494,7 +494,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_fallback_to_q()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "malid", "volume", "ch" };
             _capabilities.SupportsAggregateIdSearch = true;
 
             var results = Subject.GetSearchRequests(_singleChapterSearchCriteria);
@@ -510,7 +510,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_encode_raw_title()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ch" };
             _capabilities.ComicTextSearchEngine = "raw";
             _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
@@ -527,7 +527,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_clean_title_and_encode()
         {
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ch" };
             _capabilities.ComicTextSearchEngine = "sphinx";
             _singleChapterSearchCriteria.SceneTitles[0] = "Edith & Little";
 
@@ -696,7 +696,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         public void should_not_probe_indexers_with_structured_chapter_search()
         {
             var criteria = GivenTitleProbe();
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "volume", "ch" };
 
             Subject.GetSearchRequests(criteria).GetAllTiers().Should().BeEmpty();
         }
@@ -705,7 +705,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         public void should_not_probe_indexers_that_search_by_id()
         {
             var criteria = GivenTitleProbe();
-            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ep" };
+            _capabilities.SupportedComicSearchParameters = new[] { "q", "gutterid", "volume", "ch" };
 
             Subject.GetSearchRequests(criteria).GetAllTiers().Should().BeEmpty();
         }

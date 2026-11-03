@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             var capsWithComicParams = _caps.Replace(
                 "<tv-search available=\"yes\"/>",
-                "<tv-search available=\"yes\" supportedParams=\"q,comicid,volume,ep\"/>");
+                "<tv-search available=\"yes\" supportedParams=\"q,comicid,volume,ch\"/>");
 
             GivenCapsResponse(capsWithComicParams);
 
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             caps.SupportedComicSearchParameters.Should().Contain("comicid");
             caps.SupportedComicSearchParameters.Should().Contain("volume");
-            caps.SupportedComicSearchParameters.Should().Contain("ep");
+            caps.SupportedComicSearchParameters.Should().Contain("ch");
         }
 
         [Test]
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             var capsWithMangaUpdates = _caps.Replace(
                 "<tv-search available=\"yes\"/>",
-                "<tv-search available=\"yes\" supportedParams=\"q,mangaupdatesid,volume,ep\"/>");
+                "<tv-search available=\"yes\" supportedParams=\"q,mangaupdatesid,volume,ch\"/>");
 
             GivenCapsResponse(capsWithMangaUpdates);
 
@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         {
             var capsWithParams = _caps.Replace(
                 "<tv-search available=\"yes\"/>",
-                "<tv-search available=\"yes\" supportedParams=\"q,foreignSeriesId,malid,volume,ep\"/>");
+                "<tv-search available=\"yes\" supportedParams=\"q,foreignSeriesId,malid,volume,ch\"/>");
 
             GivenCapsResponse(capsWithParams);
 
