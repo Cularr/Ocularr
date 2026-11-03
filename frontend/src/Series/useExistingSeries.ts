@@ -7,10 +7,10 @@ function useExistingSeries(foreignSeriesId: Guid | undefined) {
 
   return useMemo(() => {
     if (foreignSeriesId == null) {
-      return false;
+      return undefined;
     }
 
-    return series.some((s) => s.foreignSeriesId === foreignSeriesId);
+    return series.find((s) => s.foreignSeriesId === foreignSeriesId);
   }, [foreignSeriesId, series]);
 }
 
