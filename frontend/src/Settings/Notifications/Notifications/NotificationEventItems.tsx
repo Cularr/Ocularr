@@ -24,6 +24,7 @@ function NotificationEventItems({
     onUpgrade,
     onImportComplete,
     onRename,
+    onChapterRetag,
     onSeriesAdd,
     onSeriesDelete,
     onWorkFileDelete,
@@ -37,6 +38,7 @@ function NotificationEventItems({
     supportsOnUpgrade,
     supportsOnImportComplete,
     supportsOnRename,
+    supportsOnChapterRetag,
     supportsOnSeriesAdd,
     supportsOnSeriesDelete,
     supportsOnWorkFileDelete,
@@ -105,6 +107,16 @@ function NotificationEventItems({
               helpText={translate('OnRename')}
               isDisabled={!supportsOnRename.value}
               {...onRename}
+              onChange={onInputChange}
+            />
+          </div>
+
+          <div>
+            <CheckInput
+              name="onChapterRetag"
+              helpText={translate('OnChapterRetag')}
+              isDisabled={!supportsOnChapterRetag.value}
+              {...onChapterRetag}
               onChange={onInputChange}
             />
           </div>

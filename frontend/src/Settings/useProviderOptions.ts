@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import Field, { FieldSelectOption } from 'typings/Field';
-import fetchJson, { ApiError, urlBase } from 'Utilities/Fetch/fetchJson';
+import fetchJson, { ApiError } from 'Utilities/Fetch/fetchJson';
+import getQueryPath from 'Utilities/Fetch/getQueryPath';
 import { ModelBaseSetting } from 'Utilities/selectSettings';
 
 export interface ProviderOptions extends ModelBaseSetting {
@@ -74,7 +75,7 @@ export default function useProviderOptions({
           { options?: FieldSelectOption<unknown>[] },
           typeof flattenedData
         >({
-          path: `${urlBase}/api/v3/${provider}/action/${action}`,
+          path: getQueryPath(`/${provider}/action/${action}`),
           method: 'POST',
           body: flattenedData,
           headers: {

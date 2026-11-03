@@ -19,6 +19,7 @@ function Notification({
   onUpgrade,
   onImportComplete,
   onRename,
+  onChapterRetag,
   onSeriesAdd,
   onSeriesDelete,
   onWorkFileDelete,
@@ -32,6 +33,7 @@ function Notification({
   supportsOnUpgrade,
   supportsOnImportComplete,
   supportsOnRename,
+  supportsOnChapterRetag,
   supportsOnSeriesAdd,
   supportsOnSeriesDelete,
   supportsOnWorkFileDelete,
@@ -75,6 +77,7 @@ function Notification({
     onGrab ||
     onDownload ||
     onRename ||
+    onChapterRetag ||
     onImportComplete ||
     onHealthIssue ||
     onHealthRestored ||
@@ -123,6 +126,12 @@ function Notification({
         {supportsOnRename && onRename ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnRename')}
+          </Label>
+        ) : null}
+
+        {supportsOnChapterRetag && onChapterRetag ? (
+          <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
+            {translate('OnChapterRetag')}
           </Label>
         ) : null}
 

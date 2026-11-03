@@ -19,6 +19,7 @@ export interface NotificationModel extends Provider {
   onUpgrade: boolean;
   onImportComplete: boolean;
   onRename: boolean;
+  onChapterRetag: boolean;
   onSeriesAdd: boolean;
   onSeriesDelete: boolean;
   onWorkFileDelete: boolean;
@@ -33,6 +34,7 @@ export interface NotificationModel extends Provider {
   supportsOnUpgrade: boolean;
   supportsOnImportComplete: boolean;
   supportsOnRename: boolean;
+  supportsOnChapterRetag: boolean;
   supportsOnSeriesAdd: boolean;
   supportsOnSeriesDelete: boolean;
   supportsOnWorkFileDelete: boolean;
@@ -103,6 +105,7 @@ export const useManageConnection = (
           onUpgrade: schema.supportsOnUpgrade || false,
           onImportComplete: schema.supportsOnImportComplete || false,
           onRename: schema.supportsOnRename || false,
+          onChapterRetag: schema.supportsOnChapterRetag || false,
           onSeriesAdd: schema.supportsOnSeriesAdd || false,
           onSeriesDelete: schema.supportsOnSeriesDelete || false,
           onWorkFileDelete: schema.supportsOnWorkFileDelete || false,
