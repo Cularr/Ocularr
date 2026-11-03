@@ -3,8 +3,10 @@ import classNames from 'classnames';
 import React, { useCallback } from 'react';
 import CheckInput from 'Components/Form/CheckInput';
 import FormInput from 'Components/Form/FormInput';
-import Icon from 'Components/Icon';
-import { icons, inputTypes } from 'Helpers/Props';
+import SortableHandle, {
+  SortableHandleOption,
+} from 'Components/Sortable/SortableHandle';
+import { inputTypes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import { DelayProfileItem } from './useDelayProfiles';
@@ -12,7 +14,10 @@ import styles from './DownloadProtocolItem.module.css';
 
 interface DownloadProtocolItemProps extends DelayProfileItem {
   index: number;
+  isFirst: boolean;
+  isLast: boolean;
   onItemChange: (index: number, change: Partial<DelayProfileItem>) => void;
+  onMove: (index: number, offset: number) => void;
 }
 
 function DownloadProtocolItem({
@@ -21,7 +26,10 @@ function DownloadProtocolItem({
   name,
   allowed,
   delay,
+  isFirst,
+  isLast,
   onItemChange,
+  onMove,
 }: DownloadProtocolItemProps) {
   const { ref, handleRef, isDragging } = useSortable({ id: protocol, index });
 
@@ -38,6 +46,19 @@ function DownloadProtocolItem({
     },
     [index, onItemChange]
   );
+
+  const moveOptions: SortableHandleOption[] = [
+    {
+      isDisabled: isFirst,
+      label: translate('MoveItemUp', { item: name }),
+      onPress: () => onMove(index, -1),
+    },
+    {
+      isDisabled: isLast,
+      label: translate('MoveItemDown', { item: name }),
+      onPress: () => onMove(index, 1),
+    },
+  ];
 
   return (
     <div
@@ -76,9 +97,12 @@ function DownloadProtocolItem({
         onChange={handleDelayChange}
       />
 
-      <div ref={handleRef} className={styles.dragHandle}>
-        <Icon name={icons.REORDER} />
-      </div>
+      <SortableHandle
+        className={styles.dragHandle}
+        handleRef={handleRef}
+        label={name}
+        options={moveOptions}
+      />
     </div>
   );
 }
