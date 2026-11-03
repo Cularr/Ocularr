@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Indexers.Torznab
 
                 if (capabilities.SupportedComicSearchParameters != null &&
                     new[] { "q", "gutterid", "malid", "anilistid", "mangaupdatesid" }.Any(v => capabilities.SupportedComicSearchParameters.Contains(v)) &&
-                    new[] { "volume", "ep" }.All(v => capabilities.SupportedComicSearchParameters.Contains(v)))
+                    new[] { "volume", "ch" }.All(v => capabilities.SupportedComicSearchParameters.Contains(v)))
                 {
                     return null;
                 }
