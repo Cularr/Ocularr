@@ -1,12 +1,22 @@
 export enum QualitySource {
   Unknown = 'unknown',
-  Television = 'television',
-  TelevisionRaw = 'televisionRaw',
-  Web = 'web',
+  Cam = 'cam',
   WebRip = 'webRip',
-  DVD = 'dvd',
-  Bluray = 'bluray',
-  BlurayRaw = 'blurayRaw',
+  Scan = 'scan',
+  Retail = 'retail',
+  Hybrid = 'hybrid',
+  Digital = 'digital',
+  Master = 'master',
+}
+
+export enum ResolutionTier {
+  Unknown = 'unknown',
+  ELQ = 'elq',
+  LQ = 'lq',
+  MQ = 'mq',
+  HQ = 'hq',
+  UHQ = 'uhq',
+  Vector = 'vector',
 }
 
 export interface Revision {
@@ -18,8 +28,8 @@ export interface Revision {
 interface Quality {
   id: number;
   name: string;
-  resolution: number;
   source: QualitySource;
+  tier: ResolutionTier;
   minSize: number | null;
   maxSize: number | null;
   preferredSize: number | null;
