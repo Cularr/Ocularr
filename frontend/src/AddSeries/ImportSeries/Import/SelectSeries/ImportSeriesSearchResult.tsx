@@ -31,7 +31,7 @@ function ImportSeriesSearchResult({
   isHighlighted,
   onPress,
 }: ImportSeriesSearchResultProps) {
-  const isExistingSeries = useExistingSeries(foreignSeriesId);
+  const existingSeries = useExistingSeries(foreignSeriesId);
 
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +62,7 @@ function ImportSeriesSearchResult({
             title={title}
             year={year}
             publisher={publisher}
-            isExistingSeries={isExistingSeries}
+            isExistingSeries={!!existingSeries}
           />
         </Link>
       </div>

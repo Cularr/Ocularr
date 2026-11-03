@@ -80,7 +80,7 @@ function ImportSeriesSelectSeries({
     language: itemLanguage,
   } = importSeriesItem ?? {};
   const language = usePreferredMetadataLanguage();
-  const isExistingSeries = useExistingSeries(selectedSeries?.foreignSeriesId);
+  const existingSeries = useExistingSeries(selectedSeries?.foreignSeriesId);
 
   const [term, setTerm] = useState(name);
   const [editText, setEditText] = useState('');
@@ -270,7 +270,7 @@ function ImportSeriesSelectSeries({
   const hasWarning =
     !!error ||
     (isFetched && !selectedSeries) ||
-    (!!selectedSeries && isExistingSeries);
+    (!!selectedSeries && !!existingSeries);
 
   let warningTitle = translate('Existing');
 
