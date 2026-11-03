@@ -27,6 +27,15 @@ namespace NzbDrone.Core.Test.IndexerTests.Protocols
             public DownloadProtocol Protocol => DownloadProtocol.Unknown;
         }
 
+        private class WebTestProtocol : IDownloadProtocol
+        {
+            public static readonly DownloadProtocol WebSite = new("WebSite");
+
+            public DownloadProtocol Protocol => WebSite;
+
+            public DownloadProtocolKind Kind => DownloadProtocolKind.Web;
+        }
+
         private void GivenProtocols(params IDownloadProtocol[] protocols)
         {
             Mocker.SetConstant<IEnumerable<IDownloadProtocol>>(protocols);
@@ -47,6 +56,18 @@ namespace NzbDrone.Core.Test.IndexerTests.Protocols
 
             Subject.All().Should().Equal(DownloadProtocol.Usenet, DownloadProtocol.Torrent);
             ExceptionVerification.ExpectedErrors(2);
+        }
+
+        [Test]
+        public void should_report_declared_kinds_and_other_by_default()
+        {
+            GivenProtocols(new UsenetDownloadProtocol(), new TorrentDownloadProtocol(), new SuwayomiTestProtocol(), new WebTestProtocol());
+
+            Subject.GetKind(DownloadProtocol.Usenet).Should().Be(DownloadProtocolKind.Usenet);
+            Subject.GetKind(DownloadProtocol.Torrent).Should().Be(DownloadProtocolKind.Torrent);
+            Subject.GetKind(WebTestProtocol.WebSite).Should().Be(DownloadProtocolKind.Web);
+            Subject.GetKind(SuwayomiTestProtocol.Suwayomi).Should().Be(DownloadProtocolKind.Other);
+            Subject.GetKind(new DownloadProtocol("Missing")).Should().Be(DownloadProtocolKind.Other);
         }
     }
 }

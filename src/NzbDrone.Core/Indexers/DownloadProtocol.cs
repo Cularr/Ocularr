@@ -179,18 +179,33 @@ namespace NzbDrone.Core.Indexers
         }
     }
 
+    public enum DownloadProtocolKind
+    {
+        Usenet,
+        Torrent,
+        Web,
+        Bridge,
+        Other
+    }
+
     public interface IDownloadProtocol
     {
         DownloadProtocol Protocol { get; }
+
+        DownloadProtocolKind Kind => DownloadProtocolKind.Other;
     }
 
     public class UsenetDownloadProtocol : IDownloadProtocol
     {
         public DownloadProtocol Protocol => DownloadProtocol.Usenet;
+
+        public DownloadProtocolKind Kind => DownloadProtocolKind.Usenet;
     }
 
     public class TorrentDownloadProtocol : IDownloadProtocol
     {
         public DownloadProtocol Protocol => DownloadProtocol.Torrent;
+
+        public DownloadProtocolKind Kind => DownloadProtocolKind.Torrent;
     }
 }

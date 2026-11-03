@@ -22,16 +22,8 @@
   min-width: 80px;
 }
 
-.colProto {
-  flex: 0 0 180px;
-}
-
-.colUsenet {
-  flex: 0 0 120px;
-}
-
-.colTorrent {
-  flex: 0 0 120px;
+.colItems {
+  flex: 0 1 420px;
 }
 
 .colActions {

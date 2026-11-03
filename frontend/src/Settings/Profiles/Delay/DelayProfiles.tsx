@@ -84,11 +84,7 @@ function DelayProfiles() {
 
         <div className={styles.colScope}>{translate('Tags')}</div>
 
-        <div className={styles.colProto}>{translate('PreferredProtocol')}</div>
-
-        <div className={styles.colUsenet}>{translate('UsenetDelay')}</div>
-
-        <div className={styles.colTorrent}>{translate('TorrentDelay')}</div>
+        <div className={styles.colItems}>{translate('Protocols')}</div>
 
         <div className={styles.colActions} />
       </div>

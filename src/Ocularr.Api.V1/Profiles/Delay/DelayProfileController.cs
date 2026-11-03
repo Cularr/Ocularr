@@ -26,8 +26,6 @@ public class DelayProfileController : RestController<DelayProfileResource>
         SharedValidator.RuleFor(d => d.Tags).NotEmpty().When(d => d.Id != 1);
         SharedValidator.RuleFor(d => d.Tags).EmptyCollection<DelayProfileResource, int>().When(d => d.Id == 1);
         SharedValidator.RuleFor(d => d.Tags).SetValidator(tagInUseValidator);
-        SharedValidator.RuleFor(d => d.UsenetDelay).GreaterThanOrEqualTo(0);
-        SharedValidator.RuleFor(d => d.TorrentDelay).GreaterThanOrEqualTo(0);
         SharedValidator.RuleForEach(d => d.Items).ChildRules(item => item.RuleFor(i => i.Delay).GreaterThanOrEqualTo(0));
         SharedValidator.RuleFor(d => d.Items)
             .Must(items => items.Select(i => i.Protocol).Distinct().Count() == items.Count)
@@ -100,6 +98,18 @@ public class DelayProfileController : RestController<DelayProfileResource>
     public Ok<List<DelayProfileResource>> GetAll()
     {
         return TypedResults.Ok(_delayProfileService.All().ToResource());
+    }
+
+    [HttpGet("schema")]
+    [Produces("application/json")]
+    public Ok<DelayProfileResource> GetTemplates()
+    {
+        var profile = new DelayProfile
+        {
+            Items = _downloadProtocolService.All().Select(p => new DelayProfileProtocolItem { Protocol = p, Allowed = true }).ToList()
+        };
+
+        return TypedResults.Ok(profile.ToResource());
     }
 
     [HttpPut("reorder/{id:int}")]
