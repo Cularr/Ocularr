@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
             {
-                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber, searchCriteria.VolumeNumber);
+                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber);
             }
 
             return pageableRequests;
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
                     AddVolumeRequests(pageableRequests, searchTitle, searchCriteria.VolumeNumber);
                 }
 
-                AddTitleTier(pageableRequests, searchCriteria.SceneTitles);
+                AddTitleTier(pageableRequests, searchCriteria.SceneTitles, searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;
@@ -65,13 +65,13 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
             {
-                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber, searchCriteria.VolumeNumber);
+                AddChapterRequests(pageableRequests, searchTitle, searchCriteria.ChapterNumber);
             }
 
             return pageableRequests;
         }
 
-        private void AddChapterRequests(IndexerPageableRequestChain pageableRequests, string searchTitle, decimal chapterNumber, int volumeNumber)
+        private void AddChapterRequests(IndexerPageableRequestChain pageableRequests, string searchTitle, decimal chapterNumber)
         {
             if (chapterNumber > 0)
             {
@@ -81,11 +81,6 @@ namespace NzbDrone.Core.Indexers.Nyaa
                 {
                     pageableRequests.Add(GetPagedRequests($"{searchTitle}+{chapterNumber.ToString("00.##", CultureInfo.InvariantCulture)}"));
                 }
-            }
-
-            if (Settings.SequentialFormatSearch && volumeNumber > 0 && chapterNumber > 0 && chapterNumber % 1 == 0)
-            {
-                pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{volumeNumber:00}e{chapterNumber:00}"));
             }
         }
 
@@ -110,7 +105,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             if (searchCriteria.VolumeNumber > 0)
             {
-                AddTitleTier(pageableRequests, searchCriteria.SceneTitles.Except(searchCriteria.VolumeSceneTitles, StringComparer.InvariantCultureIgnoreCase));
+                AddTitleTier(pageableRequests, searchCriteria.SceneTitles.Except(searchCriteria.VolumeSceneTitles, StringComparer.InvariantCultureIgnoreCase), searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;
@@ -134,13 +129,14 @@ namespace NzbDrone.Core.Indexers.Nyaa
             pageableRequests.Add(GetPagedRequests($"{searchTitle}+vol+{volumeNumber:00}"));
         }
 
-        private void AddTitleTier(IndexerPageableRequestChain pageableRequests, IEnumerable<string> titles)
+        private void AddTitleTier(IndexerPageableRequestChain pageableRequests, IEnumerable<string> titles, int volumeNumber)
         {
             pageableRequests.AddTier();
 
             foreach (var searchTitle in titles.Select(PrepareQuery))
             {
                 pageableRequests.Add(GetPagedRequests(searchTitle));
+                pageableRequests.Add(GetPagedRequests($"{searchTitle}+{volumeNumber}"));
             }
         }
 

@@ -95,17 +95,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
-        public void should_also_use_standard_numbering_for_sequential_search()
+        public void should_not_offer_episode_format_search()
         {
-            Subject.Settings.SequentialFormatSearch = true;
-            var results = Subject.GetSearchRequests(_sequentialSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(3);
-            var pages = results.GetTier(0).Take(3).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("term=Naruto+Shippuuden+9");
-            pages[1].Url.FullUri.Should().Contain("term=Naruto+Shippuuden+09");
-            pages[2].Url.FullUri.Should().Contain("term=Naruto+Shippuuden+s01e09");
+            typeof(NyaaSettings).GetProperty("SequentialFormatSearch").Should().BeNull();
         }
 
         [Test]
@@ -123,20 +115,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_search_volume_title_alias_without_the_volume_number()
         {
-            Subject.Settings.SequentialFormatSearch = true;
-            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
-
-            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(1);
-            results.GetTier(0).First().First().Url.FullUri.Should().Contain("term=Naruto+Shippuuden");
-            results.GetTier(0).First().First().Url.FullUri.Should().NotContain("03");
-        }
-
-        [Test]
-        public void should_search_volume_title_alias_when_standard_format_search_is_disabled()
-        {
-            Subject.Settings.SequentialFormatSearch = false;
             _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
 
             var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
@@ -149,7 +127,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         [Test]
         public void should_only_search_the_volume_title_without_the_volume_number()
         {
-            Subject.Settings.SequentialFormatSearch = true;
             _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Naruto", "Naruto Shippuuden" };
             _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Naruto Shippuuden" };
 
@@ -169,7 +146,12 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
             var results = Subject.GetSearchRequests(_volumeSearchCriteria);
 
             results.Tiers.Should().Be(2);
-            results.GetTier(1).Single().Single().Url.FullUri.Should().EndWith("term=Naruto+Shippuuden");
+
+            var fallback = results.GetTier(1).Select(r => r.Single().Url.FullUri).ToList();
+
+            fallback.Should().HaveCount(2);
+            fallback[0].Should().EndWith("term=Naruto+Shippuuden");
+            fallback[1].Should().EndWith("term=Naruto+Shippuuden+1");
         }
     }
 }
