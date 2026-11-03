@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            pageableRequests.Add(GetRequest("latest-torrents", Settings.Categories.Concat(Settings.AnimeCategories), ""));
+            pageableRequests.Add(GetRequest("latest-torrents", Settings.Categories, ""));
 
             return pageableRequests;
         }
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
+            AddChapterRequests(pageableRequests, searchCriteria, searchCriteria.ChapterNumber);
 
             return pageableRequests;
         }
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&volume={searchCriteria.VolumeNumber}");
+            AddVolumeRequests(pageableRequests, searchCriteria, searchCriteria.VolumeNumber);
 
             return pageableRequests;
         }
@@ -53,12 +53,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume=0&chapter={searchCriteria.ChapterNumber.ToString("0.##", CultureInfo.InvariantCulture)}");
-            pageableRequests.AddTier();
-            foreach (var eps in searchCriteria.Works)
-            {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={eps.VolumeNumber}&chapter={eps.EffectiveNumber?.ToString("0.##", CultureInfo.InvariantCulture)}");
-            }
+            AddChapterRequests(pageableRequests, searchCriteria, searchCriteria.ChapterNumber);
 
             return pageableRequests;
         }
@@ -67,8 +62,7 @@ namespace NzbDrone.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            pageableRequests.AddTier();
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&volume={searchCriteria.VolumeNumber}");
+            AddVolumeRequests(pageableRequests, searchCriteria, searchCriteria.VolumeNumber);
 
             return pageableRequests;
         }
@@ -78,11 +72,37 @@ namespace NzbDrone.Core.Indexers.FileList
             return new IndexerPageableRequestChain();
         }
 
-        private void AddNameRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string searchType, IEnumerable<int> categories, string parameters)
+        private void AddChapterRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, decimal chapterNumber)
+        {
+            if (chapterNumber < 0)
+            {
+                return;
+            }
+
+            AddNameRequests(chain, searchCriteria, chapterNumber.ToString("0.##", CultureInfo.InvariantCulture));
+
+            if (chapterNumber < 10)
+            {
+                AddNameRequests(chain, searchCriteria, chapterNumber.ToString("00.##", CultureInfo.InvariantCulture));
+            }
+        }
+
+        private void AddVolumeRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, int volumeNumber)
+        {
+            if (volumeNumber <= 0)
+            {
+                return;
+            }
+
+            AddNameRequests(chain, searchCriteria, $"v{volumeNumber:00}");
+            AddNameRequests(chain, searchCriteria, $"vol {volumeNumber:00}");
+        }
+
+        private void AddNameRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string term)
         {
             foreach (var sceneTitle in searchCriteria.SceneTitles)
             {
-                chain.Add(GetRequest(searchType, categories, string.Format("&type=name&query={0}{1}", Uri.EscapeDataString(sceneTitle.Trim()), parameters)));
+                chain.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}", Uri.EscapeDataString($"{sceneTitle.Trim()} {term}"))));
             }
         }
 
