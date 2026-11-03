@@ -6,6 +6,9 @@ namespace Ocularr.Api.V1.Settings;
 public class MetadataSourceSettingsResource : RestResource
 {
     public int PreferredMetadataLanguage { get; set; }
+    public WriteComicTagsType WriteComicTags { get; set; }
+    public WriteComicTagsFormat WriteComicTagsFormat { get; set; }
+    public bool ScrubComicTags { get; set; }
 }
 
 public static class MetadataSourceSettingsResourceMapper
@@ -14,7 +17,10 @@ public static class MetadataSourceSettingsResourceMapper
     {
         return new MetadataSourceSettingsResource
         {
-            PreferredMetadataLanguage = model.PreferredMetadataLanguage
+            PreferredMetadataLanguage = model.PreferredMetadataLanguage,
+            WriteComicTags = model.WriteComicTags,
+            WriteComicTagsFormat = model.WriteComicTagsFormat,
+            ScrubComicTags = model.ScrubComicTags
         };
     }
 }

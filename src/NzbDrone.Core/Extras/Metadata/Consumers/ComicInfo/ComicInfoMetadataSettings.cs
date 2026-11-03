@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo
             ChapterMetadata = true;
         }
 
-        [FieldDefinition(0, Label = "MetadataSettingsChapterMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "<filename>.xml")]
+        [FieldDefinition(0, Label = "MetadataSettingsChapterMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "MetadataSettingsChapterMetadataHelpText")]
         public bool ChapterMetadata { get; set; }
 
         public bool IsValid => true;
