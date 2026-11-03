@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/react/sortable';
 import classNames from 'classnames';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Card from 'Components/Card';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
@@ -9,52 +9,24 @@ import ConfirmModal from 'Components/Modal/ConfirmModal';
 import TagList from 'Components/TagList';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Tag } from 'Tags/useTags';
-import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
+import DelayProfileItem from './DelayProfileItem';
 import EditDelayProfileModal from './EditDelayProfileModal';
-import { useDeleteDelayProfile } from './useDelayProfiles';
+import {
+  DelayProfileItem as DelayProfileItemType,
+  useDeleteDelayProfile,
+} from './useDelayProfiles';
 import styles from './DelayProfile.module.css';
-
-function getDelay(enabled: boolean, delay: number) {
-  if (!enabled) {
-    return '-';
-  }
-
-  if (!delay) {
-    return translate('NoDelay');
-  }
-
-  if (delay === 1) {
-    return translate('OneMinute');
-  }
-
-  // TODO: use better units of time than just minutes
-  return translate('DelayMinutes', { delay });
-}
 
 interface DelayProfileProps {
   id: number;
   index: number;
-  enableUsenet: boolean;
-  enableTorrent: boolean;
-  preferredProtocol: string;
-  usenetDelay: number;
-  torrentDelay: number;
+  items: DelayProfileItemType[];
   tags: number[];
   tagList: ReadonlyArray<Tag>;
 }
 
-function DelayProfile({
-  id,
-  index,
-  enableUsenet,
-  enableTorrent,
-  preferredProtocol,
-  usenetDelay,
-  torrentDelay,
-  tags,
-  tagList,
-}: DelayProfileProps) {
+function DelayProfile({ id, index, items, tags, tagList }: DelayProfileProps) {
   const { deleteDelayProfile } = useDeleteDelayProfile(id);
 
   const { ref, handleRef, isDragging } = useSortable({
@@ -68,18 +40,6 @@ function DelayProfile({
 
   const [isDeleteDelayProfileModalOpen, setIsDeleteDelayProfileModalOpen] =
     useState(false);
-
-  const preferred = useMemo(() => {
-    if (!enableUsenet) {
-      return translate('OnlyTorrent');
-    } else if (!enableTorrent) {
-      return translate('OnlyUsenet');
-    }
-
-    return translate('PreferProtocol', {
-      preferredProtocol: titleCase(preferredProtocol),
-    });
-  }, [preferredProtocol, enableUsenet, enableTorrent]);
 
   const handleEditDelayProfilePress = useCallback(() => {
     setIsEditDelayProfileModalOpen(true);
@@ -137,16 +97,10 @@ function DelayProfile({
           )}
         </div>
 
-        <div className={styles.colProto}>{preferred}</div>
-
-        <div className={styles.colUsenet}>
-          <span className={styles.colLabel}>{translate('UsenetDelay')}</span>
-          {getDelay(enableUsenet, usenetDelay)}
-        </div>
-
-        <div className={styles.colTorrent}>
-          <span className={styles.colLabel}>{translate('TorrentDelay')}</span>
-          {getDelay(enableTorrent, torrentDelay)}
+        <div className={styles.colItems}>
+          {items.map((item) => (
+            <DelayProfileItem key={item.protocol} {...item} />
+          ))}
         </div>
 
         <div className={styles.colActions}>

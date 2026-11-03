@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
-import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
 import Button from 'Components/Link/Button';
 import SpinnerErrorButton from 'Components/Link/SpinnerErrorButton';
+import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
@@ -17,35 +17,13 @@ import usePrevious from 'Helpers/Hooks/usePrevious';
 import { inputTypes, kinds } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import { DelayProfile, useManageDelayProfile } from './useDelayProfiles';
+import DownloadProtocolItems from './DownloadProtocolItems';
+import {
+  DelayProfile,
+  DelayProfileItem,
+  useManageDelayProfile,
+} from './useDelayProfiles';
 import styles from './EditDelayProfileModalContent.module.css';
-
-const protocolOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: 'preferUsenet',
-    get value() {
-      return translate('PreferUsenet');
-    },
-  },
-  {
-    key: 'preferTorrent',
-    get value() {
-      return translate('PreferTorrent');
-    },
-  },
-  {
-    key: 'onlyUsenet',
-    get value() {
-      return translate('OnlyUsenet');
-    },
-  },
-  {
-    key: 'onlyTorrent',
-    get value() {
-      return translate('OnlyTorrent');
-    },
-  },
-];
 
 export interface EditDelayProfileModalContentProps {
   id?: number;
@@ -67,31 +45,18 @@ function EditDelayProfileModalContent({
     saveProvider,
     isSaving,
     saveError,
+    isSchemaLoading,
+    isSchemaFetched,
+    schemaError,
   } = useManageDelayProfile(id);
 
   const {
-    enableUsenet,
-    enableTorrent,
-    preferredProtocol,
-    usenetDelay,
-    torrentDelay,
+    items,
     bypassIfHighestQuality,
     bypassIfAboveCustomFormatScore,
     minimumCustomFormatScore,
     tags,
   } = item;
-
-  const protocol = useMemo(() => {
-    if (!enableUsenet.value) {
-      return 'onlyTorrent';
-    } else if (!enableTorrent.value) {
-      return 'onlyUsenet';
-    }
-
-    return preferredProtocol.value === 'usenet'
-      ? 'preferUsenet'
-      : 'preferTorrent';
-  }, [enableUsenet, enableTorrent, preferredProtocol]);
 
   const wasSaving = usePrevious(isSaving);
 
@@ -105,32 +70,9 @@ function EditDelayProfileModalContent({
     [updateValue]
   );
 
-  const handleProtocolChange = useCallback(
-    ({ value }: InputChanged) => {
-      switch (value) {
-        case 'preferUsenet':
-          updateValue('enableUsenet', true);
-          updateValue('enableTorrent', true);
-          updateValue('preferredProtocol', 'usenet');
-          break;
-        case 'preferTorrent':
-          updateValue('enableUsenet', true);
-          updateValue('enableTorrent', true);
-          updateValue('preferredProtocol', 'torrent');
-          break;
-        case 'onlyUsenet':
-          updateValue('enableUsenet', true);
-          updateValue('enableTorrent', false);
-          updateValue('preferredProtocol', 'usenet');
-          break;
-        case 'onlyTorrent':
-          updateValue('enableUsenet', false);
-          updateValue('enableTorrent', true);
-          updateValue('preferredProtocol', 'torrent');
-          break;
-        default:
-          throw Error(`Unknown protocol option: ${value}`);
-      }
+  const handleItemsChange = useCallback(
+    (value: DelayProfileItem[]) => {
+      updateValue('items', value);
     },
     [updateValue]
   );
@@ -151,121 +93,102 @@ function EditDelayProfileModalContent({
         {id ? translate('EditDelayProfile') : translate('AddDelayProfile')}
       </ModalHeader>
       <ModalBody>
-        <Form
-          {...otherProps}
-          validationErrors={validationErrors}
-          validationWarnings={validationWarnings}
-        >
-          <ModalSection title={translate('Protocol')}>
-            <FormRow>
-              <FormLabel>{translate('PreferredProtocol')}</FormLabel>
-              <FormInputHelpText text={translate('ProtocolHelpText')} />
-              <FormInput
-                type={inputTypes.SELECT}
-                name="protocol"
-                value={protocol}
-                values={protocolOptions}
-                onChange={handleProtocolChange}
-              />
-            </FormRow>
+        {isSchemaFetched ? null : <LoadingIndicator />}
 
-            {enableUsenet.value ? (
-              <FormRow>
-                <FormLabel>{translate('UsenetDelay')}</FormLabel>
-                <FormInputHelpText text={translate('UsenetDelayHelpText')} />
-                <FormInput
-                  type={inputTypes.NUMBER}
-                  name="usenetDelay"
-                  unit="minutes"
-                  {...usenetDelay}
-                  onChange={handleInputChange}
-                />
-              </FormRow>
-            ) : null}
+        {!isSchemaLoading && schemaError ? (
+          <Alert kind={kinds.DANGER}>{translate('AddDelayProfileError')}</Alert>
+        ) : null}
 
-            {enableTorrent.value ? (
-              <FormRow>
-                <FormLabel>{translate('TorrentDelay')}</FormLabel>
-                <FormInputHelpText text={translate('TorrentDelayHelpText')} />
-                <FormInput
-                  type={inputTypes.NUMBER}
-                  name="torrentDelay"
-                  unit="minutes"
-                  {...torrentDelay}
-                  onChange={handleInputChange}
-                />
-              </FormRow>
-            ) : null}
-          </ModalSection>
+        {isSchemaFetched && !schemaError ? (
+          <Form
+            {...otherProps}
+            validationErrors={validationErrors}
+            validationWarnings={validationWarnings}
+          >
+            <ModalSection title={translate('Protocol')}>
+              <DownloadProtocolItems
+                items={items.value}
+                errors={items.errors}
+                warnings={items.warnings}
+                onChange={handleItemsChange}
+              />
+            </ModalSection>
 
-          <ModalSection title={translate('ProfileSectionBypass')}>
-            <FormRow>
-              <FormLabel>{translate('BypassDelayIfHighestQuality')}</FormLabel>
-              <FormInputHelpText
-                text={translate('BypassDelayIfHighestQualityHelpText')}
-              />
-              <FormInput
-                type={inputTypes.CHECK}
-                name="bypassIfHighestQuality"
-                {...bypassIfHighestQuality}
-                onChange={handleInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>
-                {translate('BypassDelayIfAboveCustomFormatScore')}
-              </FormLabel>
-              <FormInputHelpText
-                text={translate('BypassDelayIfAboveCustomFormatScoreHelpText')}
-              />
-              <FormInput
-                type={inputTypes.CHECK}
-                name="bypassIfAboveCustomFormatScore"
-                {...bypassIfAboveCustomFormatScore}
-                onChange={handleInputChange}
-              />
-            </FormRow>
-
-            {bypassIfAboveCustomFormatScore.value ? (
+            <ModalSection title={translate('ProfileSectionBypass')}>
               <FormRow>
                 <FormLabel>
-                  {translate('BypassDelayIfAboveCustomFormatScoreMinimumScore')}
+                  {translate('BypassDelayIfHighestQuality')}
+                </FormLabel>
+                <FormInputHelpText
+                  text={translate('BypassDelayIfHighestQualityHelpText')}
+                />
+                <FormInput
+                  type={inputTypes.CHECK}
+                  name="bypassIfHighestQuality"
+                  {...bypassIfHighestQuality}
+                  onChange={handleInputChange}
+                />
+              </FormRow>
+
+              <FormRow>
+                <FormLabel>
+                  {translate('BypassDelayIfAboveCustomFormatScore')}
                 </FormLabel>
                 <FormInputHelpText
                   text={translate(
-                    'BypassDelayIfAboveCustomFormatScoreMinimumScoreHelpText'
+                    'BypassDelayIfAboveCustomFormatScoreHelpText'
                   )}
                 />
                 <FormInput
-                  type={inputTypes.NUMBER}
-                  name="minimumCustomFormatScore"
-                  {...minimumCustomFormatScore}
+                  type={inputTypes.CHECK}
+                  name="bypassIfAboveCustomFormatScore"
+                  {...bypassIfAboveCustomFormatScore}
                   onChange={handleInputChange}
                 />
               </FormRow>
-            ) : null}
-          </ModalSection>
 
-          {id === 1 ? (
-            <Alert className={styles.intro}>
-              {translate('DefaultDelayProfileSeries')}
-            </Alert>
-          ) : (
-            <FormRow>
-              <FormLabel>{translate('Tags')}</FormLabel>
-              <FormInputHelpText
-                text={translate('DelayProfileSeriesTagsHelpText')}
-              />
-              <FormInput
-                type={inputTypes.TAG}
-                name="tags"
-                {...tags}
-                onChange={handleInputChange}
-              />
-            </FormRow>
-          )}
-        </Form>
+              {bypassIfAboveCustomFormatScore.value ? (
+                <FormRow>
+                  <FormLabel>
+                    {translate(
+                      'BypassDelayIfAboveCustomFormatScoreMinimumScore'
+                    )}
+                  </FormLabel>
+                  <FormInputHelpText
+                    text={translate(
+                      'BypassDelayIfAboveCustomFormatScoreMinimumScoreHelpText'
+                    )}
+                  />
+                  <FormInput
+                    type={inputTypes.NUMBER}
+                    name="minimumCustomFormatScore"
+                    {...minimumCustomFormatScore}
+                    onChange={handleInputChange}
+                  />
+                </FormRow>
+              ) : null}
+            </ModalSection>
+
+            {id === 1 ? (
+              <Alert className={styles.intro}>
+                {translate('DefaultDelayProfileSeries')}
+              </Alert>
+            ) : (
+              <FormRow>
+                <FormLabel>{translate('Tags')}</FormLabel>
+                <FormInputHelpText
+                  text={translate('DelayProfileSeriesTagsHelpText')}
+                />
+                <FormInput
+                  type={inputTypes.TAG}
+                  name="tags"
+                  {...tags}
+                  onChange={handleInputChange}
+                />
+              </FormRow>
+            )}
+          </Form>
+        ) : null}
       </ModalBody>
       <ModalFooter>
         {id && id > 1 ? (

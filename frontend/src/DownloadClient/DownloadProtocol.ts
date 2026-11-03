@@ -1,3 +1,3 @@
-type DownloadProtocol = 'usenet' | 'torrent' | 'unknown';
+type DownloadProtocol = string;
 
 export default DownloadProtocol;

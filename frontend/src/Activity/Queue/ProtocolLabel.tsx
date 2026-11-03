@@ -12,7 +12,14 @@ function ProtocolLabel({ protocol, ...otherProps }: ProtocolLabelProps) {
   const protocolName = protocol === 'usenet' ? 'nzb' : protocol;
 
   return (
-    <Label className={styles[protocol]} {...otherProps}>
+    <Label
+      className={
+        protocol === 'usenet' || protocol === 'torrent'
+          ? styles[protocol]
+          : styles.unknown
+      }
+      {...otherProps}
+    >
       <span className={styles.text}>{protocolName}</span>
     </Label>
   );

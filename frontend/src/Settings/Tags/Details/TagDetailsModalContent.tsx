@@ -122,25 +122,9 @@ function TagDetailsModalContent({
         {delayProfiles.length ? (
           <ModalSection title={translate('DelayProfile')}>
             {delayProfiles.map((item) => {
-              const {
-                id,
-                preferredProtocol,
-                enableUsenet,
-                enableTorrent,
-                usenetDelay,
-                torrentDelay,
-              } = item;
+              const { id, items } = item;
 
-              return (
-                <TagDetailsDelayProfile
-                  key={id}
-                  preferredProtocol={preferredProtocol}
-                  enableUsenet={enableUsenet}
-                  enableTorrent={enableTorrent}
-                  usenetDelay={usenetDelay}
-                  torrentDelay={torrentDelay}
-                />
-              );
+              return <TagDetailsDelayProfile key={id} items={items} />;
             })}
           </ModalSection>
         ) : null}

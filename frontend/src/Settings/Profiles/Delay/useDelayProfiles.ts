@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import ModelBase from 'App/ModelBase';
+import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import {
   useDeleteProvider,
   useManageProviderSettings,
@@ -10,12 +11,15 @@ import fetchJson, { ApiError } from 'Utilities/Fetch/fetchJson';
 import getQueryPath from 'Utilities/Fetch/getQueryPath';
 import getQueryString from 'Utilities/Fetch/getQueryString';
 
+export interface DelayProfileItem {
+  protocol: string;
+  name: string;
+  allowed: boolean;
+  delay: number;
+}
+
 export interface DelayProfile extends ModelBase {
-  enableUsenet: boolean;
-  enableTorrent: boolean;
-  preferredProtocol: 'usenet' | 'torrent';
-  usenetDelay: number;
-  torrentDelay: number;
+  items: DelayProfileItem[];
   bypassIfHighestQuality: boolean;
   bypassIfAboveCustomFormatScore: boolean;
   minimumCustomFormatScore: number;
@@ -32,11 +36,7 @@ const PATH = '/delayprofile';
 
 const DEFAULT_DELAY_PROFILE: DelayProfile = {
   id: 0,
-  enableUsenet: true,
-  enableTorrent: true,
-  preferredProtocol: 'usenet',
-  usenetDelay: 0,
-  torrentDelay: 0,
+  items: [],
   bypassIfHighestQuality: false,
   bypassIfAboveCustomFormatScore: false,
   minimumCustomFormatScore: 0,
@@ -93,11 +93,17 @@ export const useDelayProfile = (id: number | undefined) => {
 };
 
 export const useManageDelayProfile = (id: number | undefined) => {
-  return useManageProviderSettings<DelayProfile>(
-    id,
-    DEFAULT_DELAY_PROFILE,
-    PATH
-  );
+  const { schema, isSchemaLoading, isSchemaFetched, schemaError } =
+    useDelayProfileSchema(!id);
+
+  const manage = useManageProviderSettings<DelayProfile>(id, schema, PATH);
+
+  return {
+    ...manage,
+    isSchemaLoading: id ? false : isSchemaLoading,
+    isSchemaFetched: id ? true : isSchemaFetched,
+    schemaError: id ? undefined : schemaError,
+  };
 };
 
 export const useDeleteDelayProfile = (id: number) => {
@@ -106,6 +112,22 @@ export const useDeleteDelayProfile = (id: number) => {
   return {
     ...result,
     deleteDelayProfile: result.deleteProvider,
+  };
+};
+
+export const useDelayProfileSchema = (enabled: boolean) => {
+  const { isLoading, isFetched, error, data } = useApiQuery<DelayProfile>({
+    path: `${PATH}/schema`,
+    queryOptions: {
+      enabled,
+    },
+  });
+
+  return {
+    isSchemaLoading: isLoading,
+    isSchemaFetched: isFetched,
+    schemaError: error,
+    schema: data ?? DEFAULT_DELAY_PROFILE,
   };
 };
 

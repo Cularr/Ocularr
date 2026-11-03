@@ -1,41 +1,17 @@
 import React from 'react';
-import titleCase from 'Utilities/String/titleCase';
-import translate from 'Utilities/String/translate';
+import DelayProfileItem from 'Settings/Profiles/Delay/DelayProfileItem';
+import { DelayProfileItem as DelayProfileItemType } from 'Settings/Profiles/Delay/useDelayProfiles';
 
 interface TagDetailsDelayProfileProps {
-  preferredProtocol: string;
-  enableUsenet: boolean;
-  enableTorrent: boolean;
-  usenetDelay: number;
-  torrentDelay: number;
+  items: DelayProfileItemType[];
 }
 
-function TagDetailsDelayProfile({
-  preferredProtocol,
-  enableUsenet,
-  enableTorrent,
-  usenetDelay,
-  torrentDelay,
-}: TagDetailsDelayProfileProps) {
+function TagDetailsDelayProfile({ items }: TagDetailsDelayProfileProps) {
   return (
     <div>
-      <div>
-        {translate('DelayProfileProtocol', {
-          preferredProtocol: titleCase(preferredProtocol),
-        })}
-      </div>
-
-      <div>
-        {enableUsenet
-          ? translate('UsenetDelayTime', { usenetDelay })
-          : translate('UsenetDisabled')}
-      </div>
-
-      <div>
-        {enableTorrent
-          ? translate('TorrentDelayTime', { torrentDelay })
-          : translate('TorrentsDisabled')}
-      </div>
+      {items.map((item) => (
+        <DelayProfileItem key={item.protocol} {...item} />
+      ))}
     </div>
   );
 }

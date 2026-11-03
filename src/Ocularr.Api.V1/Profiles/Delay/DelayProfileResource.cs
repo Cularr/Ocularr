@@ -6,11 +6,6 @@ namespace Ocularr.Api.V1.Profiles.Delay;
 
 public class DelayProfileResource : RestResource
 {
-    public bool? EnableUsenet { get; set; }
-    public bool? EnableTorrent { get; set; }
-    public DownloadProtocol? PreferredProtocol { get; set; }
-    public int? UsenetDelay { get; set; }
-    public int? TorrentDelay { get; set; }
     public bool BypassIfHighestQuality { get; set; }
     public bool BypassIfAboveCustomFormatScore { get; set; }
     public int MinimumCustomFormatScore { get; set; }
@@ -22,6 +17,7 @@ public class DelayProfileResource : RestResource
 public class DelayProfileProtocolItemResource
 {
     public DownloadProtocol Protocol { get; set; }
+    public string Name { get; set; } = string.Empty;
     public bool Allowed { get; set; }
     public int Delay { get; set; }
 }
@@ -33,17 +29,12 @@ public static class DelayProfileResourceMapper
         return new DelayProfileResource
         {
             Id = model.Id,
-            EnableUsenet = model.EnableUsenet,
-            EnableTorrent = model.EnableTorrent,
-            PreferredProtocol = model.PreferredProtocol,
-            UsenetDelay = model.UsenetDelay,
-            TorrentDelay = model.TorrentDelay,
             BypassIfHighestQuality = model.BypassIfHighestQuality,
             BypassIfAboveCustomFormatScore = model.BypassIfAboveCustomFormatScore,
             MinimumCustomFormatScore = model.MinimumCustomFormatScore,
             Order = model.Order,
             Tags = new HashSet<int>(model.Tags),
-            Items = model.Items.Select(i => new DelayProfileProtocolItemResource { Protocol = i.Protocol, Allowed = i.Allowed, Delay = i.Delay }).ToList()
+            Items = model.Items.Select(i => new DelayProfileProtocolItemResource { Protocol = i.Protocol, Name = i.Protocol.Name, Allowed = i.Allowed, Delay = i.Delay }).ToList()
         };
     }
 
@@ -72,51 +63,12 @@ public static class DelayProfileResourceMapper
             model.Items.ForEach(i => i.Allowed = false);
         }
 
-        if (resource.EnableUsenet is { } enableUsenet)
-        {
-            model.EnableUsenet = enableUsenet;
-        }
-
-        if (resource.EnableTorrent is { } enableTorrent)
-        {
-            model.EnableTorrent = enableTorrent;
-        }
-
-        if (resource.UsenetDelay is { } usenetDelay)
-        {
-            model.UsenetDelay = usenetDelay;
-        }
-
-        if (resource.TorrentDelay is { } torrentDelay)
-        {
-            model.TorrentDelay = torrentDelay;
-        }
-
-        if (resource.PreferredProtocol is { } preferredProtocol)
-        {
-            PreferBuiltInProtocol(model, preferredProtocol);
-        }
-
         if (existing == null && registeredProtocols != null)
         {
             model.Items.AddRange(registeredProtocols.Where(p => !model.HasProtocol(p)).Select(p => new DelayProfileProtocolItem { Protocol = p }));
         }
 
         return model;
-    }
-
-    private static void PreferBuiltInProtocol(DelayProfile model, DownloadProtocol preferred)
-    {
-        var other = preferred == DownloadProtocol.Usenet ? DownloadProtocol.Torrent : preferred == DownloadProtocol.Torrent ? DownloadProtocol.Usenet : DownloadProtocol.Unknown;
-        var preferredIndex = model.Items.FindIndex(i => i.Protocol == preferred);
-        var otherIndex = model.Items.FindIndex(i => i.Protocol == other);
-
-        if (other == DownloadProtocol.Unknown || preferredIndex < 0 || otherIndex < 0 || preferredIndex < otherIndex)
-        {
-            return;
-        }
-
-        (model.Items[preferredIndex], model.Items[otherIndex]) = (model.Items[otherIndex], model.Items[preferredIndex]);
     }
 
     public static List<DelayProfileResource> ToResource(this IEnumerable<DelayProfile> models)

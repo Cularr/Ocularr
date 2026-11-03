@@ -1,0 +1,59 @@
+.downloadProtocolItem {
+  composes: qualityProfileItem from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.nameContainer {
+  composes: qualityNameContainer from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.checkInputContainer {
+  composes: checkInputContainer from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.checkInput {
+  composes: checkInput from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.name {
+  @add-mixin truncate;
+
+  composes: qualityName from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.notAllowed {
+  composes: notAllowed from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.delayContainer {
+  flex: 0 0 180px;
+}
+
+.dragHandle {
+  composes: dragHandle from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+
+  margin-left: 0;
+}
+
+.delayLabel {
+  @add-mixin visuallyHidden;
+}
+
+.isDragging {
+  composes: isDragging from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+@media (--breakpointSmall) {
+  .downloadProtocolItem {
+    flex-wrap: wrap;
+  }
+
+  .delayContainer {
+    order: 1;
+
+    flex-basis: 100%;
+  }
+}
