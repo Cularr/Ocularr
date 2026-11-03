@@ -32,6 +32,19 @@ function DownloadProtocolItems({
     [items, onChange]
   );
 
+  const handleMove = useCallback(
+    (index: number, offset: number) => {
+      const nextIndex = index + offset;
+
+      if (nextIndex < 0 || nextIndex >= items.length) {
+        return;
+      }
+
+      onChange(arrayMove(items, index, nextIndex));
+    },
+    [items, onChange]
+  );
+
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const { source } = event.operation;
@@ -82,7 +95,10 @@ function DownloadProtocolItems({
               key={item.protocol}
               {...item}
               index={index}
+              isFirst={index === 0}
+              isLast={index === items.length - 1}
               onItemChange={handleItemChange}
+              onMove={handleMove}
             />
           ))}
         </div>

@@ -24,14 +24,15 @@
 }
 
 .colDrag {
-  flex: 0 0 20px;
+  flex: 0 0 48px;
 }
 
 .dragHandle {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 20px;
+  justify-content: flex-start;
+  gap: 4px;
+
   height: 28px;
   color: var(--inkFaint);
   opacity: 0;
