@@ -1,8 +1,11 @@
 using System;
+using System.Reflection;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Test.Framework;
@@ -27,6 +30,16 @@ namespace NzbDrone.Core.Test.Localization
             var localizedString = Subject.GetLocalizedString("UiLanguage");
 
             localizedString.Should().Be("UI Language");
+        }
+
+        [Test]
+        public void should_get_comic_info_chapter_metadata_help_text()
+        {
+            var helpText = typeof(ComicInfoMetadataSettings).GetProperty(nameof(ComicInfoMetadataSettings.ChapterMetadata))
+                                                            .GetCustomAttribute<FieldDefinitionAttribute>()
+                                                            .HelpText;
+
+            Subject.GetLocalizedString(helpText).Should().Be("<filename>.xml next to each chapter archive; folders are skipped");
         }
 
         [Test]

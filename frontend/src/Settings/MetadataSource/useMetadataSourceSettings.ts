@@ -7,6 +7,9 @@ import {
 
 export interface MetadataSourceSettingsModel {
   preferredMetadataLanguage: number;
+  writeComicTags: string;
+  writeComicTagsFormat: string;
+  scrubComicTags: boolean;
 }
 
 const PATH = '/settings/metadata';

@@ -31,9 +31,6 @@ public class MediaManagementSettingsResource : RestResource
     public bool ImportExtraFiles { get; set; }
     public string? ExtraFileExtensions { get; set; }
     public bool EnableMediaInfo { get; set; }
-    public WriteComicTagsType WriteComicTags { get; set; }
-    public WriteComicTagsFormat WriteComicTagsFormat { get; set; }
-    public bool ScrubComicTags { get; set; }
     public bool ConvertToCbz { get; set; }
     public string? UserRejectedExtensions { get; set; }
     public VolumePackUpgradeType VolumePackUpgrade { get; set; }
@@ -69,9 +66,6 @@ public static class MediaManagementConfigResourceMapper
             ImportExtraFiles = model.ImportExtraFiles,
             ExtraFileExtensions = model.ExtraFileExtensions,
             EnableMediaInfo = model.EnableMediaInfo,
-            WriteComicTags = model.WriteComicTags,
-            WriteComicTagsFormat = model.WriteComicTagsFormat,
-            ScrubComicTags = model.ScrubComicTags,
             ConvertToCbz = model.ConvertToCbz,
             UserRejectedExtensions = model.UserRejectedExtensions,
             VolumePackUpgrade = model.VolumePackUpgrade,
