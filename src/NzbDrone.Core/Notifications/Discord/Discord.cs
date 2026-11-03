@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            if (Settings.GrabFields.Contains((int)DiscordGrabFieldType.Poster))
+            if (Settings.GrabFields.Contains((int)DiscordGrabFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Poster))
+            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Inline = true;
                         discordField.Value = message.WorkFile.Quality.Quality.Name;
                         break;
-                    case DiscordImportFieldType.Codecs:
+                    case DiscordImportFieldType.Format:
                         discordField.Name = "Format";
                         discordField.Inline = true;
                         discordField.Value = $"{ComicInfoFormatter.FormatContainerFormat(message.WorkFile.MediaInfo)} / {ComicInfoFormatter.FormatImageFormat(message.WorkFile.MediaInfo)}";
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Name = "Language";
                         discordField.Value = message.WorkFile.MediaInfo?.LanguageISO ?? "Unknown";
                         break;
-                    case DiscordImportFieldType.Subtitles:
+                    case DiscordImportFieldType.Pages:
                         discordField.Name = "Pages";
                         discordField.Value = message.WorkFile.MediaInfo?.PageCount.ToString() ?? "Unknown";
                         break;
@@ -268,7 +268,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Poster))
+            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {
@@ -401,7 +401,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Fields = new List<DiscordField> { new() { Name = "Links", Value = GetLinksString(series) } }
             };
 
-            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Poster))
+            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {
@@ -440,7 +440,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Fields = new List<DiscordField> { new() { Name = "Links", Value = GetLinksString(series) } }
             };
 
-            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Poster))
+            if (Settings.ImportFields.Contains((int)DiscordImportFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {
@@ -553,7 +553,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            if (Settings.ManualInteractionFields.Contains((int)DiscordManualInteractionFieldType.Poster))
+            if (Settings.ManualInteractionFields.Contains((int)DiscordManualInteractionFieldType.Cover))
             {
                 embed.Thumbnail = new DiscordImage
                 {

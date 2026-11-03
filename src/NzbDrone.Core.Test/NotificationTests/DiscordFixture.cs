@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using Moq;
@@ -16,6 +17,16 @@ namespace NzbDrone.Core.Test.NotificationTests
     [TestFixture]
     public class DiscordFixture : CoreTest<Discord>
     {
+        [TestCase(typeof(DiscordGrabFieldType), 8, "Cover")]
+        [TestCase(typeof(DiscordImportFieldType), 4, "Format")]
+        [TestCase(typeof(DiscordImportFieldType), 8, "Pages")]
+        [TestCase(typeof(DiscordImportFieldType), 11, "Cover")]
+        [TestCase(typeof(DiscordManualInteractionFieldType), 8, "Cover")]
+        public void should_name_comic_fields_without_changing_stored_values(Type fieldType, int value, string name)
+        {
+            Enum.GetName(fieldType, value).Should().Be(name);
+        }
+
         [Test]
         public void should_name_volume_and_chapters_in_grab_title()
         {

@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Notifications.Discord
         Size,
         Links,
         Release,
-        Poster,
+        Cover,
         Fanart,
         Indexer,
         CustomFormats,
@@ -23,14 +23,14 @@ namespace NzbDrone.Core.Notifications.Discord
         Rating,
         Genres,
         Quality,
-        Codecs,
+        Format,
         Group,
         Size,
         Languages,
-        Subtitles,
+        Pages,
         Links,
         Release,
-        Poster,
+        Cover,
         Fanart,
         CustomFormats,
         CustomFormatScore
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Notifications.Discord
         Size,
         Links,
         DownloadTitle,
-        Poster,
+        Cover,
         Fanart
     }
 }
