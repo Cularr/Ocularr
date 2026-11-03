@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Equ;
 using FluentValidation;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Validation;
@@ -17,13 +16,7 @@ namespace NzbDrone.Core.Indexers.FileList
             RuleFor(c => c.Username).NotEmpty();
             RuleFor(c => c.Passkey).NotEmpty();
 
-            RuleFor(c => c).Custom((c, context) =>
-            {
-                if (c.Categories.Empty() && c.AnimeCategories.Empty())
-                {
-                    context.AddFailure("Either 'Categories' or 'Anime Categories' must be provided");
-                }
-            });
+            RuleFor(c => c.Categories).NotEmpty();
 
             RuleFor(c => c.SeedCriteria).SetValidator(_ => new SeedCriteriaSettingsValidator());
         }
@@ -38,14 +31,8 @@ namespace NzbDrone.Core.Indexers.FileList
             BaseUrl = "https://filelist.io";
             MinimumSeeders = IndexerDefaults.MINIMUM_SEEDERS;
 
-            Categories = new int[]
-            {
-                (int)FileListCategories.TV_SD,
-                (int)FileListCategories.TV_HD,
-                (int)FileListCategories.TV_4K
-            };
+            Categories = new[] { (int)FileListCategories.Books };
 
-            AnimeCategories = Array.Empty<int>();
             MultiLanguages = Array.Empty<int>();
             FailDownloads = Array.Empty<int>();
         }
@@ -64,9 +51,6 @@ namespace NzbDrone.Core.Indexers.FileList
 
         [FieldDefinition(4, Label = "IndexerSettingsCategories", Type = FieldType.Select, SelectOptions = typeof(FileListCategories), HelpText = "IndexerSettingsCategoriesHelpText")]
         public IEnumerable<int> Categories { get; set; }
-
-        [FieldDefinition(5, Label = "IndexerSettingsAnimeCategories", Type = FieldType.Select, SelectOptions = typeof(FileListCategories), HelpText = "IndexerSettingsAnimeCategoriesHelpText")]
-        public IEnumerable<int> AnimeCategories { get; set; }
 
         [FieldDefinition(6, Type = FieldType.Number, Label = "IndexerSettingsMinimumSeeders", HelpText = "IndexerSettingsMinimumSeedersHelpText", Advanced = true)]
         public int MinimumSeeders { get; set; }
@@ -91,19 +75,9 @@ namespace NzbDrone.Core.Indexers.FileList
 
     public enum FileListCategories
     {
-        [FieldOption(Label = "Anime")]
-        Anime = 24,
-        [FieldOption(Label = "Animation")]
-        Animation = 15,
-        [FieldOption(Label = "TV 4K")]
-        TV_4K = 27,
-        [FieldOption(Label = "TV HD")]
-        TV_HD = 21,
-        [FieldOption(Label = "TV SD")]
-        TV_SD = 23,
-        [FieldOption(Label = "Sport")]
-        Sport = 13,
-        [FieldOption(Label = "RO Dubbed")]
-        RoDubbed = 28
+        [FieldOption(Label = "Books")]
+        Books = 29,
+        [FieldOption(Label = "Docs")]
+        Docs = 16
     }
 }
