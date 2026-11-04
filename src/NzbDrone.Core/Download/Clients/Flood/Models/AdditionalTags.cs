@@ -4,10 +4,10 @@ namespace NzbDrone.Core.Download.Clients.Flood.Models
 {
     public enum AdditionalTags
     {
-        [FieldOption(Hint = "big-buck-bunny")]
+        [FieldOption(Hint = "chainsaw-man")]
         TitleSlug = 0,
 
-        [FieldOption(Hint = "Bluray-2160p")]
+        [FieldOption(Hint = "Scan MQ")]
         Quality = 1,
 
         [FieldOption(Hint = "English")]

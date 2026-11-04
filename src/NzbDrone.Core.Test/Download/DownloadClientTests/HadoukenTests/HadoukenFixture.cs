@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 0,
                 Progress = 0.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv"
+                Label = "ocularr-comics"
             };
 
             _downloading = new HadoukenTorrent
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 100,
                 Progress = 10.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv"
+                Label = "ocularr-comics"
             };
 
             _failed = new HadoukenTorrent
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 100,
                 Progress = 10.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv"
+                Label = "ocularr-comics"
             };
 
             _completed = new HadoukenTorrent
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 1000,
                 Progress = 100.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv"
+                Label = "ocularr-comics"
             };
 
             Mocker.GetMock<ITorrentFileInfoReader>()
@@ -163,6 +163,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
         }
 
         [Test]
+        public void should_default_to_comics_category()
+        {
+            new HadoukenSettings().Category.Should().Be("ocularr-comics");
+        }
+
+        [Test]
         public void queued_item_should_have_required_properties()
         {
             PrepareClientToReturnQueuedItem();
@@ -240,7 +246,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 1000,
                 Progress = 100.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv"
+                Label = "ocularr-comics"
             };
 
             var torrents = new HadoukenTorrent[] { torrent };
@@ -267,7 +273,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.HadoukenTests
                 DownloadedBytes = 1000,
                 Progress = 100.0,
                 SavePath = "somepath",
-                Label = "ocularr-tv-other"
+                Label = "ocularr-comics-other"
             };
 
             var torrents = new HadoukenTorrent[] { torrent };
