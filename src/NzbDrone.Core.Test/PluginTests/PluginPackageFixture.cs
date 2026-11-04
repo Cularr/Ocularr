@@ -1,7 +1,13 @@
+using System;
 using System.IO;
 using System.IO.Compression;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Test.Common;
 
@@ -23,6 +29,41 @@ namespace NzbDrone.Core.Test.PluginTests
             }
 
             return path;
+        }
+
+        private string GivenPluginBuiltFor(int coreMajor)
+        {
+            var folder = Path.Combine(TempFolder, "plugin");
+            Directory.CreateDirectory(folder);
+
+            var metadata = new MetadataBuilder();
+            metadata.AddAssembly(metadata.GetOrAddString("Ocularr.Plugin.Sample"), new Version(1, 0, 0, 0), default, default, 0, AssemblyHashAlgorithm.Sha1);
+            metadata.AddModule(0, metadata.GetOrAddString("Ocularr.Plugin.Sample.dll"), metadata.GetOrAddGuid(Guid.NewGuid()), default, default);
+            metadata.AddTypeDefinition(default, default, metadata.GetOrAddString("<Module>"), default, MetadataTokens.FieldDefinitionHandle(1), MetadataTokens.MethodDefinitionHandle(1));
+            metadata.AddAssemblyReference(metadata.GetOrAddString("Ocularr.Core"), new Version(coreMajor, 0, 0, 0), default, default, 0, default);
+
+            var blob = new BlobBuilder();
+            new ManagedPEBuilder(PEHeaderBuilder.CreateLibraryHeader(), new MetadataRootBuilder(metadata), new BlobBuilder()).Serialize(blob);
+            File.WriteAllBytes(Path.Combine(folder, "Ocularr.Plugin.Sample.dll"), blob.ToArray());
+
+            return folder;
+        }
+
+        private static int HostMajor => typeof(Plugin).Assembly.GetName().Version.Major;
+
+        [Test]
+        public void should_accept_plugin_built_for_the_same_major_version()
+        {
+            PluginPackage.ValidatePluginAssemblies(GivenPluginBuiltFor(HostMajor));
+        }
+
+        [Test]
+        public void should_reject_plugin_built_for_another_major_version()
+        {
+            var folder = GivenPluginBuiltFor(HostMajor + 1);
+
+            Assert.Throws<InvalidDataException>(() => PluginPackage.ValidatePluginAssemblies(folder))
+                  .Message.Should().Be($"Plugin was built for Ocularr.Core {HostMajor + 1}.x, recompile it against {HostMajor}.x");
         }
 
         [Test]
