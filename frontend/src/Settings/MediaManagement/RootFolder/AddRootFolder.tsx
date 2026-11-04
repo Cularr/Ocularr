@@ -57,6 +57,7 @@ function AddRootFolder() {
           isOpen={isAddNewRootFolderModalOpen}
           name="rootFolderPath"
           value=""
+          includeFiles={false}
           onChange={onNewRootFolderSelect}
           onModalClose={onAddRootFolderModalClose}
         />

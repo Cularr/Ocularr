@@ -23,14 +23,14 @@ export interface NamingSettingsModel {
 }
 
 export interface NamingExamples {
-  singleChapterExample: string;
-  multiChapterExample: string;
-  chronologicalWorkExample: string;
-  sequentialWorkExample: string;
-  sequentialMultiChapterExample: string;
-  seriesFolderExample: string;
-  volumeFolderExample: string;
-  specialsFolderExample: string;
+  hierarchicalChapterExample: string | null;
+  multiChapterExample: string | null;
+  chronologicalChapterExample: string | null;
+  sequentialChapterExample: string | null;
+  sequentialMultiChapterExample: string | null;
+  seriesFolderExample: string | null;
+  volumeFolderExample: string | null;
+  specialsFolderExample: string | null;
 }
 
 export const useNamingSettings = () => {

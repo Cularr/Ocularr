@@ -12,6 +12,11 @@ import ModalSection from 'Components/ModalSection';
 import { icons, sizes } from 'Helpers/Props';
 import { Size } from 'Helpers/Props/sizes';
 import translate from 'Utilities/String/translate';
+import {
+  comicInfoTokens,
+  creatorTokens,
+  seriesInfoTokens,
+} from './comicNamingTokens';
 import NamingOption from './NamingOption';
 import TokenCase from './TokenCase';
 import TokenSeparator from './TokenSeparator';
@@ -118,20 +123,21 @@ const caseOptions: CaseInputOption[] = [
 const fileNameTokens = [
   {
     token:
-      '{Series TitleYear} - S{volume:00}E{chapter:00} - {Chapter CleanTitle} {Quality Full}',
+      '{Series TitleYear} - Vol{volume:00} Ch{chapter:00} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - Work Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - Vol01 Ch01 - Chapter Title Digital HQ Proper",
   },
   {
     token:
-      '{Series TitleYear} - {volume:0}x{chapter:00} - {Chapter CleanTitle} {Quality Full}',
+      '{Series TitleYear} - Vol{volume:00}Ch{chapter:00} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 1x01 - Work Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - Vol01Ch01 - Chapter Title Digital HQ Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{volume:00}E{chapter:00}.{Chapter.CleanTitle}.{Quality.Full}',
-    example: "The.Series.Title's!.2010.S01E01.Work.Title.WEBDL-1080p.Proper",
+      '{Series.CleanTitleYear}.Vol{volume:00}.Ch{chapter:00}.{Chapter.CleanTitle}.{Quality.Full}',
+    example:
+      "The.Series.Title's!.2010.Vol01.Ch01.Chapter.Title.Digital.HQ.Proper",
   },
 ];
 
@@ -140,34 +146,33 @@ const fileNameChronologicalTokens = [
     token:
       '{Series TitleYear} - {Release-Date} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 2013-10-30 - Work Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - 2013-10-30 - Chapter Title Digital HQ Proper",
   },
   {
     token:
       '{Series.CleanTitleYear}.{Release.Date}.{Chapter.CleanTitle}.{Quality.Full}',
     example:
-      "The.Series.Title's!.2010.2013.10.30.Work.Title.WEBDL-1080p.Proper",
+      "The.Series.Title's!.2010.2013.10.30.Chapter.Title.Digital.HQ.Proper",
   },
 ];
 
 const fileNameSequentialTokens = [
   {
     token:
-      '{Series TitleYear} - S{volume:00}E{chapter:00} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
+      '{Series TitleYear} - Vol{volume:00} Ch{chapter:00} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - 001- Work Title WEBDL-1080p Proper",
+      "The Series Title's! (2010) - Vol01 Ch01 - 001 - Chapter Title Digital HQ v2",
   },
   {
     token:
-      '{Series TitleYear} - {volume:0}x{chapter:00} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - 1x01 - 001 - Work Title WEBDL-1080p Proper",
+      '{Series TitleYear} - {absolute:000} - {Chapter CleanTitle} {Quality Full}',
+    example: "The Series Title's! (2010) - 001 - Chapter Title Digital HQ v2",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{volume:00}E{chapter:00}.{absolute:000}.{Chapter.CleanTitle}.{Quality.Full}',
+      '{Series.CleanTitleYear}.Vol{volume:00}.Ch{chapter:00}.{absolute:000}.{Chapter.CleanTitle}.{Quality.Full}',
     example:
-      "The.Series.Title's!.2010.S01E01.001.Work.Title.WEBDL-1080p.Proper",
+      "The.Series.Title's!.2010.Vol01.Ch01.001.Chapter.Title.Digital.HQ.v2",
   },
 ];
 
@@ -233,10 +238,17 @@ const seriesTokens = [
 ];
 
 const seriesIdTokens = [
-  { token: '{ImdbId}', example: 'tt12345' },
-  { token: '{ForeignSeriesId}', example: '12345' },
-  { token: '{TmdbId}', example: '11223' },
-  { token: '{TvMazeId}', example: '54321' },
+  {
+    token: '{Series GutterId}',
+    example: '00000000-0000-0000-0000-000000012345',
+  },
+  { token: '{MangaBakaId}', example: '12345', footNotes: '1' },
+  { token: '{AniListId}', example: '30013', footNotes: '1' },
+  { token: '{MyAnimeListId}', example: '13', footNotes: '1' },
+  { token: '{MangaUpdatesId}', example: 'pb8uwds', footNotes: '1' },
+  { token: '{KitsuId}', example: '38', footNotes: '1' },
+  { token: '{ComicVineId}', example: '4050-12345', footNotes: '1' },
+  { token: '{MetronId}', example: '123', footNotes: '1' },
 ];
 
 const volumeTokens = [
@@ -255,8 +267,8 @@ const workTokens = [
 ];
 
 const releaseDateTokens = [
-  { token: '{Release-Date}', example: '2016-03-20' },
-  { token: '{Release Date}', example: '2016 03 20' },
+  { token: '{Release-Date}', example: '2013-10-30' },
+  { token: '{Release Date}', example: '2013 10 30' },
 ];
 
 const absoluteTokens = [
@@ -268,59 +280,37 @@ const absoluteTokens = [
 const chapterTitleTokens = [
   { token: '{Chapter Title}', example: "Chapter's Title", footNotes: '1' },
   { token: '{Chapter CleanTitle}', example: 'Chapters Title', footNotes: '1' },
+  { token: '{Chapter PageCount}', example: '24' },
+  { token: '{Chapter Year}', example: '2013' },
 ];
 
 const qualityTokens = [
-  { token: '{Quality Full}', example: 'WEBDL-1080p Proper' },
-  { token: '{Quality Title}', example: 'WEBDL-1080p' },
-];
-
-const mediaInfoTokens = [
-  { token: '{MediaInfo Simple}', example: 'x264 DTS' },
-  { token: '{MediaInfo Full}', example: 'x264 DTS [EN+DE]', footNotes: '1' },
-
-  { token: '{MediaInfo AudioCodec}', example: 'DTS' },
-  { token: '{MediaInfo AudioChannels}', example: '5.1' },
-  {
-    token: '{MediaInfo AudioLanguages}',
-    example: '[EN+DE]',
-    footNotes: '1,2',
-  },
-  {
-    token: '{MediaInfo AudioLanguagesAll}',
-    example: '[EN]',
-    footNotes: '1',
-  },
-  { token: '{MediaInfo SubtitleLanguages}', example: '[DE]', footNotes: '1' },
-
-  { token: '{MediaInfo VideoCodec}', example: 'x264' },
-  { token: '{MediaInfo VideoBitDepth}', example: '10' },
-  { token: '{MediaInfo VideoDynamicRange}', example: 'HDR' },
-  { token: '{MediaInfo VideoDynamicRangeType}', example: 'DV HDR10' },
+  { token: '{Quality Full}', example: 'Digital HQ Proper' },
+  { token: '{Quality Title}', example: 'Digital HQ' },
+  { token: '{Quality Proper}', example: 'Proper' },
+  { token: '{Quality Real}', example: 'REAL' },
 ];
 
 const otherTokens = [
   { token: '{Release Group}', example: 'Rls Grp', footNotes: '1' },
-  { token: '{Custom Formats}', example: 'iNTERNAL' },
+  { token: '{Release Hash}', example: 'ABCDEFGH' },
+  { token: '{Release Type}', example: 'SingleChapter' },
+  { token: '{Custom Formats}', example: 'Colored English' },
   {
     token: '{Custom Format:FormatName}',
-    example: 'Surround Sound',
+    example: 'Colored',
     footNotes: '2',
   },
-];
-
-const otherSequentialTokens = [
-  { token: '{Release Hash}', example: 'ABCDEFGH' },
 ];
 
 const originalTokens = [
   {
     token: '{Original Title}',
-    example: "The.Series.Title's!.S01E01.WEBDL.1080p.x264-EVOLVE",
+    example: "The.Series.Title's!.C01.FHD.Digital-GROUP",
   },
   {
     token: '{Original Filename}',
-    example: "the.series.title's!.s01e01.webdl.1080p.x264-EVOLVE",
+    example: "The.Series.Title's!.C01.FHD.Digital",
   },
 ];
 
@@ -361,7 +351,15 @@ function getNamingTokenGroups({
     tokens: withFootNotes(seriesTokens, { 1: translate('SeriesFootNote') }),
   });
 
-  groups.push({ legend: translate('SeriesID'), tokens: seriesIdTokens });
+  groups.push({
+    legend: translate('SeriesID'),
+    tokens: withFootNotes(seriesIdTokens, {
+      1: translate('SeriesIdFootNote'),
+    }),
+  });
+
+  groups.push({ legend: translate('SeriesInfo'), tokens: seriesInfoTokens });
+  groups.push({ legend: translate('Creators'), tokens: creatorTokens });
 
   if (volume || volumeTitle) {
     groups.push({
@@ -395,23 +393,14 @@ function getNamingTokenGroups({
 
     groups.push({ legend: translate('Quality'), tokens: qualityTokens });
 
-    groups.push({
-      legend: translate('MediaInfo'),
-      tokens: withFootNotes(mediaInfoTokens, {
-        1: translate('MediaInfoFootNote'),
-        2: translate('MediaInfoFootNote2'),
-      }),
-    });
+    groups.push({ legend: translate('MediaInfo'), tokens: comicInfoTokens });
 
     groups.push({
       legend: translate('Other'),
-      tokens: withFootNotes(
-        sequential ? [...otherTokens, ...otherSequentialTokens] : otherTokens,
-        {
-          1: translate('ReleaseGroupFootNote'),
-          2: translate('CustomFormatFootNote'),
-        }
-      ),
+      tokens: withFootNotes(otherTokens, {
+        1: translate('ReleaseGroupFootNote'),
+        2: translate('CustomFormatFootNote'),
+      }),
     });
 
     groups.push({

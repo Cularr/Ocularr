@@ -48,7 +48,7 @@ function EditReleaseProfileModalContent({
     ignored,
     releaseDateRestriction,
     releaseDateGracePeriod,
-    allowVolumePackWithoutAllWorksReleased,
+    allowVolumePackWithoutAllChaptersReleased,
     indexerIds,
     tags,
     excludedTags,
@@ -185,9 +185,9 @@ function EditReleaseProfileModalContent({
                 isWarning={true}
               />
               <FormInput
-                {...allowVolumePackWithoutAllWorksReleased}
+                {...allowVolumePackWithoutAllChaptersReleased}
                 type={inputTypes.CHECK}
-                name="allowVolumePackWithoutAllWorksReleased"
+                name="allowVolumePackWithoutAllChaptersReleased"
                 onChange={handleInputChange}
               />
             </FormRow>

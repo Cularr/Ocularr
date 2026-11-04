@@ -45,9 +45,9 @@ function NamingOption(props: NamingOptionProps) {
     tokenValue = tokenValue.replace(/ /g, tokenSeparator);
 
     if (tokenCase === 'lower') {
-      tokenValue = token.toLowerCase();
+      tokenValue = tokenValue.toLowerCase();
     } else if (tokenCase === 'upper') {
-      tokenValue = token.toUpperCase();
+      tokenValue = tokenValue.toUpperCase();
     }
 
     onPress({ isFullFilename, tokenValue });
