@@ -130,12 +130,12 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     hasSettings && settings.replaceIllegalCharacters.value;
 
   const multiChapterStyleOptions: EnhancedSelectInputValue<number>[] = [
-    { key: 0, value: translate('Extend'), hint: 'S01E01-02-03' },
-    { key: 1, value: translate('Duplicate'), hint: 'S01E01.S01E02' },
-    { key: 2, value: translate('Repeat'), hint: 'S01E01E02E03' },
-    { key: 3, value: translate('Scene'), hint: 'S01E01-E02-E03' },
-    { key: 4, value: translate('Range'), hint: 'S01E01-03' },
-    { key: 5, value: translate('PrefixedRange'), hint: 'S01E01-E03' },
+    { key: 0, value: translate('Extend'), hint: 'Vol01Ch01-02-03' },
+    { key: 1, value: translate('Duplicate'), hint: 'Vol01Ch01.Vol01Ch02' },
+    { key: 2, value: translate('Repeat'), hint: 'Vol01Ch01Ch02Ch03' },
+    { key: 3, value: translate('Scene'), hint: 'Vol01Ch01-Ch02-Ch03' },
+    { key: 4, value: translate('Range'), hint: 'Vol01Ch01-03' },
+    { key: 5, value: translate('PrefixedRange'), hint: 'Vol01Ch01-Ch03' },
   ];
 
   const colonReplacementOptions: EnhancedSelectInputValue<number>[] = [
@@ -169,9 +169,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   const specialsFolderFormatErrors = [];
 
   if (examplesPopulated) {
-    if (examples.singleChapterExample) {
+    if (examples.hierarchicalChapterExample) {
       hierarchicalChapterFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.singleChapterExample}`
+        `${translate('SingleEpisode')}: ${examples.hierarchicalChapterExample}`
       );
     } else {
       hierarchicalChapterFormatErrors.push({
@@ -189,9 +189,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       });
     }
 
-    if (examples.chronologicalWorkExample) {
+    if (examples.chronologicalChapterExample) {
       chronologicalChapterFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.chronologicalWorkExample}`
+        `${translate('Example')}: ${examples.chronologicalChapterExample}`
       );
     } else {
       chronologicalChapterFormatErrors.push({
@@ -199,9 +199,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       });
     }
 
-    if (examples.sequentialWorkExample) {
+    if (examples.sequentialChapterExample) {
       sequentialChapterFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.sequentialWorkExample}`
+        `${translate('SingleEpisode')}: ${examples.sequentialChapterExample}`
       );
     } else {
       sequentialChapterFormatErrors.push({

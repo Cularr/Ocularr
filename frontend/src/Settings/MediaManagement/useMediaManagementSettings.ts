@@ -13,6 +13,7 @@ export interface MediaManagementSettingsModel {
   skipFreeSpaceCheckWhenImporting: boolean;
   minimumFreeSpaceWhenImporting: number;
   copyUsingHardlinks: boolean;
+  convertToCbz: boolean;
   useScriptImport: boolean;
   scriptImportPath: string;
   importExtraFiles: boolean;
@@ -28,7 +29,6 @@ export interface MediaManagementSettingsModel {
   fileDate: string;
   recycleBin: string;
   recycleBinCleanupDays: number;
-  allowFingerprinting: string;
   volumePackUpgrade: string;
   volumePackUpgradeThreshold: number;
 }

@@ -1,4 +1,10 @@
-import React, { HTMLProps, useCallback, useRef, useState } from 'react';
+import React, {
+  HTMLProps,
+  KeyboardEvent,
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
 import ReactSlider from 'react-slider';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import NumberInput from 'Components/Form/NumberInput';
@@ -8,28 +14,30 @@ import QualityDefinitionLimits from 'Settings/Quality/Definition/QualityDefiniti
 import { InputChanged } from 'typings/inputs';
 import { Failure } from 'typings/pending';
 import formatBytes from 'Utilities/Number/formatBytes';
-import roundNumber from 'Utilities/Number/roundNumber';
 import translate from 'Utilities/String/translate';
 import {
   emptyItemFailures,
   ItemFailures,
   SizeField,
 } from './qualityProfileItemFailures';
+import {
+  adjustSizes,
+  getSliderSize,
+  getSliderSizes,
+  getStep,
+  KEY_DIRECTIONS,
+  MAX,
+  MIN,
+  roundSizes,
+  SIZE_FIELDS,
+  SizeProps,
+  SLIDER_MAX,
+  SLIDER_STEP,
+  stepSize,
+} from './qualityProfileItemSizes';
 import styles from './QualityProfileItemSize.module.css';
 
-const MIN = 0;
-const MAX = 1000;
-const STEP_SIZE = 0.1;
-const MIN_DISTANCE = 3;
-const SIZE_GAP = 5;
-const SLIDER_MAX = roundNumber(Math.pow(MAX, 1 / 1.1));
-const SLIDER_PREFERRED_DEFAULT = SLIDER_MAX - MIN_DISTANCE;
-
-interface SizeProps {
-  minSize: number | null;
-  preferredSize: number | null;
-  maxSize: number | null;
-}
+const PAGES_PER_CHAPTER = 30;
 
 export interface SizeChanged extends SizeProps {
   qualityId: number;
@@ -51,89 +59,6 @@ export interface QualityProfileItemSizeProps {
 
 function trackRenderer({ key, ...props }: HTMLProps<HTMLDivElement>) {
   return <div key={key} {...props} className={styles.track} />;
-}
-
-function thumbRenderer({ key, ...props }: HTMLProps<HTMLDivElement>) {
-  return <div key={key} {...props} className={styles.thumb} />;
-}
-
-function getSliderValue(value: number | null, defaultValue: number): number {
-  const sliderValue =
-    value != null && value > 0 ? Math.pow(value, 1 / 1.1) : defaultValue;
-
-  return roundNumber(sliderValue);
-}
-
-function getSliderSizes({
-  minSize,
-  preferredSize,
-  maxSize,
-}: SizeProps): SizeProps {
-  return {
-    minSize: getSliderValue(minSize, MIN),
-    preferredSize: getSliderValue(preferredSize, SLIDER_PREFERRED_DEFAULT),
-    maxSize: getSliderValue(maxSize, SLIDER_MAX),
-  };
-}
-
-function adjustSizes(field: SizeField, sizes: SizeProps): SizeProps {
-  const { minSize, preferredSize, maxSize } = sizes;
-
-  if (field === 'minSize') {
-    const floor = roundNumber((minSize ?? MIN) + SIZE_GAP);
-    const newPreferredSize =
-      preferredSize == null ? null : Math.max(preferredSize, floor);
-
-    return {
-      minSize,
-      preferredSize: newPreferredSize,
-      maxSize:
-        maxSize == null
-          ? null
-          : Math.max(
-              maxSize,
-              roundNumber((newPreferredSize ?? floor) + SIZE_GAP)
-            ),
-    };
-  }
-
-  if (field === 'maxSize') {
-    if (maxSize == null) {
-      return sizes;
-    }
-
-    const ceiling = roundNumber(maxSize - SIZE_GAP);
-    const newPreferredSize =
-      preferredSize == null ? null : Math.min(preferredSize, ceiling);
-
-    return {
-      minSize:
-        minSize == null
-          ? null
-          : Math.min(
-              minSize,
-              roundNumber((newPreferredSize ?? ceiling) - SIZE_GAP)
-            ),
-      preferredSize: newPreferredSize,
-      maxSize,
-    };
-  }
-
-  if (preferredSize == null) {
-    return sizes;
-  }
-
-  return {
-    minSize:
-      minSize == null
-        ? null
-        : Math.min(minSize, roundNumber(preferredSize - SIZE_GAP)),
-    preferredSize,
-    maxSize:
-      maxSize == null
-        ? null
-        : Math.max(maxSize, roundNumber(preferredSize + SIZE_GAP)),
-  };
 }
 
 function renderFailures(failures: Failure[], isError: boolean) {
@@ -163,31 +88,76 @@ export default function QualityProfileItemSize({
   );
 
   const handleSliderChange = useCallback(
-    ([sliderMinSize, sliderPreferredSize, sliderMaxSize]: [
-      number,
-      number,
-      number
-    ]) => {
+    (sliderSizes: [number, number, number], index: number) => {
+      const field = SIZE_FIELDS[index];
+
       setSizes({
-        minSize: sliderMinSize,
-        preferredSize: sliderPreferredSize,
-        maxSize: sliderMaxSize,
+        minSize: sliderSizes[0],
+        preferredSize: sliderSizes[1],
+        maxSize: sliderSizes[2],
       });
 
       onSizeChange?.({
         qualityId: id,
-        minSize: roundNumber(Math.pow(sliderMinSize, 1.1)),
-        preferredSize:
-          sliderPreferredSize === SLIDER_PREFERRED_DEFAULT
-            ? null
-            : roundNumber(Math.pow(sliderPreferredSize, 1.1)),
-        maxSize:
-          sliderMaxSize === SLIDER_MAX
-            ? null
-            : roundNumber(Math.pow(sliderMaxSize, 1.1)),
+        ...adjustSizes(field, {
+          minSize,
+          preferredSize,
+          maxSize,
+          [field]: getSliderSize(field, sliderSizes[index]),
+        }),
       });
     },
-    [id, setSizes, onSizeChange]
+    [id, minSize, preferredSize, maxSize, setSizes, onSizeChange]
+  );
+
+  const handleThumbKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      const direction =
+        event.ctrlKey || event.shiftKey || event.altKey || event.metaKey
+          ? undefined
+          : KEY_DIRECTIONS[event.key];
+      const index = Number(event.currentTarget.dataset.index);
+
+      if (!direction) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const field = SIZE_FIELDS[index];
+      const currentSizes = { minSize, preferredSize, maxSize };
+      const newSizes = adjustSizes(field, {
+        ...currentSizes,
+        [field]: stepSize(field, currentSizes, direction),
+      });
+
+      setSizes(getSliderSizes(newSizes));
+
+      onSizeChange?.({
+        qualityId: id,
+        ...newSizes,
+      });
+    },
+    [id, minSize, preferredSize, maxSize, setSizes, onSizeChange]
+  );
+
+  const thumbRenderer = useCallback(
+    (
+      { key, ...props }: HTMLProps<HTMLDivElement>,
+      { index }: { index: number }
+    ) => {
+      return (
+        <div
+          key={key}
+          {...props}
+          className={styles.thumb}
+          data-index={index}
+          onKeyDown={handleThumbKeyDown}
+        />
+      );
+    },
+    [handleThumbKeyDown]
   );
 
   const pendingChange = useRef<PendingSizeChange | null>(null);
@@ -213,7 +183,7 @@ export default function QualityProfileItemSize({
     }
 
     const { field, sizes: newSizes } = pendingChange.current;
-    const adjustedSizes = adjustSizes(field, newSizes);
+    const adjustedSizes = adjustSizes(field, roundSizes(newSizes));
 
     pendingChange.current = null;
     setSizes(getSliderSizes(adjustedSizes));
@@ -250,18 +220,24 @@ export default function QualityProfileItemSize({
   }, [minSize, maxSize, preferredSize, setSizes]);
 
   const minBytes = (minSize ?? 0) * 1024 * 1024;
-  const minSixty = `${formatBytes(minBytes * 60)}/${translate(
-    'HourShorthand'
+  const minChapter = `${formatBytes(minBytes * PAGES_PER_CHAPTER)}/${translate(
+    'ChapterShorthand'
   )}`;
 
-  const preferredBytes = (preferredSize ?? 0) * 1024 * 1024;
-  const preferredSixty = preferredBytes
-    ? `${formatBytes(preferredBytes * 60)}/${translate('HourShorthand')}`
-    : translate('Unlimited');
+  const preferredBytes =
+    preferredSize == null ? null : preferredSize * 1024 * 1024;
+  const preferredChapter =
+    preferredBytes == null
+      ? translate('Unlimited')
+      : `${formatBytes(preferredBytes * PAGES_PER_CHAPTER)}/${translate(
+          'ChapterShorthand'
+        )}`;
 
   const maxBytes = maxSize == null ? null : maxSize * 1024 * 1024;
-  const maxSixty = maxBytes
-    ? `${formatBytes(maxBytes * 60)}/${translate('HourShorthand')}`
+  const maxChapter = maxBytes
+    ? `${formatBytes(maxBytes * PAGES_PER_CHAPTER)}/${translate(
+        'ChapterShorthand'
+      )}`
     : translate('Unlimited');
 
   const allFailures = [
@@ -281,8 +257,8 @@ export default function QualityProfileItemSize({
         className={styles.slider}
         min={MIN}
         max={SLIDER_MAX}
-        step={STEP_SIZE}
-        minDistance={3}
+        step={SLIDER_STEP}
+        minDistance={0}
         value={[sizes.minSize, sizes.preferredSize, sizes.maxSize]}
         withTracks={true}
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -306,25 +282,25 @@ export default function QualityProfileItemSize({
               name={`${id}.min`}
               value={minSize ?? MIN}
               min={MIN}
-              max={MAX - SIZE_GAP * 2}
-              step={0.1}
+              max={MAX}
+              step={getStep(minSize)}
               isFloat={true}
               onChange={handleMinSizeChange}
               onBlur={handleInputBlur}
             />
 
             <span className={styles.unit}>
-              MiB/{translate('MinuteShorthand')}
+              MiB/{translate('PageShorthand')}
             </span>
           </div>
 
           <Popover
-            anchor={<span className={styles.human}>{minSixty}</span>}
+            anchor={<span className={styles.human}>{minChapter}</span>}
             title={translate('MinimumLimits')}
             body={
               <QualityDefinitionLimits
-                bytes={minBytes}
-                message={translate('NoMinimumForAnyRuntime')}
+                bytes={minSize ? minBytes : null}
+                message={translate('NoMinimumForAnyPageCount')}
               />
             }
             position={tooltipPositions.BOTTOM}
@@ -338,27 +314,27 @@ export default function QualityProfileItemSize({
             <NumberInput
               className={styles.sizeInput}
               name={`${id}.preferred`}
-              value={preferredSize ?? MAX - 5}
-              min={MIN + SIZE_GAP}
-              max={MAX - SIZE_GAP}
-              step={0.1}
+              value={preferredSize}
+              min={MIN}
+              max={MAX}
+              step={getStep(preferredSize)}
               isFloat={true}
               onChange={handlePreferredSizeChange}
               onBlur={handleInputBlur}
             />
 
             <span className={styles.unit}>
-              MiB/{translate('MinuteShorthand')}
+              MiB/{translate('PageShorthand')}
             </span>
           </div>
 
           <Popover
-            anchor={<span className={styles.human}>{preferredSixty}</span>}
+            anchor={<span className={styles.human}>{preferredChapter}</span>}
             title={translate('PreferredSize')}
             body={
               <QualityDefinitionLimits
                 bytes={preferredBytes}
-                message={translate('NoLimitForAnyRuntime')}
+                message={translate('NoLimitForAnyPageCount')}
               />
             }
             position={tooltipPositions.BOTTOM}
@@ -372,27 +348,27 @@ export default function QualityProfileItemSize({
             <NumberInput
               className={styles.sizeInput}
               name={`${id}.max`}
-              value={maxSize ?? MAX}
-              min={MIN + SIZE_GAP * 2}
+              value={maxSize}
+              min={MIN}
               max={MAX}
-              step={0.1}
+              step={getStep(maxSize)}
               isFloat={true}
               onChange={handleMaxSizeChange}
               onBlur={handleInputBlur}
             />
 
             <span className={styles.unit}>
-              MiB/{translate('MinuteShorthand')}
+              MiB/{translate('PageShorthand')}
             </span>
           </div>
 
           <Popover
-            anchor={<span className={styles.human}>{maxSixty}</span>}
+            anchor={<span className={styles.human}>{maxChapter}</span>}
             title={translate('MaximumLimits')}
             body={
               <QualityDefinitionLimits
-                bytes={maxBytes ?? 0}
-                message={translate('NoLimitForAnyRuntime')}
+                bytes={maxSize ? maxBytes : null}
+                message={translate('NoLimitForAnyPageCount')}
               />
             }
             position={tooltipPositions.BOTTOM}

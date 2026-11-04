@@ -91,6 +91,12 @@ function addFailures(
   });
 }
 
+export function getProfileFailures<T extends ValidationFailure>(
+  failures: T[]
+): T[] {
+  return failures.filter((failure) => !ITEM_REGEX.test(failure.propertyName));
+}
+
 export function parseItemFailures(
   errors: ValidationFailure[],
   warnings: ValidationFailure[]

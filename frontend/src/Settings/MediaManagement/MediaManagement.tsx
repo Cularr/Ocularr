@@ -363,6 +363,7 @@ function MediaManagement() {
                       type={inputTypes.NUMBER}
                       unit="MB"
                       name="minimumFreeSpaceWhenImporting"
+                      min={100}
                       onChange={handleInputChange}
                       {...settings.minimumFreeSpaceWhenImporting}
                     />
@@ -388,6 +389,23 @@ function MediaManagement() {
                       name="copyUsingHardlinks"
                       onChange={handleInputChange}
                       {...settings.copyUsingHardlinks}
+                    />
+                  </FormRow>
+
+                  <FormRow
+                    advancedSettings={showAdvancedSettings}
+                    isAdvanced={true}
+                    size={sizes.MEDIUM}
+                  >
+                    <FormLabel>{translate('ConvertToCbz')}</FormLabel>
+                    <FormInputHelpText
+                      text={translate('ConvertToCbzHelpText')}
+                    />
+                    <FormInput
+                      type={inputTypes.CHECK}
+                      name="convertToCbz"
+                      onChange={handleInputChange}
+                      {...settings.convertToCbz}
                     />
                   </FormRow>
 

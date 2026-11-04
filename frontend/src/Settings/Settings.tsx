@@ -66,6 +66,12 @@ function buildSections(): SectionEntry[] {
       summary: translate('ConnectSettingsSummary'),
     },
     {
+      to: '/settings/plugins',
+      iconName: icons.PLUGIN,
+      title: translate('Plugins'),
+      summary: translate('PluginsSettingsSummary'),
+    },
+    {
       to: '/settings/metadata',
       iconName: icons.CLIPBOARD,
       title: translate('Metadata'),

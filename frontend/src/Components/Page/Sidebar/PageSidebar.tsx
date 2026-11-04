@@ -153,6 +153,7 @@ const GROUPS: SidebarGroup[] = [
             to: '/settings/importlists',
           },
           { title: () => translate('Connect'), to: '/settings/connect' },
+          { title: () => translate('Plugins'), to: '/settings/plugins' },
           { title: () => translate('Metadata'), to: '/settings/metadata' },
           {
             title: () => translate('MetadataSource'),

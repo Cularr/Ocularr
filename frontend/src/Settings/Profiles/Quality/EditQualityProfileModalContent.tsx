@@ -22,6 +22,7 @@ import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import QualityProfileFormatItems from './QualityProfileFormatItems';
 import {
+  getProfileFailures,
   mapFailuresByQualityId,
   parseItemFailures,
 } from './qualityProfileItemFailures';
@@ -84,6 +85,7 @@ function EditQualityProfileModalContent({
   const {
     name,
     upgradeAllowed,
+    partialUpgradeAllowed,
     cutoff,
     minFormatScore,
     minUpgradeFormatScore,
@@ -361,7 +363,10 @@ function EditQualityProfileModalContent({
         ) : null}
 
         {isSchemaFetched && !schemaError ? (
-          <Form>
+          <Form
+            validationErrors={getProfileFailures(validationErrors)}
+            validationWarnings={getProfileFailures(validationWarnings)}
+          >
             <div className={styles.formGroupsContainer}>
               <div className={styles.formGroupWrapper}>
                 <FormRow>
@@ -386,6 +391,21 @@ function EditQualityProfileModalContent({
                     type={inputTypes.CHECK}
                     name="upgradeAllowed"
                     {...upgradeAllowed}
+                    onChange={handleInputChange}
+                  />
+                </FormRow>
+
+                <FormRow>
+                  <FormLabel>{translate('PartialUpgradeAllowed')}</FormLabel>
+
+                  <FormInputHelpText
+                    text={translate('PartialUpgradeAllowedHelpText')}
+                  />
+
+                  <FormInput
+                    type={inputTypes.CHECK}
+                    name="partialUpgradeAllowed"
+                    {...partialUpgradeAllowed}
                     onChange={handleInputChange}
                   />
                 </FormRow>

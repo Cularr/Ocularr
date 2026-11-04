@@ -82,6 +82,7 @@ import {
   Play,
   Plus,
   Power,
+  Puzzle,
   Radio,
   RefreshCcw,
   RefreshCw,
@@ -194,6 +195,7 @@ export const PARENT = CornerLeftUp;
 export const PARSE = Calculator;
 export const PAUSED = Pause;
 export const PENDING = Clock;
+export const PLUGIN = Puzzle;
 export const FIRST_CHAPTER = CalendarFirstChapter;
 export const PROFILE = User;
 export const POSTER = LayoutGrid;
