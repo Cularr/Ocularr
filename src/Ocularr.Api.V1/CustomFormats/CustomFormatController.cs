@@ -174,7 +174,7 @@ public class CustomFormatController : RestController<CustomFormatResource>
 
         yield return new ColorSpecification
         {
-            Name = "Coloured",
+            Name = "Colored",
             Value = (int)ComicColor.Color
         };
 
