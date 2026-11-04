@@ -53,11 +53,11 @@ namespace NzbDrone.Api.Test.CustomFormats
                 new { Name = "Preferred Words", Implementation = nameof(ReleaseTitleSpecification) },
                 new { Name = "Raw", Implementation = nameof(ReleaseTitleSpecification) },
                 new { Name = "English", Implementation = nameof(LanguageSpecification) },
-                new { Name = "Coloured", Implementation = nameof(ColorSpecification) }
+                new { Name = "Colored", Implementation = nameof(ColorSpecification) }
             });
 
             GetValue("English").Should().Be(Language.English.Id);
-            GetValue("Coloured").Should().Be((int)ComicColor.Color);
+            GetValue("Colored").Should().Be((int)ComicColor.Color);
         }
 
         [TestCase("チェンソーマン 9", true)]
