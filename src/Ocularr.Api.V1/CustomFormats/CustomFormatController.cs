@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Validation;
 using Ocularr.Http;
 using Ocularr.Http.REST;
@@ -155,38 +156,26 @@ public class CustomFormatController : RestController<CustomFormatResource>
     {
         yield return new ReleaseTitleSpecification
         {
-            Name = "x264",
-            Value = @"(x|h)\.?264"
-        };
-
-        yield return new ReleaseTitleSpecification
-        {
-            Name = "x265",
-            Value = @"(((x|h)\.?265)|(HEVC))"
-        };
-
-        yield return new ReleaseTitleSpecification
-        {
-            Name = "Simple Hardcoded Subs",
-            Value = @"subs?"
-        };
-
-        yield return new ReleaseTitleSpecification
-        {
-            Name = "Hardcoded Subs",
-            Value = @"\b(?<hcsub>(\w+SUBS?)\b)|(?<hc>(HC|SUBBED))\b"
-        };
-
-        yield return new ReleaseTitleSpecification
-        {
-            Name = "Surround Sound",
-            Value = @"DTS.?(HD|ES|X(?!\D))|TRUEHD|ATMOS|DD(\+|P).?([5-9])|EAC3.?([5-9])"
-        };
-
-        yield return new ReleaseTitleSpecification
-        {
             Name = "Preferred Words",
             Value = @"\b(SPARKS|Framestor)\b"
+        };
+
+        yield return new ReleaseTitleSpecification
+        {
+            Name = "Raw",
+            Value = @"[\p{IsHiragana}\p{IsKatakana}\p{IsCJKUnifiedIdeographs}\p{IsHangulSyllables}]|\braws?\b"
+        };
+
+        yield return new LanguageSpecification
+        {
+            Name = "English",
+            Value = Language.English.Id
+        };
+
+        yield return new ColorSpecification
+        {
+            Name = "Coloured",
+            Value = (int)ComicColor.Color
         };
 
         var formats = _formatService.All();
