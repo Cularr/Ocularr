@@ -15,6 +15,19 @@ namespace NzbDrone.Common.Test.CompositionTests
     [TestFixture]
     public class PluginLoaderFixture : TestBase
     {
+        private class ExposedPluginLoadContext : PluginLoadContext
+        {
+            public ExposedPluginLoadContext(string pluginPath)
+                : base(pluginPath)
+            {
+            }
+
+            public Assembly LoadAssembly(AssemblyName assemblyName)
+            {
+                return Load(assemblyName);
+            }
+        }
+
         private static void EmitAssembly(string path, string name, string typeName, System.Type baseType = null)
         {
             var builder = new PersistedAssemblyBuilder(new AssemblyName(name), typeof(object).Assembly);
@@ -165,6 +178,29 @@ namespace NzbDrone.Common.Test.CompositionTests
             var refs = LoadAndSerialize(GivenPlugin("Ocularr.Plugin.Json"));
 
             PluginLoader.UnloadPlugins(refs).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_use_host_assembly_of_the_same_major_version()
+        {
+            var host = typeof(PluginLoader).Assembly.GetName();
+            var context = new ExposedPluginLoadContext(GivenPlugin("Ocularr.Plugin.SameMajor"));
+
+            var loaded = context.LoadAssembly(new AssemblyName(host.Name) { Version = new Version(host.Version.Major, 9, 9, 9) });
+
+            loaded.Should().BeSameAs(typeof(PluginLoader).Assembly);
+            context.Unload();
+        }
+
+        [TestCase(1)]
+        [TestCase(99)]
+        public void should_refuse_host_assembly_of_another_major_version(int major)
+        {
+            var host = typeof(PluginLoader).Assembly.GetName();
+            var context = new PluginLoadContext(GivenPlugin($"Ocularr.Plugin.Major{major}"));
+
+            Assert.Throws<FileLoadException>(() => context.LoadFromAssemblyName(new AssemblyName(host.Name) { Version = new Version(major, 0, 0, 0) }));
+            context.Unload();
         }
     }
 }

@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using NzbDrone.Common.Composition;
 using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Plugins.Sources
@@ -86,9 +87,16 @@ namespace NzbDrone.Core.Plugins.Sources
         {
             foreach (var assembly in GetPluginAssemblies(folder))
             {
-                if (!IsManagedAssembly(Path.Combine(folder, assembly)))
+                var path = Path.Combine(folder, assembly);
+
+                if (!IsManagedAssembly(path))
                 {
                     throw new InvalidDataException($"{assembly} is not a valid .NET assembly");
+                }
+
+                if (FindIncompatibility(path) is { } problem)
+                {
+                    throw new InvalidDataException(problem);
                 }
             }
         }
@@ -110,6 +118,17 @@ namespace NzbDrone.Core.Plugins.Sources
             {
                 return false;
             }
+        }
+
+        private static string FindIncompatibility(string path)
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = new PEReader(stream);
+            var metadata = reader.GetMetadataReader();
+
+            return metadata.AssemblyReferences
+                .Select(handle => PluginLoadContext.FindIncompatibility(metadata.GetAssemblyReference(handle).GetAssemblyName()))
+                .FirstOrDefault(problem => problem != null);
         }
 
         public static bool ContainsPluginAssembly(string folder)
