@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [TestCase("nuked=0 attribute")]
         [TestCase("prematch=1 and nuked=1 attributes", IndexerFlags.Scene, IndexerFlags.Nuked)]
         [TestCase("haspretime=0 and nuked=0 attributes")]
-        [TestCase("subs=eng", IndexerFlags.Subtitles)]
+        [TestCase("subs=eng")]
         [TestCase("subs=''")]
         public async Task should_parse_indexer_flags(string releaseGuid, params IndexerFlags[] indexerFlags)
         {
@@ -197,6 +197,20 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var release = releases.Should().ContainSingle(r => r.Guid == releaseGuid).Subject;
 
             indexerFlags.ForEach(f => release.IndexerFlags.Should().HaveFlag(f));
+        }
+
+        [Test]
+        public async Task should_not_flag_subtitles()
+        {
+            var feed = ReadAllText(@"Files/Indexers/Newznab/newznab_indexerflags.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), feed));
+
+            var releases = await Subject.FetchRecent();
+
+            releases.Should().ContainSingle(r => r.Guid == "subs=eng").Subject.IndexerFlags.Should().Be((IndexerFlags)0);
         }
 
         private SpecialChapterSearchCriteria GivenTitleSearch(string feedFile)
