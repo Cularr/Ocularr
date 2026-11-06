@@ -24,6 +24,9 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
+            Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
+            Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());
             _plugin = new TestPlugin();
             _definition = null;
             Mocker.GetMock<IPluginFolderService>().SetupGet(f => f.SyncRoot).Returns(new object());
@@ -83,7 +86,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [Test]
         public void should_leave_source_unknown_when_nothing_matches()
         {
-            _sourceInstance.Setup(s => s.GetPluginKey()).Returns(new PluginKey("other", "repo"));
+            _sourceInstance.Setup(s => s.GetPluginKey()).Returns(new PluginKey("owner", "other"));
 
             Subject.GetDefinition(_plugin).SourceId.Should().BeNull();
         }

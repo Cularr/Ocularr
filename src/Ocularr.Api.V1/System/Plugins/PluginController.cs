@@ -8,6 +8,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Commands;
 using NzbDrone.Core.Plugins.Sources;
+using Ocularr.Api.V1.PluginSources;
 using Ocularr.Api.V1.Provider;
 using Ocularr.Http;
 using Ocularr.Http.ClientSchema;
@@ -25,13 +26,15 @@ namespace Ocularr.Api.V1.System.Plugins
         private readonly IPluginFolderService _folderService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly ILocalizationService _localizationService;
+        private readonly PluginSourceResourceMapper _sourceMapper;
 
         public PluginController(IPluginService pluginService,
                                 IPluginUpdateService updateService,
                                 IPluginSourceFactory sourceFactory,
                                 IPluginFolderService folderService,
                                 IManageCommandQueue commandQueueManager,
-                                ILocalizationService localizationService)
+                                ILocalizationService localizationService,
+                                PluginSourceResourceMapper sourceMapper)
         {
             _pluginService = pluginService;
             _updateService = updateService;
@@ -39,6 +42,7 @@ namespace Ocularr.Api.V1.System.Plugins
             _folderService = folderService;
             _commandQueueManager = commandQueueManager;
             _localizationService = localizationService;
+            _sourceMapper = sourceMapper;
         }
 
         protected override PluginResource GetResourceById(int id)
@@ -70,7 +74,7 @@ namespace Ocularr.Api.V1.System.Plugins
 
             foreach (var source in _sourceFactory.All().OrderBy(s => s.Id))
             {
-                var key = GetPluginKey(source);
+                var key = _sourceMapper.GetPluginKey(source);
 
                 if (key.Owner == null ||
                     IsInstalled(key) ||
@@ -94,7 +98,7 @@ namespace Ocularr.Api.V1.System.Plugins
         public Results<Created<PluginResource>, NotFound> CreatePlugin([FromBody] PluginResource resource)
         {
             var source = GetSource(PluginStandardFields.GetSourceId(resource.Fields));
-            var key = GetPluginKey(source);
+            var key = _sourceMapper.GetPluginKey(source);
 
             if (key.Owner == null)
             {
@@ -346,7 +350,7 @@ namespace Ocularr.Api.V1.System.Plugins
 
             var source = GetSource(sourceId);
 
-            if (!Plugin.IsSameKey(GetPluginKey(source), new PluginKey(definition.Owner, definition.Name)))
+            if (!Plugin.IsSameKey(_sourceMapper.GetPluginKey(source), new PluginKey(definition.Owner, definition.Name)))
             {
                 throw PluginSettings.Invalid(PluginStandardFields.SourceField, $"Plugin source {source.Name} does not install {definition.Owner}/{definition.Name}");
             }
@@ -356,21 +360,7 @@ namespace Ocularr.Api.V1.System.Plugins
 
         private List<PluginSourceDefinition> GetSources(PluginKey key)
         {
-            return _sourceFactory.All().Where(s => Plugin.IsSameKey(GetPluginKey(s), key)).OrderBy(s => s.Id).ToList();
-        }
-
-        private PluginKey GetPluginKey(PluginSourceDefinition source)
-        {
-            try
-            {
-                var key = _sourceFactory.GetInstance(source).GetPluginKey();
-
-                return key.Owner == null || key.Name == null ? default : key;
-            }
-            catch (Exception)
-            {
-                return new PluginKey(null!, null!);
-            }
+            return _sourceFactory.All().Where(s => Plugin.IsSameKey(_sourceMapper.GetPluginKey(s), key)).OrderBy(s => s.Id).ToList();
         }
 
         private PluginResource ToResource(PluginDefinition definition)
@@ -385,6 +375,7 @@ namespace Ocularr.Api.V1.System.Plugins
             var status = _updateService.GetStatus(definition);
             var resource = status.ToResource(definition, plugin);
 
+            resource.Owner = (status.Source != null ? _sourceMapper.GetPluginKey(status.Source).Owner : null) ?? definition.Owner;
             resource.Fields = PluginStandardFields.ForPlugin(status, GetSources(new PluginKey(definition.Owner, definition.Name)), _localizationService)
                                                   .Concat(resource.Fields)
                                                   .ToList();

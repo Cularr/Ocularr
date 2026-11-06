@@ -12,7 +12,14 @@ using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.Plugins
 {
-    public class PluginSettingsStore
+    public interface IPluginSettingsStore
+    {
+        PluginDefinition EnsureDefinition(IPlugin plugin, PluginDefinition stored, bool pendingRemoval, Func<int?> findSourceId);
+        bool HasUnreadableSettings(int id);
+        PluginDefinition Save(PluginDefinition definition);
+    }
+
+    public class PluginSettingsStore : IPluginSettingsStore
     {
         private readonly IPluginRepository _repository;
         private readonly IEventAggregator _eventAggregator;

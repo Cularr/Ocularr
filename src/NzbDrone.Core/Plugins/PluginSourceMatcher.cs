@@ -4,7 +4,13 @@ using NzbDrone.Core.Plugins.Sources;
 
 namespace NzbDrone.Core.Plugins
 {
-    public class PluginSourceMatcher
+    public interface IPluginSourceMatcher
+    {
+        bool IsSourceOf(PluginSourceDefinition source, string owner, string name);
+        string GetSourceKey(PluginSourceDefinition source);
+    }
+
+    public class PluginSourceMatcher : IPluginSourceMatcher
     {
         private readonly IPluginSourceFactory _sourceFactory;
         private readonly Logger _logger;

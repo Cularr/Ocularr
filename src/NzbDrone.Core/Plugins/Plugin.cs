@@ -47,8 +47,7 @@ namespace NzbDrone.Core.Plugins
 
         public static bool IsSameKey(PluginKey key, PluginKey other)
         {
-            return string.Equals(key.Owner, other.Owner, StringComparison.OrdinalIgnoreCase) &&
-                   string.Equals(key.Name, other.Name, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(key.Name, other.Name, StringComparison.OrdinalIgnoreCase);
         }
 
         private static PluginKey GetFolderKey(Assembly assembly)

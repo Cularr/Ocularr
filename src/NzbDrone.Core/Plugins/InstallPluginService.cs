@@ -352,7 +352,8 @@ namespace NzbDrone.Core.Plugins
             var existing = _sourceFactory.All().FirstOrDefault(s =>
                 s.Settings is GitHubPluginSourceSettings settings &&
                 GitHubPluginSource.ParseRepository(settings.RepositoryUrl) is var repo &&
-                Plugin.IsSameKey(new PluginKey(repo.Owner, repo.Name), new PluginKey(owner, name)) &&
+                string.Equals(repo.Owner, owner, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(repo.Name, name, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(GitHubPluginSource.GetChannel(settings.Branch?.Trim()), GitHubPluginSource.GetChannel(tree), StringComparison.Ordinal));
 
             if (existing != null)

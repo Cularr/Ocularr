@@ -43,8 +43,8 @@ namespace NzbDrone.Core.Plugins
         private readonly List<IPlugin> _installedPlugins;
         private readonly HashSet<PluginKey> _pendingRemovals = new();
         private readonly object _definitionLock = new();
-        private readonly PluginSettingsStore _settingsStore;
-        private readonly PluginSourceMatcher _sourceMatcher;
+        private readonly IPluginSettingsStore _settingsStore;
+        private readonly IPluginSourceMatcher _sourceMatcher;
         private readonly Logger _logger;
 
         public PluginService(IPluginRepository repository,
@@ -52,6 +52,8 @@ namespace NzbDrone.Core.Plugins
                              IPluginFolderService folderService,
                              IEventAggregator eventAggregator,
                              IEnumerable<IPlugin> installedPlugins,
+                             IPluginSettingsStore settingsStore,
+                             IPluginSourceMatcher sourceMatcher,
                              Logger logger)
         {
             _repository = repository;
@@ -60,8 +62,8 @@ namespace NzbDrone.Core.Plugins
             _eventAggregator = eventAggregator;
             _logger = logger;
             _installedPlugins = installedPlugins?.ToList() ?? new List<IPlugin>();
-            _settingsStore = new PluginSettingsStore(repository, eventAggregator, logger);
-            _sourceMatcher = new PluginSourceMatcher(sourceFactory, logger);
+            _settingsStore = settingsStore;
+            _sourceMatcher = sourceMatcher;
         }
 
         public List<IPlugin> GetInstalledPlugins()

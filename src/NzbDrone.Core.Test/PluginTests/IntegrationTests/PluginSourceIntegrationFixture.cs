@@ -35,6 +35,7 @@ namespace NzbDrone.Core.Test.PluginTests.IntegrationTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());
             UseRealHttp();
             Mocker.GetMock<IPlatformInfo>().SetupGet(p => p.Version).Returns(Environment.Version);
             _framework = $"net{Environment.Version.Major}.0";
@@ -66,6 +67,8 @@ namespace NzbDrone.Core.Test.PluginTests.IntegrationTests
             Mocker.SetConstant<IEnumerable<IPluginSource>>(new IPluginSource[] { Mocker.Resolve<GitHubPluginSource>(), Mocker.Resolve<NuGetPluginSource>() });
 
             Mocker.SetConstant<IPluginSourceFactory>(Mocker.Resolve<PluginSourceFactory>());
+            Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
+            Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
             Mocker.SetConstant<IPluginService>(Mocker.Resolve<PluginService>());
             Mocker.SetConstant<IPluginUpdateService>(Mocker.Resolve<PluginUpdateService>());
 

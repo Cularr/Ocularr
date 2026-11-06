@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using NLog;
 using NzbDrone.Common.Composition;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
@@ -13,12 +12,12 @@ namespace NzbDrone.Core.Plugins
     {
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly object _stateLock = new();
-        private readonly PluginFolderReader _reader;
+        private readonly IPluginFolderReader _reader;
 
-        public PluginFolderService(IAppFolderInfo appFolderInfo, Logger logger)
+        public PluginFolderService(IAppFolderInfo appFolderInfo, IPluginFolderReader reader)
         {
             _appFolderInfo = appFolderInfo;
-            _reader = new PluginFolderReader(logger);
+            _reader = reader;
         }
 
         public object SyncRoot { get; } = new();
@@ -305,8 +304,9 @@ namespace NzbDrone.Core.Plugins
             }
 
             return Directory.GetDirectories(root)
-                .Where(d => Path.GetFileName(d).Equals(owner, StringComparison.OrdinalIgnoreCase))
-                .OrderBy(d => d, StringComparer.Ordinal)
+                .Where(d => !Path.GetFileName(d).StartsWith('.'))
+                .OrderByDescending(d => Path.GetFileName(d).Equals(owner, StringComparison.OrdinalIgnoreCase))
+                .ThenBy(d => d, StringComparer.Ordinal)
                 .Select(d => FindChild(d, name))
                 .FirstOrDefault(f => f != null);
         }

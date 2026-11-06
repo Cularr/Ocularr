@@ -72,7 +72,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            var resource = Subject().GetPlugins().Single();
+            var resource = Subject.GetPlugins().Single();
 
             resource.Implementation.Should().Be(nameof(ControllerPlugin));
             resource.ImplementationName.Should().Be("Plugin");
@@ -90,7 +90,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenSource(3, "other", "Installed");
             GivenInstalled("other", "Installed");
 
-            var template = Subject().GetTemplates().Value.Should().ContainSingle().Subject;
+            var template = Subject.GetTemplates().Value.Should().ContainSingle().Subject;
 
             template.Name.Should().Be("Repo");
             template.Owner.Should().Be("owner");
@@ -116,7 +116,7 @@ namespace NzbDrone.Api.Test.System.Plugins
                           .Callback(() => _definition = new PluginDefinition { Id = 5, Owner = "owner", Name = "Repo", SourceId = 2, Settings = NullConfig.Instance });
             _pluginService.Setup(s => s.FindDefinition(5)).Returns(() => _definition);
 
-            var result = Subject().CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(2) });
+            var result = Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(2) });
 
             result.Result.Should().BeOfType<Created<PluginResource>>().Which.Value.Id.Should().Be(5);
             _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 5, SourceId = 2 });
@@ -126,7 +126,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         [Test]
         public void should_not_install_from_unknown_source()
         {
-            Assert.Throws<ValidationException>(() => Subject().CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(9) }));
+            Assert.Throws<ValidationException>(() => Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(9) }));
 
             _queued.Should().BeEmpty();
         }
@@ -136,7 +136,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenSource(1, "owner", "Other");
 
-            Assert.Throws<ValidationException>(() => Subject().CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(1) }));
+            Assert.Throws<ValidationException>(() => Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(1) }));
 
             _queued.Should().BeEmpty();
         }
@@ -147,7 +147,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenSource(1, "owner", "Plugin");
             GivenInstalled("owner", "Plugin");
 
-            Assert.Throws<ValidationException>(() => Subject().CreatePlugin(new PluginResource { Owner = "owner", Name = "Plugin", Fields = SourceField(1) }));
+            Assert.Throws<ValidationException>(() => Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Plugin", Fields = SourceField(1) }));
 
             _queued.Should().BeEmpty();
         }

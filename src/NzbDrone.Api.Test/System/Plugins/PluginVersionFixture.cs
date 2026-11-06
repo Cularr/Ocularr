@@ -40,7 +40,7 @@ namespace NzbDrone.Api.Test.System.Plugins
 
         private (int Value, string Name)[] VersionOptions()
         {
-            return Subject().GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion")
+            return Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion")
                             .SelectOptions.Select(o => (o.Value, o.Name)).ToArray();
         }
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0");
 
-            var field = Subject().GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion");
+            var field = Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion");
 
             field.Type.Should().Be("select");
             field.Value.Should().Be(0);
@@ -95,7 +95,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0", latest: "1.1.0");
 
-            var result = Subject().RequestAction("getVersions", new PluginResource { Id = 1 });
+            var result = Subject.RequestAction("getVersions", new PluginResource { Id = 1 });
 
             result.Result.Should().BeOfType<ContentHttpResult>().Which.ResponseContent.Should().Contain("PluginVersionLatest:1.1.0");
         }
@@ -106,7 +106,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenVersions("1.0.0", previous: "0.9.0", state: PluginState.FailedToLoad);
             _pluginService.Setup(s => s.GetPlugin(1)).Returns((IPlugin)null);
 
-            Subject().GetPlugins().Single().Fields.Select(f => f.Name).Should().Equal("pluginSource", "pluginAutoUpdate", "pluginVersion");
+            Subject.GetPlugins().Single().Fields.Select(f => f.Name).Should().Equal("pluginSource", "pluginAutoUpdate", "pluginVersion");
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             _updateService.Setup(s => s.GetStatus(It.IsAny<PluginDefinition>(), false))
                           .Returns<PluginDefinition, bool>((d, _) => new PluginUpdateStatus { Definition = d, State = PluginState.Loaded, Active = Installed("1.0.0") });
 
-            Subject().GetPlugins().Single().Fields.Single(f => f.Name == "pluginSource").Value.Should().BeNull();
+            Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginSource").Value.Should().BeNull();
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0", latest: "1.1.0");
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) });
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 1 });
         }
@@ -135,7 +135,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0", previous: "0.9.0");
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 2) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 2) });
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<RollbackPluginCommand>().Which.PluginId.Should().Be(1);
         }
@@ -145,7 +145,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0", latest: "1.1.0", previous: "0.9.0");
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 0) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 0) });
 
             _queued.Should().BeEmpty();
         }
@@ -155,7 +155,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0");
 
-            Assert.Throws<ValidationException>(() => Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) }));
+            Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) }));
 
             _queued.Should().BeEmpty();
         }
@@ -166,7 +166,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenVersions("1.0.0", latest: "1.1.0");
             GivenSource(2, "owner", "Plugin", "Plugin develop");
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2, version: 1) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2, version: 1) });
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 2 });
         }

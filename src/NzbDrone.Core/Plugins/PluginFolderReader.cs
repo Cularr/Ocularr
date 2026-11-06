@@ -13,7 +13,16 @@ using NuGet.Versioning;
 
 namespace NzbDrone.Core.Plugins
 {
-    public class PluginFolderReader
+    public interface IPluginFolderReader
+    {
+        void WriteReceipt(string folder, PluginReceipt receipt);
+        InstalledPlugin Read(string owner, string name, string folder, bool pending);
+        PluginReceipt ReadReceipt(string folder);
+        void WriteReceiptOnly(string folder, PluginReceipt receipt);
+        bool MatchesReceipt(string folder, PluginReceipt receipt);
+    }
+
+    public class PluginFolderReader : IPluginFolderReader
     {
         private static readonly HashSet<string> RuntimeExtensions = new(StringComparer.OrdinalIgnoreCase) { ".dll", ".exe", ".so", ".dylib" };
 
