@@ -11,6 +11,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Profiles
@@ -24,6 +25,28 @@ namespace NzbDrone.Core.Test.Profiles
             Mocker.GetMock<IImportListFactory>()
                   .Setup(s => s.All())
                   .Returns(new List<ImportListDefinition>());
+        }
+
+        [Test]
+        public void default_profile_should_group_qualities_by_tier_except_cam_and_master()
+        {
+            Mocker.GetMock<ICustomFormatService>()
+                  .Setup(s => s.All())
+                  .Returns(new List<CustomFormat>());
+
+            var profile = Subject.GetDefaultProfile("Test", Quality.ScanMQ, Quality.ScanMQ);
+
+            profile.Items.Where(i => i.Quality == null).Select(i => i.Name).Should().Equal("ELQ", "LQ", "MQ", "HQ", "UHQ");
+
+            var mq = profile.Items.Single(i => i.Name == "MQ");
+            mq.Items.Select(i => i.Quality).Should().Equal(Quality.WebRipMQ, Quality.ScanMQ, Quality.RetailMQ, Quality.HybridMQ, Quality.DigitalMQ);
+            mq.Allowed.Should().BeTrue();
+            profile.Cutoff.Should().Be(mq.Id);
+
+            profile.Items.Single(i => i.Quality == Quality.CamMQ).Allowed.Should().BeFalse();
+            profile.Items.Single(i => i.Quality == Quality.Master).Allowed.Should().BeFalse();
+            profile.Items.Should().Contain(i => i.Quality == Quality.DigitalVector);
+            profile.Items.Should().Contain(i => i.Quality == Quality.MasterVector);
         }
 
         [Test]

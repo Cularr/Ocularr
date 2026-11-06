@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Profiles.Qualities
 
         public QualityProfile GetDefaultProfile(string name, Quality cutoff = null, params Quality[] allowed)
         {
-            var groupedQualites = Quality.DefaultQualityDefinitions.GroupBy(q => q.Weight);
+            var groupedQualites = Quality.DefaultQualityDefinitions.GroupBy(GetDefaultGroup);
             var items = new List<QualityProfileQualityItem>();
             var groupId = 1000;
             var profileCutoff = cutoff == null ? Quality.Unknown.Id : cutoff.Id;
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Profiles.Qualities
                 items.Add(new QualityProfileQualityItem
                 {
                     Id = groupId,
-                    Name = group.First().GroupName,
+                    Name = group.First().Quality.Tier.ToString(),
                     Items = group.Select(g => new QualityProfileQualityItem
                     {
                         Quality = g.Quality,
@@ -304,6 +304,15 @@ namespace NzbDrone.Core.Profiles.Qualities
             }
 
             _qualityProfileRepository.UpdateMany(all);
+        }
+
+        private static int GetDefaultGroup(QualityDefinition definition)
+        {
+            var source = definition.Quality.Source;
+
+            return source is QualitySource.Unknown or QualitySource.Cam or QualitySource.Master
+                ? -definition.Weight
+                : definition.Weight / 10;
         }
 
         private QualityProfile AddDefaultProfile(string name, Quality cutoff, params Quality[] allowed)
