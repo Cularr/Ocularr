@@ -58,6 +58,16 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        public void should_report_rollback_reason_of_active_version()
+        {
+            Mocker.GetMock<IPluginFolderService>()
+                  .Setup(f => f.GetState("owner", "Repo"))
+                  .Returns(new PluginFolderState { Active = new InstalledPlugin { Receipt = new PluginReceipt { RollbackReason = "failed to load" } } });
+
+            Subject.GetStatus(_definition).RollbackReason.Should().Be("failed to load");
+        }
+
+        [Test]
         public void should_not_check_plugin_that_is_not_installed()
         {
             Mocker.GetMock<IPluginFolderService>().Setup(f => f.GetState("owner", "Repo")).Returns(new PluginFolderState());

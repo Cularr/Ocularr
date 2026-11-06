@@ -132,6 +132,14 @@ namespace NzbDrone.Core.Plugins
             }
         }
 
+        public bool HasUnreadableSettings(int id)
+        {
+            lock (_failedMigrations)
+            {
+                return _failedMigrations.Contains(id);
+            }
+        }
+
         public PluginDefinition Save(PluginDefinition definition)
         {
             _repository.UpdateSettings(definition);

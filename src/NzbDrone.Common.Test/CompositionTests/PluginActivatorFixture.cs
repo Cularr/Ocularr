@@ -51,6 +51,35 @@ namespace NzbDrone.Common.Test.CompositionTests
         }
 
         [Test]
+        public void should_remember_plugins_activated_in_this_start()
+        {
+            GivenGeneration(Folder(PluginActivator.PendingFolder, "owner", "name"), "new");
+
+            PluginActivator.ActivatePending(_root);
+
+            PluginActivator.WasActivated("other", "Name").Should().BeTrue();
+
+            PluginActivator.ActivatePending(_root);
+
+            PluginActivator.WasActivated("owner", "name").Should().BeFalse();
+        }
+
+        [Test]
+        public void should_forget_activations_when_plugin_folder_is_locked()
+        {
+            GivenGeneration(Folder(PluginActivator.PendingFolder, "owner", "name"), "new");
+            PluginActivator.ActivatePending(_root);
+
+            using (new FileStream(Path.Combine(_root, PluginActivator.LockFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            {
+                PluginActivator.ActivatePending(_root);
+            }
+
+            PluginActivator.WasActivated("owner", "name").Should().BeFalse();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
         public void should_keep_active_version_as_previous()
         {
             GivenGeneration(Folder("owner", "name"), "old");

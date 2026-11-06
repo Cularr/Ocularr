@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Plugins
         PluginDefinition FindDefinition(string owner, string name);
         List<PluginDefinition> GetStoredDefinitions();
         PluginState GetState(PluginDefinition definition);
+        bool HasUnreadableSettings(PluginDefinition definition);
         void SetAutoUpdate(int id, bool autoUpdate);
         void Delete(int id);
         PluginSourceDefinition GetSource(PluginDefinition definition);
@@ -104,6 +105,11 @@ namespace NzbDrone.Core.Plugins
         public List<PluginDefinition> GetStoredDefinitions()
         {
             return _repository.AllWithoutSettings();
+        }
+
+        public bool HasUnreadableSettings(PluginDefinition definition)
+        {
+            return _settingsStore.HasUnreadableSettings(definition.Id);
         }
 
         public PluginState GetState(PluginDefinition definition)

@@ -26,12 +26,12 @@ namespace NzbDrone.Core.Test.PluginTests
             Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.AppDataFolder).Returns(appData);
         }
 
-        private void GivenActive(string owner, string version)
+        private void GivenActive(string owner, string version, string rollbackReason = null)
         {
             var staging = Subject.CreateStagingFolder(owner, "name");
             Directory.CreateDirectory(staging);
             File.WriteAllText(Path.Combine(staging, "Ocularr.Plugin.Name.dll"), version);
-            Subject.WriteReceipt(staging, new PluginReceipt { Version = version, ArtifactKey = version });
+            Subject.WriteReceipt(staging, new PluginReceipt { Version = version, ArtifactKey = version, RollbackReason = rollbackReason });
             Subject.CommitPending(owner, "name", staging);
             PluginActivator.ActivatePending(Subject.PluginFolder);
         }
@@ -52,6 +52,17 @@ namespace NzbDrone.Core.Test.PluginTests
             Directory.Exists(Path.Combine(Subject.PluginFolder, "alice")).Should().BeFalse();
             Subject.GetActive("owner", "name").Receipt.Version.Should().Be("2.0.0");
             Subject.CanRollback("alice", "name").Should().BeTrue();
+        }
+
+        [Test]
+        public void should_keep_rollback_reason_on_manual_rollback()
+        {
+            GivenActive("owner", "1.0.0", "failed to load");
+            GivenActive("owner", "2.0.0");
+
+            Subject.QueueRollback("owner", "name");
+
+            Subject.GetPending("owner", "name").Receipt.RollbackReason.Should().Be("failed to load");
         }
     }
 }

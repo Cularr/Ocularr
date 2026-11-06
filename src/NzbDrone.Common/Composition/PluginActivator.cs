@@ -21,11 +21,25 @@ namespace NzbDrone.Common.Composition
         public const string LockFile = ".ocularr.lock";
 
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(PluginActivator));
+        private static readonly HashSet<string> Activated = new(StringComparer.OrdinalIgnoreCase);
+
+        public static bool WasActivated(string owner, string name)
+        {
+            lock (Activated)
+            {
+                return Activated.Contains(name);
+            }
+        }
 
         public static void ActivatePending(string pluginFolder)
         {
             FileStream folderLock;
             List<PluginOperation> operations;
+
+            lock (Activated)
+            {
+                Activated.Clear();
+            }
 
             try
             {
@@ -115,6 +129,11 @@ namespace NzbDrone.Common.Composition
                     {
                         Move(pluginFolder, backup, active);
                         throw;
+                    }
+
+                    lock (Activated)
+                    {
+                        Activated.Add(name);
                     }
 
                     Logger.Info("Activated new version of plugin {0}/{1}", owner, name);
