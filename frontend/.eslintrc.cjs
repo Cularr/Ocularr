@@ -426,6 +426,56 @@ module.exports = {
     },
     {
       files: [
+        '**/src/Settings/Plugins/**/*.ts',
+        '**/src/Settings/Plugins/**/*.tsx'
+      ],
+      excludedFiles: ['**/*.d.ts'],
+      rules: {
+        'react/jsx-no-literals': [
+          'error',
+          {
+            noStrings: true,
+            ignoreProps: true,
+            allowedStrings: ['·', ':', '-', '/']
+          }
+        ],
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: "JSXAttribute[name.name='style']",
+            message: 'Use the component CSS module.'
+          },
+          {
+            selector: "CallExpression[callee.name='getErrorMessage'][arguments.1.type='Literal'][arguments.1.value=/[A-Za-z]/]",
+            message: 'Translate the user-visible fallback message.'
+          }
+        ]
+      }
+    },
+    {
+      files: [
+        '**/src/Series/**/*.ts',
+        '**/src/Series/**/*.tsx',
+        '**/src/AddSeries/ImportSeries/**/*.ts',
+        '**/src/AddSeries/ImportSeries/**/*.tsx'
+      ],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: 'AddSeries/AddNewSeries/SeriesCredits',
+                importNames: ['getPublisher'],
+                message: 'Import getPublisher from Utilities/Series/getPublisher.'
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      files: [
         '*.css.d.ts'
       ],
       rules: {

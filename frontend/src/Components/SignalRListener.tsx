@@ -16,6 +16,10 @@ import { ImportListModel } from 'Settings/ImportLists/ImportLists/useImportLists
 import { IndexerModel } from 'Settings/Indexers/useIndexers';
 import { MetadataModel } from 'Settings/Metadata/useMetadata';
 import { NotificationModel } from 'Settings/Notifications/useConnections';
+import {
+  invalidatePlugins,
+  invalidatePluginsOnCommand,
+} from 'Settings/Plugins/invalidatePlugins';
 import { repopulatePage } from 'Utilities/pagePopulator';
 import SignalRLogger from 'Utilities/SignalRLogger';
 import Work from 'Work/Work';
@@ -77,6 +81,7 @@ function SignalRListener() {
     // are in sync after reconnecting.
     queryClient.invalidateQueries({ queryKey: ['/series'] });
     queryClient.invalidateQueries({ queryKey: ['/command'] });
+    invalidatePlugins(queryClient);
 
     repopulatePage();
   });
@@ -122,6 +127,8 @@ function SignalRListener() {
       const resource = body.resource as Command;
 
       updateCommand(resource);
+
+      invalidatePluginsOnCommand(queryClient, resource);
 
       return;
     }
@@ -228,6 +235,11 @@ function SignalRListener() {
         removeQueryClientItem(queryClient, ['/connection'], body.resource.id);
       }
 
+      return;
+    }
+
+    if (name === 'pluginsource') {
+      invalidatePlugins(queryClient);
       return;
     }
 

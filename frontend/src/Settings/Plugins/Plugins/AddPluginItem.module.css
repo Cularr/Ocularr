@@ -1,0 +1,36 @@
+.plugin {
+  position: relative;
+  border-bottom: 1px solid var(--hairline);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background-color: var(--tableRowHoverBackgroundColor);
+  }
+}
+
+.overlay {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px var(--modalBodyPadding);
+  pointer-events: none;
+  user-select: none;
+}
+
+.name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.details {
+  color: var(--inkMuted);
+  font-size: 13px;
+}

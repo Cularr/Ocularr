@@ -1,0 +1,15 @@
+.name,
+.sourceName {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  word-break: break-all;
+}
+
+.state,
+.installedVersion,
+.autoUpdate {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  width: 1%;
+  white-space: nowrap;
+}
