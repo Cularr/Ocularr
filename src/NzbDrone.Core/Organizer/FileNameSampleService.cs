@@ -149,12 +149,12 @@ namespace NzbDrone.Core.Organizer
             {
                 new CustomFormat
                 {
-                    Name = "Surround Sound",
+                    Name = "Colored",
                     IncludeCustomFormatWhenRenaming = true
                 },
                 new CustomFormat
                 {
-                    Name = "x264",
+                    Name = "English",
                     IncludeCustomFormatWhenRenaming = true
                 }
             };
@@ -162,8 +162,8 @@ namespace NzbDrone.Core.Organizer
             _singleWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
-                RelativePath = "The.Series.Title's!.C01.FHD.Digital.cbz",
-                SceneName = "The.Series.Title's!.C01.FHD.Digital-GROUP",
+                RelativePath = "The.Series.Title's!.v01.c01.FHD.Digital.cbz",
+                SceneName = "The.Series.Title's!.v01.c01.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
                 ReleaseType = ReleaseType.SingleChapter
@@ -172,8 +172,8 @@ namespace NzbDrone.Core.Organizer
             _multiWorkFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.DigitalHQ, new Revision(2)),
-                RelativePath = "The.Series.Title's!.C01-C03.FHD.Digital.cbz",
-                SceneName = "The.Series.Title's!.C01-C03.FHD.Digital-GROUP",
+                RelativePath = "The.Series.Title's!.v01.c01-c03.FHD.Digital.cbz",
+                SceneName = "The.Series.Title's!.v01.c01-c03.FHD.Digital-GROUP",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
                 ReleaseType = ReleaseType.MultiChapter
