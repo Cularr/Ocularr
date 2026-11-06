@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenWork(_monitoredSeries, -5, WorkFileState.Indirect);
             GivenWork(_monitoredSeries, 5);
 
-            var result = Subject.WorksWithoutFiles(PagingSpec());
+            var result = Subject.WorksWithoutFiles(PagingSpec(), true);
 
             result.Records.Select(w => w.Id).Should().Equal(missing.Id);
             result.TotalRecords.Should().Be(1);
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.WorkTests
             undated.ReleaseDateUtc = null;
             Db.Update(undated);
 
-            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(undated.Id);
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(undated.Id);
         }
 
         [Test]
@@ -139,7 +139,19 @@ namespace NzbDrone.Core.Test.WorkTests
             volume.Kind = WorkKind.Volume;
             Db.Update(volume);
 
-            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(partial.Id);
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(partial.Id);
+        }
+
+        [TestCase(true, 2)]
+        [TestCase(false, 1)]
+        public void should_only_get_extras_without_files_when_including_specials(bool includeSpecials, int count)
+        {
+            GivenWork(_monitoredSeries, -1);
+            var extra = GivenWork(_monitoredSeries, -1);
+            extra.CountType = WorkCountType.Extra;
+            Db.Update(extra);
+
+            Subject.WorksWithoutFiles(PagingSpec(), includeSpecials).Records.Should().HaveCount(count);
         }
 
         [Test]
@@ -148,7 +160,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var missing = GivenWork(_monitoredSeries, -5);
             GivenWork(_monitoredSeries, -5, inEdition: false);
 
-            Subject.WorksWithoutFiles(PagingSpec()).Records.Select(w => w.Id).Should().Equal(missing.Id);
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(missing.Id);
         }
 
         [Test]
@@ -168,7 +180,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var tagged = GivenWork(_monitoredSeries, -5);
             GivenWork(_unmonitoredSeries, -5);
 
-            var result = Subject.WorksWithoutFiles(PagingSpec(), new HashSet<int> { 20 });
+            var result = Subject.WorksWithoutFiles(PagingSpec(), true, new HashSet<int> { 20 });
 
             result.Records.Select(w => w.Id).Should().Equal(tagged.Id);
         }

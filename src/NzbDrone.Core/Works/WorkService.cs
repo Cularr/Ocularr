@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Works
         List<Work> FindWorks(int seriesId, WorkKind kind, decimal number);
         Work FindWorkByTitle(int seriesId, string releaseTitle);
         WorkCoverage GetCoverage(List<Work> works);
-        PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
+        PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
         void UpdateWork(Work work);
@@ -179,9 +179,9 @@ namespace NzbDrone.Core.Works
             return null;
         }
 
-        public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null)
+        public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
-            return _workRepository.WorksWithoutFiles(pagingSpec, seriesTags);
+            return _workRepository.WorksWithoutFiles(pagingSpec, includeSpecials, seriesTags);
         }
 
         public PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null)

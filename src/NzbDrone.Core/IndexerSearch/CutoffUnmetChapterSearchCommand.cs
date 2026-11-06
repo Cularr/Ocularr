@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.IndexerSearch
 {
@@ -11,6 +12,8 @@ namespace NzbDrone.Core.IndexerSearch
         public List<int> SeriesIds { get; set; } = [];
         public List<int> QualityProfileIds { get; set; } = [];
         public List<SeriesType> SeriesType { get; set; } = [];
+        public List<Order> Ordering { get; set; } = [];
+        public List<WorkKind> Kind { get; set; } = [];
         public HashSet<int> SeriesTags { get; set; } = [];
         public List<int> Quality { get; set; } = [];
 

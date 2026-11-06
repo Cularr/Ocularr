@@ -39,6 +39,8 @@ public class CutoffController : WorkControllerWithSignalR
         [FromQuery] List<int>? seriesIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
         [FromQuery] List<SeriesType>? seriesType = null,
+        [FromQuery] List<Order>? ordering = null,
+        [FromQuery] List<WorkKind>? kind = null,
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
@@ -77,6 +79,16 @@ public class CutoffController : WorkControllerWithSignalR
         if (seriesType?.Any() == true)
         {
             pagingSpec.FilterExpressions.Add(e => seriesType.Contains(e.Series.SeriesType));
+        }
+
+        if (ordering?.Any() == true)
+        {
+            pagingSpec.FilterExpressions.Add(e => ordering.Contains(e.Series.Ordering));
+        }
+
+        if (kind?.Any() == true)
+        {
+            pagingSpec.FilterExpressions.Add(e => kind.Contains(e.Kind));
         }
 
         var includeSeries = includeSubresources.Contains(CutoffSubresource.Series);

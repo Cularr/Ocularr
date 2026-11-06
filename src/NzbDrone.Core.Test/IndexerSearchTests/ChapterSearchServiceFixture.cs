@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.IndexerSearch;
@@ -103,6 +106,73 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+        }
+
+        [Test]
+        public void should_filter_missing_search_by_ordering()
+        {
+            PagingSpec<Work> spec = null;
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.WorksWithoutFiles(It.IsAny<PagingSpec<Work>>(), true, It.IsAny<HashSet<int>>()))
+                  .Callback<PagingSpec<Work>, bool, HashSet<int>>((p, _, _) => spec = p)
+                  .Returns(new PagingSpec<Work> { Records = new List<Work>() });
+
+            Subject.Execute(new MissingChapterSearchCommand { Ordering = new List<Order> { Order.Sequential } });
+
+            Matches(spec, Order.Sequential).Should().BeTrue();
+            Matches(spec, Order.Hierarchical).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_filter_missing_search_by_kind()
+        {
+            PagingSpec<Work> spec = null;
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.WorksWithoutFiles(It.IsAny<PagingSpec<Work>>(), true, It.IsAny<HashSet<int>>()))
+                  .Callback<PagingSpec<Work>, bool, HashSet<int>>((p, _, _) => spec = p)
+                  .Returns(new PagingSpec<Work> { Records = new List<Work>() });
+
+            Subject.Execute(new MissingChapterSearchCommand { Kind = new List<WorkKind> { WorkKind.Volume } });
+
+            Matches(spec, Order.Hierarchical, WorkKind.Volume).Should().BeTrue();
+            Matches(spec, Order.Hierarchical, WorkKind.Chapter).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_filter_cutoff_unmet_search_by_kind()
+        {
+            PagingSpec<Work> spec = null;
+            Mocker.GetMock<IWorkCutoffService>()
+                  .Setup(s => s.WorksWhereCutoffUnmet(It.IsAny<PagingSpec<Work>>(), It.IsAny<HashSet<int>>(), It.IsAny<List<int>>()))
+                  .Callback<PagingSpec<Work>, HashSet<int>, List<int>>((p, _, _) => spec = p)
+                  .Returns(new PagingSpec<Work> { Records = new List<Work>() });
+
+            Subject.Execute(new CutoffUnmetChapterSearchCommand { Kind = new List<WorkKind> { WorkKind.Chapter } });
+
+            Matches(spec, Order.Hierarchical, WorkKind.Chapter).Should().BeTrue();
+            Matches(spec, Order.Hierarchical, WorkKind.Volume).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_filter_cutoff_unmet_search_by_ordering()
+        {
+            PagingSpec<Work> spec = null;
+            Mocker.GetMock<IWorkCutoffService>()
+                  .Setup(s => s.WorksWhereCutoffUnmet(It.IsAny<PagingSpec<Work>>(), It.IsAny<HashSet<int>>(), It.IsAny<List<int>>()))
+                  .Callback<PagingSpec<Work>, HashSet<int>, List<int>>((p, _, _) => spec = p)
+                  .Returns(new PagingSpec<Work> { Records = new List<Work>() });
+
+            Subject.Execute(new CutoffUnmetChapterSearchCommand { Ordering = new List<Order> { Order.Chronological } });
+
+            Matches(spec, Order.Chronological).Should().BeTrue();
+            Matches(spec, Order.Sequential).Should().BeFalse();
+        }
+
+        private static bool Matches(PagingSpec<Work> spec, Order ordering, WorkKind kind = WorkKind.Chapter)
+        {
+            var work = new Work { Monitored = true, Kind = kind, Series = new Series { Monitored = true, Ordering = ordering } };
+
+            return spec.FilterExpressions.All(f => f.Compile()(work));
         }
     }
 }
