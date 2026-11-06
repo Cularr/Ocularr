@@ -82,6 +82,14 @@ namespace NzbDrone.Api.Test.System.Plugins
         }
 
         [Test]
+        public void should_show_rollback_reason()
+        {
+            var resource = GivenStatus(new PluginUpdateStatus { State = PluginState.Missing, RollbackReason = "failed to load" });
+
+            resource.RollbackReason.Should().Be("failed to load");
+        }
+
+        [Test]
         public void should_list_uninstalled_source_plugins_as_templates_with_only_a_source()
         {
             _definition = new PluginDefinition { Id = 1, Owner = "other", Name = "Installed", Settings = NullConfig.Instance };

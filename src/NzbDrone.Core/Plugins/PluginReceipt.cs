@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Plugins
         public string ArtifactKey { get; set; }
         public Dictionary<string, string> Files { get; set; } = new();
         public List<string> Rejected { get; set; } = new();
+        public string RollbackReason { get; set; }
 
         public NuGetVersion GetVersion()
         {

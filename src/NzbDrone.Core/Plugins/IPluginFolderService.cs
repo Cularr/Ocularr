@@ -14,11 +14,12 @@ namespace NzbDrone.Core.Plugins
         PluginFolderState GetState(string owner, string name);
         bool IsPendingRemoval(string owner, string name);
         bool CanRollback(string owner, string name);
+        bool WasActivated(string owner, string name);
         string CreateStagingFolder(string owner, string name);
         void WriteReceipt(string folder, PluginReceipt receipt);
         void CommitPending(string owner, string name, string stagingFolder);
         void QueueRemoval(string owner, string name);
-        void QueueRollback(string owner, string name);
+        void QueueRollback(string owner, string name, string reason = null);
         void CancelPending(string owner, string name);
         void Forget(string owner, string name);
         List<PluginKey> TakeRemovedPlugins();

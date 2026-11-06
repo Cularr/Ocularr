@@ -64,9 +64,19 @@ namespace NzbDrone.Core.Plugins
 
         public void Execute(RollbackPluginCommand message)
         {
-            lock (_folderService.SyncRoot)
+            try
             {
-                Handle(message);
+                lock (_folderService.SyncRoot)
+                {
+                    Handle(message);
+                }
+            }
+            finally
+            {
+                if (message.Reason != null)
+                {
+                    RequestRestart(message.Restart);
+                }
             }
         }
 
@@ -186,7 +196,7 @@ namespace NzbDrone.Core.Plugins
 
             var state = _folderService.GetState(definition.Owner, definition.Name);
 
-            if (state.Pending != null || state.PendingRemoval)
+            if (message.Reason == null && (state.Pending != null || state.PendingRemoval))
             {
                 _logger.ProgressInfo("Cancelling pending change of plugin [{0}/{1}]", definition.Owner, definition.Name);
                 _folderService.CancelPending(definition.Owner, definition.Name);
@@ -205,14 +215,17 @@ namespace NzbDrone.Core.Plugins
 
             try
             {
-                _folderService.QueueRollback(definition.Owner, definition.Name);
+                _folderService.QueueRollback(definition.Owner, definition.Name, message.Reason);
             }
             catch (InvalidOperationException ex)
             {
                 throw new CommandFailedException(ex.Message, ex);
             }
 
-            RequestRestart(message.Restart);
+            if (message.Reason == null)
+            {
+                RequestRestart(message.Restart);
+            }
         }
 
         private void InstallPlugin(IPluginSource source, PluginSourceDefinition definition, RemotePlugin release)

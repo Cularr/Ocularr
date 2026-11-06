@@ -98,6 +98,11 @@ namespace NzbDrone.Core.Plugins
             }
         }
 
+        public bool WasActivated(string owner, string name)
+        {
+            return PluginActivator.WasActivated(owner, name);
+        }
+
         public string CreateStagingFolder(string owner, string name)
         {
             var (folderOwner, folderName) = GetFolderKey(owner, name);
@@ -144,7 +149,7 @@ namespace NzbDrone.Core.Plugins
             CommitPending(owner, name, staging);
         }
 
-        public void QueueRollback(string owner, string name)
+        public void QueueRollback(string owner, string name, string reason = null)
         {
             var previous = FindFolder(Path.Combine(PluginFolder, PluginActivator.PreviousFolder), owner, name) ??
                            throw new InvalidOperationException($"Plugin {owner}/{name} has no previous version");
@@ -176,6 +181,7 @@ namespace NzbDrone.Core.Plugins
                 .Where(k => k != null)
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
+            receipt.RollbackReason = reason ?? receipt.RollbackReason;
 
             if (matches)
             {

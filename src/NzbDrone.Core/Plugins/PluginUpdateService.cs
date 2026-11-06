@@ -24,6 +24,7 @@ namespace NzbDrone.Core.Plugins
         public PluginSourceDefinition Source { get; set; }
         public PluginUpdateDecision Decision { get; set; }
         public string Error { get; set; }
+        public string RollbackReason { get; set; }
 
         public InstalledPlugin Installed => PendingRemoval ? null : Pending ?? Active;
     }
@@ -60,6 +61,7 @@ namespace NzbDrone.Core.Plugins
                 Previous = folder.Previous,
                 PendingRemoval = folder.PendingRemoval,
                 CanRollback = folder.CanRollback,
+                RollbackReason = folder.Active?.Receipt?.RollbackReason,
                 Source = _pluginService.GetSource(definition)
             };
 

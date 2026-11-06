@@ -563,6 +563,46 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        public void should_write_rollback_reason_to_restored_version()
+        {
+            GivenInstalled();
+            GivenStoredPlugin(PluginState.Loaded);
+            Subject.Execute(new InstallPluginCommand { SourceId = 7, Restart = false });
+            Activate();
+
+            Subject.Execute(new RollbackPluginCommand { PluginId = 5, Reason = "failed to load" });
+            Activate();
+
+            Mocker.Resolve<IPluginFolderService>().GetActive("owner", "Repo").Receipt.RollbackReason.Should().Be("failed to load");
+        }
+
+        [Test]
+        public void should_roll_back_automatically_despite_pending_change()
+        {
+            GivenInstalled();
+            GivenStoredPlugin(PluginState.Loaded);
+            Subject.Execute(new InstallPluginCommand { SourceId = 7, Restart = false });
+            Activate();
+            Subject.Execute(new UninstallPluginCommand { PluginId = 5, Restart = false });
+
+            Subject.Execute(new RollbackPluginCommand { PluginId = 5, Reason = "failed to load" });
+            Activate();
+
+            File.ReadAllBytes(Path.Combine(_destination, "Ocularr.Plugin.Repo.dll")).Should().Equal(OldAssembly);
+            VerifyRestarts(1);
+        }
+
+        [Test]
+        public void should_restart_after_failed_automatic_rollback()
+        {
+            GivenStoredPlugin(PluginState.Loaded);
+
+            Assert.Throws<CommandFailedException>(() => Subject.Execute(new RollbackPluginCommand { PluginId = 5, Reason = "failed to load" }));
+
+            VerifyRestarts(1);
+        }
+
+        [Test]
         public void should_fail_rollback_without_previous_version()
         {
             GivenStoredPlugin(PluginState.Loaded);

@@ -19,6 +19,7 @@ namespace Ocularr.Api.V1.System.Plugins
         public PluginUpdateKind UpdateKind { get; set; }
         public string? UpdateReason { get; set; }
         public string? UpdateError { get; set; }
+        public string? RollbackReason { get; set; }
         public bool UpdateAvailable { get; set; }
         public bool CanAutoUpdate { get; set; }
         public bool CanRollback { get; set; }
@@ -58,6 +59,7 @@ namespace Ocularr.Api.V1.System.Plugins
                 UpdateKind = decision?.Kind ?? PluginUpdateKind.None,
                 UpdateReason = decision?.Reason,
                 UpdateError = status.Error,
+                RollbackReason = status.RollbackReason,
                 UpdateAvailable = decision?.IsAvailable ?? false,
                 CanAutoUpdate = decision?.CanAutoInstall ?? false,
                 CanRollback = status.CanRollback,
