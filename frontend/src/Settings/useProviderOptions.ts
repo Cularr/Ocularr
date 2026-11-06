@@ -20,7 +20,15 @@ export interface ProviderOptionsParams {
   providerData: ProviderOptions;
 }
 
-const importantFieldNames = ['baseUrl', 'apiPath', 'apiKey', 'authToken'];
+const importantFieldNames = [
+  'baseUrl',
+  'apiPath',
+  'apiKey',
+  'authToken',
+  'repositoryUrl',
+  'apiUrl',
+  'token',
+];
 
 // Generates a key array based on important provider data fields instead of the whole object.
 function getProviderDataKey(providerData: ProviderOptions) {
@@ -67,6 +75,7 @@ export default function useProviderOptions({
     {
       queryKey: [
         `/${provider}/action/${action}`,
+        providerData.id?.value,
         getProviderDataKey(providerData),
       ],
       enabled: !!(provider && action && providerData),

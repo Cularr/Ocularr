@@ -322,5 +322,25 @@
     "time-min-milliseconds": 100,
     "unit-no-unknown": true,
     "value-no-vendor-prefix": true
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/src/Settings/Plugins/**/*.module.css",
+        "**/src/Settings/MetadataSource/ContentRatingPicker.module.css",
+        "**/src/AddSeries/AddNewSeries/SeriesCredits.module.css"
+      ],
+      "rules": {
+        "color-no-hex": true,
+        "function-disallowed-list": [
+          "rgb",
+          "rgba",
+          "hsl",
+          "hsla",
+          "oklch",
+          "oklab"
+        ]
+      }
+    }
+  ]
 }

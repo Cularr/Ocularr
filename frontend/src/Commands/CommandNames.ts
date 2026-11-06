@@ -1,6 +1,7 @@
 enum CommandNames {
   ApplicationUpdate = 'ApplicationUpdate',
   Backup = 'Backup',
+  CheckPluginUpdates = 'CheckPluginUpdates',
   ClearBlocklist = 'ClearBlocklist',
   ClearLog = 'ClearLog',
   CutoffUnmetChapterSearch = 'CutoffUnmetChapterSearch',
@@ -9,6 +10,7 @@ enum CommandNames {
   DeleteUpdateLogFiles = 'DeleteUpdateLogFiles',
   DownloadedChaptersScan = 'DownloadedChaptersScan',
   ChapterSearch = 'ChapterSearch',
+  InstallPlugin = 'InstallPlugin',
   ManualImport = 'ManualImport',
   MissingChapterSearch = 'MissingChapterSearch',
   MoveSeries = 'MoveSeries',
@@ -18,7 +20,9 @@ enum CommandNames {
   RenameSeries = 'RenameSeries',
   ResetApiKey = 'ResetApiKey',
   ResetQualityDefinitions = 'ResetQualityDefinitions',
+  RollbackPlugin = 'RollbackPlugin',
   RssSync = 'RssSync',
+  UninstallPlugin = 'UninstallPlugin',
   VolumeSearch = 'VolumeSearch',
   SeriesSearch = 'SeriesSearch',
 }

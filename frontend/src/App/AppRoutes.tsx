@@ -19,6 +19,7 @@ import MediaManagement from 'Settings/MediaManagement/MediaManagement';
 import MetadataSettings from 'Settings/Metadata/MetadataSettings';
 import MetadataSourceSettings from 'Settings/MetadataSource/MetadataSourceSettings';
 import NotificationSettings from 'Settings/Notifications/NotificationSettings';
+import PluginSettings from 'Settings/Plugins/PluginSettings';
 import Profiles from 'Settings/Profiles/Profiles';
 import Quality from 'Settings/Quality/Quality';
 import Settings from 'Settings/Settings';
@@ -122,6 +123,8 @@ export function appRouteElements() {
       <Route path="/settings/importlists" element={<ImportListSettings />} />
 
       <Route path="/settings/connect" element={<NotificationSettings />} />
+
+      <Route path="/settings/plugins" element={<PluginSettings />} />
 
       <Route path="/settings/metadata" element={<MetadataSettings />} />
 
