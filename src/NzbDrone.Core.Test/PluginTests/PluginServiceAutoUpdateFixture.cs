@@ -19,6 +19,9 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
+            Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
+            Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());
             _plugin = new TestPlugin();
             _definition = null;
             Mocker.GetMock<IPluginFolderService>().SetupGet(f => f.SyncRoot).Returns(new object());

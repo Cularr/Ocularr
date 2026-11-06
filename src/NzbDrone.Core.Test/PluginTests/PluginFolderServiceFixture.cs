@@ -22,6 +22,9 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
+            Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
+            Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());
             var appData = Path.Combine(TempFolder, "appdata");
             _folder = Path.Combine(appData, "plugins", "Owner", "Name");
             Directory.CreateDirectory(_folder);

@@ -35,6 +35,9 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
+            Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
+            Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());
             _appData = Path.Combine(TempFolder, "appdata");
             _destination = Path.Combine(_appData, "plugins", "owner", "Repo");
             _packageFiles = new[] { "Ocularr.Plugin.Repo.dll" };
@@ -215,6 +218,8 @@ namespace NzbDrone.Core.Test.PluginTests
                                                   Mocker.Resolve<IPluginFolderService>(),
                                                   Mock.Of<NzbDrone.Core.Messaging.Events.IEventAggregator>(),
                                                   Array.Empty<IPlugin>(),
+                                                  new PluginSettingsStore(repository.Object, Mock.Of<NzbDrone.Core.Messaging.Events.IEventAggregator>(), TestLogger),
+                                                  Mocker.Resolve<IPluginSourceMatcher>(),
                                                   TestLogger);
 
             using var extracting = new System.Threading.ManualResetEventSlim();

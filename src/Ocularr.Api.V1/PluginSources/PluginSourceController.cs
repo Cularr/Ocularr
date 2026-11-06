@@ -1,4 +1,3 @@
-using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.SignalR;
 using Ocularr.Api.V1.Provider;
@@ -11,8 +10,8 @@ public class PluginSourceController : ProviderControllerBase<PluginSourceResourc
 {
     public static readonly PluginSourceBulkResourceMapper BulkResourceMapper = new();
 
-    public PluginSourceController(IBroadcastSignalRMessage signalRBroadcaster, IPluginSourceFactory pluginSourceFactory, IPluginService pluginService)
-        : base(signalRBroadcaster, pluginSourceFactory, "pluginsource", new PluginSourceResourceMapper(pluginSourceFactory, pluginService), BulkResourceMapper)
+    public PluginSourceController(IBroadcastSignalRMessage signalRBroadcaster, IPluginSourceFactory pluginSourceFactory, PluginSourceResourceMapper resourceMapper)
+        : base(signalRBroadcaster, pluginSourceFactory, "pluginsource", resourceMapper, BulkResourceMapper)
     {
     }
 }

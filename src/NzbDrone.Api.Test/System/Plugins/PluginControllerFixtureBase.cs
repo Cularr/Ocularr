@@ -15,6 +15,7 @@ using NzbDrone.Core.Plugins.Commands;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Validation;
+using NzbDrone.Test.Common;
 using Ocularr.Api.V1.System.Plugins;
 using Ocularr.Http.ClientSchema;
 
@@ -72,7 +73,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         }
     }
 
-    public abstract class PluginControllerFixtureBase
+    public abstract class PluginControllerFixtureBase : TestBase<PluginController>
     {
         protected PluginDefinition _definition;
         protected ControllerPlugin _plugin;
@@ -86,6 +87,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         protected Mock<IManageCommandQueue> _commandQueue;
         protected Mock<ILocalizationService> _localization;
         protected List<Command> _queued;
+        private IPluginSource _availableSource;
 
         [SetUp]
         public void Setup()
@@ -97,19 +99,22 @@ namespace NzbDrone.Api.Test.System.Plugins
             _folders = new Dictionary<(string Owner, string Name), PluginFolderState>();
             _queued = new List<Command>();
 
-            _pluginService = new Mock<IPluginService>();
+            _pluginService = Mocker.GetMock<IPluginService>();
             _pluginService.Setup(s => s.GetInstalledPlugins()).Returns(new List<IPlugin>());
             _pluginService.Setup(s => s.GetStoredDefinitions()).Returns(() => new List<PluginDefinition> { _definition });
             _pluginService.Setup(s => s.FindDefinition(1)).Returns(() => _definition);
             _pluginService.Setup(s => s.FindDefinition(It.IsAny<string>(), It.IsAny<string>()))
                           .Returns<string, string>((o, n) => Plugin.IsSameKey(new PluginKey(o, n), new PluginKey(_definition.Owner, _definition.Name)) ? _definition : null);
 
-            _updateService = new Mock<IPluginUpdateService>();
+            _updateService = Mocker.GetMock<IPluginUpdateService>();
             _updateService.Setup(s => s.GetStatus(It.IsAny<PluginDefinition>(), false))
                           .Returns<PluginDefinition, bool>((d, _) => new PluginUpdateStatus { Definition = d, State = PluginState.Missing });
 
-            _sourceFactory = new Mock<IPluginSourceFactory>();
+            _availableSource = new Mock<IPluginSource>().Object;
+
+            _sourceFactory = Mocker.GetMock<IPluginSourceFactory>();
             _sourceFactory.Setup(s => s.All()).Returns(() => _sources);
+            _sourceFactory.Setup(s => s.GetAvailableProviders()).Returns(new List<IPluginSource> { _availableSource });
             _sourceFactory.Setup(s => s.Find(It.IsAny<int>())).Returns<int>(id => _sources.FirstOrDefault(s => s.Id == id));
             _sourceFactory.Setup(s => s.GetInstance(It.IsAny<PluginSourceDefinition>()))
                           .Returns<PluginSourceDefinition>(d =>
@@ -120,16 +125,16 @@ namespace NzbDrone.Api.Test.System.Plugins
                               return source.Object;
                           });
 
-            _folderService = new Mock<IPluginFolderService>();
+            _folderService = Mocker.GetMock<IPluginFolderService>();
             _folderService.Setup(s => s.GetState(It.IsAny<string>(), It.IsAny<string>()))
                           .Returns<string, string>((o, n) => _folders.FirstOrDefault(f => Plugin.IsSameKey(new PluginKey(f.Key.Owner, f.Key.Name), new PluginKey(o, n))).Value ?? new PluginFolderState());
 
-            _localization = new Mock<ILocalizationService>();
+            _localization = Mocker.GetMock<ILocalizationService>();
             _localization.Setup(s => s.GetLocalizedString(It.IsAny<string>())).Returns<string>(k => k);
             _localization.Setup(s => s.GetLocalizedString(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>()))
                          .Returns<string, Dictionary<string, object>>((k, t) => $"{k}:{t["version"]}");
 
-            _commandQueue = new Mock<IManageCommandQueue>();
+            _commandQueue = Mocker.GetMock<IManageCommandQueue>();
             _commandQueue.Setup(s => s.All()).Returns(new List<CommandModel>());
             _commandQueue.Setup(s => s.Push(It.IsAny<InstallPluginCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()))
                          .Callback<InstallPluginCommand, CommandPriority, CommandTrigger>((c, _, _) => _queued.Add(c))
@@ -140,20 +145,14 @@ namespace NzbDrone.Api.Test.System.Plugins
             _commandQueue.Setup(s => s.Push(It.IsAny<RollbackPluginCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()))
                          .Callback<RollbackPluginCommand, CommandPriority, CommandTrigger>((c, _, _) => _queued.Add(c))
                          .Returns(new CommandModel { Id = 9 });
-        }
 
-        protected PluginController Subject()
-        {
-            return new PluginController(_pluginService.Object, _updateService.Object, _sourceFactory.Object, _folderService.Object, _commandQueue.Object, _localization.Object)
-            {
-                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
-                Url = Mock.Of<IUrlHelper>()
-            };
+            Subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
+            Subject.Url = Mock.Of<IUrlHelper>();
         }
 
         protected void GivenSource(int id, string owner, string name, string sourceName = null)
         {
-            _sources.Add(new PluginSourceDefinition { Id = id, Name = sourceName ?? $"{owner}/{name}", Implementation = "GitHubPluginSource", Settings = NullConfig.Instance });
+            _sources.Add(new PluginSourceDefinition { Id = id, Name = sourceName ?? $"{owner}/{name}", Implementation = _availableSource.GetType().Name, Settings = NullConfig.Instance });
             _sourceKeys[id] = (owner, name);
         }
 
@@ -182,7 +181,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             status.Definition = _definition;
             _updateService.Setup(s => s.GetStatus(_definition, false)).Returns(status);
 
-            return Subject().GetPlugins().Single();
+            return Subject.GetPlugins().Single();
         }
 
         protected static InstalledPlugin Installed(string version, bool receipt = true)

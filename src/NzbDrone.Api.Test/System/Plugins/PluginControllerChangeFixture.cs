@@ -23,7 +23,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, autoUpdate: true) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, autoUpdate: true) });
 
             _pluginService.Verify(v => v.Update(It.Is<PluginDefinition>(d => d.Id == 1 && d.AutoUpdate && ((ControllerPluginSettings)d.Settings).Limit == 7), false), Times.Once());
             _queued.Should().BeEmpty();
@@ -35,7 +35,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             _plugin.Reject = true;
 
-            Assert.Throws<ValidationException>(() => Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7) }));
+            Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7) }));
 
             _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Never());
         }
@@ -46,7 +46,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             _plugin.Reject = true;
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7) }, skipTesting: true);
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7) }, skipTesting: true);
 
             _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Once());
         }
@@ -57,7 +57,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             _plugin.Reject = true;
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, autoUpdate: true) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, autoUpdate: true) });
 
             _plugin.LastLimit.Should().Be(0);
             _pluginService.Verify(v => v.Update(It.Is<PluginDefinition>(d => d.AutoUpdate), false), Times.Once());
@@ -68,7 +68,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5) });
 
             _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Never());
         }
@@ -78,7 +78,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Assert.Throws<ValidationException>(() => Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }));
+            Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }));
 
             _plugin.LastLimit.Should().Be(0);
             _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Never());
@@ -90,7 +90,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             ((ControllerPluginSettings)_definition.Settings).Limit = 0;
 
-            Assert.Throws<ValidationException>(() => Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }));
+            Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }));
         }
 
         [Test]
@@ -99,7 +99,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             _plugin.Reject = true;
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }, skipValidation: SkipValidation.All);
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(0) }, skipValidation: SkipValidation.All);
 
             _pluginService.Verify(v => v.Update(It.Is<PluginDefinition>(d => ((ControllerPluginSettings)d.Settings).Limit == 0), false), Times.Once());
         }
@@ -107,7 +107,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         [Test]
         public void should_only_save_standard_options_of_plugin_that_is_not_loaded()
         {
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, autoUpdate: true) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, autoUpdate: true) });
 
             _pluginService.Verify(v => v.SetAutoUpdate(1, true), Times.Once());
             _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Never());
@@ -119,7 +119,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             GivenSource(2, "owner", "Plugin", "Plugin develop");
 
-            Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) });
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) });
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 2 });
         }
@@ -130,7 +130,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             GivenSource(2, "owner", "Other");
 
-            Assert.Throws<ValidationException>(() => Subject().UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) }));
+            Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) }));
 
             _queued.Should().BeEmpty();
         }
@@ -141,7 +141,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenInstalled("owner", "Plugin");
             _folderService.Setup(s => s.FindInstalledFolder("owner", "Plugin")).Returns("/plugins/owner/Plugin");
 
-            Subject().DeletePlugin(1);
+            Subject.DeletePlugin(1);
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<UninstallPluginCommand>().Which.PluginId.Should().Be(1);
             _pluginService.Verify(v => v.Delete(It.IsAny<int>()), Times.Never());
@@ -155,7 +155,7 @@ namespace NzbDrone.Api.Test.System.Plugins
                 new CommandModel { Body = new InstallPluginCommand { PluginId = 1, SourceId = 1 }, Status = CommandStatus.Queued }
             });
 
-            Subject().DeletePlugin(1);
+            Subject.DeletePlugin(1);
 
             _queued.Should().ContainSingle().Which.Should().BeOfType<UninstallPluginCommand>().Which.PluginId.Should().Be(1);
             _pluginService.Verify(v => v.Delete(It.IsAny<int>()), Times.Never());
@@ -164,7 +164,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         [Test]
         public void should_delete_stale_plugin()
         {
-            Subject().DeletePlugin(1);
+            Subject.DeletePlugin(1);
 
             _pluginService.Verify(v => v.Delete(1), Times.Once());
             _queued.Should().BeEmpty();
@@ -175,8 +175,8 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Assert.Throws<ValidationException>(() => Subject().Test(new PluginResource { Id = 1, Fields = LimitFields(0) }));
-            Subject().Test(new PluginResource { Id = 1, Fields = LimitFields(3) });
+            Assert.Throws<ValidationException>(() => Subject.Test(new PluginResource { Id = 1, Fields = LimitFields(0) }));
+            Subject.Test(new PluginResource { Id = 1, Fields = LimitFields(3) });
 
             _plugin.LastLimit.Should().Be(3);
             _plugin.LastState.Should().Be("stored");
@@ -189,7 +189,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenSource(1, "owner", "Repo");
             _sourceFactory.Setup(s => s.Test(_sources[0])).Returns(new ValidationResult(new[] { new ValidationFailure(string.Empty, "unreachable") }));
 
-            Assert.Throws<ValidationException>(() => Subject().Test(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(1) }));
+            Assert.Throws<ValidationException>(() => Subject.Test(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(1) }));
         }
 
         [TestCase("update", typeof(InstallPluginCommand))]
@@ -198,7 +198,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Subject().RequestAction(action, new PluginResource { Id = 1 });
+            Subject.RequestAction(action, new PluginResource { Id = 1 });
 
             _queued.Should().ContainSingle().Which.Should().BeOfType(command);
         }
@@ -208,7 +208,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            var result = Subject().RequestAction("custom", new PluginResource { Id = 1, Fields = LimitFields(9) });
+            var result = Subject.RequestAction("custom", new PluginResource { Id = 1, Fields = LimitFields(9) });
 
             result.Result.Should().BeOfType<ContentHttpResult>().Which.ResponseContent.Should().Contain("true");
             _plugin.LastAction.Should().Be("custom");
@@ -221,13 +221,13 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            Subject().RequestAction("missing", new PluginResource { Id = 1 }).Result.Should().BeOfType<BadRequest>();
+            Subject.RequestAction("missing", new PluginResource { Id = 1 }).Result.Should().BeOfType<BadRequest>();
         }
 
         [Test]
         public void should_set_auto_update_in_bulk()
         {
-            Subject().UpdatePlugins(new PluginBulkResource { Ids = new List<int> { 1 }, AutoUpdate = true });
+            Subject.UpdatePlugins(new PluginBulkResource { Ids = new List<int> { 1 }, AutoUpdate = true });
 
             _pluginService.Verify(v => v.SetAutoUpdate(1, true), Times.Once());
         }
@@ -239,7 +239,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             _pluginService.Setup(s => s.FindDefinition(2)).Returns(second);
             _folderService.Setup(s => s.FindInstalledFolder(It.IsAny<string>(), It.IsAny<string>())).Returns("/plugins/folder");
 
-            Subject().DeletePlugins(new PluginBulkResource { Ids = new List<int> { 1, 2, 1 } });
+            Subject.DeletePlugins(new PluginBulkResource { Ids = new List<int> { 1, 2, 1 } });
 
             _queued.Cast<UninstallPluginCommand>().Select(c => (c.PluginId, c.Restart)).Should().Equal((1, false), (2, true));
         }

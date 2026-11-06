@@ -1,3 +1,4 @@
+using NLog;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
 using Ocularr.Api.V1.Provider;
@@ -15,27 +16,19 @@ public class PluginSourceResourceMapper : ProviderResourceMapper<PluginSourceRes
 {
     private readonly IPluginSourceFactory _sourceFactory;
     private readonly IPluginService _pluginService;
+    private readonly Logger _logger;
 
-    public PluginSourceResourceMapper(IPluginSourceFactory sourceFactory, IPluginService pluginService)
+    public PluginSourceResourceMapper(IPluginSourceFactory sourceFactory, IPluginService pluginService, Logger logger)
     {
         _sourceFactory = sourceFactory;
         _pluginService = pluginService;
+        _logger = logger;
     }
 
     public override PluginSourceResource ToResource(PluginSourceDefinition definition)
     {
         var resource = base.ToResource(definition);
-
-        PluginKey key;
-
-        try
-        {
-            key = _sourceFactory.GetInstance(definition).GetPluginKey();
-        }
-        catch (Exception)
-        {
-            return resource;
-        }
+        var key = GetPluginKey(definition);
 
         if (key.Owner == null || key.Name == null)
         {
@@ -47,5 +40,26 @@ public class PluginSourceResourceMapper : ProviderResourceMapper<PluginSourceRes
         resource.PluginId = _pluginService.FindDefinition(key.Owner, key.Name)?.Id;
 
         return resource;
+    }
+
+    public PluginKey GetPluginKey(PluginSourceDefinition definition)
+    {
+        if (_sourceFactory.GetAvailableProviders().All(p => p.GetType().Name != definition.Implementation))
+        {
+            _logger.Debug("Plugin source {0} uses {1}, which is not loaded", definition.Name, definition.Implementation);
+            return default;
+        }
+
+        try
+        {
+            var key = _sourceFactory.GetInstance(definition).GetPluginKey();
+
+            return key.Owner == null || key.Name == null ? default : key;
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn(ex, "Unable to read the plugin of source {0}", definition.Name);
+            return default;
+        }
     }
 }
