@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Works
         List<Work> GetBySeriesId(int seriesId);
         List<Work> GetBySeriesIds(List<int> seriesIds);
         List<Work> GetByWorkFileId(int workFileId);
-        PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null);
+        PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -51,12 +51,12 @@ namespace NzbDrone.Core.Works
                                   .Where<WorkFileWork>(l => l.WorkFileId == workFileId));
         }
 
-        public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, HashSet<int> seriesTags = null)
+        public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
             var currentTime = DateTime.UtcNow;
 
-            pagingSpec.Records = GetPagedRecords(WorksWithoutFilesBuilder(currentTime, seriesTags), pagingSpec, PagedQuery);
-            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWithoutFilesBuilder(currentTime, seriesTags).SelectCountDistinct<Work>(x => x.Id), pagingSpec);
+            pagingSpec.Records = GetPagedRecords(WorksWithoutFilesBuilder(currentTime, includeSpecials, seriesTags), pagingSpec, PagedQuery);
+            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWithoutFilesBuilder(currentTime, includeSpecials, seriesTags).SelectCountDistinct<Work>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
@@ -105,13 +105,18 @@ namespace NzbDrone.Core.Works
             Delete(x => x.SeriesId == seriesId);
         }
 
-        private SqlBuilder WorksWithoutFilesBuilder(DateTime currentTime, HashSet<int> seriesTags)
+        private SqlBuilder WorksWithoutFilesBuilder(DateTime currentTime, bool includeSpecials, HashSet<int> seriesTags)
         {
             var builder = Builder()
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing || (w.FileState == WorkFileState.Partial && w.Kind == WorkKind.Chapter))
                 .Where<Work>(w => w.InEdition == true)
                 .Where($"(\"Works\".\"ReleaseDateUtc\" IS NULL OR \"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}')");
+
+            if (!includeSpecials)
+            {
+                builder = builder.Where<Work>(w => w.CountType != WorkCountType.Extra);
+            }
 
             if (seriesTags is { Count: > 0 })
             {

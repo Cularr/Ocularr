@@ -36,6 +36,8 @@ public class MissingController : WorkControllerWithSignalR
         [FromQuery] List<int>? seriesIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
         [FromQuery] List<SeriesType>? seriesType = null,
+        [FromQuery] List<Order>? ordering = null,
+        [FromQuery] List<WorkKind>? kind = null,
         [FromQuery] HashSet<int>? seriesTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
@@ -74,10 +76,20 @@ public class MissingController : WorkControllerWithSignalR
             pagingSpec.FilterExpressions.Add(e => seriesType.Contains(e.Series.SeriesType));
         }
 
+        if (ordering?.Any() == true)
+        {
+            pagingSpec.FilterExpressions.Add(e => ordering.Contains(e.Series.Ordering));
+        }
+
+        if (kind?.Any() == true)
+        {
+            pagingSpec.FilterExpressions.Add(e => kind.Contains(e.Kind));
+        }
+
         var includeSeries = includeSubresources.Contains(MissingSubresource.Series);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _workService.WorksWithoutFiles(spec, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _workService.WorksWithoutFiles(spec, includeSpecials, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

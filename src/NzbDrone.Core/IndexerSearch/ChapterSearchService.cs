@@ -182,7 +182,17 @@ namespace NzbDrone.Core.IndexerSearch
                     pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
                 }
 
-                chapters = _workService.WorksWithoutFiles(pagingSpec, message.SeriesTags).Records.ToList();
+                if (message.Ordering?.Any() == true)
+                {
+                    pagingSpec.FilterExpressions.Add(e => message.Ordering.Contains(e.Series.Ordering));
+                }
+
+                if (message.Kind?.Any() == true)
+                {
+                    pagingSpec.FilterExpressions.Add(e => message.Kind.Contains(e.Kind));
+                }
+
+                chapters = _workService.WorksWithoutFiles(pagingSpec, true, message.SeriesTags).Records.ToList();
             }
 
             var queue = GetQueuedChapterIds();
@@ -231,6 +241,16 @@ namespace NzbDrone.Core.IndexerSearch
             if (message.SeriesType?.Any() == true)
             {
                 pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
+            }
+
+            if (message.Ordering?.Any() == true)
+            {
+                pagingSpec.FilterExpressions.Add(e => message.Ordering.Contains(e.Series.Ordering));
+            }
+
+            if (message.Kind?.Any() == true)
+            {
+                pagingSpec.FilterExpressions.Add(e => message.Kind.Contains(e.Kind));
             }
 
             var chapters = _workCutoffService.WorksWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
