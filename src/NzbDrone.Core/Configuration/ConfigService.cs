@@ -277,7 +277,7 @@ namespace NzbDrone.Core.Configuration
 
         public string ExtraFileExtensions
         {
-            get { return GetValue("ExtraFileExtensions", "srt"); }
+            get { return GetValue("ExtraFileExtensions", "xml"); }
 
             set { SetValue("ExtraFileExtensions", value); }
         }

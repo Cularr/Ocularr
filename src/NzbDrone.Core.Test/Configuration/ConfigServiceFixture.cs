@@ -36,6 +36,12 @@ namespace NzbDrone.Core.Test.Configuration
         }
 
         [Test]
+        public void extra_file_extensions_should_default_to_xml()
+        {
+            Subject.ExtraFileExtensions.Should().Be("xml");
+        }
+
+        [Test]
         public void get_value_with_persist_should_store_default_value()
         {
             var salt = Subject.HmacSalt;

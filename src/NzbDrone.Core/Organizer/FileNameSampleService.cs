@@ -149,12 +149,12 @@ namespace NzbDrone.Core.Organizer
             {
                 new CustomFormat
                 {
-                    Name = "Surround Sound",
+                    Name = "Colored",
                     IncludeCustomFormatWhenRenaming = true
                 },
                 new CustomFormat
                 {
-                    Name = "x264",
+                    Name = "English",
                     IncludeCustomFormatWhenRenaming = true
                 }
             };

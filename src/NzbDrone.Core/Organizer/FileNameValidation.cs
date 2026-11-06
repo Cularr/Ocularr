@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Organizer
 
     public class ValidChronologicalChapterFormatValidator : PropertyValidator
     {
-        protected override string GetDefaultMessageTemplate() => "Must contain Air Date OR Volume and Chapter OR Original Title";
+        protected override string GetDefaultMessageTemplate() => "Must contain Release Date OR Volume and Chapter OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
