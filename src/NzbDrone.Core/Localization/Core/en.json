@@ -1864,6 +1864,7 @@
   "OverviewOptions": "Overview Options",
   "PackageVersion": "Package Version",
   "PackageVersionInfo": "{packageVersion} by {packageAuthor}",
+  "PageNotAvailableYet": "This page is not available yet",
   "PageNotFound": "Page not found",
   "PageShorthand": "page",
   "PagerGoToFirstPage": "Go to first page",
