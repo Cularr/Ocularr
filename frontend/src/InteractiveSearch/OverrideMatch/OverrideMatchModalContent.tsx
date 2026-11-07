@@ -21,9 +21,11 @@ import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
 import { useSingleSeries } from 'Series/useSeries';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
+import formatWorkNumber from 'Work/formatWorkNumber';
+import useWorks from 'Work/useWorks';
+import { WorkKind } from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
@@ -38,6 +40,11 @@ type SelectType =
   | 'quality'
   | 'language'
   | 'downloadClient';
+
+type SelectedReleaseWork = ReleaseWork & {
+  kind?: WorkKind;
+  numberLabel?: string;
+};
 
 export interface OverrideMatchModalContentProps {
   indexerId: number;
@@ -69,9 +76,15 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const [seriesId, setSeriesId] = useState(props.seriesId);
   const [volumeNumbers, setVolumeNumbers] = useState(() =>
-    [...new Set(props.works.map((e) => e.volumeNumber))].sort((a, b) => a - b)
+    [
+      ...new Set(
+        props.works
+          .map((e) => e.volumeNumber)
+          .filter((n): n is number => n != null)
+      ),
+    ].sort((a, b) => a - b)
   );
-  const [works, setWorks] = useState(props.works);
+  const [works, setWorks] = useState<SelectedReleaseWork[]>(props.works);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
@@ -82,22 +95,36 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const previousIsGrabbing = usePrevious(isGrabbing);
 
   const series: Series | undefined = useSingleSeries(seriesId);
+  const { data: seriesWorks } = useWorks({
+    seriesId,
+    volumeNumber: undefined,
+    isSelection: true,
+  });
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
   const chapterInfo = useMemo(() => {
     return works.map((work) => {
+      const seriesWork = seriesWorks.find(({ id }) => id === work.id);
+
       return (
         <div key={work.id}>
-          {work.volumeNumber}x{padNumber(work.chapterNumber, 2)}
+          {formatWorkNumber(
+            seriesWork ?? {
+              kind: work.kind ?? 'chapter',
+              volumeNumber: work.volumeNumber,
+              number: work.chapterNumber,
+              numberLabel: work.numberLabel,
+            }
+          )}
           {series?.ordering === 'sequential' &&
           work.absoluteChapterNumber != null
             ? ` (${work.absoluteChapterNumber})`
             : ''}
-          {` - ${work.title}`}
+          {work.title ? ` - ${work.title}` : ''}
         </div>
       );
     });
-  }, [series, works]);
+  }, [series, works, seriesWorks]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -136,7 +163,17 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const onWorksSelect = useCallback(
     (workMap: SelectedWork[]) => {
-      setWorks(workMap[0].works);
+      setWorks(
+        workMap[0].works.map((work) => ({
+          id: work.id,
+          kind: work.kind,
+          numberLabel: work.numberLabel,
+          volumeNumber: work.volumeNumber,
+          chapterNumber: work.number,
+          absoluteChapterNumber: work.absoluteNumber,
+          title: work.title,
+        }))
+      );
       setSelectModalOpen(null);
     },
     [setWorks, setSelectModalOpen]
@@ -263,7 +300,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={chapterInfo}
-                isDisabled={!series || !volumeNumbers.length}
+                isDisabled={!series}
                 onPress={onSelectWorkPress}
               />
             }

@@ -1,30 +1,42 @@
 import ModelBase from 'App/ModelBase';
-import Series from 'Series/Series';
-import Guid from 'typings/Guid';
+import Series, { Image } from 'Series/Series';
+import { WorkFile } from 'WorkFile/WorkFile';
+
+export type WorkKind = 'unknown' | 'chapter' | 'volume' | 'other';
+
+export type WorkCountType = 'main' | 'extra';
+
+export type WorkFileState = 'missing' | 'direct' | 'indirect' | 'partial';
 
 interface Work extends ModelBase {
   seriesId: number;
-  foreignWorkId: Guid;
-  workFileId: number;
-  volumeNumber: number;
-  chapterNumber: number;
-  releaseDate: string;
+  kind: WorkKind;
+  countType: WorkCountType;
+  number?: number;
+  numberLabel?: string;
+  volumeNumber?: number;
+  absoluteNumber?: number;
+  inEdition: boolean;
+  title?: string;
+  releaseDate?: string;
   releaseDateUtc?: string;
   lastSearchTime?: string;
-  runtime: number;
-  absoluteChapterNumber?: number;
-  sceneVolumeNumber?: number;
-  sceneChapterNumber?: number;
-  sceneAbsoluteChapterNumber?: number;
-  overview: string;
-  title: string;
-  workFile?: object;
+  pageCount?: number;
+  overview?: string;
+  fileState: WorkFileState;
   hasFile: boolean;
   monitored: boolean;
-  grabbed?: boolean;
-  unverifiedSceneNumbering: boolean;
+  workFileIds: number[];
+  workFiles?: WorkFile[];
+  parentWorkIds: number[];
+  endTime?: string;
+  grabDate?: string;
   series?: Series;
-  lastChapterType?: string;
+  images?: Image[];
+  isPartiallyImported: boolean;
+  expectedSplitTotal?: number;
+  importedSplitParts: number;
+  grabbed?: boolean;
 }
 
 export default Work;

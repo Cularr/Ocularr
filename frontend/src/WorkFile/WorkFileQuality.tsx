@@ -1,21 +1,38 @@
+import { uniqBy } from 'lodash';
 import React from 'react';
 import Label from 'Components/Label';
+import { QualityModel } from 'Quality/Quality';
 import translate from 'Utilities/String/translate';
 import WorkQuality from 'Work/WorkQuality';
-import { useWorkFile } from './WorkFileProvider';
+import { useWorkFilesById } from './WorkFileProvider';
 
-interface WorkFileQualityProps {
-  workFileId: number | undefined;
+function getQualityKey({ quality, revision }: QualityModel) {
+  return `${quality.id}-${revision.version}-${revision.real}-${revision.isRepack}`;
 }
 
-function WorkFileQuality({ workFileId }: WorkFileQualityProps) {
-  const workFile = useWorkFile(workFileId);
+interface WorkFileQualityProps {
+  workFileIds: number[];
+}
 
-  if (!workFile?.quality) {
+function WorkFileQuality({ workFileIds }: WorkFileQualityProps) {
+  const workFiles = useWorkFilesById(workFileIds);
+
+  const qualities = uniqBy(
+    workFiles.map(({ quality }) => quality),
+    getQualityKey
+  );
+
+  if (!qualities.length) {
     return <Label>{translate('Unknown')}</Label>;
   }
 
-  return <WorkQuality quality={workFile.quality} />;
+  return (
+    <>
+      {qualities.map((quality) => (
+        <WorkQuality key={getQualityKey(quality)} quality={quality} />
+      ))}
+    </>
+  );
 }
 
 export default WorkFileQuality;

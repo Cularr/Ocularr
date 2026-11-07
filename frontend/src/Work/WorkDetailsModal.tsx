@@ -10,7 +10,7 @@ interface WorkDetailsModalProps {
   workId: number;
   workEntity: WorkEntity;
   seriesId: number;
-  chapterTitle: string;
+  chapterTitle?: string;
   isSaving?: boolean;
   selectedTab?: WorkDetailsTab;
   startInteractiveSearch?: boolean;

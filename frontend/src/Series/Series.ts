@@ -57,10 +57,9 @@ export interface Ratings {
 }
 
 export interface AlternateTitle {
-  volumeNumber: number;
-  sceneVolumeNumber?: number;
   title: string;
-  sceneOrigin: 'unknown' | 'unknown:tvdb' | 'mixed' | 'tvdb';
+  titleType: 'primary' | 'native' | 'romanized' | 'translation';
+  language?: Language;
   comment?: string;
 }
 
@@ -96,7 +95,7 @@ interface Series extends ModelBase {
   imdbId?: string;
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
-  network: string;
+  publishers?: string[];
   originalCountry: string;
   originalLanguage: Language;
   language: Language;

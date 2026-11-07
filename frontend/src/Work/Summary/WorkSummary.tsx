@@ -8,57 +8,74 @@ import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
+import getWorkKindName from 'Work/getWorkKindName';
 import useWork, { WorkEntity } from 'Work/useWork';
 import Work from 'Work/Work';
 import { useDeleteWorkFile } from 'WorkFile/useWorkFiles';
-import { useWorkFile, WorkFileContext } from 'WorkFile/WorkFileProvider';
+import { WorkFile } from 'WorkFile/WorkFile';
+import { useWorkFilesById, WorkFileContext } from 'WorkFile/WorkFileProvider';
 import WorkFileCard from './WorkFileCard';
 import styles from './WorkSummary.module.css';
+
+interface WorkSummaryFileProps {
+  workFile: WorkFile;
+  workEntity: WorkEntity;
+}
+
+function WorkSummaryFile({ workFile, workEntity }: WorkSummaryFileProps) {
+  const { deleteWorkFile } = useDeleteWorkFile(workFile.id, workEntity);
+
+  const handleDeleteWorkFile = useCallback(() => {
+    deleteWorkFile();
+  }, [deleteWorkFile]);
+
+  return (
+    <WorkFileCard workFile={workFile} onDeleteWorkFile={handleDeleteWorkFile} />
+  );
+}
 
 interface WorkSummaryProps {
   seriesId: number;
   workId: number;
   workEntity: WorkEntity;
-  workFileId?: number;
+  workFileIds: number[];
 }
 
 function WorkSummary({
   seriesId,
   workId,
   workEntity,
-  workFileId,
+  workFileIds,
 }: WorkSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, network } = useSingleSeries(seriesId) as Series;
+  const { qualityProfileId, publishers } = useSingleSeries(seriesId) as Series;
 
-  const { releaseDateUtc, overview } = useWork(workId, workEntity) as Work;
+  const { releaseDateUtc, overview, kind, countType, pageCount } = useWork(
+    workId,
+    workEntity
+  ) as Work;
 
   const { shortDateFormat, showRelativeDates, timeFormat } =
     useUiSettingsValues();
 
   const hasWorkFileContext = !!useContext(WorkFileContext);
-  const workFile = useWorkFile(workFileId);
-
-  const { deleteWorkFile } = useDeleteWorkFile(workFileId!, workEntity);
-
-  const handleDeleteWorkFile = useCallback(() => {
-    deleteWorkFile();
-  }, [deleteWorkFile]);
-
-  const workFilePath = workFile?.path;
+  const workFiles = useWorkFilesById(workFileIds);
+  const isMissingWorkFiles = workFiles.length < workFileIds.length;
 
   useEffect(() => {
-    if (hasWorkFileContext && workFileId && !workFilePath) {
+    if (hasWorkFileContext && isMissingWorkFiles) {
       queryClient.invalidateQueries({ queryKey: ['/workFile'] });
     }
-  }, [hasWorkFileContext, workFileId, workFilePath, queryClient]);
+  }, [hasWorkFileContext, isMissingWorkFiles, queryClient]);
 
   return (
     <div>
       <div className={styles.meta}>
         <div className={styles.metaItem}>
           <span className={styles.metaLabel}>
-            {isBefore(releaseDateUtc) ? translate('Aired') : translate('Airs')}
+            {isBefore(releaseDateUtc)
+              ? translate('Released')
+              : translate('Releases')}
           </span>
 
           <span className={styles.metaValue}>
@@ -81,10 +98,25 @@ function WorkSummary({
           </span>
         </div>
 
-        {network ? (
+        <div className={styles.metaItem}>
+          <span className={styles.metaLabel}>{translate('Type')}</span>
+          <span className={styles.metaValue}>
+            {getWorkKindName(kind)}
+            {countType === 'extra' ? ` · ${translate('Extra')}` : null}
+          </span>
+        </div>
+
+        {pageCount ? (
           <div className={styles.metaItem}>
-            <span className={styles.metaLabel}>{translate('Network')}</span>
-            <span className={styles.metaValue}>{network}</span>
+            <span className={styles.metaLabel}>{translate('Pages')}</span>
+            <span className={styles.metaValue}>{pageCount}</span>
+          </div>
+        ) : null}
+
+        {publishers?.length ? (
+          <div className={styles.metaItem}>
+            <span className={styles.metaLabel}>{translate('Publishers')}</span>
+            <span className={styles.metaValue}>{publishers.join(', ')}</span>
           </div>
         ) : null}
 
@@ -103,12 +135,13 @@ function WorkSummary({
         {overview || translate('NoEpisodeOverview')}
       </div>
 
-      {workFile?.path ? (
-        <WorkFileCard
+      {workFiles.map((workFile) => (
+        <WorkSummaryFile
+          key={workFile.id}
           workFile={workFile}
-          onDeleteWorkFile={handleDeleteWorkFile}
+          workEntity={workEntity}
         />
-      ) : null}
+      ))}
     </div>
   );
 }

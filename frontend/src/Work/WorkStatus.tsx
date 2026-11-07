@@ -5,32 +5,33 @@ import Icon from 'Components/Icon';
 import ProgressBar from 'Components/ProgressBar';
 import StatusIndicator from 'Components/StatusIndicator';
 import { icons, kinds, sizes } from 'Helpers/Props';
-import isBefore from 'Utilities/Date/isBefore';
+import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
+import getSplitProgress from 'Work/getSplitProgress';
+import getWorkStatus from 'Work/getWorkStatus';
 import useWork, { WorkEntity } from 'Work/useWork';
-import { useWorkFile } from 'WorkFile/WorkFileProvider';
+import { useWorkFilesById } from 'WorkFile/WorkFileProvider';
 import WorkQuality from './WorkQuality';
 import styles from './WorkStatus.module.css';
 
 interface WorkStatusProps {
   workId: number;
   workEntity?: WorkEntity;
-  workFileId: number | undefined;
+  workFileIds: number[];
 }
 
 function WorkStatus({
   workId,
   workEntity = 'works',
-  workFileId,
+  workFileIds,
 }: WorkStatusProps) {
   const work = useWork(workId, workEntity);
+  const series = useSingleSeries(work?.seriesId);
   const queueItem = useQueueItemForWork(workId);
-  const workFile = useWorkFile(workFileId);
-
-  const { releaseDateUtc, grabbed, monitored } = work || {};
-  const hasWorkFile = !!workFile;
+  const workFiles = useWorkFilesById(workFileIds);
+  const workFile =
+    workFiles.find((file) => file.qualityCutoffNotMet) ?? workFiles[0];
   const isQueued = !!queueItem;
-  const hasReleased = isBefore(releaseDateUtc);
 
   if (!work) {
     return null;
@@ -60,7 +61,7 @@ function WorkStatus({
     );
   }
 
-  if (grabbed) {
+  if (work.grabbed) {
     const label = translate('EpisodeIsDownloading');
 
     return (
@@ -70,10 +71,21 @@ function WorkStatus({
     );
   }
 
-  if (hasWorkFile) {
+  const status = getWorkStatus(work, false, series?.monitored ?? true);
+
+  if (status === 'downloaded') {
+    const label = translate('EpisodeDownloaded');
+
+    if (!workFile) {
+      return (
+        <StatusIndicator className={styles.center} label={label} title={label}>
+          <Icon name={icons.DOWNLOADED} />
+        </StatusIndicator>
+      );
+    }
+
     const quality = workFile.quality;
     const isCutoffNotMet = workFile.qualityCutoffNotMet;
-    const label = translate('EpisodeDownloaded');
 
     return (
       <StatusIndicator className={styles.center} label={label}>
@@ -87,17 +99,7 @@ function WorkStatus({
     );
   }
 
-  if (!releaseDateUtc) {
-    const label = translate('Tba');
-
-    return (
-      <StatusIndicator className={styles.center} label={label} title={label}>
-        <Icon name={icons.TBA} />
-      </StatusIndicator>
-    );
-  }
-
-  if (!monitored) {
+  if (status === 'unmonitored') {
     const label = translate('EpisodeIsNotMonitored');
 
     return (
@@ -107,7 +109,21 @@ function WorkStatus({
     );
   }
 
-  if (hasReleased) {
+  if (status === 'partial') {
+    const { imported, total } = getSplitProgress(work, workFiles);
+
+    const label = total
+      ? translate('PartiallyImportedParts', { imported, total })
+      : translate('PartiallyImported');
+
+    return (
+      <StatusIndicator className={styles.center} label={label} title={label}>
+        <Icon name={icons.MISSING} kind={kinds.WARNING} />
+      </StatusIndicator>
+    );
+  }
+
+  if (status === 'missing') {
     const label = translate('EpisodeMissingFromDisk');
 
     return (

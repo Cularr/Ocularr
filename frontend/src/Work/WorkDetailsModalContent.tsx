@@ -38,7 +38,7 @@ export interface WorkDetailsModalContentProps {
   workId: number;
   workEntity: WorkEntity;
   seriesId: number;
-  chapterTitle: string;
+  chapterTitle?: string;
   selectedTab?: WorkDetailsTab;
   startInteractiveSearch?: boolean;
   onTabChange(isSearch: boolean): void;
@@ -70,16 +70,17 @@ function WorkDetailsModalContent({
     titleSlug,
     monitored: seriesMonitored,
     ordering,
-    runtime,
   } = useSingleSeries(seriesId) as Series;
 
   const work = useWork(workId, workEntity) as Work;
 
   const {
-    workFileId,
+    kind,
+    workFileIds,
     volumeNumber,
-    chapterNumber,
-    absoluteChapterNumber,
+    number,
+    numberLabel,
+    absoluteNumber,
     releaseDate,
     monitored,
   } = work;
@@ -142,9 +143,11 @@ function WorkDetailsModalContent({
 
           <span className={styles.scopeWork}>
             <VolumeChapterNumber
+              kind={kind}
               volumeNumber={volumeNumber}
-              chapterNumber={chapterNumber}
-              absoluteChapterNumber={absoluteChapterNumber}
+              number={number}
+              numberLabel={numberLabel}
+              absoluteNumber={absoluteNumber}
               releaseDate={releaseDate}
               ordering={ordering}
             />
@@ -178,12 +181,7 @@ function WorkDetailsModalContent({
           </Link>
 
           <WorkQueueDetailsProvider workIds={queueWorkIds}>
-            <WorkStatusLabel
-              work={work}
-              hasFile={!!workFileId}
-              seriesMonitored={seriesMonitored}
-              seriesRuntime={runtime}
-            />
+            <WorkStatusLabel work={work} seriesMonitored={seriesMonitored} />
           </WorkQueueDetailsProvider>
         </div>
       </ModalHeader>
@@ -233,7 +231,7 @@ function WorkDetailsModalContent({
               <WorkSummary
                 workId={workId}
                 workEntity={workEntity}
-                workFileId={workFileId}
+                workFileIds={workFileIds}
                 seriesId={seriesId}
               />
             </div>

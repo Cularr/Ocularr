@@ -16,6 +16,7 @@ import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
+import getChapterLabel from 'Work/getChapterLabel';
 import useWorks from 'Work/useWorks';
 import Work from 'Work/Work';
 import {
@@ -27,7 +28,7 @@ import styles from './SelectWorkModalContent.module.css';
 
 const columns = [
   {
-    name: 'chapterNumber',
+    name: 'number',
     label: '#',
     isSortable: true,
     isVisible: true,
@@ -39,7 +40,7 @@ const columns = [
   },
   {
     name: 'releaseDate',
-    label: () => translate('AirDate'),
+    label: () => translate('ReleaseDate'),
     isVisible: true,
   },
 ];
@@ -47,6 +48,16 @@ const columns = [
 export interface SelectedWork {
   id: number;
   works: Work[];
+}
+
+function isMatch(item: Work, filter: string, filterNumber: number) {
+  const label = getChapterLabel(item) || `${item.volumeNumber ?? ''}`;
+
+  return (
+    (item.title ?? '').toLowerCase().includes(filter) ||
+    label.toLowerCase() === filter ||
+    item.number === filterNumber
+  );
 }
 
 interface SelectWorkModalContentProps {
@@ -74,7 +85,7 @@ function useSelectableWorks(
 
   const data = useMemo(() => {
     return isMultiVolume
-      ? result.data.filter((e) => volumeNumbers.includes(e.volumeNumber))
+      ? result.data.filter((e) => volumeNumbers.includes(e.volumeNumber ?? -1))
       : result.data;
   }, [result.data, isMultiVolume, volumeNumbers]);
 
@@ -99,7 +110,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     seriesId,
     volumeNumbers
   );
-  const isMultiVolume = (volumeNumbers?.length ?? 0) > 1;
+  const showVolumeNumber = (volumeNumbers?.length ?? 0) !== 1;
 
   const { sortKey, sortDirection } = useWorkSelectionOptions();
 
@@ -112,7 +123,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     unselectAll,
   } = useSelect<Work>();
 
-  const filterChapterNumber = parseInt(filter);
+  const filterNumber = parseFloat(filter);
   const errorMessage = getErrorMessage(error, translate('EpisodesLoadError'));
   const selectedCount = selectedIds.length;
   const selectionIsValid =
@@ -159,7 +170,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
 
     const worksPerFile = selectedWorks.length / selectedIds.length;
     const sortedWorks = selectedWorks.sort((a, b) => {
-      return a.volumeNumber - b.volumeNumber;
+      return (a.volumeNumber ?? 0) - (b.volumeNumber ?? 0);
     });
 
     const mappedWorks = selectedIds.map((id, index): SelectedWork => {
@@ -193,10 +204,12 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
       sortDirection,
     });
 
-    return isMultiVolume
-      ? [...sorted].sort((a, b) => a.volumeNumber - b.volumeNumber)
+    return showVolumeNumber
+      ? [...sorted].sort(
+          (a, b) => (a.volumeNumber ?? 0) - (b.volumeNumber ?? 0)
+        )
       : sorted;
-  }, [data, sortKey, sortDirection, isMultiVolume]);
+  }, [data, sortKey, sortDirection, showVolumeNumber]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -235,20 +248,19 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
             >
               <TableBody>
                 {items.map((item) => {
-                  return item.title.toLowerCase().includes(filter) ||
-                    item.chapterNumber === filterChapterNumber ? (
+                  return isMatch(item, filter, filterNumber) ? (
                     <SelectWorkRow
                       key={item.id}
                       id={item.id}
-                      volumeNumber={
-                        isMultiVolume ? item.volumeNumber : undefined
-                      }
-                      chapterNumber={item.chapterNumber}
-                      absoluteChapterNumber={item.absoluteChapterNumber}
+                      kind={item.kind}
+                      volumeNumber={item.volumeNumber}
+                      number={item.number}
+                      numberLabel={item.numberLabel}
+                      absoluteNumber={item.absoluteNumber}
                       title={item.title}
                       releaseDate={item.releaseDate}
                       isSequential={isSequential}
-                      unverifiedSceneNumbering={item.unverifiedSceneNumbering}
+                      showVolumeNumber={showVolumeNumber}
                     />
                   ) : null;
                 })}

@@ -33,11 +33,10 @@ import {
 
 export interface ReleaseWork {
   id: number;
-  workFileId: number;
-  volumeNumber: number;
-  chapterNumber: number;
+  volumeNumber?: number;
+  chapterNumber?: number;
   absoluteChapterNumber?: number;
-  title: string;
+  title?: string;
 }
 
 export interface Release extends ModelBase {

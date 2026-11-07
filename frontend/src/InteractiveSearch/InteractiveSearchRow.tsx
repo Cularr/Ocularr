@@ -161,9 +161,13 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
   }, [decision]);
 
   const mappedVolumeNumbers = useMemo(() => {
-    return [...new Set(mappedWorkInfo.map((e) => e.volumeNumber))].sort(
-      (a, b) => a - b
-    );
+    return [
+      ...new Set(
+        mappedWorkInfo
+          .map((e) => e.volumeNumber)
+          .filter((n): n is number => n != null)
+      ),
+    ].sort((a, b) => a - b);
   }, [mappedWorkInfo]);
 
   const handleGrabPress = useCallback(() => {

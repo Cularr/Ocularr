@@ -1,6 +1,6 @@
 .downloaded,
 .downloading,
-.onRelease,
+.partial,
 .missing,
 .unreleased {
   composes: label tinted from 'Components/Label.module.css';
@@ -18,7 +18,7 @@
   --labelKindColor: var(--calendarDownloadingColor);
 }
 
-.onRelease {
+.partial {
   --labelKindColor: var(--calendarOnReleaseColor);
 }
 

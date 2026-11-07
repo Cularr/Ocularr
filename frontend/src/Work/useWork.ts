@@ -110,22 +110,25 @@ export const useToggleWorksMonitored = (queryKey: QueryKey) => {
     method: 'PUT',
     mutationOptions: {
       onSuccess: (_data, variables) => {
-        queryClient.setQueryData<Work[] | undefined>(queryKey, (oldWorks) => {
-          if (!oldWorks) {
-            return oldWorks;
-          }
+        const updateWork = (oldWork: Work) =>
+          variables.workIds.includes(oldWork.id)
+            ? { ...oldWork, monitored: variables.monitored }
+            : oldWork;
 
-          return oldWorks.map((oldWork) => {
-            if (variables.workIds.includes(oldWork.id)) {
-              return {
-                ...oldWork,
-                monitored: variables.monitored,
-              };
+        queryClient.setQueryData<Work[] | PagedQueryResponse<Work> | undefined>(
+          queryKey,
+          (oldWorks) => {
+            if (!oldWorks) {
+              return oldWorks;
             }
 
-            return oldWork;
-          });
-        });
+            if (Array.isArray(oldWorks)) {
+              return oldWorks.map(updateWork);
+            }
+
+            return { ...oldWorks, records: oldWorks.records.map(updateWork) };
+          }
+        );
 
         queryClient.invalidateQueries({ queryKey });
       },

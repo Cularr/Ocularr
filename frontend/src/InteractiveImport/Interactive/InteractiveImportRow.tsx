@@ -31,6 +31,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
+import formatWorkNumber from 'Work/formatWorkNumber';
 import getReleaseTypeName from 'Work/getReleaseTypeName';
 import IndexerFlags from 'Work/IndexerFlags';
 import Work from 'Work/Work';
@@ -376,13 +377,13 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const chapterInfo = works.map((work) => {
     return (
       <div key={work.id}>
-        {work.chapterNumber}
+        {formatWorkNumber(work, false)}
 
-        {isSequential && work.absoluteChapterNumber != null
-          ? ` (${work.absoluteChapterNumber})`
+        {isSequential && work.kind === 'chapter' && work.absoluteNumber != null
+          ? ` (${work.absoluteNumber})`
           : ''}
 
-        {` - ${work.title}`}
+        {work.title ? ` - ${work.title}` : ''}
       </div>
     );
   });
