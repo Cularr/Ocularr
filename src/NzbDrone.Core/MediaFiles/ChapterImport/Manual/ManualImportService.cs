@@ -495,6 +495,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.IndexerFlags = (int)decision.LocalWork.IndexerFlags;
             item.ReleaseType = decision.LocalWork.ReleaseType;
 
+            if (decision.LocalWork.SplitChapterInfo?.IsSplitChapter == true)
+            {
+                item.IsSplitPart = true;
+                item.SplitPart = decision.LocalWork.SplitChapterInfo.SplitPart;
+                item.SplitTotal = decision.LocalWork.SplitChapterInfo.SplitTotal;
+            }
+
             if (decision.LocalWork.Series != null)
             {
                 item.Series = decision.LocalWork.Series;
@@ -528,6 +535,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Size = _diskProvider.GetMediaSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.WorkFileId = workFile.Id;
+            item.IsSplitPart = workFile.IsSplitPart;
+            item.SplitPart = workFile.SplitPart;
+            item.SplitTotal = workFile.SplitTotal;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(workFile, series);
 
             return item;

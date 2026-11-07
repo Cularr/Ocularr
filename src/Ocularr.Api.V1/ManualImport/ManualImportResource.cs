@@ -23,6 +23,9 @@ public class ManualImportResource : RestResource
     public int? VolumeNumber { get; set; }
     public List<WorkResource> Works { get; set; } = [];
     public int? WorkFileId { get; set; }
+    public bool IsSplitPart { get; set; }
+    public int? SplitPart { get; set; }
+    public int? SplitTotal { get; set; }
     public string? ReleaseGroup { get; set; }
     public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
@@ -54,6 +57,9 @@ public static class ManualImportResourceMapper
             VolumeNumber = model.VolumeNumber,
             Works = model.Works?.ToResource() ?? [],
             WorkFileId = model.WorkFileId,
+            IsSplitPart = model.IsSplitPart,
+            SplitPart = model.SplitPart,
+            SplitTotal = model.SplitTotal,
             ReleaseGroup = model.ReleaseGroup,
             Quality = model.Quality,
             Languages = model.Languages,
