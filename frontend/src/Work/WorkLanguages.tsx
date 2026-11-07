@@ -32,7 +32,6 @@ function WorkLanguages(props: WorkLanguagesProps) {
 
   return (
     <Popover
-      className={className}
       anchor={
         <Label
           className={className}
