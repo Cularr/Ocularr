@@ -45,6 +45,19 @@ export function useWorkFile(id: number | undefined) {
   return contextWorkFile ?? data.find((item) => item.id === id);
 }
 
+export function useWorkFilesById(ids: number[]) {
+  const workFiles = useContext(WorkFileContext);
+
+  const { data } = useWorkFiles({
+    workFileIds: workFiles ? [] : ids,
+  });
+
+  return useMemo(
+    () => (workFiles ?? data).filter((item) => ids.includes(item.id)),
+    [ids, workFiles, data]
+  );
+}
+
 export interface SeriesWorkFile {
   count: number;
   worksWithFiles: number;

@@ -35,6 +35,10 @@ function getTitle(eventType: HistoryEventType) {
       return 'Work File Deleted';
     case 'workFileRenamed':
       return 'Work File Renamed';
+    case 'workFileRetagged':
+      return 'Work File Retagged';
+    case 'downloadIgnored':
+      return 'Download Ignored';
     default:
       return 'Unknown';
   }

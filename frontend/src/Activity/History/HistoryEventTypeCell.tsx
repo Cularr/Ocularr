@@ -27,6 +27,8 @@ function getIconName(eventType: HistoryEventType, data: HistoryData) {
         : icons.DELETE;
     case 'workFileRenamed':
       return icons.ORGANIZE;
+    case 'workFileRetagged':
+      return icons.TAGS;
     case 'downloadIgnored':
       return icons.IGNORE;
     default:
@@ -62,6 +64,8 @@ function getTooltip(eventType: HistoryEventType, data: HistoryData) {
         : translate('EpisodeFileDeletedTooltip');
     case 'workFileRenamed':
       return translate('EpisodeFileRenamedTooltip');
+    case 'workFileRetagged':
+      return translate('WorkFileRetaggedTooltip');
     case 'downloadIgnored':
       return translate('DownloadIgnoredEpisodeTooltip');
     default:

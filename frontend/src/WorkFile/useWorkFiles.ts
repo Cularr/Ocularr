@@ -45,9 +45,11 @@ export const useDeleteWorkFile = (id: number, workEntity: WorkEntity) => {
     mutationOptions: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['/workFile'] });
-        queryClient.invalidateQueries({
-          queryKey: [getQueryKey(workEntity)],
-        });
+        const workQueryKey = getQueryKey(workEntity);
+
+        if (workQueryKey) {
+          queryClient.invalidateQueries({ queryKey: workQueryKey });
+        }
       },
     },
   });

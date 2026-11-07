@@ -6,9 +6,10 @@ import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
+import formatWorkNumber from 'Work/formatWorkNumber';
 import { WorkEntity } from 'Work/useWork';
+import { WorkKind } from 'Work/Work';
 import WorkDetailsModal from './WorkDetailsModal';
 import styles from './ChapterSearchCell.module.css';
 
@@ -17,9 +18,11 @@ interface ChapterSearchCellProps {
   workEntity: WorkEntity;
   seriesId: number;
   seriesTitle: string;
-  volumeNumber: number;
-  chapterNumber: number;
-  chapterTitle: string;
+  kind: WorkKind;
+  volumeNumber?: number;
+  number?: number;
+  numberLabel?: string;
+  chapterTitle?: string;
 }
 
 function ChapterSearchCell({
@@ -27,9 +30,11 @@ function ChapterSearchCell({
   workEntity,
   seriesId,
   seriesTitle,
+  kind,
   volumeNumber,
-  chapterNumber,
-  chapterTitle,
+  number,
+  numberLabel,
+  chapterTitle = '',
 }: ChapterSearchCellProps) {
   const isSearching = useCommandExecuting(CommandNames.ChapterSearch, {
     chapterIds: [workId],
@@ -40,7 +45,7 @@ function ChapterSearchCell({
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
 
-  const work = `${volumeNumber}x${padNumber(chapterNumber, 2)}`;
+  const work = formatWorkNumber({ kind, volumeNumber, number, numberLabel });
   const automaticSearchLabel = translate('AutomaticSearchForEpisode', {
     seriesTitle,
     work,

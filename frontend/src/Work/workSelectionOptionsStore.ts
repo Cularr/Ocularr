@@ -9,7 +9,7 @@ interface WorkSelectOptions {
 const { useOptions, useOption, setOptions, setOption, setSort } =
   createOptionsStore<WorkSelectOptions>('work_selection_options', () => {
     return {
-      sortKey: 'chapterNumber',
+      sortKey: 'number',
       sortDirection: 'ascending',
     };
   });

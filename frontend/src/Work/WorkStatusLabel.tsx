@@ -1,4 +1,3 @@
-import moment from 'moment-timezone';
 import React from 'react';
 import {
   useIsQueueDetailsLoaded,
@@ -6,53 +5,44 @@ import {
 } from 'Activity/Queue/Details/QueueDetailsProvider';
 import getQueueStatus from 'Activity/Queue/getQueueStatus';
 import QueueStatusMessages from 'Activity/Queue/QueueStatusMessages';
-import getStatusStyle from 'Calendar/getStatusStyle';
 import CircularProgressBar from 'Components/CircularProgressBar';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Popover from 'Components/Tooltip/Popover';
 import { sizes, tooltipPositions } from 'Helpers/Props';
-import { CalendarStatus } from 'typings/Calendar';
 import Queue from 'typings/Queue';
 import translate from 'Utilities/String/translate';
+import getSplitProgress from 'Work/getSplitProgress';
+import getWorkStatus, { WorkStatusType } from 'Work/getWorkStatus';
 import Work from 'Work/Work';
+import { useWorkFilesById } from 'WorkFile/WorkFileProvider';
 import styles from './WorkStatusLabel.module.css';
 
 interface WorkStatusLabelProps {
   work: Work;
-  hasFile: boolean;
   seriesMonitored: boolean;
-  seriesRuntime: number;
 }
 
-function getStatus(
-  hasFile: boolean,
-  isDownloading: boolean,
-  releaseDateUtc: string | undefined,
-  runtime: number,
-  monitored: boolean
-): CalendarStatus {
-  return getStatusStyle(
-    hasFile,
-    isDownloading,
-    releaseDateUtc ? moment(releaseDateUtc) : undefined,
-    releaseDateUtc ? moment(releaseDateUtc).add(runtime, 'minutes') : undefined,
-    monitored
-  );
-}
-
-function getStatusText(status: CalendarStatus, releaseDateUtc?: string) {
+function getStatusText(
+  status: WorkStatusType,
+  splitProgress: ReturnType<typeof getSplitProgress>
+) {
   switch (status) {
     case 'downloaded':
       return translate('Downloaded');
     case 'downloading':
       return translate('Downloading');
-    case 'onRelease':
-      return translate('OnAir');
+    case 'partial':
+      return splitProgress.total
+        ? translate('PartiallyImportedParts', {
+            imported: splitProgress.imported,
+            total: splitProgress.total,
+          })
+        : translate('PartiallyImported');
     case 'missing':
       return translate('Missing');
     default:
-      return releaseDateUtc ? translate('Unaired') : translate('Tba');
+      return translate('Unreleased');
   }
 }
 
@@ -121,15 +111,11 @@ function QueueLabel({
   );
 }
 
-function WorkStatusLabel({
-  work,
-  hasFile,
-  seriesMonitored,
-  seriesRuntime,
-}: WorkStatusLabelProps) {
+function WorkStatusLabel({ work, seriesMonitored }: WorkStatusLabelProps) {
   const queueItemForWork = useQueueItemForWork(work.id);
+  const workFiles = useWorkFilesById(work.workFileIds);
   const isQueueLoaded = useIsQueueDetailsLoaded();
-  const { releaseDateUtc, grabbed, runtime: workRuntime } = work;
+  const { grabbed, hasFile } = work;
 
   const queueItem =
     queueItemForWork?.trackedDownloadState === 'imported'
@@ -140,28 +126,19 @@ function WorkStatusLabel({
     return null;
   }
 
-  const monitored = work.monitored && seriesMonitored;
-  const runtime = workRuntime || seriesRuntime;
   const isDownloading = !!grabbed && !queueItem;
-
-  const status = getStatus(
-    hasFile,
-    isDownloading,
-    releaseDateUtc,
-    runtime,
-    monitored
-  );
+  const status = getWorkStatus(work, isDownloading, seriesMonitored);
 
   const textStatus =
     status === 'unmonitored'
-      ? getStatus(hasFile, isDownloading, releaseDateUtc, runtime, true)
+      ? getWorkStatus(work, isDownloading, seriesMonitored, true)
       : status;
 
   return (
     <>
       {hasFile || !queueItem ? (
         <Label className={styles[status]} size={sizes.MEDIUM}>
-          {getStatusText(textStatus, releaseDateUtc)}
+          {getStatusText(textStatus, getSplitProgress(work, workFiles))}
         </Label>
       ) : null}
 

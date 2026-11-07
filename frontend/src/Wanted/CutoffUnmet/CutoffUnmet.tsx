@@ -113,7 +113,7 @@ function CutoffUnmetContent() {
   }, [records]);
 
   const workFileIds = useMemo(() => {
-    return selectUniqueIds<Work, number>(records, 'workFileId');
+    return selectUniqueIds<Work, number>(records, 'workFileIds');
   }, [records]);
 
   const handleSelectAllChange = useCallback(

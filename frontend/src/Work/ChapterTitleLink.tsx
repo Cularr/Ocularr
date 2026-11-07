@@ -9,7 +9,7 @@ interface ChapterTitleLinkProps {
   workId: number;
   seriesId: number;
   workEntity: WorkEntity;
-  chapterTitle: string;
+  chapterTitle?: string;
   lastChapterType?: string;
 }
 

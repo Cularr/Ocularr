@@ -11,38 +11,36 @@ import { SelectStateInputProps } from 'typings/props';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
-import Work from 'Work/Work';
+import Work, { WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import styles from './MissingRow.module.css';
 
 interface MissingRowProps {
   id: number;
   seriesId: number;
-  workFileId?: number;
-  volumeNumber: number;
-  chapterNumber: number;
-  absoluteChapterNumber?: number;
-  sceneVolumeNumber?: number;
-  sceneChapterNumber?: number;
-  sceneAbsoluteChapterNumber?: number;
-  unverifiedSceneNumbering: boolean;
+  kind: WorkKind;
+  workFileIds: number[];
+  volumeNumber?: number;
+  number?: number;
+  numberLabel?: string;
+  absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc?: string;
   lastSearchTime?: string;
-  title: string;
+  title?: string;
   columns: Column[];
 }
 
 function MissingRow({
   id,
   seriesId,
-  workFileId = 0,
+  kind,
+  workFileIds,
   volumeNumber,
-  chapterNumber,
-  absoluteChapterNumber,
-  sceneVolumeNumber,
-  sceneChapterNumber,
-  sceneAbsoluteChapterNumber,
-  unverifiedSceneNumbering,
+  number,
+  numberLabel,
+  absoluteNumber,
+  releaseDate,
   releaseDateUtc,
   lastSearchTime,
   title,
@@ -97,15 +95,13 @@ function MissingRow({
           return (
             <TableRowCell key={name} className={styles.work}>
               <VolumeChapterNumber
+                kind={kind}
                 volumeNumber={volumeNumber}
-                chapterNumber={chapterNumber}
-                absoluteChapterNumber={absoluteChapterNumber}
+                number={number}
+                numberLabel={numberLabel}
+                absoluteNumber={absoluteNumber}
+                releaseDate={releaseDate}
                 ordering={series.ordering}
-                alternateTitles={series.alternateTitles}
-                sceneVolumeNumber={sceneVolumeNumber}
-                sceneChapterNumber={sceneChapterNumber}
-                sceneAbsoluteChapterNumber={sceneAbsoluteChapterNumber}
-                unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );
@@ -143,7 +139,7 @@ function MissingRow({
             <TableRowCell key={name} className={styles.status}>
               <WorkStatus
                 workId={id}
-                workFileId={workFileId}
+                workFileIds={workFileIds}
                 workEntity="wanted.missing"
               />
             </TableRowCell>
@@ -157,8 +153,10 @@ function MissingRow({
               workId={id}
               seriesId={series.id}
               seriesTitle={series.title}
+              kind={kind}
               volumeNumber={volumeNumber}
-              chapterNumber={chapterNumber}
+              number={number}
+              numberLabel={numberLabel}
               chapterTitle={title}
               workEntity="wanted.missing"
             />

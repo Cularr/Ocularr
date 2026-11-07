@@ -1,15 +1,21 @@
+import { uniqBy } from 'lodash';
 import React from 'react';
 import WorkLanguages from 'Work/WorkLanguages';
-import { useWorkFile } from './WorkFileProvider';
+import { useWorkFilesById } from './WorkFileProvider';
 
 interface WorkFileLanguagesProps {
-  workFileId: number | undefined;
+  workFileIds: number[];
 }
 
-function WorkFileLanguages({ workFileId }: WorkFileLanguagesProps) {
-  const workFile = useWorkFile(workFileId);
+function WorkFileLanguages({ workFileIds }: WorkFileLanguagesProps) {
+  const workFiles = useWorkFilesById(workFileIds);
 
-  return <WorkLanguages languages={workFile?.languages ?? []} />;
+  const languages = uniqBy(
+    workFiles.flatMap((workFile) => workFile.languages),
+    'id'
+  );
+
+  return <WorkLanguages languages={languages} />;
 }
 
 export default WorkFileLanguages;

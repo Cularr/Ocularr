@@ -5,24 +5,19 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRowButton from 'Components/Table/TableRowButton';
 import { icons, kinds } from 'Helpers/Props';
 import { SelectStateInputProps } from 'typings/props';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import Work from 'Work/Work';
+import formatWorkNumber from 'Work/formatWorkNumber';
+import Work, { WorkKind } from 'Work/Work';
 import Icon from '../../Components/Icon';
 import styles from './SelectWorkRow.module.css';
 
 function getWarningMessage(
-  unverifiedSceneNumbering: boolean,
-  isSequential: boolean,
-  absoluteChapterNumber: number | undefined
+  isSequentialChapter: boolean,
+  absoluteNumber: number | undefined
 ) {
   const messages = [];
 
-  if (unverifiedSceneNumbering) {
-    messages.push(translate('SceneNumberNotVerified'));
-  }
-
-  if (isSequential && !absoluteChapterNumber) {
+  if (isSequentialChapter && !absoluteNumber) {
     messages.push(translate('EpisodeMissingAbsoluteNumber'));
   }
 
@@ -31,25 +26,28 @@ function getWarningMessage(
 
 interface SelectWorkRowProps {
   id: number;
+  kind: WorkKind;
   volumeNumber?: number;
-  chapterNumber: number;
-  absoluteChapterNumber: number | undefined;
-  title: string;
-  releaseDate: string;
+  number?: number;
+  numberLabel?: string;
+  absoluteNumber?: number;
+  title?: string;
+  releaseDate?: string;
   isSequential: boolean;
-  isSelected?: boolean;
-  unverifiedSceneNumbering?: boolean;
+  showVolumeNumber: boolean;
 }
 
 function SelectWorkRow({
   id,
+  kind,
   volumeNumber,
-  chapterNumber,
-  absoluteChapterNumber,
+  number,
+  numberLabel,
+  absoluteNumber,
   title,
   releaseDate,
   isSequential,
-  unverifiedSceneNumbering = false,
+  showVolumeNumber,
 }: SelectWorkRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Work>();
   const isSelected = useIsSelected(id);
@@ -69,11 +67,9 @@ function SelectWorkRow({
     handleSelectedChange({ id, value: !isSelected, shiftKey: false });
   }, [id, isSelected, handleSelectedChange]);
 
-  const warningMessage = getWarningMessage(
-    unverifiedSceneNumbering,
-    isSequential,
-    absoluteChapterNumber
-  );
+  const isSequentialChapter = isSequential && kind === 'chapter';
+
+  const warningMessage = getWarningMessage(isSequentialChapter, absoluteNumber);
 
   return (
     <TableRowButton onPress={handlePress}>
@@ -84,12 +80,11 @@ function SelectWorkRow({
       />
 
       <TableRowCell>
-        {volumeNumber === undefined
-          ? chapterNumber
-          : `${volumeNumber}x${padNumber(chapterNumber, 2)}`}
-        {isSequential && !!absoluteChapterNumber
-          ? ` (${absoluteChapterNumber})`
-          : ''}
+        {formatWorkNumber(
+          { kind, volumeNumber, number, numberLabel },
+          showVolumeNumber
+        )}
+        {isSequentialChapter && !!absoluteNumber ? ` (${absoluteNumber})` : ''}
         {warningMessage ? (
           <Icon
             className={styles.warning}

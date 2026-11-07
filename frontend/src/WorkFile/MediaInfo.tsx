@@ -1,36 +1,7 @@
 import React from 'react';
-import getMediaLanguageNames from 'Language/getMediaLanguageNames';
-import useLanguageName from 'Language/useLanguageName';
 import { useWorkFile } from './WorkFileProvider';
 
-function formatLanguages(
-  languages: string[] | undefined,
-  getLanguageName: (code: string) => string
-) {
-  if (!languages) {
-    return null;
-  }
-
-  const splitLanguages = getMediaLanguageNames(languages, getLanguageName);
-
-  if (splitLanguages.length > 3) {
-    return (
-      <span title={splitLanguages.join(', ')}>
-        {splitLanguages.slice(0, 2).join(', ')}, {splitLanguages.length - 2}{' '}
-        more
-      </span>
-    );
-  }
-
-  return <span>{splitLanguages.join(', ')}</span>;
-}
-
-export type MediaInfoType =
-  | 'audio'
-  | 'audioLanguages'
-  | 'subtitles'
-  | 'video'
-  | 'videoDynamicRangeType';
+export type MediaInfoType = 'pageCount' | 'image' | 'readingDirection';
 
 interface MediaInfoProps {
   workFileId?: number;
@@ -38,59 +9,33 @@ interface MediaInfoProps {
 }
 
 function MediaInfo({ workFileId, type }: MediaInfoProps) {
-  const getLanguageName = useLanguageName();
   const workFile = useWorkFile(workFileId);
 
   if (!workFile?.mediaInfo) {
     return null;
   }
 
-  const {
-    audioStreams = [],
-    subtitleStreams = [],
-    videoCodec,
-    videoDynamicRangeType,
-  } = workFile.mediaInfo;
+  const { pageCount, imageFormat, imageWidth, imageHeight, readingDirection } =
+    workFile.mediaInfo;
 
-  if (type === 'audio') {
-    const [
-      { channels: audioChannels, codec: audioCodec } = {
-        channels: null,
-        codec: null,
-      },
-    ] = audioStreams;
+  if (type === 'pageCount') {
+    return <span>{pageCount || ''}</span>;
+  }
 
+  if (type === 'image') {
     return (
       <span>
-        {audioCodec ? audioCodec : ''}
+        {imageFormat ?? ''}
 
-        {audioCodec && audioChannels ? ' - ' : ''}
+        {imageFormat && imageWidth && imageHeight ? ' - ' : ''}
 
-        {audioChannels ? audioChannels.toFixed(1) : ''}
+        {imageWidth && imageHeight ? `${imageWidth}×${imageHeight}` : ''}
       </span>
     );
   }
 
-  if (type === 'audioLanguages') {
-    return formatLanguages(
-      audioStreams.map(({ language }) => language),
-      getLanguageName
-    );
-  }
-
-  if (type === 'subtitles') {
-    return formatLanguages(
-      subtitleStreams.map(({ language }) => language),
-      getLanguageName
-    );
-  }
-
-  if (type === 'video') {
-    return <span>{videoCodec}</span>;
-  }
-
-  if (type === 'videoDynamicRangeType') {
-    return <span>{videoDynamicRangeType}</span>;
+  if (type === 'readingDirection') {
+    return <span>{readingDirection}</span>;
   }
 
   return null;

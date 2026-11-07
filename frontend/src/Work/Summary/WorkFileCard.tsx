@@ -7,8 +7,6 @@ import ConfirmModal from 'Components/Modal/ConfirmModal';
 import Popover from 'Components/Tooltip/Popover';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
-import getMediaLanguageNames from 'Language/getMediaLanguageNames';
-import useLanguageName from 'Language/useLanguageName';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -69,9 +67,10 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
     customFormatScore,
     releaseGroup,
     mediaInfo,
+    isSplitPart,
+    splitPart,
+    splitTotal,
   } = workFile;
-
-  const getLanguageName = useLanguageName();
 
   const [
     isRemoveWorkFileModalOpen,
@@ -86,25 +85,16 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
 
   const folder = getFolder(path);
 
-  const video = [
-    mediaInfo?.videoCodec,
-    mediaInfo?.videoBitDepth ? `${mediaInfo.videoBitDepth}-bit` : null,
+  const image = [
+    mediaInfo?.imageFormat,
+    mediaInfo?.imageWidth && mediaInfo?.imageHeight
+      ? `${mediaInfo.imageWidth}×${mediaInfo.imageHeight}`
+      : null,
   ]
     .filter(Boolean)
     .join(' ');
 
-  const audioStream = mediaInfo?.audioStreams?.[0];
-
-  const audio = [audioStream?.codec, audioStream?.channels?.toFixed(1)]
-    .filter(Boolean)
-    .join(' ');
-
   const languageNames = languages.map(({ name }) => name).join(' · ');
-
-  const subtitleNames = getMediaLanguageNames(
-    (mediaInfo?.subtitleStreams ?? []).map(({ language }) => language),
-    getLanguageName
-  );
 
   const { revision } = quality;
 
@@ -115,11 +105,6 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
   ]
     .filter(Boolean)
     .join(' ');
-
-  const subtitles =
-    subtitleNames.length > 3
-      ? `${subtitleNames.slice(0, 3).join(' · ')} +${subtitleNames.length - 3}`
-      : subtitleNames.join(' · ');
 
   const score = formatCustomFormatScore(
     customFormatScore,
@@ -198,23 +183,20 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
           ) : null}
         </FileChip>
 
-        {video ? <FileChip label={translate('Video')}>{video}</FileChip> : null}
+        {mediaInfo?.pageCount ? (
+          <FileChip label={translate('Pages')}>{mediaInfo.pageCount}</FileChip>
+        ) : null}
 
-        {audio ? <FileChip label={translate('Audio')}>{audio}</FileChip> : null}
+        {image ? <FileChip label={translate('Image')}>{image}</FileChip> : null}
+
+        {isSplitPart && splitPart ? (
+          <FileChip label={translate('SplitPart')}>
+            {splitTotal ? `${splitPart}/${splitTotal}` : splitPart}
+          </FileChip>
+        ) : null}
 
         {languageNames ? (
           <FileChip label={translate('Languages')}>{languageNames}</FileChip>
-        ) : null}
-
-        {subtitles ? (
-          <FileChip
-            label={translate('Subtitles')}
-            title={
-              subtitleNames.length > 3 ? subtitleNames.join(', ') : undefined
-            }
-          >
-            {subtitles}
-          </FileChip>
         ) : null}
 
         {releaseGroup ? (

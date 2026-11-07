@@ -111,10 +111,10 @@ const SORT_PREDICATES = {
       : 0;
   },
 
-  network: (item: Series, _: SortDirection) => {
-    const { network } = item;
+  publishers: (item: Series, _: SortDirection) => {
+    const { publishers } = item;
 
-    return network?.toLowerCase() ?? '';
+    return publishers?.join(', ').toLowerCase() ?? '';
   },
 
   nextReleasing: (item: Series, direction: SortDirection) => {
@@ -409,18 +409,20 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     type: filterBuilderTypes.STRING,
   },
   {
-    name: 'network',
-    label: () => translate('Network'),
+    name: 'publishers',
+    label: () => translate('Publishers'),
     type: filterBuilderTypes.ARRAY,
     optionsSelector: function (items: ReadonlyArray<Series>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
         (acc, series) => {
-          if (series.network) {
-            acc.push({
-              id: series.network,
-              name: series.network,
-            });
-          }
+          series.publishers?.forEach((publisher) => {
+            if (!acc.some((tag) => tag.id === publisher)) {
+              acc.push({
+                id: publisher,
+                name: publisher,
+              });
+            }
+          });
 
           return acc;
         },

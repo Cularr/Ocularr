@@ -8,14 +8,15 @@ interface VolumeChapterNumberProps extends ChapterNumberProps {
 }
 
 function VolumeChapterNumber(props: VolumeChapterNumberProps) {
-  const { releaseDate, ordering, ...otherProps } = props;
+  const { kind, releaseDate, ordering, ...otherProps } = props;
 
-  if (ordering === 'chronological' && releaseDate) {
+  if (ordering === 'chronological' && kind === 'chapter' && releaseDate) {
     return <span>{releaseDate}</span>;
   }
 
   return (
     <ChapterNumber
+      kind={kind}
       ordering={ordering}
       showVolumeNumber={true}
       {...otherProps}

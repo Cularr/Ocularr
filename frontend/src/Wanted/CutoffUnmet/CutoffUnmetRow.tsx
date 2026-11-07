@@ -11,7 +11,7 @@ import { SelectStateInputProps } from 'typings/props';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
-import Work from 'Work/Work';
+import Work, { WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
 import WorkFileQuality from 'WorkFile/WorkFileQuality';
@@ -20,31 +20,29 @@ import styles from './CutoffUnmetRow.module.css';
 interface CutoffUnmetRowProps {
   id: number;
   seriesId: number;
-  workFileId?: number;
-  volumeNumber: number;
-  chapterNumber: number;
-  absoluteChapterNumber?: number;
-  sceneVolumeNumber?: number;
-  sceneChapterNumber?: number;
-  sceneAbsoluteChapterNumber?: number;
-  unverifiedSceneNumbering: boolean;
+  kind: WorkKind;
+  workFileIds: number[];
+  volumeNumber?: number;
+  number?: number;
+  numberLabel?: string;
+  absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc?: string;
   lastSearchTime?: string;
-  title: string;
+  title?: string;
   columns: Column[];
 }
 
 function CutoffUnmetRow({
   id,
   seriesId,
-  workFileId,
+  kind,
+  workFileIds,
   volumeNumber,
-  chapterNumber,
-  absoluteChapterNumber,
-  sceneVolumeNumber,
-  sceneChapterNumber,
-  sceneAbsoluteChapterNumber,
-  unverifiedSceneNumbering,
+  number,
+  numberLabel,
+  absoluteNumber,
+  releaseDate,
   releaseDateUtc,
   lastSearchTime,
   title,
@@ -65,7 +63,7 @@ function CutoffUnmetRow({
     [toggleSelected]
   );
 
-  if (!series || !workFileId) {
+  if (!series || !workFileIds.length) {
     return null;
   }
 
@@ -99,15 +97,13 @@ function CutoffUnmetRow({
           return (
             <TableRowCell key={name} className={styles.work}>
               <VolumeChapterNumber
+                kind={kind}
                 volumeNumber={volumeNumber}
-                chapterNumber={chapterNumber}
-                absoluteChapterNumber={absoluteChapterNumber}
+                number={number}
+                numberLabel={numberLabel}
+                absoluteNumber={absoluteNumber}
+                releaseDate={releaseDate}
                 ordering={series.ordering}
-                alternateTitles={series.alternateTitles}
-                sceneVolumeNumber={sceneVolumeNumber}
-                sceneChapterNumber={sceneChapterNumber}
-                sceneAbsoluteChapterNumber={sceneAbsoluteChapterNumber}
-                unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );
@@ -143,7 +139,7 @@ function CutoffUnmetRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <WorkFileLanguages workFileId={workFileId} />
+              <WorkFileLanguages workFileIds={workFileIds} />
             </TableRowCell>
           );
         }
@@ -151,7 +147,7 @@ function CutoffUnmetRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <WorkFileQuality workFileId={workFileId} />
+              <WorkFileQuality workFileIds={workFileIds} />
             </TableRowCell>
           );
         }
@@ -161,7 +157,7 @@ function CutoffUnmetRow({
             <TableRowCell key={name} className={styles.status}>
               <WorkStatus
                 workId={id}
-                workFileId={workFileId}
+                workFileIds={workFileIds}
                 workEntity="wanted.cutoffUnmet"
               />
             </TableRowCell>
@@ -175,8 +171,10 @@ function CutoffUnmetRow({
               workId={id}
               seriesId={series.id}
               seriesTitle={series.title}
+              kind={kind}
               volumeNumber={volumeNumber}
-              chapterNumber={chapterNumber}
+              number={number}
+              numberLabel={numberLabel}
               chapterTitle={title}
               workEntity="wanted.cutoffUnmet"
             />

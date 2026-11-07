@@ -7,7 +7,7 @@ import MediaInfo from 'typings/MediaInfo';
 
 export interface WorkFile extends ModelBase {
   seriesId: number;
-  volumeNumber: number;
+  volumeNumber?: number;
   relativePath: string;
   path: string;
   size: number;
@@ -22,4 +22,7 @@ export interface WorkFile extends ModelBase {
   releaseType: ReleaseType;
   mediaInfo: MediaInfo;
   qualityCutoffNotMet: boolean;
+  isSplitPart: boolean;
+  splitPart?: number;
+  splitTotal?: number;
 }

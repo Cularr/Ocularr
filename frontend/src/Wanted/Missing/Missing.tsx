@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
 import { SelectProvider, useSelect } from 'App/Select/SelectContext';
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
@@ -44,6 +43,7 @@ import {
   setMissingSort,
   useMissingOptions,
 } from './missingOptionsStore';
+import MissingProvider from './MissingProvider';
 import MissingRow from './MissingRow';
 import useMissing, { FILTERS, useFilters } from './useMissing';
 
@@ -222,7 +222,7 @@ function MissingContent() {
   }, [refetch]);
 
   return (
-    <QueueDetailsProvider workIds={workIds}>
+    <MissingProvider workIds={workIds} records={records}>
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <ToolbarItem
@@ -380,7 +380,7 @@ function MissingContent() {
           onModalClose={handleTableOptionsModalClose}
         />
       </PageContent>
-    </QueueDetailsProvider>
+    </MissingProvider>
   );
 }
 

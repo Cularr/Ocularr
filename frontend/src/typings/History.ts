@@ -10,6 +10,7 @@ export type HistoryEventType =
   | 'downloadFailed'
   | 'workFileDeleted'
   | 'workFileRenamed'
+  | 'workFileRetagged'
   | 'downloadIgnored';
 
 export interface GrabbedHistoryData {
@@ -63,6 +64,18 @@ export interface WorkFileRenamedHistory {
   relativePath: string;
 }
 
+export interface WorkFileRetaggedChange {
+  field: string;
+  oldValue?: string;
+  newValue?: string;
+}
+
+export interface WorkFileRetaggedHistory {
+  tagsScrubbed: string;
+  releaseGroup?: string;
+  diff: string;
+}
+
 export interface DownloadIgnoredHistory {
   message: string;
 }
@@ -73,6 +86,7 @@ export type HistoryData =
   | DownloadFolderImportedHistory
   | WorkFileDeletedHistory
   | WorkFileRenamedHistory
+  | WorkFileRetaggedHistory
   | DownloadIgnoredHistory;
 
 export default interface History {

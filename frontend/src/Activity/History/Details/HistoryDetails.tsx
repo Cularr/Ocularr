@@ -14,6 +14,8 @@ import {
   HistoryEventType,
   WorkFileDeletedHistory,
   WorkFileRenamedHistory,
+  WorkFileRetaggedChange,
+  WorkFileRetaggedHistory,
 } from 'typings/History';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatAge from 'Utilities/Number/formatAge';
@@ -309,6 +311,43 @@ function HistoryDetails(props: HistoryDetailsProps) {
           title={translate('DestinationRelativePath')}
           data={relativePath}
         />
+      </DescriptionList>
+    );
+  }
+
+  if (eventType === 'workFileRetagged') {
+    const { tagsScrubbed, releaseGroup, diff } =
+      data as WorkFileRetaggedHistory;
+
+    const changes: WorkFileRetaggedChange[] = diff ? JSON.parse(diff) : [];
+
+    return (
+      <DescriptionList>
+        <DescriptionListItem
+          descriptionClassName={styles.description}
+          title={translate('Path')}
+          data={sourceTitle}
+        />
+
+        {releaseGroup ? (
+          <DescriptionListItem
+            title={translate('ReleaseGroup')}
+            data={releaseGroup}
+          />
+        ) : null}
+
+        <DescriptionListItem
+          title={translate('TagsScrubbed')}
+          data={tagsScrubbed === 'True' ? translate('Yes') : translate('No')}
+        />
+
+        {changes.map(({ field, oldValue, newValue }) => (
+          <DescriptionListItem
+            key={field}
+            title={field}
+            data={`${oldValue ?? ''} → ${newValue ?? ''}`}
+          />
+        ))}
       </DescriptionList>
     );
   }
