@@ -79,8 +79,10 @@ public static class ReleaseResourceMapper
 public class ReleaseWorkResource
 {
     public int Id { get; set; }
+    public WorkKind Kind { get; set; }
     public int? VolumeNumber { get; set; }
     public decimal? ChapterNumber { get; set; }
+    public string? NumberLabel { get; set; }
     public int? AbsoluteChapterNumber { get; set; }
     public string? Title { get; set; }
 
@@ -91,8 +93,10 @@ public class ReleaseWorkResource
     public ReleaseWorkResource(Work chapter)
     {
         Id = chapter.Id;
+        Kind = chapter.Kind;
         VolumeNumber = chapter.VolumeNumber;
         ChapterNumber = chapter.EffectiveNumber;
+        NumberLabel = chapter.NumberLabel;
         AbsoluteChapterNumber = chapter.AbsoluteNumber;
         Title = chapter.Title;
     }
