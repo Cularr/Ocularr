@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 import ReactDOM from 'react-dom';
 import { useLocation } from 'react-router';
-import QueueStatus from 'Activity/Queue/Status/QueueStatus';
 import {
   setIsSidebarVisible,
   useAppDimension,
@@ -63,32 +62,6 @@ const GROUPS: SidebarGroup[] = [
         isHidden: true,
       },
       {
-        iconName: icons.SERIES_CONTINUING,
-        title: () => translate('Series'),
-        to: '/series',
-        alias: '/serieseditor',
-        children: [
-          {
-            title: () => translate('AddNew'),
-            to: '/add/new',
-          },
-          {
-            title: () => translate('LibraryImport'),
-            to: '/add/import',
-          },
-        ],
-      },
-      {
-        iconName: icons.CALENDAR,
-        title: () => translate('Calendar'),
-        to: '/calendar',
-      },
-      {
-        iconName: icons.STATISTICS,
-        title: () => translate('Statistics'),
-        to: '/statistics',
-      },
-      {
         iconName: icons.WARNING,
         title: () => translate('Wanted'),
         to: '/wanted/missing',
@@ -102,27 +75,6 @@ const GROUPS: SidebarGroup[] = [
             to: '/wanted/cutoffunmet',
           },
         ],
-      },
-    ],
-  },
-  {
-    label: () => translate('Activity'),
-    items: [
-      {
-        iconName: icons.DOWNLOAD,
-        title: () => translate('Queue'),
-        to: '/activity/queue',
-        statusComponent: QueueStatus,
-      },
-      {
-        iconName: icons.HISTORY,
-        title: () => translate('History'),
-        to: '/activity/history',
-      },
-      {
-        iconName: icons.BLOCKLIST,
-        title: () => translate('Blocklist'),
-        to: '/activity/blocklist',
       },
     ],
   },

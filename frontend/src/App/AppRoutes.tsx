@@ -1,15 +1,7 @@
 import React from 'react';
 import { Navigate, Route } from 'react-router-dom';
-import Blocklist from 'Activity/Blocklist/Blocklist';
-import History from 'Activity/History/History';
-import Queue from 'Activity/Queue/Queue';
-import AddNewSeries from 'AddSeries/AddNewSeries/AddNewSeries';
-import ImportSeries from 'AddSeries/ImportSeries/Import/ImportSeries';
-import ImportSeriesSelectFolder from 'AddSeries/ImportSeries/SelectFolder/ImportSeriesSelectFolder';
-import CalendarPage from 'Calendar/CalendarPage';
+import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
-import SeriesDetailsPage from 'Series/Details/SeriesDetailsPage';
-import SeriesIndex from 'Series/Index/SeriesIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
 import GeneralSettings from 'Settings/General/GeneralSettings';
@@ -25,7 +17,6 @@ import Quality from 'Settings/Quality/Quality';
 import Settings from 'Settings/Settings';
 import TagSettings from 'Settings/Tags/TagSettings';
 import UISettings from 'Settings/UI/UISettings';
-import Statistics from 'Statistics/Statistics';
 import Backups from 'System/Backup/Backups';
 import LogsTable from 'System/Events/LogsTable';
 import AppLogFiles from 'System/Logs/App/AppLogFiles';
@@ -44,49 +35,42 @@ export function appRouteElements() {
         Until then, "/" redirects to SeriesIndex and the sidebar's "Home" nav is hidden.
       */}
 
-      <Route path="/" element={<Navigate to="/series" replace={true} />} />
+      <Route
+        path="/"
+        element={<Navigate to="/wanted/missing" replace={true} />}
+      />
 
       {/*
         Series
       */}
 
-      <Route path="/series" element={<SeriesIndex />} />
+      <Route path="/series" element={<NotAvailable />} />
 
-      <Route path="/add/new" element={<AddNewSeries />} />
+      <Route path="/add/new" element={<NotAvailable />} />
 
-      <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
+      <Route path="/add/import" element={<NotAvailable />} />
 
-      <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
+      <Route path="/add/import/:rootFolderId" element={<NotAvailable />} />
 
-      <Route
-        path="/serieseditor"
-        element={<Navigate to="/series" replace={true} />}
-      />
+      <Route path="/series/:titleSlug" element={<NotAvailable />} />
 
-      <Route
-        path="/volumepass"
-        element={<Navigate to="/series" replace={true} />}
-      />
-
-      <Route path="/series/:titleSlug" element={<SeriesDetailsPage />} />
-
-      <Route path="/statistics" element={<Statistics />} />
+      <Route path="/statistics" element={<NotAvailable />} />
 
       {/*
         Calendar
       */}
 
-      <Route path="/calendar" element={<CalendarPage />} />
+      <Route path="/calendar" element={<NotAvailable />} />
 
       {/*
         Activity
       */}
 
-      <Route path="/activity/history" element={<History />} />
+      <Route path="/activity/history" element={<NotAvailable />} />
 
-      <Route path="/activity/queue" element={<Queue />} />
+      <Route path="/activity/queue" element={<NotAvailable />} />
 
-      <Route path="/activity/blocklist" element={<Blocklist />} />
+      <Route path="/activity/blocklist" element={<NotAvailable />} />
 
       {/*
         Wanted
