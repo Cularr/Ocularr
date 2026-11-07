@@ -141,6 +141,34 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [Test]
+        public void should_return_split_part_when_reprocessing()
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 Ch.001.Part.2.of.3.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
+
+            item.IsSplitPart.Should().BeTrue();
+            item.SplitPart.Should().Be(2);
+            item.SplitTotal.Should().Be(3);
+        }
+
+        [Test]
+        public void should_not_return_split_part_for_whole_chapter()
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 Ch.001.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
+
+            item.IsSplitPart.Should().BeFalse();
+            item.SplitPart.Should().BeNull();
+            item.SplitTotal.Should().BeNull();
+        }
+
+        [Test]
         public void should_import_split_parts_of_a_chapter_together()
         {
             var command = new ManualImportCommand

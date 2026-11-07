@@ -19,6 +19,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         public int? VolumeNumber { get; set; }
         public List<Work> Works { get; set; }
         public int? WorkFileId { get; set; }
+        public bool IsSplitPart { get; set; }
+        public int? SplitPart { get; set; }
+        public int? SplitTotal { get; set; }
         public QualityModel Quality { get; set; } = new();
         public List<Language> Languages { get; set; } = new();
         public string ReleaseGroup { get; set; }
