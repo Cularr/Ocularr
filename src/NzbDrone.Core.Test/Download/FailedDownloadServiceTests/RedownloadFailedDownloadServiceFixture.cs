@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
 
         private Command Retry(params int[] ids)
         {
-            Subject.Handle(new DownloadFailedEvent { SeriesId = 1, ChapterIds = ids.ToList() });
+            Subject.Handle(new DownloadFailedEvent { SeriesId = 1, WorkIds = ids.ToList() });
 
             return Mocker.GetMock<IManageCommandQueue>().Invocations
                          .Where(i => i.Method.Name == nameof(IManageCommandQueue.Push))
@@ -59,13 +59,13 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
         [Test]
         public void should_search_chapters_when_only_some_chapters_of_volume_failed()
         {
-            Retry(1, 2).Should().BeOfType<ChapterSearchCommand>().Which.ChapterIds.Should().Equal(1, 2);
+            Retry(1, 2).Should().BeOfType<ChapterSearchCommand>().Which.WorkIds.Should().Equal(1, 2);
         }
 
         [Test]
         public void should_search_chapter_when_single_chapter_failed()
         {
-            Retry(1).Should().BeOfType<ChapterSearchCommand>().Which.ChapterIds.Should().Equal(1);
+            Retry(1).Should().BeOfType<ChapterSearchCommand>().Which.WorkIds.Should().Equal(1);
         }
     }
 }

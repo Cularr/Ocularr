@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _event = new DownloadFailedEvent
             {
                 SeriesId = 12345,
-                ChapterIds = new List<int> { 1 },
+                WorkIds = new List<int> { 1 },
                 Quality = new QualityModel(Quality.HybridMQ),
                 SourceTitle = "series.title.v01c01",
                 DownloadClient = "SabnzbdClient",
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             Subject.Handle(_event);
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ChapterIds == _event.ChapterIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.WorkIds == _event.WorkIds)), Times.Once());
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _event.Data.Remove("protocol");
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ChapterIds == _event.ChapterIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.WorkIds == _event.WorkIds)), Times.Once());
         }
     }
 }

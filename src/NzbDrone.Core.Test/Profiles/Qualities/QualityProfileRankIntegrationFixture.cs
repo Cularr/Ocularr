@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Test.Qualities
             Mocker.Resolve<BlocklistRepository>().Insert(new Blocklist
             {
                 SeriesId = seriesId,
-                ChapterIds = new List<int>(),
+                WorkIds = new List<int>(),
                 SourceTitle = "test",
                 Quality = new QualityModel(quality),
                 Date = DateTime.UtcNow,

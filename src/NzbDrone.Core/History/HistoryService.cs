@@ -114,11 +114,11 @@ namespace NzbDrone.Core.History
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedChapter.Path);
 
             var seriesWorks = _workService.GetSeriesWorks(trackedDownload.ChapterInfo.Series.Id);
-            var chapterIds = seriesWorks.GetRelatedIds(trackedDownload.ChapterInfo.Works);
+            var workIds = seriesWorks.GetRelatedIds(trackedDownload.ChapterInfo.Works);
             var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ChapterInfo.Series.Id, trackedDownload.ImportedChapter.Quality);
 
             // Find download related items for these chapters
-            var chaptersHistory = allHistory.Where(h => chapterIds.Contains(h.WorkId)).ToList();
+            var chaptersHistory = allHistory.Where(h => workIds.Contains(h.WorkId)).ToList();
 
             var processedDownloadId = chaptersHistory
                 .Where(c => c.EventType != ChapterHistoryEventType.Grabbed && c.DownloadId != null)
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadFailedEvent message)
         {
-            foreach (var workId in message.ChapterIds)
+            foreach (var workId in message.WorkIds)
             {
                 var history = new ChapterHistory
                 {
@@ -377,7 +377,7 @@ namespace NzbDrone.Core.History
         {
             var historyToAdd = new List<ChapterHistory>();
 
-            foreach (var workId in message.ChapterIds)
+            foreach (var workId in message.WorkIds)
             {
                 var history = new ChapterHistory
                 {

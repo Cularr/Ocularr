@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.Blocklisting
         [Test]
         public void should_store_failed_plugin_download_with_its_protocol()
         {
-            var message = new DownloadFailedEvent { SeriesId = 1, ChapterIds = new List<int> { 1 }, SourceTitle = _release.Title, Quality = new QualityModel(Quality.ScanMQ) };
+            var message = new DownloadFailedEvent { SeriesId = 1, WorkIds = new List<int> { 1 }, SourceTitle = _release.Title, Quality = new QualityModel(Quality.ScanMQ) };
             message.Data.Add("publishedDate", DateTime.UtcNow.ToString("s") + "Z");
             message.Data.Add("protocol", "suwayomi");
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.Blocklisting
         [Test]
         public void should_keep_torrent_hash_for_torrents()
         {
-            var message = new DownloadFailedEvent { SeriesId = 1, ChapterIds = new List<int> { 1 }, SourceTitle = _release.Title, Quality = new QualityModel(Quality.ScanMQ) };
+            var message = new DownloadFailedEvent { SeriesId = 1, WorkIds = new List<int> { 1 }, SourceTitle = _release.Title, Quality = new QualityModel(Quality.ScanMQ) };
             message.Data.Add("publishedDate", DateTime.UtcNow.ToString("s") + "Z");
             message.Data.Add("protocol", "2");
             message.Data.Add("torrentInfoHash", "abc");
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             var message = new DownloadFailedEvent
             {
                 SeriesId = 1,
-                ChapterIds = new List<int> { 1 },
+                WorkIds = new List<int> { 1 },
                 SourceTitle = _release.Title,
                 Quality = new QualityModel(Quality.ScanMQ),
                 TrackedDownload = new TrackedDownload { Protocol = DownloadProtocol.Torrent, DownloadItem = new DownloadClientItem { DownloadId = "HASH" } }

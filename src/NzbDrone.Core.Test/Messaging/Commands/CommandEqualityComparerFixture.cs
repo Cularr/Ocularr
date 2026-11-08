@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.Messaging.Commands
         [Test]
         public void should_return_true_when_single_property_matches()
         {
-            var command1 = new ChapterSearchCommand { ChapterIds = new List<int> { 1 } };
-            var command2 = new ChapterSearchCommand { ChapterIds = new List<int> { 1 } };
+            var command1 = new ChapterSearchCommand { WorkIds = new List<int> { 1 } };
+            var command2 = new ChapterSearchCommand { WorkIds = new List<int> { 1 } };
 
             CommandEqualityComparer.Instance.Equals(command1, command2).Should().BeTrue();
         }
@@ -54,8 +54,8 @@ namespace NzbDrone.Core.Test.Messaging.Commands
         [Test]
         public void should_return_false_when_single_property_doesnt_match()
         {
-            var command1 = new ChapterSearchCommand { ChapterIds = new List<int> { 1 } };
-            var command2 = new ChapterSearchCommand { ChapterIds = new List<int> { 2 } };
+            var command1 = new ChapterSearchCommand { WorkIds = new List<int> { 1 } };
+            var command2 = new ChapterSearchCommand { WorkIds = new List<int> { 2 } };
 
             CommandEqualityComparer.Instance.Equals(command1, command2).Should().BeFalse();
         }
@@ -105,8 +105,8 @@ namespace NzbDrone.Core.Test.Messaging.Commands
         [Test]
         public void should_return_false_when_commands_list_are_different_lengths()
         {
-            var command1 = new ChapterSearchCommand { ChapterIds = new List<int> { 1 } };
-            var command2 = new ChapterSearchCommand { ChapterIds = new List<int> { 1, 2 } };
+            var command1 = new ChapterSearchCommand { WorkIds = new List<int> { 1 } };
+            var command2 = new ChapterSearchCommand { WorkIds = new List<int> { 1, 2 } };
 
             CommandEqualityComparer.Instance.Equals(command1, command2).Should().BeFalse();
         }
@@ -114,8 +114,8 @@ namespace NzbDrone.Core.Test.Messaging.Commands
         [Test]
         public void should_return_false_when_commands_list_dont_match()
         {
-            var command1 = new ChapterSearchCommand { ChapterIds = new List<int> { 1 } };
-            var command2 = new ChapterSearchCommand { ChapterIds = new List<int> { 2 } };
+            var command1 = new ChapterSearchCommand { WorkIds = new List<int> { 1 } };
+            var command2 = new ChapterSearchCommand { WorkIds = new List<int> { 2 } };
 
             CommandEqualityComparer.Instance.Equals(command1, command2).Should().BeFalse();
         }

@@ -41,7 +41,7 @@ export default function CalendarMissingChapterSearchButton() {
   const missingWorkIds = useMissingWorkIdsSelector();
 
   const isSearchingWorks = useCommandExecuting(CommandNames.ChapterSearch, {
-    chapterIds: searchMissingWorkIds,
+    workIds: searchMissingWorkIds,
   });
 
   const isSearchingForMissing = !!searchMissingWorkIds && isSearchingWorks;
@@ -51,7 +51,7 @@ export default function CalendarMissingChapterSearchButton() {
 
     executeCommand({
       name: CommandNames.ChapterSearch,
-      chapterIds: missingWorkIds,
+      workIds: missingWorkIds,
     });
   }, [missingWorkIds, executeCommand]);
 

@@ -43,12 +43,12 @@ export interface VolumeCommandBody extends BaseCommandBody {
 }
 
 export interface ChapterCommandBody extends BaseCommandBody {
-  chapterIds: number[];
+  workIds: number[];
 }
 
 export interface SeriesChapterCommandBody extends BaseCommandBody {
   seriesId: number;
-  chapterIds: number[];
+  workIds: number[];
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {

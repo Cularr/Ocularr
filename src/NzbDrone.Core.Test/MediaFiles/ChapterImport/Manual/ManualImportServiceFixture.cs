@@ -55,18 +55,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             {
                 Path = $@"C:\Test\Downloads\{name}".AsOsAgnostic(),
                 SeriesId = _series.Id,
-                ChapterIds = new List<int> { 10 },
+                WorkIds = new List<int> { 10 },
                 Quality = new QualityModel(Quality.ScanMQ)
             };
         }
 
-        private List<Language> GivenReprocessedLanguages(string path, int? volumeNumber, List<int> chapterIds)
+        private List<Language> GivenReprocessedLanguages(string path, int? volumeNumber, List<int> workIds)
         {
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
                   .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
 
-            return Subject.ReprocessItem(path.AsOsAgnostic(), null, _series.Id, volumeNumber, chapterIds, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).Languages;
+            return Subject.ReprocessItem(path.AsOsAgnostic(), null, _series.Id, volumeNumber, workIds, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).Languages;
         }
 
         private string GivenReprocessedReleaseGroup(bool selectChapter, string releaseGroup)

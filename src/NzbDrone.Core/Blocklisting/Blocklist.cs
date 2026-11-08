@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Blocklisting
     {
         public int SeriesId { get; set; }
         public Series Series { get; set; }
-        public List<int> ChapterIds { get; set; }
+        public List<int> WorkIds { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }

@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Download
     public class DownloadIgnoredEvent : IEvent
     {
         public int SeriesId { get; set; }
-        public List<int> ChapterIds { get; set; }
+        public List<int> WorkIds { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public string SourceTitle { get; set; }

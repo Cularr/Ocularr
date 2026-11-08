@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Datastore
             repository.Insert(new Blocklist
             {
                 SeriesId = 1,
-                ChapterIds = new List<int> { 1 },
+                WorkIds = new List<int> { 1 },
                 SourceTitle = "Release",
                 Quality = new QualityModel(Quality.ScanMQ),
                 Languages = new List<Language>(),

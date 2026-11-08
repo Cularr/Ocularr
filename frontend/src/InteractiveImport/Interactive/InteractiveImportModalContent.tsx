@@ -568,7 +568,7 @@ function InteractiveImportModalContentInner(
           path: item.path,
           folderName: item.folderName,
           seriesId: series.id,
-          chapterIds: works.map((e) => e.id),
+          workIds: works.map((e) => e.id),
           releaseGroup,
           quality,
           languages,

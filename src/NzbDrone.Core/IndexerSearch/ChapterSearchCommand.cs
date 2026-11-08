@@ -5,7 +5,7 @@ namespace NzbDrone.Core.IndexerSearch
 {
     public class ChapterSearchCommand : Command
     {
-        public List<int> ChapterIds { get; set; }
+        public List<int> WorkIds { get; set; }
 
         public override bool SendUpdatesToClient => true;
 
@@ -13,9 +13,9 @@ namespace NzbDrone.Core.IndexerSearch
         {
         }
 
-        public ChapterSearchCommand(List<int> chapterIds)
+        public ChapterSearchCommand(List<int> workIds)
         {
-            ChapterIds = chapterIds;
+            WorkIds = workIds;
         }
     }
 }
