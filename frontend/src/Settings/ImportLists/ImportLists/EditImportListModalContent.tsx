@@ -255,13 +255,13 @@ function EditImportListModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('SeriesType')}
+                {translate('Ordering')}
 
                 <Popover
                   anchor={
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
-                  title={translate('SeriesTypes')}
+                  title={translate('Ordering')}
                   body={<OrderPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />

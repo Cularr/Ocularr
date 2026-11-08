@@ -4,13 +4,13 @@ namespace NzbDrone.Core.ImportLists.Metron
 {
     public enum MetronListType
     {
-        [FieldOption(label: "Pull List")]
+        [FieldOption(label: "ImportListsMetronSettingsListTypePullList")]
         PullList = 0,
 
-        [FieldOption(label: "Collection")]
+        [FieldOption(label: "ImportListsMetronSettingsListTypeCollection")]
         Collection = 1,
 
-        [FieldOption(label: "Weekly Releases")]
+        [FieldOption(label: "ImportListsMetronSettingsListTypeWeeklyReleases")]
         WeeklyReleases = 2
     }
 }

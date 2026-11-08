@@ -42,7 +42,7 @@ const COLUMNS: Column[] = [
   },
   {
     name: 'foreignSeriesId',
-    label: () => translate('TvdbId'),
+    label: () => translate('ForeignId'),
     isVisible: true,
     isSortable: true,
   },

@@ -4,19 +4,19 @@ namespace NzbDrone.Core.ImportLists.MangaUpdates
 {
     public enum MangaUpdatesList
     {
-        [FieldOption(label: "Reading List")]
+        [FieldOption(label: "ImportListsMangaUpdatesSettingsListReading")]
         Reading = 0,
 
-        [FieldOption(label: "Wish List")]
+        [FieldOption(label: "ImportListsMangaUpdatesSettingsListWish")]
         Wish = 1,
 
-        [FieldOption(label: "Complete List")]
+        [FieldOption(label: "ImportListsMangaUpdatesSettingsListComplete")]
         Complete = 2,
 
-        [FieldOption(label: "Unfinished List")]
+        [FieldOption(label: "ImportListsMangaUpdatesSettingsListUnfinished")]
         Unfinished = 3,
 
-        [FieldOption(label: "On Hold List")]
+        [FieldOption(label: "ImportListsMangaUpdatesSettingsListOnHold")]
         OnHold = 4
     }
 }

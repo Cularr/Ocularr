@@ -18,19 +18,19 @@ export interface OrderSelectInputProps
   includeMixed?: boolean;
 }
 
-export interface ISeriesTypeOption {
+export interface IOrderOption {
   key: string;
   value: string;
   format?: string;
   isDisabled?: boolean;
 }
 
-const orderingOptions: ISeriesTypeOption[] = [
+const orderingOptions: IOrderOption[] = [
   {
     key: orders.HIERARCHICAL,
-    value: 'Standard',
+    value: 'Hierarchical',
     get format() {
-      return translate('StandardEpisodeTypeFormat', { format: 'S01E05' });
+      return translate('StandardEpisodeTypeFormat', { format: 'Vol01 Ch05' });
     },
   },
   {
