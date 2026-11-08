@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate, Route } from 'react-router-dom';
+import Blocklist from 'Activity/Blocklist/Blocklist';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
@@ -70,7 +71,7 @@ export function appRouteElements() {
 
       <Route path="/activity/queue" element={<NotAvailable />} />
 
-      <Route path="/activity/blocklist" element={<NotAvailable />} />
+      <Route path="/activity/blocklist" element={<Blocklist />} />
 
       {/*
         Wanted

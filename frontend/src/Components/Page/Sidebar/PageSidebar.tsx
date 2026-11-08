@@ -79,6 +79,16 @@ const GROUPS: SidebarGroup[] = [
     ],
   },
   {
+    label: () => translate('Activity'),
+    items: [
+      {
+        iconName: icons.BLOCKLIST,
+        title: () => translate('Blocklist'),
+        to: '/activity/blocklist',
+      },
+    ],
+  },
+  {
     items: [
       {
         iconName: icons.SETTINGS,
