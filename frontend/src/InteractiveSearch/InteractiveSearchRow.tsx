@@ -92,7 +92,6 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
     languages,
     customFormatScore,
     customFormats,
-    sceneMapping,
     mappedSeriesId,
     mappedChapterNumbers,
     mappedAbsoluteChapterNumbers,
@@ -107,7 +106,11 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
   const {
     absoluteChapterNumbers,
     chapterNumbers,
-    isChronological,
+    packChapterNumbers,
+    isDaily,
+    isSplitChapter,
+    splitPart,
+    splitTotal,
     volumeNumbers,
     quality,
   } = parsedInfo;
@@ -240,9 +243,12 @@ function InteractiveSearchRow(props: InteractiveSearchRowProps) {
             sceneVolumeNumbers={volumeNumbers}
             sceneChapterNumbers={chapterNumbers}
             sceneAbsoluteChapterNumbers={absoluteChapterNumbers}
-            sceneMapping={sceneMapping}
+            packChapterNumbers={packChapterNumbers}
+            isSplitChapter={isSplitChapter}
+            splitPart={splitPart}
+            splitTotal={splitTotal}
             workRequested={workRequested}
-            isChronological={isChronological}
+            isDaily={isDaily}
           />
         </div>
       </VirtualTableRowCell>

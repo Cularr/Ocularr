@@ -10,37 +10,41 @@ import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import styles from './ReleaseSceneIndicator.module.css';
 
+function formatChapterRange(chapterNumbers: number[]) {
+  if (chapterNumbers.length > 1) {
+    return `${chapterNumbers[0]}-${chapterNumbers[chapterNumbers.length - 1]}`;
+  }
+
+  return `${chapterNumbers[0]}`;
+}
+
 function formatReleaseNumber(
   volumeNumbers: number[],
   chapterNumbers: number[] | undefined,
   absoluteChapterNumbers: number[] | undefined
 ) {
   if (chapterNumbers && chapterNumbers.length) {
-    if (chapterNumbers.length > 1) {
-      return `${volumeNumbers[0]}x${chapterNumbers[0]}-${
-        chapterNumbers[chapterNumbers.length - 1]
-      }`;
+    const chapter = translate('WorkNumberChapter', {
+      chapterNumber: formatChapterRange(chapterNumbers),
+    });
+
+    if (volumeNumbers.length === 1) {
+      return `${translate('WorkNumberVolume', {
+        volumeNumber: volumeNumbers[0],
+      })} ${chapter}`;
     }
 
-    return `${volumeNumbers[0]}x${chapterNumbers[0]}`;
+    return chapter;
   }
 
   if (absoluteChapterNumbers && absoluteChapterNumbers.length) {
-    if (absoluteChapterNumbers.length > 1) {
-      return `${absoluteChapterNumbers[0]}-${
-        absoluteChapterNumbers[absoluteChapterNumbers.length - 1]
-      }`;
-    }
-
-    return absoluteChapterNumbers[0];
+    return translate('WorkNumberChapter', {
+      chapterNumber: formatChapterRange(absoluteChapterNumbers),
+    });
   }
 
-  if (volumeNumbers.length > 1) {
+  if (volumeNumbers.length) {
     return formatVolumeNumbers(volumeNumbers);
-  }
-
-  if (volumeNumbers.length === 1) {
-    return translate('SeasonNumberToken', { volumeNumber: volumeNumbers[0] });
   }
 
   return null;
@@ -54,11 +58,10 @@ interface ReleaseSceneIndicatorProps {
   sceneVolumeNumbers: number[];
   sceneChapterNumbers?: number[];
   sceneAbsoluteChapterNumbers?: number[];
-  sceneMapping?: {
-    sceneOrigin?: string;
-    title?: string;
-    comment?: string;
-  };
+  packChapterNumbers: number[];
+  isSplitChapter: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   workRequested: boolean;
   isChronological: boolean;
 }
@@ -72,12 +75,13 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     sceneVolumeNumbers,
     sceneChapterNumbers,
     sceneAbsoluteChapterNumbers,
-    sceneMapping = {},
+    packChapterNumbers,
+    isSplitChapter,
+    splitPart,
+    splitTotal,
     workRequested,
     isChronological,
   } = props;
-
-  const { sceneOrigin, title, comment } = sceneMapping;
 
   if (isChronological) {
     return null;
@@ -94,7 +98,14 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
       !_.isEqual(sceneAbsoluteChapterNumbers, absoluteChapterNumbers);
   }
 
-  if (!sceneMapping && !mappingDifferent) {
+  const hasPackChapters = packChapterNumbers.length > 0;
+
+  if (
+    !mappingDifferent &&
+    workRequested &&
+    !hasPackChapters &&
+    !isSplitChapter
+  ) {
     return null;
   }
 
@@ -110,49 +121,10 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   );
   const messages = [];
 
-  const isMixed = sceneOrigin === 'mixed';
-  const isUnknown = sceneOrigin === 'unknown' || sceneOrigin === 'unknown:tvdb';
-
-  let level = styles.levelNone;
-
-  if (isMixed) {
-    level = styles.levelMixed;
-    messages.push(
-      <div key="source">
-        {translate('ReleaseSceneIndicatorSourceMessage', {
-          message: comment ?? 'Source',
-        })}
-      </div>
-    );
-  } else if (isUnknown) {
-    level = styles.levelUnknown;
-    messages.push(
-      <div key="unknown">
-        {translate('ReleaseSceneIndicatorUnknownMessage')}
-      </div>
-    );
-
-    if (sceneOrigin === 'unknown') {
-      messages.push(
-        <div key="origin">
-          {translate('ReleaseSceneIndicatorAssumingScene')}.
-        </div>
-      );
-    } else if (sceneOrigin === 'unknown:tvdb') {
-      messages.push(
-        <div key="origin">{translate('ReleaseSceneIndicatorAssumingTvdb')}</div>
-      );
-    }
-  } else if (mappingDifferent) {
-    level = styles.levelMapped;
-  } else if (sceneOrigin) {
-    level = styles.levelNormal;
-  }
+  let level = mappingDifferent ? styles.levelMapped : styles.levelNormal;
 
   if (!workRequested) {
-    if (!isMixed && !isUnknown) {
-      level = styles.levelNotRequested;
-    }
+    level = styles.levelNotRequested;
 
     if (mappedNumber) {
       messages.push(
@@ -171,24 +143,6 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
 
   const table = (
     <DescriptionList className={styles.descriptionList}>
-      {comment !== undefined && (
-        <DescriptionListItem
-          titleClassName={styles.title}
-          descriptionClassName={styles.description}
-          title={translate('Mapping')}
-          data={comment}
-        />
-      )}
-
-      {title !== undefined && (
-        <DescriptionListItem
-          titleClassName={styles.title}
-          descriptionClassName={styles.description}
-          title={translate('Title')}
-          data={title}
-        />
-      )}
-
       {releaseNumber !== undefined && (
         <DescriptionListItem
           titleClassName={styles.title}
@@ -202,10 +156,28 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
         <DescriptionListItem
           titleClassName={styles.title}
           descriptionClassName={styles.description}
-          title={translate('TheTvdb')}
+          title={translate('Library')}
           data={mappedNumber ?? 'unknown'}
         />
       )}
+
+      {hasPackChapters ? (
+        <DescriptionListItem
+          titleClassName={styles.title}
+          descriptionClassName={styles.description}
+          title={translate('PackChapters')}
+          data={formatChapterRange(packChapterNumbers)}
+        />
+      ) : null}
+
+      {isSplitChapter && splitPart ? (
+        <DescriptionListItem
+          titleClassName={styles.title}
+          descriptionClassName={styles.description}
+          title={translate('SplitPart')}
+          data={splitTotal ? `${splitPart}/${splitTotal}` : splitPart}
+        />
+      ) : null}
     </DescriptionList>
   );
 
@@ -216,7 +188,7 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
           <Icon name={icons.SCENE_MAPPING} />
         </div>
       }
-      title={translate('SceneInfo')}
+      title={translate('Numbering')}
       body={
         <div>
           {table}

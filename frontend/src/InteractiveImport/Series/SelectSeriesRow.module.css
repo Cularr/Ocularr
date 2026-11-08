@@ -17,9 +17,8 @@
   flex: 0 0 70px;
 }
 
-.foreignSeriesId,
-.imdbId {
+.foreignSeriesId {
   composes: cell;
 
-  flex: 0 0 110px;
+  flex: 0 0 300px;
 }

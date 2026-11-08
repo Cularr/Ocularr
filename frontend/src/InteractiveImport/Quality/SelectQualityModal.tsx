@@ -1,6 +1,6 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import { QualityModel } from 'Quality/Quality';
+import { QualityModel, Revision } from 'Quality/Quality';
 import SelectQualityModalContent from './SelectQualityModalContent';
 
 interface SelectQualityModalProps {
@@ -8,6 +8,7 @@ interface SelectQualityModalProps {
   qualityId: number;
   proper: boolean;
   real: boolean;
+  revision?: Revision;
   modalTitle: string;
   onQualitySelect(quality: QualityModel): void;
   onModalClose(): void;
@@ -19,6 +20,7 @@ function SelectQualityModal(props: SelectQualityModalProps) {
     qualityId,
     proper,
     real,
+    revision,
     modalTitle,
     onQualitySelect,
     onModalClose,
@@ -30,6 +32,7 @@ function SelectQualityModal(props: SelectQualityModalProps) {
         qualityId={qualityId}
         proper={proper}
         real={real}
+        revision={revision}
         modalTitle={modalTitle}
         onQualitySelect={onQualitySelect}
         onModalClose={onModalClose}

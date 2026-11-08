@@ -36,7 +36,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'excludeSpecials',
-    label: () => translate('ExcludeSpecials'),
+    label: () => translate('ExcludeExtras'),
     filters: [
       {
         key: 'includeSpecials',
@@ -56,7 +56,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Work>[] = [
   },
   {
     name: 'includeSpecials',
-    label: () => translate('IncludeSpecials'),
+    label: () => translate('IncludeExtras'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,
   },
@@ -73,15 +73,27 @@ export const FILTER_BUILDER: FilterBuilderProp<Work>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'ordering',
+    name: 'seriesType',
     label: () => translate('SeriesType'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES_TYPES,
   },
   {
+    name: 'ordering',
+    label: () => translate('Ordering'),
+    type: 'equal',
+    valueType: filterBuilderValueTypes.ORDERING,
+  },
+  {
+    name: 'kind',
+    label: () => translate('Kind'),
+    type: 'equal',
+    valueType: filterBuilderValueTypes.WORK_KIND,
+  },
+  {
     name: 'seriesTags',
     label: () => translate('Tags'),
-    type: 'array',
+    type: 'contains',
     valueType: filterBuilderValueTypes.TAG,
   },
 ];

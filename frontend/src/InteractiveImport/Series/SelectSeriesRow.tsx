@@ -7,7 +7,6 @@ import styles from './SelectSeriesRow.module.css';
 interface SelectSeriesRowProps {
   title: string;
   foreignSeriesId: Guid;
-  imdbId?: string;
   year: number;
 }
 
@@ -15,7 +14,6 @@ function SelectSeriesRow({
   title,
   year,
   foreignSeriesId,
-  imdbId,
 }: SelectSeriesRowProps) {
   return (
     <>
@@ -27,10 +25,6 @@ function SelectSeriesRow({
 
       <VirtualTableRowCell className={styles.foreignSeriesId}>
         <Label>{foreignSeriesId}</Label>
-      </VirtualTableRowCell>
-
-      <VirtualTableRowCell className={styles.imdbId}>
-        {imdbId ? <Label>{imdbId}</Label> : null}
       </VirtualTableRowCell>
     </>
   );

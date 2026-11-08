@@ -11,7 +11,7 @@ export interface InteractiveImportCommandOptions {
   path: string;
   folderName: string;
   seriesId: number;
-  workIds: number[];
+  chapterIds: number[];
   releaseGroup?: string;
   quality: QualityModel;
   languages: Language[];
@@ -31,7 +31,7 @@ interface InteractiveImport extends ModelBase {
   quality: QualityModel;
   languages: Language[];
   series?: Series;
-  volumeNumber: number;
+  volumeNumber?: number;
   works: Work[];
   qualityWeight: number;
   customFormats: CustomFormat[];
@@ -39,6 +39,9 @@ interface InteractiveImport extends ModelBase {
   releaseType: ReleaseType;
   rejections: Rejection[];
   workFileId?: number;
+  isSplitPart: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   downloadId?: string;
 }
 

@@ -26,7 +26,9 @@ import QueueStatusFilterBuilderRowValue from './QueueStatusFilterBuilderRowValue
 import ReleaseTypeFilterBuilderRowValue from './ReleaseTypeFilterBuilderRowValue';
 import SeriesFilterBuilderRowValue from './SeriesFilterBuilderRowValue';
 import SeriesStatusFilterBuilderRowValue from './SeriesStatusFilterBuilderRowValue';
+import SeriesTypeFilterBuilderRowValue from './SeriesTypeFilterBuilderRowValue';
 import TagFilterBuilderRowValue from './TagFilterBuilderRowValue';
+import WorkKindFilterBuilderRowValue from './WorkKindFilterBuilderRowValue';
 import styles from './FilterBuilderRow.module.css';
 
 function getselectedFilterBuilderProp<T>(
@@ -114,6 +116,9 @@ function getRowValueConnector<T>(
     case filterBuilderValueTypes.MONITORED_STATUS:
       return MonitoredStatusFilterBuilderRowValue;
 
+    case filterBuilderValueTypes.ORDERING:
+      return OrderFilterBuilderRowValue;
+
     case filterBuilderValueTypes.RELEASE_TYPES:
       return ReleaseTypeFilterBuilderRowValue;
 
@@ -124,10 +129,13 @@ function getRowValueConnector<T>(
       return SeriesStatusFilterBuilderRowValue;
 
     case filterBuilderValueTypes.SERIES_TYPES:
-      return OrderFilterBuilderRowValue;
+      return SeriesTypeFilterBuilderRowValue;
 
     case filterBuilderValueTypes.TAG:
       return TagFilterBuilderRowValue;
+
+    case filterBuilderValueTypes.WORK_KIND:
+      return WorkKindFilterBuilderRowValue;
 
     default:
       return DefaultFilterBuilderRowValue;

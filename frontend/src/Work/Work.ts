@@ -2,7 +2,7 @@ import ModelBase from 'App/ModelBase';
 import Series, { Image } from 'Series/Series';
 import { WorkFile } from 'WorkFile/WorkFile';
 
-export type WorkKind = 'unknown' | 'chapter' | 'volume' | 'other';
+export type WorkKind = 'unknown' | 'chapter' | 'volume';
 
 export type WorkCountType = 'main' | 'extra';
 

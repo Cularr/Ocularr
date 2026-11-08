@@ -326,20 +326,22 @@ function InteractiveImportModalContentInner(
           return acc;
         }
 
-        const lastSelectedVolume = acc.lastSelectedVolume;
+        const volumeNumber = item.volumeNumber ?? null;
 
         acc.volumeSelectDisabled ||= !item.series;
         acc.workSelectDisabled ||=
-          item.volumeNumber === undefined ||
-          (lastSelectedVolume >= 0 && item.volumeNumber !== lastSelectedVolume);
-        acc.lastSelectedVolume = item.volumeNumber ?? -1;
+          !item.series ||
+          (acc.hasSelected && volumeNumber !== acc.lastSelectedVolume);
+        acc.lastSelectedVolume = volumeNumber;
+        acc.hasSelected = true;
 
         return acc;
       },
       {
         volumeSelectDisabled: false,
         workSelectDisabled: false,
-        lastSelectedVolume: -1,
+        lastSelectedVolume: null as number | null,
+        hasSelected: false,
       }
     );
 
@@ -477,7 +479,7 @@ function InteractiveImportModalContentInner(
       return;
     }
 
-    const seenWorkIds = new Set<number>();
+    const seenWorkParts = new Map<number, (number | null)[]>();
     let hasDuplicateWorks = false;
 
     items.forEach((item) => {
@@ -487,7 +489,6 @@ function InteractiveImportModalContentInner(
         const {
           downloadId,
           series,
-          volumeNumber,
           works,
           releaseGroup,
           quality,
@@ -500,13 +501,6 @@ function InteractiveImportModalContentInner(
         if (!series) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoSeries')
-          );
-          return;
-        }
-
-        if (isNaN(volumeNumber)) {
-          setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoSeason')
           );
           return;
         }
@@ -533,10 +527,16 @@ function InteractiveImportModalContentInner(
         }
 
         if (!hasDuplicateWorks) {
-          for (const work of works) {
-            const hasAlreadySeen = seenWorkIds.has(work.id);
+          const splitPart = item.isSplitPart ? item.splitPart ?? null : null;
 
-            seenWorkIds.add(work.id);
+          for (const work of works) {
+            const seenParts = seenWorkParts.get(work.id) ?? [];
+            const hasAlreadySeen = seenParts.some(
+              (part) =>
+                part === null || splitPart === null || part === splitPart
+            );
+
+            seenWorkParts.set(work.id, [...seenParts, splitPart]);
 
             if (hasAlreadySeen) {
               hasDuplicateWorks = true;
@@ -568,7 +568,7 @@ function InteractiveImportModalContentInner(
           path: item.path,
           folderName: item.folderName,
           seriesId: series.id,
-          workIds: works.map((e) => e.id),
+          chapterIds: works.map((e) => e.id),
           releaseGroup,
           quality,
           languages,
