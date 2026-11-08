@@ -1,12 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import useDownloadProtocols from 'DownloadClient/useDownloadProtocols';
 import FilterBuilderRowValue, {
   FilterBuilderRowValueProps,
 } from './FilterBuilderRowValue';
-
-const protocols = [
-  { id: 'torrent', name: 'Torrent' },
-  { id: 'usenet', name: 'Usenet' },
-];
 
 type ProtocolFilterBuilderRowValueProps<T> = Omit<
   FilterBuilderRowValueProps<T, string, string>,
@@ -16,6 +12,12 @@ type ProtocolFilterBuilderRowValueProps<T> = Omit<
 function ProtocolFilterBuilderRowValue<T>(
   props: ProtocolFilterBuilderRowValueProps<T>
 ) {
+  const { data } = useDownloadProtocols();
+
+  const protocols = useMemo(() => {
+    return data.map(({ protocol, name }) => ({ id: protocol, name }));
+  }, [data]);
+
   return <FilterBuilderRowValue tagList={protocols} {...props} />;
 }
 

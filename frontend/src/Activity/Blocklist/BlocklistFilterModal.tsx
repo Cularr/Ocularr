@@ -1,9 +1,10 @@
 import React, { useCallback } from 'react';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
+import Blocklist from 'typings/Blocklist';
 import { setBlocklistOption } from './blocklistOptionsStore';
 import useBlocklist, { FILTER_BUILDER } from './useBlocklist';
 
-type BlocklistFilterModalProps = FilterModalProps<History>;
+type BlocklistFilterModalProps = FilterModalProps<Blocklist>;
 
 export default function BlocklistFilterModal(props: BlocklistFilterModalProps) {
   const { records } = useBlocklist();
