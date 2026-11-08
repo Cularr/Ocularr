@@ -7,19 +7,19 @@ namespace NzbDrone.Core.ImportLists.Comick
         [FieldOption(label: "All")]
         All = 0,
 
-        [FieldOption(label: "Reading")]
+        [FieldOption(label: "ImportListsComickSettingsStatusReading")]
         Reading = 1,
 
         [FieldOption(label: "Completed")]
         Completed = 2,
 
-        [FieldOption(label: "On Hold")]
+        [FieldOption(label: "ImportListsComickSettingsStatusOnHold")]
         OnHold = 3,
 
-        [FieldOption(label: "Dropped")]
+        [FieldOption(label: "ImportListsComickSettingsStatusDropped")]
         Dropped = 4,
 
-        [FieldOption(label: "Plan to Read")]
+        [FieldOption(label: "ImportListsComickSettingsStatusPlanToRead")]
         PlanToRead = 5
     }
 }

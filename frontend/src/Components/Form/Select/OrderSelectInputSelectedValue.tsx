@@ -1,10 +1,10 @@
 import React from 'react';
 import HintedSelectInputSelectedValue from './HintedSelectInputSelectedValue';
-import { ISeriesTypeOption } from './OrderSelectInput';
+import { IOrderOption } from './OrderSelectInput';
 
 interface OrderSelectInputOptionProps {
   selectedValue: string;
-  values: ISeriesTypeOption[];
+  values: IOrderOption[];
   format: string;
 }
 

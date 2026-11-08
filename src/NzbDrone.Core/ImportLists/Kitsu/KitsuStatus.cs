@@ -7,19 +7,19 @@ namespace NzbDrone.Core.ImportLists.Kitsu
         [FieldOption(label: "All")]
         All = 0,
 
-        [FieldOption(label: "Current")]
+        [FieldOption(label: "ImportListsKitsuSettingsStatusCurrent")]
         Current = 1,
 
-        [FieldOption(label: "Planned")]
+        [FieldOption(label: "ImportListsKitsuSettingsStatusPlanned")]
         Planned = 2,
 
         [FieldOption(label: "Completed")]
         Completed = 3,
 
-        [FieldOption(label: "On Hold")]
+        [FieldOption(label: "ImportListsKitsuSettingsStatusOnHold")]
         OnHold = 4,
 
-        [FieldOption(label: "Dropped")]
+        [FieldOption(label: "ImportListsKitsuSettingsStatusDropped")]
         Dropped = 5
     }
 }

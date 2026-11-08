@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using FluentAssertions;
 using NUnit.Framework;
@@ -6,6 +7,13 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo;
+using NzbDrone.Core.ImportLists.Comick;
+using NzbDrone.Core.ImportLists.Hardcover;
+using NzbDrone.Core.ImportLists.Kitsu;
+using NzbDrone.Core.ImportLists.MangaBaka;
+using NzbDrone.Core.ImportLists.MangaUpdates;
+using NzbDrone.Core.ImportLists.Metron;
+using NzbDrone.Core.ImportLists.MyAnimeList;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Test.Framework;
@@ -40,6 +48,22 @@ namespace NzbDrone.Core.Test.Localization
                                                             .HelpText;
 
             Subject.GetLocalizedString(helpText).Should().Be("<filename>.xml next to each chapter archive; folders are skipped");
+        }
+
+        [TestCase(typeof(ComickStatus))]
+        [TestCase(typeof(HardcoverStatus))]
+        [TestCase(typeof(KitsuStatus))]
+        [TestCase(typeof(MangaBakaStatus))]
+        [TestCase(typeof(MangaUpdatesList))]
+        [TestCase(typeof(MetronListType))]
+        [TestCase(typeof(MyAnimeListStatus))]
+        public void should_have_english_strings_for_import_list_options(Type options)
+        {
+            var labels = options.GetFields(BindingFlags.Public | BindingFlags.Static)
+                                .Select(f => f.GetCustomAttribute<FieldOptionAttribute>()?.Label)
+                                .Where(l => l != null);
+
+            Subject.GetLocalizationDictionary().Keys.Should().Contain(labels);
         }
 
         [Test]

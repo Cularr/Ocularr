@@ -7,19 +7,19 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
         [FieldOption(label: "All")]
         All = 0,
 
-        [FieldOption(label: "Reading")]
+        [FieldOption(label: "ImportListsMyAnimeListSettingsStatusReading")]
         Reading = 1,
 
         [FieldOption(label: "Completed")]
         Completed = 2,
 
-        [FieldOption(label: "On Hold")]
+        [FieldOption(label: "ImportListsMyAnimeListSettingsStatusOnHold")]
         OnHold = 3,
 
-        [FieldOption(label: "Dropped")]
+        [FieldOption(label: "ImportListsMyAnimeListSettingsStatusDropped")]
         Dropped = 4,
 
-        [FieldOption(label: "Plan to Read")]
+        [FieldOption(label: "ImportListsMyAnimeListSettingsStatusPlanToRead")]
         PlanToRead = 5
     }
 }

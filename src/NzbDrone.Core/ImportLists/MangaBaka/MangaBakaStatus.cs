@@ -7,16 +7,16 @@ namespace NzbDrone.Core.ImportLists.MangaBaka
         [FieldOption(label: "All")]
         All = 0,
 
-        [FieldOption(label: "Reading")]
+        [FieldOption(label: "ImportListsMangaBakaSettingsStatusReading")]
         Reading = 1,
 
-        [FieldOption(label: "Plan to Read")]
+        [FieldOption(label: "ImportListsMangaBakaSettingsStatusPlanToRead")]
         PlanToRead = 2,
 
-        [FieldOption(label: "Considering")]
+        [FieldOption(label: "ImportListsMangaBakaSettingsStatusConsidering")]
         Considering = 3,
 
-        [FieldOption(label: "Rereading")]
+        [FieldOption(label: "ImportListsMangaBakaSettingsStatusRereading")]
         Rereading = 4,
 
         [FieldOption(label: "Paused")]
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.ImportLists.MangaBaka
         [FieldOption(label: "Completed")]
         Completed = 6,
 
-        [FieldOption(label: "Dropped")]
+        [FieldOption(label: "ImportListsMangaBakaSettingsStatusDropped")]
         Dropped = 7
     }
 }

@@ -7,19 +7,19 @@ namespace NzbDrone.Core.ImportLists.Hardcover
         [FieldOption(label: "All")]
         All = 0,
 
-        [FieldOption(label: "Want to Read")]
+        [FieldOption(label: "ImportListsHardcoverSettingsStatusWantToRead")]
         WantToRead = 1,
 
-        [FieldOption(label: "Currently Reading")]
+        [FieldOption(label: "ImportListsHardcoverSettingsStatusCurrentlyReading")]
         CurrentlyReading = 2,
 
-        [FieldOption(label: "Read")]
+        [FieldOption(label: "ImportListsHardcoverSettingsStatusRead")]
         Read = 3,
 
         [FieldOption(label: "Paused")]
         Paused = 4,
 
-        [FieldOption(label: "Did Not Finish")]
+        [FieldOption(label: "ImportListsHardcoverSettingsStatusDidNotFinish")]
         DidNotFinish = 5
     }
 }
