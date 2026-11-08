@@ -7,8 +7,6 @@ function getWorkKindName(kind: WorkKind) {
       return translate('Chapter');
     case 'volume':
       return translate('Volume');
-    case 'other':
-      return translate('Other');
     default:
       return translate('Unknown');
   }

@@ -72,6 +72,9 @@ interface InteractiveImportRowProps {
   rejections: Rejection[];
   columns: Column[];
   workFileId?: number;
+  isSplitPart?: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   isReprocessing?: boolean;
   modalTitle: string;
   onReprocessItems: (ids: number[]) => void;
@@ -96,6 +99,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     customFormatScore,
     indexerFlags,
     rejections,
+    isSplitPart,
+    splitPart,
+    splitTotal,
     isReprocessing,
     modalTitle,
     workFileId,
@@ -127,7 +133,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       if (
         allowSeriesChange &&
         series &&
-        volumeNumber != null &&
         works.length &&
         quality &&
         languages &&
@@ -146,29 +151,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   );
 
   useEffect(() => {
-    const isValid = !!(
-      series &&
-      volumeNumber != null &&
-      works.length &&
-      quality &&
-      languages
-    );
+    const isValid = !!(series && works.length && quality && languages);
 
     if (isSelected && !isValid) {
       onValidRowChange(id, false);
     } else {
       onValidRowChange(id, true);
     }
-  }, [
-    id,
-    series,
-    volumeNumber,
-    works,
-    quality,
-    languages,
-    isSelected,
-    onValidRowChange,
-  ]);
+  }, [id, series, works, quality, languages, isSelected, onValidRowChange]);
 
   const handleSelectedChange = useCallback(
     (result: SelectStateInputProps) => {
@@ -384,16 +374,19 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
           : ''}
 
         {work.title ? ` - ${work.title}` : ''}
+
+        {isSplitPart && splitPart
+          ? ` (${translate('SplitPart')} ${
+              splitTotal ? `${splitPart}/${splitTotal}` : splitPart
+            })`
+          : ''}
       </div>
     );
   });
 
-  const requiresVolumeNumber = isNaN(Number(volumeNumber));
   const showSeriesPlaceholder = isSelected && !series;
-  const showVolumeNumberPlaceholder =
-    isSelected && !!series && requiresVolumeNumber && !isReprocessing;
   const showChapterNumbersPlaceholder =
-    isSelected && Number.isInteger(volumeNumber) && !works.length;
+    isSelected && !!series && !isReprocessing && !works.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
   const showQualityPlaceholder = isSelected && !quality;
   const showLanguagePlaceholder = isSelected && !languages;
@@ -432,11 +425,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         title={series ? translate('ClickToChangeSeason') : undefined}
         onPress={onSelectVolumePress}
       >
-        {showVolumeNumberPlaceholder ? (
-          <InteractiveImportRowCellPlaceholder />
-        ) : (
-          volumeNumber
-        )}
+        {volumeNumber}
 
         {isReprocessing && volumeNumber == null ? (
           <LoadingIndicator className={styles.reprocessing} size={20} />
@@ -444,12 +433,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       </TableRowCellButton>
 
       <TableRowCellButton
-        isDisabled={!series || requiresVolumeNumber}
-        title={
-          series && !requiresVolumeNumber
-            ? translate('ClickToChangeEpisode')
-            : undefined
-        }
+        isDisabled={!series}
+        title={series ? translate('ClickToChangeEpisode') : undefined}
         onPress={onSelectWorkPress}
       >
         {showChapterNumbersPlaceholder ? (
@@ -602,6 +587,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         qualityId={quality ? quality.quality.id : 0}
         proper={quality ? quality.revision.version > 1 : false}
         real={quality ? quality.revision.real > 0 : false}
+        revision={quality?.revision}
         modalTitle={modalTitle}
         onQualitySelect={onQualitySelect}
         onModalClose={onSelectModalClose}

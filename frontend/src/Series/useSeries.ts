@@ -399,9 +399,9 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'ordering',
-    label: () => translate('Type'),
+    label: () => translate('Ordering'),
     type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.SERIES_TYPES,
+    valueType: filterBuilderValueTypes.ORDERING,
   },
   {
     name: 'title',

@@ -20,17 +20,17 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'work',
-          label: () => translate('Episode'),
+          label: () => translate('Work'),
           isVisible: true,
         },
         {
           name: 'works.title',
-          label: () => translate('EpisodeTitle'),
+          label: () => translate('WorkTitle'),
           isVisible: true,
         },
         {
           name: 'works.releaseDateUtc',
-          label: () => translate('AirDate'),
+          label: () => translate('ReleaseDate'),
           isSortable: true,
           isVisible: true,
         },

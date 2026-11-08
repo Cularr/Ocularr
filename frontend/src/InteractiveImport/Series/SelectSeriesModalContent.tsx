@@ -40,12 +40,7 @@ const columns = [
   },
   {
     name: 'foreignSeriesId',
-    label: () => translate('TvdbId'),
-    isVisible: true,
-  },
-  {
-    name: 'imdbId',
-    label: () => translate('ImdbId'),
+    label: () => translate('ForeignId'),
     isVisible: true,
   },
 ];
@@ -91,7 +86,6 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
         key={series.id}
         title={series.title}
         foreignSeriesId={series.foreignSeriesId}
-        imdbId={series.imdbId}
         year={series.year}
       />
     </VirtualTableRowButton>
@@ -171,8 +165,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
       sortedSeries.filter(
         (item) =>
           item.title.toLowerCase().includes(filter.toLowerCase()) ||
-          item.foreignSeriesId.toString().includes(filter) ||
-          item.imdbId?.includes(filter)
+          item.foreignSeriesId.toString().includes(filter)
       ),
     [sortedSeries, filter]
   );

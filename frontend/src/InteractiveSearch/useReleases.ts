@@ -15,7 +15,6 @@ import getFilterTypePredicate from 'Helpers/Props/getFilterTypePredicate';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import { AlternateTitle } from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Guid from 'typings/Guid';
 import Rejection from 'typings/Rejection';
@@ -23,6 +22,7 @@ import sortByProp from 'Utilities/Array/sortByProp';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import enumToTitle from 'Utilities/String/enumToTitle';
 import translate from 'Utilities/String/translate';
+import { WorkKind } from 'Work/Work';
 import InteractiveSearchPayload from './InteractiveSearchPayload';
 import {
   getReleaseOption,
@@ -33,8 +33,10 @@ import {
 
 export interface ReleaseWork {
   id: number;
+  kind: WorkKind;
   volumeNumber?: number;
   chapterNumber?: number;
+  numberLabel?: string;
   absoluteChapterNumber?: number;
   title?: string;
 }
@@ -56,7 +58,6 @@ export interface Release extends ModelBase {
   releaseWeight: number;
   customFormats: CustomFormat[];
   customFormatScore: number;
-  sceneMapping?: AlternateTitle;
 }
 
 export interface ParsedInfo {
@@ -66,12 +67,17 @@ export interface ParsedInfo {
   fullVolume: boolean;
   volumeNumbers: number[];
   seriesTitle: string;
+  releaseDate?: string;
   chapterNumbers: number[];
   absoluteChapterNumbers?: number[];
+  packChapterNumbers: number[];
   isChronological: boolean;
   isAbsoluteNumbering: boolean;
   isPossibleSpecialChapter: boolean;
   special: boolean;
+  isSplitChapter: boolean;
+  splitPart?: number;
+  splitTotal?: number;
 }
 
 export interface ReleaseInfo {
@@ -84,7 +90,6 @@ export interface ReleaseInfo {
   indexer: string;
   title: string;
   foreignSeriesId: Guid;
-  tvRageId: number;
   publishDate: string;
   commentUrl: string;
   downloadUrl: string;

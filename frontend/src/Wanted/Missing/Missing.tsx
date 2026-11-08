@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  PropsWithChildren,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
 import { SelectProvider, useSelect } from 'App/Select/SelectContext';
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
@@ -19,23 +26,23 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { CheckInputChanged } from 'typings/inputs';
 import { TableOptionsChangePayload } from 'typings/Table';
-import getFilterValue from 'Utilities/Filter/getFilterValue';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import {
   registerPagePopulator,
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
+import getMonitoredValue from 'Wanted/getMonitoredValue';
 import toWantedSearchCommandBody from 'Wanted/toWantedSearchCommandBody';
 import { useToggleWorksMonitored } from 'Work/useWork';
 import Work from 'Work/Work';
+import WorkFileProvider from 'WorkFile/WorkFileProvider';
 import MissingFilterModal from './MissingFilterModal';
 import {
   setMissingOption,
@@ -43,16 +50,8 @@ import {
   setMissingSort,
   useMissingOptions,
 } from './missingOptionsStore';
-import MissingProvider from './MissingProvider';
 import MissingRow from './MissingRow';
-import useMissing, { FILTERS, useFilters } from './useMissing';
-
-function getMonitoredValue(
-  filters: Filter[],
-  selectedFilterKey: string | number
-): boolean {
-  return !!getFilterValue(filters, selectedFilterKey, 'monitored', false);
-}
+import useMissing, { useFilters } from './useMissing';
 
 function MissingContent() {
   const executeCommand = useExecuteCommand();
@@ -102,12 +101,16 @@ function MissingContent() {
     '/wanted/missing',
   ]);
 
-  const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
+  const isShowingMonitored = getMonitoredValue(activeFilters);
   const isSearchingForWorks =
     isSearchingForAllWorks || isSearchingForSelectedWorks;
 
   const workIds = useMemo(() => {
     return selectUniqueIds<Work, number>(records, 'id');
+  }, [records]);
+
+  const workFileIds = useMemo(() => {
+    return selectUniqueIds<Work, number>(records, 'workFileIds');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -222,7 +225,7 @@ function MissingContent() {
   }, [refetch]);
 
   return (
-    <MissingProvider workIds={workIds} records={records}>
+    <MissingProvider workIds={workIds} workFileIds={workFileIds}>
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <ToolbarItem
@@ -391,6 +394,18 @@ function Missing() {
     <SelectProvider<Work> items={records}>
       <MissingContent />
     </SelectProvider>
+  );
+}
+
+function MissingProvider({
+  workIds,
+  workFileIds,
+  children,
+}: PropsWithChildren<{ workIds: number[]; workFileIds: number[] }>) {
+  return (
+    <QueueDetailsProvider workIds={workIds}>
+      <WorkFileProvider workFileIds={workFileIds}>{children}</WorkFileProvider>
+    </QueueDetailsProvider>
   );
 }
 

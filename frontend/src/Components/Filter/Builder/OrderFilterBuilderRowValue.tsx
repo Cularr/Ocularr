@@ -6,21 +6,21 @@ import FilterBuilderRowValue, {
 
 const orderingList = [
   {
-    id: 'sequential',
+    id: 'hierarchical',
     get name() {
-      return translate('Anime');
+      return translate('Hierarchical');
     },
   },
   {
     id: 'chronological',
     get name() {
-      return translate('Daily');
+      return translate('Chronological');
     },
   },
   {
-    id: 'hierarchical',
+    id: 'sequential',
     get name() {
-      return translate('Standard');
+      return translate('Sequential');
     },
   },
 ];

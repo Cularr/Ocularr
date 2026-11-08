@@ -10,11 +10,13 @@ export const QUALITY = 'quality';
 export const QUALITY_PROFILE = 'qualityProfile';
 export const QUEUE_STATUS = 'queueStatus';
 export const MONITORED_STATUS = 'monitoredStatus';
+export const ORDERING = 'ordering';
 export const RELEASE_TYPES = 'releaseTypes';
 export const SERIES = 'series';
 export const SERIES_STATUS = 'seriesStatus';
-export const SERIES_TYPES = 'ordering';
+export const SERIES_TYPES = 'seriesType';
 export const TAG = 'tag';
+export const WORK_KIND = 'workKind';
 
 export type FilterBuildValueType =
   | 'bool'
@@ -29,8 +31,10 @@ export type FilterBuildValueType =
   | 'qualityProfile'
   | 'queueStatus'
   | 'monitoredStatus'
+  | 'ordering'
   | 'releaseTypes'
   | 'series'
   | 'seriesStatus'
-  | 'ordering'
-  | 'tag';
+  | 'seriesType'
+  | 'tag'
+  | 'workKind';

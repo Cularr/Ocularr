@@ -24,8 +24,6 @@ import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClie
 import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import formatWorkNumber from 'Work/formatWorkNumber';
-import useWorks from 'Work/useWorks';
-import { WorkKind } from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
@@ -40,11 +38,6 @@ type SelectType =
   | 'quality'
   | 'language'
   | 'downloadClient';
-
-type SelectedReleaseWork = ReleaseWork & {
-  kind?: WorkKind;
-  numberLabel?: string;
-};
 
 export interface OverrideMatchModalContentProps {
   indexerId: number;
@@ -84,7 +77,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       ),
     ].sort((a, b) => a - b)
   );
-  const [works, setWorks] = useState<SelectedReleaseWork[]>(props.works);
+  const [works, setWorks] = useState(props.works);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
@@ -95,26 +88,20 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const previousIsGrabbing = usePrevious(isGrabbing);
 
   const series: Series | undefined = useSingleSeries(seriesId);
-  const { data: seriesWorks } = useWorks({
-    seriesId,
-    volumeNumber: undefined,
-    isSelection: true,
-  });
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
   const chapterInfo = useMemo(() => {
     return works.map((work) => {
-      const seriesWork = seriesWorks.find(({ id }) => id === work.id);
-
       return (
         <div key={work.id}>
           {formatWorkNumber(
-            seriesWork ?? {
-              kind: work.kind ?? 'chapter',
+            {
+              kind: work.kind,
               volumeNumber: work.volumeNumber,
               number: work.chapterNumber,
               numberLabel: work.numberLabel,
-            }
+            },
+            volumeNumbers.length !== 1
           )}
           {series?.ordering === 'sequential' &&
           work.absoluteChapterNumber != null
@@ -124,7 +111,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         </div>
       );
     });
-  }, [series, works, seriesWorks]);
+  }, [series, volumeNumbers, works]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -167,9 +154,9 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         workMap[0].works.map((work) => ({
           id: work.id,
           kind: work.kind,
-          numberLabel: work.numberLabel,
           volumeNumber: work.volumeNumber,
           chapterNumber: work.number,
+          numberLabel: work.numberLabel,
           absoluteChapterNumber: work.absoluteNumber,
           title: work.title,
         }))
@@ -403,6 +390,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         qualityId={quality ? quality.quality.id : 0}
         proper={quality ? quality.revision.version > 1 : false}
         real={quality ? quality.revision.real > 0 : false}
+        revision={quality?.revision}
         modalTitle={modalTitle}
         onQualitySelect={onQualitySelect}
         onModalClose={onSelectModalClose}

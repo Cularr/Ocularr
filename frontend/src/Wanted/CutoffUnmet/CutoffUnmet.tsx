@@ -26,19 +26,18 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import { CheckInputChanged } from 'typings/inputs';
 import { TableOptionsChangePayload } from 'typings/Table';
-import getFilterValue from 'Utilities/Filter/getFilterValue';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import {
   registerPagePopulator,
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
+import getMonitoredValue from 'Wanted/getMonitoredValue';
 import toWantedSearchCommandBody from 'Wanted/toWantedSearchCommandBody';
 import { useToggleWorksMonitored } from 'Work/useWork';
 import Work from 'Work/Work';
@@ -52,13 +51,6 @@ import {
 } from './cutoffUnmetOptionsStore';
 import CutoffUnmetRow from './CutoffUnmetRow';
 import useCutoffUnmet, { FILTERS } from './useCutoffUnmet';
-
-function getMonitoredValue(
-  filters: Filter[],
-  selectedFilterKey: string | number
-): boolean {
-  return !!getFilterValue(filters, selectedFilterKey, 'monitored', false);
-}
 
 function CutoffUnmetContent() {
   const executeCommand = useExecuteCommand();
@@ -104,7 +96,7 @@ function CutoffUnmetContent() {
     '/wanted/cutoff',
   ]);
 
-  const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
+  const isShowingMonitored = getMonitoredValue(activeFilters);
   const isSearchingForWorks =
     isSearchingForAllWorks || isSearchingForSelectedWorks;
 

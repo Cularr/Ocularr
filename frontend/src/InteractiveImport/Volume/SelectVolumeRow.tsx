@@ -30,9 +30,7 @@ function SelectVolumeRow(props: SelectVolumeRowProps) {
           name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
         />
       )}
-      {volumeNumber === 0
-        ? translate('Specials')
-        : translate('SeasonNumberToken', { volumeNumber })}
+      {translate('SeasonNumberToken', { volumeNumber })}
     </Link>
   );
 }

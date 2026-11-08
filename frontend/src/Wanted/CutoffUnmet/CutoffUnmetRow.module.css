@@ -1,4 +1,9 @@
-.work,
+.work {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  width: 150px;
+}
+
 .languages,
 .status {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';

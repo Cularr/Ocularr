@@ -12,7 +12,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes, kinds } from 'Helpers/Props';
-import Quality, { QualityModel } from 'Quality/Quality';
+import Quality, { QualityModel, Revision } from 'Quality/Quality';
 import { useQualityProfileSchema } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { InputChanged } from 'typings/inputs';
 import getQualities from 'Utilities/Quality/getQualities';
@@ -22,13 +22,19 @@ interface SelectQualityModalContentProps {
   qualityId: number;
   proper: boolean;
   real: boolean;
+  revision?: Revision;
   modalTitle: string;
   onQualitySelect(quality: QualityModel): void;
   onModalClose(): void;
 }
 
 function SelectQualityModalContent(props: SelectQualityModalContentProps) {
-  const { modalTitle, onQualitySelect, onModalClose } = props;
+  const {
+    revision: originalRevision,
+    modalTitle,
+    onQualitySelect,
+    onModalClose,
+  } = props;
 
   const [qualityId, setQualityId] = useState(props.qualityId);
   const [proper, setProper] = useState(props.proper);
@@ -75,16 +81,16 @@ function SelectQualityModalContent(props: SelectQualityModalContentProps) {
     const quality = items.find((item) => item.id === qualityId) as Quality;
 
     const revision = {
-      version: proper ? 2 : 1,
-      real: real ? 1 : 0,
-      isRepack: false,
+      version: proper ? Math.max(originalRevision?.version ?? 1, 2) : 1,
+      real: real ? Math.max(originalRevision?.real ?? 0, 1) : 0,
+      isRepack: proper && (originalRevision?.isRepack ?? false),
     };
 
     onQualitySelect({
       quality,
       revision,
     });
-  }, [items, qualityId, proper, real, onQualitySelect]);
+  }, [items, qualityId, proper, real, originalRevision, onQualitySelect]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
