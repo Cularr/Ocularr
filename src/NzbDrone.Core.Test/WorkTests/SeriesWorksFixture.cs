@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var seriesWorks = new SeriesWorks();
             var single = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
             var omnibus = new Work { Id = 2, Kind = WorkKind.Volume, Number = 1 };
-            var other = new Work { Id = 3, Kind = WorkKind.Other, Number = 1 };
+            var other = new Work { Id = 3, Kind = WorkKind.Unknown, Number = 1 };
             var chapter = new Work { Id = 4, Kind = WorkKind.Chapter, Number = 5 };
 
             seriesWorks.Works.AddRange(new[] { single, omnibus, other, chapter });

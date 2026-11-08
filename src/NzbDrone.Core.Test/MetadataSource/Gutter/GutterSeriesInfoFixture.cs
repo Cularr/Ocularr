@@ -12,6 +12,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MetadataSource.Gutter
@@ -86,6 +87,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             work.ReleaseDate.Should().Be(releaseDate);
             work.ReleaseDateUtc.Should().Be(expected == null ? null : DateTime.ParseExact(expected, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
+        }
+
+        [TestCase("chapter", WorkKind.Chapter)]
+        [TestCase("volume", WorkKind.Volume)]
+        [TestCase("other", WorkKind.Unknown)]
+        [TestCase("artbook", WorkKind.Unknown)]
+        public void should_map_collection_kind_of_work(string kind, WorkKind expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"" }} ], ""collections"": [ {{ ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""{kind}"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] }} ] }}");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Single().Kind.Should().Be(expected);
+            info.Collections.Single().Collection.Kind.Should().Be(expected);
         }
 
         [Test]
