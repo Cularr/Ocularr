@@ -96,6 +96,10 @@ namespace NzbDrone.Host
             {
                 STJson.ApplySerializerSettings(options.JsonSerializerOptions);
             })
+            .ConfigureApiBehaviorOptions(options =>
+            {
+                options.InvalidModelStateResponseFactory = InvalidModelStateResponse.Create;
+            })
             .AddControllersAsServices();
 
             services.ConfigureHttpJsonOptions(options =>
