@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Download
             var downloadIgnoredEvent = new DownloadIgnoredEvent
                                       {
                                           SeriesId = series.Id,
-                                          ChapterIds = chapters.Select(e => e.Id).ToList(),
+                                          WorkIds = chapters.Select(e => e.Id).ToList(),
                                           Languages = trackedDownload.RemoteWork.Languages,
                                           Quality = trackedDownload.RemoteWork.ParsedWorkInfo.Quality,
                                           SourceTitle = trackedDownload.DownloadItem.Title,

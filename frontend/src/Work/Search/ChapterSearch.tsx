@@ -31,7 +31,7 @@ function ChapterSearch({
   const handleQuickSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.ChapterSearch,
-      chapterIds: [workId],
+      workIds: [workId],
     });
 
     onModalClose();

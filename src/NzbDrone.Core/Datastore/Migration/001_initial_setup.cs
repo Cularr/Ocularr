@@ -238,7 +238,7 @@ namespace NzbDrone.Core.Datastore.Migration
             // Blocklist
             Create.TableForModel("Blocklist")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
-                .WithColumn("ChapterIds").AsString().NotNullable()
+                .WithColumn("WorkIds").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()

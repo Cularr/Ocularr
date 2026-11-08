@@ -126,7 +126,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(ChapterSearchCommand message)
         {
-            foreach (var workId in message.ChapterIds)
+            foreach (var workId in message.WorkIds)
             {
                 var decisions = _releaseSearchService.WorkSearch(workId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.IndexerSearch
                 chapters = _workService.WorksWithoutFiles(pagingSpec, true, message.SeriesTags).Records.ToList();
             }
 
-            var queue = GetQueuedChapterIds();
+            var queue = GetQueuedWorkIds();
             var missing = chapters.Where(e => !queue.Contains(e.Id)).ToList();
 
             SearchForBulkChapters(missing, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
@@ -254,13 +254,13 @@ namespace NzbDrone.Core.IndexerSearch
             }
 
             var chapters = _workCutoffService.WorksWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
-            var queue = GetQueuedChapterIds();
+            var queue = GetQueuedWorkIds();
             var cutoffUnmet = chapters.Where(e => !queue.Contains(e.Id)).ToList();
 
             SearchForBulkChapters(cutoffUnmet, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }
 
-        private List<int> GetQueuedChapterIds()
+        private List<int> GetQueuedWorkIds()
         {
             return _queueService.GetQueue()
                 .Where(q => q.Works.Any())

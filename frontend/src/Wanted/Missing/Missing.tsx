@@ -134,7 +134,7 @@ function MissingContent() {
     executeCommand(
       {
         name: CommandNames.ChapterSearch,
-        chapterIds: getSelectedIds(),
+        workIds: getSelectedIds(),
       },
       () => {
         refetch();

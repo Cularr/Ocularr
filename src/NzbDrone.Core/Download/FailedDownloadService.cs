@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Download
 
             if (grabbedHistory.Any())
             {
-                PublishDownloadFailedEvent(grabbedHistory.First(), GetChapterIds(grabbedHistory), message, source);
+                PublishDownloadFailedEvent(grabbedHistory.First(), GetWorkIds(grabbedHistory), message, source);
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Download
 
             if (history.Any())
             {
-                PublishDownloadFailedEvent(history.First(), GetChapterIds(history), message ?? "Manually marked as failed", source, trackedDownload, skipRedownload: skipRedownload);
+                PublishDownloadFailedEvent(history.First(), GetWorkIds(history), message ?? "Manually marked as failed", source, trackedDownload, skipRedownload: skipRedownload);
                 return;
             }
 
@@ -132,17 +132,17 @@ namespace NzbDrone.Core.Download
             }
 
             trackedDownload.State = TrackedDownloadState.Failed;
-            PublishDownloadFailedEvent(grabbedItems.First(), GetChapterIds(grabbedItems), failure, $"{BuildInfo.AppName} Failed Download Handling", trackedDownload);
+            PublishDownloadFailedEvent(grabbedItems.First(), GetWorkIds(grabbedItems), failure, $"{BuildInfo.AppName} Failed Download Handling", trackedDownload);
         }
 
-        private void PublishDownloadFailedEvent(ChapterHistory historyItem, List<int> chapterIds, string message, string source, TrackedDownload trackedDownload = null, bool skipRedownload = false)
+        private void PublishDownloadFailedEvent(ChapterHistory historyItem, List<int> workIds, string message, string source, TrackedDownload trackedDownload = null, bool skipRedownload = false)
         {
             Enum.TryParse(historyItem.Data.GetValueOrDefault(ChapterHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
 
             var downloadFailedEvent = new DownloadFailedEvent
             {
                 SeriesId = historyItem.SeriesId,
-                ChapterIds = chapterIds,
+                WorkIds = workIds,
                 Quality = historyItem.Quality,
                 SourceTitle = historyItem.SourceTitle,
                 DownloadClient = historyItem.Data.GetValueOrDefault(ChapterHistory.DOWNLOAD_CLIENT),
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Download
             _eventAggregator.PublishEvent(downloadFailedEvent);
         }
 
-        private List<int> GetChapterIds(List<ChapterHistory> historyItems)
+        private List<int> GetWorkIds(List<ChapterHistory> historyItems)
         {
             return historyItems.Select(h => h.WorkId).Distinct().ToList();
         }

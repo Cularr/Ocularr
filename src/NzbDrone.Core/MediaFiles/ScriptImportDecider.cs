@@ -144,14 +144,14 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Ocularr_Series_Genres", string.Join("|", series.Genres));
             environmentVariables.Add("Ocularr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
 
-            environmentVariables.Add("Ocularr_WorkFile_ChapterCount", localWork.Works.Count.ToString());
-            environmentVariables.Add("Ocularr_WorkFile_ChapterIds", string.Join(",", localWork.Works.Select(e => e.Id)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkCount", localWork.Works.Count.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_WorkIds", string.Join(",", localWork.Works.Select(e => e.Id)));
             environmentVariables.Add("Ocularr_WorkFile_VolumeNumber", localWork.VolumeNumber.ToString());
-            environmentVariables.Add("Ocularr_WorkFile_ChapterNumbers", string.Join(",", localWork.Works.Select(e => e.Number)));
-            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDates", string.Join(",", localWork.Works.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Ocularr_WorkFile_ChapterReleaseDatesUtc", string.Join(",", localWork.Works.Select(e => e.ReleaseDateUtc)));
-            environmentVariables.Add("Ocularr_WorkFile_ChapterTitles", string.Join("|", localWork.Works.Select(e => e.Title)));
-            environmentVariables.Add("Ocularr_WorkFile_ChapterOverviews", string.Join("|", localWork.Works.Select(e => e.Overview)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkNumbers", string.Join(",", localWork.Works.Select(e => e.Number)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkReleaseDates", string.Join(",", localWork.Works.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkReleaseDatesUtc", string.Join(",", localWork.Works.Select(e => e.ReleaseDateUtc)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkTitles", string.Join("|", localWork.Works.Select(e => e.Title)));
+            environmentVariables.Add("Ocularr_WorkFile_WorkOverviews", string.Join("|", localWork.Works.Select(e => e.Overview)));
             environmentVariables.Add("Ocularr_WorkFile_Quality", localWork.Quality.Quality.Name);
             environmentVariables.Add("Ocularr_WorkFile_QualityVersion", localWork.Quality.Revision.Version.ToString());
             environmentVariables.Add("Ocularr_WorkFile_ReleaseGroup", localWork.ReleaseGroup ?? string.Empty);

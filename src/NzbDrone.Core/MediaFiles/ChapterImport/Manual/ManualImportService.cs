@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
     {
         List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeNumber);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? seriesId, bool filterExistingFiles);
-        ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> chapterIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
+        ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> workIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
     }
 
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             return ProcessFolder(path, path, downloadId, seriesId, filterExistingFiles);
         }
 
-        public ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> chapterIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
+        public ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> workIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
         {
             var rootFolder = Path.GetDirectoryName(path);
             var series = _seriesService.GetSeries(seriesId);
@@ -166,10 +166,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 _logger.Debug("Language couldn't be parsed from release, falling back to series original language: {0}", series.OriginalLanguage.Name);
             }
 
-            if (chapterIds.Any())
+            if (workIds.Any())
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
-                var chapters = _workService.GetWorks(chapterIds);
+                var chapters = _workService.GetWorks(workIds);
                 var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
@@ -582,7 +582,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var file = message.Files[i];
                 var series = _seriesService.GetSeries(file.SeriesId);
-                var chapters = _workService.GetWorks(file.ChapterIds);
+                var chapters = _workService.GetWorks(file.WorkIds);
                 var fileChapterInfo = _diskProvider.ParsePath(file.Path) ?? new ParsedWorkInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 

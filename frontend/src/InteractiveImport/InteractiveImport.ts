@@ -11,7 +11,7 @@ export interface InteractiveImportCommandOptions {
   path: string;
   folderName: string;
   seriesId: number;
-  chapterIds: number[];
+  workIds: number[];
   releaseGroup?: string;
   quality: QualityModel;
   languages: Language[];

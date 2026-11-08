@@ -265,7 +265,7 @@ namespace NzbDrone.Core.Download
             // file was imported. This will allow the decision engine to reject already imported
             // chapter files and still mark the download complete when all files are imported.
 
-            // EDGE CASE: This process relies on ChapterIds being consistent between executions, if a series is updated
+            // EDGE CASE: This process relies on WorkIds being consistent between executions, if a series is updated
             // and an chapter is removed, but later comes back with a different ID then Ocularr will treat it as incomplete.
             // Since imports should be relatively fast and these types of data changes are infrequent this should be quite
             // safe, but commenting for future benefit.

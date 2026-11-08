@@ -37,7 +37,7 @@ function ChapterSearchCell({
   chapterTitle = '',
 }: ChapterSearchCellProps) {
   const isSearching = useCommandExecuting(CommandNames.ChapterSearch, {
-    chapterIds: [workId],
+    workIds: [workId],
   });
 
   const executeCommand = useExecuteCommand();
@@ -60,7 +60,7 @@ function ChapterSearchCell({
   const handleSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.ChapterSearch,
-      chapterIds: [workId],
+      workIds: [workId],
     });
   }, [workId, executeCommand]);
 

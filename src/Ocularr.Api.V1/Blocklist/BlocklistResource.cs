@@ -33,7 +33,7 @@ public static class BlocklistResourceMapper
         {
             Id = model.Id,
             SeriesId = model.SeriesId,
-            WorkIds = model.ChapterIds,
+            WorkIds = model.WorkIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,

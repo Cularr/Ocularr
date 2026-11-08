@@ -28,14 +28,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
             var releaseInfo = localWork.Release;
 
-            if (releaseInfo == null || releaseInfo.ChapterIds.Empty())
+            if (releaseInfo == null || releaseInfo.WorkIds.Empty())
             {
                 return ImportSpecDecision.Accept();
             }
 
             var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
-            var expected = seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => releaseInfo.ChapterIds.Contains(w.Id)));
-            expected.UnionWith(releaseInfo.ChapterIds);
+            var expected = seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => releaseInfo.WorkIds.Contains(w.Id)));
+            expected.UnionWith(releaseInfo.WorkIds);
 
             var unexpected = localWork.Works.Where(e => !seriesWorks.Covers(expected, e)).ToList();
 

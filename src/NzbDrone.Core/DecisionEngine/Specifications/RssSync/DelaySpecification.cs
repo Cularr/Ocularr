@@ -99,9 +99,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            var chapterIds = subject.Works.Select(e => e.Id);
+            var workIds = subject.Works.Select(e => e.Id);
 
-            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Series.Id, chapterIds.ToArray());
+            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Series.Id, workIds.ToArray());
 
             if (oldest != null && oldest.Release.AgeMinutes > delay)
             {

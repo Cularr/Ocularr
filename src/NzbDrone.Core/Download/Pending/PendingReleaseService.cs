@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Download.Pending
         List<Queue.Queue> GetPendingQueue();
         Queue.Queue FindPendingQueueItem(int queueId);
         void RemovePendingQueueItems(int queueId);
-        RemoteWork OldestPendingRelease(int seriesId, int[] chapterIds);
+        RemoteWork OldestPendingRelease(int seriesId, int[] workIds);
         List<Queue.Queue> GetPendingQueueObsolete();
         Queue.Queue FindPendingQueueItemObsolete(int queueId);
         void RemovePendingQueueItemsObsolete(int queueId);
@@ -119,9 +119,9 @@ namespace NzbDrone.Core.Download.Pending
                     var decision = pair.Item1;
                     var reason = pair.Item2;
 
-                    var chapterIds = decision.RemoteWork.Works.Select(e => e.Id);
+                    var workIds = decision.RemoteWork.Works.Select(e => e.Id);
 
-                    var existingReports = chapterIds.SelectMany(v => alreadyPendingByChapter[v])
+                    var existingReports = workIds.SelectMany(v => alreadyPendingByChapter[v])
                                                     .Distinct().ToList();
 
                     var matchingReports = existingReports.Where(MatchingReleasePredicate(decision.RemoteWork.Release)).ToList();
@@ -307,12 +307,12 @@ namespace NzbDrone.Core.Download.Pending
             UpdatePendingReleases();
         }
 
-        public RemoteWork OldestPendingRelease(int seriesId, int[] chapterIds)
+        public RemoteWork OldestPendingRelease(int seriesId, int[] workIds)
         {
             var seriesReleases = GetPendingReleases(seriesId);
 
             return seriesReleases.Select(r => r.RemoteWork)
-                                 .Where(r => r.Works.Select(e => e.Id).Intersect(chapterIds).Any())
+                                 .Where(r => r.Works.Select(e => e.Id).Intersect(workIds).Any())
                                  .MaxBy(p => p.Release.AgeHours);
         }
 

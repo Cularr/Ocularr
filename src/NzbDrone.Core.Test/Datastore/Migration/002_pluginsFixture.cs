@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             c.Insert.IntoTable("Blocklist").Row(new
             {
                 SeriesId = 1,
-                ChapterIds = "[1]",
+                WorkIds = "[1]",
                 SourceTitle = $"Release {id}",
                 Quality = "{\"quality\": 1}",
                 Date = DateTime.UtcNow,

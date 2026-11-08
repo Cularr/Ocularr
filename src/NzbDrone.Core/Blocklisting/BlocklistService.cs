@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Blocklisting
             var blocklist = new Blocklist
                             {
                                 SeriesId = remoteWork.Series.Id,
-                                ChapterIds = remoteWork.Works.Select(e => e.Id).ToList(),
+                                WorkIds = remoteWork.Works.Select(e => e.Id).ToList(),
                                 SourceTitle =  remoteWork.Release.Title,
                                 Quality = remoteWork.ParsedWorkInfo.Quality,
                                 Date = DateTime.UtcNow,
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Blocklisting
             var blocklist = new Blocklist
             {
                 SeriesId = message.SeriesId,
-                ChapterIds = message.ChapterIds,
+                WorkIds = message.WorkIds,
                 SourceTitle = message.SourceTitle,
                 Quality = message.Quality,
                 Date = DateTime.UtcNow,

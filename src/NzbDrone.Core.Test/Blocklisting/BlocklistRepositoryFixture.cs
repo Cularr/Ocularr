@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _blocklist = new Blocklist
             {
                 SeriesId = 12345,
-                ChapterIds = new List<int> { 1 },
+                WorkIds = new List<int> { 1 },
                 Quality = new QualityModel(Quality.HybridMQ),
                 Languages = new List<Language> { Language.English },
                 SourceTitle = "series.title.v01c01",
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.Blocklisting
         {
             Subject.Insert(_blocklist);
 
-            Subject.All().First().ChapterIds.Should().Contain(_blocklist.ChapterIds);
+            Subject.All().First().WorkIds.Should().Contain(_blocklist.WorkIds);
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Blocklisting
                 .All()
                 .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
-                .With(c => c.ChapterIds = new List<int> { 1 })
+                .With(c => c.WorkIds = new List<int> { 1 })
                 .BuildListOfNew();
 
             Db.InsertMany(blocklistItems);
