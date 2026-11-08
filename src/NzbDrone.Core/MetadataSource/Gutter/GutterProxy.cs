@@ -606,7 +606,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         {
             "chapter" => WorkKind.Chapter,
             "volume" => WorkKind.Volume,
-            "other" => WorkKind.Other,
             _ => WorkKind.Unknown
         };
 

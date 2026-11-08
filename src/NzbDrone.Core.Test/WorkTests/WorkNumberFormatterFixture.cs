@@ -37,8 +37,8 @@ namespace NzbDrone.Core.Test.WorkTests
             WorkNumberFormatter.Format(work).Should().Be("Vol Special");
         }
 
-        [TestCase(WorkKind.Other, null, null, "Artbook", "Artbook")]
-        [TestCase(WorkKind.Other, 2, 1, null, "1")]
+        [TestCase(WorkKind.Unknown, null, null, "Artbook", "Artbook")]
+        [TestCase(WorkKind.Unknown, 2, 1, null, "1")]
         [TestCase(WorkKind.Unknown, null, 5, null, "5")]
         public void should_not_call_other_works_chapters(WorkKind kind, int? volume, int? number, string label, string expected)
         {
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             var works = new[]
             {
-                new Work { Kind = WorkKind.Other, VolumeNumber = 2, NumberLabel = "Artbook" },
+                new Work { Kind = WorkKind.Unknown, VolumeNumber = 2, NumberLabel = "Artbook" },
                 new Work { Kind = WorkKind.Chapter, VolumeNumber = 2, Number = 5 }
             };
 

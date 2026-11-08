@@ -4,7 +4,6 @@ namespace NzbDrone.Core.Works
     {
         Unknown = 0,
         Chapter = 1,
-        Volume = 2,
-        Other = 3
+        Volume = 2
     }
 }
