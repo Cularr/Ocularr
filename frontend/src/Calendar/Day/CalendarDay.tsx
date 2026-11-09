@@ -50,7 +50,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.seriesId}-${item.volumeNumber}`
+    (item: CalendarItem) => `${item.seriesId}-${item.kind}-${item.volumeNumber}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -146,7 +146,7 @@ function CalendarDay({
           if (event.isGroup) {
             return (
               <CalendarEventGroup
-                key={event.seriesId}
+                key={`${event.seriesId}-${event.events[0].kind}-${event.volumeNumber}`}
                 {...event}
                 onEventModalOpenToggle={onEventModalOpenToggle}
               />

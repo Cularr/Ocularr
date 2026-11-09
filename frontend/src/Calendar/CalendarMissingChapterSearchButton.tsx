@@ -22,7 +22,7 @@ const useMissingWorkIdsSelector = () => {
     const releaseDateUtc = work.releaseDateUtc;
 
     if (
-      !work.workFileId &&
+      !work.hasFile &&
       moment(releaseDateUtc).isAfter(start) &&
       moment(releaseDateUtc).isBefore(end) &&
       isBefore(work.releaseDateUtc) &&

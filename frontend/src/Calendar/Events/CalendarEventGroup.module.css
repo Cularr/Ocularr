@@ -157,23 +157,6 @@
   }
 }
 
-.onRelease {
-  background-image: var(--calendarColorImpairedPattern);
-
-  &::before {
-    background-color: var(--calendarOnReleaseColor);
-  }
-
-  &:global(.fullColor) {
-    background-color: color-mix(in oklch, var(--calendarOnReleaseColor) 20%, transparent);
-    background-image: var(--calendarColorImpairedFullColorPattern);
-
-    &:hover {
-      background-color: color-mix(in oklch, var(--calendarOnReleaseColor) 30%, transparent);
-    }
-  }
-}
-
 .missing {
   background-image: var(--calendarColorImpairedPattern);
 

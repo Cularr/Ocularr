@@ -11,7 +11,7 @@ export interface CalendarEvent extends CalendarItem {
 export interface CalendarEventGroup {
   isGroup: true;
   seriesId: number;
-  volumeNumber: number;
+  volumeNumber?: number;
   workIds: number[];
   events: CalendarItem[];
 }
@@ -20,6 +20,5 @@ export type CalendarStatus =
   | 'downloaded'
   | 'downloading'
   | 'unmonitored'
-  | 'onRelease'
   | 'missing'
   | 'unreleased';

@@ -5,7 +5,6 @@ function getStatusStyle(
   hasFile: boolean,
   downloading: boolean,
   startTime: Moment | undefined,
-  endTime: Moment | undefined,
   isMonitored: boolean
 ): CalendarStatus {
   const currentTime = moment();
@@ -22,15 +21,11 @@ function getStatusStyle(
     return 'unmonitored';
   }
 
-  if (!startTime || !endTime) {
+  if (!startTime) {
     return 'unreleased';
   }
 
-  if (currentTime.isAfter(startTime) && currentTime.isBefore(endTime)) {
-    return 'onRelease';
-  }
-
-  if (endTime.isBefore(currentTime) && !hasFile) {
+  if (startTime.isBefore(currentTime) && !hasFile) {
     return 'missing';
   }
 

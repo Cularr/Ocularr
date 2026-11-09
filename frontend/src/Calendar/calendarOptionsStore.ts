@@ -6,8 +6,7 @@ import { CalendarView } from './calendarViews';
 export interface CalendarOptions {
   collapseMultipleWorks: boolean;
   showCoverArt: boolean;
-  showChapterInformation: boolean;
-  showLastChapterIcon: boolean;
+  showWorkInformation: boolean;
   showSpecialIcon: boolean;
   showCutoffUnmetIcon: boolean;
   fullColorEvents: boolean;
@@ -20,8 +19,7 @@ const { useOptions, useOption, getOptions, getOption, setOptions, setOption } =
     return {
       collapseMultipleWorks: false,
       showCoverArt: true,
-      showChapterInformation: true,
-      showLastChapterIcon: false,
+      showWorkInformation: true,
       showSpecialIcon: false,
       showCutoffUnmetIcon: false,
       fullColorEvents: false,

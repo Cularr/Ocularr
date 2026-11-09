@@ -40,8 +40,7 @@ function CalendarOptionsModalContent({
   const {
     collapseMultipleWorks,
     showCoverArt,
-    showChapterInformation,
-    showLastChapterIcon,
+    showWorkInformation,
     showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
@@ -132,21 +131,8 @@ function CalendarOptionsModalContent({
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showChapterInformation"
-                value={showChapterInformation}
-                // @ts-expect-error - The typing for inputs needs more work
-                onChange={handleOptionInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('IconForFinales')}</FormLabel>
-
-              <FormInputHelpText text={translate('IconForFinalesHelpText')} />
-              <FormInput
-                type={inputTypes.CHECK}
-                name="showLastChapterIcon"
-                value={showLastChapterIcon}
+                name="showWorkInformation"
+                value={showWorkInformation}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

@@ -153,32 +153,6 @@
   }
 }
 
-.onRelease {
-  background-image: var(--calendarColorImpairedPattern);
-
-  &::before {
-    background-color: var(--calendarOnReleaseColor);
-    animation: nowPulse 1.5s ease-in-out infinite;
-  }
-
-  &:global(.fullColor) {
-    background-color: color-mix(in oklch, var(--calendarOnReleaseColor) 20%, transparent);
-    background-image: var(--calendarColorImpairedFullColorPattern);
-
-    &:hover {
-      background-color: color-mix(in oklch, var(--calendarOnReleaseColor) 30%, transparent);
-    }
-  }
-}
-
-@keyframes nowPulse {
-  0% { opacity: 1; }
-
-  50% { opacity: 0.4; }
-
-  100% { opacity: 1; }
-}
-
 .missing {
   background-image: var(--calendarColorImpairedPattern);
 

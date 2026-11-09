@@ -34,7 +34,6 @@
   "exclude": [
     "node_modules",
     "./src/AddSeries",
-    "./src/Calendar",
     "./src/Parse",
     "./src/Series/Details",
     "./src/Series/History",

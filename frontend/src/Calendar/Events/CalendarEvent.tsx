@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { useQueueItemForWork } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
+import isFirstWork from 'Calendar/isFirstWork';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons, kinds } from 'Helpers/Props';
@@ -11,12 +12,12 @@ import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import getLastChapterTypeName from 'Work/getLastChapterTypeName';
+import formatWorkNumber from 'Work/formatWorkNumber';
+import { WorkCountType, WorkKind } from 'Work/Work';
 import WorkDetailsModal from 'Work/WorkDetailsModal';
 import workEntities from 'Work/workEntities';
-import { useWorkFile } from 'WorkFile/WorkFileProvider';
+import { useWorkFilesById } from 'WorkFile/WorkFileProvider';
 import CalendarEventQueueDetails from './CalendarEventQueueDetails';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEvent.module.css';
@@ -25,15 +26,16 @@ interface CalendarEventProps {
   id: number;
   workId: number;
   seriesId: number;
-  workFileId?: number;
-  title: string;
-  volumeNumber: number;
-  chapterNumber: number;
-  absoluteChapterNumber?: number;
+  workFileIds: number[];
+  kind: WorkKind;
+  countType: WorkCountType;
+  title?: string;
+  volumeNumber?: number;
+  number?: number;
+  numberLabel?: string;
+  absoluteNumber?: number;
   releaseDateUtc: string;
   monitored: boolean;
-  unverifiedSceneNumbering?: boolean;
-  lastChapterType?: string;
   hasFile: boolean;
   grabbed?: boolean;
   onEventModalOpenToggle: (isOpen: boolean) => void;
@@ -43,29 +45,29 @@ function CalendarEvent(props: CalendarEventProps) {
   const {
     id,
     seriesId,
-    workFileId,
+    workFileIds,
+    kind,
+    countType,
     title,
     volumeNumber,
-    chapterNumber,
-    absoluteChapterNumber,
+    number,
+    numberLabel,
+    absoluteNumber,
     releaseDateUtc,
     monitored,
-    unverifiedSceneNumbering,
-    lastChapterType,
     hasFile,
     grabbed,
     onEventModalOpenToggle,
   } = props;
 
   const series = useSingleSeries(seriesId);
-  const workFile = useWorkFile(workFileId);
+  const workFiles = useWorkFilesById(workFileIds);
   const queueItem = useQueueItemForWork(id);
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
   const {
-    showChapterInformation,
-    showLastChapterIcon,
+    showWorkInformation,
     showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
@@ -88,24 +90,27 @@ function CalendarEvent(props: CalendarEventProps) {
   }
 
   const startTime = moment(releaseDateUtc);
-  const endTime = moment(releaseDateUtc).add(series.runtime, 'minutes');
   const isDownloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     isDownloading,
     startTime,
-    endTime,
     isMonitored
   );
   const missingAbsoluteNumber =
-    series.ordering === 'sequential' &&
-    volumeNumber > 0 &&
-    !absoluteChapterNumber;
+    series.ordering === 'sequential' && kind === 'chapter' && !absoluteNumber;
+  const isCutoffNotMet = workFiles.some((file) => file.qualityCutoffNotMet);
+  const workNumber = formatWorkNumber({
+    kind,
+    volumeNumber,
+    number,
+    numberLabel,
+  });
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
-    work: `${volumeNumber}x${padNumber(chapterNumber, 2)}`,
-    title,
+    work: workNumber,
+    title: title ?? '',
     releaseDate: formatDateTime(releaseDateUtc, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
   });
@@ -143,15 +148,6 @@ function CalendarEvent(props: CalendarEventProps) {
               />
             ) : null}
 
-            {unverifiedSceneNumbering && !missingAbsoluteNumber ? (
-              <Icon
-                className={styles.statusIcon}
-                name={icons.WARNING}
-                kind={kinds.WARNING}
-                title={translate('SceneNumberNotVerified')}
-              />
-            ) : null}
-
             {queueItem ? (
               <span className={styles.statusIcon}>
                 <CalendarEventQueueDetails {...queueItem} />
@@ -166,9 +162,7 @@ function CalendarEvent(props: CalendarEventProps) {
               />
             ) : null}
 
-            {showCutoffUnmetIcon &&
-            !!workFile &&
-            workFile.qualityCutoffNotMet ? (
+            {showCutoffUnmetIcon && isCutoffNotMet ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.CUTOFF_NOT_MET}
@@ -177,7 +171,7 @@ function CalendarEvent(props: CalendarEventProps) {
               />
             ) : null}
 
-            {chapterNumber === 1 && volumeNumber > 0 ? (
+            {isFirstWork({ volumeNumber, number, numberLabel }) ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.FIRST_CHAPTER}
@@ -190,41 +184,28 @@ function CalendarEvent(props: CalendarEventProps) {
               />
             ) : null}
 
-            {showLastChapterIcon && lastChapterType ? (
-              <Icon
-                className={styles.statusIcon}
-                name={
-                  lastChapterType === 'series'
-                    ? icons.LAST_CHAPTER_SERIES
-                    : icons.LAST_CHAPTER_VOLUME
-                }
-                kind={
-                  lastChapterType === 'series' ? kinds.DANGER : kinds.WARNING
-                }
-                title={getLastChapterTypeName(lastChapterType)}
-              />
-            ) : null}
-
-            {showSpecialIcon && (chapterNumber === 0 || volumeNumber === 0) ? (
+            {showSpecialIcon && countType === 'extra' ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.SPECIAL}
                 kind={kinds.PINK}
-                title={translate('Special')}
+                title={translate('Extra')}
               />
             ) : null}
           </div>
         </div>
 
-        {showChapterInformation ? (
+        {showWorkInformation ? (
           <div className={styles.chapterInfo}>
             <div className={styles.chapterTitle}>{title}</div>
 
             <div>
-              {volumeNumber}x{padNumber(chapterNumber, 2)}
-              {series.ordering === 'sequential' && absoluteChapterNumber ? (
+              {workNumber}
+              {series.ordering === 'sequential' &&
+              kind === 'chapter' &&
+              absoluteNumber ? (
                 <span className={styles.absoluteChapterNumber}>
-                  ({absoluteChapterNumber})
+                  ({absoluteNumber})
                 </span>
               ) : null}
             </div>
@@ -232,10 +213,7 @@ function CalendarEvent(props: CalendarEventProps) {
         ) : null}
 
         <div className={styles.releaseTime}>
-          {formatTime(releaseDateUtc, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {formatTime(releaseDateUtc, timeFormat)}
         </div>
       </div>
 
