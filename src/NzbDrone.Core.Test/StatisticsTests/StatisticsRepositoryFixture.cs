@@ -50,34 +50,41 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private void GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1, bool inEdition = true)
+    private Work GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1, bool inEdition = true, WorkKind kind = WorkKind.Chapter, WorkFileState? fileState = null)
     {
         var chapter = Builder<Work>.CreateNew()
-                                      .With(e => e.SeriesId = seriesId)
-                                      .With(e => e.ForeignWorkId = Guid.NewGuid())
-                                      .With(e => e.Kind = WorkKind.Chapter)
-                                      .With(e => e.VolumeNumber = volumeNumber)
-                                      .With(e => e.Number = _nextChapterNumber++)
-                                      .With(e => e.Monitored = monitored)
-                                      .With(e => e.InEdition = inEdition)
-                                      .With(e => e.ReleaseDateUtc = releaseDateUtc)
-                                      .With(e => e.FileState = workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing)
-                                      .BuildNew();
+                                   .With(e => e.SeriesId = seriesId)
+                                   .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                   .With(e => e.Kind = kind)
+                                   .With(e => e.VolumeNumber = volumeNumber)
+                                   .With(e => e.Number = _nextChapterNumber++)
+                                   .With(e => e.Monitored = monitored)
+                                   .With(e => e.InEdition = inEdition)
+                                   .With(e => e.ReleaseDateUtc = releaseDateUtc)
+                                   .With(e => e.FileState = fileState ?? (workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing))
+                                   .BuildNew();
 
-        Db.Insert(chapter);
+        chapter.Id = Db.Insert(chapter).Id;
+
+        return chapter;
     }
 
-    private void GivenWorkFile(int seriesId, long size, Quality quality = null)
+    private void GivenWorkFile(int seriesId, long size, Quality quality = null, params Work[] works)
     {
         var workFile = Builder<WorkFile>.CreateNew()
-                                              .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextWorkFileNumber++}.mkv")
-                                              .With(f => f.Size = size)
-                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanMQ))
-                                              .With(f => f.Languages = new List<Language> { Language.English })
-                                              .BuildNew();
+                                        .With(f => f.SeriesId = seriesId)
+                                        .With(f => f.RelativePath = $"Volume 1\\Chapter {_nextWorkFileNumber++}.mkv")
+                                        .With(f => f.Size = size)
+                                        .With(f => f.Quality = new QualityModel(quality ?? Quality.ScanMQ))
+                                        .With(f => f.Languages = new List<Language> { Language.English })
+                                        .BuildNew();
 
-        Db.Insert(workFile);
+        workFile.Id = Db.Insert(workFile).Id;
+
+        foreach (var work in works)
+        {
+            Db.Insert(new WorkFileWork { WorkFileId = workFile.Id, WorkId = work.Id });
+        }
     }
 
     private Tag GivenTag(string label)
@@ -110,8 +117,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.SeriesCount.Should().Be(0);
         stats.MonitoredSeriesCount.Should().Be(0);
         stats.CompletedSeriesCount.Should().Be(0);
-        stats.VolumeCount.Should().Be(0);
-        stats.CompletedVolumeCount.Should().Be(0);
+        stats.VolumeTotalCount.Should().Be(0);
+        stats.VolumeDownloadedCount.Should().Be(0);
+        stats.VolumeFileCount.Should().Be(0);
+        stats.VolumeSizeOnDisk.Should().Be(0);
+        stats.ChapterFileCount.Should().Be(0);
+        stats.ChapterSizeOnDisk.Should().Be(0);
         stats.OngoingSeriesCount.Should().Be(0);
         stats.CompletedPublicationSeriesCount.Should().Be(0);
         stats.UpcomingSeriesCount.Should().Be(0);
@@ -119,11 +130,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.MangaSeriesCount.Should().Be(0);
         stats.ManhwaSeriesCount.Should().Be(0);
         stats.ComicSeriesCount.Should().Be(0);
-        stats.TotalChapterCount.Should().Be(0);
-        stats.MonitoredChapterCount.Should().Be(0);
-        stats.DownloadedChapterCount.Should().Be(0);
-        stats.MissingChapterCount.Should().Be(0);
-        stats.UnreleasedChapterCount.Should().Be(0);
+        stats.ChapterTotalCount.Should().Be(0);
+        stats.ChapterMonitoredCount.Should().Be(0);
+        stats.ChapterDownloadedCount.Should().Be(0);
+        stats.ChapterMissingCount.Should().Be(0);
+        stats.ChapterUnreleasedCount.Should().Be(0);
         stats.WorkFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
@@ -190,14 +201,223 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series = GivenSeries();
         var released = DateTime.UtcNow.AddDays(-5);
 
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 0);
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 1);
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 0, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2, kind: WorkKind.Volume);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.VolumeCount.Should().Be(2);
-        stats.CompletedVolumeCount.Should().Be(1);
+        stats.VolumeTotalCount.Should().Be(2);
+        stats.VolumeDownloadedCount.Should().Be(1);
+    }
+
+    [Test]
+    public void should_count_volumes_and_chapters_separately()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
+
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 2, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, workFileId: 1);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released);
+        GivenChapter(series.Id, monitored: false, releaseDateUtc: unreleased);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.VolumeTotalCount.Should().Be(2);
+        stats.VolumeMonitoredCount.Should().Be(2);
+        stats.VolumeDownloadedCount.Should().Be(1);
+        stats.VolumeMissingCount.Should().Be(1);
+        stats.VolumeUnreleasedCount.Should().Be(0);
+        stats.ChapterTotalCount.Should().Be(3);
+        stats.ChapterMonitoredCount.Should().Be(2);
+        stats.ChapterDownloadedCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(1);
+        stats.ChapterUnreleasedCount.Should().Be(1);
+    }
+
+    [Test]
+    public void should_sum_files_per_work_kind()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        var volume1 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        var volume2 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 2, kind: WorkKind.Volume);
+        var chapter1 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 3);
+        var chapter2 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 3);
+
+        GivenWorkFile(series.Id, 300, null, volume1);
+        GivenWorkFile(series.Id, 100, null, volume2);
+        GivenWorkFile(series.Id, 100, null, volume2);
+        GivenWorkFile(series.Id, 50, null, chapter1, chapter2);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.WorkFileCount.Should().Be(4);
+        stats.SizeOnDisk.Should().Be(550);
+        stats.VolumeFileCount.Should().Be(3);
+        stats.VolumeSizeOnDisk.Should().Be(500);
+        stats.VolumesWithFilesCount.Should().Be(2);
+        stats.ChapterFileCount.Should().Be(1);
+        stats.ChapterSizeOnDisk.Should().Be(50);
+        stats.ChaptersWithFilesCount.Should().Be(2);
+    }
+
+    [Test]
+    public void should_apply_edition_monitoring_and_release_rules_to_volumes()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
+
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 1, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: false, releaseDateUtc: released, volumeNumber: 2, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: unreleased, volumeNumber: 3, kind: WorkKind.Volume);
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: released, volumeNumber: 4, kind: WorkKind.Volume, inEdition: false);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.VolumeTotalCount.Should().Be(3);
+        stats.VolumeMonitoredCount.Should().Be(2);
+        stats.VolumeMissingCount.Should().Be(1);
+        stats.VolumeUnreleasedCount.Should().Be(1);
+        stats.ChapterTotalCount.Should().Be(0);
+    }
+
+    [Test]
+    public void should_count_indirect_downloads_without_adding_to_file_averages()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        var volume = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        GivenChapter(series.Id, releaseDateUtc: released, volumeNumber: 1, fileState: WorkFileState.Indirect);
+
+        GivenWorkFile(series.Id, 400, null, volume);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.VolumeDownloadedCount.Should().Be(1);
+        stats.ChapterDownloadedCount.Should().Be(1);
+        stats.VolumeFileCount.Should().Be(1);
+        stats.VolumesWithFilesCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(0);
+        stats.ChaptersWithFilesCount.Should().Be(0);
+    }
+
+    [Test]
+    public void should_filter_work_kind_and_file_counts_by_root_folder()
+    {
+        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
+        var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        var volume1 = GivenChapter(series1.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        var chapter1 = GivenChapter(series1.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 2);
+        var volume2 = GivenChapter(series2.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        var chapter2 = GivenChapter(series2.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 2);
+
+        foreach (var series in new[] { series1, series2 })
+        {
+            GivenChapter(series.Id, releaseDateUtc: released, volumeNumber: 3, kind: WorkKind.Volume);
+            GivenChapter(series.Id, releaseDateUtc: DateTime.UtcNow.AddDays(5), volumeNumber: 4, kind: WorkKind.Volume);
+            GivenChapter(series.Id, releaseDateUtc: released, volumeNumber: 3);
+            GivenChapter(series.Id, monitored: false, releaseDateUtc: DateTime.UtcNow.AddDays(5), volumeNumber: 4);
+        }
+
+        GivenWorkFile(series1.Id, 300, null, volume1);
+        GivenWorkFile(series1.Id, 30, null, chapter1);
+        GivenWorkFile(series2.Id, 500, null, volume2);
+        GivenWorkFile(series2.Id, 50, null, chapter2);
+
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
+
+        stats.VolumeTotalCount.Should().Be(3);
+        stats.VolumeMonitoredCount.Should().Be(3);
+        stats.VolumeDownloadedCount.Should().Be(1);
+        stats.VolumeMissingCount.Should().Be(1);
+        stats.VolumeUnreleasedCount.Should().Be(1);
+        stats.ChapterTotalCount.Should().Be(3);
+        stats.ChapterMonitoredCount.Should().Be(2);
+        stats.ChapterDownloadedCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(1);
+        stats.ChapterUnreleasedCount.Should().Be(1);
+        stats.VolumeFileCount.Should().Be(1);
+        stats.VolumeSizeOnDisk.Should().Be(300);
+        stats.VolumesWithFilesCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
+        stats.ChapterSizeOnDisk.Should().Be(30);
+        stats.ChaptersWithFilesCount.Should().Be(1);
+
+        var none = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/none".AsOsAgnostic() } });
+
+        none.VolumeTotalCount.Should().Be(0);
+        none.VolumeMonitoredCount.Should().Be(0);
+        none.VolumeDownloadedCount.Should().Be(0);
+        none.VolumeMissingCount.Should().Be(0);
+        none.VolumeUnreleasedCount.Should().Be(0);
+        none.ChapterTotalCount.Should().Be(0);
+        none.ChapterMonitoredCount.Should().Be(0);
+        none.ChapterDownloadedCount.Should().Be(0);
+        none.ChapterMissingCount.Should().Be(0);
+        none.ChapterUnreleasedCount.Should().Be(0);
+        none.VolumeFileCount.Should().Be(0);
+        none.VolumeSizeOnDisk.Should().Be(0);
+        none.VolumesWithFilesCount.Should().Be(0);
+        none.ChapterFileCount.Should().Be(0);
+        none.ChapterSizeOnDisk.Should().Be(0);
+        none.ChaptersWithFilesCount.Should().Be(0);
+    }
+
+    [Test]
+    public void should_classify_files_by_linked_works_regardless_of_count_rules()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        var specialVolume = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 0, kind: WorkKind.Volume);
+        var otherEditionChapter = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, inEdition: false);
+
+        GivenWorkFile(series.Id, 100, null, specialVolume);
+        GivenWorkFile(series.Id, 20, null, otherEditionChapter);
+        GivenWorkFile(series.Id, 7);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.VolumeTotalCount.Should().Be(0);
+        stats.ChapterTotalCount.Should().Be(0);
+        stats.WorkFileCount.Should().Be(3);
+        stats.SizeOnDisk.Should().Be(127);
+        stats.VolumeFileCount.Should().Be(1);
+        stats.VolumeSizeOnDisk.Should().Be(100);
+        stats.VolumesWithFilesCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
+        stats.ChapterSizeOnDisk.Should().Be(20);
+        stats.ChaptersWithFilesCount.Should().Be(1);
+    }
+
+    [Test]
+    public void should_count_file_linked_to_volume_and_chapters_as_volume_file()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+
+        var volume = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1, kind: WorkKind.Volume);
+        var chapter = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, volumeNumber: 1);
+
+        GivenWorkFile(series.Id, 200, null, volume, chapter);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.VolumeFileCount.Should().Be(1);
+        stats.VolumeSizeOnDisk.Should().Be(200);
+        stats.VolumesWithFilesCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(0);
+        stats.ChapterSizeOnDisk.Should().Be(0);
+        stats.ChaptersWithFilesCount.Should().Be(0);
     }
 
     [Test]
@@ -215,11 +435,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalChapterCount.Should().Be(5);
-        stats.MonitoredChapterCount.Should().Be(4);
-        stats.DownloadedChapterCount.Should().Be(1);
-        stats.MissingChapterCount.Should().Be(1);
-        stats.UnreleasedChapterCount.Should().Be(2);
+        stats.ChapterTotalCount.Should().Be(5);
+        stats.ChapterMonitoredCount.Should().Be(4);
+        stats.ChapterDownloadedCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(1);
+        stats.ChapterUnreleasedCount.Should().Be(2);
     }
 
     [Test]
@@ -233,8 +453,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalChapterCount.Should().Be(1);
-        stats.MissingChapterCount.Should().Be(1);
+        stats.ChapterTotalCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(1);
     }
 
     [Test]
@@ -246,8 +466,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.DownloadedChapterCount.Should().Be(1);
-        stats.UnreleasedChapterCount.Should().Be(0);
+        stats.ChapterDownloadedCount.Should().Be(1);
+        stats.ChapterUnreleasedCount.Should().Be(0);
     }
 
     [Test]
@@ -259,8 +479,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalChapterCount.Should().Be(1);
-        stats.MissingChapterCount.Should().Be(0);
+        stats.ChapterTotalCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(0);
     }
 
     [Test]
@@ -272,7 +492,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.MissingChapterCount.Should().Be(0);
+        stats.ChapterMissingCount.Should().Be(0);
     }
 
     [Test]
@@ -347,11 +567,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
-        stats.TotalChapterCount.Should().Be(1);
-        stats.MissingChapterCount.Should().Be(1);
-        stats.VolumeCount.Should().Be(1);
+        stats.ChapterTotalCount.Should().Be(1);
+        stats.ChapterMissingCount.Should().Be(1);
         stats.CompletedSeriesCount.Should().Be(0);
-        stats.CompletedVolumeCount.Should().Be(0);
         stats.WorkFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);

@@ -23,15 +23,24 @@ public class StatisticsResource : RestResource
     public int DoujinshiSeriesCount { get; set; }
     public int OneShotSeriesCount { get; set; }
     public int NovelSeriesCount { get; set; }
-    public int VolumeCount { get; set; }
-    public int CompletedVolumeCount { get; set; }
-    public int TotalChapterCount { get; set; }
-    public int MonitoredChapterCount { get; set; }
-    public int DownloadedChapterCount { get; set; }
-    public int MissingChapterCount { get; set; }
-    public int UnreleasedChapterCount { get; set; }
+    public int VolumeTotalCount { get; set; }
+    public int VolumeMonitoredCount { get; set; }
+    public int VolumeDownloadedCount { get; set; }
+    public int VolumeMissingCount { get; set; }
+    public int VolumeUnreleasedCount { get; set; }
+    public int ChapterTotalCount { get; set; }
+    public int ChapterMonitoredCount { get; set; }
+    public int ChapterDownloadedCount { get; set; }
+    public int ChapterMissingCount { get; set; }
+    public int ChapterUnreleasedCount { get; set; }
     public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
+    public int VolumeFileCount { get; set; }
+    public long VolumeSizeOnDisk { get; set; }
+    public int VolumesWithFilesCount { get; set; }
+    public int ChapterFileCount { get; set; }
+    public long ChapterSizeOnDisk { get; set; }
+    public int ChaptersWithFilesCount { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
     public required List<TagStatisticsResource> TagStatistics { get; set; }
@@ -61,15 +70,24 @@ public static class StatisticsResourceMapper
             DoujinshiSeriesCount = model.DoujinshiSeriesCount,
             OneShotSeriesCount = model.OneShotSeriesCount,
             NovelSeriesCount = model.NovelSeriesCount,
-            VolumeCount = model.VolumeCount,
-            CompletedVolumeCount = model.CompletedVolumeCount,
-            TotalChapterCount = model.TotalChapterCount,
-            MonitoredChapterCount = model.MonitoredChapterCount,
-            DownloadedChapterCount = model.DownloadedChapterCount,
-            MissingChapterCount = model.MissingChapterCount,
-            UnreleasedChapterCount = model.UnreleasedChapterCount,
+            VolumeTotalCount = model.VolumeTotalCount,
+            VolumeMonitoredCount = model.VolumeMonitoredCount,
+            VolumeDownloadedCount = model.VolumeDownloadedCount,
+            VolumeMissingCount = model.VolumeMissingCount,
+            VolumeUnreleasedCount = model.VolumeUnreleasedCount,
+            ChapterTotalCount = model.ChapterTotalCount,
+            ChapterMonitoredCount = model.ChapterMonitoredCount,
+            ChapterDownloadedCount = model.ChapterDownloadedCount,
+            ChapterMissingCount = model.ChapterMissingCount,
+            ChapterUnreleasedCount = model.ChapterUnreleasedCount,
             WorkFileCount = model.WorkFileCount,
             SizeOnDisk = model.SizeOnDisk,
+            VolumeFileCount = model.VolumeFileCount,
+            VolumeSizeOnDisk = model.VolumeSizeOnDisk,
+            VolumesWithFilesCount = model.VolumesWithFilesCount,
+            ChapterFileCount = model.ChapterFileCount,
+            ChapterSizeOnDisk = model.ChapterSizeOnDisk,
+            ChaptersWithFilesCount = model.ChaptersWithFilesCount,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),
             TagStatistics = model.TagStatistics.ConvertAll(TagStatisticsResourceMapper.MapToResource)
