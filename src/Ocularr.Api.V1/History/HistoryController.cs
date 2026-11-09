@@ -41,7 +41,7 @@ public class HistoryController : Controller
         _workService = workService;
     }
 
-    protected HistoryResource MapToResource(ChapterHistory model, bool includeSeries, bool includeWork)
+    protected HistoryResource MapToResource(WorkHistory model, bool includeSeries, bool includeWork)
     {
         var resource = model.ToResource(_formatCalculator);
 
@@ -68,7 +68,7 @@ public class HistoryController : Controller
     public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? workId, string? downloadId, [FromQuery] int[]? seriesIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<HistoryResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, ChapterHistory>(
+        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, WorkHistory>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "date",
@@ -106,7 +106,7 @@ public class HistoryController : Controller
 
     [HttpGet("since")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeWork = includeSubresources.Contains(HistorySubresource.Work);
@@ -116,7 +116,7 @@ public class HistoryController : Controller
 
     [HttpGet("series")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetSeriesHistory(int seriesId, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetSeriesHistory(int seriesId, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var series = _seriesService.GetSeries(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
@@ -132,7 +132,7 @@ public class HistoryController : Controller
 
     [HttpGet("volume")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetVolumeHistory(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetVolumeHistory(int seriesId, int volumeNumber, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var series = _seriesService.GetSeries(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
@@ -146,9 +146,9 @@ public class HistoryController : Controller
         }).ToList());
     }
 
-    [HttpGet("chapter")]
+    [HttpGet("work")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetWorkHistory(int workId, ChapterHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetWorkHistory(int workId, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var chapter = _workService.GetWork(workId);
         var series = _seriesService.GetSeries(chapter.SeriesId);

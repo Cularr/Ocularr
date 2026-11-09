@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public List<int> WorkIds { get; set; }
 
-        public GrabbedReleaseInfo(List<ChapterHistory> grabbedHistories)
+        public GrabbedReleaseInfo(List<WorkHistory> grabbedHistories)
         {
             var grabbedHistory = grabbedHistories.MaxBy(h => h.Date);
             var workIds = grabbedHistories.Select(h => h.WorkId).Distinct().ToList();

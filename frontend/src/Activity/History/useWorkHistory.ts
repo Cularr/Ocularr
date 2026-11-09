@@ -3,9 +3,9 @@ import History from 'typings/History';
 
 const DEFAULT_HISTORY: History[] = [];
 
-const useChapterHistory = (workId: number) => {
+const useWorkHistory = (workId: number) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: '/history/chapter',
+    path: '/history/work',
     queryParams: {
       workId,
     },
@@ -17,4 +17,4 @@ const useChapterHistory = (workId: number) => {
   };
 };
 
-export default useChapterHistory;
+export default useWorkHistory;

@@ -27,7 +27,6 @@ export interface GrabbedHistoryData {
   downloadUrl: string;
   guid: string;
   foreignSeriesId: Guid;
-  tvRageId: string;
   protocol: string;
   customFormatScore?: string;
   seriesMatchType: string;

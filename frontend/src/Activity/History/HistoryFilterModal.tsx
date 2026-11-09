@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
+import History from 'typings/History';
 import { setHistoryOption } from './historyOptionsStore';
 import useHistory, { FILTER_BUILDER } from './useHistory';
 

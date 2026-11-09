@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
     public class ProcessFixture : CoreTest<FailedDownloadService>
     {
         private TrackedDownload _trackedDownload;
-        private List<ChapterHistory> _grabHistory;
+        private List<WorkHistory> _grabHistory;
 
         [SetUp]
         public void Setup()
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.V01C01.ScanHD")
                                                     .Build();
 
-            _grabHistory = Builder<ChapterHistory>.CreateListOfSize(2).BuildList();
+            _grabHistory = Builder<WorkHistory>.CreateListOfSize(2).BuildList();
 
             var remoteWork = new RemoteWork
             {
@@ -46,15 +46,15 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
                     .Build();
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, ChapterHistoryEventType.Grabbed))
+                  .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, WorkHistoryEventType.Grabbed))
                   .Returns(_grabHistory);
         }
 
         private void GivenNoGrabbedHistory()
         {
             Mocker.GetMock<IHistoryService>()
-                .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, ChapterHistoryEventType.Grabbed))
-                .Returns(new List<ChapterHistory>());
+                .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId, WorkHistoryEventType.Grabbed))
+                .Returns(new List<WorkHistory>());
         }
 
         [Test]

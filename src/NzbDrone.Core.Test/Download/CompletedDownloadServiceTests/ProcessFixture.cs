@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(_trackedDownload.DownloadItem.DownloadId))
-                  .Returns(new List<ChapterHistory>());
+                  .Returns(new List<WorkHistory>());
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeries("Drone.S01E01.HDTV"))
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(_trackedDownload.DownloadItem.DownloadId))
-                .Returns(new List<ChapterHistory>());
+                .Returns(new List<WorkHistory>());
         }
 
         private void GivenSeriesMatch()
@@ -90,9 +90,9 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.DownloadItem.Title = "Droned Pilot"; // Set a badly named download
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.Is<string>(i => i == "1234")))
-                  .Returns(new List<ChapterHistory>
+                  .Returns(new List<WorkHistory>
                   {
-                      new ChapterHistory() { SourceTitle = "Droned S01E01", EventType = ChapterHistoryEventType.Grabbed }
+                      new WorkHistory() { SourceTitle = "Droned S01E01", EventType = WorkHistoryEventType.Grabbed }
                   });
 
             Mocker.GetMock<IParsingService>()

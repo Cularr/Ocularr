@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<AlternativeTitle>("AlternativeTitles").RegisterModel();
 
-            Mapper.Entity<ChapterHistory>("History").RegisterModel();
+            Mapper.Entity<WorkHistory>("History").RegisterModel();
 
             Mapper.Entity<Series>("Series").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
