@@ -22,12 +22,6 @@ export interface StatusMessage {
   messages: string[];
 }
 
-export interface QueueVolume {
-  volumeNumber: number;
-  chapterCount: number;
-  chaptersWithFilesCount: number;
-}
-
 interface Queue extends ModelBase {
   languages: Language[];
   quality: QualityModel;
@@ -47,13 +41,17 @@ interface Queue extends ModelBase {
   downloadId: string;
   protocol: DownloadProtocol;
   downloadClient: string;
+  indexer?: string;
   outputPath: string;
   chaptersWithFilesCount: number;
   seriesId?: number;
   workIds: number[];
-  volumes: QueueVolume[];
+  volumeWorkIds: number[];
   downloadClientHasPostImportCategory: boolean;
   isFullVolume: boolean;
+  isSplitPart: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   works?: Work[];
 }
 

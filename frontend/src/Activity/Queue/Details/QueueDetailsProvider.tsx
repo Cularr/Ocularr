@@ -92,10 +92,7 @@ export interface SeriesQueueDetails {
   worksWithFiles: number;
 }
 
-export function useQueueDetailsForSeries(
-  seriesId: number,
-  volumeNumber?: number
-) {
+export function useQueueDetailsForSeries(seriesId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo<SeriesQueueDetails>(() => {
@@ -112,14 +109,33 @@ export function useQueueDetailsForSeries(
           return acc;
         }
 
-        if (volumeNumber != null) {
-          const volume = item.volumes?.find(
-            (s) => s.volumeNumber === volumeNumber
-          );
+        acc.count += item.workIds.length;
+        acc.worksWithFiles += item.chaptersWithFilesCount;
 
-          acc.count += volume?.chapterCount ?? 0;
-          acc.worksWithFiles += volume?.chaptersWithFilesCount ?? 0;
+        return acc;
+      },
+      {
+        count: 0,
+        worksWithFiles: 0,
+      }
+    );
+  }, [seriesId, queue]);
+}
 
+export function useQueueDetailsForVolume(volumeWorkId: number) {
+  const queue = useContext(QueueDetailsContext);
+
+  return useMemo<SeriesQueueDetails>(() => {
+    if (!queue) {
+      return { count: 0, worksWithFiles: 0 };
+    }
+
+    return queue.reduce<SeriesQueueDetails>(
+      (acc: SeriesQueueDetails, item) => {
+        if (
+          item.trackedDownloadState === 'imported' ||
+          !item.volumeWorkIds.includes(volumeWorkId)
+        ) {
           return acc;
         }
 
@@ -133,7 +149,7 @@ export function useQueueDetailsForSeries(
         worksWithFiles: 0,
       }
     );
-  }, [seriesId, volumeNumber, queue]);
+  }, [volumeWorkId, queue]);
 }
 
 export const useQueueDetails = () => {

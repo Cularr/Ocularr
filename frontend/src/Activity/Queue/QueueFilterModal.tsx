@@ -1,10 +1,11 @@
 import React, { useCallback } from 'react';
 import { SetFilter } from 'Components/Filter/Filter';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
+import Queue from 'typings/Queue';
 import { setQueueOption } from './queueOptionsStore';
 import useQueue, { FILTER_BUILDER } from './useQueue';
 
-type QueueFilterModalProps = FilterModalProps<History>;
+type QueueFilterModalProps = FilterModalProps<Queue>;
 
 export default function QueueFilterModal(props: QueueFilterModalProps) {
   const { records } = useQueue();

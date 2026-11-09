@@ -1,6 +1,7 @@
 import React from 'react';
 import Label, { LabelProps } from 'Components/Label';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
+import useDownloadProtocols from 'DownloadClient/useDownloadProtocols';
 import styles from './ProtocolLabel.module.css';
 
 interface ProtocolLabelProps
@@ -9,7 +10,11 @@ interface ProtocolLabelProps
 }
 
 function ProtocolLabel({ protocol, ...otherProps }: ProtocolLabelProps) {
-  const protocolName = protocol === 'usenet' ? 'nzb' : protocol;
+  const { data } = useDownloadProtocols();
+  const protocolName =
+    protocol === 'usenet'
+      ? 'nzb'
+      : data.find((p) => p.protocol === protocol)?.name ?? protocol;
 
   return (
     <Label
