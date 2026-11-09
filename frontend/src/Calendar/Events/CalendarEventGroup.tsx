@@ -11,6 +11,7 @@ import React, {
 import { useIsDownloadingWorks } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
+import isFirstWork from 'Calendar/isFirstWork';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons, kinds } from 'Helpers/Props';
@@ -18,9 +19,8 @@ import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import getLastChapterTypeName from 'Work/getLastChapterTypeName';
+import formatWorkNumber from 'Work/formatWorkNumber';
 import CalendarEvent from './CalendarEvent';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
@@ -43,8 +43,7 @@ function CalendarEventGroup({
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showChapterInformation, showLastChapterIcon, fullColorEvents } =
-    useCalendarOptions();
+  const { showWorkInformation, fullColorEvents } = useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const expandedContentId = useId();
@@ -55,21 +54,17 @@ function CalendarEventGroup({
   const lastWork = events[events.length - 1];
   const releaseDateUtc = firstChapter.releaseDateUtc;
   const startTime = moment(releaseDateUtc);
-  const endTime = moment(lastWork.releaseDateUtc).add(
-    series.runtime,
-    'minutes'
-  );
   const volumeNumber = firstChapter.volumeNumber;
 
-  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteChapterNumbers } =
+  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteNumbers } =
     useMemo(() => {
       let files = 0;
       let grabbed = 0;
       let monitored = 0;
-      let absoluteChapterNumbers = 0;
+      let absoluteNumbers = 0;
 
       events.forEach((event) => {
-        if (event.workFileId) {
+        if (event.hasFile) {
           files++;
         }
 
@@ -81,8 +76,8 @@ function CalendarEventGroup({
           monitored++;
         }
 
-        if (event.absoluteChapterNumber) {
-          absoluteChapterNumbers++;
+        if (event.absoluteNumber) {
+          absoluteNumbers++;
         }
       });
 
@@ -90,7 +85,7 @@ function CalendarEventGroup({
         allDownloaded: files === events.length,
         anyGrabbed: grabbed > 0,
         anyMonitored: monitored > 0,
-        allAbsoluteChapterNumbers: absoluteChapterNumbers === events.length,
+        allAbsoluteNumbers: absoluteNumbers === events.length,
       };
     }, [series, events]);
 
@@ -100,22 +95,20 @@ function CalendarEventGroup({
     allDownloaded,
     anyDownloading,
     startTime,
-    endTime,
     anyMonitored
   );
-  const isMissingAbsoluteNumber =
-    series.ordering === 'sequential' &&
-    volumeNumber > 0 &&
-    !allAbsoluteChapterNumbers;
+  const isSequentialChapter =
+    series.ordering === 'sequential' && firstChapter.kind === 'chapter';
+  const isMissingAbsoluteNumber = isSequentialChapter && !allAbsoluteNumbers;
   const expandLabel = translate('CalendarExpandEpisodeGroup', {
     count: events.length,
     series: series.title,
-    volume: volumeNumber,
+    volume: volumeNumber ?? '',
     status: getCalendarStatusLabel(statusStyle),
   });
   const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
     series: series.title,
-    volume: volumeNumber,
+    volume: volumeNumber ?? '',
   });
 
   const handleExpandPress = useCallback(() => {
@@ -199,7 +192,7 @@ function CalendarEventGroup({
             />
           ) : null}
 
-          {firstChapter.chapterNumber === 1 && volumeNumber > 0 ? (
+          {isFirstWork(firstChapter) ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.FIRST_CHAPTER}
@@ -211,44 +204,22 @@ function CalendarEventGroup({
               }
             />
           ) : null}
-
-          {showLastChapterIcon && lastWork.lastChapterType ? (
-            <Icon
-              titleWrapperClassName={styles.statusIcon}
-              name={
-                lastWork.lastChapterType === 'series'
-                  ? icons.LAST_CHAPTER_SERIES
-                  : icons.LAST_CHAPTER_VOLUME
-              }
-              kind={
-                lastWork.lastChapterType === 'series'
-                  ? kinds.DANGER
-                  : kinds.WARNING
-              }
-              title={getLastChapterTypeName(lastWork.lastChapterType)}
-            />
-          ) : null}
         </div>
       </div>
 
       <div className={styles.releasingInfo}>
         <div className={styles.releaseTime}>
-          {formatTime(releaseDateUtc, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {formatTime(releaseDateUtc, timeFormat)}
         </div>
 
-        {showChapterInformation ? (
+        {showWorkInformation ? (
           <div className={styles.chapterInfo}>
-            {volumeNumber}x{padNumber(firstChapter.chapterNumber, 2)}-
-            {padNumber(lastWork.chapterNumber, 2)}
-            {series.ordering === 'sequential' &&
-            firstChapter.absoluteChapterNumber &&
-            lastWork.absoluteChapterNumber ? (
+            {formatWorkNumber(firstChapter)}-{formatWorkNumber(lastWork, false)}
+            {isSequentialChapter &&
+            firstChapter.absoluteNumber &&
+            lastWork.absoluteNumber ? (
               <span className={styles.absoluteChapterNumber}>
-                ({firstChapter.absoluteChapterNumber}-
-                {lastWork.absoluteChapterNumber})
+                ({firstChapter.absoluteNumber}-{lastWork.absoluteNumber})
               </span>
             ) : null}
           </div>
@@ -266,7 +237,7 @@ function CalendarEventGroup({
         )}
       </div>
 
-      {showChapterInformation ? (
+      {showWorkInformation ? (
         <Link
           id={toggleButtonId}
           className={styles.expandContainer}

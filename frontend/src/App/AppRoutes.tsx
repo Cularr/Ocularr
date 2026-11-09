@@ -3,6 +3,7 @@ import { Navigate, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
+import CalendarPage from 'Calendar/CalendarPage';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
@@ -63,7 +64,7 @@ export function appRouteElements() {
         Calendar
       */}
 
-      <Route path="/calendar" element={<NotAvailable />} />
+      <Route path="/calendar" element={<CalendarPage />} />
 
       {/*
         Activity

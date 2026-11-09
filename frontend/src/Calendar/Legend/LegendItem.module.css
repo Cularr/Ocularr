@@ -15,7 +15,6 @@
     background-image: var(--calendarColorImpairedDiagonalPattern);
   }
 
-  &.onRelease,
   &.missing,
   &.unreleased {
     background-image: var(--calendarColorImpairedPattern);
@@ -47,10 +46,6 @@
   &.unmonitored {
     background-color: var(--inkMuted);
     opacity: 0.5;
-  }
-
-  &.onRelease {
-    background-color: var(--calendarOnReleaseColor);
   }
 
   &.missing {

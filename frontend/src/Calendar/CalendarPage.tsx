@@ -91,7 +91,7 @@ function CalendarPage() {
   }, [data]);
 
   const workFileIds = useMemo(() => {
-    return selectUniqueIds<Work, number>(data, 'workFileId');
+    return selectUniqueIds<Work, number>(data, 'workFileIds');
   }, [data]);
 
   useEffect(() => {

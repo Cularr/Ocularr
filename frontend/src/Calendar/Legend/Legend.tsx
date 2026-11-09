@@ -6,41 +6,15 @@ import LegendItem from './LegendItem';
 import styles from './Legend.module.css';
 
 function Legend() {
-  const {
-    showLastChapterIcon,
-    showSpecialIcon,
-    showCutoffUnmetIcon,
-    fullColorEvents,
-  } = useCalendarOptions();
+  const { showSpecialIcon, showCutoffUnmetIcon, fullColorEvents } =
+    useCalendarOptions();
 
   const iconsToShow = [];
-
-  if (showLastChapterIcon) {
-    iconsToShow.push(
-      <LegendItem
-        name={translate('SeasonFinale')}
-        icon={icons.LAST_CHAPTER_VOLUME}
-        kind={kinds.WARNING}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
-      />
-    );
-
-    iconsToShow.push(
-      <LegendItem
-        name={translate('SeriesFinale')}
-        icon={icons.LAST_CHAPTER_SERIES}
-        kind={kinds.DANGER}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
-      />
-    );
-  }
 
   if (showSpecialIcon) {
     iconsToShow.push(
       <LegendItem
-        name={translate('Special')}
+        name={translate('Extra')}
         icon={icons.SPECIAL}
         kind={kinds.PINK}
         fullColorEvents={fullColorEvents}
@@ -79,13 +53,6 @@ function Legend() {
 
       <div>
         <LegendItem
-          status="onRelease"
-          name="On Release"
-          tooltip={translate('CalendarLegendEpisodeOnAirTooltip')}
-          fullColorEvents={fullColorEvents}
-        />
-
-        <LegendItem
           status="missing"
           tooltip={translate('CalendarLegendEpisodeMissingTooltip')}
           fullColorEvents={fullColorEvents}
@@ -118,13 +85,7 @@ function Legend() {
         {iconsToShow[0]}
       </div>
 
-      {iconsToShow.length > 1 ? (
-        <div>
-          {iconsToShow[1]}
-          {iconsToShow[2]}
-        </div>
-      ) : null}
-      {iconsToShow.length > 3 ? <div>{iconsToShow[3]}</div> : null}
+      {iconsToShow.length > 1 ? <div>{iconsToShow[1]}</div> : null}
     </div>
   );
 }
