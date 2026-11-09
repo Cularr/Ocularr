@@ -22,15 +22,24 @@ public class LibraryStatistics
     public int DoujinshiSeriesCount { get; set; }
     public int OneShotSeriesCount { get; set; }
     public int NovelSeriesCount { get; set; }
-    public int VolumeCount { get; set; }
-    public int CompletedVolumeCount { get; set; }
-    public int TotalChapterCount { get; set; }
-    public int MonitoredChapterCount { get; set; }
-    public int DownloadedChapterCount { get; set; }
-    public int MissingChapterCount { get; set; }
-    public int UnreleasedChapterCount { get; set; }
+    public int VolumeTotalCount { get; set; }
+    public int VolumeMonitoredCount { get; set; }
+    public int VolumeDownloadedCount { get; set; }
+    public int VolumeMissingCount { get; set; }
+    public int VolumeUnreleasedCount { get; set; }
+    public int ChapterTotalCount { get; set; }
+    public int ChapterMonitoredCount { get; set; }
+    public int ChapterDownloadedCount { get; set; }
+    public int ChapterMissingCount { get; set; }
+    public int ChapterUnreleasedCount { get; set; }
     public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
+    public int VolumeFileCount { get; set; }
+    public long VolumeSizeOnDisk { get; set; }
+    public int VolumesWithFilesCount { get; set; }
+    public int ChapterFileCount { get; set; }
+    public long ChapterSizeOnDisk { get; set; }
+    public int ChaptersWithFilesCount { get; set; }
     public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }
     public List<QualityStatistics> QualityStatistics { get; set; }
     public List<TagStatistics> TagStatistics { get; set; }

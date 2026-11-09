@@ -19,6 +19,7 @@ public class StatisticsRepository : IStatisticsRepository
 {
     private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Series\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectWorkFileWorksTemplate = "SELECT /**select**/ FROM \"WorkFileWorks\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
@@ -40,12 +41,10 @@ public class StatisticsRepository : IStatisticsRepository
             CompletedSeriesBuilder(currentDate, seriesFilter),
             _selectChaptersTemplate,
             @"COALESCE(SUM(CASE WHEN ""ChapterCount"" > 0 AND ""ChapterCount"" = ""WorkFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
-        var volumeCounts = QueryGrouped<VolumeCounts>(
-            VolumesBuilder(currentDate, seriesFilter),
-            _selectChaptersTemplate,
-            @"COUNT(*) AS VolumeCount, COALESCE(SUM(CASE WHEN ""ChapterCount"" > 0 AND ""ChapterCount"" = ""WorkFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedVolumeCount");
-        var chapterCounts = QuerySingle<ChapterCounts>(ChaptersBuilder(currentDate, seriesFilter), _selectChaptersTemplate);
+        var volumeCounts = QuerySingle<WorkKindCounts>(WorksBuilder(currentDate, seriesFilter, WorkKind.Volume), _selectChaptersTemplate);
+        var chapterCounts = QuerySingle<WorkKindCounts>(WorksBuilder(currentDate, seriesFilter, WorkKind.Chapter), _selectChaptersTemplate);
         var workFileCounts = QuerySingle<WorkFileCounts>(WorkFilesBuilder(seriesFilter), _selectWorkFilesTemplate);
+        var worksWithFilesCounts = QuerySingle<WorksWithFilesCounts>(WorksWithFilesBuilder(seriesFilter), _selectWorkFileWorksTemplate);
         var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
         var qualityProfileFileCounts = Query<QualityProfileFileCounts>(WorkFilesPerProfileBuilder(seriesFilter), _selectWorkFilesTemplate);
         var qualityCounts = Query<QualityCounts>(WorkFilesPerQualityBuilder(seriesFilter), _selectWorkFilesTemplate);
@@ -72,15 +71,24 @@ public class StatisticsRepository : IStatisticsRepository
             DoujinshiSeriesCount = seriesCounts.DoujinshiSeriesCount,
             OneShotSeriesCount = seriesCounts.OneShotSeriesCount,
             NovelSeriesCount = seriesCounts.NovelSeriesCount,
-            VolumeCount = volumeCounts.VolumeCount,
-            CompletedVolumeCount = volumeCounts.CompletedVolumeCount,
-            TotalChapterCount = chapterCounts.TotalChapterCount,
-            MonitoredChapterCount = chapterCounts.MonitoredChapterCount,
-            DownloadedChapterCount = chapterCounts.DownloadedChapterCount,
-            MissingChapterCount = chapterCounts.MissingChapterCount,
-            UnreleasedChapterCount = chapterCounts.UnreleasedChapterCount,
+            VolumeTotalCount = volumeCounts.TotalCount,
+            VolumeMonitoredCount = volumeCounts.MonitoredCount,
+            VolumeDownloadedCount = volumeCounts.DownloadedCount,
+            VolumeMissingCount = volumeCounts.MissingCount,
+            VolumeUnreleasedCount = volumeCounts.UnreleasedCount,
+            ChapterTotalCount = chapterCounts.TotalCount,
+            ChapterMonitoredCount = chapterCounts.MonitoredCount,
+            ChapterDownloadedCount = chapterCounts.DownloadedCount,
+            ChapterMissingCount = chapterCounts.MissingCount,
+            ChapterUnreleasedCount = chapterCounts.UnreleasedCount,
             WorkFileCount = workFileCounts.WorkFileCount,
             SizeOnDisk = workFileCounts.SizeOnDisk,
+            VolumeFileCount = workFileCounts.VolumeFileCount,
+            VolumeSizeOnDisk = workFileCounts.VolumeSizeOnDisk,
+            ChapterFileCount = workFileCounts.ChapterFileCount,
+            ChapterSizeOnDisk = workFileCounts.ChapterSizeOnDisk,
+            VolumesWithFilesCount = worksWithFilesCounts.VolumesWithFilesCount,
+            ChaptersWithFilesCount = worksWithFilesCounts.ChaptersWithFilesCount,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
@@ -284,21 +292,6 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder VolumesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
-    {
-        var builder = ChapterProgressBuilder(currentDate)
-            .Where(@"""Works"".""VolumeNumber"" > 0")
-            .GroupBy(@"""Works"".""SeriesId"", ""Works"".""VolumeNumber""");
-
-        if (seriesFilter != null)
-        {
-            builder.Join<Work, Series>((e, s) => e.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
-        }
-
-        return builder;
-    }
-
     private SqlBuilder SeriesBuilder(SeriesFilter seriesFilter)
     {
         var parameters = new DynamicParameters();
@@ -348,22 +341,28 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder ChaptersBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder WorksBuilder(DateTime currentDate, SeriesFilter seriesFilter, WorkKind kind)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
+        parameters.Add("kind", (int)kind, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS TotalChapterCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredChapterCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END), 0) AS DownloadedChapterCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Works"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingChapterCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedChapterCount",
+            .Select($@"COUNT(*) AS TotalCount,
+                         COALESCE(SUM(CASE WHEN ""Works"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredCount,
+                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END), 0) AS DownloadedCount,
+                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Works"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingCount,
+                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedCount",
                 parameters)
             .Join<Work, Series>((e, s) => e.SeriesId == s.Id)
-            .Where(WorkAxisSql.Condition(_database.DatabaseType));
+            .Where($@"""Works"".""Kind"" = @kind AND ""Works"".""InEdition"" = {trueIndicator}");
+
+        if (kind == WorkKind.Volume)
+        {
+            builder.Where(@"""Works"".""VolumeNumber"" > 0");
+        }
 
         if (seriesFilter != null)
         {
@@ -373,15 +372,45 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
+    private static string LinkedToKindSql(string fileIdColumn, WorkKind kind)
+    {
+        return $@"EXISTS (SELECT 1 FROM ""WorkFileWorks"" AS ""KindLinks"" INNER JOIN ""Works"" AS ""KindWorks"" ON ""KindWorks"".""Id"" = ""KindLinks"".""WorkId"" WHERE ""KindLinks"".""WorkFileId"" = {fileIdColumn} AND ""KindWorks"".""Kind"" = {(int)kind})";
+    }
+
     private SqlBuilder WorkFilesBuilder(SeriesFilter seriesFilter)
     {
+        var volumeFile = LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Volume);
+        var chapterFile = $"NOT {volumeFile} AND {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Chapter)}";
+
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select(@"COUNT(*) AS WorkFileCount,
-                        COALESCE(SUM(COALESCE(""WorkFiles"".""Size"", 0)), 0) AS SizeOnDisk");
+            .Select($@"COUNT(*) AS WorkFileCount,
+                        COALESCE(SUM(COALESCE(""WorkFiles"".""Size"", 0)), 0) AS SizeOnDisk,
+                        COALESCE(SUM(CASE WHEN {volumeFile} THEN 1 ELSE 0 END), 0) AS VolumeFileCount,
+                        COALESCE(SUM(CASE WHEN {volumeFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS VolumeSizeOnDisk,
+                        COALESCE(SUM(CASE WHEN {chapterFile} THEN 1 ELSE 0 END), 0) AS ChapterFileCount,
+                        COALESCE(SUM(CASE WHEN {chapterFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS ChapterSizeOnDisk");
 
         if (seriesFilter != null)
         {
             builder.Join<WorkFile, Series>((f, s) => f.SeriesId == s.Id)
+                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+        }
+
+        return builder;
+    }
+
+    private SqlBuilder WorksWithFilesBuilder(SeriesFilter seriesFilter)
+    {
+        var volumeFile = LinkedToKindSql(@"""WorkFileWorks"".""WorkFileId""", WorkKind.Volume);
+
+        var builder = new SqlBuilder(_database.DatabaseType)
+            .Select($@"COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Volume} THEN ""Works"".""Id"" END) AS VolumesWithFilesCount,
+                        COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Chapter} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS ChaptersWithFilesCount")
+            .Join<WorkFileWork, Work>((l, w) => l.WorkId == w.Id);
+
+        if (seriesFilter != null)
+        {
+            builder.Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -521,25 +550,29 @@ public class StatisticsRepository : IStatisticsRepository
         public int CompletedSeriesCount { get; set; }
     }
 
-    private class VolumeCounts
+    private class WorkKindCounts
     {
-        public int VolumeCount { get; set; }
-        public int CompletedVolumeCount { get; set; }
-    }
-
-    private class ChapterCounts
-    {
-        public int TotalChapterCount { get; set; }
-        public int MonitoredChapterCount { get; set; }
-        public int DownloadedChapterCount { get; set; }
-        public int MissingChapterCount { get; set; }
-        public int UnreleasedChapterCount { get; set; }
+        public int TotalCount { get; set; }
+        public int MonitoredCount { get; set; }
+        public int DownloadedCount { get; set; }
+        public int MissingCount { get; set; }
+        public int UnreleasedCount { get; set; }
     }
 
     private class WorkFileCounts
     {
         public int WorkFileCount { get; set; }
         public long SizeOnDisk { get; set; }
+        public int VolumeFileCount { get; set; }
+        public long VolumeSizeOnDisk { get; set; }
+        public int ChapterFileCount { get; set; }
+        public long ChapterSizeOnDisk { get; set; }
+    }
+
+    private class WorksWithFilesCounts
+    {
+        public int VolumesWithFilesCount { get; set; }
+        public int ChaptersWithFilesCount { get; set; }
     }
 
     private class QualityProfileCounts
