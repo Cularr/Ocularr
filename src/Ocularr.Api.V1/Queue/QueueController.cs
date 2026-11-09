@@ -148,11 +148,11 @@ namespace Ocularr.Api.V1.Queue
                 {
                     "added",
                     "downloadClient",
-                    "chapter",
-                    "chapter.releaseDateUtc",
-                    "chapter.title",
-                    "chapters.releaseDateUtc",
-                    "chapters.title",
+                    "work",
+                    "work.releaseDateUtc",
+                    "work.title",
+                    "works.releaseDateUtc",
+                    "works.title",
                     "estimatedCompletionTime",
                     "indexer",
                     "language",
@@ -302,13 +302,13 @@ namespace Ocularr.Api.V1.Queue
                     return q => q.Series?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
-                case "chapter":
+                case "work":
                     return q => q.Works.FirstOrDefault();
-                case "chapter.releaseDateUtc":
-                case "chapters.releaseDateUtc":
+                case "work.releaseDateUtc":
+                case "works.releaseDateUtc":
                     return q => q.Works.FirstOrDefault()?.ReleaseDateUtc ?? DateTime.MinValue;
-                case "chapter.title":
-                case "chapters.title":
+                case "work.title":
+                case "works.title":
                     return q => q.Works.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
