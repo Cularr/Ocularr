@@ -1,9 +1,9 @@
 import React from 'react';
 import Popover from 'Components/Tooltip/Popover';
 import Series from 'Series/Series';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
+import formatWorkNumber from 'Work/formatWorkNumber';
 import Work from 'Work/Work';
 import styles from './ChapterTitleCellContent.module.css';
 
@@ -47,9 +47,7 @@ export default function ChapterTitleCellContent({
             return (
               <div key={work.id} className={styles.row}>
                 <div className={styles.chapterNumber}>
-                  {isMultiVolume
-                    ? `${work.volumeNumber}x${padNumber(work.chapterNumber, 2)}`
-                    : work.chapterNumber}
+                  {formatWorkNumber(work, isMultiVolume)}
                 </div>
 
                 <ChapterTitleLink

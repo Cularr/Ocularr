@@ -23,7 +23,6 @@ import { SelectStateInputProps } from 'typings/props';
 import Queue, {
   QueueTrackedDownloadState,
   QueueTrackedDownloadStatus,
-  QueueVolume,
   StatusMessage,
 } from 'typings/Queue';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -61,7 +60,10 @@ interface QueueRowProps {
   protocol: DownloadProtocol;
   indexer?: string;
   isFullVolume: boolean;
-  volumes: QueueVolume[];
+  volumeWorkIds: number[];
+  isSplitPart: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   outputPath?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
@@ -98,7 +100,10 @@ function QueueRow(props: QueueRowProps) {
     downloadClientHasPostImportCategory,
     estimatedCompletionTime,
     isFullVolume,
-    volumes,
+    volumeWorkIds,
+    isSplitPart,
+    splitPart,
+    splitTotal,
     added,
     timeLeft,
     size,
@@ -228,7 +233,9 @@ function QueueRow(props: QueueRowProps) {
               <WorkCellContent
                 works={works}
                 isFullVolume={isFullVolume}
-                volumeNumbers={volumes.map((s) => s.volumeNumber)}
+                isSplitPart={isSplitPart}
+                splitPart={splitPart}
+                splitTotal={splitTotal}
                 series={series}
               />
             </TableRowCell>
@@ -240,7 +247,7 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <ChapterTitleCellContent
                 works={works}
-                isMultiVolume={volumes.length > 1}
+                isMultiVolume={volumeWorkIds.length > 1}
                 series={series}
               />
             </TableRowCell>

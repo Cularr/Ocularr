@@ -1,5 +1,6 @@
 import React from 'react';
 import Series from 'Series/Series';
+import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
 import Work from 'Work/Work';
@@ -7,70 +8,89 @@ import Work from 'Work/Work';
 interface WorkCellContentProps {
   works: Work[];
   isFullVolume: boolean;
-  volumeNumbers: number[];
+  isSplitPart: boolean;
+  splitPart?: number;
+  splitTotal?: number;
   series?: Series;
 }
 
 export default function WorkCellContent({
   works,
   isFullVolume,
-  volumeNumbers,
+  isSplitPart,
+  splitPart,
+  splitTotal,
   series,
 }: WorkCellContentProps) {
   if (works.length === 0) {
     return '-';
   }
 
-  if (isFullVolume && volumeNumbers.length) {
+  const volumeNumbers = works
+    .filter((work) => work.kind === 'volume')
+    .map((work) => work.volumeNumber ?? work.number)
+    .filter((n): n is number => n != null)
+    .sort((a, b) => a - b);
+
+  if (
+    isFullVolume &&
+    volumeNumbers.length > 1 &&
+    volumeNumbers.length === works.length
+  ) {
     return formatVolumeNumbers(volumeNumbers);
   }
+
+  const splitPartText =
+    isSplitPart && splitPart
+      ? ` (${translate('SplitPart')} ${
+          splitTotal ? `${splitPart}/${splitTotal}` : splitPart
+        })`
+      : '';
 
   if (works.length === 1) {
     const work = works[0];
 
     return (
-      <VolumeChapterNumber
-        volumeNumber={work.volumeNumber}
-        chapterNumber={work.chapterNumber}
-        absoluteChapterNumber={work.absoluteChapterNumber}
-        ordering={series?.ordering}
-        alternateTitles={series?.alternateTitles}
-        sceneVolumeNumber={work.sceneVolumeNumber}
-        sceneChapterNumber={work.sceneChapterNumber}
-        sceneAbsoluteChapterNumber={work.sceneAbsoluteChapterNumber}
-        unverifiedSceneNumbering={work.unverifiedSceneNumbering}
-      />
+      <>
+        <VolumeChapterNumber
+          kind={work.kind}
+          volumeNumber={work.volumeNumber}
+          number={work.number}
+          numberLabel={work.numberLabel}
+          absoluteNumber={work.absoluteNumber}
+          releaseDate={work.releaseDate}
+          ordering={series?.ordering}
+        />
+        {splitPartText}
+      </>
     );
   }
 
-  const firstChapter = works[0];
+  const firstWork = works[0];
   const lastWork = works[works.length - 1];
 
   return (
     <>
       <VolumeChapterNumber
-        volumeNumber={firstChapter.volumeNumber}
-        chapterNumber={firstChapter.chapterNumber}
-        absoluteChapterNumber={firstChapter.absoluteChapterNumber}
+        kind={firstWork.kind}
+        volumeNumber={firstWork.volumeNumber}
+        number={firstWork.number}
+        numberLabel={firstWork.numberLabel}
+        absoluteNumber={firstWork.absoluteNumber}
+        releaseDate={firstWork.releaseDate}
         ordering={series?.ordering}
-        alternateTitles={series?.alternateTitles}
-        sceneVolumeNumber={firstChapter.sceneVolumeNumber}
-        sceneChapterNumber={firstChapter.sceneChapterNumber}
-        sceneAbsoluteChapterNumber={firstChapter.sceneAbsoluteChapterNumber}
-        unverifiedSceneNumbering={firstChapter.unverifiedSceneNumbering}
       />
       {' - '}
       <VolumeChapterNumber
+        kind={lastWork.kind}
         volumeNumber={lastWork.volumeNumber}
-        chapterNumber={lastWork.chapterNumber}
-        absoluteChapterNumber={lastWork.absoluteChapterNumber}
+        number={lastWork.number}
+        numberLabel={lastWork.numberLabel}
+        absoluteNumber={lastWork.absoluteNumber}
+        releaseDate={lastWork.releaseDate}
         ordering={series?.ordering}
-        alternateTitles={series?.alternateTitles}
-        sceneVolumeNumber={lastWork.sceneVolumeNumber}
-        sceneChapterNumber={lastWork.sceneChapterNumber}
-        sceneAbsoluteChapterNumber={lastWork.sceneAbsoluteChapterNumber}
-        unverifiedSceneNumbering={lastWork.unverifiedSceneNumbering}
       />
+      {splitPartText}
     </>
   );
 }

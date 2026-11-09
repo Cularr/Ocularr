@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import ReactDOM from 'react-dom';
 import { useLocation } from 'react-router';
+import QueueStatus from 'Activity/Queue/Status/QueueStatus';
 import {
   setIsSidebarVisible,
   useAppDimension,
@@ -81,6 +82,12 @@ const GROUPS: SidebarGroup[] = [
   {
     label: () => translate('Activity'),
     items: [
+      {
+        iconName: icons.DOWNLOAD,
+        title: () => translate('Queue'),
+        to: '/activity/queue',
+        statusComponent: QueueStatus,
+      },
       {
         iconName: icons.BLOCKLIST,
         title: () => translate('Blocklist'),
