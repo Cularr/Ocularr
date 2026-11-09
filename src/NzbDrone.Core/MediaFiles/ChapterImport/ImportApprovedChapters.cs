@@ -166,7 +166,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     {
                         var grabHistory = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
                             .OrderByDescending(h => h.Date)
-                            .FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed);
+                            .FirstOrDefault(h => h.EventType == WorkHistoryEventType.Grabbed);
 
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {

@@ -19,7 +19,7 @@ namespace NzbDrone.Core.CustomFormats
         List<CustomFormat> ParseCustomFormat(WorkFile workFile, Series series);
         List<CustomFormat> ParseCustomFormat(WorkFile workFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
-        List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series);
+        List<CustomFormat> ParseCustomFormat(WorkHistory history, Series series);
         List<CustomFormat> ParseCustomFormat(LocalWork localWork, string fileName);
     }
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(ChapterHistory history, Series series)
+        public List<CustomFormat> ParseCustomFormat(WorkHistory history, Series series)
         {
             var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
 

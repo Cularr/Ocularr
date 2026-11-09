@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [Test]
         public void should_match_colored_history_and_blocklist()
         {
-            var history = new ChapterHistory
+            var history = new WorkHistory
             {
                 SourceTitle = "Chainsaw Man - Digital Colored Comics v01 (2022) (Colored Council)",
                 Quality = new QualityModel(Quality.DigitalHQ),

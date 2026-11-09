@@ -52,11 +52,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 var mostRecent = subject.ParsedWorkInfo.SplitPartNumber == null
                     ? _historyService.MostRecentForWork(chapter.Id)
                     : _historyService.FindByWorkId(chapter.Id)
-                                     .Where(h => h.EventType != ChapterHistoryEventType.WorkFileRetagged)
+                                     .Where(h => h.EventType != WorkHistoryEventType.WorkFileRetagged)
                                      .Where(h => h.SourceTitle == null || !subject.ParsedWorkInfo.IsOtherSplitPart(Parser.Parser.ParseTitle(h.SourceTitle)))
                                      .MaxBy(h => h.Date);
 
-                if (mostRecent != null && mostRecent.EventType == ChapterHistoryEventType.Grabbed)
+                if (mostRecent != null && mostRecent.EventType == WorkHistoryEventType.Grabbed)
                 {
                     var recent = mostRecent.Date.After(DateTime.UtcNow.AddHours(-12));
 

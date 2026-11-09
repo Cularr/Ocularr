@@ -115,14 +115,13 @@ function HistoryRow(props: HistoryRowProps) {
           return (
             <TableRowCell key={name}>
               <VolumeChapterNumber
+                kind={work.kind}
                 volumeNumber={work.volumeNumber}
-                chapterNumber={work.chapterNumber}
-                absoluteChapterNumber={work.absoluteChapterNumber}
+                number={work.number}
+                numberLabel={work.numberLabel}
+                absoluteNumber={work.absoluteNumber}
+                releaseDate={work.releaseDate}
                 ordering={series.ordering}
-                alternateTitles={series.alternateTitles}
-                sceneVolumeNumber={work.sceneVolumeNumber}
-                sceneChapterNumber={work.sceneChapterNumber}
-                sceneAbsoluteChapterNumber={work.sceneAbsoluteChapterNumber}
               />
             </TableRowCell>
           );

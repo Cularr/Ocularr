@@ -9,93 +9,93 @@ using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.History
 {
-    public interface IHistoryRepository : IBasicRepository<ChapterHistory>
+    public interface IHistoryRepository : IBasicRepository<WorkHistory>
     {
-        ChapterHistory MostRecentForWork(int workId);
-        List<ChapterHistory> FindByWorkId(int workId);
-        List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId);
-        ChapterHistory MostRecentForDownloadId(string downloadId);
-        List<ChapterHistory> FindByDownloadId(string downloadId);
-        List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
+        WorkHistory MostRecentForWork(int workId);
+        List<WorkHistory> FindByWorkId(int workId);
+        List<ImportedGrab> FindImportedGrabs(int workId);
+        WorkHistory MostRecentForDownloadId(string downloadId);
+        List<WorkHistory> FindByDownloadId(string downloadId);
+        List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType);
+        List<WorkHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
         void DeleteForSeries(List<int> seriesIds);
-        List<ChapterHistory> Since(DateTime date, ChapterHistoryEventType? eventType);
-        PagingSpec<ChapterHistory> GetPaged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities);
+        List<WorkHistory> Since(DateTime date, WorkHistoryEventType? eventType);
+        PagingSpec<WorkHistory> GetPaged(PagingSpec<WorkHistory> pagingSpec, int[] languages, int[] qualities);
     }
 
-    public class HistoryRepository : BasicRepository<ChapterHistory>, IHistoryRepository
+    public class HistoryRepository : BasicRepository<WorkHistory>, IHistoryRepository
     {
         public HistoryRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
-        public ChapterHistory MostRecentForWork(int workId)
+        public WorkHistory MostRecentForWork(int workId)
         {
-            return Query(h => h.WorkId == workId && h.EventType != ChapterHistoryEventType.WorkFileRetagged).MaxBy(h => h.Date);
+            return Query(h => h.WorkId == workId && h.EventType != WorkHistoryEventType.WorkFileRetagged).MaxBy(h => h.Date);
         }
 
-        public List<ChapterHistory> FindByWorkId(int workId)
+        public List<WorkHistory> FindByWorkId(int workId)
         {
             return Query(h => h.WorkId == workId)
                         .OrderByDescending(h => h.Date)
                         .ToList();
         }
 
-        public List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId)
+        public List<ImportedGrab> FindImportedGrabs(int workId)
         {
-            var table = TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory));
+            var table = TableMapping.Mapper.TableNameMapping(typeof(WorkHistory));
             var sql = $"SELECT \"g\".*, \"i\".* FROM \"{table}\" AS \"g\" " +
                       $"INNER JOIN \"{table}\" AS \"i\" ON \"i\".\"Id\" = (SELECT \"n\".\"Id\" FROM \"{table}\" AS \"n\" WHERE \"n\".\"WorkId\" = \"g\".\"WorkId\" AND (\"n\".\"DownloadId\" = \"g\".\"DownloadId\" OR (\"n\".\"DownloadId\" IS NULL AND \"g\".\"DownloadId\" IS NULL)) AND \"n\".\"EventType\" = @Imported ORDER BY \"n\".\"Date\" DESC LIMIT 1) " +
                       "WHERE \"g\".\"WorkId\" = @WorkId AND \"g\".\"EventType\" = @Grabbed " +
                       "ORDER BY \"g\".\"Date\" DESC";
 
-            return _database.Query<ChapterHistory, ChapterHistory, (ChapterHistory Grabbed, ChapterHistory Imported)>(
+            return _database.Query<WorkHistory, WorkHistory, ImportedGrab>(
                 sql,
-                (grabbed, imported) => (grabbed, imported),
-                new { WorkId = workId, Grabbed = (int)ChapterHistoryEventType.Grabbed, Imported = (int)ChapterHistoryEventType.DownloadFolderImported })
+                (grabbed, imported) => new ImportedGrab(grabbed, imported),
+                new { WorkId = workId, Grabbed = (int)WorkHistoryEventType.Grabbed, Imported = (int)WorkHistoryEventType.DownloadFolderImported })
                 .ToList();
         }
 
-        public ChapterHistory MostRecentForDownloadId(string downloadId)
+        public WorkHistory MostRecentForDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId).MaxBy(h => h.Date);
         }
 
-        public List<ChapterHistory> FindByDownloadId(string downloadId)
+        public List<WorkHistory> FindByDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId);
         }
 
-        public List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType)
         {
-            var builder = Builder().Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                                   .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
-                                   .Where<ChapterHistory>(h => h.SeriesId == seriesId);
+            var builder = Builder().Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                                   .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
+                                   .Where<WorkHistory>(h => h.SeriesId == seriesId);
 
             if (eventType.HasValue)
             {
-                builder.Where<ChapterHistory>(h => h.EventType == eventType);
+                builder.Where<WorkHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
-                .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Where<ChapterHistory>(h => h.SeriesId == seriesId && h.Work.VolumeNumber == volumeNumber);
+                .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Where<WorkHistory>(h => h.SeriesId == seriesId && h.Work.VolumeNumber == volumeNumber);
 
             if (eventType.HasValue)
             {
-                builder.Where<ChapterHistory>(h => h.EventType == eventType);
+                builder.Where<WorkHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<ChapterHistory, Work>(
+            return _database.QueryJoined<WorkHistory, Work>(
                 builder,
                 (history, chapter) =>
                 {
@@ -104,29 +104,29 @@ namespace NzbDrone.Core.History
                 }).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
-                .Where<ChapterHistory>(h => h.WorkId == workId);
+                .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Where<WorkHistory>(h => h.WorkId == workId);
 
             if (eventType.HasValue)
             {
-                builder.Where<ChapterHistory>(h => h.EventType == eventType);
+                builder.Where<WorkHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<ChapterHistory> FindDownloadHistory(int idSeriesId, QualityModel quality)
+        public List<WorkHistory> FindDownloadHistory(int idSeriesId, QualityModel quality)
         {
             return Query(h =>
                  h.SeriesId == idSeriesId &&
                  h.Quality == quality &&
-                 (h.EventType == ChapterHistoryEventType.Grabbed ||
-                 h.EventType == ChapterHistoryEventType.DownloadFailed ||
-                 h.EventType == ChapterHistoryEventType.DownloadFolderImported))
+                 (h.EventType == WorkHistoryEventType.Grabbed ||
+                 h.EventType == WorkHistoryEventType.DownloadFailed ||
+                 h.EventType == WorkHistoryEventType.DownloadFolderImported))
                  .ToList();
         }
 
@@ -135,19 +135,19 @@ namespace NzbDrone.Core.History
             Delete(c => seriesIds.Contains(c.SeriesId));
         }
 
-        public List<ChapterHistory> Since(DateTime date, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> Since(DateTime date, WorkHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id)
-                .Where<ChapterHistory>(x => x.Date >= date);
+                .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Where<WorkHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
             {
-                builder.Where<ChapterHistory>(h => h.EventType == eventType);
+                builder.Where<WorkHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<ChapterHistory, Series, Work>(builder, (history, series, chapter) =>
+            return _database.QueryJoined<WorkHistory, Series, Work>(builder, (history, series, chapter) =>
             {
                 history.Series = series;
                 history.Work = chapter;
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.History
             }).OrderBy(h => h.Date).ToList();
         }
 
-        public PagingSpec<ChapterHistory> GetPaged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<WorkHistory> GetPaged(PagingSpec<WorkHistory> pagingSpec, int[] languages, int[] qualities)
         {
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "COALESCE(\"r\".\"Score\", -1)" : null;
@@ -169,8 +169,8 @@ namespace NzbDrone.Core.History
         private SqlBuilder CountBuilder(int[] languages, int[] qualities)
         {
             var builder = Builder()
-                .Join<ChapterHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<ChapterHistory, Work>((h, a) => h.WorkId == a.Id);
+                .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id);
 
             if (languages is { Length: > 0 })
             {
@@ -204,8 +204,8 @@ namespace NzbDrone.Core.History
             return builder;
         }
 
-        protected override IEnumerable<ChapterHistory> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<ChapterHistory, Series, Work>(builder, (history, series, chapter) =>
+        protected override IEnumerable<WorkHistory> PagedQuery(SqlBuilder builder) =>
+            _database.QueryJoined<WorkHistory, Series, Work>(builder, (history, series, chapter) =>
             {
                 history.Series = series;
                 history.Work = chapter;
@@ -223,10 +223,10 @@ namespace NzbDrone.Core.History
                 // - When it's the last value in the array and on different OSes
                 // - When it was converted from a single language
 
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\".\"Languages\" LIKE '[% {language},%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\".\"Languages\" LIKE '[{language}]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(WorkHistory))}\".\"Languages\" LIKE '[% {language},%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(WorkHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(WorkHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(WorkHistory))}\".\"Languages\" LIKE '[{language}]'");
             }
 
             return $"({string.Join(" OR ", clauses)})";
@@ -238,7 +238,7 @@ namespace NzbDrone.Core.History
 
             foreach (var quality in qualities)
             {
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ChapterHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(WorkHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
             }
 
             return $"({string.Join(" OR ", clauses)})";

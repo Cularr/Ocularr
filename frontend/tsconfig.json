@@ -33,7 +33,6 @@
   ],
   "exclude": [
     "node_modules",
-    "./src/Activity/History",
     "./src/AddSeries",
     "./src/Calendar",
     "./src/Parse",

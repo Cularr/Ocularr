@@ -63,9 +63,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 return;
             }
 
-            var grabbedHistories = Builder<ChapterHistory>.CreateListOfSize(chapters.Length)
+            var grabbedHistories = Builder<WorkHistory>.CreateListOfSize(chapters.Length)
                 .All()
-                .With(h => h.EventType == ChapterHistoryEventType.Grabbed)
+                .With(h => h.EventType == WorkHistoryEventType.Grabbed)
                 .BuildList();
 
             for (var i = 0; i < grabbedHistories.Count; i++)

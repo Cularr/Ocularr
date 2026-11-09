@@ -25,7 +25,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             }
 
             var grabbedHistories = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
-                .Where(h => h.EventType == ChapterHistoryEventType.Grabbed)
+                .Where(h => h.EventType == WorkHistoryEventType.Grabbed)
                 .ToList();
 
             if (grabbedHistories.Empty())

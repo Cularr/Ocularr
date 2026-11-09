@@ -8,7 +8,7 @@ using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.History
 {
-    public class ChapterHistory : ModelBase
+    public class WorkHistory : ModelBase
     {
         public const string DOWNLOAD_CLIENT = "downloadClient";
         public const string SERIES_MATCH_TYPE = "seriesMatchType";
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.History
         public const string SIZE = "size";
         public const string INDEXER = "indexer";
 
-        public ChapterHistory()
+        public WorkHistory()
         {
             Data = new Dictionary<string, string>();
         }
@@ -29,13 +29,13 @@ namespace NzbDrone.Core.History
         public DateTime Date { get; set; }
         public Work Work { get; set; }
         public Series Series { get; set; }
-        public ChapterHistoryEventType EventType { get; set; }
+        public WorkHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
         public List<Language> Languages { get; set; }
         public string DownloadId { get; set; }
     }
 
-    public enum ChapterHistoryEventType
+    public enum WorkHistoryEventType
     {
         Unknown = 0,
         Grabbed = 1,

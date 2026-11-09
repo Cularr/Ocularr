@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
     {
         private List<Work> _chapters;
         private TrackedDownload _trackedDownload;
-        private List<ChapterHistory> _historyItems;
+        private List<WorkHistory> _historyItems;
 
         [SetUp]
         public void Setup()
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                                        .With(t => t.DownloadItem = downloadItem)
                                                        .Build();
 
-            _historyItems = new List<ChapterHistory>();
+            _historyItems = new List<WorkHistory>();
         }
 
         public void GivenChapters(int count)
@@ -49,12 +49,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                             .BuildList());
         }
 
-        public void GivenHistoryForChapter(Work chapter, params ChapterHistoryEventType[] eventTypes)
+        public void GivenHistoryForChapter(Work chapter, params WorkHistoryEventType[] eventTypes)
         {
             foreach (var eventType in eventTypes)
             {
                 _historyItems.Add(
-                    Builder<ChapterHistory>.CreateNew()
+                    Builder<WorkHistory>.CreateNew()
                                             .With(h => h.WorkId = chapter.Id)
                                             .With(h => h.EventType = eventType)
                                             .Build());
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenChapters(1);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -88,8 +88,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenChapters(2);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.Grabbed);
-            GivenHistoryForChapter(_chapters[1], ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[1], WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -101,8 +101,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenChapters(2);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
-            GivenHistoryForChapter(_chapters[1], ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.DownloadFolderImported, WorkHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[1], WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenChapters(1);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.DownloadFolderImported, WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -126,8 +126,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenChapters(2);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
-            GivenHistoryForChapter(_chapters[1], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.DownloadFolderImported, WorkHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[1], WorkHistoryEventType.DownloadFolderImported, WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
                   .Returns(seriesWorks);
 
-            GivenHistoryForChapter(_chapters[0], ChapterHistoryEventType.DownloadFolderImported, ChapterHistoryEventType.Grabbed);
+            GivenHistoryForChapter(_chapters[0], WorkHistoryEventType.DownloadFolderImported, WorkHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()

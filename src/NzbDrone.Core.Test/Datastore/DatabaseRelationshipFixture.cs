@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.Datastore
         {
             var quality = new QualityModel { Quality = Quality.HybridMQ, Revision = new Revision(version: 2) };
 
-            var history = Builder<ChapterHistory>.CreateNew()
+            var history = Builder<WorkHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = quality)
@@ -81,14 +81,14 @@ namespace NzbDrone.Core.Test.Datastore
 
             Db.Insert(history);
 
-            var loadedQuality = Db.Single<ChapterHistory>().Quality;
+            var loadedQuality = Db.Single<WorkHistory>().Quality;
             loadedQuality.Should().Be(quality);
         }
 
         [Test]
         public void embedded_list_of_document_with_json()
         {
-            var history = Builder<ChapterHistory>.CreateListOfSize(2)
+            var history = Builder<WorkHistory>.CreateListOfSize(2)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.Datastore
 
             Db.InsertMany(history);
 
-            var returnedHistory = Db.All<ChapterHistory>();
+            var returnedHistory = Db.All<WorkHistory>();
 
             returnedHistory[0].Quality.Quality.Should().Be(Quality.ScanHQ);
         }

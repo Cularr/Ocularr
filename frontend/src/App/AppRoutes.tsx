@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
+import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
@@ -68,7 +69,7 @@ export function appRouteElements() {
         Activity
       */}
 
-      <Route path="/activity/history" element={<NotAvailable />} />
+      <Route path="/activity/history" element={<History />} />
 
       <Route path="/activity/queue" element={<Queue />} />
 

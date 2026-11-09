@@ -75,10 +75,10 @@ namespace NzbDrone.Core.Test.HistoryTests
             Subject.Handle(new ChapterImportedEvent(localWork, workFile, new List<DeletedWorkFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<ChapterHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localWork.Path))));
+                .Verify(v => v.Insert(It.Is<WorkHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localWork.Path))));
         }
 
-        private List<ChapterHistory> GivenRetagged(Dictionary<string, Tuple<string, string>> diff)
+        private List<WorkHistory> GivenRetagged(Dictionary<string, Tuple<string, string>> diff)
         {
             var series = Builder<Series>.CreateNew().With(s => s.Id = 3).With(s => s.Path = @"C:\Comics\Series".AsOsAgnostic()).Build();
             var works = Builder<Work>.CreateListOfSize(2).Build().ToList();
@@ -91,10 +91,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                                             .With(f => f.Works = works)
                                             .Build();
 
-            var inserted = new List<ChapterHistory>();
+            var inserted = new List<WorkHistory>();
             Mocker.GetMock<IHistoryRepository>()
-                  .Setup(s => s.Insert(It.IsAny<ChapterHistory>()))
-                  .Callback<ChapterHistory>(inserted.Add);
+                  .Setup(s => s.Insert(It.IsAny<WorkHistory>()))
+                  .Callback<WorkHistory>(inserted.Add);
 
             Subject.Handle(new WorkFileRetaggedEvent(series, workFile, diff, true));
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             inserted.Should().HaveCount(2);
             inserted.Select(h => h.WorkId).Should().BeEquivalentTo(new[] { 1, 2 });
-            inserted.Should().OnlyContain(h => h.EventType == ChapterHistoryEventType.WorkFileRetagged &&
+            inserted.Should().OnlyContain(h => h.EventType == WorkHistoryEventType.WorkFileRetagged &&
                                                h.SeriesId == 3 &&
                                                h.SourceTitle == Path.Combine(@"C:\Comics\Series".AsOsAgnostic(), "Series v01.cbz") &&
                                                h.Quality.Quality == Quality.RetailMQ &&

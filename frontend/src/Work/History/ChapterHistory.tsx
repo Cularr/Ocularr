@@ -1,5 +1,5 @@
 import React from 'react';
-import useChapterHistory from 'Activity/History/useChapterHistory';
+import useWorkHistory from 'Activity/History/useWorkHistory';
 import Alert from 'Components/Alert';
 import Icon from 'Components/Icon';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
@@ -63,7 +63,7 @@ interface ChapterHistoryProps {
 }
 
 function ChapterHistory({ workId }: ChapterHistoryProps) {
-  const { data, isFetching, isFetched, error } = useChapterHistory(workId);
+  const { data, isFetching, isFetched, error } = useWorkHistory(workId);
 
   const hasItems = !!data.length;
 

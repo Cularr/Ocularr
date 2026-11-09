@@ -27,9 +27,9 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
-                .Returns(new List<ChapterHistory>()
+                .Returns(new List<WorkHistory>()
                 {
-                 new ChapterHistory()
+                 new WorkHistory()
                 {
                      DownloadId = "35238",
                      SourceTitle = "Comic Series Vol.01",
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Works = new List<Work> { new Work { Id = 4 } },
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -90,18 +90,18 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_set_indexer()
         {
-            var chapterHistory = new ChapterHistory()
+            var chapterHistory = new WorkHistory()
             {
                 DownloadId = "35238",
                 SourceTitle = "Comic Series Vol.01",
                 SeriesId = 5,
                 WorkId = 4,
-                EventType = ChapterHistoryEventType.Grabbed,
+                EventType = WorkHistoryEventType.Grabbed,
             };
             chapterHistory.Data.Add("indexer", "MyIndexer (Prowlarr)");
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
-                .Returns(new List<ChapterHistory>()
+                .Returns(new List<WorkHistory>()
                 {
                     chapterHistory
                 });
@@ -117,12 +117,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 .Returns(indexerDefinition);
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.All())
-                .Returns(new List<IndexerDefinition>() { indexerDefinition });
+                .Returns([indexerDefinition]);
 
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Works = new List<Work> { new Work { Id = 4 } },
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
@@ -166,20 +166,20 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Works = new List<Work> { new Work { Id = 4 } },
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumbers = [0],
-                    ChapterNumbers = new decimal[] { 1 }
+                    ChapterNumbers = [1]
                 },
             };
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
-                .Returns(new List<ChapterHistory>()
+                .Returns(new List<WorkHistory>()
                 {
-                 new ChapterHistory()
+                 new WorkHistory()
                 {
                      DownloadId = "35238",
                      SourceTitle = "Comic Series Special",
@@ -241,9 +241,9 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
-                .Returns(new List<ChapterHistory>()
+                .Returns(new List<WorkHistory>()
                 {
-                 new ChapterHistory()
+                 new WorkHistory()
                 {
                      DownloadId = "35238",
                      SourceTitle = "Comic Series Special",
@@ -323,7 +323,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<ChapterHistory>());
+                  .Returns(new List<WorkHistory>());
 
             var client = new DownloadClientDefinition()
             {
@@ -366,12 +366,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Works = new List<Work> { new Work { Id = 4 } },
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumbers = [1],
-                    ChapterNumbers = new decimal[] { 1 }
+                    ChapterNumbers = [1]
                 },
             };
 
@@ -381,7 +381,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<ChapterHistory>());
+                  .Returns([]);
 
             var client = new DownloadClientDefinition()
             {
@@ -424,12 +424,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Series = new Series() { Id = 5 },
-                Works = new List<Work> { new Work { Id = 4 } },
+                Works = [new Work { Id = 4 }],
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     SeriesTitle = "Comic Series",
                     VolumeNumbers = [1],
-                    ChapterNumbers = new decimal[] { 1 }
+                    ChapterNumbers = [1]
                 },
             };
 
@@ -439,7 +439,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<ChapterHistory>());
+                  .Returns([]);
 
             var client = new DownloadClientDefinition()
             {
@@ -467,7 +467,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), null, null))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new SeriesDeletedEvent(new List<Series> { remoteWork.Series }, true, true));
+            Subject.Handle(new SeriesDeletedEvent([remoteWork.Series], true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);

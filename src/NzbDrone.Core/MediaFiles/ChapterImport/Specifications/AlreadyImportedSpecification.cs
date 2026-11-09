@@ -41,9 +41,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 var chapterHistory = _historyService.FindByWorkId(chapter.Id);
                 var lastImported = chapterHistory.FirstOrDefault(h =>
                     h.DownloadId == downloadClientItem.DownloadId &&
-                    h.EventType == ChapterHistoryEventType.DownloadFolderImported);
+                    h.EventType == WorkHistoryEventType.DownloadFolderImported);
                 var lastGrabbed = chapterHistory.FirstOrDefault(h =>
-                    h.DownloadId == downloadClientItem.DownloadId && h.EventType == ChapterHistoryEventType.Grabbed);
+                    h.DownloadId == downloadClientItem.DownloadId && h.EventType == WorkHistoryEventType.Grabbed);
 
                 if (lastImported == null)
                 {

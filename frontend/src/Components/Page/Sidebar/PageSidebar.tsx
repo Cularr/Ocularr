@@ -89,6 +89,11 @@ const GROUPS: SidebarGroup[] = [
         statusComponent: QueueStatus,
       },
       {
+        iconName: icons.HISTORY,
+        title: () => translate('History'),
+        to: '/activity/history',
+      },
+      {
         iconName: icons.BLOCKLIST,
         title: () => translate('Blocklist'),
         to: '/activity/blocklist',

@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Qualities
             InsertHistory(seriesB.Id, chapterB1.Id, Quality.ScanMQ);
             InsertHistory(seriesB.Id, chapterB2.Id, Quality.HybridHQ);
 
-            var spec = new PagingSpec<ChapterHistory>
+            var spec = new PagingSpec<WorkHistory>
             {
                 Page = 1,
                 PageSize = 10,
@@ -201,14 +201,14 @@ namespace NzbDrone.Core.Test.Qualities
 
         private void InsertHistory(int seriesId, int chapterId, Quality quality)
         {
-            Mocker.Resolve<IHistoryRepository>().Insert(new ChapterHistory
+            Mocker.Resolve<IHistoryRepository>().Insert(new WorkHistory
             {
                 SeriesId = seriesId,
                 WorkId = chapterId,
                 SourceTitle = "test",
                 Date = DateTime.UtcNow,
                 Quality = new QualityModel(quality),
-                EventType = ChapterHistoryEventType.Grabbed,
+                EventType = WorkHistoryEventType.Grabbed,
                 Languages = new List<Language> { Language.English }
             });
         }

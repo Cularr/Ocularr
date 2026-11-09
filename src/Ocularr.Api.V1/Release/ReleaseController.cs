@@ -263,7 +263,7 @@ public class ReleaseController : RestController<ReleaseResource>
         var decisions = _downloadDecisionMaker.GetRssDecision(reports);
         var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
-        return MapDecisions(prioritizedDecisions, new List<ChapterHistory>());
+        return MapDecisions(prioritizedDecisions, new List<WorkHistory>());
     }
 
     private string GetCacheKey(ReleaseResource resource)
@@ -276,7 +276,7 @@ public class ReleaseController : RestController<ReleaseResource>
         return string.Concat(resource.IndexerId, "_", resource.Guid);
     }
 
-    private List<ReleaseResource> MapDecisions(IEnumerable<DownloadDecision> decisions, List<ChapterHistory> history)
+    private List<ReleaseResource> MapDecisions(IEnumerable<DownloadDecision> decisions, List<WorkHistory> history)
     {
         var result = new List<ReleaseResource>();
 
@@ -293,9 +293,9 @@ public class ReleaseController : RestController<ReleaseResource>
         return result;
     }
 
-    private ReleaseHistoryResource? AddHistory(ReleaseInfo release, List<ChapterHistory> history)
+    private ReleaseHistoryResource? AddHistory(ReleaseInfo release, List<WorkHistory> history)
     {
-        var grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
+        var grabbed = history.FirstOrDefault(h => h.EventType == WorkHistoryEventType.Grabbed &&
                                                   ((h.Data.TryGetValue("guid", out var guid) && guid == release.Guid) ||
                                                    (h.Data.TryGetValue("nzbInfoUrl", out var infoUrl) && infoUrl.IsNotNullOrWhiteSpace() && infoUrl.Equals(release.InfoUrl, StringComparison.Ordinal))));
 
@@ -308,14 +308,14 @@ public class ReleaseController : RestController<ReleaseResource>
 
             if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
             {
-                grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
+                grabbed = history.FirstOrDefault(h => h.EventType == WorkHistoryEventType.Grabbed &&
                                                       ReleaseComparer.SameTorrent(new ReleaseComparerModel(h),
                                                           torrentInfo));
             }
 
             if (grabbed == null)
             {
-                grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
+                grabbed = history.FirstOrDefault(h => h.EventType == WorkHistoryEventType.Grabbed &&
                                                       h.SourceTitle == release.Title &&
                                                       DownloadProtocol.TryParse(h.Data.GetValueOrDefault("protocol"), out var protocol) &&
                                                       protocol == DownloadProtocol.Torrent &&
@@ -325,7 +325,7 @@ public class ReleaseController : RestController<ReleaseResource>
         }
         else if (grabbed == null)
         {
-            grabbed = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.Grabbed &&
+            grabbed = history.FirstOrDefault(h => h.EventType == WorkHistoryEventType.Grabbed &&
                                                   ReleaseComparer.SameNzb(new ReleaseComparerModel(h),
                                                       release));
         }
@@ -337,7 +337,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 Grabbed = grabbed.Date,
             };
 
-            var failedHistory = history.FirstOrDefault(h => h.EventType == ChapterHistoryEventType.DownloadFailed &&
+            var failedHistory = history.FirstOrDefault(h => h.EventType == WorkHistoryEventType.DownloadFailed &&
                                                             h.DownloadId == grabbed.DownloadId);
 
             if (failedHistory != null)

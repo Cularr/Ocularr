@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Download
 
             if (downloadId.IsNullOrWhiteSpace())
             {
-                if (history.EventType == ChapterHistoryEventType.Grabbed)
+                if (history.EventType == WorkHistoryEventType.Grabbed)
                 {
                     PublishDownloadFailedEvent(history, new List<int> { history.WorkId }, message, source, skipRedownload: skipRedownload);
                     return;
@@ -49,10 +49,10 @@ namespace NzbDrone.Core.Download
                 throw new InvalidOperationException("Unable to mark download as failed, history item was not grabbed and has no download ID");
             }
 
-            var grabbedHistory = new List<ChapterHistory>();
+            var grabbedHistory = new List<WorkHistory>();
 
             // If the history item is a grabbed item (it should be, at least from the UI) add it as the first history item
-            if (history.EventType == ChapterHistoryEventType.Grabbed)
+            if (history.EventType == WorkHistoryEventType.Grabbed)
             {
                 grabbedHistory.Add(history);
             }
@@ -135,9 +135,9 @@ namespace NzbDrone.Core.Download
             PublishDownloadFailedEvent(grabbedItems.First(), GetWorkIds(grabbedItems), failure, $"{BuildInfo.AppName} Failed Download Handling", trackedDownload);
         }
 
-        private void PublishDownloadFailedEvent(ChapterHistory historyItem, List<int> workIds, string message, string source, TrackedDownload trackedDownload = null, bool skipRedownload = false)
+        private void PublishDownloadFailedEvent(WorkHistory historyItem, List<int> workIds, string message, string source, TrackedDownload trackedDownload = null, bool skipRedownload = false)
         {
-            Enum.TryParse(historyItem.Data.GetValueOrDefault(ChapterHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
+            Enum.TryParse(historyItem.Data.GetValueOrDefault(WorkHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
 
             var downloadFailedEvent = new DownloadFailedEvent
             {
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Download
                 WorkIds = workIds,
                 Quality = historyItem.Quality,
                 SourceTitle = historyItem.SourceTitle,
-                DownloadClient = historyItem.Data.GetValueOrDefault(ChapterHistory.DOWNLOAD_CLIENT),
+                DownloadClient = historyItem.Data.GetValueOrDefault(WorkHistory.DOWNLOAD_CLIENT),
                 DownloadId = historyItem.DownloadId,
                 Message = message,
                 Source = source,
@@ -159,15 +159,15 @@ namespace NzbDrone.Core.Download
             _eventAggregator.PublishEvent(downloadFailedEvent);
         }
 
-        private List<int> GetWorkIds(List<ChapterHistory> historyItems)
+        private List<int> GetWorkIds(List<WorkHistory> historyItems)
         {
             return historyItems.Select(h => h.WorkId).Distinct().ToList();
         }
 
-        private List<ChapterHistory> GetGrabbedHistory(string downloadId)
+        private List<WorkHistory> GetGrabbedHistory(string downloadId)
         {
             // Sort by date so items are always in the same order
-            return _historyService.Find(downloadId, ChapterHistoryEventType.Grabbed)
+            return _historyService.Find(downloadId, WorkHistoryEventType.Grabbed)
                 .OrderByDescending(h => h.Date)
                 .ToList();
         }

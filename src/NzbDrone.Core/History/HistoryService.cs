@@ -18,19 +18,19 @@ namespace NzbDrone.Core.History
 {
     public interface IHistoryService
     {
-        PagingSpec<ChapterHistory> Paged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities);
-        ChapterHistory MostRecentForWork(int workId);
-        List<ChapterHistory> FindByWorkId(int workId);
-        List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId);
-        ChapterHistory MostRecentForDownloadId(string downloadId);
-        ChapterHistory Get(int historyId);
-        List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType);
-        List<ChapterHistory> Find(string downloadId, ChapterHistoryEventType eventType);
-        List<ChapterHistory> FindByDownloadId(string downloadId);
+        PagingSpec<WorkHistory> Paged(PagingSpec<WorkHistory> pagingSpec, int[] languages, int[] qualities);
+        WorkHistory MostRecentForWork(int workId);
+        List<WorkHistory> FindByWorkId(int workId);
+        List<ImportedGrab> FindImportedGrabs(int workId);
+        WorkHistory MostRecentForDownloadId(string downloadId);
+        WorkHistory Get(int historyId);
+        List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType);
+        List<WorkHistory> Find(string downloadId, WorkHistoryEventType eventType);
+        List<WorkHistory> FindByDownloadId(string downloadId);
         string FindDownloadId(ChapterImportedEvent trackedDownload);
-        List<ChapterHistory> Since(DateTime date, ChapterHistoryEventType? eventType);
+        List<WorkHistory> Since(DateTime date, WorkHistoryEventType? eventType);
     }
 
     public class HistoryService : IHistoryService,
@@ -54,57 +54,57 @@ namespace NzbDrone.Core.History
             _logger = logger;
         }
 
-        public PagingSpec<ChapterHistory> Paged(PagingSpec<ChapterHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<WorkHistory> Paged(PagingSpec<WorkHistory> pagingSpec, int[] languages, int[] qualities)
         {
             return _historyRepository.GetPaged(pagingSpec, languages, qualities);
         }
 
-        public ChapterHistory MostRecentForWork(int workId)
+        public WorkHistory MostRecentForWork(int workId)
         {
             return _historyRepository.MostRecentForWork(workId);
         }
 
-        public List<ChapterHistory> FindByWorkId(int workId)
+        public List<WorkHistory> FindByWorkId(int workId)
         {
             return _historyRepository.FindByWorkId(workId);
         }
 
-        public List<(ChapterHistory Grabbed, ChapterHistory Imported)> FindImportedGrabs(int workId)
+        public List<ImportedGrab> FindImportedGrabs(int workId)
         {
             return _historyRepository.FindImportedGrabs(workId);
         }
 
-        public ChapterHistory MostRecentForDownloadId(string downloadId)
+        public WorkHistory MostRecentForDownloadId(string downloadId)
         {
             return _historyRepository.MostRecentForDownloadId(downloadId);
         }
 
-        public ChapterHistory Get(int historyId)
+        public WorkHistory Get(int historyId)
         {
             return _historyRepository.Get(historyId);
         }
 
-        public List<ChapterHistory> GetBySeries(int seriesId, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType)
         {
             return _historyRepository.GetBySeries(seriesId, eventType);
         }
 
-        public List<ChapterHistory> GetByVolume(int seriesId, int volumeNumber, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType)
         {
             return _historyRepository.GetByVolume(seriesId, volumeNumber, eventType);
         }
 
-        public List<ChapterHistory> GetByWork(int workId, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType)
         {
             return _historyRepository.GetByWork(workId, eventType);
         }
 
-        public List<ChapterHistory> Find(string downloadId, ChapterHistoryEventType eventType)
+        public List<WorkHistory> Find(string downloadId, WorkHistoryEventType eventType)
         {
             return _historyRepository.FindByDownloadId(downloadId).Where(c => c.EventType == eventType).ToList();
         }
 
-        public List<ChapterHistory> FindByDownloadId(string downloadId)
+        public List<WorkHistory> FindByDownloadId(string downloadId)
         {
             return _historyRepository.FindByDownloadId(downloadId);
         }
@@ -121,10 +121,10 @@ namespace NzbDrone.Core.History
             var chaptersHistory = allHistory.Where(h => workIds.Contains(h.WorkId)).ToList();
 
             var processedDownloadId = chaptersHistory
-                .Where(c => c.EventType != ChapterHistoryEventType.Grabbed && c.DownloadId != null)
+                .Where(c => c.EventType != WorkHistoryEventType.Grabbed && c.DownloadId != null)
                 .Select(c => c.DownloadId);
 
-            var stillDownloading = chaptersHistory.Where(c => c.EventType == ChapterHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
+            var stillDownloading = chaptersHistory.Where(c => c.EventType == WorkHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
 
             string downloadId = null;
 
@@ -157,9 +157,9 @@ namespace NzbDrone.Core.History
         {
             foreach (var chapter in message.Chapter.Works)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.Grabbed,
+                    EventType = WorkHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
                     Quality = message.Chapter.ParsedWorkInfo.Quality,
                     SourceTitle = message.Chapter.Release.Title,
@@ -219,9 +219,9 @@ namespace NzbDrone.Core.History
 
             foreach (var chapter in message.ChapterInfo.Works)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.DownloadFolderImported,
+                    EventType = WorkHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
                     Quality = message.ChapterInfo.Quality,
                     SourceTitle = message.ImportedChapter.SceneName ?? Path.GetFileNameWithoutExtension(message.ChapterInfo.Path),
@@ -250,9 +250,9 @@ namespace NzbDrone.Core.History
         {
             foreach (var workId in message.WorkIds)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.DownloadFailed,
+                    EventType = WorkHistoryEventType.DownloadFailed,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
@@ -266,9 +266,9 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
                 history.Data.Add("Source", message.Source);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedWorkInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(ChapterHistory.RELEASE_GROUP));
-                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(ChapterHistory.SIZE));
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer ?? message.Data.GetValueOrDefault(ChapterHistory.INDEXER));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedWorkInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(WorkHistory.RELEASE_GROUP));
+                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(WorkHistory.SIZE));
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer ?? message.Data.GetValueOrDefault(WorkHistory.INDEXER));
 
                 _historyRepository.Insert(history);
             }
@@ -289,9 +289,9 @@ namespace NzbDrone.Core.History
 
             foreach (var chapter in message.WorkFile.Works.Value)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.WorkFileDeleted,
+                    EventType = WorkHistoryEventType.WorkFileDeleted,
                     Date = DateTime.UtcNow,
                     Quality = message.WorkFile.Quality,
                     SourceTitle = message.WorkFile.Path,
@@ -319,9 +319,9 @@ namespace NzbDrone.Core.History
 
             foreach (var chapter in message.WorkFile.Works.Value)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.WorkFileRenamed,
+                    EventType = WorkHistoryEventType.WorkFileRenamed,
                     Date = DateTime.UtcNow,
                     Quality = message.WorkFile.Quality,
                     SourceTitle = message.OriginalPath,
@@ -349,9 +349,9 @@ namespace NzbDrone.Core.History
 
             foreach (var chapter in message.WorkFile.Works.Value)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.WorkFileRetagged,
+                    EventType = WorkHistoryEventType.WorkFileRetagged,
                     Date = DateTime.UtcNow,
                     Quality = message.WorkFile.Quality,
                     SourceTitle = path,
@@ -375,13 +375,13 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadIgnoredEvent message)
         {
-            var historyToAdd = new List<ChapterHistory>();
+            var historyToAdd = new List<WorkHistory>();
 
             foreach (var workId in message.WorkIds)
             {
-                var history = new ChapterHistory
+                var history = new WorkHistory
                 {
-                    EventType = ChapterHistoryEventType.DownloadIgnored,
+                    EventType = WorkHistoryEventType.DownloadIgnored,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
@@ -410,7 +410,7 @@ namespace NzbDrone.Core.History
             _historyRepository.DeleteForSeries(message.Series.Select(m => m.Id).ToList());
         }
 
-        public List<ChapterHistory> Since(DateTime date, ChapterHistoryEventType? eventType)
+        public List<WorkHistory> Since(DateTime date, WorkHistoryEventType? eventType)
         {
             return _historyRepository.Since(date, eventType);
         }

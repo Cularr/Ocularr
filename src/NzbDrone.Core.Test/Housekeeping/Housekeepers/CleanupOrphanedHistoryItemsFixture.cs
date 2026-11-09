@@ -13,7 +13,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, ChapterHistory>
+    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, WorkHistory>
     {
         private Series _series;
         private Work _work;
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             GivenWork();
 
-            var history = Builder<ChapterHistory>.CreateNew()
+            var history = Builder<WorkHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.WorkId = _work.Id)
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             GivenSeries();
 
-            var history = Builder<ChapterHistory>.CreateNew()
+            var history = Builder<WorkHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.SeriesId = _series.Id)
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             GivenSeries();
             GivenWork();
 
-            var history = Builder<ChapterHistory>.CreateListOfSize(2)
+            var history = Builder<WorkHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             GivenSeries();
             GivenWork();
 
-            var history = Builder<ChapterHistory>.CreateListOfSize(2)
+            var history = Builder<WorkHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())

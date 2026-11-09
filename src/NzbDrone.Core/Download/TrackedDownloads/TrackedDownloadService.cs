@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 if (historyItems.Any())
                 {
                     var firstHistoryItem = historyItems.First();
-                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == ChapterHistoryEventType.Grabbed);
+                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == WorkHistoryEventType.Grabbed);
 
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
                     trackedDownload.Added = grabbedEvent?.Date;
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         {
                             trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
                                 firstHistoryItem.SeriesId,
-                                historyItems.Where(v => v.EventType == ChapterHistoryEventType.Grabbed)
+                                historyItems.Where(v => v.EventType == WorkHistoryEventType.Grabbed)
                                     .Select(h => h.WorkId).Distinct());
                         }
                     }

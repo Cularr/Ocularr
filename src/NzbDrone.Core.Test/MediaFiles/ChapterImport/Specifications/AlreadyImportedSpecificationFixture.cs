@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
                 .Build();
         }
 
-        private void GivenHistory(List<ChapterHistory> history)
+        private void GivenHistory(List<WorkHistory> history)
         {
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByWorkId(It.IsAny<int>()))
@@ -73,10 +73,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_if_chapter_has_not_been_imported()
         {
-            var history = Builder<ChapterHistory>.CreateListOfSize(1)
+            var history = Builder<WorkHistory>.CreateListOfSize(1)
                 .All()
                 .With(h => h.WorkId = _chapter.Id)
-                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
+                .With(h => h.EventType = WorkHistoryEventType.Grabbed)
                 .Build()
                 .ToList();
 
@@ -88,17 +88,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_accept_if_chapter_was_grabbed_after_being_imported()
         {
-            var history = Builder<ChapterHistory>.CreateListOfSize(3)
+            var history = Builder<WorkHistory>.CreateListOfSize(3)
                 .All()
                 .With(h => h.WorkId = _chapter.Id)
                 .TheFirst(1)
-                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
+                .With(h => h.EventType = WorkHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow)
                 .TheNext(1)
-                .With(h => h.EventType = ChapterHistoryEventType.DownloadFolderImported)
+                .With(h => h.EventType = WorkHistoryEventType.DownloadFolderImported)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-1))
                 .TheNext(1)
-                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
+                .With(h => h.EventType = WorkHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-2))
                 .Build()
                 .ToList();
@@ -111,14 +111,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_if_chapter_imported_after_being_grabbed()
         {
-            var history = Builder<ChapterHistory>.CreateListOfSize(2)
+            var history = Builder<WorkHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.WorkId = _chapter.Id)
                 .TheFirst(1)
-                .With(h => h.EventType = ChapterHistoryEventType.DownloadFolderImported)
+                .With(h => h.EventType = WorkHistoryEventType.DownloadFolderImported)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-1))
                 .TheNext(1)
-                .With(h => h.EventType = ChapterHistoryEventType.Grabbed)
+                .With(h => h.EventType = WorkHistoryEventType.Grabbed)
                 .With(h => h.Date = DateTime.UtcNow.AddDays(-2))
                 .Build()
                 .ToList();

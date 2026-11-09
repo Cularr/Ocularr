@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 {
     public interface ITrackedDownloadAlreadyImported
     {
-        bool IsImported(TrackedDownload trackedDownload, List<ChapterHistory> historyItems);
+        bool IsImported(TrackedDownload trackedDownload, List<WorkHistory> historyItems);
     }
 
     public class TrackedDownloadAlreadyImported : ITrackedDownloadAlreadyImported
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             _logger = logger;
         }
 
-        public bool IsImported(TrackedDownload trackedDownload, List<ChapterHistory> historyItems)
+        public bool IsImported(TrackedDownload trackedDownload, List<WorkHistory> historyItems)
         {
             _logger.Trace("Checking if all chapters for '{0}' have been imported", trackedDownload.DownloadItem.Title);
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
 
             var importedIds = historyItems.GroupBy(h => h.WorkId)
-                                          .Where(g => g.First().EventType == ChapterHistoryEventType.DownloadFolderImported)
+                                          .Where(g => g.First().EventType == WorkHistoryEventType.DownloadFolderImported)
                                           .Select(g => g.Key)
                                           .ToHashSet();
 

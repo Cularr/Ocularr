@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(x => x.FindByDownloadId(It.IsAny<string>()))
-                .Returns(new List<ChapterHistory>());
+                .Returns(new List<WorkHistory>());
 
             Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
 
