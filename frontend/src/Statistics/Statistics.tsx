@@ -15,6 +15,7 @@ import roundNumber from 'Utilities/Number/roundNumber';
 import translate from 'Utilities/String/translate';
 import BarChart, { BarChartItem } from './Charts/BarChart';
 import DoughnutChart, { DoughnutChartItem } from './Charts/DoughnutChart';
+import getWorkItems from './getWorkItems';
 import StatisticsFilterModal from './StatisticsFilterModal';
 import {
   setStatisticsOption,
@@ -41,20 +42,24 @@ function Statistics() {
       return [];
     }
 
-    const downloadedPercent = data.totalChapterCount
-      ? roundNumber(
-          (data.downloadedChapterCount / data.totalChapterCount) * 100
-        )
+    const totalCount = data.volumeTotalCount + data.chapterTotalCount;
+    const downloadedCount =
+      data.volumeDownloadedCount + data.chapterDownloadedCount;
+    const downloadedPercent = totalCount
+      ? roundNumber((downloadedCount / totalCount) * 100)
       : 0;
 
-    const wantedChapterCount =
-      data.downloadedChapterCount + data.missingChapterCount;
-    const completedPercent = wantedChapterCount
-      ? roundNumber((data.downloadedChapterCount / wantedChapterCount) * 100)
-      : 0;
+    const getCompletedPercent = (downloaded: number, missing: number) => {
+      return downloaded + missing
+        ? roundNumber((downloaded / (downloaded + missing)) * 100)
+        : 0;
+    };
 
-    const averageSizePerWork = data.workFileCount
-      ? data.sizeOnDisk / data.workFileCount
+    const averageSizePerVolume = data.volumesWithFilesCount
+      ? data.volumeSizeOnDisk / data.volumesWithFilesCount
+      : 0;
+    const averageSizePerChapter = data.chaptersWithFilesCount
+      ? data.chapterSizeOnDisk / data.chaptersWithFilesCount
       : 0;
 
     return [
@@ -68,16 +73,16 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('Seasons'),
-        value: data.volumeCount.toLocaleString(),
-        secondary: `${data.completedVolumeCount.toLocaleString()} ${translate(
-          'Completed'
+        label: translate('Volumes'),
+        value: data.volumeTotalCount.toLocaleString(),
+        secondary: `${data.volumeMonitoredCount.toLocaleString()} ${translate(
+          'Monitored'
         )}`,
       },
       {
-        label: translate('TotalEpisodes'),
-        value: data.totalChapterCount.toLocaleString(),
-        secondary: `${data.monitoredChapterCount.toLocaleString()} ${translate(
+        label: translate('Chapters'),
+        value: data.chapterTotalCount.toLocaleString(),
+        secondary: `${data.chapterMonitoredCount.toLocaleString()} ${translate(
           'Monitored'
         )}`,
       },
@@ -87,16 +92,27 @@ function Statistics() {
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
       {
-        label: translate('MissingEpisodes'),
-        value: data.missingChapterCount.toLocaleString(),
-        secondary: `${completedPercent}% ${translate('Completed')}`,
+        label: translate('MissingVolumes'),
+        value: data.volumeMissingCount.toLocaleString(),
+        secondary: `${getCompletedPercent(
+          data.volumeDownloadedCount,
+          data.volumeMissingCount
+        )}% ${translate('Completed')}`,
+      },
+      {
+        label: translate('MissingChapters'),
+        value: data.chapterMissingCount.toLocaleString(),
+        secondary: `${getCompletedPercent(
+          data.chapterDownloadedCount,
+          data.chapterMissingCount
+        )}% ${translate('Completed')}`,
       },
       {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
-        secondary: `${formatBytes(averageSizePerWork)} ${translate(
-          'AverageSizePerEpisode'
-        )}`,
+        secondary: `${formatBytes(averageSizePerVolume)} ${translate(
+          'PerVolume'
+        )} · ${formatBytes(averageSizePerChapter)} ${translate('PerChapter')}`,
       },
     ];
   }, [data]);
@@ -108,14 +124,24 @@ function Statistics() {
 
     return [
       {
-        label: translate('Continuing'),
-        value: data.continuingSeriesCount,
+        label: translate('Ongoing'),
+        value: data.ongoingSeriesCount,
         color: colors.successColor,
       },
       {
-        label: translate('Ended'),
-        value: data.endedSeriesCount,
+        label: translate('Completed'),
+        value: data.completedPublicationSeriesCount,
         color: colors.bar,
+      },
+      {
+        label: translate('Hiatus'),
+        value: data.hiatusSeriesCount,
+        color: colors.palette[4],
+      },
+      {
+        label: translate('Cancelled'),
+        value: data.cancelledSeriesCount,
+        color: colors.palette[5],
       },
       {
         label: translate('Upcoming'),
@@ -127,7 +153,12 @@ function Statistics() {
         value: data.deletedSeriesCount,
         color: colors.dangerColor,
       },
-    ];
+      {
+        label: translate('Unknown'),
+        value: data.unknownStatusSeriesCount,
+        color: colors.grayColor,
+      },
+    ].filter((item) => item.value > 0);
   }, [colors, data]);
 
   const typeItems = useMemo<DoughnutChartItem[]>(() => {
@@ -137,58 +168,78 @@ function Statistics() {
 
     return [
       {
-        label: translate('Standard'),
-        value: data.hierarchicalSeriesCount,
+        label: translate('Manga'),
+        value: data.mangaSeriesCount,
         color: colors.bar,
       },
       {
-        label: translate('Daily'),
-        value: data.chronologicalSeriesCount,
-        color: colors.warningColor,
+        label: translate('Manhwa'),
+        value: data.manhwaSeriesCount,
+        color: colors.palette[1],
       },
       {
-        label: translate('Anime'),
-        value: data.sequentialSeriesCount,
+        label: translate('Manhua'),
+        value: data.manhuaSeriesCount,
+        color: colors.palette[2],
+      },
+      {
+        label: translate('Comic'),
+        value: data.comicSeriesCount,
+        color: colors.palette[3],
+      },
+      {
+        label: translate('Doujinshi'),
+        value: data.doujinshiSeriesCount,
         color: colors.palette[4],
       },
-    ];
+      {
+        label: translate('OneShot'),
+        value: data.oneShotSeriesCount,
+        color: colors.palette[5],
+      },
+      {
+        label: translate('Magazine'),
+        value: data.magazineSeriesCount,
+        color: colors.palette[6],
+      },
+      {
+        label: translate('Unknown'),
+        value: data.unknownSeriesCount,
+        color: colors.grayColor,
+      },
+    ].filter((item) => item.value > 0);
   }, [colors, data]);
 
-  const workItems = useMemo<DoughnutChartItem[]>(() => {
+  const volumeItems = useMemo<DoughnutChartItem[]>(() => {
     if (!data) {
       return [];
     }
 
-    const otherCount = Math.max(
-      0,
-      data.totalChapterCount -
-        data.downloadedChapterCount -
-        data.missingChapterCount -
-        data.unreleasedChapterCount
+    return getWorkItems(
+      {
+        total: data.volumeTotalCount,
+        downloaded: data.volumeDownloadedCount,
+        missing: data.volumeMissingCount,
+        unreleased: data.volumeUnreleasedCount,
+      },
+      colors
     );
+  }, [colors, data]);
 
-    return [
+  const chapterItems = useMemo<DoughnutChartItem[]>(() => {
+    if (!data) {
+      return [];
+    }
+
+    return getWorkItems(
       {
-        label: translate('Downloaded'),
-        value: data.downloadedChapterCount,
-        color: colors.successColor,
+        total: data.chapterTotalCount,
+        downloaded: data.chapterDownloadedCount,
+        missing: data.chapterMissingCount,
+        unreleased: data.chapterUnreleasedCount,
       },
-      {
-        label: translate('Missing'),
-        value: data.missingChapterCount,
-        color: colors.dangerColor,
-      },
-      {
-        label: translate('Unaired'),
-        value: data.unreleasedChapterCount,
-        color: colors.palette[6],
-      },
-      {
-        label: translate('Unmonitored'),
-        value: otherCount,
-        color: colors.grayColor,
-      },
-    ];
+      colors
+    );
   }, [colors, data]);
 
   const qualityProfileItems = useMemo<BarChartItem[]>(() => {
@@ -286,8 +337,15 @@ function Statistics() {
                 title={translate('SeriesType')}
                 items={typeItems}
               />
+            </div>
 
-              <DoughnutChart title={translate('Episodes')} items={workItems} />
+            <div className={styles.charts}>
+              <DoughnutChart title={translate('Volumes')} items={volumeItems} />
+
+              <DoughnutChart
+                title={translate('Chapters')}
+                items={chapterItems}
+              />
             </div>
 
             <div className={styles.charts}>

@@ -37,7 +37,6 @@
     "./src/Parse",
     "./src/Series/Details",
     "./src/Series/History",
-    "./src/Series/Index",
-    "./src/Statistics"
+    "./src/Series/Index"
   ]
 }

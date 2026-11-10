@@ -37,22 +37,39 @@ export interface Statistics {
   seriesCount: number;
   monitoredSeriesCount: number;
   completedSeriesCount: number;
-  continuingSeriesCount: number;
-  endedSeriesCount: number;
+  ongoingSeriesCount: number;
+  completedPublicationSeriesCount: number;
+  cancelledSeriesCount: number;
+  hiatusSeriesCount: number;
   upcomingSeriesCount: number;
   deletedSeriesCount: number;
-  hierarchicalSeriesCount: number;
-  chronologicalSeriesCount: number;
-  sequentialSeriesCount: number;
-  volumeCount: number;
-  completedVolumeCount: number;
-  totalChapterCount: number;
-  monitoredChapterCount: number;
-  downloadedChapterCount: number;
-  missingChapterCount: number;
-  unreleasedChapterCount: number;
+  unknownStatusSeriesCount: number;
+  unknownSeriesCount: number;
+  mangaSeriesCount: number;
+  manhwaSeriesCount: number;
+  manhuaSeriesCount: number;
+  comicSeriesCount: number;
+  doujinshiSeriesCount: number;
+  oneShotSeriesCount: number;
+  magazineSeriesCount: number;
+  volumeTotalCount: number;
+  volumeMonitoredCount: number;
+  volumeDownloadedCount: number;
+  volumeMissingCount: number;
+  volumeUnreleasedCount: number;
+  chapterTotalCount: number;
+  chapterMonitoredCount: number;
+  chapterDownloadedCount: number;
+  chapterMissingCount: number;
+  chapterUnreleasedCount: number;
   workFileCount: number;
   sizeOnDisk: number;
+  volumeFileCount: number;
+  volumeSizeOnDisk: number;
+  volumesWithFilesCount: number;
+  chapterFileCount: number;
+  chapterSizeOnDisk: number;
+  chaptersWithFilesCount: number;
   qualityProfileStatistics: QualityProfileStatistics[];
   qualityStatistics: QualityStatistics[];
   tagStatistics: TagStatistics[];
@@ -85,10 +102,10 @@ export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'ordering',
-    label: () => translate('Ordering'),
+    name: 'seriesType',
+    label: () => translate('SeriesType'),
     type: 'exact',
-    valueType: filterBuilderValueTypes.ORDERING,
+    valueType: filterBuilderValueTypes.SERIES_TYPES,
   },
   {
     name: 'tags',
@@ -106,8 +123,8 @@ interface StatisticsQueryParams {
   qualityProfileIds?: number[];
   qualityProfileIdsNot?: boolean;
   monitored?: boolean;
-  orders?: string[];
-  ordersNot?: boolean;
+  seriesTypes?: string[];
+  seriesTypesNot?: boolean;
 }
 
 const mapFiltersToQueryParams = (
@@ -146,9 +163,9 @@ const mapFiltersToQueryParams = (
       case 'monitored':
         params.monitored = isNegated ? !values[0] : Boolean(values[0]);
         break;
-      case 'ordering':
-        params.orders = values.map(String);
-        params.ordersNot = isNegated || undefined;
+      case 'seriesType':
+        params.seriesTypes = values.map(String);
+        params.seriesTypesNot = isNegated || undefined;
         break;
       default:
         break;

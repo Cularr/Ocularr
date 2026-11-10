@@ -42,9 +42,9 @@ const seriesTypeList = [
     },
   },
   {
-    id: 'novel',
+    id: 'magazine',
     get name() {
-      return translate('Novel');
+      return translate('Magazine');
     },
   },
   {
