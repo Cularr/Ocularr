@@ -5,6 +5,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.RootFolders;
@@ -171,6 +172,52 @@ namespace NzbDrone.Api.Test.Series
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(new[] { "safe", "suggestive" }))), Times.Once());
+        }
+
+        [TestCase(ContentRatingLevel.Safe, new[] { "safe" })]
+        [TestCase(ContentRatingLevel.Suggestive, new[] { "safe", "suggestive" })]
+        [TestCase(ContentRatingLevel.Erotica, new[] { "safe", "suggestive", "erotica" })]
+        public void should_use_configured_content_rating_when_none_is_sent(ContentRatingLevel level, string[] expected)
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.MaxContentRating).Returns(level);
+
+            Subject.Search("Saga", Language.English.Id, null);
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(expected))), Times.Once());
+        }
+
+        [Test]
+        public void should_use_configured_content_rating_when_empty_list_is_sent()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.MaxContentRating).Returns(ContentRatingLevel.Safe);
+
+            Subject.Search("Saga", Language.English.Id, null, Array.Empty<string>());
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(new[] { "safe" }))), Times.Once());
+        }
+
+        [Test]
+        public void should_not_filter_when_configured_content_rating_is_pornographic()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.MaxContentRating).Returns(ContentRatingLevel.Pornographic);
+
+            Subject.Search("Saga", Language.English.Id, null);
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), null), Times.Once());
+        }
+
+        [Test]
+        public void should_prefer_sent_content_ratings_over_configured_level()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.MaxContentRating).Returns(ContentRatingLevel.Safe);
+
+            Subject.Search("Saga", Language.English.Id, null, new[] { "erotica" });
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(new[] { "erotica" }))), Times.Once());
         }
     }
 }

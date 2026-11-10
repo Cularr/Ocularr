@@ -9,6 +9,7 @@ public class MetadataSourceSettingsResource : RestResource
     public WriteComicTagsType WriteComicTags { get; set; }
     public WriteComicTagsFormat WriteComicTagsFormat { get; set; }
     public bool ScrubComicTags { get; set; }
+    public ContentRatingLevel MaxContentRating { get; set; }
 }
 
 public static class MetadataSourceSettingsResourceMapper
@@ -20,7 +21,8 @@ public static class MetadataSourceSettingsResourceMapper
             PreferredMetadataLanguage = model.PreferredMetadataLanguage,
             WriteComicTags = model.WriteComicTags,
             WriteComicTagsFormat = model.WriteComicTagsFormat,
-            ScrubComicTags = model.ScrubComicTags
+            ScrubComicTags = model.ScrubComicTags,
+            MaxContentRating = model.MaxContentRating
         };
     }
 }

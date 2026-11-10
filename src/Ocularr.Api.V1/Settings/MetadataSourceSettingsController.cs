@@ -22,6 +22,8 @@ public class MetadataSourceSettingsController : SettingsController<MetadataSourc
         SharedValidator.RuleFor(c => c.PreferredMetadataLanguage)
                        .GreaterThanOrEqualTo(1)
                        .WithMessage("The Metadata Language value cannot be less than 1");
+
+        SharedValidator.RuleFor(c => c.MaxContentRating).IsInEnum();
     }
 
     protected override MetadataSourceSettingsResource ToResource(IConfigFileProvider configFile, IConfigService model)
