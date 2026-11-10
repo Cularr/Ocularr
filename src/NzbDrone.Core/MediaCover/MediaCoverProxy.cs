@@ -6,6 +6,7 @@ using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.MediaCover
 {
@@ -14,8 +15,10 @@ namespace NzbDrone.Core.MediaCover
         string RegisterUrl(string url);
 
         string GetUrl(string hash);
-        Task<byte[]> GetImage(string hash);
+        Task<MediaCoverProxyImage> GetImage(string hash);
     }
+
+    public record MediaCoverProxyImage(byte[] Data, string ContentType);
 
     public class MediaCoverProxy : IMediaCoverProxy
     {
@@ -43,8 +46,7 @@ namespace NzbDrone.Core.MediaCover
 
             _cache.ClearExpired();
 
-            var fileName = Path.GetFileName(url);
-            return _configFileProvider.UrlBase + @"/MediaCoverProxy/" + hash + "/" + fileName;
+            return _configFileProvider.UrlBase + @"/MediaCoverProxy/" + hash + "/image";
         }
 
         public string GetUrl(string hash)
@@ -59,14 +61,22 @@ namespace NzbDrone.Core.MediaCover
             return result;
         }
 
-        public async Task<byte[]> GetImage(string hash)
+        public async Task<MediaCoverProxyImage> GetImage(string hash)
         {
             var url = GetUrl(hash);
 
             var request = new HttpRequest(url);
             var response = await _httpClient.GetAsync(request);
 
-            return response.ResponseData;
+            if (response.Headers.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) != true || response.ResponseData == null)
+            {
+                return null;
+            }
+
+            using var stream = new MemoryStream(response.ResponseData);
+            var contentType = ComicImageReader.GetMimeType(stream);
+
+            return contentType == null ? null : new MediaCoverProxyImage(response.ResponseData, contentType);
         }
     }
 }

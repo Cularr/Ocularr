@@ -21,6 +21,18 @@ namespace NzbDrone.Core.MediaFiles
 
         internal static readonly SixLabors.ImageSharp.Configuration PageConfiguration = new(new JpegConfigurationModule(), new PngConfigurationModule(), new WebpConfigurationModule(), new GifConfigurationModule(), new BmpConfigurationModule());
 
+        public static string GetMimeType(Stream source)
+        {
+            try
+            {
+                return Image.DetectFormat(new DecoderOptions { Configuration = PageConfiguration }, source).DefaultMimeType;
+            }
+            catch (UnknownImageFormatException)
+            {
+                return null;
+            }
+        }
+
         public static ComicPageSampleModel Read(Stream source, long maxBytes = MaxImageBytes)
         {
             using var buffer = LimitedRead.ToMemory(source, maxBytes, "Image");
