@@ -3,6 +3,7 @@ import { Navigate, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
+import AddNewSeries from 'AddSeries/AddNewSeries/AddNewSeries';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
@@ -51,7 +52,7 @@ export function appRouteElements() {
 
       <Route path="/series" element={<NotAvailable />} />
 
-      <Route path="/add/new" element={<NotAvailable />} />
+      <Route path="/add/new" element={<AddNewSeries />} />
 
       <Route path="/add/import" element={<NotAvailable />} />
 

@@ -15,22 +15,37 @@ import useExistingSeries from 'Series/useExistingSeries';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import translate from 'Utilities/String/translate';
 import AddNewSeriesModal from './AddNewSeriesModal';
+import SeriesCredits, { getPublisher } from './SeriesCredits';
 import styles from './AddNewSeriesSearchResult.module.css';
 
 function getStatusChip(status: string) {
   switch (status) {
-    case 'continuing':
-      return { dot: styles.chipDotReleasing, label: translate('Continuing') };
+    case 'ongoing':
+      return { dot: styles.chipDotReleasing, label: translate('Ongoing') };
     case 'upcoming':
       return { dot: styles.chipDotUpcoming, label: translate('Upcoming') };
-    case 'ended':
-      return { dot: styles.chipDotEnded, label: translate('Ended') };
+    case 'hiatus':
+      return { dot: styles.chipDotUpcoming, label: translate('Hiatus') };
+    case 'completed':
+      return { dot: styles.chipDotEnded, label: translate('Completed') };
+    case 'cancelled':
+      return { dot: styles.chipDotFinished, label: translate('Cancelled') };
     case 'deleted':
       return { dot: styles.chipDotFinished, label: translate('Deleted') };
     default:
       return null;
   }
 }
+
+const SERIES_TYPE_LABELS: Record<string, string> = {
+  manga: 'Manga',
+  manhwa: 'Manhwa',
+  manhua: 'Manhua',
+  comic: 'Comic',
+  doujinshi: 'Doujinshi',
+  oneShot: 'OneShot',
+  magazine: 'Magazine',
+};
 
 interface AddNewSeriesSearchResultProps {
   series: AddSeries;
@@ -41,10 +56,12 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     foreignSeriesId,
     titleSlug,
     title: lookupTitle,
-    originalTitle,
+    mainTitle,
     year,
-    network,
     originalLanguage,
+    seriesType,
+    creators,
+    externalLinks = [],
     genres = [],
     status,
     statistics = {} as Statistics,
@@ -64,8 +81,11 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
 
   const volumeCount = statistics.volumeCount;
   const translation = translations.find((t) => t.language.id === language?.id);
-  const title = translation?.title ?? originalTitle ?? lookupTitle;
+  const title = translation?.title ?? mainTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
+  const link = externalLinks.find((l) => l.url);
+  const publisher = getPublisher(series, language);
+  const seriesTypeLabel = SERIES_TYPE_LABELS[seriesType];
 
   const handlePress = useCallback(() => {
     setIsNewAddSeriesModalOpen(true);
@@ -75,17 +95,17 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     setIsNewAddSeriesModalOpen(false);
   }, []);
 
-  const handleTvdbLinkPress = useCallback((event: React.SyntheticEvent) => {
+  const handleExternalLinkPress = useCallback((event: React.SyntheticEvent) => {
     event.stopPropagation();
   }, []);
 
   const linkProps = isExistingSeries
     ? { to: `/series/${titleSlug}` }
     : { onPress: handlePress };
-  let volumes = translate('OneSeason');
+  let volumes = translate('OneVolume');
 
   if (volumeCount > 1) {
-    volumes = translate('CountSeasons', { count: volumeCount });
+    volumes = translate('CountVolumes', { count: volumeCount });
   }
 
   const statusChip = getStatusChip(status);
@@ -148,14 +168,24 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
                 />
               ) : null}
 
-              <Link
-                className={styles.tvdbLink}
-                to={`https://www.thetvdb.com/?tab=series&id=${foreignSeriesId}`}
-                aria-label={translate('ViewSeriesOnTvdb', { title })}
-                onPress={handleTvdbLinkPress}
-              >
-                <Icon name={icons.EXTERNAL_LINK} size={16} aria-hidden={true} />
-              </Link>
+              {link ? (
+                <Link
+                  className={styles.externalLink}
+                  to={link.url}
+                  aria-label={translate('ViewSeriesOnSource', {
+                    title,
+                    source: link.name,
+                  })}
+                  title={link.name}
+                  onPress={handleExternalLinkPress}
+                >
+                  <Icon
+                    name={icons.EXTERNAL_LINK}
+                    size={16}
+                    aria-hidden={true}
+                  />
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -177,7 +207,9 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
               </span>
             ) : null}
 
-            {network ? <span className={styles.chip}>{network}</span> : null}
+            {seriesTypeLabel ? (
+              <span className={styles.chip}>{translate(seriesTypeLabel)}</span>
+            ) : null}
 
             {originalLanguage?.name ? (
               <span className={styles.chip}>{originalLanguage.name}</span>
@@ -189,10 +221,12 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
               </span>
             ) : null}
 
-            {volumeCount ? (
+            {volumeCount > 0 ? (
               <span className={styles.chip}>{volumes}</span>
             ) : null}
           </div>
+
+          <SeriesCredits creators={creators} publisher={publisher} />
 
           <div className={styles.overview}>{overview}</div>
 

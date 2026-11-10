@@ -9,6 +9,7 @@ interface Folder {
 interface AddSeries extends Series {
   folder: string;
   folders: Folder[];
+  mainTitle?: string;
   isExcluded: boolean;
 }
 
