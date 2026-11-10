@@ -1,0 +1,30 @@
+.picker {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 2px;
+
+  padding: 3px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 8px;
+}
+
+.level {
+  composes: button from 'Components/Link/IconButton.module.css';
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 32px;
+  height: 30px;
+  color: var(--disabledColor);
+}
+
+.included {
+  color: var(--textColor);
+}
+
+.selected {
+  background-color: var(--inputHoverBackgroundColor);
+}

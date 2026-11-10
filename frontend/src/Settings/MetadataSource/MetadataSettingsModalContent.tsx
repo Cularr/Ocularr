@@ -15,6 +15,7 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { getValidationFailures } from 'Helpers/Hooks/useApiMutation';
 import { inputTypes, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
+import ContentRatingPicker from './ContentRatingPicker';
 import {
   useMetadataSourceSettingsValues,
   useSaveMetadataSourceSettings,
@@ -27,10 +28,12 @@ export interface MetadataSettingsModalContentProps {
 function MetadataSettingsModalContent({
   onModalClose,
 }: MetadataSettingsModalContentProps) {
-  const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
+  const { preferredMetadataLanguage, maxContentRating } =
+    useMetadataSourceSettingsValues();
   const { saveSettings, isSaving, saveError } =
     useSaveMetadataSourceSettings(onModalClose);
   const [languageId, setLanguageId] = useState(preferredMetadataLanguage);
+  const [contentRating, setContentRating] = useState(maxContentRating);
 
   const { errors, warnings } = getValidationFailures(saveError);
 
@@ -42,8 +45,11 @@ function MetadataSettingsModalContent({
   );
 
   const handleSavePress = useCallback(() => {
-    saveSettings({ preferredMetadataLanguage: languageId });
-  }, [languageId, saveSettings]);
+    saveSettings({
+      preferredMetadataLanguage: languageId,
+      maxContentRating: contentRating,
+    });
+  }, [languageId, contentRating, saveSettings]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -69,6 +75,16 @@ function MetadataSettingsModalContent({
               value={languageId}
               includeAny={false}
               onChange={handleInputChange}
+            />
+          </FormRow>
+
+          <FormRow>
+            <FormLabel>{translate('ContentRating')}</FormLabel>
+
+            <FormInputHelpText text={translate('ContentRatingHelpText')} />
+            <ContentRatingPicker
+              value={contentRating}
+              onChange={setContentRating}
             />
           </FormRow>
         </Form>
