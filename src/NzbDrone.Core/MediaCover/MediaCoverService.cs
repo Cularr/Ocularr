@@ -12,6 +12,7 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaCover
@@ -156,7 +157,11 @@ namespace NzbDrone.Core.MediaCover
 
                     if (!alreadyExists)
                     {
-                        DownloadCover(series, cover);
+                        if (!DownloadCover(series, cover))
+                        {
+                            continue;
+                        }
+
                         updated = true;
                     }
 
@@ -198,12 +203,29 @@ namespace NzbDrone.Core.MediaCover
             return updated;
         }
 
-        private void DownloadCover(Series series, MediaCover cover)
+        private bool DownloadCover(Series series, MediaCover cover)
         {
             var fileName = GetCoverPath(series.Id, cover.CoverType);
 
             _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, series, cover.RemoteUrl);
             _httpClient.DownloadFile(cover.RemoteUrl, fileName);
+
+            string contentType;
+
+            using (var stream = _diskProvider.OpenReadStream(fileName))
+            {
+                contentType = stream == null ? null : ComicImageReader.GetMimeType(stream);
+            }
+
+            if (contentType != null)
+            {
+                return true;
+            }
+
+            _logger.Warn("Downloaded {0} for {1} is not an image, removing {2}", cover.CoverType, series, cover.RemoteUrl);
+            _diskProvider.DeleteFile(fileName);
+
+            return false;
         }
 
         private void EnsureResizedCovers(Series series, MediaCover cover, bool forceResize)

@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -11,6 +12,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaCoverTests
 {
@@ -29,6 +31,14 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                 .With(v => v.Added = DateTime.UtcNow)
                 .With(v => v.Images = new List<MediaCover.MediaCover> { new(MediaCoverTypes.Poster, "") })
                 .Build();
+        }
+
+        private FileStream GivenFileStream(byte[] data)
+        {
+            var path = GetTempFilePath();
+            File.WriteAllBytes(path, data);
+
+            return new FileStream(path, FileMode.Open, FileAccess.Read);
         }
 
         [Test]
@@ -151,10 +161,56 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Returns(false);
 
             Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.OpenReadStream(It.IsAny<string>()))
+                  .Returns(() => GivenFileStream(MediaCoverProxyFixture.Jpeg));
+
+            Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
             Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+
+            Mocker.GetMock<IImageResizer>()
+                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
+        }
+
+        [Test]
+        public void should_delete_downloaded_cover_that_is_not_an_image()
+        {
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns(false);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.OpenReadStream(It.IsAny<string>()))
+                  .Returns(() => GivenFileStream(MediaCoverProxyFixture.Exe));
+
+            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.DeleteFile(It.IsAny<string>()), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
+
+            Mocker.GetMock<IImageResizer>()
+                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_downloaded_cover_that_is_an_image()
+        {
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns(false);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.OpenReadStream(It.IsAny<string>()))
+                  .Returns(() => GivenFileStream(MediaCoverProxyFixture.Webp));
+
+            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Verify(v => v.DeleteFile(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
