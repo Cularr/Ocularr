@@ -30,7 +30,7 @@ namespace NzbDrone.Api.Test.Series
             _byId = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Saga (2012)" };
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga", It.IsAny<Language>()))
+                  .Setup(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.IsAny<IReadOnlyCollection<string>>()))
                   .Returns(() => new List<NzbDrone.Core.Comic.Series> { _saga, _other, _byId });
 
             Mocker.GetMock<IRootFolderService>()
@@ -162,6 +162,15 @@ namespace NzbDrone.Api.Test.Series
             GivenResolved(link, _byId);
 
             Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+        }
+
+        [Test]
+        public void should_pass_content_ratings_to_search()
+        {
+            Subject.Search("Saga", Language.English.Id, null, new[] { "safe", "suggestive" });
+
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(new[] { "safe", "suggestive" }))), Times.Once());
         }
     }
 }

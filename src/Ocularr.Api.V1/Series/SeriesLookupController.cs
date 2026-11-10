@@ -57,7 +57,7 @@ public class SeriesLookupController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null, [FromQuery] string? path = null)
+    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null, [FromQuery] string? path = null, [FromQuery] string[]? contentRatings = null)
     {
         var languageId = language ?? _configService.PreferredMetadataLanguage;
         var searchLanguage = Language.All.FirstOrDefault(l => l.Id == languageId);
@@ -67,7 +67,7 @@ public class SeriesLookupController : Controller
             throw new BadRequestException($"Invalid language: {languageId}");
         }
 
-        var results = _searchProxy.SearchForNewSeries(term, searchLanguage);
+        var results = _searchProxy.SearchForNewSeries(term, searchLanguage, contentRatings);
         var storedIdMatch = FindByStoredIds(path, searchLanguage);
 
         if (storedIdMatch != null)

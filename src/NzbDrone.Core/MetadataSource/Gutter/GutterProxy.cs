@@ -74,14 +74,25 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return WithoutNovels(SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language));
         }
 
-        public List<Series> SearchForNewSeries(string title, Language language) => WithoutNovels(Search(title, language));
+        public List<Series> SearchForNewSeries(string title, Language language) => SearchForNewSeries(title, language, null);
+
+        public List<Series> SearchForNewSeries(string title, Language language, IReadOnlyCollection<string> contentRatings) => WithoutNovels(Search(title, language, contentRatings));
+
+        private static bool HasAllowedContentRating(Series series, List<string> ratings)
+        {
+            var rating = series.ContentRating?.Trim();
+
+            return rating.IsNullOrWhiteSpace() ||
+                   rating.Equals("unknown", StringComparison.OrdinalIgnoreCase) ||
+                   ratings.Contains(rating, StringComparer.OrdinalIgnoreCase);
+        }
 
         private static List<Series> WithoutNovels(List<Series> series)
         {
             return series.Where(s => s.SeriesType != SeriesType.Novel).ToList();
         }
 
-        private List<Series> Search(string title, Language language)
+        private List<Series> Search(string title, Language language, IReadOnlyCollection<string> contentRatings)
         {
             if (title.IsPathValid(PathValidationType.AnyOs))
             {
@@ -162,11 +173,17 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 searchTerm.Creators.ForEach(c => requestBuilder.AddQueryParam("creators", c));
                 searchTerm.Publishers.ForEach(p => requestBuilder.AddQueryParam("publishers", p));
 
+                var ratings = contentRatings?.Where(r => r.IsNotNullOrWhiteSpace()).Select(r => r.Trim().ToLowerInvariant()).Where(r => r != "unknown").Distinct().ToList() ?? new List<string>();
+
+                ratings.ForEach(r => requestBuilder.AddQueryParam("contentRatings", r));
+
                 var httpRequest = requestBuilder.Build();
 
                 var httpResponse = Get(httpRequest, GutterJsonContext.Default.SearchResponse);
 
-                return httpResponse.Resource.Results?.Records?.SelectList(r => MapSearchResult(r, language)) ?? new List<Series>();
+                var results = httpResponse.Resource.Results?.Records?.SelectList(r => MapSearchResult(r, language)) ?? new List<Series>();
+
+                return ratings.Any() ? results.Where(s => HasAllowedContentRating(s, ratings)).ToList() : results;
             }
             catch (HttpException ex)
             {
@@ -457,7 +474,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             if (gutterSeries.ContentRating.IsNotNullOrWhiteSpace())
             {
-                series.ContentRating = gutterSeries.ContentRating.ToUpper();
+                series.ContentRating = gutterSeries.ContentRating.ToUpperInvariant();
             }
 
             series.Genres = gutterSeries.Tags ?? new List<string>();
