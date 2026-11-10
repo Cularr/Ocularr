@@ -252,5 +252,137 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             Subject.SearchForNewSeriesByExternalId("mangabaka", "1", Language.English).Should().BeEmpty();
             Subject.SearchForNewSeriesByExternalLink(new System.Uri("https://mangabaka.org/1"), Language.English).Should().BeEmpty();
         }
+
+        private void GivenRatedSearchRecords()
+        {
+            const string records = @"
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000011"", ""title"": ""Safe One"", ""type"": ""Manga"", ""contentRating"": ""Safe"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000013"", ""title"": ""Unknown One"", ""type"": ""Comic"", ""contentRating"": ""Unknown"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000014"", ""title"": ""Unrated One"", ""type"": ""Comic"" }";
+
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SearchResponse>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SearchResponse>>((r, _) =>
+                  {
+                      _lastRequest = r;
+                      return new HttpResponseAot<SearchResponse>(new HttpResponse(r, new HttpHeader(), @"{ ""status"": ""success"", ""results"": { ""records"": [" + records + "] } }", HttpStatusCode.OK), GutterJsonContext.Default.SearchResponse);
+                  });
+        }
+
+        [Test]
+        public void should_send_content_ratings_per_value()
+        {
+            Subject.SearchForNewSeries("frieren", Language.English, new[] { "safe", "Suggestive" });
+
+            QueryValues("contentRatings").Should().Equal("safe", "suggestive");
+        }
+
+        [Test]
+        public void should_not_send_content_ratings_without_list()
+        {
+            Subject.SearchForNewSeries("frieren", Language.English);
+
+            QueryValues("contentRatings").Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_keep_unknown_ratings_and_drop_ratings_not_in_list()
+        {
+            GivenRatedSearchRecords();
+
+            var result = Subject.SearchForNewSeries("one", Language.English, new[] { "safe", "suggestive" });
+
+            result.Select(s => s.Title).Should().Equal("Safe One", "Unknown One", "Unrated One");
+        }
+
+        [Test]
+        public void should_not_filter_ratings_without_list()
+        {
+            GivenRatedSearchRecords();
+
+            Subject.SearchForNewSeries("one", Language.English).Should().HaveCount(4);
+        }
+
+        [Test]
+        public void should_not_filter_ratings_of_id_lookups()
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
+
+            Subject.SearchForNewSeries("gcd:1", Language.English, new[] { "safe" }).Should().ContainSingle();
+        }
+
+        [Test]
+        public void should_normalise_content_ratings()
+        {
+            Subject.SearchForNewSeries("frieren", Language.English, new[] { " Safe ", "safe", null, "", "SUGGESTIVE" });
+
+            QueryValues("contentRatings").Should().Equal("safe", "suggestive");
+        }
+
+        [TestCase]
+        [TestCase("")]
+        [TestCase("unknown")]
+        [TestCase("Unknown", " ")]
+        public void should_not_filter_when_no_known_rating_is_requested(params string[] ratings)
+        {
+            GivenRatedSearchRecords();
+
+            Subject.SearchForNewSeries("one", Language.English, ratings).Should().HaveCount(4);
+            QueryValues("contentRatings").Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_ignore_unknown_next_to_known_ratings()
+        {
+            GivenRatedSearchRecords();
+
+            var result = Subject.SearchForNewSeries("one", Language.English, new[] { "unknown", "safe" });
+
+            result.Select(s => s.Title).Should().Equal("Safe One", "Unknown One", "Unrated One");
+            QueryValues("contentRatings").Should().Equal("safe");
+        }
+
+        [Test]
+        public void should_compare_ratings_independent_of_culture()
+        {
+            var culture = System.Threading.Thread.CurrentThread.CurrentCulture;
+
+            try
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
+
+                Mocker.GetMock<IHttpClient>()
+                      .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SearchResponse>>()))
+                      .Returns<HttpRequest, JsonTypeInfo<SearchResponse>>((r, _) => new HttpResponseAot<SearchResponse>(new HttpResponse(r, new HttpHeader(), @"{ ""status"": ""success"", ""results"": { ""records"": [{ ""seriesId"": ""00000000-0000-0000-0000-000000000021"", ""title"": ""Suggestive One"", ""type"": ""Manga"", ""contentRating"": ""Suggestive"" }] } }", HttpStatusCode.OK), GutterJsonContext.Default.SearchResponse));
+
+                Subject.SearchForNewSeries("one", Language.English, new[] { "suggestive" }).Should().ContainSingle();
+            }
+            finally
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+            }
+        }
+
+        [Test]
+        public void should_still_drop_novels_with_content_ratings()
+        {
+            Subject.SearchForNewSeries("frieren", Language.English, new[] { "safe" }).Should().ContainSingle().Which.Title.Should().Be("Frieren: Beyond Journey's End");
+        }
+
+        [TestCase("baka:12")]
+        [TestCase("gutter:00000000-0000-0000-0000-000000000012")]
+        [TestCase("https://mangabaka.org/12")]
+        public void should_not_filter_explicit_lookups_by_rating(string term)
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
+
+            Subject.SearchForNewSeries(term, Language.English, new[] { "safe" }).Should().ContainSingle();
+            _lastRequest.Should().BeNull();
+        }
     }
 }
