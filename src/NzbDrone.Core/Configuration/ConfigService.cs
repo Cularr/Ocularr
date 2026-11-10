@@ -424,6 +424,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("PreferredMetadataLanguage", value); }
         }
 
+        public ContentRatingLevel MaxContentRating
+        {
+            get { return GetValueEnum("MaxContentRating", ContentRatingLevel.Suggestive); }
+
+            set { SetValue("MaxContentRating", value); }
+        }
+
         public bool CleanupMetadataImages
         {
             get { return GetValueBoolean("CleanupMetadataImages", true); }

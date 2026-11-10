@@ -36,6 +36,20 @@ namespace NzbDrone.Core.Test.Configuration
         }
 
         [Test]
+        public void max_content_rating_should_default_to_suggestive()
+        {
+            Subject.MaxContentRating.Should().Be(ContentRatingLevel.Suggestive);
+        }
+
+        [Test]
+        public void max_content_rating_should_be_saved_from_settings()
+        {
+            Subject.SaveConfigDictionary(new Dictionary<string, object> { { "MaxContentRating", ContentRatingLevel.Erotica } });
+
+            AssertUpsert("MaxContentRating", "Erotica");
+        }
+
+        [Test]
         public void extra_file_extensions_should_default_to_xml()
         {
             Subject.ExtraFileExtensions.Should().Be("xml");

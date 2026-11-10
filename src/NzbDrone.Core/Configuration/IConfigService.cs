@@ -79,6 +79,7 @@ namespace NzbDrone.Core.Configuration
         string HeaderColor { get; set; }
         int UILanguage { get; set; }
         int PreferredMetadataLanguage { get; set; }
+        ContentRatingLevel MaxContentRating { get; set; }
 
         // Internal
         bool CleanupMetadataImages { get; set; }

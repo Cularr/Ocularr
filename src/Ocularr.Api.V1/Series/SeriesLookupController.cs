@@ -67,7 +67,8 @@ public class SeriesLookupController : Controller
             throw new BadRequestException($"Invalid language: {languageId}");
         }
 
-        var results = _searchProxy.SearchForNewSeries(term, searchLanguage, contentRatings);
+        var ratings = contentRatings is { Length: > 0 } ? contentRatings : ContentRatingLevels.UpTo(_configService.MaxContentRating)?.ToArray();
+        var results = _searchProxy.SearchForNewSeries(term, searchLanguage, ratings);
         var storedIdMatch = FindByStoredIds(path, searchLanguage);
 
         if (storedIdMatch != null)

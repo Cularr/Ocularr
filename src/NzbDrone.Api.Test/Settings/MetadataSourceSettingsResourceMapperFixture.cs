@@ -17,6 +17,7 @@ namespace NzbDrone.Api.Test.Settings
             config.SetupGet(c => c.WriteComicTags).Returns(WriteComicTagsType.Sync);
             config.SetupGet(c => c.WriteComicTagsFormat).Returns(WriteComicTagsFormat.Both);
             config.SetupGet(c => c.ScrubComicTags).Returns(true);
+            config.SetupGet(c => c.MaxContentRating).Returns(ContentRatingLevel.Erotica);
 
             var resource = MetadataSourceSettingsResourceMapper.ToResource(config.Object);
 
@@ -24,6 +25,7 @@ namespace NzbDrone.Api.Test.Settings
             resource.WriteComicTags.Should().Be(WriteComicTagsType.Sync);
             resource.WriteComicTagsFormat.Should().Be(WriteComicTagsFormat.Both);
             resource.ScrubComicTags.Should().BeTrue();
+            resource.MaxContentRating.Should().Be(ContentRatingLevel.Erotica);
         }
     }
 }
