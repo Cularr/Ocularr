@@ -117,5 +117,51 @@ namespace NzbDrone.Api.Test.Series
 
             Lookup(_folder).Should().Equal("Saga Deluxe", "Saga", "Saga of Tanya", "Saga (2012)");
         }
+
+        [Test]
+        public void should_send_links_creators_and_publishers_of_search_results()
+        {
+            _saga.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MangaBaka", Url = "https://mangabaka.org/1" } };
+            _saga.Creators = new List<Creator> { new Creator { Name = "Brian K. Vaughan", Roles = new List<CreatorRole> { CreatorRole.Story } } };
+            _saga.OriginalPublisher = "Image Comics";
+            _saga.EnglishPublisher = "Image Comics";
+
+            var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
+
+            resource.ExternalLinks.Select(l => l.Url).Should().Equal("https://mangabaka.org/1");
+            resource.Creators.Should().ContainSingle().Which.Roles.Should().Equal(CreatorRole.Story);
+            resource.OriginalPublisher.Should().Be("Image Comics");
+            resource.EnglishPublisher.Should().Be("Image Comics");
+        }
+
+        [Test]
+        public void should_load_translations_and_links_for_series_in_library()
+        {
+            _saga.Id = 7;
+
+            Mocker.GetMock<ISeriesTranslationService>()
+                  .Setup(s => s.GetTranslations(7))
+                  .Returns(new List<SeriesTranslation> { new SeriesTranslation { SeriesId = 7, Language = Language.German, Title = "Saga (DE)" } });
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(7))
+                  .Returns(new List<ExternalLink> { new ExternalLink { SeriesId = 7, Name = "Metron", Url = "https://metron.cloud/series/saga" } });
+
+            var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
+
+            resource.Translations.Should().ContainSingle().Which.Title.Should().Be("Saga (DE)");
+            resource.ExternalLinks.Select(l => l.Url).Should().Equal("https://metron.cloud/series/saga");
+        }
+
+        [Test]
+        public void should_not_put_novel_matched_by_stored_id_first()
+        {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            _byId.SeriesType = SeriesType.Novel;
+            GivenLinks(link);
+            GivenResolved(link, _byId);
+
+            Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+        }
     }
 }

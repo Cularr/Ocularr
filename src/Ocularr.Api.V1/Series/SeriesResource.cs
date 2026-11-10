@@ -20,6 +20,9 @@ public class SeriesResource : RestResource
     public DateTime? NextReleasing { get; set; }
     public DateTime? PreviousReleasing { get; set; }
     public List<string>? Publishers { get; set; }
+    public string? OriginalPublisher { get; set; }
+    public string? EnglishPublisher { get; set; }
+    public List<CreatorResource> Creators { get; set; } = new();
     public ReleaseSchedule ReleaseSchedule { get; set; }
     public SeriesType SeriesType { get; set; }
     public List<MediaCover>? Images { get; set; }
@@ -76,6 +79,9 @@ public static class SeriesResourceMapper
             Status = model.Status,
             Overview = model.Overview,
             Publishers = model.Publishers,
+            OriginalPublisher = model.OriginalPublisher,
+            EnglishPublisher = model.EnglishPublisher,
+            Creators = model.Creators?.Select(c => new CreatorResource { Name = c.Name, Roles = c.Roles }).ToList() ?? new List<CreatorResource>(),
             ReleaseSchedule = model.ReleaseSchedule,
             Images = model.Images.JsonClone(),
             Language = model.Language ?? Language.English,
@@ -91,7 +97,7 @@ public static class SeriesResourceMapper
             MonitorNewItems = model.MonitorNewItems,
             PagesPerChapter = model.PagesPerChapter,
             ForeignSeriesId = model.ForeignSeriesId,
-            ExternalLinks = new List<ExternalLink>(),
+            ExternalLinks = model.ExternalLinks ?? new List<ExternalLink>(),
             FirstReleased = model.FirstReleased,
             LastReleased = model.LastReleased,
             SeriesType = model.SeriesType,

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.Languages;
@@ -28,6 +29,8 @@ public class SeriesLookupController : Controller
     private readonly IRootFolderService _rootFolderService;
     private readonly ILibraryIdReader _libraryIdReader;
     private readonly IExternalLinkResolver _externalLinkResolver;
+    private readonly ISeriesTranslationService _seriesTranslationService;
+    private readonly IExternalLinkService _externalLinkService;
 
     public SeriesLookupController(ISearchForNewSeries searchProxy,
                                   IBuildFileNames fileNameBuilder,
@@ -36,7 +39,9 @@ public class SeriesLookupController : Controller
                                   IConfigService configService,
                                   IRootFolderService rootFolderService,
                                   ILibraryIdReader libraryIdReader,
-                                  IExternalLinkResolver externalLinkResolver)
+                                  IExternalLinkResolver externalLinkResolver,
+                                  ISeriesTranslationService seriesTranslationService,
+                                  IExternalLinkService externalLinkService)
     {
         _searchProxy = searchProxy;
         _fileNameBuilder = fileNameBuilder;
@@ -46,6 +51,8 @@ public class SeriesLookupController : Controller
         _rootFolderService = rootFolderService;
         _libraryIdReader = libraryIdReader;
         _externalLinkResolver = externalLinkResolver;
+        _seriesTranslationService = seriesTranslationService;
+        _externalLinkService = externalLinkService;
     }
 
     [HttpGet]
@@ -90,7 +97,7 @@ public class SeriesLookupController : Controller
                     return null;
                 }
             })
-            .Where(s => s != null)
+            .Where(s => s != null && s.SeriesType != SeriesType.Novel)
             .DistinctBy(s => s!.ForeignSeriesId)
             .ToList();
 
@@ -102,6 +109,14 @@ public class SeriesLookupController : Controller
         foreach (var currentSeries in series)
         {
             var resource = currentSeries.ToResource();
+            var translations = currentSeries.Translations;
+
+            if (currentSeries.Id > 0)
+            {
+                translations = _seriesTranslationService.GetTranslations(currentSeries.Id);
+                resource.Translations = translations.ToResource();
+                resource.ExternalLinks = _externalLinkService.GetBySeriesId(currentSeries.Id);
+            }
 
             _coverMapper.ConvertToLocalUrls(resource.Id, resource.Images, resource.Added);
 
@@ -117,7 +132,7 @@ public class SeriesLookupController : Controller
             resource.Statistics = new SeriesStatistics().ToResource(resource.Volumes);
             resource.IsExcluded = _importListExclusionService.FindByForeignSeriesId(currentSeries.ForeignSeriesId) is not null;
 
-            foreach (var translation in currentSeries.Translations.Where(t => t.Title.IsNotNullOrWhiteSpace()))
+            foreach (var translation in translations.Where(t => t.Title.IsNotNullOrWhiteSpace()))
             {
                 resource.Folders.Add(new SeriesFolderResource
                 {

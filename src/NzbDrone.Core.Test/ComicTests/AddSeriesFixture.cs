@@ -259,5 +259,34 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Verify(s => s.GetSeriesInfo(newSeries.ForeignSeriesId, Language.Spanish), Times.Once());
         }
+
+        [Test]
+        public void should_validate_series_type_from_gutter_instead_of_submitted_type()
+        {
+            _fakeSeries.SeriesType = SeriesType.Novel;
+
+            var newSeries = new Series
+            {
+                ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"),
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English,
+                SeriesType = SeriesType.Manga
+            };
+
+            GivenValidSeries(newSeries.ForeignSeriesId);
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.GetSeriesFolder(It.IsAny<Series>(), null))
+                  .Returns<Series, NamingConfig>((c, n) => c.Title);
+
+            Mocker.GetMock<IAddSeriesValidator>()
+                  .Setup(s => s.Validate(It.Is<Series>(v => v.SeriesType == SeriesType.Novel)))
+                  .Returns(new ValidationResult(new List<ValidationFailure> { new ValidationFailure("SeriesType", "Novels are not supported") }));
+
+            Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.AddSeries(It.IsAny<Series>()), Times.Never());
+        }
     }
 }
