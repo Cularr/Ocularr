@@ -61,7 +61,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return MapSeriesInfo(httpResponse.Resource, language);
         }
 
-        public List<Series> SearchForNewSeriesByExternalId(string source, string id, Language language) => SearchByPrefix($"{source}/{id}", language);
+        public List<Series> SearchForNewSeriesByExternalId(string source, string id, Language language) => WithoutNovels(SearchByPrefix($"{source}/{id}", language));
 
         public List<Series> SearchForNewSeriesByExternalLink(Uri uri, Language language)
         {
@@ -70,10 +70,17 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 return [];
             }
 
-            return SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language);
+            return WithoutNovels(SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language));
         }
 
-        public List<Series> SearchForNewSeries(string title, Language language)
+        public List<Series> SearchForNewSeries(string title, Language language) => WithoutNovels(Search(title, language));
+
+        private static List<Series> WithoutNovels(List<Series> series)
+        {
+            return series.Where(s => s.SeriesType != SeriesType.Novel).ToList();
+        }
+
+        private List<Series> Search(string title, Language language)
         {
             if (title.IsPathValid(PathValidationType.AnyOs))
             {
@@ -137,10 +144,22 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                     }
                 }
 
-                var httpRequest = _requestBuilder.Create()
-                                                 .SetSegment("route", "search")
-                                                 .AddQueryParam("q", title.ToLower().Trim())
-                                                 .Build();
+                var searchTerm = GutterSearchTerm.Parse(title);
+
+                if (searchTerm.Query.IsNullOrWhiteSpace())
+                {
+                    return [];
+                }
+
+                var requestBuilder = _requestBuilder.Create()
+                                                    .SetSegment("route", "search")
+                                                    .AddQueryParam("q", searchTerm.Query.ToLower());
+
+                searchTerm.Tags.ForEach(t => requestBuilder.AddQueryParam("tags", t));
+                searchTerm.Creators.ForEach(c => requestBuilder.AddQueryParam("creators", c));
+                searchTerm.Publishers.ForEach(p => requestBuilder.AddQueryParam("publishers", p));
+
+                var httpRequest = requestBuilder.Build();
 
                 var httpResponse = Get(httpRequest, GutterJsonContext.Default.SearchResponse);
 
@@ -422,7 +441,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 series.Year = series.FirstReleased.Value.Year;
             }
 
-            series.Overview = localised?.Overview ?? gutterSeries.Overview;
+            series.Overview = localised?.Overview.IsNotNullOrWhiteSpace() == true ? localised.Overview : gutterSeries.Overview;
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
             series.SeriesType = MapSeriesType(gutterSeries.Type);
@@ -444,6 +463,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.OriginalPublisher = GetPublisher(gutterSeries.Publishers, "Original");
             series.EnglishPublisher = GetPublisher(gutterSeries.Publishers, "English");
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
+            series.ExternalLinks = MapExternalLinks(gutterSeries);
             series.Monitored = true;
 
             series.Translations = translations;
@@ -498,13 +518,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return titles
                 .OrderBy(t => ReferenceEquals(t.Title, native) ? 0 : 1)
                 .ThenBy(t => t.Title.IsLocalisation ? 0 : 1)
-                .DistinctBy(t => t.Language)
-                .Select(t => new SeriesTranslation
+                .GroupBy(t => t.Language)
+                .Select(g => new SeriesTranslation
                 {
-                    Language = t.Language,
-                    Title = t.Title.Title.Trim(),
-                    CleanTitle = t.Title.Title.CleanSeriesTitle(),
-                    Overview = t.Title.Overview
+                    Language = g.Key,
+                    Title = g.First().Title.Title.Trim(),
+                    CleanTitle = g.First().Title.Title.CleanSeriesTitle(),
+                    Overview = g.Select(t => t.Title.Overview).FirstOrDefault(o => o.IsNotNullOrWhiteSpace()) ?? resource.Overview
                 })
                 .ToList();
         }
@@ -642,6 +662,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 "comic" => SeriesType.Comic,
                 "doujinshi" => SeriesType.Doujinshi,
                 "one-shot" or "oneshot" => SeriesType.OneShot,
+                "novel" => SeriesType.Novel,
                 _ => SeriesType.Unknown,
             };
         }

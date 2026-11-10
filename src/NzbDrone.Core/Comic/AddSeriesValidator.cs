@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Comic
                                 .SetValidator(seriesAncestorValidator);
 
             RuleFor(c => c.TitleSlug).SetValidator(seriesTitleSlugValidator);
+
+            RuleFor(c => c.SeriesType).NotEqual(SeriesType.Novel).WithMessage("Novels are not supported");
         }
     }
 }

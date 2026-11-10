@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("one-shot", SeriesType.OneShot)]
         [TestCase("MaNgA", SeriesType.Manga)]
         [TestCase("  manga  ", SeriesType.Manga)]
-        [TestCase("novel", SeriesType.Unknown)]
+        [TestCase("novel", SeriesType.Novel)]
         [TestCase("", SeriesType.Unknown)]
         [TestCase(null, SeriesType.Unknown)]
         [TestCase("unknown-type", SeriesType.Unknown)]

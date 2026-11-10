@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Comic
             Publishers = new List<string>();
             OriginalLanguage = Language.English;
             Translations = new List<SeriesTranslation>();
+            ExternalLinks = new List<ExternalLink>();
         }
 
         public Guid ForeignSeriesId { get; set; }
@@ -76,6 +77,7 @@ namespace NzbDrone.Core.Comic
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
         public List<SeriesTranslation> Translations { get; set; }
+        public List<ExternalLink> ExternalLinks { get; set; }
         public string OriginalCountry { get; set; }
         public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }
