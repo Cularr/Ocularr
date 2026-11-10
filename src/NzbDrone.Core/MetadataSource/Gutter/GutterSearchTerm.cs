@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace NzbDrone.Core.MetadataSource.Gutter
@@ -12,6 +13,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         public List<string> Tags { get; } = new();
         public List<string> Creators { get; } = new();
         public List<string> Publishers { get; } = new();
+
+        public static bool IsMarker(string key)
+        {
+            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
+        }
 
         public static GutterSearchTerm Parse(string term)
         {

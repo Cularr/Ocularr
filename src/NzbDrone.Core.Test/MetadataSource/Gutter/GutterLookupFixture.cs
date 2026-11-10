@@ -46,17 +46,87 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
         [TestCase("al:30013", "http://gutter.test/v1/series/al/30013")]
         [TestCase("shikimori:1", "http://gutter.test/v1/series/shikimori/1")]
-        [TestCase("MAL: 23390 ", "http://gutter.test/v1/series/mal/23390")]
+        [TestCase(" MAL:23390 ", "http://gutter.test/v1/series/mal/23390")]
         [TestCase("mu:mpt5n3o", "http://gutter.test/v1/series/mu/mpt5n3o")]
         [TestCase("md:a1c7c817-4e59-43b7-9365-09675a149a6f", "http://gutter.test/v1/series/md/a1c7c817-4e59-43b7-9365-09675a149a6f")]
         [TestCase("cv:4050-42721", "http://gutter.test/v1/series/cv/4050-42721")]
-        [TestCase("ComicVine: 42721", "http://gutter.test/v1/series/comicvine/42721")]
+        [TestCase("ComicVine:42721", "http://gutter.test/v1/series/comicvine/42721")]
         [TestCase("metron:8477", "http://gutter.test/v1/series/metron/8477")]
+        [TestCase("gcd:1", "http://gutter.test/v1/series/gcd/1")]
+        [TestCase("opentome:abc-1", "http://gutter.test/v1/series/opentome/abc-1")]
+        [TestCase("mediaarts:C12345", "http://gutter.test/v1/series/mediaarts/C12345")]
         public void should_look_up_tracker_id(string term, string url)
         {
             Subject.SearchForNewSeries(term, Language.English);
 
-            _requested.Should().Equal(url);
+            _requested[0].Should().Be(url);
+        }
+
+        [TestCase(HttpStatusCode.NotFound)]
+        [TestCase(HttpStatusCode.BadRequest)]
+        public void should_fall_back_to_name_search_when_id_is_not_found(HttpStatusCode statusCode)
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, t) =>
+                  {
+                      _requested.Add(r.Url.FullUri);
+                      return new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), "{}", statusCode), t);
+                  });
+
+            Subject.SearchForNewSeries("Re:Zero", Language.English);
+
+            _requested.Should().HaveCount(2);
+            _requested[0].Should().Be("http://gutter.test/v1/series/re/Zero");
+            System.Web.HttpUtility.ParseQueryString(new System.Uri(_requested[1]).Query)["q"].Should().Be("re:zero");
+
+            ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase("tag:Fantasy")]
+        [TestCase("Author:Someone")]
+        [TestCase("creator:Someone")]
+        [TestCase("PUBLISHER:Someone")]
+        public void should_not_look_up_single_marker(string term)
+        {
+            Subject.SearchForNewSeries(term, Language.English).Should().BeEmpty();
+
+            _requested.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_look_up_id_followed_by_another_line()
+        {
+            Subject.SearchForNewSeries("gcd:1\nextra", Language.English);
+
+            _requested.Should().ContainSingle().Which.Should().StartWith("http://gutter.test/v1/search?");
+            System.Web.HttpUtility.ParseQueryString(new System.Uri(_requested[0]).Query)["q"].Should().Be("gcd:1 extra");
+        }
+
+        [Test]
+        public void should_escape_id_and_keep_original_term_for_fallback()
+        {
+            Subject.SearchForNewSeries("opentome:a/b?c#d%2F", Language.English);
+
+            _requested.Should().HaveCount(2);
+            _requested[0].Should().EndWith("/series/opentome/a%2Fb%3Fc%23d%252F");
+            System.Web.HttpUtility.ParseQueryString(new System.Uri(_requested[1]).Query)["q"].Should().Be("opentome:a/b?c#d%2f");
+        }
+
+        [Test]
+        public void should_not_search_by_name_when_id_is_found()
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, t) =>
+                  {
+                      _requested.Add(r.Url.FullUri);
+                      return new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Frieren"", ""type"": ""Manga"" }", HttpStatusCode.OK), t);
+                  });
+
+            Subject.SearchForNewSeries("gcd:1", Language.English).Should().ContainSingle();
+
+            _requested.Should().Equal("http://gutter.test/v1/series/gcd/1");
         }
 
         [Test]
@@ -80,8 +150,11 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             ExceptionVerification.ExpectedWarns(1);
         }
 
-        [TestCase("Re:Zero")]
         [TestCase("mu: the story")]
+        [TestCase("MAL: 23390")]
+        [TestCase("ComicVine: 42721")]
+        [TestCase("gcd:1 extra")]
+        [TestCase("tag:Fantasy frieren")]
         [TestCase("al:")]
         public void should_search_by_name(string term)
         {

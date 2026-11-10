@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
+using System.Text.RegularExpressions;
 using System.Threading;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -28,7 +29,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         private const int MaxAttempts = 4;
         private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(10);
         private static readonly string[] MangaBakaPrefixes = ["baka", "bakaid", "mb", "mbid", "mangabaka", "mangabakaid"];
-        private static readonly string[] TrackerPrefixes = ["anilist", "al", "myanimelist", "mal", "kitsu", "mangaupdates", "mu", "anime-planet", "animeplanet", "ap", "shikimori", "shiki", "animenewsnetwork", "ann", "mangadex", "md", "vndb", "novelupdates", "nu", "wikipedia", "wiki", "bookwalker", "bw", "comicvine", "cv", "metron"];
+        private static readonly Regex IdTermRegex = new(@"\A(?<prefix>[A-Za-z][A-Za-z0-9_-]*):(?<id>\S+)\z", RegexOptions.Compiled);
 
         private readonly IHttpClient _httpClient = httpClient;
         private readonly Logger _logger = logger;
@@ -134,13 +135,15 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                     return LookupByPrefix($"uri/{Uri.EscapeDataString(link.AbsoluteUri)}", language);
                 }
 
-                if (lowerTitle.Contains(':') && TrackerPrefixes.Contains(lowerTitle.Split(':')[0].Trim()))
-                {
-                    var trackerId = title.Split(':', 2)[1].Trim();
+                var idTerm = IdTermRegex.Match(title.Trim());
 
-                    if (trackerId.IsNotNullOrWhiteSpace() && !trackerId.Any(char.IsWhiteSpace))
+                if (idTerm.Success && !GutterSearchTerm.IsMarker(idTerm.Groups["prefix"].Value))
+                {
+                    var found = LookupByPrefix($"{idTerm.Groups["prefix"].Value.ToLowerInvariant()}/{Uri.EscapeDataString(idTerm.Groups["id"].Value)}", language);
+
+                    if (found.Any())
                     {
-                        return LookupByPrefix($"{lowerTitle.Split(':')[0].Trim()}/{Uri.EscapeDataString(trackerId)}", language);
+                        return found;
                     }
                 }
 
@@ -206,7 +209,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             catch (Exception ex)
             {
                 _logger.Warn(ex);
-                return [];
+                throw new GutterException("Lookup '{0}' failed. Invalid response received from Gutter. {1}", ex, routeSuffix, ex.Message);
             }
         }
 
