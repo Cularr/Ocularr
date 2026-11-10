@@ -21,6 +21,7 @@ import Quality from 'Settings/Quality/Quality';
 import Settings from 'Settings/Settings';
 import TagSettings from 'Settings/Tags/TagSettings';
 import UISettings from 'Settings/UI/UISettings';
+import Statistics from 'Statistics/Statistics';
 import Backups from 'System/Backup/Backups';
 import LogsTable from 'System/Events/LogsTable';
 import AppLogFiles from 'System/Logs/App/AppLogFiles';
@@ -58,7 +59,7 @@ export function appRouteElements() {
 
       <Route path="/series/:titleSlug" element={<NotAvailable />} />
 
-      <Route path="/statistics" element={<NotAvailable />} />
+      <Route path="/statistics" element={<Statistics />} />
 
       {/*
         Calendar
