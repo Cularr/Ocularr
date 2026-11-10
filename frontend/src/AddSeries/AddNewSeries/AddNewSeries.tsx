@@ -3,7 +3,6 @@ import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import IconButton from 'Components/Link/IconButton';
-import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
@@ -90,7 +89,7 @@ function AddNewSeries() {
               className={styles.searchInput}
               name="seriesLookup"
               value={term}
-              placeholder="eg. Breaking Bad, tvdb:####"
+              placeholder="eg. Frieren, mb:####, Frieren tag:Fantasy"
               autoFocus={true}
               onChange={handleSearchInputChange}
             />
@@ -142,14 +141,6 @@ function AddNewSeries() {
             </div>
             <div className={styles.emptyBody}>
               {translate('SearchByTvdbId')}
-            </div>
-            <div>
-              <Link
-                className={styles.emptyLink}
-                to="https://wiki.servarr.com/sonarr/faq#why-cant-i-add-a-new-series-when-i-know-the-tvdb-id"
-              >
-                {translate('WhyCantIFindMyShow')}
-              </Link>
             </div>
           </div>
         ) : null}

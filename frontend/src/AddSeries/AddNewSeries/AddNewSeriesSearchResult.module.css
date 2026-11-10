@@ -99,7 +99,7 @@
   flex-shrink: 0;
 }
 
-.tvdbLink {
+.externalLink {
   composes: link from 'Components/Link/Link.module.css';
 
   display: flex;

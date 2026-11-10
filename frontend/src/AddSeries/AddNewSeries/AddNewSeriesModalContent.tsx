@@ -33,6 +33,7 @@ import { useIsWindows } from 'System/Status/useSystemStatus';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
+import SeriesCredits, { getPublisher } from './SeriesCredits';
 import { useAddSeries } from './useAddSeries';
 import styles from './AddNewSeriesModalContent.module.css';
 
@@ -49,11 +50,11 @@ function AddNewSeriesModalContent({
 }: AddNewSeriesModalContentProps) {
   const {
     title: lookupTitle,
-    originalTitle,
+    mainTitle,
     year,
     overview: lookupOverview,
     images,
-    volumeTypes,
+    creators,
     translations,
     folder: originalFolder,
     folders,
@@ -92,12 +93,6 @@ function AddNewSeriesModalContent({
       ? settings.ordering.value
       : initialOrdering
   );
-  const [volumeType, setVolumeType] = useState(
-    () =>
-      volumeTypes.find((s) => s.type === 'official')?.type ??
-      volumeTypes[0]?.type ??
-      'official'
-  );
 
   const {
     monitor,
@@ -111,7 +106,7 @@ function AddNewSeriesModalContent({
   } = settings;
 
   const translation = translations.find((t) => t.language.id === language.id);
-  const title = translation?.title ?? originalTitle ?? lookupTitle;
+  const title = translation?.title ?? mainTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
   const folder =
     folders.find((f) => f.language.id === language.id)?.folder ??
@@ -124,9 +119,10 @@ function AddNewSeriesModalContent({
     []
   );
 
-  const handleVolumeTypeChange = useCallback(
-    ({ value }: InputChanged<string>) => {
-      setVolumeType(value);
+  const handleOrderingChange = useCallback(
+    ({ value }: InputChanged<string | number | boolean | number[]>) => {
+      setOrdering(value as Order);
+      setAddSeriesOption('ordering', value as Order);
     },
     []
   );
@@ -149,7 +145,6 @@ function AddNewSeriesModalContent({
       },
       qualityProfileId: qualityProfileId.value,
       ordering,
-      volumeType,
       language,
       volumeFolder: volumeFolder.value,
       tags: tags.value,
@@ -157,7 +152,6 @@ function AddNewSeriesModalContent({
   }, [
     series,
     ordering,
-    volumeType,
     rootFolderPath,
     language,
     monitor,
@@ -168,10 +162,6 @@ function AddNewSeriesModalContent({
     tags,
     addSeries,
   ]);
-
-  useEffect(() => {
-    setOrdering(orderingSetting.value);
-  }, [orderingSetting]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -196,6 +186,11 @@ function AddNewSeriesModalContent({
           )}
 
           <div className={styles.info}>
+            <SeriesCredits
+              creators={creators}
+              publisher={getPublisher(series, language)}
+            />
+
             {overview ? <p className={styles.intro}>{overview}</p> : null}
 
             <Form
@@ -282,22 +277,22 @@ function AddNewSeriesModalContent({
 
               <FormRow>
                 <FormLabel>
-                  {translate('SeriesType')}
+                  {translate('Ordering')}
 
                   <Popover
                     anchor={
                       <Icon className={styles.labelIcon} name={icons.INFO} />
                     }
-                    title={translate('SeriesTypes')}
+                    title={translate('Ordering')}
                     body={<OrderPopoverContent />}
                     position={tooltipPositions.RIGHT}
                   />
                 </FormLabel>
-                <FormInputHelpText text={translate('SeriesTypesHelpText')} />
+                <FormInputHelpText text={translate('OrderingHelpText')} />
                 <FormInput
                   type={inputTypes.ORDER_SELECT}
                   name="ordering"
-                  onChange={handleInputChange}
+                  onChange={handleOrderingChange}
                   {...orderingSetting}
                   value={ordering}
                 />
@@ -313,21 +308,6 @@ function AddNewSeriesModalContent({
                   value={language}
                   includeAny={false}
                   onChange={handleLanguageChange}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('SeasonType')}</FormLabel>
-
-                <FormInputHelpText text={translate('SeasonTypeHelpText')} />
-                <FormInput
-                  type={inputTypes.VOLUME_TYPE_SELECT}
-                  name="volumeType"
-                  value={volumeType}
-                  volumeTypes={volumeTypes}
-                  includeNoChange={false}
-                  includeMixed={false}
-                  onChange={handleVolumeTypeChange}
                 />
               </FormRow>
             </Form>

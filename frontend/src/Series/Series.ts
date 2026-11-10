@@ -20,6 +20,46 @@ export type SeriesMonitor =
 
 export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
 
+export type SeriesType =
+  | 'unknown'
+  | 'manga'
+  | 'manhwa'
+  | 'manhua'
+  | 'comic'
+  | 'doujinshi'
+  | 'oneShot'
+  | 'magazine'
+  | 'novel';
+
+export type CreatorRole =
+  | 'story'
+  | 'art'
+  | 'storyAndArt'
+  | 'translator'
+  | 'editor'
+  | 'lettering'
+  | 'colorist'
+  | 'coverArtist'
+  | 'originalCreator'
+  | 'assistant';
+
+export interface Creator {
+  name: string;
+  roles: CreatorRole[];
+}
+
+export interface ExternalLink {
+  name: string;
+  url: string;
+}
+
+export interface VolumeType {
+  name: string;
+  type: string;
+  volumeNumbers: number[];
+  chapterCount: number;
+}
+
 export type MonitorNewItems = 'all' | 'none';
 
 export type CoverType = 'poster' | 'banner' | 'fanart' | 'volume';
@@ -75,13 +115,6 @@ export interface Translation {
   overview: string;
 }
 
-export interface VolumeType {
-  name: string;
-  type: string;
-  volumeNumbers: number[];
-  chapterCount: number;
-}
-
 interface Series extends ModelBase {
   added: string;
   alternateTitles: AlternateTitle[];
@@ -96,6 +129,11 @@ interface Series extends ModelBase {
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   publishers?: string[];
+  originalPublisher?: string;
+  englishPublisher?: string;
+  creators?: Creator[];
+  externalLinks?: ExternalLink[];
+  seriesType: SeriesType;
   originalCountry: string;
   originalLanguage: Language;
   language: Language;
