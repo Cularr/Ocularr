@@ -7,6 +7,8 @@ import useApiMutation, {
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Language from 'Language/Language';
 import Series from 'Series/Series';
+import { getContentRatings } from 'Settings/MetadataSource/contentRatings';
+import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 
 interface AddSeriesPayload
   extends AddSeries,
@@ -24,11 +26,17 @@ export const useLookupSeries = (
   language: Language,
   isEnabled = true
 ) => {
+  const { maxContentRating } = useMetadataSourceSettingsValues();
+  const contentRatings = maxContentRating
+    ? getContentRatings(maxContentRating)
+    : undefined;
+
   const result = useApiQuery<AddSeries[]>({
     path: '/series/lookup',
     queryParams: {
       term: query,
       language: language.id,
+      ...(contentRatings ? { contentRatings } : {}),
     },
     queryOptions: {
       enabled: isEnabled && !!query,

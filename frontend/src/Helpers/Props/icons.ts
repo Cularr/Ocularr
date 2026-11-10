@@ -48,6 +48,7 @@ import {
   FileText,
   FileVideo,
   Flag,
+  Flame,
   FlaskConical,
   Folder,
   FolderInput,
@@ -92,6 +93,7 @@ import {
   Save,
   Search,
   Settings,
+  ShieldCheck,
   Square,
   SquareCheckBig,
   SquareMinus,
@@ -243,3 +245,7 @@ export const UNSAVED_SETTING = CircleDot;
 export const VIEW = Eye;
 export const WARNING = TriangleAlert;
 export const WIKI = BookOpen;
+export const CONTENT_SAFE = ShieldCheck;
+export const CONTENT_SUGGESTIVE = Eye;
+export const CONTENT_EROTICA = Heart;
+export const CONTENT_PORNOGRAPHIC = Flame;

@@ -4,12 +4,14 @@ import {
   useSaveSettings,
   useSettings,
 } from 'Settings/useSettings';
+import { ContentRatingLevel } from './contentRatings';
 
 export interface MetadataSourceSettingsModel {
   preferredMetadataLanguage: number;
   writeComicTags: string;
   writeComicTagsFormat: string;
   scrubComicTags: boolean;
+  maxContentRating: ContentRatingLevel;
 }
 
 const PATH = '/settings/metadata';
