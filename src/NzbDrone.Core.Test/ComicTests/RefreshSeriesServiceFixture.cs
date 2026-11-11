@@ -54,6 +54,22 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_keep_ordering_when_metadata_default_differs()
+        {
+            _series.Ordering = Order.Hierarchical;
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.Ordering = Order.Sequential;
+            GivenNewSeriesInfo(newSeriesInfo);
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering == Order.Hierarchical), It.IsAny<bool>(), It.IsAny<bool>()));
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering != Order.Hierarchical), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
         public void should_sync_external_links_when_series_refreshed()
         {
             var newSeriesInfo = _series.JsonClone();

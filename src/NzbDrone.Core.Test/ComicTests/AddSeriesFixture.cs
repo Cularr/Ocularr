@@ -52,6 +52,25 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_keep_requested_ordering_over_metadata_default()
+        {
+            _fakeSeries.Ordering = Order.Sequential;
+
+            var newSeries = new Series
+            {
+                ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"),
+                RootFolderPath = @"C:\Test\Series",
+                Language = Language.English,
+                Ordering = Order.Hierarchical
+            };
+
+            GivenValidSeries(newSeries.ForeignSeriesId);
+            GivenValidPath();
+
+            Subject.AddSeries(newSeries).Ordering.Should().Be(Order.Hierarchical);
+        }
+
+        [Test]
         public void should_be_able_to_add_a_series_without_passing_in_title()
         {
             var newSeries = new Series
