@@ -585,7 +585,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             var collections = resource.Collections ?? new List<WorkCollectionResource>();
             var kinds = collections
-                .SelectMany(c => (c.WorkIds ?? new List<Guid>()).Select(id => (Id: id, Kind: MapWorkKind(c.Kind))))
+                .SelectMany(c => (c.WorkIds ?? new List<Guid>()).Select(id => (Id: id, Kind: MapMemberKind(c.Kind))))
                 .GroupBy(x => x.Id)
                 .ToDictionary(g => g.Key, g => g.Select(x => x.Kind).Distinct().ToList());
 
@@ -647,8 +647,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         {
             "chapter" => WorkKind.Chapter,
             "volume" => WorkKind.Volume,
+            "magazine" => WorkKind.Magazine,
             _ => WorkKind.Unknown
         };
+
+        private static WorkKind MapMemberKind(string kind) => MapWorkKind(kind) is WorkKind.Magazine ? WorkKind.Chapter : MapWorkKind(kind);
 
         private static SeriesStatusType MapSeriesStatus(string status)
         {
