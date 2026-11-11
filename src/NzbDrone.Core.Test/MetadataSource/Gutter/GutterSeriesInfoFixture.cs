@@ -104,6 +104,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
+        public void should_map_magazine_collection_with_chapter_works()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""magazine"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Single().Kind.Should().Be(WorkKind.Chapter);
+            info.Collections.Single().Collection.Kind.Should().Be(WorkKind.Magazine);
+        }
+
+        [Test]
         public void should_map_work_replacements_and_stale_works()
         {
             var oldId = Guid.NewGuid();
