@@ -162,6 +162,15 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
+        public void should_keep_main_title_next_to_localised_title()
+        {
+            var series = Subject.SearchForNewSeries("frieren", Language.German).Single();
+
+            series.Title.Should().Be("Frieren - Nach dem Ende der Reise");
+            series.MainTitle.Should().Be("Frieren: Beyond Journey's End");
+        }
+
+        [Test]
         public void should_fall_back_to_main_overview_without_localised_overview()
         {
             var series = Subject.SearchForNewSeries("frieren", Language.Japanese).Single();

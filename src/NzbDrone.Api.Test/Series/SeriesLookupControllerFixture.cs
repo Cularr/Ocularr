@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Organizer;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Test.Common;
 using Ocularr.Api.V1.Series;
@@ -163,6 +164,27 @@ namespace NzbDrone.Api.Test.Series
             GivenResolved(link, _byId);
 
             Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+        }
+
+        [Test]
+        public void should_build_folder_from_main_title()
+        {
+            _saga.MainTitle = "Saga Main";
+            Mocker.GetMock<IBuildFileNames>().Setup(s => s.GetSeriesFolder(_saga, "Saga Main", null)).Returns("Saga Main");
+
+            var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
+
+            resource.Title.Should().Be("Saga");
+            resource.MainTitle.Should().Be("Saga Main");
+            resource.Folder.Should().Be("Saga Main");
+        }
+
+        [Test]
+        public void should_build_folder_from_title_without_main_title()
+        {
+            Mocker.GetMock<IBuildFileNames>().Setup(s => s.GetSeriesFolder(_saga, null)).Returns("Saga");
+
+            Subject.Search("Saga", Language.English.Id, null).Value.First().Folder.Should().Be("Saga");
         }
 
         [Test]
