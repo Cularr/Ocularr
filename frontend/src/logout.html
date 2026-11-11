@@ -170,16 +170,6 @@
         text-decoration: none;
       }
 
-      .copy {
-        margin-top: 15px;
-        color: var(--inkMuted);
-        text-align: center;
-        font-size: 13px;
-      }
-
-      .hidden {
-        display: none;
-      }
     </style>
   </head>
 
@@ -202,22 +192,7 @@
             <a href="__URL_BASE__/" class="button"> Go back to Ocularr </a>
           </div>
         </div>
-
-        <div id="copy" class="copy hidden">
-          <span>&copy;</span>
-          <span id="year"></span>
-          <span>-</span>
-          <span>Ocularr</span>
-        </div>
       </div>
     </div>
   </body>
-
-  <script type="text/javascript">
-    var yearSpan = document.getElementById('year');
-    yearSpan.innerHTML = '2010-' + new Date().getFullYear();
-
-    var copyDiv = document.getElementById('copy');
-    copyDiv.classList.remove('hidden');
-  </script>
 </html>
