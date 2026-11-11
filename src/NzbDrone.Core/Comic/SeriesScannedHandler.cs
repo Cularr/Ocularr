@@ -12,6 +12,7 @@ namespace NzbDrone.Core.Comic
                                         IHandle<SeriesScanSkippedEvent>
     {
         private readonly IWorkMonitoredService _workMonitoredService;
+        private readonly IEditionSelectionService _editionSelectionService;
         private readonly ISeriesService _seriesService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IWorkRefreshedService _workRefreshedService;
@@ -20,6 +21,7 @@ namespace NzbDrone.Core.Comic
         private readonly Logger _logger;
 
         public SeriesScannedHandler(IWorkMonitoredService workMonitoredService,
+                                    IEditionSelectionService editionSelectionService,
                                     ISeriesService seriesService,
                                     IManageCommandQueue commandQueueManager,
                                     IWorkRefreshedService workRefreshedService,
@@ -27,6 +29,7 @@ namespace NzbDrone.Core.Comic
                                     Logger logger)
         {
             _workMonitoredService = workMonitoredService;
+            _editionSelectionService = editionSelectionService;
             _seriesService = seriesService;
             _commandQueueManager = commandQueueManager;
             _workRefreshedService = workRefreshedService;
@@ -45,6 +48,7 @@ namespace NzbDrone.Core.Comic
             }
 
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
+            _editionSelectionService.SelectFromFiles(series);
             _workMonitoredService.SetWorkMonitoredStatus(series, addOptions);
 
             // If both options are enabled search for the whole series, which will only include monitored chapters.
