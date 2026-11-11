@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
+import { ExternalLink } from 'Series/Series';
 import useExistingSeries from 'Series/useExistingSeries';
 import Guid from 'typings/Guid';
 import translate from 'Utilities/String/translate';
@@ -14,7 +15,8 @@ interface ImportSeriesSearchResultProps {
   foreignSeriesId: Guid;
   title: string;
   year: number;
-  network?: string;
+  publisher?: string;
+  link?: ExternalLink;
   isHighlighted: boolean;
   onPress: (foreignSeriesId: Guid) => void;
 }
@@ -24,7 +26,8 @@ function ImportSeriesSearchResult({
   foreignSeriesId,
   title,
   year,
-  network,
+  publisher,
+  link,
   isHighlighted,
   onPress,
 }: ImportSeriesSearchResultProps) {
@@ -58,22 +61,27 @@ function ImportSeriesSearchResult({
           <ImportSeriesTitle
             title={title}
             year={year}
-            network={network}
+            publisher={publisher}
             isExistingSeries={isExistingSeries}
           />
         </Link>
       </div>
 
       <div className={styles.tvdbLinkCell} role="gridcell">
-        <IconButton
-          className={styles.tvdbLink}
-          iconClassName={styles.tvdbLinkIcon}
-          name={icons.EXTERNAL_LINK}
-          size={16}
-          to={`https://www.thetvdb.com/?tab=series&id=${foreignSeriesId}`}
-          title={translate('ViewSeriesOnTvdb', { title })}
-          aria-label={translate('ViewSeriesOnTvdb', { title })}
-        />
+        {link ? (
+          <IconButton
+            className={styles.tvdbLink}
+            iconClassName={styles.tvdbLinkIcon}
+            name={icons.EXTERNAL_LINK}
+            size={16}
+            to={link.url}
+            title={link.name}
+            aria-label={translate('ViewSeriesOnSource', {
+              title,
+              source: link.name,
+            })}
+          />
+        ) : null}
       </div>
     </div>
   );

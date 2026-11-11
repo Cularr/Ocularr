@@ -82,11 +82,11 @@ function ImportSeriesDefaults({
         </div>
 
         <div className={styles.setting}>
-          <div className={styles.settingLabel}>{translate('SeriesType')}</div>
+          <div className={styles.settingLabel}>{translate('Ordering')}</div>
           <OrderSelectInput
             name="ordering"
             value={ordering}
-            modalTitle={translate('SeriesType')}
+            modalTitle={translate('Ordering')}
             selectedValueOptions={HIDE_HINT}
             onChange={handleInputChange}
           />

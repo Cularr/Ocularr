@@ -4,6 +4,8 @@ import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
 import AddNewSeries from 'AddSeries/AddNewSeries/AddNewSeries';
+import ImportSeries from 'AddSeries/ImportSeries/Import/ImportSeries';
+import ImportSeriesSelectFolder from 'AddSeries/ImportSeries/SelectFolder/ImportSeriesSelectFolder';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
@@ -54,9 +56,9 @@ export function appRouteElements() {
 
       <Route path="/add/new" element={<AddNewSeries />} />
 
-      <Route path="/add/import" element={<NotAvailable />} />
+      <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
 
-      <Route path="/add/import/:rootFolderId" element={<NotAvailable />} />
+      <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
 
       <Route path="/series/:titleSlug" element={<NotAvailable />} />
 

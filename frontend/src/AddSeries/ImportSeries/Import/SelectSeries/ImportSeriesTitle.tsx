@@ -7,14 +7,14 @@ import styles from './ImportSeriesTitle.module.css';
 interface ImportSeriesTitleProps {
   title: string;
   year: number;
-  network?: string;
+  publisher?: string;
   isExistingSeries: boolean;
 }
 
 function ImportSeriesTitle({
   title,
   year,
-  network,
+  publisher,
   isExistingSeries,
 }: ImportSeriesTitleProps) {
   return (
@@ -25,7 +25,7 @@ function ImportSeriesTitle({
         <span className={styles.year}>({year})</span>
       ) : null}
 
-      {network ? <Label dot={false}>{network}</Label> : null}
+      {publisher ? <Label dot={false}>{publisher}</Label> : null}
 
       {isExistingSeries ? (
         <Label kind={kinds.WARNING}>{translate('Existing')}</Label>

@@ -53,7 +53,6 @@ export const useImportSeries = () => {
             path: item.path,
             ordering: item.ordering,
             language: item.language,
-            volumeType: item.volumeType,
             volumeFolder: item.volumeFolder,
             addOptions: {
               monitor: item.monitor,

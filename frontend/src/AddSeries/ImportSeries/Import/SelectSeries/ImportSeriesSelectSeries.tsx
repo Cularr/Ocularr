@@ -17,14 +17,18 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { getPublisher } from 'AddSeries/AddNewSeries/SeriesCredits';
 import { useLookupSeries } from 'AddSeries/AddNewSeries/useAddSeries';
+import AddSeries from 'AddSeries/AddSeries';
 import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
+import MetadataAttribution from 'Components/MetadataAttribution';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import { icons, kinds } from 'Helpers/Props';
+import Language from 'Language/Language';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 import useExistingSeries from 'Series/useExistingSeries';
 import Guid from 'typings/Guid';
@@ -45,6 +49,14 @@ import styles from './ImportSeriesSelectSeries.module.css';
 const DROPDOWN_MIN_WIDTH = 360;
 const DROPDOWN_VIEWPORT_MARGIN = 12;
 
+function getTitle(series: AddSeries, language?: Language) {
+  const translation = series.translations.find(
+    (t) => t.language.id === language?.id
+  );
+
+  return translation?.title ?? series.mainTitle ?? series.title;
+}
+
 function handleResultsMouseDown(event: MouseEvent<HTMLDivElement>) {
   event.preventDefault();
 }
@@ -61,7 +73,12 @@ function ImportSeriesSelectSeries({
   onEditingChange,
 }: ImportSeriesSelectSeriesProps) {
   const importSeriesItem = useImportSeriesItem(id);
-  const { selectedSeries, name } = importSeriesItem ?? {};
+  const {
+    selectedSeries,
+    name,
+    path,
+    language: itemLanguage,
+  } = importSeriesItem ?? {};
   const language = usePreferredMetadataLanguage();
   const isExistingSeries = useExistingSeries(selectedSeries?.foreignSeriesId);
 
@@ -80,7 +97,8 @@ function ImportSeriesSelectSeries({
   const { isFetching, isFetched, error, data } = useLookupSeries(
     query,
     language,
-    isCurrentLookupQueueItem
+    isCurrentLookupQueueItem,
+    query === name ? path : undefined
   );
 
   const errorMessage = getErrorMessage(error);
@@ -199,15 +217,29 @@ function ImportSeriesSelectSeries({
     }
 
     const canAutoMatch = !isEditing && !selectedSeries && query === name;
+    const match = canAutoMatch ? data[0] : undefined;
 
     updateImportSeriesItem({
       id,
       hasSearched: true,
-      selectedSeries: canAutoMatch ? data[0] : selectedSeries,
+      selectedSeries: match ?? selectedSeries,
     });
 
+    if (match && match.ordering !== 'hierarchical') {
+      onInputChange({ name: 'ordering', value: match.ordering });
+    }
+
     removeFromLookupQueue(id);
-  }, [id, isFetched, data, selectedSeries, isEditing, query, name]);
+  }, [
+    id,
+    isFetched,
+    data,
+    selectedSeries,
+    isEditing,
+    query,
+    name,
+    onInputChange,
+  ]);
 
   useEffect(() => {
     onEditingChange(isEditing);
@@ -292,7 +324,8 @@ function ImportSeriesSelectSeries({
       </div>
     );
   } else if (selectedSeries) {
-    const { title, year } = selectedSeries;
+    const { year } = selectedSeries;
+    const title = getTitle(selectedSeries, itemLanguage);
     const hasYearInTitle = title.includes(String(year));
 
     seriesControl = (
@@ -342,15 +375,18 @@ function ImportSeriesSelectSeries({
                     key={item.foreignSeriesId}
                     id={`${resultsId}_${index}`}
                     foreignSeriesId={item.foreignSeriesId}
-                    title={item.title}
+                    title={getTitle(item, itemLanguage)}
                     year={item.year}
-                    network={item.network}
+                    publisher={getPublisher(item, itemLanguage)}
+                    link={item.externalLinks?.find((l) => l.url)}
                     isHighlighted={index === highlightedIndex}
                     onPress={handleSeriesSelect}
                   />
                 );
               })}
             </div>
+
+            <MetadataAttribution />
           </div>
         </FloatingPortal>
       ) : null}
