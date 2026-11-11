@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.ComicTests
 {
@@ -36,6 +37,40 @@ namespace NzbDrone.Core.Test.ComicTests
             Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
 
             calls.Should().Equal("search", "addCompleted");
+        }
+
+        [Test]
+        public void should_select_edition_from_files_before_setting_monitored_works()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.AddOptions = new AddSeriesOptions())
+                                        .Build();
+
+            var calls = new List<string>();
+
+            Mocker.GetMock<IEditionSelectionService>()
+                  .Setup(s => s.SelectFromFiles(series))
+                  .Callback(() => calls.Add("edition"));
+
+            Mocker.GetMock<IWorkMonitoredService>()
+                  .Setup(s => s.SetWorkMonitoredStatus(series, It.IsAny<MonitoringOptions>()))
+                  .Callback(() => calls.Add("monitored"));
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            calls.Should().Equal("edition", "monitored");
+        }
+
+        [Test]
+        public void should_not_select_edition_for_existing_series()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.AddOptions = null)
+                                        .Build();
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromFiles(It.IsAny<Series>()), Times.Never());
         }
     }
 }

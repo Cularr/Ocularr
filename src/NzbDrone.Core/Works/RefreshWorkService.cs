@@ -4,10 +4,8 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Works
@@ -230,17 +228,9 @@ namespace NzbDrone.Core.Works
 
         private WorkCollection SelectDefaultCollection(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members)
         {
-            var sizes = members.GroupBy(m => m.CollectionId).ToDictionary(g => g.Key, g => g.Count());
-            var bySize = collections.OrderByDescending(c => sizes.GetValueOrDefault(c.Id)).ThenBy(c => c.Id).ToList();
             var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
 
-            Language CollectionLanguage(WorkCollection collection) =>
-                collection.Language.IsNullOrWhiteSpace() ? null : IsoLanguages.Find(collection.Language)?.Language;
-
-            return preferred.Append(Language.English)
-                       .Select(language => bySize.FirstOrDefault(c => CollectionLanguage(c) == language))
-                       .FirstOrDefault(c => c != null)
-                   ?? bySize.FirstOrDefault();
+            return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred);
         }
 
         private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing)
