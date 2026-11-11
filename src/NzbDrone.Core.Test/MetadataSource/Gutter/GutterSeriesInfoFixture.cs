@@ -103,6 +103,24 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             info.Collections.Single().Collection.Kind.Should().Be(expected);
         }
 
+        [TestCase("manga", SeriesType.Manga, Order.Hierarchical)]
+        [TestCase("", SeriesType.Unknown, Order.Hierarchical)]
+        [TestCase("manhwa", SeriesType.Manhwa, Order.Sequential)]
+        [TestCase("manhua", SeriesType.Manhua, Order.Sequential)]
+        [TestCase("comic", SeriesType.Comic, Order.Sequential)]
+        [TestCase("doujinshi", SeriesType.Doujinshi, Order.Sequential)]
+        [TestCase("one-shot", SeriesType.OneShot, Order.Sequential)]
+        [TestCase("magazine", SeriesType.Magazine, Order.Chronological)]
+        public void should_default_ordering_by_series_type(string type, SeriesType seriesType, Order ordering)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""type"": ""{type}"" }}");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
+
+            series.SeriesType.Should().Be(seriesType);
+            series.Ordering.Should().Be(ordering);
+        }
+
         [Test]
         public void should_map_magazine_collection_with_chapter_works()
         {

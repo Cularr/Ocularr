@@ -466,6 +466,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
             series.SeriesType = MapSeriesType(gutterSeries.Type);
+            series.Ordering = DefaultOrdering(series.SeriesType);
             series.Ratings = MapRatings(gutterSeries.Rating);
 
             if (gutterSeries.PagesPerChapter.HasValue)
@@ -653,6 +654,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         private static WorkKind MapMemberKind(string kind) => MapWorkKind(kind) is WorkKind.Magazine ? WorkKind.Chapter : MapWorkKind(kind);
 
+        private static Order DefaultOrdering(SeriesType seriesType) => seriesType switch
+        {
+            SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Comic or SeriesType.Doujinshi or SeriesType.OneShot => Order.Sequential,
+            SeriesType.Magazine => Order.Chronological,
+            _ => Order.Hierarchical
+        };
+
         private static SeriesStatusType MapSeriesStatus(string status)
         {
             if (status.IsNullOrWhiteSpace())
@@ -686,6 +694,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 "comic" => SeriesType.Comic,
                 "doujinshi" => SeriesType.Doujinshi,
                 "one-shot" or "oneshot" => SeriesType.OneShot,
+                "magazine" => SeriesType.Magazine,
                 "novel" => SeriesType.Novel,
                 _ => SeriesType.Unknown,
             };
