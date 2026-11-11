@@ -131,6 +131,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<Series>("Series").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
+                  .Ignore(s => s.MainTitle)
                   .Ignore(s => s.ExternalLinks)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 

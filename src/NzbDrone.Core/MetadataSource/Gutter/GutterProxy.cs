@@ -446,6 +446,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
 
             series.Title = localised?.Title ?? gutterSeries.Title;
+            series.MainTitle = gutterSeries.Title;
             series.CleanTitle = series.Title.CleanSeriesTitle();
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;

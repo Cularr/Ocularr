@@ -128,7 +128,7 @@ public class SeriesLookupController : Controller
                 resource.RemotePoster = poster.RemoteUrl;
             }
 
-            resource.Folder = _fileNameBuilder.GetSeriesFolder(currentSeries);
+            resource.Folder = currentSeries.MainTitle.IsNotNullOrWhiteSpace() ? _fileNameBuilder.GetSeriesFolder(currentSeries, currentSeries.MainTitle) : _fileNameBuilder.GetSeriesFolder(currentSeries);
             resource.Folders = [];
             resource.Statistics = new SeriesStatistics().ToResource(resource.Volumes);
             resource.IsExcluded = _importListExclusionService.FindByForeignSeriesId(currentSeries.ForeignSeriesId) is not null;
