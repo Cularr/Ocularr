@@ -33,7 +33,6 @@
   ],
   "exclude": [
     "node_modules",
-    "./src/AddSeries/ImportSeries",
     "./src/Parse",
     "./src/Series/Details",
     "./src/Series/History",

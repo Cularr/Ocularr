@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
+import AddSeries from 'AddSeries/AddSeries';
 import {
   useAddSeriesLanguage,
   useAddSeriesOptions,
@@ -8,7 +9,7 @@ import {
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
 import { UnmappedFolder } from 'RootFolder/useRootFolders';
-import Series, { Order, SeriesMonitor } from 'Series/Series';
+import { Order, SeriesMonitor } from 'Series/Series';
 
 interface ImportSeriesViewOptions {
   compactRows: boolean;
@@ -38,8 +39,7 @@ export interface ImportSeriesItem {
   qualityProfileId: number;
   relativePath: string;
   volumeFolder: boolean;
-  volumeType: string;
-  selectedSeries?: Series;
+  selectedSeries?: AddSeries;
   ordering: Order;
   name: string;
   hasSearched: boolean;
@@ -82,7 +82,6 @@ export const useEnsureImportSeriesItems = (
         qualityProfileId,
         ordering,
         volumeFolder,
-        volumeType: 'official',
         hasSearched: false,
       };
 

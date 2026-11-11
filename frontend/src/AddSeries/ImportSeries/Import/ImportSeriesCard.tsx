@@ -1,5 +1,6 @@
 import classNames from 'classnames';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { getPublisher } from 'AddSeries/AddNewSeries/SeriesCredits';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
 import EnhancedSelectInput, {
@@ -9,7 +10,6 @@ import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectInput';
 import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
-import VolumeTypeSelectInput from 'Components/Form/Select/VolumeTypeSelectInput';
 import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
@@ -66,7 +66,6 @@ function ImportSeriesCard({
     monitor,
     qualityProfileId,
     volumeFolder,
-    volumeType,
     ordering,
     selectedSeries,
   } = item ?? {};
@@ -78,6 +77,9 @@ function ImportSeriesCard({
   const needsAttention =
     isBlocked || (eligibility === 'duplicate' && !isSelected);
   const matchStatusLabel = getMatchStatusLabel(eligibility);
+  const publisher = selectedSeries
+    ? getPublisher(selectedSeries, language)
+    : undefined;
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
@@ -111,31 +113,6 @@ function ImportSeriesCard({
   );
 
   const [isSearching, setIsSearching] = useState(false);
-
-  const volumeTypes = useMemo(
-    () =>
-      selectedSeries?.volumeTypes?.length
-        ? selectedSeries.volumeTypes
-        : [
-            {
-              type: 'official',
-              name: translate('AiredOrder'),
-              volumeNumbers: [],
-              chapterCount: 0,
-            },
-          ],
-    [selectedSeries]
-  );
-
-  useEffect(() => {
-    if (
-      selectedSeries &&
-      volumeType &&
-      !volumeTypes.some((s) => s.type === volumeType)
-    ) {
-      updateImportSeriesItem({ id, volumeType: 'official' });
-    }
-  }, [id, selectedSeries, volumeType, volumeTypes]);
 
   const volumeFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
@@ -199,7 +176,7 @@ function ImportSeriesCard({
 
               <div className={styles.source}>
                 <span className={styles.folder}>{relativePath}</span>
-                {selectedSeries.network ? ` · ${selectedSeries.network}` : null}
+                {publisher ? ` · ${publisher}` : null}
               </div>
             </>
           ) : (
@@ -263,33 +240,14 @@ function ImportSeriesCard({
             </div>
 
             <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('SeriesType')}
-              </div>
+              <div className={styles.settingLabel}>{translate('Ordering')}</div>
 
               <OrderSelectInput
                 name="ordering"
                 value={ordering}
-                modalTitle={translate('SeriesType')}
+                modalTitle={translate('Ordering')}
                 isDisabled={!selectedSeries}
                 selectedValueOptions={HIDE_HINT}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('SeasonType')}
-              </div>
-
-              <VolumeTypeSelectInput
-                name="volumeType"
-                value={volumeType}
-                volumeTypes={volumeTypes}
-                modalTitle={translate('SeasonType')}
-                isDisabled={!selectedSeries}
-                includeMixed={false}
-                includeNoChange={false}
                 onChange={handleInputChange}
               />
             </div>

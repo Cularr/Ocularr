@@ -33,10 +33,8 @@ function ImportSeriesSelectFolder() {
   const wasAdding = usePrevious(isAdding);
 
   const hasRootFolders = data.length > 0;
-  const goodFolderExample = isWindows ? 'C:\\tv shows' : '/tv shows';
-  const badFolderExample = isWindows
-    ? 'C:\\tv shows\\the simpsons'
-    : '/tv shows/the simpsons';
+  const goodFolderExample = isWindows ? 'C:\\comics' : '/comics';
+  const badFolderExample = isWindows ? 'C:\\comics\\saga' : '/comics/saga';
 
   const handleAddNewRootFolderPress = useCallback(() => {
     setIsAddNewRootFolderModalOpen(true);
