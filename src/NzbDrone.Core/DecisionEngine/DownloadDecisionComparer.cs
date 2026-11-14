@@ -119,7 +119,7 @@ namespace NzbDrone.Core.DecisionEngine
                 return volumePackCompare;
             }
 
-            if (x.RemoteWork.Series.Ordering == Order.Sequential &
+            if (x.RemoteWork.Series.Ordering == Order.Sequential &&
                 y.RemoteWork.Series.Ordering == Order.Sequential)
             {
                 return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Works.Count);
