@@ -17,6 +17,7 @@ import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
+import Markdown from 'Components/Markdown/Markdown';
 import MetadataAttribution from 'Components/MetadataAttribution';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
@@ -396,7 +397,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     }
   }, [isRefreshing, wasRefreshing, isRenaming, wasRenaming, populate]);
 
-  const overviewRef = useRef<HTMLParagraphElement>(null);
+  const overviewRef = useRef<HTMLDivElement>(null);
   const [isOverviewClamped, setIsOverviewClamped] = useState(false);
 
   useLayoutEffect(() => {
@@ -858,15 +859,15 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                   </span>
                 </div>
 
-                <p
+                <div
                   ref={overviewRef}
                   className={classNames(
                     styles.overview,
                     !isOverviewExpanded && styles.overviewClamped
                   )}
                 >
-                  {overview}
-                </p>
+                  <Markdown data={overview} />
+                </div>
 
                 {isOverviewClamped || isOverviewExpanded ? (
                   <Link

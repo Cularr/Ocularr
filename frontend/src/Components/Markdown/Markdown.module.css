@@ -1,0 +1,15 @@
+.markdown {
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  hr {
+    margin: 0.6em 0;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+  }
+}

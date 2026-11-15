@@ -18,6 +18,7 @@ import { LanguageSelectInputOnChangeProps } from 'Components/Form/Select/Languag
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import SpinnerErrorButton from 'Components/Link/SpinnerErrorButton';
+import Markdown from 'Components/Markdown/Markdown';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
@@ -192,7 +193,9 @@ function AddNewSeriesModalContent({
               publisher={getPublisher(series, language)}
             />
 
-            {overview ? <p className={styles.intro}>{overview}</p> : null}
+            {overview ? (
+              <Markdown className={styles.intro} data={overview} />
+            ) : null}
 
             <Form
               validationErrors={validationErrors}
