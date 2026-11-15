@@ -1,5 +1,6 @@
 import { kinds } from 'Helpers/Props';
 import { SeriesStatus } from 'Series/Series';
+import { getSeriesStatusGroup } from 'Series/SeriesStatus';
 
 function getProgressBarKind(
   status: SeriesStatus,
@@ -12,7 +13,13 @@ function getProgressBarKind(
   }
 
   if (progress === 100) {
-    return status === 'ended' ? kinds.SUCCESS : kinds.PRIMARY;
+    const statusGroup = getSeriesStatusGroup(status);
+
+    if (statusGroup === 'ended') {
+      return kinds.SUCCESS;
+    }
+
+    return statusGroup === 'hiatus' ? kinds.HIATUS : kinds.PRIMARY;
   }
 
   if (monitored) {

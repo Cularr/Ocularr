@@ -11,11 +11,13 @@ import { useLanguageById } from 'Language/useLanguages';
 import { Statistics } from 'Series/Series';
 import SeriesGenres from 'Series/SeriesGenres';
 import SeriesPoster from 'Series/SeriesPoster';
+import { SERIES_TYPE_LABELS } from 'Series/seriesTypeLabels';
 import useExistingSeries from 'Series/useExistingSeries';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import AddNewSeriesModal from './AddNewSeriesModal';
-import SeriesCredits, { getPublisher } from './SeriesCredits';
+import SeriesCredits from './SeriesCredits';
 import styles from './AddNewSeriesSearchResult.module.css';
 
 function getStatusChip(status: string) {
@@ -25,7 +27,7 @@ function getStatusChip(status: string) {
     case 'upcoming':
       return { dot: styles.chipDotUpcoming, label: translate('Upcoming') };
     case 'hiatus':
-      return { dot: styles.chipDotUpcoming, label: translate('Hiatus') };
+      return { dot: styles.chipDotHiatus, label: translate('Hiatus') };
     case 'completed':
       return { dot: styles.chipDotEnded, label: translate('Completed') };
     case 'cancelled':
@@ -36,16 +38,6 @@ function getStatusChip(status: string) {
       return null;
   }
 }
-
-const SERIES_TYPE_LABELS: Record<string, string> = {
-  manga: 'Manga',
-  manhwa: 'Manhwa',
-  manhua: 'Manhua',
-  comic: 'Comic',
-  doujinshi: 'Doujinshi',
-  oneShot: 'OneShot',
-  magazine: 'Magazine',
-};
 
 interface AddNewSeriesSearchResultProps {
   series: AddSeries;

@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import React, { useCallback, useMemo, useState } from 'react';
-import { getPublisher } from 'AddSeries/AddNewSeries/SeriesCredits';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
 import EnhancedSelectInput, {
@@ -14,6 +13,7 @@ import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import { ImportSeriesEligibility } from './importSeriesEligibility';
 import {

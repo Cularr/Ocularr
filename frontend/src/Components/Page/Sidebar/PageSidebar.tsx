@@ -63,6 +63,21 @@ const GROUPS: SidebarGroup[] = [
         isHidden: true,
       },
       {
+        iconName: icons.SERIES_CONTINUING,
+        title: () => translate('Series'),
+        to: '/series',
+        children: [
+          {
+            title: () => translate('AddNew'),
+            to: '/add/new',
+          },
+          {
+            title: () => translate('LibraryImport'),
+            to: '/add/import',
+          },
+        ],
+      },
+      {
         iconName: icons.CALENDAR,
         title: () => translate('Calendar'),
         to: '/calendar',

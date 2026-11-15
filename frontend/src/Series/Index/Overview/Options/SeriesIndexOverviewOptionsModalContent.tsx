@@ -49,7 +49,7 @@ function SeriesIndexOverviewOptionsModalContent({
     detailedProgressBar,
     size,
     showMonitored,
-    showNetwork,
+    showPublisher,
     showQualityProfile,
     showPreviousReleasing,
     showAdded,
@@ -113,8 +113,8 @@ function SeriesIndexOverviewOptionsModalContent({
             <FormInputHelpText text={translate('ShowNetworkHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="showNetwork"
-              value={showNetwork}
+              name="showPublisher"
+              value={showPublisher}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

@@ -6,9 +6,15 @@ import FilterBuilderRowValue, {
 
 const statusTagList = [
   {
-    id: 'continuing',
+    id: 'ongoing',
     get name() {
-      return translate('Continuing');
+      return translate('Ongoing');
+    },
+  },
+  {
+    id: 'hiatus',
+    get name() {
+      return translate('Hiatus');
     },
   },
   {
@@ -18,15 +24,27 @@ const statusTagList = [
     },
   },
   {
-    id: 'ended',
+    id: 'completed',
     get name() {
-      return translate('Ended');
+      return translate('Completed');
+    },
+  },
+  {
+    id: 'cancelled',
+    get name() {
+      return translate('Cancelled');
     },
   },
   {
     id: 'deleted',
     get name() {
       return translate('Deleted');
+    },
+  },
+  {
+    id: 'unknown',
+    get name() {
+      return translate('Unknown');
     },
   },
 ];

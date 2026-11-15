@@ -38,12 +38,12 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="network"
+          name="publishers"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Network')}
+          {translate('Publisher')}
         </SortMenuItem>
 
         <SortMenuItem

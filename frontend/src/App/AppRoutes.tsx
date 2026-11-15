@@ -9,6 +9,7 @@ import ImportSeriesSelectFolder from 'AddSeries/ImportSeries/SelectFolder/Import
 import CalendarPage from 'Calendar/CalendarPage';
 import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
+import SeriesIndex from 'Series/Index/SeriesIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
 import GeneralSettings from 'Settings/General/GeneralSettings';
@@ -43,16 +44,13 @@ export function appRouteElements() {
         Until then, "/" redirects to SeriesIndex and the sidebar's "Home" nav is hidden.
       */}
 
-      <Route
-        path="/"
-        element={<Navigate to="/wanted/missing" replace={true} />}
-      />
+      <Route path="/" element={<Navigate to="/series" replace={true} />} />
 
       {/*
         Series
       */}
 
-      <Route path="/series" element={<NotAvailable />} />
+      <Route path="/series" element={<SeriesIndex />} />
 
       <Route path="/add/new" element={<AddNewSeries />} />
 

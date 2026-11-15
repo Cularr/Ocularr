@@ -97,7 +97,7 @@
 }
 
 .deleted::before {
-  background: var(--statusHiatus);
+  background: var(--statusFinished);
 }
 
 .continuing::before {
@@ -106,6 +106,10 @@
 
 .upcoming::before {
   background: var(--statusUpcoming);
+}
+
+.hiatus::before {
+  background: var(--statusHiatus);
 }
 
 .info {

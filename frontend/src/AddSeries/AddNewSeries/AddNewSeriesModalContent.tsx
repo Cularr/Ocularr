@@ -32,8 +32,9 @@ import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMeta
 import { useIsWindows } from 'System/Status/useSystemStatus';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
-import SeriesCredits, { getPublisher } from './SeriesCredits';
+import SeriesCredits from './SeriesCredits';
 import { useAddSeries } from './useAddSeries';
 import styles from './AddNewSeriesModalContent.module.css';
 

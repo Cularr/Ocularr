@@ -17,9 +17,12 @@ import { SortDirection } from 'Helpers/Props/sortDirections';
 import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import Series, { Statistics, Volume } from './Series';
 import { useSeriesOptions } from './seriesOptionsStore';
+import { CONTINUING_STATUSES, ENDED_STATUSES } from './SeriesStatus';
+import { SERIES_TYPE_LABELS } from './seriesTypeLabels';
 
 export const FILTERS: Filter[] = [
   {
@@ -55,7 +58,18 @@ export const FILTERS: Filter[] = [
     filters: [
       {
         key: 'status',
-        value: 'continuing',
+        value: CONTINUING_STATUSES,
+        type: 'equal',
+      },
+    ],
+  },
+  {
+    key: 'hiatus',
+    label: () => translate('HiatusOnly'),
+    filters: [
+      {
+        key: 'status',
+        value: 'hiatus',
         type: 'equal',
       },
     ],
@@ -66,7 +80,7 @@ export const FILTERS: Filter[] = [
     filters: [
       {
         key: 'status',
-        value: 'ended',
+        value: ENDED_STATUSES,
         type: 'equal',
       },
     ],
@@ -92,7 +106,7 @@ const SORT_PREDICATES = {
       result += 2;
     }
 
-    if (item.status === 'continuing') {
+    if (CONTINUING_STATUSES.includes(item.status)) {
       result++;
     }
 
@@ -104,17 +118,13 @@ const SORT_PREDICATES = {
   },
 
   averageSizePerWork: (item: Series, _: SortDirection) => {
-    const workFileCount = item.statistics?.workFileCount ?? 0;
+    const fileCount = item.statistics?.fileCount ?? 0;
 
-    return workFileCount > 0
-      ? (item.statistics?.sizeOnDisk ?? 0) / workFileCount
-      : 0;
+    return fileCount > 0 ? (item.statistics?.sizeOnDisk ?? 0) / fileCount : 0;
   },
 
   publishers: (item: Series, _: SortDirection) => {
-    const { publishers } = item;
-
-    return publishers?.join(', ').toLowerCase() ?? '';
+    return getPublisher(item, item.language)?.toLowerCase() ?? '';
   },
 
   nextReleasing: (item: Series, direction: SortDirection) => {
@@ -170,10 +180,8 @@ const SORT_PREDICATES = {
     return language?.name ?? '';
   },
 
-  volumeType: (item: Series, _: SortDirection) => {
-    const { volumeType, volumeTypes } = item;
-
-    return volumeTypes?.find((s) => s.type === volumeType)?.name ?? volumeType;
+  seriesType: (item: Series, _: SortDirection) => {
+    return translate(SERIES_TYPE_LABELS[item.seriesType] ?? 'Unknown');
   },
 
   ratings: (item: Series, _: SortDirection) => {
@@ -286,11 +294,9 @@ const FILTER_PREDICATES = {
 
   averageSizePerWork: (item: Series, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const workFileCount = item.statistics?.workFileCount ?? 0;
+    const fileCount = item.statistics?.fileCount ?? 0;
     const averageSize =
-      workFileCount > 0
-        ? (item.statistics?.sizeOnDisk ?? 0) / workFileCount
-        : 0;
+      fileCount > 0 ? (item.statistics?.sizeOnDisk ?? 0) / fileCount : 0;
     return predicate(averageSize, filterValue);
   },
 
@@ -402,6 +408,12 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     label: () => translate('Ordering'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.ORDERING,
+  },
+  {
+    name: 'seriesType',
+    label: () => translate('Type'),
+    type: filterBuilderTypes.EXACT,
+    valueType: filterBuilderValueTypes.SERIES_TYPES,
   },
   {
     name: 'title',
@@ -571,11 +583,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.TAG,
   },
   {
-    name: 'useSceneNumbering',
-    label: () => translate('SceneNumbering'),
-    type: filterBuilderTypes.EXACT,
-  },
-  {
     name: 'hasMissingVolume',
     label: () => translate('HasMissingSeason'),
     type: filterBuilderTypes.EXACT,
@@ -716,7 +723,7 @@ interface ToggleSeriesMonitoredPayload {
 }
 
 interface ToggleVolumeMonitoredPayload {
-  volumeNumber: number;
+  workId: number;
   monitored: boolean;
 }
 
@@ -793,7 +800,6 @@ export const useSaveSeries = () => {
         alternateTitles,
         images,
         volumes,
-        volumeTypes,
         statistics,
         translations,
         ...payload
@@ -892,31 +898,27 @@ export const useToggleVolumeMonitored = (seriesId: number) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
-    Series,
+    Volume,
     ToggleVolumeMonitoredPayload
   >({
     path: `/series/${seriesId}/volume`,
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
+      onSuccess: (updatedVolume) => {
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
 
           return oldSeries.map((series) => {
-            if (series.id === updatedSeries.id) {
+            if (series.id === seriesId) {
               return {
                 ...series,
                 volumes: series.volumes.map((volume) => {
-                  const updatedVolume = updatedSeries.volumes.find(
-                    (s) => s.volumeNumber === volume.volumeNumber
-                  );
-
-                  if (updatedVolume) {
+                  if (volume.workId === updatedVolume.workId) {
                     return {
                       ...volume,
-                      ...updatedVolume,
+                      monitored: updatedVolume.monitored,
                     };
                   }
 
@@ -1030,6 +1032,8 @@ export const useSaveSeriesEditor = () => {
                 images,
                 rootFolderPath,
                 statistics,
+                volumes,
+                collections,
                 ...propsToUpdate
               } = updatedSeriesData;
 

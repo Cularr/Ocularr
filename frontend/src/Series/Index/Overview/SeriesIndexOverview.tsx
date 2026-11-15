@@ -12,7 +12,11 @@ import SeriesIndexActions from 'Series/Index/SeriesIndexActions';
 import { SeriesStatus, Statistics } from 'Series/Series';
 import { useSeriesOverviewOptions } from 'Series/seriesOptionsStore';
 import SeriesPoster from 'Series/SeriesPoster';
-import translate from 'Utilities/String/translate';
+import {
+  getSeriesStatusDetails,
+  getSeriesStatusGroup,
+} from 'Series/SeriesStatus';
+import getPublisher from 'Utilities/Series/getPublisher';
 import useSeriesIndexItem from '../useSeriesIndexItem';
 import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 import SeriesIndexOverviewInfo from './SeriesIndexOverviewInfo';
@@ -35,18 +39,16 @@ interface SeriesIndexOverviewProps {
 }
 
 function getStatusBadge(status: SeriesStatus) {
-  switch (status) {
-    case 'deleted':
-      return { label: translate('Deleted'), statusClass: styles.deleted };
-    case 'continuing':
-      return { label: translate('Continuing'), statusClass: styles.continuing };
-    case 'upcoming':
-      return { label: translate('Upcoming'), statusClass: styles.upcoming };
-    case 'ended':
-      return { label: translate('Ended'), statusClass: styles.ended };
-    default:
-      return null;
+  const group = getSeriesStatusGroup(status);
+
+  if (!group) {
+    return null;
   }
+
+  return {
+    label: getSeriesStatusDetails(status).title,
+    statusClass: styles[group],
+  };
 }
 
 function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
@@ -131,7 +133,6 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     statistics = {} as Statistics,
     images,
     tags,
-    network,
   } = series;
 
   const {
@@ -231,7 +232,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
           <SeriesIndexOverviewInfo
             ref={chipStripRef}
             monitored={monitored}
-            network={network}
+            publisher={getPublisher(series, series.language)}
             nextReleasing={nextReleasing}
             previousReleasing={previousReleasing}
             added={added}
@@ -240,7 +241,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             sizeOnDisk={sizeOnDisk}
             path={path}
             sortKey={sortKey}
-            showNetwork={overviewOptions.showNetwork}
+            showPublisher={overviewOptions.showPublisher}
             showMonitored={overviewOptions.showMonitored}
             showQualityProfile={overviewOptions.showQualityProfile}
             showPreviousReleasing={overviewOptions.showPreviousReleasing}

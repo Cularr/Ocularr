@@ -1,23 +1,11 @@
 import React from 'react';
-import Language from 'Language/Language';
-import Series, { Creator } from 'Series/Series';
+import { Creator } from 'Series/Series';
 import translate from 'Utilities/String/translate';
 import styles from './SeriesCredits.module.css';
 
 interface SeriesCreditsProps {
   creators?: Creator[];
   publisher?: string;
-}
-
-export function getPublisher(
-  { originalPublisher, englishPublisher }: Series,
-  language?: Language
-) {
-  if (language?.id === 1 && englishPublisher) {
-    return englishPublisher;
-  }
-
-  return originalPublisher;
 }
 
 function getNames(creators: Creator[], role: 'story' | 'art') {

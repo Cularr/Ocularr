@@ -52,6 +52,12 @@ const showStatusOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
+    key: 'hiatus',
+    get value() {
+      return translate('Hiatus');
+    },
+  },
+  {
     key: 'upcoming',
     get value() {
       return translate('Upcoming');

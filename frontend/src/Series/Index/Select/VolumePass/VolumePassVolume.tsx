@@ -9,6 +9,7 @@ import styles from './VolumePassVolume.module.css';
 
 interface VolumePassVolumeProps {
   seriesId: number;
+  workId: number;
   volumeNumber: number;
   monitored: boolean;
   statistics: Statistics;
@@ -17,6 +18,7 @@ interface VolumePassVolumeProps {
 function VolumePassVolume(props: VolumePassVolumeProps) {
   const {
     seriesId,
+    workId,
     volumeNumber,
     monitored,
     statistics = {
@@ -31,8 +33,8 @@ function VolumePassVolume(props: VolumePassVolumeProps) {
   const { toggleVolumeMonitored, isTogglingVolumeMonitored } =
     useToggleVolumeMonitored(seriesId);
   const onVolumeMonitoredPress = useCallback(() => {
-    toggleVolumeMonitored({ volumeNumber, monitored: !monitored });
-  }, [volumeNumber, monitored, toggleVolumeMonitored]);
+    toggleVolumeMonitored({ workId, monitored: !monitored });
+  }, [workId, monitored, toggleVolumeMonitored]);
 
   return (
     <div className={styles.volume}>

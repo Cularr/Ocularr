@@ -18,8 +18,10 @@ import SeriesBanner from 'Series/SeriesBanner';
 import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSeriesTableOptions } from 'Series/seriesOptionsStore';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
+import { SERIES_TYPE_LABELS } from 'Series/seriesTypeLabels';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
+import getPublisher from 'Utilities/Series/getPublisher';
 import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
 import getReleaseTypeName from 'Work/getReleaseTypeName';
@@ -133,24 +135,24 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     volumeFolder,
     images,
     ordering,
-    network,
+    seriesType,
     originalLanguage,
     contentRating,
     year,
-    useSceneNumbering,
     language,
-    volumeType,
-    volumeTypes,
     genres = [],
     ratings,
     volumes = [],
     tags = [],
   } = series;
 
+  const seriesTypeLabel = SERIES_TYPE_LABELS[seriesType];
+
   const {
     volumeCount = 0,
     chapterCount = 0,
     workFileCount = 0,
+    fileCount = 0,
     totalChapterCount = 0,
     sizeOnDisk = 0,
     releaseGroups = [],
@@ -231,10 +233,18 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           );
         }
 
-        if (name === 'network') {
+        if (name === 'seriesType') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {network}
+              {translate(seriesTypeLabel ?? 'Unknown')}
+            </VirtualTableRowCell>
+          );
+        }
+
+        if (name === 'publishers') {
+          return (
+            <VirtualTableRowCell key={name} className={styles[name]}>
+              {getPublisher(series, series.language)}
             </VirtualTableRowCell>
           );
         }
@@ -367,7 +377,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
             <VirtualTableRowCell key={name} className={styles[name]}>
               <SeriesIndexProgressBar
                 seriesId={seriesId}
-                volumeNumber={latestVolume.volumeNumber}
+                volumeWorkId={latestVolume.workId}
                 monitored={monitored}
                 status={status}
                 chapterCount={volumeStatistics.chapterCount}
@@ -439,8 +449,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         }
 
         if (name === 'averageSizePerWork') {
-          const averageSize =
-            workFileCount > 0 ? sizeOnDisk / workFileCount : 0;
+          const averageSize = fileCount > 0 ? sizeOnDisk / fileCount : 0;
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -531,20 +540,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           return <TagsCell key={name} className={styles[name]} tags={tags} />;
         }
 
-        if (name === 'useSceneNumbering') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <CheckInput
-                className={styles.checkInput}
-                name="useSceneNumbering"
-                value={useSceneNumbering}
-                isDisabled={true}
-                onChange={checkInputCallback}
-              />
-            </VirtualTableRowCell>
-          );
-        }
-
         if (name === 'monitorNewItems') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -559,15 +554,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {language.name}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'volumeType') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {volumeTypes.find((s) => s.type === volumeType)?.name ??
-                volumeType}
             </VirtualTableRowCell>
           );
         }

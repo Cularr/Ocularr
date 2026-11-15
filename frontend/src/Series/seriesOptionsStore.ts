@@ -1,8 +1,9 @@
 import Column from 'Components/Table/Column';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
+import { SeriesStatusGroup } from 'Series/SeriesStatus';
 import translate from 'Utilities/String/translate';
 
-export type ShowStatusMode = 'deleted' | 'continuing' | 'upcoming' | 'ended';
+export type ShowStatusMode = SeriesStatusGroup;
 
 export interface SeriesOptions {
   selectedFilterKey: string | number;
@@ -24,7 +25,7 @@ export interface SeriesOptions {
     detailedProgressBar: boolean;
     size: 'small' | 'medium' | 'large';
     showMonitored: boolean;
-    showNetwork: boolean;
+    showPublisher: boolean;
     showQualityProfile: boolean;
     showPreviousReleasing: boolean;
     showAdded: boolean;
@@ -66,7 +67,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         detailedProgressBar: true,
         size: 'medium',
         showMonitored: true,
-        showNetwork: true,
+        showPublisher: true,
         showQualityProfile: true,
         showPreviousReleasing: false,
         showAdded: false,
@@ -101,13 +102,19 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         },
         {
           name: 'ordering',
+          label: () => translate('Ordering'),
+          isSortable: true,
+          isVisible: false,
+        },
+        {
+          name: 'seriesType',
           label: () => translate('Type'),
           isSortable: true,
           isVisible: false,
         },
         {
-          name: 'network',
-          label: () => translate('Network'),
+          name: 'publishers',
+          label: () => translate('Publisher'),
           isSortable: true,
           isVisible: true,
         },
@@ -244,12 +251,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'useSceneNumbering',
-          label: () => translate('SceneNumbering'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'monitorNewItems',
           label: () => translate('MonitorNewSeasons'),
           isSortable: true,
@@ -258,12 +259,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         {
           name: 'language',
           label: () => translate('Language'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'volumeType',
-          label: () => translate('SeasonType'),
           isSortable: true,
           isVisible: false,
         },

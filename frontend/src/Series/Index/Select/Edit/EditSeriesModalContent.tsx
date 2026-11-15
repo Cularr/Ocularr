@@ -264,8 +264,8 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         </FormRow>
 
         <FormRow>
-          <FormLabel>{translate('SeriesType')}</FormLabel>
-          <FormInputHelpText text={translate('SeriesTypesHelpText')} />
+          <FormLabel>{translate('Ordering')}</FormLabel>
+          <FormInputHelpText text={translate('OrderingHelpText')} />
           <FormInput
             type={inputTypes.ORDER_SELECT}
             name="ordering"

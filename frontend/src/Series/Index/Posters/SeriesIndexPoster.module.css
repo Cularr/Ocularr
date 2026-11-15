@@ -94,7 +94,7 @@
   }
 
   &.deleted::before {
-    background-color: var(--statusHiatus);
+    background-color: var(--statusFinished);
   }
 
   &.continuing::before {
@@ -103,6 +103,10 @@
 
   &.upcoming::before {
     background-color: var(--statusUpcoming);
+  }
+
+  &.hiatus::before {
+    background-color: var(--statusHiatus);
   }
 }
 

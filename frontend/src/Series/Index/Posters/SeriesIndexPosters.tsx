@@ -150,7 +150,7 @@ export default function SeriesIndexPosters({
     }
 
     switch (sortKey) {
-      case 'network':
+      case 'publishers':
       case 'volumes':
       case 'previousReleasing':
       case 'added':

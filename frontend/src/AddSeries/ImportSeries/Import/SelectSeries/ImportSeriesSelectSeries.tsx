@@ -17,7 +17,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { getPublisher } from 'AddSeries/AddNewSeries/SeriesCredits';
 import { useLookupSeries } from 'AddSeries/AddNewSeries/useAddSeries';
 import AddSeries from 'AddSeries/AddSeries';
 import TextInput from 'Components/Form/TextInput';
@@ -34,6 +33,7 @@ import useExistingSeries from 'Series/useExistingSeries';
 import Guid from 'typings/Guid';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import {
   addToLookupQueue,

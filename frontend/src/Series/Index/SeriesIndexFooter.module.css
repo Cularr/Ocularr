@@ -30,6 +30,12 @@
   background-color: var(--progressBarSuccessColor);
 }
 
+.hiatus {
+  composes: legendItemColor;
+
+  background-color: var(--statusHiatus);
+}
+
 .missingMonitored {
   composes: legendItemColor;
 

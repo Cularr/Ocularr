@@ -9,7 +9,6 @@ interface NewSeriesPayload {
   qualityProfileId: number;
   ordering: Order;
   volumeFolder: boolean;
-  volumeType: string;
   tags: number[];
   searchForMissingChapters?: boolean;
   searchForCutoffUnmetChapters?: boolean;
@@ -22,7 +21,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
     monitorNewItems,
     qualityProfileId,
     ordering,
-    volumeType,
     language,
     volumeFolder,
     tags,
@@ -42,7 +40,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;
   series.ordering = ordering;
-  series.volumeType = volumeType;
   series.language = language;
   series.volumeFolder = volumeFolder;
   series.tags = tags;

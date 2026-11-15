@@ -170,6 +170,10 @@
   background: var(--statusUpcoming);
 }
 
+.chipDotHiatus {
+  background: var(--statusHiatus);
+}
+
 .chipDotEnded {
   background: var(--statusMissing);
 }
