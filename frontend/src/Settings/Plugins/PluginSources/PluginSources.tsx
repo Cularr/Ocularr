@@ -4,14 +4,18 @@ import AddCard from 'Components/SettingsCard/AddCard';
 import settingsCardStyles from 'Components/SettingsCard/SettingsCard.module.css';
 import { SelectedSchema } from 'Settings/useProviderSchema';
 import translate from 'Utilities/String/translate';
-import { usePluginSources, useSortedPluginSources } from '../usePluginSources';
+import { useSortedPluginSources } from '../usePluginSources';
 import AddPluginSourceModal from './AddPluginSourceModal';
 import EditPluginSourceModal from './EditPluginSourceModal';
 import PluginSource from './PluginSource';
 
 function PluginSources() {
-  const { error, isFetching, isFetched } = usePluginSources();
-  const items = useSortedPluginSources();
+  const {
+    data: items,
+    isFetching,
+    isFetched,
+    error,
+  } = useSortedPluginSources();
 
   const [selectedSchema, setSelectedSchema] = useState<
     SelectedSchema | undefined
