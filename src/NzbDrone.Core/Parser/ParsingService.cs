@@ -185,10 +185,10 @@ namespace NzbDrone.Core.Parser
         private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
         {
             var candidates = seriesWorks.Works
-                .Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
+                .Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
                 .ToList();
 
-            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.ReleaseDate == parsedWorkInfo.ReleaseDate).ToList();
+            var searched = searchWorks?.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.ReleaseDate == parsedWorkInfo.ReleaseDate).ToList();
 
             if (searched?.Count == 1)
             {
@@ -267,7 +267,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks, int volumeNumber)
         {
-            var chapters = seriesWorks.Works.Where(w => w.Kind == WorkKind.Chapter && w.EffectiveNumber.HasValue).ToList();
+            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.EffectiveNumber.HasValue).ToList();
             var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
 
             var candidates = isRange
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Parser
 
         private static Work FindInSearchCriteria(List<Work> searchWorks, int volumeNumber, decimal number)
         {
-            var searched = searchWorks?.Where(w => w.Kind == WorkKind.Chapter && w.MatchesNumber(number) && (volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
+            var searched = searchWorks?.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.MatchesNumber(number) && (volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
 
             return searched?.Count == 1 ? searched[0] : null;
         }

@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
 
             var volumes = mainWorks.Count(w => w.Kind == WorkKind.Volume);
 
-            return volumes > 0 ? volumes : mainWorks.Count(w => w.Kind == WorkKind.Chapter);
+            return volumes > 0 ? volumes : mainWorks.Count(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine);
         }
 
         private static string GetPublicationRun(Series series)

@@ -33,6 +33,11 @@ public class StatisticsResource : RestResource
     public int ChapterDownloadedCount { get; set; }
     public int ChapterMissingCount { get; set; }
     public int ChapterUnreleasedCount { get; set; }
+    public int MagazineTotalCount { get; set; }
+    public int MagazineMonitoredCount { get; set; }
+    public int MagazineDownloadedCount { get; set; }
+    public int MagazineMissingCount { get; set; }
+    public int MagazineUnreleasedCount { get; set; }
     public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public int VolumeFileCount { get; set; }
@@ -41,6 +46,9 @@ public class StatisticsResource : RestResource
     public int ChapterFileCount { get; set; }
     public long ChapterSizeOnDisk { get; set; }
     public int ChaptersWithFilesCount { get; set; }
+    public int MagazineFileCount { get; set; }
+    public long MagazineSizeOnDisk { get; set; }
+    public int MagazinesWithFilesCount { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
     public required List<TagStatisticsResource> TagStatistics { get; set; }
@@ -80,6 +88,11 @@ public static class StatisticsResourceMapper
             ChapterDownloadedCount = model.ChapterDownloadedCount,
             ChapterMissingCount = model.ChapterMissingCount,
             ChapterUnreleasedCount = model.ChapterUnreleasedCount,
+            MagazineTotalCount = model.MagazineTotalCount,
+            MagazineMonitoredCount = model.MagazineMonitoredCount,
+            MagazineDownloadedCount = model.MagazineDownloadedCount,
+            MagazineMissingCount = model.MagazineMissingCount,
+            MagazineUnreleasedCount = model.MagazineUnreleasedCount,
             WorkFileCount = model.WorkFileCount,
             SizeOnDisk = model.SizeOnDisk,
             VolumeFileCount = model.VolumeFileCount,
@@ -88,6 +101,9 @@ public static class StatisticsResourceMapper
             ChapterFileCount = model.ChapterFileCount,
             ChapterSizeOnDisk = model.ChapterSizeOnDisk,
             ChaptersWithFilesCount = model.ChaptersWithFilesCount,
+            MagazineFileCount = model.MagazineFileCount,
+            MagazineSizeOnDisk = model.MagazineSizeOnDisk,
+            MagazinesWithFilesCount = model.MagazinesWithFilesCount,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),
             TagStatistics = model.TagStatistics.ConvertAll(TagStatisticsResourceMapper.MapToResource)

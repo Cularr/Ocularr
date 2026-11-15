@@ -43,6 +43,7 @@ public class StatisticsRepository : IStatisticsRepository
             @"COALESCE(SUM(CASE WHEN ""ChapterCount"" > 0 AND ""ChapterCount"" = ""WorkFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
         var volumeCounts = QuerySingle<WorkKindCounts>(WorksBuilder(currentDate, seriesFilter, WorkKind.Volume), _selectChaptersTemplate);
         var chapterCounts = QuerySingle<WorkKindCounts>(WorksBuilder(currentDate, seriesFilter, WorkKind.Chapter), _selectChaptersTemplate);
+        var magazineCounts = QuerySingle<WorkKindCounts>(WorksBuilder(currentDate, seriesFilter, WorkKind.Magazine), _selectChaptersTemplate);
         var workFileCounts = QuerySingle<WorkFileCounts>(WorkFilesBuilder(seriesFilter), _selectWorkFilesTemplate);
         var worksWithFilesCounts = QuerySingle<WorksWithFilesCounts>(WorksWithFilesBuilder(seriesFilter), _selectWorkFileWorksTemplate);
         var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
@@ -81,6 +82,11 @@ public class StatisticsRepository : IStatisticsRepository
             ChapterDownloadedCount = chapterCounts.DownloadedCount,
             ChapterMissingCount = chapterCounts.MissingCount,
             ChapterUnreleasedCount = chapterCounts.UnreleasedCount,
+            MagazineTotalCount = magazineCounts.TotalCount,
+            MagazineMonitoredCount = magazineCounts.MonitoredCount,
+            MagazineDownloadedCount = magazineCounts.DownloadedCount,
+            MagazineMissingCount = magazineCounts.MissingCount,
+            MagazineUnreleasedCount = magazineCounts.UnreleasedCount,
             WorkFileCount = workFileCounts.WorkFileCount,
             SizeOnDisk = workFileCounts.SizeOnDisk,
             VolumeFileCount = workFileCounts.VolumeFileCount,
@@ -89,6 +95,9 @@ public class StatisticsRepository : IStatisticsRepository
             ChapterSizeOnDisk = workFileCounts.ChapterSizeOnDisk,
             VolumesWithFilesCount = worksWithFilesCounts.VolumesWithFilesCount,
             ChaptersWithFilesCount = worksWithFilesCounts.ChaptersWithFilesCount,
+            MagazineFileCount = workFileCounts.MagazineFileCount,
+            MagazineSizeOnDisk = workFileCounts.MagazineSizeOnDisk,
+            MagazinesWithFilesCount = worksWithFilesCounts.MagazinesWithFilesCount,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
@@ -381,6 +390,7 @@ public class StatisticsRepository : IStatisticsRepository
     {
         var volumeFile = LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Volume);
         var chapterFile = $"NOT {volumeFile} AND {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Chapter)}";
+        var magazineFile = $"NOT {volumeFile} AND {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Magazine)}";
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"COUNT(*) AS WorkFileCount,
@@ -388,7 +398,9 @@ public class StatisticsRepository : IStatisticsRepository
                         COALESCE(SUM(CASE WHEN {volumeFile} THEN 1 ELSE 0 END), 0) AS VolumeFileCount,
                         COALESCE(SUM(CASE WHEN {volumeFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS VolumeSizeOnDisk,
                         COALESCE(SUM(CASE WHEN {chapterFile} THEN 1 ELSE 0 END), 0) AS ChapterFileCount,
-                        COALESCE(SUM(CASE WHEN {chapterFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS ChapterSizeOnDisk");
+                        COALESCE(SUM(CASE WHEN {chapterFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS ChapterSizeOnDisk,
+                        COALESCE(SUM(CASE WHEN {magazineFile} THEN 1 ELSE 0 END), 0) AS MagazineFileCount,
+                        COALESCE(SUM(CASE WHEN {magazineFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS MagazineSizeOnDisk");
 
         if (seriesFilter != null)
         {
@@ -405,7 +417,8 @@ public class StatisticsRepository : IStatisticsRepository
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Volume} THEN ""Works"".""Id"" END) AS VolumesWithFilesCount,
-                        COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Chapter} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS ChaptersWithFilesCount")
+                        COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Chapter} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS ChaptersWithFilesCount,
+                        COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Magazine} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS MagazinesWithFilesCount")
             .Join<WorkFileWork, Work>((l, w) => l.WorkId == w.Id);
 
         if (seriesFilter != null)
@@ -567,12 +580,15 @@ public class StatisticsRepository : IStatisticsRepository
         public long VolumeSizeOnDisk { get; set; }
         public int ChapterFileCount { get; set; }
         public long ChapterSizeOnDisk { get; set; }
+        public int MagazineFileCount { get; set; }
+        public long MagazineSizeOnDisk { get; set; }
     }
 
     private class WorksWithFilesCounts
     {
         public int VolumesWithFilesCount { get; set; }
         public int ChaptersWithFilesCount { get; set; }
+        public int MagazinesWithFilesCount { get; set; }
     }
 
     private class QualityProfileCounts

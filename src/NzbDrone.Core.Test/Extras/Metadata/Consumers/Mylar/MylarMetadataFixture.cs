@@ -89,6 +89,16 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         }
 
         [Test]
+        public void should_count_magazine_issues()
+        {
+            GivenWorks(Work(WorkKind.Magazine, true), Work(WorkKind.Magazine, true));
+
+            var json = JObject.Parse(Subject.SeriesMetadata(_series, SeriesMetadataReason.Scan).Contents);
+
+            json["metadata"]["total_issues"].Value<int>().Should().Be(2);
+        }
+
+        [Test]
         public void should_not_write_series_json_when_disabled()
         {
             ((MylarMetadataSettings)Subject.Definition.Settings).SeriesMetadata = false;

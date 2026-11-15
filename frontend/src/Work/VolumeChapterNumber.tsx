@@ -10,7 +10,11 @@ interface VolumeChapterNumberProps extends ChapterNumberProps {
 function VolumeChapterNumber(props: VolumeChapterNumberProps) {
   const { kind, releaseDate, ordering, ...otherProps } = props;
 
-  if (ordering === 'chronological' && kind === 'chapter' && releaseDate) {
+  if (
+    ordering === 'chronological' &&
+    (kind === 'chapter' || kind === 'magazine') &&
+    releaseDate
+  ) {
     return <span>{releaseDate}</span>;
   }
 

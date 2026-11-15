@@ -42,9 +42,12 @@ function Statistics() {
       return [];
     }
 
-    const totalCount = data.volumeTotalCount + data.chapterTotalCount;
+    const totalCount =
+      data.volumeTotalCount + data.chapterTotalCount + data.magazineTotalCount;
     const downloadedCount =
-      data.volumeDownloadedCount + data.chapterDownloadedCount;
+      data.volumeDownloadedCount +
+      data.chapterDownloadedCount +
+      data.magazineDownloadedCount;
     const downloadedPercent = totalCount
       ? roundNumber((downloadedCount / totalCount) * 100)
       : 0;
@@ -86,6 +89,17 @@ function Statistics() {
           'Monitored'
         )}`,
       },
+      ...(data.magazineTotalCount
+        ? [
+            {
+              label: translate('Magazines'),
+              value: data.magazineTotalCount.toLocaleString(),
+              secondary: `${data.magazineMonitoredCount.toLocaleString()} ${translate(
+                'Monitored'
+              )}`,
+            },
+          ]
+        : []),
       {
         label: translate('EpisodeFiles'),
         value: data.workFileCount.toLocaleString(),
@@ -107,6 +121,18 @@ function Statistics() {
           data.chapterMissingCount
         )}% ${translate('Completed')}`,
       },
+      ...(data.magazineTotalCount
+        ? [
+            {
+              label: translate('MissingMagazines'),
+              value: data.magazineMissingCount.toLocaleString(),
+              secondary: `${getCompletedPercent(
+                data.magazineDownloadedCount,
+                data.magazineMissingCount
+              )}% ${translate('Completed')}`,
+            },
+          ]
+        : []),
       {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
@@ -215,15 +241,7 @@ function Statistics() {
       return [];
     }
 
-    return getWorkItems(
-      {
-        total: data.volumeTotalCount,
-        downloaded: data.volumeDownloadedCount,
-        missing: data.volumeMissingCount,
-        unreleased: data.volumeUnreleasedCount,
-      },
-      colors
-    );
+    return getWorkItems(data, 'volume', colors);
   }, [colors, data]);
 
   const chapterItems = useMemo<DoughnutChartItem[]>(() => {
@@ -231,15 +249,15 @@ function Statistics() {
       return [];
     }
 
-    return getWorkItems(
-      {
-        total: data.chapterTotalCount,
-        downloaded: data.chapterDownloadedCount,
-        missing: data.chapterMissingCount,
-        unreleased: data.chapterUnreleasedCount,
-      },
-      colors
-    );
+    return getWorkItems(data, 'chapter', colors);
+  }, [colors, data]);
+
+  const magazineItems = useMemo<DoughnutChartItem[]>(() => {
+    if (!data) {
+      return [];
+    }
+
+    return getWorkItems(data, 'magazine', colors);
   }, [colors, data]);
 
   const qualityProfileItems = useMemo<BarChartItem[]>(() => {
@@ -346,6 +364,13 @@ function Statistics() {
                 title={translate('Chapters')}
                 items={chapterItems}
               />
+
+              {data.magazineTotalCount ? (
+                <DoughnutChart
+                  title={translate('Magazines')}
+                  items={magazineItems}
+                />
+              ) : null}
             </div>
 
             <div className={styles.charts}>

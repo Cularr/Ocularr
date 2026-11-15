@@ -121,7 +121,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         {
             var packVolumes = (localWork.DownloadClientChapterInfo?.IsMultiVolume == true ? localWork.DownloadClientChapterInfo : localWork.FolderChapterInfo).VolumeNumbers;
             var chapters = _workService.GetSeriesWorks(localWork.Series.Id)?.Works
-                .Where(w => w.Kind == WorkKind.Chapter && w.VolumeNumber.HasValue && packVolumes.Contains(w.VolumeNumber.Value))
+                .Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.VolumeNumber.HasValue && packVolumes.Contains(w.VolumeNumber.Value))
                 .ToList() ?? [];
 
             return localWork.Works.Any(work => work.EffectiveNumber.HasValue && chapters.Any(w => w.VolumeNumber != work.VolumeNumber && w.MatchesNumber(work.EffectiveNumber.Value)));
