@@ -17,6 +17,7 @@ namespace NzbDrone.Core.SeriesStats
         public string PreviousReleasingString { get; set; }
         public string LastReleasedString { get; set; }
         public int WorkFileCount { get; set; }
+        public int FileCount { get; set; }
         public int ChapterCount { get; set; }
         public int AvailableChapterCount { get; set; }
         public int TotalChapterCount { get; set; }

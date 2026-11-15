@@ -47,13 +47,16 @@ namespace NzbDrone.Core.SeriesStats
             {
                 var file = filesResult.SingleOrDefault(f => f.SeriesId == e.SeriesId & f.VolumeNumber == e.VolumeNumber);
 
+                e.FileCount = file?.FileCount ?? 0;
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
                 e.ReleaseGroupsString = file?.ReleaseGroupsString;
                 e.ReleaseTypesString = file?.ReleaseTypesString;
                 e.WorkFileQualitiesString = file?.WorkFileQualitiesString;
             });
 
-            return chaptersResult;
+            var unmatched = filesResult.Where(f => !chaptersResult.Any(e => e.SeriesId == f.SeriesId && e.VolumeNumber == f.VolumeNumber));
+
+            return chaptersResult.Concat(unmatched).ToList();
         }
 
         private List<VolumeStatistics> Query(SqlBuilder builder, string template)
@@ -98,6 +101,7 @@ namespace NzbDrone.Core.SeriesStats
                 return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""SeriesId"",
                             COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
+                            COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
@@ -109,6 +113,7 @@ namespace NzbDrone.Core.SeriesStats
             return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""SeriesId"",
                             COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
+                            COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,

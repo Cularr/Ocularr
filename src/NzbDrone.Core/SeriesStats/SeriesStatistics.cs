@@ -13,6 +13,7 @@ namespace NzbDrone.Core.SeriesStats
         public DateTime? PreviousReleasing { get; set; }
         public DateTime? LastReleased { get; set; }
         public int WorkFileCount { get; set; }
+        public int FileCount { get; set; }
         public int ChapterCount { get; set; }
         public int TotalChapterCount { get; set; }
         public int MonitoredChapterCount { get; set; }
