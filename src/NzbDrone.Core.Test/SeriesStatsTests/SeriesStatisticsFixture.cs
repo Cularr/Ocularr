@@ -135,6 +135,20 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_count_undated_monitored_chapter_as_released()
+        {
+            GivenMonitoredChapter();
+            _chapter.ReleaseDateUtc = null;
+            GivenChapter();
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().ChapterCount.Should().Be(1);
+            stats.First().AvailableChapterCount.Should().Be(1);
+        }
+
+        [Test]
         public void should_include_unmonitored_chapter_with_file_in_chapter_count()
         {
             GivenChapterWithFile();

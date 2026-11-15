@@ -269,6 +269,32 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
+    public void should_count_undated_chapters_as_released()
+    {
+        var series = GivenSeries();
+
+        GivenChapter(series.Id, releaseDateUtc: null);
+        GivenChapter(series.Id, releaseDateUtc: null, workFileId: 1);
+        GivenChapter(series.Id, releaseDateUtc: DateTime.UtcNow.AddDays(5));
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.ChapterMissingCount.Should().Be(1);
+        stats.ChapterUnreleasedCount.Should().Be(1);
+    }
+
+    [Test]
+    public void should_not_count_series_with_undated_missing_chapter_as_completed()
+    {
+        var series = GivenSeries();
+
+        GivenChapter(series.Id, releaseDateUtc: null, workFileId: 1);
+        GivenChapter(series.Id, releaseDateUtc: null);
+
+        Subject.GetLibraryStatistics().CompletedSeriesCount.Should().Be(0);
+    }
+
+    [Test]
     public void should_count_magazine_issues_separately()
     {
         var series = GivenSeries();
@@ -467,8 +493,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.ChapterTotalCount.Should().Be(5);
         stats.ChapterMonitoredCount.Should().Be(4);
         stats.ChapterDownloadedCount.Should().Be(1);
-        stats.ChapterMissingCount.Should().Be(1);
-        stats.ChapterUnreleasedCount.Should().Be(2);
+        stats.ChapterMissingCount.Should().Be(2);
+        stats.ChapterUnreleasedCount.Should().Be(1);
     }
 
     [Test]
