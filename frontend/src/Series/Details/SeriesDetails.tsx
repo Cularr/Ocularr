@@ -54,11 +54,14 @@ import {
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import filterAlternateTitles from 'Utilities/Series/filterAlternateTitles';
+import getPublisher from 'Utilities/Series/getPublisher';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import isSeriesEnded from 'Utilities/Series/isSeriesEnded';
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import useWorks from 'Work/useWorks';
 import useWorkFiles from 'WorkFile/useWorkFiles';
+import getDetailsBoxes from './getDetailsBoxes';
 import SeriesAlternateTitles from './SeriesAlternateTitles';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
 import SeriesDetailsPath from './SeriesDetailsPath';
@@ -69,7 +72,10 @@ import SeriesTags from './SeriesTags';
 import styles from './SeriesDetails.module.css';
 
 function getFanartUrl(images: Image[]) {
-  return images.find((image) => image.coverType === 'fanart')?.url;
+  return (
+    images.find((image) => image.coverType === 'banner') ??
+    images.find((image) => image.coverType === 'fanart')
+  )?.url;
 }
 
 function getDateYear(date: string) {
@@ -85,7 +91,7 @@ function getRunningYears(
     return null;
   }
 
-  return status === 'ended' && lastReleased
+  return isSeriesEnded(status) && lastReleased
     ? `${year}-${getDateYear(lastReleased)}`
     : `${year}-`;
 }
@@ -129,9 +135,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     isFetching: isWorkFilesFetching,
     isFetched: isWorkFilesFetched,
     error: workFilesError,
+    data: workFiles,
     hasWorkFiles,
     refetch: refetchWorkFiles,
   } = useWorkFiles({ seriesId });
+
+  const volumes = useMemo(() => {
+    return series ? getDetailsBoxes(series, data, workFiles) : [];
+  }, [series, data, workFiles]);
 
   const { data: commands } = useCommands();
 
@@ -241,11 +252,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
       return [];
     }
 
-    return filterAlternateTitles(
-      series.alternateTitles,
-      series.title,
-      series.useSceneNumbering
-    );
+    return filterAlternateTitles(series.alternateTitles, series.title);
   }, [series]);
 
   const handleOrganizePress = useCallback(() => {
@@ -425,12 +432,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   }
 
   const {
-    foreignSeriesId,
-    tvMazeId,
-    imdbId,
-    tmdbId,
     title,
-    runtime,
     ratings,
     path,
     pendingPath,
@@ -438,31 +440,34 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     qualityProfileId,
     language,
     status,
-    network,
     originalLanguage,
     overview,
     images,
-    volumes,
-    volumeType,
-    volumeTypes,
+    externalLinks = [],
     genres,
     tags,
     year,
     lastReleased,
   } = series;
 
-  const { chapterCount = 0, workFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const {
+    chapterCount = 0,
+    workFileCount = 0,
+    fileCount = 0,
+    sizeOnDisk = 0,
+  } = statistics;
 
   const statusDetails = getSeriesStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastReleased);
+  const publisher = getPublisher(series, language);
 
   let workFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
 
-  if (workFileCount === 1) {
+  if (fileCount === 1) {
     workFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
-  } else if (workFileCount > 1) {
+  } else if (fileCount > 1) {
     workFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
-      workFileCount,
+      workFileCount: fileCount,
     });
   }
 
@@ -657,12 +662,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                 </div>
 
                 <div className={styles.details}>
-                  {runtime ? (
-                    <span className={styles.runtime}>
-                      {translate('SeriesDetailsRuntime', { runtime })}
-                    </span>
-                  ) : null}
-
                   {ratings.value ? (
                     <HeartRating rating={ratings.value} votes={ratings.votes} />
                   ) : null}
@@ -712,12 +711,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       }
                       contentRole="dialog"
                       tooltip={
-                        <SeriesDetailsLinks
-                          foreignSeriesId={foreignSeriesId}
-                          tvMazeId={tvMazeId}
-                          imdbId={imdbId}
-                          tmdbId={tmdbId}
-                        />
+                        <SeriesDetailsLinks externalLinks={externalLinks} />
                       }
                       kind={kinds.DEFAULT}
                       position={tooltipPositions.BOTTOM}
@@ -786,18 +780,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
                     <Label
                       className={styles.detailsLabel}
-                      title={translate('SeasonType')}
-                      size={sizes.LARGE}
-                      icon={icons.VOLUME_TYPE}
-                    >
-                      <span className={styles.volumeTypeName}>
-                        {volumeTypes.find((s) => s.type === volumeType)?.name ??
-                          volumeType}
-                      </span>
-                    </Label>
-
-                    <Label
-                      className={styles.detailsLabel}
                       title={translate('Language')}
                       size={sizes.LARGE}
                       icon={icons.LANGUAGE}
@@ -845,14 +827,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       </Label>
                     ) : null}
 
-                    {network ? (
+                    {publisher ? (
                       <Label
                         className={styles.detailsLabel}
-                        title={translate('Network')}
+                        title={translate('Publisher')}
                         size={sizes.LARGE}
                         icon={icons.NETWORK}
                       >
-                        <span className={styles.network}>{network}</span>
+                        <span className={styles.publisher}>{publisher}</span>
                       </Label>
                     ) : null}
                   </div>

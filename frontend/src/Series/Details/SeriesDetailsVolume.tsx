@@ -1,5 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useAppDimension } from 'App/appStore';
+import { CommandBody } from 'Commands/Command';
 import CommandNames from 'Commands/CommandNames';
 import { useCommands, useExecuteCommand } from 'Commands/useCommands';
 import Icon from 'Components/Icon';
@@ -33,9 +40,11 @@ import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
-import { getQueryKey, useToggleWorksMonitored } from 'Work/useWork';
-import { useVolumeWorks } from 'Work/useWorks';
+import useWork, { getQueryKey, useToggleWorksMonitored } from 'Work/useWork';
+import { useSortedWorks } from 'Work/useWorks';
 import Work from 'Work/Work';
+import WorkDetailsModal from 'Work/WorkDetailsModal';
+import WorkDetailsTab from 'Work/WorkDetailsTab';
 import {
   setWorkOptions,
   setWorkSort,
@@ -55,11 +64,14 @@ function getVolumeStatistics(works: Work[]) {
   const sizeOnDisk = 0;
 
   works.forEach((work) => {
-    if (work.workFileId || (work.monitored && isBefore(work.releaseDateUtc))) {
+    const isCovered =
+      work.fileState === 'direct' || work.fileState === 'indirect';
+
+    if (isCovered || (work.monitored && isBefore(work.releaseDateUtc))) {
       chapterCount++;
     }
 
-    if (work.workFileId) {
+    if (isCovered) {
       workFileCount++;
     }
 
@@ -81,19 +93,53 @@ function getVolumeStatistics(works: Work[]) {
   };
 }
 
-function useIsSearching(seriesId: number, volumeWorkId: number) {
+function getStatisticsCounts({
+  chapterCount = 0,
+  workFileCount = 0,
+  totalChapterCount = 0,
+  monitoredChapterCount = 0,
+}: Statistics) {
+  return {
+    chapterCount,
+    workFileCount,
+    totalChapterCount,
+    monitoredChapterCount,
+    hasMonitoredWorks: monitoredChapterCount > 0,
+  };
+}
+
+function useIsSearching(
+  seriesId: number,
+  volumeWorkId: number | undefined,
+  yearNumber: number | undefined,
+  workIds: number[]
+) {
   const { data: commands } = useCommands();
-  return isCommandExecuting(
-    findCommand(commands, {
+
+  let options: Partial<CommandBody> = {
+    name: CommandNames.ChapterSearch,
+    workIds,
+  };
+
+  if (volumeWorkId != null) {
+    options = { name: CommandNames.VolumeSearch, seriesId, volumeWorkId };
+  } else if (yearNumber != null) {
+    options = {
       name: CommandNames.VolumeSearch,
       seriesId,
-      volumeWorkId,
-    })
-  );
+      volumeNumber: yearNumber,
+    };
+  }
+
+  return isCommandExecuting(findCommand(commands, options));
 }
 
 interface SeriesDetailsVolumeProps {
   seriesId: number;
+  volumeWorkId?: number;
+  label: string;
+  works: Work[];
+  isExtras: boolean;
   monitored: boolean;
   volumeNumber: number;
   statistics?: Statistics;
@@ -104,6 +150,10 @@ interface SeriesDetailsVolumeProps {
 
 function SeriesDetailsVolume({
   seriesId,
+  volumeWorkId,
+  label,
+  works,
+  isExtras,
   monitored,
   volumeNumber,
   statistics = {} as Statistics,
@@ -112,13 +162,35 @@ function SeriesDetailsVolume({
   onExpandPress,
 }: SeriesDetailsVolumeProps) {
   const executeCommand = useExecuteCommand();
-  const { monitored: seriesMonitored, path } = useSingleSeries(seriesId)!;
-  const { data: items } = useVolumeWorks(seriesId, volumeNumber);
+  const {
+    monitored: seriesMonitored,
+    path,
+    ordering,
+  } = useSingleSeries(seriesId)!;
+  const items = useSortedWorks(works, ordering);
+  const volumeWork = useWork(volumeWorkId, 'works') as Work | undefined;
+  const queueWorks = useMemo(
+    () => (works.length || !volumeWork ? works : [volumeWork]),
+    [works, volumeWork]
+  );
+  const yearNumber =
+    volumeWorkId == null && ordering === 'chronological'
+      ? volumeNumber
+      : undefined;
+  const hasScope = volumeWorkId != null || yearNumber != null;
+  const monitoredWorkIds = works
+    .filter((work) => work.monitored)
+    .map((work) => work.id);
 
   const { columns, sortKey, sortDirection } = useWorkOptions();
 
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const isSearching = useIsSearching(seriesId, workId);
+  const isSearching = useIsSearching(
+    seriesId,
+    volumeWorkId,
+    yearNumber,
+    monitoredWorkIds
+  );
 
   const { sizeOnDisk = 0 } = statistics;
 
@@ -128,7 +200,9 @@ function SeriesDetailsVolume({
     totalChapterCount,
     monitoredChapterCount,
     hasMonitoredWorks,
-  } = getVolumeStatistics(items);
+  } = items.length
+    ? getVolumeStatistics(items)
+    : getStatisticsCounts(statistics);
 
   const previousWorkFileCount = usePrevious(workFileCount);
 
@@ -137,6 +211,9 @@ function SeriesDetailsVolume({
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isInteractiveSearchModalOpen, setIsInteractiveSearchModalOpen] =
     useState(false);
+  const [workDetailsTab, setWorkDetailsTab] = useState<WorkDetailsTab | null>(
+    null
+  );
 
   const { toggleWorksMonitored, isToggling, togglingWorkIds } =
     useToggleWorksMonitored(getQueryKey('works')!);
@@ -147,50 +224,55 @@ function SeriesDetailsVolume({
   const lastToggledWork = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const volumeNumberTitle =
-    volumeNumber === 0
-      ? translate('Specials')
-      : translate('SeasonNumberToken', { volumeNumber });
   const volumeActionsLabel = translate('SeasonActions', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const showWorksLabel = translate('ShowEpisodesForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const hideWorksLabel = translate('HideEpisodesForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const monitorVolumeLabel = translate(
     monitored ? 'StopMonitoringSeason' : 'MonitorSeason',
-    { volume: volumeNumberTitle }
+    { volume: label }
   );
   const searchVolumeLabel = translate('SearchForMonitoredEpisodesInSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const noMonitoredWorksLabel = translate('NoMonitoredEpisodesInSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const interactiveSearchLabel = translate('InteractiveSearchForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const previewRenameLabel = translate('PreviewRenameForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const manageWorksLabel = translate('ManageEpisodeFilesForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
   const historyLabel = translate('ViewHistoryForSeason', {
-    volume: volumeNumberTitle,
+    volume: label,
   });
 
   const handleMonitorVolumePress = useCallback(
     (value: boolean) => {
+      if (volumeWorkId == null) {
+        toggleWorksMonitored({
+          workIds: works.map((work) => work.id),
+          monitored: value,
+        });
+
+        return;
+      }
+
       toggleVolumeMonitored({
-        volumeNumber,
+        workId: volumeWorkId,
         monitored: value,
       });
     },
-    [volumeNumber, toggleVolumeMonitored]
+    [volumeWorkId, works, toggleVolumeMonitored, toggleWorksMonitored]
   );
 
   const handleExpandPress = useCallback(() => {
@@ -221,12 +303,29 @@ function SeriesDetailsVolume({
   );
 
   const handleSearchPress = useCallback(() => {
+    if (!hasScope) {
+      executeCommand({
+        name: CommandNames.ChapterSearch,
+        workIds: monitoredWorkIds,
+      });
+
+      return;
+    }
+
     executeCommand({
       name: CommandNames.VolumeSearch,
       seriesId,
-      volumeWorkId: workId,
+      volumeWorkId,
+      volumeNumber: yearNumber,
     });
-  }, [seriesId, workId, executeCommand]);
+  }, [
+    seriesId,
+    volumeWorkId,
+    yearNumber,
+    hasScope,
+    monitoredWorkIds,
+    executeCommand,
+  ]);
 
   const handleOrganizePress = useCallback(() => {
     setIsOrganizeModalOpen(true);
@@ -253,7 +352,19 @@ function SeriesDetailsVolume({
   }, []);
 
   const handleInteractiveSearchPress = useCallback(() => {
-    setIsInteractiveSearchModalOpen(true);
+    if (volumeWorkId == null) {
+      setIsInteractiveSearchModalOpen(true);
+    } else {
+      setWorkDetailsTab('search');
+    }
+  }, [volumeWorkId]);
+
+  const handleVolumeTitlePress = useCallback(() => {
+    setWorkDetailsTab('details');
+  }, []);
+
+  const handleWorkDetailsModalClose = useCallback(() => {
+    setWorkDetailsTab(null);
   }, []);
 
   const handleInteractiveSearchModalClose = useCallback(() => {
@@ -278,21 +389,26 @@ function SeriesDetailsVolume({
   );
 
   useEffect(() => {
-    if (hasSetInitalExpand.current || items.length === 0) {
+    if (
+      hasSetInitalExpand.current ||
+      (volumeWorkId == null ? items.length === 0 : !volumeWork)
+    ) {
       return;
     }
 
     hasSetInitalExpand.current = true;
 
-    const expand =
-      items.some(
-        (item) =>
-          isAfter(item.releaseDateUtc) ||
-          isAfter(item.releaseDateUtc, { days: -30 })
-      ) || items.every((item) => !item.releaseDateUtc);
+    const isRecent = (date?: string) =>
+      isAfter(date) || isAfter(date, { days: -30 });
+    const hasRecentWork = items.some((item) => isRecent(item.releaseDateUtc));
 
-    onExpandPress(volumeNumber, expand && volumeNumber > 0);
-  }, [items, seriesId, volumeNumber, onExpandPress]);
+    const expand =
+      volumeWorkId == null
+        ? hasRecentWork || items.every((item) => !item.releaseDateUtc)
+        : hasRecentWork || isRecent(volumeWork?.releaseDateUtc);
+
+    onExpandPress(volumeNumber, expand && !isExtras);
+  }, [items, volumeNumber, volumeWorkId, volumeWork, isExtras, onExpandPress]);
 
   useEffect(() => {
     if ((previousWorkFileCount ?? 0) > 0 && workFileCount === 0) {
@@ -308,20 +424,29 @@ function SeriesDetailsVolume({
           <MonitorToggleButton
             monitored={monitored}
             isDisabled={!seriesMonitored && !monitored}
-            isSaving={isTogglingVolumeMonitored}
+            isSaving={volumeWorkId ? isTogglingVolumeMonitored : isToggling}
             size={24}
             title={monitorVolumeLabel}
             onPress={handleMonitorVolumePress}
           />
 
-          <div className={styles.volumeInfo}>
-            <div className={styles.volumeNumber}>{volumeNumberTitle}</div>
-            {title ? (
-              <div className={styles.volumeTitle} title={title}>
-                {title}
-              </div>
-            ) : null}
-          </div>
+          {volumeWorkId == null ? (
+            <div className={styles.volumeInfo}>
+              <div className={styles.volumeNumber}>{label}</div>
+            </div>
+          ) : (
+            <Link
+              className={styles.volumeInfoLink}
+              onPress={handleVolumeTitlePress}
+            >
+              <div className={styles.volumeNumber}>{label}</div>
+              {title ? (
+                <div className={styles.volumeTitle} title={title}>
+                  {title}
+                </div>
+              ) : null}
+            </Link>
+          )}
 
           <div className={styles.volumeStats}>
             <Popover
@@ -331,7 +456,9 @@ function SeriesDetailsVolume({
                 <VolumeProgressLabel
                   className={styles.volumeStatsLabel}
                   seriesId={seriesId}
-                  volumeNumber={volumeNumber}
+                  volumeWorkId={volumeWorkId}
+                  volumeNumber={yearNumber}
+                  works={queueWorks}
                   monitored={monitored}
                   chapterCount={chapterCount}
                   workFileCount={workFileCount}
@@ -411,18 +538,20 @@ function SeriesDetailsVolume({
                 {translate('Search')}
               </MenuItem>
 
-              <MenuItem
-                isDisabled={!totalChapterCount}
-                aria-label={interactiveSearchLabel}
-                onPress={handleInteractiveSearchPress}
-              >
-                <Icon
-                  className={styles.actionMenuIcon}
-                  name={icons.INTERACTIVE}
-                />
+              {hasScope ? (
+                <MenuItem
+                  isDisabled={!totalChapterCount}
+                  aria-label={interactiveSearchLabel}
+                  onPress={handleInteractiveSearchPress}
+                >
+                  <Icon
+                    className={styles.actionMenuIcon}
+                    name={icons.INTERACTIVE}
+                  />
 
-                {translate('InteractiveSearch')}
-              </MenuItem>
+                  {translate('InteractiveSearch')}
+                </MenuItem>
+              ) : null}
 
               <MenuItem
                 isDisabled={!workFileCount}
@@ -479,15 +608,17 @@ function SeriesDetailsVolume({
               onPress={handleSearchPress}
             />
 
-            <IconButton
-              className={styles.actionButton}
-              name={icons.INTERACTIVE}
-              title={interactiveSearchLabel}
-              aria-label={interactiveSearchLabel}
-              size={20}
-              isDisabled={!totalChapterCount}
-              onPress={handleInteractiveSearchPress}
-            />
+            {hasScope ? (
+              <IconButton
+                className={styles.actionButton}
+                name={icons.INTERACTIVE}
+                title={interactiveSearchLabel}
+                aria-label={interactiveSearchLabel}
+                size={20}
+                isDisabled={!totalChapterCount}
+                onPress={handleInteractiveSearchPress}
+              />
+            ) : null}
 
             <IconButton
               className={styles.actionButton}
@@ -572,15 +703,17 @@ function SeriesDetailsVolume({
       <OrganizePreviewModal
         isOpen={isOrganizeModalOpen}
         seriesId={seriesId}
-        volumeWorkId={workId}
+        volumeWorkId={volumeWorkId}
+        volumeNumber={yearNumber}
         onModalClose={handleOrganizeModalClose}
       />
 
       <InteractiveImportModal
         isOpen={isManageWorksOpen}
         seriesId={seriesId}
-        volumeWorkId={workId}
-        title={volumeNumberTitle}
+        volumeWorkId={volumeWorkId}
+        volumeNumber={yearNumber}
+        title={label}
         folder={path}
         optionsStore={manageWorksOptionsStore}
         showSeries={false}
@@ -594,17 +727,34 @@ function SeriesDetailsVolume({
       <SeriesHistoryModal
         isOpen={isHistoryModalOpen}
         seriesId={seriesId}
-        volumeWorkId={workId}
+        volumeWorkId={volumeWorkId}
+        volumeNumber={yearNumber}
         onModalClose={handleHistoryModalClose}
       />
 
-      <VolumeInteractiveSearchModal
-        isOpen={isInteractiveSearchModalOpen}
-        chapterCount={totalChapterCount}
-        seriesId={seriesId}
-        volumeWorkId={workId}
-        onModalClose={handleInteractiveSearchModalClose}
-      />
+      {volumeWorkId == null || workDetailsTab == null ? null : (
+        <WorkDetailsModal
+          isOpen={true}
+          workId={volumeWorkId}
+          workEntity="works"
+          seriesId={seriesId}
+          chapterTitle={title || label}
+          selectedTab={workDetailsTab}
+          startInteractiveSearch={workDetailsTab === 'search'}
+          onModalClose={handleWorkDetailsModalClose}
+        />
+      )}
+
+      {yearNumber == null ? null : (
+        <VolumeInteractiveSearchModal
+          isOpen={isInteractiveSearchModalOpen}
+          chapterCount={totalChapterCount}
+          seriesId={seriesId}
+          volumeWorkId={volumeWorkId}
+          volumeNumber={yearNumber}
+          onModalClose={handleInteractiveSearchModalClose}
+        />
+      )}
     </div>
   );
 }

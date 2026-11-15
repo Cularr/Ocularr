@@ -39,7 +39,8 @@ export interface MultipleSeriesCommandBody extends BaseCommandBody {
 
 export interface VolumeCommandBody extends BaseCommandBody {
   seriesId: number;
-  volumeWorkId: number;
+  volumeWorkId?: number;
+  volumeNumber?: number;
 }
 
 export interface ChapterCommandBody extends BaseCommandBody {
@@ -90,6 +91,7 @@ export interface NewCommandBody {
   seriesId?: number;
   seriesIds?: number[];
   volumeWorkId?: number;
+  volumeNumber?: number;
   workIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
   destinationPath?: string;

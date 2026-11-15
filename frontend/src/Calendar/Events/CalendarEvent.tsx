@@ -199,16 +199,7 @@ function CalendarEvent(props: CalendarEventProps) {
           <div className={styles.chapterInfo}>
             <div className={styles.chapterTitle}>{title}</div>
 
-            <div>
-              {workNumber}
-              {series.ordering === 'sequential' &&
-              kind === 'chapter' &&
-              absoluteNumber ? (
-                <span className={styles.absoluteChapterNumber}>
-                  ({absoluteNumber})
-                </span>
-              ) : null}
-            </div>
+            <div>{workNumber}</div>
           </div>
         ) : null}
 

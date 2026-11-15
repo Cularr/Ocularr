@@ -33,6 +33,7 @@ import { useSaveSeries, useSingleSeries } from 'Series/useSeries';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
+import getEditionOptions, { getEditionOrder } from './getEditionOptions';
 import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
 import styles from './EditSeriesModalContent.module.css';
@@ -57,6 +58,8 @@ function EditSeriesModalContent({
     volumeFolder,
     qualityProfileId,
     ordering,
+    collections,
+    selectedCollectionId,
     language,
     path,
     pendingPath,
@@ -91,6 +94,7 @@ function EditSeriesModalContent({
         volumeFolder,
         qualityProfileId,
         ordering,
+        selectedCollectionId,
         language,
         path,
         tags,
@@ -104,12 +108,23 @@ function EditSeriesModalContent({
     volumeFolder,
     qualityProfileId,
     ordering,
+    selectedCollectionId,
     language,
     path,
     tags,
     pendingChanges,
     saveError,
   ]);
+
+  const collectionOptions = useMemo(() => {
+    return getEditionOptions(collections);
+  }, [collections]);
+
+  const derivedOrdering = getEditionOrder(
+    collections,
+    settings.selectedCollectionId.value,
+    settings.ordering.value
+  );
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
@@ -242,6 +257,20 @@ function EditSeriesModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
+            <FormLabel>{translate('Edition')}</FormLabel>
+
+            <FormInputHelpText text={translate('EditionHelpText')} />
+            <FormInput
+              type={inputTypes.SELECT}
+              name="selectedCollectionId"
+              {...settings.selectedCollectionId}
+              values={collectionOptions}
+              isDisabled={!collectionOptions.length}
+              onChange={handleInputChange}
+            />
+          </FormRow>
+
+          <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Ordering')}</FormLabel>
 
             <FormInputHelpText text={translate('OrderingHelpText')} />
@@ -249,6 +278,8 @@ function EditSeriesModalContent({
               type={inputTypes.ORDER_SELECT}
               name="ordering"
               {...settings.ordering}
+              value={derivedOrdering}
+              isDisabled={true}
               onChange={handleInputChange}
             />
           </FormRow>

@@ -21,6 +21,7 @@ import ChapterFormats from 'Work/ChapterFormats';
 import ChapterNumber from 'Work/ChapterNumber';
 import useWork from 'Work/useWork';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
+import Work from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
 import styles from './SeriesHistoryRow.module.css';
@@ -40,6 +41,7 @@ interface SeriesHistoryRowProps {
   downloadId?: string;
   fullSeries: boolean;
   customFormatScore: number;
+  work?: Work;
 }
 
 function SeriesHistoryRow({
@@ -57,10 +59,15 @@ function SeriesHistoryRow({
   downloadId,
   fullSeries,
   customFormatScore,
+  work: resolvedWork,
 }: SeriesHistoryRowProps) {
   const series = useSingleSeries(seriesId);
-  const work = useWork(workId, 'works');
-  const { markAsFailed } = useMarkAsFailed(id, 'series');
+  const cachedWork = useWork(workId, 'works');
+  const work = resolvedWork ?? cachedWork;
+  const { markAsFailed } = useMarkAsFailed(
+    id,
+    fullSeries ? 'series' : 'volume'
+  );
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 
   const WorkComponent = fullSeries ? VolumeChapterNumber : ChapterNumber;
@@ -112,14 +119,12 @@ function SeriesHistoryRow({
 
       <TableRowCell>
         <WorkComponent
+          kind={work.kind}
           volumeNumber={work.volumeNumber}
-          chapterNumber={work.chapterNumber}
-          absoluteChapterNumber={work.absoluteChapterNumber}
+          number={work.number}
+          numberLabel={work.numberLabel}
+          absoluteNumber={work.absoluteNumber}
           ordering={series.ordering}
-          alternateTitles={series.alternateTitles}
-          sceneVolumeNumber={work.sceneVolumeNumber}
-          sceneChapterNumber={work.sceneChapterNumber}
-          sceneAbsoluteChapterNumber={work.sceneAbsoluteChapterNumber}
         />
       </TableRowCell>
 

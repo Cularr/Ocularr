@@ -200,6 +200,7 @@ export interface InteractiveImportModalContentProps {
   downloadIds?: string[];
   seriesId?: number;
   volumeWorkId?: number;
+  volumeNumber?: number;
   showSeries?: boolean;
   allowSeriesChange?: boolean;
   showDelete?: boolean;
@@ -221,6 +222,7 @@ function InteractiveImportModalContentInner(
     downloadIds,
     seriesId,
     volumeWorkId,
+    volumeNumber,
     allowSeriesChange = true,
     showSeries = true,
     showFilterExistingFiles = false,
@@ -249,6 +251,7 @@ function InteractiveImportModalContentInner(
       downloadIds,
       seriesId,
       volumeWorkId,
+      volumeNumber,
       folder,
       filterExistingFiles,
     },
@@ -1066,6 +1069,7 @@ function InteractiveImportModalContent(
     downloadIds,
     seriesId,
     volumeWorkId,
+    volumeNumber,
     folder,
     optionsStore = interactiveImportOptionsStore,
   } = props;
@@ -1075,6 +1079,7 @@ function InteractiveImportModalContent(
       downloadIds,
       seriesId,
       volumeWorkId,
+      volumeNumber,
       folder,
       filterExistingFiles,
     },

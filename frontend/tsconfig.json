@@ -32,9 +32,6 @@
       "./typings/*.ts",
   ],
   "exclude": [
-    "node_modules",
-    "./src/Parse",
-    "./src/Series/Details",
-    "./src/Series/History"
+    "node_modules"
   ]
 }

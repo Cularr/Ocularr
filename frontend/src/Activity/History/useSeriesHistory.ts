@@ -5,13 +5,18 @@ const DEFAULT_HISTORY: History[] = [];
 
 const useSeriesHistory = (
   seriesId: number,
-  volumeWorkId: number | undefined
+  volumeWorkId: number | undefined,
+  volumeNumber?: number
 ) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: volumeWorkId === undefined ? '/history/series' : '/history/volume',
+    path:
+      volumeWorkId === undefined && volumeNumber === undefined
+        ? '/history/series'
+        : '/history/volume',
     queryParams: {
       seriesId,
       volumeWorkId,
+      volumeNumber,
     },
   });
 

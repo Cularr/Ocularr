@@ -7,8 +7,8 @@ import AddNewSeries from 'AddSeries/AddNewSeries/AddNewSeries';
 import ImportSeries from 'AddSeries/ImportSeries/Import/ImportSeries';
 import ImportSeriesSelectFolder from 'AddSeries/ImportSeries/SelectFolder/ImportSeriesSelectFolder';
 import CalendarPage from 'Calendar/CalendarPage';
-import NotAvailable from 'Components/NotAvailable';
 import NotFound from 'Components/NotFound';
+import SeriesDetailsPage from 'Series/Details/SeriesDetailsPage';
 import SeriesIndex from 'Series/Index/SeriesIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
@@ -58,9 +58,12 @@ export function appRouteElements() {
 
       <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
 
-      <Route path="/series/:titleSlug/:seriesId" element={<NotAvailable />} />
+      <Route
+        path="/series/:titleSlug/:seriesId"
+        element={<SeriesDetailsPage />}
+      />
 
-      <Route path="/series/:titleSlug" element={<NotAvailable />} />
+      <Route path="/series/:titleSlug" element={<SeriesDetailsPage />} />
 
       <Route path="/statistics" element={<Statistics />} />
 

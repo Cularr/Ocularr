@@ -369,10 +369,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       <div key={work.id}>
         {formatWorkNumber(work, false)}
 
-        {isSequential && work.kind === 'chapter' && work.absoluteNumber != null
-          ? ` (${work.absoluteNumber})`
-          : ''}
-
         {work.title ? ` - ${work.title}` : ''}
 
         {isSplitPart && splitPart

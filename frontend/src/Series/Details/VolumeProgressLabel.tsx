@@ -3,6 +3,7 @@ import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsPro
 import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
+import Work from 'Work/Work';
 
 function getChapterCountKind(
   monitored: boolean,
@@ -47,7 +48,9 @@ function getChapterCountIcon(kind: Kind) {
 interface VolumeProgressLabelProps {
   className: string;
   seriesId: number;
-  volumeNumber: number;
+  volumeWorkId?: number;
+  volumeNumber?: number;
+  works?: Work[];
   monitored: boolean;
   chapterCount: number;
   workFileCount: number;
@@ -56,12 +59,19 @@ interface VolumeProgressLabelProps {
 function VolumeProgressLabel({
   className,
   seriesId,
+  volumeWorkId,
   volumeNumber,
+  works,
   monitored,
   chapterCount,
   workFileCount,
 }: VolumeProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(seriesId, volumeNumber);
+  const queueDetails = useQueueDetailsForSeries(
+    seriesId,
+    volumeWorkId,
+    volumeNumber,
+    works
+  );
 
   const newDownloads = queueDetails.count - queueDetails.worksWithFiles;
   const text = newDownloads

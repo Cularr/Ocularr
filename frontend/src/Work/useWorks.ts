@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
+import { Order } from 'Series/Series';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import { setWorkQueryKey } from './useWork';
 import Work from './Work';
@@ -8,7 +9,7 @@ import { useWorkOptions } from './workOptionsStore';
 const DEFAULT_WORKS: Work[] = [];
 
 interface SeriesWorks {
-  seriesId: number;
+  seriesId: number | undefined;
 }
 
 interface VolumeWorks {
@@ -27,8 +28,12 @@ interface WorkFileId {
 
 export type WorkFilter = SeriesWorks | VolumeWorks | WorkIds | WorkFileId;
 
-const useWorks = (params: WorkFilter) => {
-  const setQueryKey = !('isSelection' in params);
+const useWorks = (params: WorkFilter, isShared = true) => {
+  const enabled =
+    ('seriesId' in params && params.seriesId !== undefined) ||
+    ('workIds' in params && params.workIds?.length > 0) ||
+    ('workFileId' in params && params.workFileId !== undefined);
+  const setQueryKey = enabled && isShared && !('isSelection' in params);
 
   const { isPlaceholderData, queryKey, ...result } = useApiQuery<Work[]>({
     path: '/work',
@@ -40,10 +45,7 @@ const useWorks = (params: WorkFilter) => {
           }
         : { ...params },
     queryOptions: {
-      enabled:
-        ('seriesId' in params && params.seriesId !== undefined) ||
-        ('workIds' in params && params.workIds?.length > 0) ||
-        ('workFileId' in params && params.workFileId !== undefined),
+      enabled,
     },
   });
 
@@ -62,24 +64,38 @@ const useWorks = (params: WorkFilter) => {
 
 export default useWorks;
 
-export const useVolumeWorks = (seriesId: number, volumeNumber: number) => {
-  const { data, ...result } = useWorks({ seriesId });
+export const getVolumeChapters = (
+  works: readonly Work[],
+  volumeWorkId: number
+) => {
+  return works.filter(
+    (work) =>
+      work.kind === 'chapter' && work.parentWorkIds.includes(volumeWorkId)
+  );
+};
+
+export const useVolumeChapters = (
+  seriesId: number | undefined,
+  volumeWorkId: number
+) => {
+  const { data } = useWorks({ seriesId }, false);
+
+  return useMemo(
+    () => getVolumeChapters(data, volumeWorkId),
+    [data, volumeWorkId]
+  );
+};
+
+export const useSortedWorks = (works: Work[], ordering: Order) => {
   const { sortKey, sortDirection } = useWorkOptions();
 
-  const volumeWorks = useMemo(() => {
-    const { data: volumeWorks } = clientSideFilterAndSort(
-      data.filter((work) => work.volumeNumber === volumeNumber),
-      {
-        sortKey,
-        sortDirection,
-      }
-    );
-
-    return volumeWorks;
-  }, [data, volumeNumber, sortKey, sortDirection]);
-
-  return {
-    ...result,
-    data: volumeWorks,
-  };
+  return useMemo(() => {
+    return clientSideFilterAndSort(works, {
+      sortKey:
+        sortKey === 'number' && ordering === 'sequential'
+          ? 'absoluteNumber'
+          : sortKey,
+      sortDirection,
+    }).data;
+  }, [works, ordering, sortKey, sortDirection]);
 };

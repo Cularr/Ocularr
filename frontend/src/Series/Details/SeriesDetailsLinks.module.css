@@ -58,3 +58,37 @@
     text-decoration: none;
   }
 }
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--inkMuted);
+  font-size: 12px;
+  font-family: var(--monoSpaceFontFamily);
+  cursor: pointer;
+  transition: color 160ms cubic-bezier(0.25, 1, 0.5, 1);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.flyout {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-width: 180px;
+  max-height: 360px;
+  gap: 2px;
+}
+
+.flyoutTitle {
+  padding: 4px 10px 6px;
+  color: var(--inkMuted);
+  font-weight: 500;
+  font-size: 12px;
+}

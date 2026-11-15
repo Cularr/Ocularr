@@ -135,13 +135,6 @@ function AgendaEvent(props: AgendaEventProps) {
           {showWorkInformation ? (
             <div className={styles.volumeChapterNumber}>
               {workNumber}
-              {series.ordering === 'sequential' &&
-                kind === 'chapter' &&
-                absoluteNumber && (
-                  <span className={styles.absoluteChapterNumber}>
-                    ({absoluteNumber})
-                  </span>
-                )}
               <div className={styles.chapterSeparator}> - </div>
             </div>
           ) : null}

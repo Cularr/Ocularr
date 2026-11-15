@@ -774,6 +774,20 @@ export const useSaveSeries = () => {
     }),
     mutationOptions: {
       onSuccess: (updatedSeries) => {
+        const previousSeries = queryClient
+          .getQueryData<Series[]>(['/series'])
+          ?.find((series) => series.id === updatedSeries.id);
+
+        if (
+          previousSeries &&
+          previousSeries.selectedCollectionId !==
+            updatedSeries.selectedCollectionId
+        ) {
+          queryClient.invalidateQueries({
+            queryKey: ['/work', { seriesId: updatedSeries.id }],
+          });
+        }
+
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;

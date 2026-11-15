@@ -39,6 +39,16 @@
   gap: 16px;
 }
 
+.volumeInfoLink {
+  composes: volumeInfo;
+
+  &:hover .volumeNumber,
+  &:hover .volumeTitle {
+    color: var(--linkHoverColor);
+    text-decoration: underline;
+  }
+}
+
 .volumeNumber {
   flex-shrink: 0;
   color: var(--ink);

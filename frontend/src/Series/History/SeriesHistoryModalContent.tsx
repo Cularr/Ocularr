@@ -1,98 +1,46 @@
 import React from 'react';
 import useSeriesHistory from 'Activity/History/useSeriesHistory';
-import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import useVolumeTitle from 'Volume/useVolumeTitle';
+import seriesHistoryColumns from './seriesHistoryColumns';
 import SeriesHistoryRow from './SeriesHistoryRow';
 import styles from './SeriesHistoryModalContent.module.css';
-
-const columns: Column[] = [
-  {
-    name: 'eventType',
-    label: '',
-    isVisible: true,
-  },
-  {
-    name: 'work',
-    label: () => translate('Episode'),
-    isVisible: true,
-  },
-  {
-    name: 'sourceTitle',
-    label: () => translate('SourceTitle'),
-    isVisible: true,
-  },
-  {
-    name: 'languages',
-    label: () => translate('Languages'),
-    isVisible: true,
-  },
-  {
-    name: 'quality',
-    label: () => translate('Quality'),
-    isVisible: true,
-  },
-  {
-    name: 'customFormats',
-    label: () => translate('CustomFormats'),
-    isSortable: false,
-    isVisible: true,
-  },
-  {
-    name: 'customFormatScore',
-    label: React.createElement(Icon, {
-      name: icons.SCORE,
-      title: () => translate('CustomFormatScore'),
-    }),
-    isSortable: true,
-    isVisible: true,
-  },
-  {
-    name: 'date',
-    label: () => translate('Date'),
-    isVisible: true,
-  },
-  {
-    name: 'actions',
-    label: '',
-    isVisible: true,
-  },
-];
 
 export interface SeriesHistoryModalContentProps {
   seriesId: number;
   volumeWorkId?: number;
+  volumeNumber?: number;
   onModalClose: () => void;
 }
 
 function SeriesHistoryModalContent({
   seriesId,
   volumeWorkId,
+  volumeNumber,
   onModalClose,
 }: SeriesHistoryModalContentProps) {
   const { isFetching, isFetched, error, data } = useSeriesHistory(
     seriesId,
-    volumeWorkId
+    volumeWorkId,
+    volumeNumber
   );
-  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId);
+  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId, volumeNumber);
 
-  const fullSeries = volumeWorkId == null;
+  const fullSeries = volumeWorkId == null && volumeNumber == null;
   const hasItems = !!data.length;
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {volumeWorkId == null
+        {fullSeries
           ? translate('History')
           : translate('HistoryModalHeaderSeason', {
               volume: volumeTitle,
@@ -111,7 +59,7 @@ function SeriesHistoryModalContent({
         ) : null}
 
         {isFetched && hasItems && !error ? (
-          <Table columns={columns}>
+          <Table columns={seriesHistoryColumns}>
             <TableBody>
               {data.map((item) => {
                 return (
