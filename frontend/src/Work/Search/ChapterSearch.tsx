@@ -1,15 +1,17 @@
-import React, { RefObject, useCallback, useMemo } from 'react';
+import React, { RefObject, useCallback } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
+import InteractiveSearchPayload from 'InteractiveSearch/InteractiveSearchPayload';
 import translate from 'Utilities/String/translate';
 import styles from './ChapterSearch.module.css';
 
 interface ChapterSearchProps {
   workId: number;
+  searchPayload: InteractiveSearchPayload;
   isInteractiveSearchOpen: boolean;
   filter: string;
   scrollerRef: RefObject<HTMLDivElement>;
@@ -19,6 +21,7 @@ interface ChapterSearchProps {
 
 function ChapterSearch({
   workId,
+  searchPayload,
   isInteractiveSearchOpen,
   filter,
   scrollerRef,
@@ -26,7 +29,6 @@ function ChapterSearch({
   onModalClose,
 }: ChapterSearchProps) {
   const executeCommand = useExecuteCommand();
-  const searchPayload = useMemo(() => ({ workId }), [workId]);
 
   const handleQuickSearchPress = useCallback(() => {
     executeCommand({

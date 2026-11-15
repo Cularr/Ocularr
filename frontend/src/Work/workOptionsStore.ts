@@ -15,7 +15,7 @@ interface WorkSelectOptions {
 const { useOptions, useOption, setOptions, setOption, setSort } =
   createOptionsStore<WorkSelectOptions>('work_options', () => {
     return {
-      sortKey: 'chapterNumber',
+      sortKey: 'number',
       sortDirection: 'descending',
       columns: [
         {
@@ -26,7 +26,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isModifiable: 'disabled',
         },
         {
-          name: 'chapterNumber',
+          name: 'number',
           label: '#',
           isVisible: true,
           isSortable: true,
@@ -56,39 +56,23 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isSortable: true,
         },
         {
-          name: 'runtime',
-          label: () => translate('Runtime'),
-          isVisible: false,
-          isSortable: true,
-        },
-        {
           name: 'languages',
           label: () => translate('Languages'),
           isVisible: false,
         },
         {
-          name: 'audioInfo',
-          label: () => translate('AudioInfo'),
+          name: 'pageCount',
+          label: () => translate('Pages'),
           isVisible: false,
         },
         {
-          name: 'videoCodec',
-          label: () => translate('VideoCodec'),
+          name: 'image',
+          label: () => translate('Image'),
           isVisible: false,
         },
         {
-          name: 'videoDynamicRangeType',
-          label: () => translate('VideoDynamicRange'),
-          isVisible: false,
-        },
-        {
-          name: 'audioLanguages',
-          label: () => translate('AudioLanguages'),
-          isVisible: false,
-        },
-        {
-          name: 'subtitleLanguages',
-          label: () => translate('SubtitleLanguages'),
+          name: 'readingDirection',
+          label: () => translate('ReadingDirection'),
           isVisible: false,
         },
         {

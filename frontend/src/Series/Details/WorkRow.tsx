@@ -12,13 +12,13 @@ import { useSingleSeries } from 'Series/useSeries';
 import MediaInfoModel from 'typings/MediaInfo';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
-import formatRuntime from 'Utilities/Number/formatRuntime';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
 import ChapterNumber from 'Work/ChapterNumber';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import IndexerFlags from 'Work/IndexerFlags';
+import { WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import MediaInfo from 'WorkFile/MediaInfo';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
@@ -28,20 +28,17 @@ import styles from './WorkRow.module.css';
 interface WorkRowProps {
   id: number;
   seriesId: number;
-  workFileId?: number;
+  kind: WorkKind;
+  workFileIds: number[];
   monitored: boolean;
-  volumeNumber: number;
-  chapterNumber: number;
-  absoluteChapterNumber?: number;
-  sceneVolumeNumber?: number;
-  sceneChapterNumber?: number;
-  sceneAbsoluteChapterNumber?: number;
+  volumeNumber?: number;
+  number?: number;
+  numberLabel?: string;
+  absoluteNumber?: number;
   releaseDateUtc?: string;
-  runtime?: number;
   lastChapterType?: string;
-  title: string;
+  title?: string;
   isSaving?: boolean;
-  unverifiedSceneNumbering?: boolean;
   // workFilePath?: string;
   // workFileRelativePath?: string;
   // workFileSize?: number;
@@ -61,19 +58,16 @@ interface WorkRowProps {
 function WorkRow({
   id,
   seriesId,
-  workFileId,
+  kind,
+  workFileIds,
   monitored,
   volumeNumber,
-  chapterNumber,
-  absoluteChapterNumber,
-  sceneVolumeNumber,
-  sceneChapterNumber,
-  sceneAbsoluteChapterNumber,
+  number,
+  numberLabel,
+  absoluteNumber,
   releaseDateUtc,
-  runtime,
   lastChapterType,
   title,
-  unverifiedSceneNumbering,
   isSaving,
   // workFilePath,
   // workFileRelativePath,
@@ -87,11 +81,10 @@ function WorkRow({
 }: WorkRowProps) {
   const {
     title: seriesTitle,
-    useSceneNumbering,
     monitored: seriesMonitored,
     ordering,
-    alternateTitles = [],
   } = useSingleSeries(seriesId)!;
+  const workFileId = workFileIds[0];
   const workFile = useWorkFile(workFileId);
 
   const customFormats = workFile?.customFormats ?? [];
@@ -126,7 +119,7 @@ function WorkRow({
           );
         }
 
-        if (name === 'chapterNumber') {
+        if (name === 'number') {
           return (
             <TableRowCell
               key={name}
@@ -137,16 +130,12 @@ function WorkRow({
               }
             >
               <ChapterNumber
+                kind={kind}
                 volumeNumber={volumeNumber}
-                chapterNumber={chapterNumber}
-                absoluteChapterNumber={absoluteChapterNumber}
-                useSceneNumbering={useSceneNumbering}
-                unverifiedSceneNumbering={unverifiedSceneNumbering}
+                number={number}
+                numberLabel={numberLabel}
+                absoluteNumber={absoluteNumber}
                 ordering={ordering}
-                sceneVolumeNumber={sceneVolumeNumber}
-                sceneChapterNumber={sceneChapterNumber}
-                sceneAbsoluteChapterNumber={sceneAbsoluteChapterNumber}
-                alternateTitles={alternateTitles}
               />
             </TableRowCell>
           );
@@ -180,14 +169,6 @@ function WorkRow({
           return <RelativeDateCell key={name} date={releaseDateUtc} />;
         }
 
-        if (name === 'runtime') {
-          return (
-            <TableRowCell key={name} className={styles.runtime}>
-              {formatRuntime(runtime)}
-            </TableRowCell>
-          );
-        }
-
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
@@ -214,47 +195,31 @@ function WorkRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <WorkFileLanguages workFileId={workFileId} />
+              <WorkFileLanguages workFileIds={workFileIds} />
             </TableRowCell>
           );
         }
 
-        if (name === 'audioInfo') {
+        if (name === 'pageCount') {
           return (
-            <TableRowCell key={name} className={styles.audio}>
-              <MediaInfo type="audio" workFileId={workFileId} />
+            <TableRowCell key={name} className={styles.pageCount}>
+              <MediaInfo type="pageCount" workFileId={workFileId} />
             </TableRowCell>
           );
         }
 
-        if (name === 'audioLanguages') {
+        if (name === 'image') {
           return (
-            <TableRowCell key={name} className={styles.audioLanguages}>
-              <MediaInfo type="audioLanguages" workFileId={workFileId} />
+            <TableRowCell key={name} className={styles.image}>
+              <MediaInfo type="image" workFileId={workFileId} />
             </TableRowCell>
           );
         }
 
-        if (name === 'subtitleLanguages') {
+        if (name === 'readingDirection') {
           return (
-            <TableRowCell key={name} className={styles.subtitles}>
-              <MediaInfo type="subtitles" workFileId={workFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'videoCodec') {
-          return (
-            <TableRowCell key={name} className={styles.video}>
-              <MediaInfo type="video" workFileId={workFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'videoDynamicRangeType') {
-          return (
-            <TableRowCell key={name} className={styles.videoDynamicRangeType}>
-              <MediaInfo type="videoDynamicRangeType" workFileId={workFileId} />
+            <TableRowCell key={name} className={styles.readingDirection}>
+              <MediaInfo type="readingDirection" workFileId={workFileId} />
             </TableRowCell>
           );
         }
@@ -293,7 +258,7 @@ function WorkRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <WorkStatus workId={id} workFileId={workFileId} />
+              <WorkStatus workId={id} workFileIds={workFileIds} />
             </TableRowCell>
           );
         }
@@ -306,8 +271,10 @@ function WorkRow({
               workEntity="works"
               seriesId={seriesId}
               seriesTitle={seriesTitle}
+              kind={kind}
               volumeNumber={volumeNumber}
-              chapterNumber={chapterNumber}
+              number={number}
+              numberLabel={numberLabel}
               chapterTitle={title}
             />
           );

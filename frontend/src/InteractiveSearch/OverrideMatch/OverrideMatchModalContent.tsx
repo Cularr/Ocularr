@@ -103,15 +103,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             },
             volumeNumbers.length !== 1
           )}
-          {series?.ordering === 'sequential' &&
-          work.absoluteChapterNumber != null
-            ? ` (${work.absoluteChapterNumber})`
-            : ''}
           {work.title ? ` - ${work.title}` : ''}
         </div>
       );
     });
-  }, [series, volumeNumbers, works]);
+  }, [volumeNumbers, works]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);

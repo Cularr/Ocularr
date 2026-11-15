@@ -6,6 +6,7 @@ import React, {
 } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Queue from 'typings/Queue';
+import Work from 'Work/Work';
 
 interface WorkDetails {
   workIds: number[];
@@ -94,7 +95,9 @@ export interface SeriesQueueDetails {
 
 export function useQueueDetailsForSeries(
   seriesId: number,
-  volumeWorkId?: number
+  volumeWorkId?: number,
+  volumeNumber?: number,
+  works?: Work[]
 ) {
   const queue = useContext(QueueDetailsContext);
 
@@ -119,6 +122,31 @@ export function useQueueDetailsForSeries(
           return acc;
         }
 
+        if (volumeNumber != null) {
+          const volume = item.volumes?.find(
+            (v) => v.volumeNumber === volumeNumber
+          );
+
+          acc.count += volume?.workCount ?? 0;
+          acc.worksWithFiles += volume?.worksWithFilesCount ?? 0;
+
+          return acc;
+        }
+
+        if (works) {
+          const queuedWorks =
+            volumeWorkId != null && item.workIds.includes(volumeWorkId)
+              ? works
+              : works.filter((work) => item.workIds.includes(work.id));
+
+          acc.count += queuedWorks.length;
+          acc.worksWithFiles += queuedWorks.filter(
+            (work) => work.hasFile
+          ).length;
+
+          return acc;
+        }
+
         acc.count += item.workIds.length;
         acc.worksWithFiles += item.chaptersWithFilesCount;
 
@@ -129,7 +157,7 @@ export function useQueueDetailsForSeries(
         worksWithFiles: 0,
       }
     );
-  }, [seriesId, volumeWorkId, queue]);
+  }, [seriesId, volumeWorkId, volumeNumber, works, queue]);
 }
 
 export const useQueueDetails = () => {

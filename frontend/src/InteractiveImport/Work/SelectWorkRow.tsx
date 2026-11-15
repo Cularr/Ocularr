@@ -84,7 +84,6 @@ function SelectWorkRow({
           { kind, volumeNumber, number, numberLabel },
           showVolumeNumber
         )}
-        {isSequentialChapter && !!absoluteNumber ? ` (${absoluteNumber})` : ''}
         {warningMessage ? (
           <Icon
             className={styles.warning}

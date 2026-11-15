@@ -123,11 +123,12 @@ export const FILTER_BUILDER: FilterBuilderProp<History>[] = [
   },
 ];
 
-type HistoryType = 'work' | 'series';
+type HistoryType = 'work' | 'series' | 'volume';
 
 const MARK_AS_FAILED_QUERY_KEYS: Record<HistoryType, string> = {
   work: '/history/work',
   series: '/history/series',
+  volume: '/history/volume',
 } as const;
 
 const useHistory = () => {

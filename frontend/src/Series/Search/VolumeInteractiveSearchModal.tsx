@@ -13,7 +13,14 @@ interface VolumeInteractiveSearchModalProps
 function VolumeInteractiveSearchModal(
   props: VolumeInteractiveSearchModalProps
 ) {
-  const { isOpen, chapterCount, seriesId, volumeWorkId, onModalClose } = props;
+  const {
+    isOpen,
+    chapterCount,
+    seriesId,
+    volumeWorkId,
+    volumeNumber,
+    onModalClose,
+  } = props;
 
   return (
     <Modal
@@ -26,6 +33,7 @@ function VolumeInteractiveSearchModal(
         chapterCount={chapterCount}
         seriesId={seriesId}
         volumeWorkId={volumeWorkId}
+        volumeNumber={volumeNumber}
         onModalClose={onModalClose}
       />
     </Modal>

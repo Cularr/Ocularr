@@ -60,10 +60,6 @@
   font-size: 11px;
 }
 
-.absoluteChapterNumber {
-  margin-left: 3px;
-}
-
 .expandContainerInline {
   display: flex;
   justify-content: flex-end;

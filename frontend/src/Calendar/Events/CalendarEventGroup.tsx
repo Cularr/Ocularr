@@ -215,13 +215,6 @@ function CalendarEventGroup({
         {showWorkInformation ? (
           <div className={styles.chapterInfo}>
             {formatWorkNumber(firstChapter)}-{formatWorkNumber(lastWork, false)}
-            {isSequentialChapter &&
-            firstChapter.absoluteNumber &&
-            lastWork.absoluteNumber ? (
-              <span className={styles.absoluteChapterNumber}>
-                ({firstChapter.absoluteNumber}-{lastWork.absoluteNumber})
-              </span>
-            ) : null}
           </div>
         ) : (
           <Link

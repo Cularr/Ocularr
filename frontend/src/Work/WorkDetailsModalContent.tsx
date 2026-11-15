@@ -15,7 +15,7 @@ import {
   useClearReleasesOnUnmount,
 } from 'InteractiveSearch/useReleases';
 import Series from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
+import { useSingleSeries, useToggleVolumeMonitored } from 'Series/useSeries';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import useWork, {
@@ -28,8 +28,10 @@ import WorkDetailsTab from 'Work/WorkDetailsTab';
 import workEntities from 'Work/workEntities';
 import WorkStatusLabel from 'Work/WorkStatusLabel';
 import ChapterHistory from './History/ChapterHistory';
+import VolumeHistory from './History/VolumeHistory';
 import ChapterSearch from './Search/ChapterSearch';
 import WorkSummary from './Summary/WorkSummary';
+import { useVolumeChapters } from './useWorks';
 import VolumeChapterNumber from './VolumeChapterNumber';
 import styles from './WorkDetailsModalContent.module.css';
 
@@ -62,10 +64,6 @@ function WorkDetailsModalContent({
 
   const queryClient = useQueryClient();
 
-  const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
-    () => startInteractiveSearch || hasFetchedReleases(queryClient, { workId })
-  );
-
   const {
     title: seriesTitle,
     titleSlug,
@@ -86,11 +84,20 @@ function WorkDetailsModalContent({
     monitored,
   } = work;
 
-  const { toggleWorksMonitored, isToggling } = useToggleWorksMonitored(
-    getQueryKey(workEntity)!
+  const { toggleWorksMonitored, isToggling: isTogglingWork } =
+    useToggleWorksMonitored(getQueryKey(workEntity)!);
+
+  const searchPayload = useMemo(
+    () => (kind === 'volume' ? { seriesId, volumeWorkId: workId } : { workId }),
+    [kind, seriesId, workId]
   );
 
-  useClearReleasesOnUnmount({ workId });
+  const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
+    () =>
+      startInteractiveSearch || hasFetchedReleases(queryClient, searchPayload)
+  );
+
+  useClearReleasesOnUnmount(searchPayload);
 
   const handleTabSelect = useCallback(
     (selectedIndex: number) => {
@@ -101,12 +108,39 @@ function WorkDetailsModalContent({
     [onTabChange]
   );
 
+  const { toggleVolumeMonitored, isTogglingVolumeMonitored } =
+    useToggleVolumeMonitored(seriesId);
+  const isToggling = isTogglingWork || isTogglingVolumeMonitored;
+
   const handleMonitorWorkPress = useCallback(() => {
+    if (kind === 'volume') {
+      toggleVolumeMonitored(
+        { workId, monitored: !monitored },
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({
+              queryKey: getQueryKey(workEntity)!,
+            });
+          },
+        }
+      );
+
+      return;
+    }
+
     toggleWorksMonitored({
       workIds: [workId],
       monitored: !monitored,
     });
-  }, [workId, monitored, toggleWorksMonitored]);
+  }, [
+    kind,
+    workId,
+    monitored,
+    workEntity,
+    queryClient,
+    toggleVolumeMonitored,
+    toggleWorksMonitored,
+  ]);
 
   const canToggleMonitored = seriesMonitored || monitored;
 
@@ -120,7 +154,11 @@ function WorkDetailsModalContent({
 
   const queueWorkIds = useMemo(() => [workId], [workId]);
 
-  const searchPayload = useMemo(() => ({ workId }), [workId]);
+  const volumeChapters = useVolumeChapters(
+    kind === 'volume' ? seriesId : undefined,
+    workId
+  );
+  const chapterCount = volumeChapters.length;
 
   const handleInteractiveSearchPress = useCallback(() => {
     setIsInteractiveSearchOpen(true);
@@ -184,6 +222,12 @@ function WorkDetailsModalContent({
           <WorkQueueDetailsProvider workIds={queueWorkIds}>
             <WorkStatusLabel work={work} seriesMonitored={seriesMonitored} />
           </WorkQueueDetailsProvider>
+
+          {chapterCount ? (
+            <Label kind={kinds.DEFAULT} size={sizes.MEDIUM}>
+              {translate('EpisodesInSeason', { chapterCount })}
+            </Label>
+          ) : null}
         </div>
       </ModalHeader>
 
@@ -240,7 +284,11 @@ function WorkDetailsModalContent({
 
           <TabPanel>
             <div className={styles.tabContent}>
-              <ChapterHistory workId={workId} />
+              {kind === 'volume' ? (
+                <VolumeHistory seriesId={seriesId} volumeWorkId={workId} />
+              ) : (
+                <ChapterHistory workId={workId} />
+              )}
             </div>
           </TabPanel>
 
@@ -252,6 +300,7 @@ function WorkDetailsModalContent({
             >
               <ChapterSearch
                 workId={workId}
+                searchPayload={searchPayload}
                 isInteractiveSearchOpen={isInteractiveSearchOpen}
                 filter={filter}
                 scrollerRef={modalBodyRef}

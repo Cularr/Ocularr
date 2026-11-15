@@ -15,7 +15,8 @@ import styles from './VolumeInteractiveSearchModalContent.module.css';
 export interface VolumeInteractiveSearchModalContentProps {
   chapterCount: number;
   seriesId: number;
-  volumeWorkId: number;
+  volumeWorkId?: number;
+  volumeNumber?: number;
   onModalClose(): void;
 }
 
@@ -23,16 +24,17 @@ function VolumeInteractiveSearchModalContent({
   chapterCount,
   seriesId,
   volumeWorkId,
+  volumeNumber,
   onModalClose,
 }: VolumeInteractiveSearchModalContentProps) {
-  useClearReleasesOnUnmount({ seriesId, volumeWorkId });
-  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId);
+  useClearReleasesOnUnmount({ seriesId, volumeWorkId, volumeNumber });
+  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId, volumeNumber);
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
   const searchPayload = useMemo(
-    () => ({ seriesId, volumeWorkId }),
-    [seriesId, volumeWorkId]
+    () => ({ seriesId, volumeWorkId, volumeNumber }),
+    [seriesId, volumeWorkId, volumeNumber]
   );
 
   return (

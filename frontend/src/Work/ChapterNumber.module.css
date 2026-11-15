@@ -3,10 +3,6 @@
   align-items: center;
 }
 
-.absoluteChapterNumber {
-  margin-left: 5px;
-}
-
 .warning {
   display: inline-flex;
   align-items: center;

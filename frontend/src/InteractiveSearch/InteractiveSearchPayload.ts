@@ -4,7 +4,8 @@ interface ChapterSearchPayload {
 
 interface VolumeSearchPayload {
   seriesId: number;
-  volumeWorkId: number;
+  volumeWorkId?: number;
+  volumeNumber?: number;
 }
 
 type InteractiveSearchPayload = ChapterSearchPayload | VolumeSearchPayload;

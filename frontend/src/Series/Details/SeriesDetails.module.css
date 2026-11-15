@@ -160,7 +160,6 @@
   content: "·";
 }
 
-.runtime,
 .genres {
   display: inline-flex;
   align-items: center;
@@ -230,9 +229,8 @@
 .originalCountry,
 .originalLanguageName,
 .languageName,
-.volumeTypeName,
 .statusName,
-.network,
+.publisher,
 .links,
 .tags,
 .monitoredText {

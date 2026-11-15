@@ -16,6 +16,7 @@ interface InteractiveImportParams {
   downloadIds?: string[];
   seriesId?: number;
   volumeWorkId?: number;
+  volumeNumber?: number;
   folder?: string;
   filterExistingFiles?: boolean;
 }

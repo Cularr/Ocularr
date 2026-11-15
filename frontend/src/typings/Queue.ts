@@ -22,6 +22,12 @@ export interface StatusMessage {
   messages: string[];
 }
 
+export interface QueueVolume {
+  volumeNumber: number;
+  workCount: number;
+  worksWithFilesCount: number;
+}
+
 interface Queue extends ModelBase {
   languages: Language[];
   quality: QualityModel;
@@ -47,6 +53,7 @@ interface Queue extends ModelBase {
   seriesId?: number;
   workIds: number[];
   volumeWorkIds: number[];
+  volumes: QueueVolume[];
   downloadClientHasPostImportCategory: boolean;
   isFullVolume: boolean;
   isSplitPart: boolean;

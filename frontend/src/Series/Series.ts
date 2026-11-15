@@ -59,6 +59,7 @@ export interface Creator {
 export interface ExternalLink {
   name: string;
   url: string;
+  externalId?: string;
 }
 
 export type MonitorNewItems = 'all' | 'none';
@@ -160,7 +161,6 @@ interface Series extends ModelBase {
   qualityProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
-  runtime: number;
   volumeFolder: boolean;
   volumes: Volume[];
   collections: Collection[];
@@ -175,7 +175,6 @@ interface Series extends ModelBase {
   titleSlug: string;
   foreignSeriesId: Guid;
   tvMazeId: number;
-  tvRageId: number;
   tmdbId: number;
   translations: Translation[];
   year: number;

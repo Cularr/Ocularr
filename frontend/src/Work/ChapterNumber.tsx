@@ -35,12 +35,6 @@ function ChapterNumber({
           { kind, volumeNumber, number, numberLabel },
           showVolumeNumber
         )}
-
-        {isSequentialChapter && absoluteNumber ? (
-          <span className={styles.absoluteChapterNumber}>
-            ({absoluteNumber})
-          </span>
-        ) : null}
       </span>
 
       {isSequentialChapter && !absoluteNumber ? (
