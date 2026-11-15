@@ -8,7 +8,7 @@ on:
 jobs:
   close-stale-drafts:
     runs-on: ubuntu-latest
-    if: github.repository == 'Ocularr/Ocularr'
+    if: github.repository == 'Cularr/Ocularr'
     permissions:
       pull-requests: write
     steps:

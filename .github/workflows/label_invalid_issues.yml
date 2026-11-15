@@ -16,7 +16,7 @@ jobs:
   validate:
     name: Validate issue and apply/clear waiting-for-info label
     runs-on: ubuntu-latest
-    if: github.repository == 'Ocularr/Ocularr'
+    if: github.repository == 'Cularr/Ocularr'
     permissions:
       issues: write
     steps:

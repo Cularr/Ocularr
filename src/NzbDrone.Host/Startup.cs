@@ -117,7 +117,7 @@ namespace NzbDrone.Host
                     License = new OpenApiLicense
                     {
                         Name = "GPL-3.0",
-                        Url = new Uri("https://github.com/Ocularr/Ocularr/blob/develop/LICENSE")
+                        Url = new Uri("https://github.com/Cularr/Ocularr/blob/develop/LICENSE")
                     }
                 });
 

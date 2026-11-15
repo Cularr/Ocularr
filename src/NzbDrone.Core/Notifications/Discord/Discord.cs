@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Description = "Chapter Grabbed",
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Description = isUpgrade ? "Chapter Upgraded" : "Chapter Imported",
@@ -258,7 +258,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Description = "Import Complete",
@@ -365,7 +365,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Title = GetTitle(series, chapters),
@@ -392,7 +392,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Title = series.Title,
@@ -431,7 +431,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Title = series.Title,
@@ -468,7 +468,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = healthCheck.Source.Name,
                 Description = healthCheck.Message,
@@ -488,7 +488,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = "Health Issue Resolved: " + previousCheck.Source.Name,
                 Description = $"The following issue is now resolved: {previousCheck.Message}",
@@ -508,7 +508,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Title = APPLICATION_UPDATE_TITLE,
                 Timestamp = DateTime.UtcNow.ToString("O"),
@@ -543,7 +543,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Ocularr/Ocularr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Cularr/Ocularr/develop/Logo/256.png"
                 },
                 Url = GetSeriesUrl(series),
                 Description = "Manual interaction needed",

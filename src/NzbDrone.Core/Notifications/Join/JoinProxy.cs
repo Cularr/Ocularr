@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Notifications.Join
             var request = requestBuilder.AddQueryParam("apikey", settings.ApiKey)
                           .AddQueryParam("title", title)
                           .AddQueryParam("text", message)
-                          .AddQueryParam("icon", "https://cdn.rawgit.com/Ocularr/Ocularr/main/Logo/256.png") // Use the Ocularr logo.
-                          .AddQueryParam("smallicon", "https://cdn.rawgit.com/Ocularr/Ocularr/main/Logo/96-Outline-White.png") // 96x96px with outline at 88x88px on a transparent background.
+                          .AddQueryParam("icon", "https://cdn.rawgit.com/Cularr/Ocularr/main/Logo/256.png") // Use the Ocularr logo.
+                          .AddQueryParam("smallicon", "https://cdn.rawgit.com/Cularr/Ocularr/main/Logo/96-Outline-White.png") // 96x96px with outline at 88x88px on a transparent background.
                           .AddQueryParam("priority", settings.Priority)
                           .Build();
 

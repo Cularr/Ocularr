@@ -38,11 +38,11 @@ namespace NzbDrone.Core.Notifications.Emby
             request.LogHttpError = false;
 
             request.SetContent(new
-            {
-                Name = title,
-                Description = message,
-                ImageUrl = "https://raw.github.com/Ocularr/Ocularr/develop/Logo/64.png"
-            }.ToJson());
+                           {
+                               Name = title,
+                               Description = message,
+                               ImageUrl = "https://raw.github.com/Cularr/Ocularr/develop/Logo/64.png"
+                           }.ToJson());
 
             ProcessRequest(request);
         }

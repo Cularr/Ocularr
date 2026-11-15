@@ -13,6 +13,6 @@ jobs:
       contents: read
       pull-requests: write
     runs-on: ubuntu-latest
-    if: github.repository == 'Ocularr/Ocularr'
+    if: github.repository == 'Cularr/Ocularr'
     steps:
       - uses: actions/labeler@v6
