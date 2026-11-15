@@ -15,7 +15,7 @@ const DEFAULT_ITEMS: InteractiveImport[] = [];
 interface InteractiveImportParams {
   downloadIds?: string[];
   seriesId?: number;
-  volumeNumber?: number;
+  volumeWorkId?: number;
   folder?: string;
   filterExistingFiles?: boolean;
 }

@@ -81,13 +81,13 @@ function getVolumeStatistics(works: Work[]) {
   };
 }
 
-function useIsSearching(seriesId: number, volumeNumber: number) {
+function useIsSearching(seriesId: number, volumeWorkId: number) {
   const { data: commands } = useCommands();
   return isCommandExecuting(
     findCommand(commands, {
       name: CommandNames.VolumeSearch,
       seriesId,
-      volumeNumber,
+      volumeWorkId,
     })
   );
 }
@@ -118,7 +118,7 @@ function SeriesDetailsVolume({
   const { columns, sortKey, sortDirection } = useWorkOptions();
 
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const isSearching = useIsSearching(seriesId, volumeNumber);
+  const isSearching = useIsSearching(seriesId, workId);
 
   const { sizeOnDisk = 0 } = statistics;
 
@@ -224,9 +224,9 @@ function SeriesDetailsVolume({
     executeCommand({
       name: CommandNames.VolumeSearch,
       seriesId,
-      volumeNumber,
+      volumeWorkId: workId,
     });
-  }, [seriesId, volumeNumber, executeCommand]);
+  }, [seriesId, workId, executeCommand]);
 
   const handleOrganizePress = useCallback(() => {
     setIsOrganizeModalOpen(true);
@@ -572,14 +572,14 @@ function SeriesDetailsVolume({
       <OrganizePreviewModal
         isOpen={isOrganizeModalOpen}
         seriesId={seriesId}
-        volumeNumber={volumeNumber}
+        volumeWorkId={workId}
         onModalClose={handleOrganizeModalClose}
       />
 
       <InteractiveImportModal
         isOpen={isManageWorksOpen}
         seriesId={seriesId}
-        volumeNumber={volumeNumber}
+        volumeWorkId={workId}
         title={volumeNumberTitle}
         folder={path}
         optionsStore={manageWorksOptionsStore}
@@ -594,7 +594,7 @@ function SeriesDetailsVolume({
       <SeriesHistoryModal
         isOpen={isHistoryModalOpen}
         seriesId={seriesId}
-        volumeNumber={volumeNumber}
+        volumeWorkId={workId}
         onModalClose={handleHistoryModalClose}
       />
 
@@ -602,7 +602,7 @@ function SeriesDetailsVolume({
         isOpen={isInteractiveSearchModalOpen}
         chapterCount={totalChapterCount}
         seriesId={seriesId}
-        volumeNumber={volumeNumber}
+        volumeWorkId={workId}
         onModalClose={handleInteractiveSearchModalClose}
       />
     </div>

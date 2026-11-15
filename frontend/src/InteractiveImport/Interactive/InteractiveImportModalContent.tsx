@@ -199,7 +199,7 @@ const filterExistingFilesStore = create<boolean>(() => false);
 export interface InteractiveImportModalContentProps {
   downloadIds?: string[];
   seriesId?: number;
-  volumeNumber?: number;
+  volumeWorkId?: number;
   showSeries?: boolean;
   allowSeriesChange?: boolean;
   showDelete?: boolean;
@@ -220,7 +220,7 @@ function InteractiveImportModalContentInner(
   const {
     downloadIds,
     seriesId,
-    volumeNumber,
+    volumeWorkId,
     allowSeriesChange = true,
     showSeries = true,
     showFilterExistingFiles = false,
@@ -248,7 +248,7 @@ function InteractiveImportModalContentInner(
     {
       downloadIds,
       seriesId,
-      volumeNumber,
+      volumeWorkId,
       folder,
       filterExistingFiles,
     },
@@ -1065,7 +1065,7 @@ function InteractiveImportModalContent(
   const {
     downloadIds,
     seriesId,
-    volumeNumber,
+    volumeWorkId,
     folder,
     optionsStore = interactiveImportOptionsStore,
   } = props;
@@ -1074,7 +1074,7 @@ function InteractiveImportModalContent(
     {
       downloadIds,
       seriesId,
-      volumeNumber,
+      volumeWorkId,
       folder,
       filterExistingFiles,
     },

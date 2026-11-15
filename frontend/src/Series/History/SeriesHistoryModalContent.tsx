@@ -12,7 +12,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import formatVolume from 'Volume/formatVolume';
+import useVolumeTitle from 'Volume/useVolumeTitle';
 import SeriesHistoryRow from './SeriesHistoryRow';
 import styles from './SeriesHistoryModalContent.module.css';
 
@@ -71,30 +71,31 @@ const columns: Column[] = [
 
 export interface SeriesHistoryModalContentProps {
   seriesId: number;
-  volumeNumber?: number;
+  volumeWorkId?: number;
   onModalClose: () => void;
 }
 
 function SeriesHistoryModalContent({
   seriesId,
-  volumeNumber,
+  volumeWorkId,
   onModalClose,
 }: SeriesHistoryModalContentProps) {
   const { isFetching, isFetched, error, data } = useSeriesHistory(
     seriesId,
-    volumeNumber
+    volumeWorkId
   );
+  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId);
 
-  const fullSeries = volumeNumber == null;
+  const fullSeries = volumeWorkId == null;
   const hasItems = !!data.length;
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {volumeNumber == null
+        {volumeWorkId == null
           ? translate('History')
           : translate('HistoryModalHeaderSeason', {
-              volume: formatVolume(volumeNumber)!,
+              volume: volumeTitle,
             })}
       </ModalHeader>
 

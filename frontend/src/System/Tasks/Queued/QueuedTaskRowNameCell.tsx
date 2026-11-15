@@ -4,6 +4,8 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { useMultipleSeries } from 'Series/useSeries';
 import sortByProp from 'Utilities/Array/sortByProp';
 import translate from 'Utilities/String/translate';
+import formatVolume from 'Volume/formatVolume';
+import getVolumeTitle from 'Volume/getVolumeTitle';
 import styles from './QueuedTaskRowNameCell.module.css';
 
 function formatTitles(titles: string[]) {
@@ -40,6 +42,12 @@ export default function QueuedTaskRowNameCell(
 
   const series = useMultipleSeries(seriesIds);
   const sortedSeries = series.sort(sortByProp('sortTitle'));
+  const volume =
+    'volumeWorkId' in body
+      ? series
+          .find(({ id }) => id === body.seriesId)
+          ?.volumes.find(({ workId }) => workId === body.volumeWorkId)
+      : undefined;
 
   return (
     <TableRowCell>
@@ -48,13 +56,9 @@ export default function QueuedTaskRowNameCell(
         {sortedSeries.length ? (
           <span> - {formatTitles(sortedSeries.map((s) => s.title))}</span>
         ) : null}
-        {'volumeNumber' in body && body.volumeNumber ? (
-          <span>
-            {' '}
-            {translate('SeasonNumberToken', {
-              volumeNumber: body.volumeNumber,
-            })}
-          </span>
+        {volume ? <span> {getVolumeTitle(volume)}</span> : null}
+        {!volume && 'volumeNumber' in body && body.volumeNumber ? (
+          <span> {formatVolume(body.volumeNumber)}</span>
         ) : null}
       </span>
 

@@ -16,7 +16,7 @@ import { useSingleSeries } from 'Series/useSeries';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import formatVolume from 'Volume/formatVolume';
+import useVolumeTitle from 'Volume/useVolumeTitle';
 import OrganizePreviewRow from './OrganizePreviewRow';
 import useOrganizePreview, { OrganizePreviewModel } from './useOrganizePreview';
 import styles from './OrganizePreviewModalContent.module.css';
@@ -33,13 +33,13 @@ function getValue(allSelected: boolean, allUnselected: boolean) {
 
 export interface OrganizePreviewModalContentProps {
   seriesId: number;
-  volumeNumber?: number;
+  volumeWorkId?: number;
   onModalClose: () => void;
 }
 
 function OrganizePreviewModalContentInner({
   seriesId,
-  volumeNumber,
+  volumeWorkId,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
   const executeCommand = useExecuteCommand();
@@ -48,7 +48,8 @@ function OrganizePreviewModalContentInner({
     isFetching: isPreviewFetching,
     isFetched: isPreviewFetched,
     error: previewError,
-  } = useOrganizePreview(seriesId, volumeNumber);
+  } = useOrganizePreview(seriesId, volumeWorkId);
+  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId);
 
   const {
     isFetching: isNamingFetching,
@@ -96,10 +97,10 @@ function OrganizePreviewModalContentInner({
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {volumeNumber == null
+        {volumeWorkId == null
           ? translate('OrganizeModalHeader')
           : translate('OrganizeModalHeaderSeason', {
-              volume: formatVolume(volumeNumber) ?? '',
+              volume: volumeTitle,
             })}
       </ModalHeader>
 
@@ -180,16 +181,16 @@ function OrganizePreviewModalContentInner({
 
 function OrganizePreviewModalContent({
   seriesId,
-  volumeNumber,
+  volumeWorkId,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
-  const { items } = useOrganizePreview(seriesId, volumeNumber);
+  const { items } = useOrganizePreview(seriesId, volumeWorkId);
 
   return (
     <SelectProvider<OrganizePreviewModel> items={items}>
       <OrganizePreviewModalContentInner
         seriesId={seriesId}
-        volumeNumber={volumeNumber}
+        volumeWorkId={volumeWorkId}
         onModalClose={onModalClose}
       />
     </SelectProvider>

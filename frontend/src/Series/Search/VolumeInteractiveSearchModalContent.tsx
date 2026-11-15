@@ -9,39 +9,38 @@ import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import { useClearReleasesOnUnmount } from 'InteractiveSearch/useReleases';
 import translate from 'Utilities/String/translate';
-import formatVolume from 'Volume/formatVolume';
+import useVolumeTitle from 'Volume/useVolumeTitle';
 import styles from './VolumeInteractiveSearchModalContent.module.css';
 
 export interface VolumeInteractiveSearchModalContentProps {
   chapterCount: number;
   seriesId: number;
-  volumeNumber: number;
+  volumeWorkId: number;
   onModalClose(): void;
 }
 
 function VolumeInteractiveSearchModalContent({
   chapterCount,
   seriesId,
-  volumeNumber,
+  volumeWorkId,
   onModalClose,
 }: VolumeInteractiveSearchModalContentProps) {
-  useClearReleasesOnUnmount({ seriesId, volumeNumber });
+  useClearReleasesOnUnmount({ seriesId, volumeWorkId });
+  const volumeTitle = useVolumeTitle(seriesId, volumeWorkId);
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
   const searchPayload = useMemo(
-    () => ({ seriesId, volumeNumber }),
-    [seriesId, volumeNumber]
+    () => ({ seriesId, volumeWorkId }),
+    [seriesId, volumeWorkId]
   );
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {volumeNumber === null
-          ? translate('InteractiveSearchModalHeader')
-          : translate('InteractiveSearchModalHeaderSeason', {
-              volume: formatVolume(volumeNumber) as string,
-            })}
+        {translate('InteractiveSearchModalHeaderSeason', {
+          volume: volumeTitle,
+        })}
       </ModalHeader>
 
       <ModalBody ref={modalBodyRef} scrollDirection={scrollDirections.BOTH}>
