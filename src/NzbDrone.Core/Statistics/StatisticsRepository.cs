@@ -70,6 +70,7 @@ public class StatisticsRepository : IStatisticsRepository
             ComicSeriesCount = seriesCounts.ComicSeriesCount,
             DoujinshiSeriesCount = seriesCounts.DoujinshiSeriesCount,
             OneShotSeriesCount = seriesCounts.OneShotSeriesCount,
+            MagazineSeriesCount = seriesCounts.MagazineSeriesCount,
             NovelSeriesCount = seriesCounts.NovelSeriesCount,
             VolumeTotalCount = volumeCounts.TotalCount,
             VolumeMonitoredCount = volumeCounts.MonitoredCount,
@@ -309,6 +310,7 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("comic", (int)SeriesType.Comic, null);
         parameters.Add("doujinshi", (int)SeriesType.Doujinshi, null);
         parameters.Add("oneShot", (int)SeriesType.OneShot, null);
+        parameters.Add("magazine", (int)SeriesType.Magazine, null);
         parameters.Add("novel", (int)SeriesType.Novel, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
@@ -330,6 +332,7 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @comic THEN 1 ELSE 0 END), 0) AS ComicSeriesCount,
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @doujinshi THEN 1 ELSE 0 END), 0) AS DoujinshiSeriesCount,
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @oneShot THEN 1 ELSE 0 END), 0) AS OneShotSeriesCount,
+                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @magazine THEN 1 ELSE 0 END), 0) AS MagazineSeriesCount,
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @novel THEN 1 ELSE 0 END), 0) AS NovelSeriesCount",
                 parameters);
 
@@ -542,6 +545,7 @@ public class StatisticsRepository : IStatisticsRepository
         public int ComicSeriesCount { get; set; }
         public int DoujinshiSeriesCount { get; set; }
         public int OneShotSeriesCount { get; set; }
+        public int MagazineSeriesCount { get; set; }
         public int NovelSeriesCount { get; set; }
     }
 
