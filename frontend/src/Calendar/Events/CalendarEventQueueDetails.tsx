@@ -48,7 +48,7 @@ function CalendarEventQueueDetails({
           progress={progress}
           size={20}
           strokeWidth={2}
-          strokeColor="#7a43b6"
+          strokeColor="var(--purple)"
         />
       }
     />

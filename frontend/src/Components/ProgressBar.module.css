@@ -33,6 +33,7 @@
 
 .purple {
   background-color: var(--purple);
+  background-image: var(--progressBarPurplePattern);
 }
 
 .warning {
