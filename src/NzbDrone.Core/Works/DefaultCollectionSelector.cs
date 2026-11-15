@@ -45,5 +45,12 @@ namespace NzbDrone.Core.Works
             Order.Chronological => WorkKind.Magazine,
             _ => WorkKind.Volume
         };
+
+        public static Order OrderingFor(WorkKind kind) => kind switch
+        {
+            WorkKind.Chapter => Order.Sequential,
+            WorkKind.Magazine => Order.Chronological,
+            _ => Order.Hierarchical
+        };
     }
 }
