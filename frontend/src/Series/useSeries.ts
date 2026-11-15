@@ -732,7 +732,7 @@ interface UpdateSeriesMonitorPayload {
     id: number;
     monitored?: boolean;
     volumes?: {
-      volumeNumber: number;
+      workId: number;
       monitored: boolean;
     }[];
   }[];
@@ -981,7 +981,7 @@ export const useUpdateSeriesMonitor = (shouldFetchWorksAfterUpdate = false) => {
               monitored: updatedSeries.monitored ?? series.monitored,
               volumes: series.volumes.map((volume) => {
                 const updatedVolume = updatedSeries.volumes?.find(
-                  (s) => s.volumeNumber === volume.volumeNumber
+                  (s) => s.workId === volume.workId
                 );
 
                 if (updatedVolume) {

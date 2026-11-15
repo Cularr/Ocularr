@@ -12,11 +12,11 @@ export interface OrganizePreviewModel extends ModelBase {
 
 const DEFAULT_ORGANIZE_PREVIEW: OrganizePreviewModel[] = [];
 
-const useOrganizePreview = (seriesId: number, volumeNumber?: number) => {
-  const queryParams: { seriesId: number; volumeNumber?: number } = { seriesId };
+const useOrganizePreview = (seriesId: number, volumeWorkId?: number) => {
+  const queryParams: { seriesId: number; volumeWorkId?: number } = { seriesId };
 
-  if (volumeNumber != null) {
-    queryParams.volumeNumber = volumeNumber;
+  if (volumeWorkId != null) {
+    queryParams.volumeWorkId = volumeWorkId;
   }
 
   const { data, ...result } = useApiQuery<OrganizePreviewModel[]>({

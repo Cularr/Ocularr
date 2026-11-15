@@ -90,6 +90,7 @@ export interface Volume {
   workId: number;
   monitored: boolean;
   volumeNumber: number;
+  numberLabel?: string;
   statistics: Statistics;
   title?: string;
 }
