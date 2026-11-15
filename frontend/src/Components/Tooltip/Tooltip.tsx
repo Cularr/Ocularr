@@ -4,7 +4,9 @@ import {
   flip,
   FloatingArrow,
   FloatingFocusManager,
+  FloatingNode,
   FloatingPortal,
+  FloatingTree,
   offset,
   Placement,
   safePolygon,
@@ -13,6 +15,8 @@ import {
   useClick,
   useDismiss,
   useFloating,
+  useFloatingNodeId,
+  useFloatingParentNodeId,
   useFocus,
   useHover,
   useInteractions,
@@ -41,7 +45,7 @@ export interface TooltipProps {
   canFlip?: boolean;
 }
 
-function Tooltip(props: TooltipProps) {
+function TooltipNode(props: TooltipProps) {
   const {
     accessibleLabel,
     className,
@@ -60,8 +64,10 @@ function Tooltip(props: TooltipProps) {
   const isTooltipOpen = isOpen && !isDisabled;
 
   const arrowRef = useRef(null);
+  const nodeId = useFloatingNodeId();
 
   const { refs, context, floatingStyles } = useFloating({
+    nodeId,
     middleware: [
       offset({ mainAxis: 10 }),
       flip({
@@ -143,24 +149,40 @@ function Tooltip(props: TooltipProps) {
       >
         {anchor}
       </span>
-      {isTooltipOpen ? (
-        <FloatingPortal id="portal-root">
-          {contentRole === 'dialog' ? (
-            <FloatingFocusManager
-              context={context}
-              initialFocus={-1}
-              modal={false}
-              order={['reference', 'content']}
-            >
-              {floatingContent}
-            </FloatingFocusManager>
-          ) : (
-            floatingContent
-          )}
-        </FloatingPortal>
-      ) : null}
+      <FloatingNode id={nodeId}>
+        {isTooltipOpen ? (
+          <FloatingPortal id="portal-root">
+            {contentRole === 'dialog' ? (
+              <FloatingFocusManager
+                context={context}
+                initialFocus={-1}
+                modal={false}
+                order={['reference', 'content']}
+              >
+                {floatingContent}
+              </FloatingFocusManager>
+            ) : (
+              floatingContent
+            )}
+          </FloatingPortal>
+        ) : null}
+      </FloatingNode>
     </>
   );
+}
+
+function Tooltip(props: TooltipProps) {
+  const parentId = useFloatingParentNodeId();
+
+  if (parentId === null) {
+    return (
+      <FloatingTree>
+        <TooltipNode {...props} />
+      </FloatingTree>
+    );
+  }
+
+  return <TooltipNode {...props} />;
 }
 
 export default Tooltip;
