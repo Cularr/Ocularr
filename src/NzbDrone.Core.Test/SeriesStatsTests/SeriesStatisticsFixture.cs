@@ -170,6 +170,50 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_count_magazine_works_of_magazine_edition()
+        {
+            var magazine = Builder<Work>.CreateNew()
+                                        .With(e => e.Kind = WorkKind.Magazine)
+                                        .With(e => e.FileState = WorkFileState.Direct)
+                                        .With(e => e.Monitored = true)
+                                        .With(e => e.InEdition = true)
+                                        .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                        .With(e => e.SeriesId = _series.Id)
+                                        .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-5))
+                                        .BuildNew();
+            Db.Insert(magazine);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().ChapterCount.Should().Be(1);
+            stats.First().WorkFileCount.Should().Be(1);
+        }
+
+        [Test]
+        public void should_count_magazine_works_next_to_chapters()
+        {
+            GivenChapterWithFile();
+            GivenChapter();
+
+            var magazine = Builder<Work>.CreateNew()
+                                        .With(e => e.Kind = WorkKind.Magazine)
+                                        .With(e => e.FileState = WorkFileState.Missing)
+                                        .With(e => e.Monitored = true)
+                                        .With(e => e.InEdition = true)
+                                        .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                        .With(e => e.SeriesId = _series.Id)
+                                        .With(e => e.ReleaseDateUtc = DateTime.Today.AddDays(-5))
+                                        .BuildNew();
+            Db.Insert(magazine);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.ChapterCount).Should().Be(2);
+            stats.Sum(s => s.WorkFileCount).Should().Be(1);
+        }
+
+        [Test]
         public void should_have_size_on_disk_of_zero_when_no_chapter_file()
         {
             GivenChapter();
