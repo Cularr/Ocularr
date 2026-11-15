@@ -196,6 +196,25 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_get_history_of_magazine_works_of_year()
+        {
+            var series = Db.Insert(new Series { Title = "Weekly", CleanTitle = "weekly", SortTitle = "weekly", TitleSlug = "weekly", Path = "/series/weekly", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });
+
+            Work Add(int volumeNumber, bool inEdition) => Db.Insert(new Work { SeriesId = series.Id, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Magazine, Number = volumeNumber, VolumeNumber = volumeNumber, InEdition = inEdition, Title = "w", Monitored = true });
+
+            var issue = Add(2025, true);
+            var otherYear = Add(2026, true);
+            var otherEdition = Add(2025, false);
+
+            foreach (var work in new[] { issue, otherYear, otherEdition })
+            {
+                Db.Insert(new WorkHistory { SeriesId = series.Id, WorkId = work.Id, SourceTitle = "test", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.ScanMQ), EventType = WorkHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } });
+            }
+
+            Subject.GetByYear(series.Id, 2025, null).Select(h => h.WorkId).Should().Equal(issue.Id);
+        }
+
+        [Test]
         public void should_get_volume_history_by_volume_work_id()
         {
             var (series, volume, chapter, _, _) = GivenVolumeHistory(null);

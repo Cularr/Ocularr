@@ -32,6 +32,16 @@ namespace NzbDrone.Core.IndexerSearch
         public void Execute(VolumeSearchCommand message)
         {
             var series = _seriesService.GetSeries(message.SeriesId);
+
+            if (message.VolumeWorkId == 0 && message.VolumeNumber.HasValue)
+            {
+                var yearDecisions = _releaseSearchService.YearSearch(series.Id, message.VolumeNumber.Value, true, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+                var yearProcessed = _processDownloadDecisions.ProcessDecisions(yearDecisions).GetAwaiter().GetResult();
+
+                _logger.ProgressInfo("Volume search completed. {0} reports downloaded.", yearProcessed.Grabbed.Count);
+                return;
+            }
+
             var volume = _workService.GetSeriesWorks(series.Id).Works.SingleOrDefault(w => w.Id == message.VolumeWorkId && w.Kind == WorkKind.Volume);
 
             if (volume == null)

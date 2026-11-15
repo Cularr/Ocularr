@@ -18,6 +18,7 @@ namespace NzbDrone.Core.History
         List<WorkHistory> FindByDownloadId(string downloadId);
         List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType);
         List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByYear(int seriesId, int year, WorkHistoryEventType? eventType);
         List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType);
         List<WorkHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
         void DeleteForSeries(List<int> seriesIds);
@@ -90,6 +91,28 @@ namespace NzbDrone.Core.History
                 .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
                 .Where<WorkHistory>(h => h.SeriesId == seriesId)
                 .Where(@"(""History"".""WorkId"" = @volumeWorkId OR ""History"".""WorkId"" IN (SELECT ""ChildWorkId"" FROM ""WorkBindings"" WHERE ""ParentWorkId"" = @volumeWorkId))", new { volumeWorkId });
+
+            if (eventType.HasValue)
+            {
+                builder.Where<WorkHistory>(h => h.EventType == eventType);
+            }
+
+            return _database.QueryJoined<WorkHistory, Work>(
+                builder,
+                (history, chapter) =>
+                {
+                    history.Work = chapter;
+                    return history;
+                }).OrderByDescending(h => h.Date).ToList();
+        }
+
+        public List<WorkHistory> GetByYear(int seriesId, int year, WorkHistoryEventType? eventType)
+        {
+            var builder = Builder()
+                .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Where<WorkHistory>(h => h.SeriesId == seriesId)
+                .Where<Work>(w => w.Kind == WorkKind.Magazine && w.InEdition == true && w.VolumeNumber == year);
 
             if (eventType.HasValue)
             {

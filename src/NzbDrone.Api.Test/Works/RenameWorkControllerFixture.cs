@@ -21,5 +21,17 @@ namespace NzbDrone.Api.Test.Works
 
             Mocker.GetMock<IRenameWorkFileService>().Verify(v => v.GetRenamePreviews(1, 30), Times.Once());
         }
+
+        [Test]
+        public void should_preview_year_by_volume_number()
+        {
+            Mocker.GetMock<IRenameWorkFileService>()
+                  .Setup(s => s.GetYearRenamePreviews(1, 2025))
+                  .Returns(new List<RenameWorkFilePreview>());
+
+            Subject.GetWorks(1, volumeNumber: 2025);
+
+            Mocker.GetMock<IRenameWorkFileService>().Verify(v => v.GetYearRenamePreviews(1, 2025), Times.Once());
+        }
     }
 }

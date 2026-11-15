@@ -20,6 +20,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         List<RenameWorkFilePreview> GetRenamePreviews(int seriesId);
         List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeWorkId);
+        List<RenameWorkFilePreview> GetYearRenamePreviews(int seriesId, int year);
         List<RenameWorkFilePreview> GetRenamePreviews(List<int> seriesIds);
     }
 
@@ -71,6 +72,16 @@ namespace NzbDrone.Core.MediaFiles
         {
             var series = _seriesService.GetSeries(seriesId);
             var chapters = _workService.GetVolumeWorks(seriesId, volumeWorkId);
+            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList());
+
+            return GetPreviews(series, chapters, files)
+                .OrderByDescending(e => e.ChapterNumbers.First()).ToList();
+        }
+
+        public List<RenameWorkFilePreview> GetYearRenamePreviews(int seriesId, int year)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+            var chapters = _workService.GetYearWorks(seriesId, year);
             var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList());
 
             return GetPreviews(series, chapters, files)

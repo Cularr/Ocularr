@@ -155,6 +155,11 @@ namespace NzbDrone.Core.Works
                 return work.EffectiveNumber;
             }
 
+            if (work.Kind == WorkKind.Magazine)
+            {
+                return work.ReleaseDateUtc?.Year ?? 0;
+            }
+
             var volumes = GetVolumes(work);
 
             if (selectedCollectionId.HasValue)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Parser.Model;
@@ -16,6 +17,26 @@ namespace NzbDrone.Api.Test.Queue
             var queue = new NzbDrone.Core.Queue.Queue { VolumeWorkIds = [40, 70], Works = new List<Work>() };
 
             queue.ToResource(false, false).VolumeWorkIds.Should().Equal(40, 70);
+        }
+
+        [Test]
+        public void should_map_volumes_of_works()
+        {
+            var queue = new NzbDrone.Core.Queue.Queue
+            {
+                Works = new List<Work>
+                {
+                    new Work { Id = 1, Kind = WorkKind.Magazine, VolumeNumber = 2025 },
+                    new Work { Id = 2, Kind = WorkKind.Magazine, VolumeNumber = 2025 },
+                    new Work { Id = 3, Kind = WorkKind.Magazine, VolumeNumber = 2026 },
+                    new Work { Id = 4, Kind = WorkKind.Chapter }
+                }
+            };
+
+            var volumes = queue.ToResource(false, false).Volumes;
+
+            volumes.Select(v => v.VolumeNumber).Should().Equal(2025, 2026);
+            volumes.Select(v => v.WorkCount).Should().Equal(2, 1);
         }
 
         [Test]
