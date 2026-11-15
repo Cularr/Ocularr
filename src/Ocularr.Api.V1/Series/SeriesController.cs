@@ -316,7 +316,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private void PopulateVolumes(List<SeriesResource> resources, bool includeImages)
     {
         var volumes = _workService.GetWorksBySeries(resources.Select(r => r.Id).ToList())
-            .Where(w => w.Kind == WorkKind.Volume)
             .ToLookup(w => w.SeriesId);
 
         var seriesIds = resources.Select(r => r.Id).ToList();
@@ -325,7 +324,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
         foreach (var resource in resources)
         {
-            resource.Volumes = volumes[resource.Id].OrderBy(w => w.Number).ToResource(includeImages);
+            resource.Volumes = volumes[resource.Id].OrderBy(w => w.Number).ToEditionVolumeResource(includeImages);
             resource.Collections = collections[resource.Id].Select(c => c.ToResource(members[resource.Id])).ToList();
         }
     }

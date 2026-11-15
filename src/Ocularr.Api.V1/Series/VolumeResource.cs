@@ -36,4 +36,9 @@ public static class VolumeResourceMapper
     {
         return models.Select(s => ToResource(s, includeImages)).ToList();
     }
+
+    public static List<VolumeResource> ToEditionVolumeResource(this IEnumerable<Work> models, bool includeImages = false)
+    {
+        return models.Where(w => w.Kind == WorkKind.Volume && w.InEdition).ToResource(includeImages);
+    }
 }
