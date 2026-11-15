@@ -40,7 +40,7 @@ public class VolumePassController : Controller
             {
                 foreach (var volumeWork in _workService.GetWorksBySeries(series.Id).Where(w => w.Kind == WorkKind.Volume))
                 {
-                    var volume = s.Volumes.FirstOrDefault(c => c.WorkId > 0 ? c.WorkId == volumeWork.Id : volumeWork.MatchesNumber(c.VolumeNumber));
+                    var volume = s.Volumes.FirstOrDefault(c => c.WorkId == volumeWork.Id);
 
                     if (volume != null)
                     {

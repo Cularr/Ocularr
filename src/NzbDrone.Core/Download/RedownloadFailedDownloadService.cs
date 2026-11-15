@@ -59,17 +59,18 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var volumeNumber = _workService.GetWork(message.WorkIds.First()).VolumeNumber;
-            var chaptersInVolume = volumeNumber.HasValue ? _workService.GetWorksByVolume(message.SeriesId, volumeNumber.Value).Where(w => w.Kind == WorkKind.Chapter && w.InEdition).ToList() : new List<Work>();
+            var seriesWorks = _workService.GetSeriesWorks(message.SeriesId);
+            var volume = seriesWorks.GetEditionVolume(_workService.GetWork(message.WorkIds.First()));
+            var chaptersInVolume = volume != null ? seriesWorks.GetEditionChapters(volume) : new List<Work>();
 
-            if (volumeNumber.HasValue && message.WorkIds.Count == chaptersInVolume.Count)
+            if (volume != null && message.WorkIds.Count == chaptersInVolume.Count)
             {
                 _logger.Debug("Failed download was entire volume, searching again");
 
                 _commandQueueManager.Push(new VolumeSearchCommand
                 {
                     SeriesId = message.SeriesId,
-                    VolumeNumber = volumeNumber.Value
+                    VolumeWorkId = volume.Id
                 });
 
                 return;

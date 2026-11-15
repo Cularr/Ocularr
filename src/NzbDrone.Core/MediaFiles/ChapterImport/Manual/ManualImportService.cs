@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 {
     public interface IManualImportService
     {
-        List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeNumber);
+        List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeWorkId);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? seriesId, bool filterExistingFiles);
         ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> workIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
     }
@@ -83,16 +83,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _logger = logger;
         }
 
-        public List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeNumber)
+        public List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeWorkId)
         {
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = volumeNumber.HasValue ? _mediaFileService.GetFilesByVolume(seriesId, volumeNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
+            var seriesFiles = volumeWorkId.HasValue ? _mediaFileService.GetFilesByWorks(_workService.GetVolumeWorks(seriesId, volumeWorkId.Value).Select(w => w.Id).ToList()) : _mediaFileService.GetFilesBySeries(seriesId);
             var chapters = _workService.GetWorksBySeries(series.Id);
 
             var items = seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
 
-            if (!volumeNumber.HasValue && directoryInfo.Exists)
+            if (!volumeWorkId.HasValue && directoryInfo.Exists)
             {
                 var mediaFiles = _diskScanService.FilterPaths(series.Path, _diskScanService.GetMediaFiles(series.Path)).ToList();
                 var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, seriesFiles, series);

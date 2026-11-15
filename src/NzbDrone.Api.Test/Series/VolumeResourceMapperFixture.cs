@@ -16,18 +16,19 @@ namespace NzbDrone.Api.Test.Series
         }
 
         [Test]
-        public void should_not_give_non_numeric_volume_a_statistics_key()
+        public void should_send_label_of_non_numeric_volume()
         {
-            var resource = new Work { Kind = WorkKind.Volume, Number = 4, NumberLabel = "Special" }.ToResource();
+            var resource = new Work { Id = 7, Kind = WorkKind.Volume, Number = 4, NumberLabel = "Special" }.ToResource();
 
             resource.VolumeNumber.Should().Be(0);
-            resource.StatisticsVolumeNumber.Should().BeNull();
+            resource.NumberLabel.Should().Be("Special");
+            resource.WorkId.Should().Be(7);
         }
 
         [Test]
-        public void should_give_numeric_volume_its_statistics_key()
+        public void should_send_label_of_renumbered_volume()
         {
-            new Work { Kind = WorkKind.Volume, Number = 4, NumberLabel = "3" }.ToResource().StatisticsVolumeNumber.Should().Be(3);
+            new Work { Kind = WorkKind.Volume, Number = 4, NumberLabel = "3" }.ToResource().NumberLabel.Should().Be("3");
         }
 
         [Test]

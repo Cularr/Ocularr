@@ -19,11 +19,11 @@ public class RenameWorkController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<RenameWorkResource>> GetWorks(int seriesId, int? volumeNumber)
+    public Ok<List<RenameWorkResource>> GetWorks(int seriesId, int? volumeWorkId)
     {
-        if (volumeNumber.HasValue)
+        if (volumeWorkId.HasValue)
         {
-            return TypedResults.Ok(_renameWorkFileService.GetRenamePreviews(seriesId, volumeNumber.Value).ToResource());
+            return TypedResults.Ok(_renameWorkFileService.GetRenamePreviews(seriesId, volumeWorkId.Value).ToResource());
         }
 
         return TypedResults.Ok(_renameWorkFileService.GetRenamePreviews(seriesId).ToResource());

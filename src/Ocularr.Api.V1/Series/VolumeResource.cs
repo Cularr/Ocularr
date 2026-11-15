@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Works;
 
@@ -8,13 +7,11 @@ public class VolumeResource
 {
     public int WorkId { get; set; }
     public int VolumeNumber { get; set; }
+    public string? NumberLabel { get; set; }
     public bool Monitored { get; set; }
     public string? Title { get; set; }
     public VolumeStatisticsResource? Statistics { get; set; }
     public List<MediaCover>? Images { get; set; }
-
-    [JsonIgnore]
-    public int? StatisticsVolumeNumber { get; set; }
 }
 
 public static class VolumeResourceMapper
@@ -25,7 +22,7 @@ public static class VolumeResourceMapper
         {
             WorkId = model.Id,
             VolumeNumber = (int)(model.EffectiveNumber ?? 0),
-            StatisticsVolumeNumber = (int?)model.EffectiveNumber,
+            NumberLabel = model.NumberLabel,
             Monitored = model.Monitored,
             Title = model.Title,
             Images = includeImages ? model.Images : null

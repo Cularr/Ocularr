@@ -105,6 +105,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [Test]
+        public void should_get_files_of_volume_by_work_id()
+        {
+            var volumeWorks = new List<Work> { new Work { Id = 30, Kind = WorkKind.Volume, NumberLabel = "Special" }, new Work { Id = 31, Kind = WorkKind.Chapter } };
+            var file = new WorkFile { Id = 5, SeriesId = _series.Id, RelativePath = "Special.cbz", Path = "Special.cbz", Works = volumeWorks, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>() };
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(volumeWorks);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.Is<List<int>>(ids => ids.SequenceEqual(new[] { 30, 31 })))).Returns(new List<WorkFile> { file });
+
+            Subject.GetMediaFiles(_series.Id, 30).Select(i => i.WorkFileId).Should().Equal(5);
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.GetFilesBySeries(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public void should_review_comics_inside_a_pack()
         {
             var downloads = @"C:\Test\Downloads".AsOsAgnostic();

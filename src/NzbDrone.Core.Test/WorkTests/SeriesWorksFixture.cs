@@ -77,5 +77,37 @@ namespace NzbDrone.Core.Test.WorkTests
 
             seriesWorks.GetVolumeNumber(volume, 10).Should().Be(4);
         }
+
+        [Test]
+        public void should_take_edition_volume_of_chapter()
+        {
+            var seriesWorks = new SeriesWorks();
+            var other = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1, InEdition = false };
+            var edition = new Work { Id = 2, Kind = WorkKind.Volume, Number = 1 };
+            var chapter = new Work { Id = 3, Kind = WorkKind.Chapter, Number = 5 };
+
+            seriesWorks.Works.AddRange(new[] { other, edition, chapter });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = other.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = edition.Id, ChildWorkId = chapter.Id });
+
+            seriesWorks.GetEditionVolume(chapter).Should().Be(edition);
+        }
+
+        [Test]
+        public void should_take_edition_chapters_of_volume()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
+            var chapter = new Work { Id = 2, Kind = WorkKind.Chapter, Number = 1 };
+            var outside = new Work { Id = 3, Kind = WorkKind.Chapter, Number = 2, InEdition = false };
+            var extra = new Work { Id = 4, Kind = WorkKind.Unknown, Number = 3 };
+
+            seriesWorks.Works.AddRange(new[] { volume, chapter, outside, extra });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = outside.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = extra.Id });
+
+            seriesWorks.GetEditionChapters(volume).Should().Equal(chapter);
+        }
     }
 }

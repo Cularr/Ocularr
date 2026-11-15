@@ -12,6 +12,7 @@ namespace NzbDrone.Core.SeriesStats
     public class VolumeStatistics : ResultSet
     {
         public int SeriesId { get; set; }
+        public int WorkId { get; set; }
         public int VolumeNumber { get; set; }
         public string NextReleasingString { get; set; }
         public string PreviousReleasingString { get; set; }

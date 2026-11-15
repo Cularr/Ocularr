@@ -1,6 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -8,7 +10,10 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -53,6 +58,28 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IMoveWorkFiles>()
                   .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), _series));
+        }
+
+        [Test]
+        public void should_preview_renames_of_volume_by_work_id()
+        {
+            var volumeWorks = new List<Work>
+            {
+                new Work { Id = 30, SeriesId = _series.Id, Kind = WorkKind.Volume, Number = 3, NumberLabel = "Special" },
+                new Work { Id = 31, SeriesId = _series.Id, Kind = WorkKind.Chapter, Number = 3 }
+            };
+
+            _series.Path = @"C:\Test\Series".AsOsAgnostic();
+            _workFiles[0].Works = new List<Work> { volumeWorks[0] };
+            _workFiles[0].RelativePath = "old.cbz";
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(volumeWorks);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.Is<List<int>>(ids => ids.SequenceEqual(new[] { 30, 31 })))).Returns(new List<WorkFile> { _workFiles[0] });
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), _series, _workFiles[0], It.IsAny<string>(), null, null))
+                  .Returns(Path.Combine(_series.Path, "new.cbz"));
+
+            Subject.GetRenamePreviews(_series.Id, 30).Select(p => p.WorkFileId).Should().Equal(_workFiles[0].Id);
         }
 
         [Test]
