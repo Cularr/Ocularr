@@ -19,7 +19,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IRenameWorkFileService
     {
         List<RenameWorkFilePreview> GetRenamePreviews(int seriesId);
-        List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeNumber);
+        List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeWorkId);
         List<RenameWorkFilePreview> GetRenamePreviews(List<int> seriesIds);
     }
 
@@ -67,11 +67,11 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        public List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeNumber)
+        public List<RenameWorkFilePreview> GetRenamePreviews(int seriesId, int volumeWorkId)
         {
             var series = _seriesService.GetSeries(seriesId);
-            var chapters = _workService.GetWorksByVolume(seriesId, volumeNumber);
-            var files = _mediaFileService.GetFilesByVolume(seriesId, volumeNumber);
+            var chapters = _workService.GetVolumeWorks(seriesId, volumeWorkId);
+            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList());
 
             return GetPreviews(series, chapters, files)
                 .OrderByDescending(e => e.ChapterNumbers.First()).ToList();

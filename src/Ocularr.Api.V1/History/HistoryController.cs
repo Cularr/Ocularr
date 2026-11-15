@@ -132,13 +132,13 @@ public class HistoryController : Controller
 
     [HttpGet("volume")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetVolumeHistory(int seriesId, int volumeNumber, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetVolumeHistory(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var series = _seriesService.GetSeries(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeWork = includeSubresources.Contains(HistorySubresource.Work);
 
-        return TypedResults.Ok(_historyService.GetByVolume(seriesId, volumeNumber, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetByVolume(seriesId, volumeWorkId, eventType).Select(h =>
         {
             h.Series = series;
 

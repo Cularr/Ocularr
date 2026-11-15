@@ -133,6 +133,16 @@ namespace NzbDrone.Core.Works
                 : GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
         }
 
+        public Work GetEditionVolume(Work work)
+        {
+            return GetVolumes(work).FirstOrDefault(v => v.InEdition);
+        }
+
+        public List<Work> GetEditionChapters(Work volume)
+        {
+            return GetChildren(volume).Where(w => w.Kind == WorkKind.Chapter && w.InEdition).ToList();
+        }
+
         public List<int> GetVolumeIds(IEnumerable<Work> works)
         {
             return works.SelectMany(GetVolumes).Select(v => v.Id).Distinct().ToList();

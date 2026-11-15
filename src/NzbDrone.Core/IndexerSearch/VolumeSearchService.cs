@@ -32,16 +32,11 @@ namespace NzbDrone.Core.IndexerSearch
         public void Execute(VolumeSearchCommand message)
         {
             var series = _seriesService.GetSeries(message.SeriesId);
-            var seriesWorks = _workService.GetSeriesWorks(series.Id);
-            var volume = seriesWorks.Works
-                .Where(w => w.Kind == WorkKind.Volume && w.MatchesNumber(message.VolumeNumber))
-                .OrderBy(w => series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(c => c.Id == series.SelectedCollectionId.Value) ? 0 : 1)
-                .ThenBy(w => w.Id)
-                .FirstOrDefault();
+            var volume = _workService.GetSeriesWorks(series.Id).Works.SingleOrDefault(w => w.Id == message.VolumeWorkId && w.Kind == WorkKind.Volume);
 
             if (volume == null)
             {
-                _logger.ProgressInfo("No volume {0} found for {1}", message.VolumeNumber, series.Title);
+                _logger.ProgressInfo("No volume {0} found for {1}", message.VolumeWorkId, series.Title);
                 return;
             }
 

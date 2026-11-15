@@ -13,7 +13,6 @@ namespace NzbDrone.Core.MediaFiles
         List<WorkFile> GetFilesByWork(int workId);
         List<WorkFile> GetFilesByWorks(List<int> workIds);
         List<WorkFileAssociation> GetFilesWithWorkIds(List<int> workIds);
-        List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber);
         List<WorkFile> GetFilesWithoutMediaInfo();
         List<WorkFile> GetFilesWithRelativePath(int seriesId, string relativePath);
         List<WorkFile> GetDamagedFiles();
@@ -58,11 +57,6 @@ namespace NzbDrone.Core.MediaFiles
                                   .Where<WorkFileWork>(l => workIds.Contains(l.WorkId)))
                 .DistinctBy(f => f.Id)
                 .ToList();
-        }
-
-        public List<WorkFile> GetFilesByVolume(int seriesId, int volumeNumber)
-        {
-            return Query(c => c.SeriesId == seriesId && c.VolumeNumber == volumeNumber).ToList();
         }
 
         public List<WorkFileAssociation> GetFilesWithWorkIds(List<int> workIds)

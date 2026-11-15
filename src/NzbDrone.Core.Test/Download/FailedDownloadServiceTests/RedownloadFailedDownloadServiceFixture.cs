@@ -26,6 +26,21 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
 
             _volumeWorks.Add(new Work { Id = 100, SeriesId = 1, Kind = WorkKind.Volume, Number = 1, VolumeNumber = 1, InEdition = true });
             _volumeWorks.Add(new Work { Id = 200, SeriesId = 1, Kind = WorkKind.Chapter, Number = 1, VolumeNumber = 1, InEdition = false });
+            _volumeWorks.Add(new Work { Id = 300, SeriesId = 1, Kind = WorkKind.Volume, Number = 1, VolumeNumber = 1, InEdition = false });
+            _volumeWorks.Add(new Work { Id = 400, SeriesId = 1, Kind = WorkKind.Volume, Number = 2, NumberLabel = "Special", InEdition = true });
+            _volumeWorks.Add(new Work { Id = 401, SeriesId = 1, Kind = WorkKind.Chapter, Number = 10, InEdition = true });
+            _volumeWorks.Add(new Work { Id = 402, SeriesId = 1, Kind = WorkKind.Chapter, Number = 11, InEdition = true });
+
+            var bindings = Enumerable.Range(1, 9)
+                                     .SelectMany(id => new[]
+                                     {
+                                         new WorkBinding { SeriesId = 1, ParentWorkId = 100, ChildWorkId = id },
+                                         new WorkBinding { SeriesId = 1, ParentWorkId = 300, ChildWorkId = id }
+                                     })
+                                     .Append(new WorkBinding { SeriesId = 1, ParentWorkId = 300, ChildWorkId = 200 })
+                                     .Append(new WorkBinding { SeriesId = 1, ParentWorkId = 400, ChildWorkId = 401 })
+                                     .Append(new WorkBinding { SeriesId = 1, ParentWorkId = 400, ChildWorkId = 402 })
+                                     .ToList();
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.AutoRedownloadFailed)
@@ -36,8 +51,8 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
                   .Returns<int>(id => _volumeWorks.First(w => w.Id == id));
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetWorksByVolume(1, 1))
-                  .Returns(() => _volumeWorks);
+                  .Setup(s => s.GetSeriesWorks(1))
+                  .Returns(() => new SeriesWorks { Works = _volumeWorks, Bindings = bindings });
         }
 
         private Command Retry(params int[] ids)
@@ -53,7 +68,13 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
         [Test]
         public void should_search_volume_when_all_chapters_of_volume_failed()
         {
-            Retry(Enumerable.Range(1, 9).ToArray()).Should().BeOfType<VolumeSearchCommand>().Which.VolumeNumber.Should().Be(1);
+            Retry(Enumerable.Range(1, 9).ToArray()).Should().BeOfType<VolumeSearchCommand>().Which.VolumeWorkId.Should().Be(100);
+        }
+
+        [Test]
+        public void should_search_labeled_volume_by_work_id_when_all_its_chapters_failed()
+        {
+            Retry(401, 402).Should().BeOfType<VolumeSearchCommand>().Which.VolumeWorkId.Should().Be(400);
         }
 
         [Test]

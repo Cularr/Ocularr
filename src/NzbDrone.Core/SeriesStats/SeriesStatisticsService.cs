@@ -30,6 +30,7 @@ namespace NzbDrone.Core.SeriesStats
         public List<SeriesStatistics> SeriesStatistics()
         {
             var volumeStatistics = _seriesStatisticsRepository.SeriesStatistics();
+            var volumeWorkStatistics = _seriesStatisticsRepository.VolumeStatistics().ToLookup(s => s.SeriesId);
             var seriesProfiles = _seriesService.GetAllSeriesQualityProfiles();
             var profiles = _qualityProfileService.All().ToDictionary(p => p.Id);
 
@@ -39,7 +40,7 @@ namespace NzbDrone.Core.SeriesStats
                 {
                     var profileId = seriesProfiles.GetValueOrDefault(s.Key);
                     profiles.TryGetValue(profileId, out var profile);
-                    return MapSeriesStatistics(s.ToList(), profile);
+                    return MapSeriesStatistics(s.ToList(), volumeWorkStatistics[s.Key].ToList(), profile);
                 })
                 .ToList();
         }
@@ -55,14 +56,14 @@ namespace NzbDrone.Core.SeriesStats
 
             var profile = _qualityProfileService.Get(qualityProfileId);
 
-            return MapSeriesStatistics(stats, profile);
+            return MapSeriesStatistics(stats, _seriesStatisticsRepository.VolumeStatistics(seriesId), profile);
         }
 
-        private SeriesStatistics MapSeriesStatistics(List<VolumeStatistics> volumeStatistics, QualityProfile profile)
+        private SeriesStatistics MapSeriesStatistics(List<VolumeStatistics> volumeStatistics, List<VolumeStatistics> volumeWorkStatistics, QualityProfile profile)
         {
             var seriesStatistics = new SeriesStatistics
             {
-                VolumeStatistics = volumeStatistics,
+                VolumeStatistics = volumeWorkStatistics,
                 SeriesId = volumeStatistics.First().SeriesId,
                 WorkFileCount = volumeStatistics.Sum(s => s.WorkFileCount),
                 FileCount = volumeStatistics.Sum(s => s.FileCount),

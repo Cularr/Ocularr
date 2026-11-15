@@ -17,7 +17,7 @@ namespace NzbDrone.Core.History
         WorkHistory MostRecentForDownloadId(string downloadId);
         List<WorkHistory> FindByDownloadId(string downloadId);
         List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType);
-        List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType);
         List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType);
         List<WorkHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
         void DeleteForSeries(List<int> seriesIds);
@@ -83,12 +83,13 @@ namespace NzbDrone.Core.History
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<WorkHistory> GetByVolume(int seriesId, int volumeNumber, WorkHistoryEventType? eventType)
+        public List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType)
         {
             var builder = Builder()
                 .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
                 .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Where<WorkHistory>(h => h.SeriesId == seriesId && h.Work.VolumeNumber == volumeNumber);
+                .Where<WorkHistory>(h => h.SeriesId == seriesId)
+                .Where(@"(""History"".""WorkId"" = @volumeWorkId OR ""History"".""WorkId"" IN (SELECT ""ChildWorkId"" FROM ""WorkBindings"" WHERE ""ParentWorkId"" = @volumeWorkId))", new { volumeWorkId });
 
             if (eventType.HasValue)
             {

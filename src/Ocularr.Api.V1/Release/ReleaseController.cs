@@ -188,21 +188,21 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? workId, int? volumeNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? workId, int? volumeWorkId)
     {
         if (workId.HasValue)
         {
             return TypedResults.Ok(await GetWorkReleases(workId.Value));
         }
 
-        if (seriesId.HasValue && volumeNumber.HasValue)
+        if (seriesId.HasValue && volumeWorkId.HasValue)
         {
-            return TypedResults.Ok(await GetVolumeReleases(seriesId.Value, volumeNumber.Value));
+            return TypedResults.Ok(await GetVolumeReleases(seriesId.Value, volumeWorkId.Value));
         }
 
-        if (seriesId.HasValue || volumeNumber.HasValue)
+        if (seriesId.HasValue || volumeWorkId.HasValue)
         {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and volumeNumber must be provided together");
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and volumeWorkId must be provided together");
         }
 
         return TypedResults.Ok(await GetRss());
@@ -229,11 +229,11 @@ public class ReleaseController : RestController<ReleaseResource>
         }
     }
 
-    private async Task<List<ReleaseResource>> GetVolumeReleases(int seriesId, int volumeNumber)
+    private async Task<List<ReleaseResource>> GetVolumeReleases(int seriesId, int volumeWorkId)
     {
         try
         {
-            var volume = _workService.GetWorksBySeries(seriesId).FirstOrDefault(w => w.Kind == WorkKind.Volume && w.MatchesNumber(volumeNumber));
+            var volume = _workService.GetWorksBySeries(seriesId).FirstOrDefault(w => w.Kind == WorkKind.Volume && w.Id == volumeWorkId);
 
             if (volume == null)
             {
@@ -242,7 +242,7 @@ public class ReleaseController : RestController<ReleaseResource>
 
             var decisions = await _releaseSearchService.VolumeSearch(volume.Id, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.GetByVolume(seriesId, volumeNumber, null);
+            var history = _historyService.GetByVolume(seriesId, volume.Id, null);
 
             return MapDecisions(prioritizedDecisions, history);
         }

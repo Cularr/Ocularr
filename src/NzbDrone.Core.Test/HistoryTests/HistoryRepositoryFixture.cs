@@ -173,6 +173,52 @@ namespace NzbDrone.Core.Test.HistoryTests
             nonRemovedItems.Should().HaveCount(1);
         }
 
+        private (Series Series, Work Volume, Work Chapter, Work Other, Work OtherChapter) GivenVolumeHistory(string label)
+        {
+            var series = Db.Insert(new Series { Title = "Volumes", CleanTitle = "volumes", SortTitle = "volumes", TitleSlug = "volumes", Path = "/series/volumes", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });
+
+            Work Add(WorkKind kind, decimal? number, string numberLabel) => Db.Insert(new Work { SeriesId = series.Id, ForeignWorkId = Guid.NewGuid(), Kind = kind, Number = number, NumberLabel = numberLabel, VolumeNumber = 1, Title = "w", Monitored = true });
+
+            var volume = Add(WorkKind.Volume, 1, label);
+            var chapter = Add(WorkKind.Chapter, 1, null);
+            var other = Add(WorkKind.Volume, 1, null);
+            var otherChapter = Add(WorkKind.Chapter, 2, null);
+
+            Db.Insert(new WorkBinding { SeriesId = series.Id, ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+            Db.Insert(new WorkBinding { SeriesId = series.Id, ParentWorkId = other.Id, ChildWorkId = otherChapter.Id });
+
+            foreach (var work in new[] { volume, chapter, other, otherChapter })
+            {
+                Db.Insert(new WorkHistory { SeriesId = series.Id, WorkId = work.Id, SourceTitle = "test", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.ScanMQ), EventType = WorkHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } });
+            }
+
+            return (series, volume, chapter, other, otherChapter);
+        }
+
+        [Test]
+        public void should_get_volume_history_by_volume_work_id()
+        {
+            var (series, volume, chapter, _, _) = GivenVolumeHistory(null);
+
+            Subject.GetByVolume(series.Id, volume.Id, null).Select(h => h.WorkId).Should().BeEquivalentTo(new[] { volume.Id, chapter.Id });
+        }
+
+        [Test]
+        public void should_get_history_of_labeled_volume_by_work_id()
+        {
+            var (series, volume, chapter, _, _) = GivenVolumeHistory("Special");
+
+            Subject.GetByVolume(series.Id, volume.Id, WorkHistoryEventType.Grabbed).Select(h => h.WorkId).Should().BeEquivalentTo(new[] { volume.Id, chapter.Id });
+        }
+
+        [Test]
+        public void should_get_history_of_other_volume_with_same_number_by_its_work_id()
+        {
+            var (series, _, _, other, otherChapter) = GivenVolumeHistory(null);
+
+            Subject.GetByVolume(series.Id, other.Id, null).Select(h => h.WorkId).Should().BeEquivalentTo(new[] { other.Id, otherChapter.Id });
+        }
+
         private void GivenPagedHistory()
         {
             var series = Db.Insert(new Series { Title = "Paged", CleanTitle = "paged", SortTitle = "paged", TitleSlug = "paged", Path = "/series/paged", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });

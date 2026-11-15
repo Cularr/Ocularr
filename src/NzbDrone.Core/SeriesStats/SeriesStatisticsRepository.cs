@@ -12,6 +12,8 @@ namespace NzbDrone.Core.SeriesStats
     {
         List<VolumeStatistics> SeriesStatistics();
         List<VolumeStatistics> SeriesStatistics(int seriesId);
+        List<VolumeStatistics> VolumeStatistics();
+        List<VolumeStatistics> VolumeStatistics(int seriesId);
     }
 
     public class SeriesStatisticsRepository : ISeriesStatisticsRepository
@@ -41,11 +43,34 @@ namespace NzbDrone.Core.SeriesStats
                 Query(WorkFilesBuilder().Where<WorkFile>(x => x.SeriesId == seriesId), _selectWorkFilesTemplate));
         }
 
+        public List<VolumeStatistics> VolumeStatistics()
+        {
+            var time = DateTime.UtcNow;
+
+            return MapResults(Query(VolumeChaptersBuilder(time), _selectChaptersTemplate),
+                Query(VolumeWorkFilesBuilder(), _selectWorkFilesTemplate),
+                (e, f) => e.SeriesId == f.SeriesId && e.WorkId == f.WorkId);
+        }
+
+        public List<VolumeStatistics> VolumeStatistics(int seriesId)
+        {
+            var time = DateTime.UtcNow;
+
+            return MapResults(Query(VolumeChaptersBuilder(time).Where<Work>(x => x.SeriesId == seriesId), _selectChaptersTemplate),
+                Query(VolumeWorkFilesBuilder().Where<WorkFile>(x => x.SeriesId == seriesId), _selectWorkFilesTemplate),
+                (e, f) => e.SeriesId == f.SeriesId && e.WorkId == f.WorkId);
+        }
+
         private List<VolumeStatistics> MapResults(List<VolumeStatistics> chaptersResult, List<VolumeStatistics> filesResult)
+        {
+            return MapResults(chaptersResult, filesResult, (e, f) => e.SeriesId == f.SeriesId && e.VolumeNumber == f.VolumeNumber);
+        }
+
+        private List<VolumeStatistics> MapResults(List<VolumeStatistics> chaptersResult, List<VolumeStatistics> filesResult, Func<VolumeStatistics, VolumeStatistics, bool> matches)
         {
             chaptersResult.ForEach(e =>
             {
-                var file = filesResult.SingleOrDefault(f => f.SeriesId == e.SeriesId & f.VolumeNumber == e.VolumeNumber);
+                var file = filesResult.SingleOrDefault(f => matches(e, f));
 
                 e.FileCount = file?.FileCount ?? 0;
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
@@ -54,7 +79,7 @@ namespace NzbDrone.Core.SeriesStats
                 e.WorkFileQualitiesString = file?.WorkFileQualitiesString;
             });
 
-            var unmatched = filesResult.Where(f => !chaptersResult.Any(e => e.SeriesId == f.SeriesId && e.VolumeNumber == f.VolumeNumber));
+            var unmatched = filesResult.Where(f => !chaptersResult.Any(e => matches(e, f)));
 
             return chaptersResult.Concat(unmatched).ToList();
         }
@@ -71,6 +96,22 @@ namespace NzbDrone.Core.SeriesStats
 
         private SqlBuilder ChaptersBuilder(DateTime currentDate)
         {
+            return ChapterColumns(currentDate, @"COALESCE(""Works"".""VolumeNumber"", 0) AS VolumeNumber")
+            .Where(WorkAxisSql.Condition(_database.DatabaseType))
+            .GroupBy<Work>(x => x.SeriesId)
+            .GroupBy(@"COALESCE(""Works"".""VolumeNumber"", 0)");
+        }
+
+        private SqlBuilder VolumeChaptersBuilder(DateTime currentDate)
+        {
+            return ChapterColumns(currentDate, @"""VolumeMembers"".""VolumeId"" AS WorkId")
+            .Join($@"({VolumeMembersSql(false)}) AS ""VolumeMembers"" ON ""VolumeMembers"".""MemberId"" = ""Works"".""Id""")
+            .GroupBy<Work>(x => x.SeriesId)
+            .GroupBy(@"""VolumeMembers"".""VolumeId""");
+        }
+
+        private SqlBuilder ChapterColumns(DateTime currentDate, string groupColumn)
+        {
             var parameters = new DynamicParameters();
             parameters.Add("currentDate", currentDate, null);
 
@@ -79,7 +120,7 @@ namespace NzbDrone.Core.SeriesStats
 
             return new SqlBuilder(_database.DatabaseType)
             .Select($@"""Works"".""SeriesId"" AS SeriesId,
-                             COALESCE(""Works"".""VolumeNumber"", 0) AS VolumeNumber,
+                             {groupColumn},
                              COUNT(*) AS TotalChapterCount,
                              SUM(CASE WHEN ""ReleaseDateUtc"" <= @currentDate OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS AvailableChapterCount,
                              SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDateUtc"" <= @currentDate) OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ChapterCount,
@@ -88,38 +129,62 @@ namespace NzbDrone.Core.SeriesStats
                              MIN(CASE WHEN ""ReleaseDateUtc"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS NextReleasingString,
                              MAX(CASE WHEN ""ReleaseDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS PreviousReleasingString,
                              MAX(""ReleaseDate"") AS LastReleasedString",
-                parameters)
-            .Where(WorkAxisSql.Condition(_database.DatabaseType))
-            .GroupBy<Work>(x => x.SeriesId)
-            .GroupBy(@"COALESCE(""Works"".""VolumeNumber"", 0)");
+                parameters);
+        }
+
+        private string VolumeMembersSql(bool includeVolume)
+        {
+            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
+            var chapterBindings = @"FROM ""WorkBindings"" AS ""Bindings"" INNER JOIN ""Works"" AS ""Chapters"" ON ""Chapters"".""Id"" = ""Bindings"".""ChildWorkId"" AND ""Chapters"".""Kind"" = 1";
+            var volumes = $@"SELECT ""Volumes"".""Id"", ""Volumes"".""Id"" FROM ""Works"" AS ""Volumes"" WHERE ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}";
+
+            if (!includeVolume)
+            {
+                volumes += $@" AND NOT EXISTS (SELECT 1 {chapterBindings} WHERE ""Bindings"".""ParentWorkId"" = ""Volumes"".""Id"")";
+            }
+
+            return $@"SELECT ""Bindings"".""ParentWorkId"" AS ""VolumeId"", ""Bindings"".""ChildWorkId"" AS ""MemberId"" {chapterBindings}
+                      INNER JOIN ""Works"" AS ""Volumes"" ON ""Volumes"".""Id"" = ""Bindings"".""ParentWorkId"" AND ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}
+                      UNION ALL {volumes}";
         }
 
         private SqlBuilder WorkFilesBuilder()
         {
+            return WorkFileColumns(@"COALESCE(""VolumeNumber"", 0) AS VolumeNumber")
+                .GroupBy<WorkFile>(x => x.SeriesId)
+                .GroupBy(@"COALESCE(""WorkFiles"".""VolumeNumber"", 0)");
+        }
+
+        private SqlBuilder VolumeWorkFilesBuilder()
+        {
+            return WorkFileColumns(@"""VolumeFiles"".""VolumeId"" AS WorkId")
+                .Join($@"(SELECT DISTINCT ""VolumeMembers"".""VolumeId"", ""WorkFileWorks"".""WorkFileId"" FROM ({VolumeMembersSql(true)}) AS ""VolumeMembers"" INNER JOIN ""WorkFileWorks"" ON ""WorkFileWorks"".""WorkId"" = ""VolumeMembers"".""MemberId"") AS ""VolumeFiles"" ON ""VolumeFiles"".""WorkFileId"" = ""WorkFiles"".""Id""")
+                .GroupBy<WorkFile>(x => x.SeriesId)
+                .GroupBy(@"""VolumeFiles"".""VolumeId""");
+        }
+
+        private SqlBuilder WorkFileColumns(string groupColumn)
+        {
             if (_database.DatabaseType == DatabaseType.SQLite)
             {
                 return new SqlBuilder(_database.DatabaseType)
-                .Select(@"""SeriesId"",
-                            COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
+                .Select($@"""SeriesId"",
+                            {groupColumn},
                             COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
-                            GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS WorkFileQualitiesString")
-                .GroupBy<WorkFile>(x => x.SeriesId)
-                .GroupBy(@"COALESCE(""WorkFiles"".""VolumeNumber"", 0)");
+                            GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS WorkFileQualitiesString");
             }
 
             return new SqlBuilder(_database.DatabaseType)
-                .Select(@"""SeriesId"",
-                            COALESCE(""VolumeNumber"", 0) AS VolumeNumber,
+                .Select($@"""SeriesId"",
+                            {groupColumn},
                             COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,
-                            string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS WorkFileQualitiesString")
-                .GroupBy<WorkFile>(x => x.SeriesId)
-                .GroupBy(@"COALESCE(""WorkFiles"".""VolumeNumber"", 0)");
+                            string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS WorkFileQualitiesString");
         }
     }
 }
