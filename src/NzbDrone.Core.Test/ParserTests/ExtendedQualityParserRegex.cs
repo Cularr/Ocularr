@@ -43,6 +43,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Vivid-Asenshi] Series Title - 04v2 [266EE983]", 2)]
         [TestCase("[Vivid-Asenshi] Series Title - 03v2 [66A05817]", 2)]
         [TestCase("[Vivid-Asenshi] Series Title - 02v2 [1F67AB55]", 2)]
+        [TestCase("[Hatsuyuki] Series Title - 07 [v999999999999].cbr", 1)]
+        [TestCase("Series Title - 07 version 999999999999.cbr", 1)]
         public void should_parse_version_from_title(string title, int version)
         {
             QualityParser.ParseQuality(title).Revision.Version.Should().Be(version);
