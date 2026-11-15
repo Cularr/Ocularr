@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Works
         {
             var trueIndicator = databaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
-            return $@"(""Works"".""InEdition"" = {trueIndicator} AND (""Works"".""Kind"" = 1 OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1 AND ""AxisChapters"".""InEdition"" = {trueIndicator}))))";
+            return $@"(""Works"".""InEdition"" = {trueIndicator} AND (""Works"".""Kind"" IN (1, 3) OR (""Works"".""Kind"" = 2 AND NOT EXISTS (SELECT 1 FROM ""Works"" AS ""AxisChapters"" WHERE ""AxisChapters"".""SeriesId"" = ""Works"".""SeriesId"" AND ""AxisChapters"".""Kind"" = 1 AND ""AxisChapters"".""InEdition"" = {trueIndicator}))))";
         }
     }
 }
