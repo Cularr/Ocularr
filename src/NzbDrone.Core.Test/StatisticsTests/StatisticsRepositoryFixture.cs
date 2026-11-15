@@ -167,12 +167,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         GivenSeries(seriesType: SeriesType.Manga);
         GivenSeries(seriesType: SeriesType.Manhwa);
         GivenSeries(seriesType: SeriesType.Comic);
+        GivenSeries(seriesType: SeriesType.Magazine);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.MangaSeriesCount.Should().Be(2);
         stats.ManhwaSeriesCount.Should().Be(1);
         stats.ComicSeriesCount.Should().Be(1);
+        stats.MagazineSeriesCount.Should().Be(1);
     }
 
     [Test]
