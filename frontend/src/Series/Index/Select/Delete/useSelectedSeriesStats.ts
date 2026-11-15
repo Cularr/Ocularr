@@ -20,9 +20,9 @@ function useSelectedSeriesStats() {
   const { totalWorkFileCount, totalSizeOnDisk } = useMemo(() => {
     return series.reduce(
       (acc, { statistics = {} }) => {
-        const { workFileCount = 0, sizeOnDisk = 0 } = statistics;
+        const { fileCount = 0, sizeOnDisk = 0 } = statistics;
 
-        acc.totalWorkFileCount += workFileCount;
+        acc.totalWorkFileCount += fileCount;
         acc.totalSizeOnDisk += sizeOnDisk;
 
         return acc;

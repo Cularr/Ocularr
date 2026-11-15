@@ -1,6 +1,7 @@
 import React from 'react';
 import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
+import { getSeriesStatusGroup } from 'Series/SeriesStatus';
 import { useSeriesIndex } from 'Series/useSeries';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
@@ -9,25 +10,51 @@ import styles from './SeriesIndexFooter.module.css';
 export default function SeriesIndexFooter() {
   const { data: series } = useSeriesIndex();
   const count = series.length;
-  let works = 0;
+  let volumes = 0;
+  let chapters = 0;
+  let magazines = 0;
   let workFiles = 0;
   let ended = 0;
   let continuing = 0;
+  let hiatus = 0;
   let monitored = 0;
   let totalFileSize = 0;
 
   series.forEach((s) => {
     const {
-      statistics = { chapterCount: 0, workFileCount: 0, sizeOnDisk: 0 },
+      statistics = {
+        volumeCount: 0,
+        chapterCount: 0,
+        fileCount: 0,
+        sizeOnDisk: 0,
+      },
     } = s;
 
-    const { chapterCount = 0, workFileCount = 0, sizeOnDisk = 0 } = statistics;
+    const {
+      volumeCount = 0,
+      chapterCount = 0,
+      fileCount = 0,
+      sizeOnDisk = 0,
+    } = statistics;
 
-    works += chapterCount;
-    workFiles += workFileCount;
+    const edition = s.collections?.find((c) => c.id === s.selectedCollectionId);
 
-    if (s.status === 'ended') {
+    volumes += volumeCount;
+
+    if (edition?.kind === 'magazine') {
+      magazines += chapterCount;
+    } else {
+      chapters += chapterCount;
+    }
+
+    workFiles += fileCount;
+
+    const statusGroup = getSeriesStatusGroup(s.status);
+
+    if (statusGroup === 'ended') {
       ended++;
+    } else if (statusGroup === 'hiatus') {
+      hiatus++;
     } else {
       continuing++;
     }
@@ -50,6 +77,11 @@ export default function SeriesIndexFooter() {
         <div className={styles.legendItem}>
           <div className={styles.ended} />
           <div>{translate('SeriesIndexFooterEnded')}</div>
+        </div>
+
+        <div className={styles.legendItem}>
+          <div className={styles.hiatus} />
+          <div>{translate('SeriesIndexFooterHiatus')}</div>
         </div>
 
         <div className={styles.legendItem}>
@@ -78,6 +110,8 @@ export default function SeriesIndexFooter() {
             title={translate('Continuing')}
             data={continuing}
           />
+
+          <DescriptionListItem title={translate('Hiatus')} data={hiatus} />
         </DescriptionList>
 
         <DescriptionList>
@@ -93,7 +127,16 @@ export default function SeriesIndexFooter() {
         </DescriptionList>
 
         <DescriptionList>
-          <DescriptionListItem title={translate('Episodes')} data={works} />
+          <DescriptionListItem title={translate('Volumes')} data={volumes} />
+
+          <DescriptionListItem title={translate('Chapters')} data={chapters} />
+
+          {magazines > 0 ? (
+            <DescriptionListItem
+              title={translate('Magazines')}
+              data={magazines}
+            />
+          ) : null}
 
           <DescriptionListItem title={translate('Files')} data={workFiles} />
         </DescriptionList>

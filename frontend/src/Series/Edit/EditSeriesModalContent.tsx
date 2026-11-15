@@ -27,7 +27,7 @@ import {
   tooltipPositions,
 } from 'Helpers/Props';
 import MoveSeriesModal from 'Series/MoveSeries/MoveSeriesModal';
-import Series, { Statistics } from 'Series/Series';
+import Series from 'Series/Series';
 import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSaveSeries, useSingleSeries } from 'Series/useSeries';
 import { InputChanged } from 'typings/inputs';
@@ -57,17 +57,12 @@ function EditSeriesModalContent({
     volumeFolder,
     qualityProfileId,
     ordering,
-    volumeType,
-    volumeTypes,
     language,
     path,
     pendingPath,
     tags,
     rootFolderPath: initialRootFolderPath,
-    statistics = {} as Statistics,
   } = series;
-
-  const { workFileCount = 0 } = statistics;
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
     usePendingChangesStore<Series>({}, series);
@@ -96,7 +91,6 @@ function EditSeriesModalContent({
         volumeFolder,
         qualityProfileId,
         ordering,
-        volumeType,
         language,
         path,
         tags,
@@ -110,7 +104,6 @@ function EditSeriesModalContent({
     volumeFolder,
     qualityProfileId,
     ordering,
-    volumeType,
     language,
     path,
     tags,
@@ -249,9 +242,9 @@ function EditSeriesModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeriesType')}</FormLabel>
+            <FormLabel>{translate('Ordering')}</FormLabel>
 
-            <FormInputHelpText text={translate('SeriesTypesHelpText')} />
+            <FormInputHelpText text={translate('OrderingHelpText')} />
             <FormInput
               type={inputTypes.ORDER_SELECT}
               name="ordering"
@@ -268,30 +261,6 @@ function EditSeriesModalContent({
               type={inputTypes.LANGUAGE_SELECT}
               name="language"
               {...settings.language}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonType')}</FormLabel>
-
-            <FormInputHelpText text={translate('SeasonTypeHelpText')} />
-            <FormInputHelpText
-              text={
-                !volumeTypes.length || workFileCount > 0
-                  ? translate('SeasonTypeHelpTextWarning')
-                  : undefined
-              }
-              isWarning={true}
-            />
-            <FormInput
-              type={inputTypes.VOLUME_TYPE_SELECT}
-              name="volumeType"
-              {...settings.volumeType}
-              volumeTypes={volumeTypes}
-              isDisabled={!volumeTypes.length || workFileCount > 0}
-              includeNoChange={false}
-              includeMixed={false}
               onChange={handleInputChange}
             />
           </FormRow>

@@ -29,7 +29,7 @@ function SeriesDeleteList({
     <>
       <ul>
         {series.map(({ title, path, statistics = {} }) => {
-          const { workFileCount = 0, sizeOnDisk = 0 } = statistics;
+          const { fileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
             <li key={title}>
@@ -41,11 +41,11 @@ function SeriesDeleteList({
                     -<span className={styles.path}>{path}</span>
                   </span>
 
-                  {workFileCount ? (
+                  {fileCount ? (
                     <span className={styles.statistics}>
                       (
                       {translate('DeleteSeriesFolderEpisodeCount', {
-                        workFileCount,
+                        workFileCount: fileCount,
                         size: formatBytes(sizeOnDisk),
                       })}
                       )

@@ -3,6 +3,7 @@ import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 import Guid from 'typings/Guid';
+import { WorkKind } from 'Work/Work';
 
 export type Order = 'sequential' | 'chronological' | 'hierarchical';
 export type SeriesMonitor =
@@ -18,7 +19,14 @@ export type SeriesMonitor =
   | 'unmonitorSpecials'
   | 'none';
 
-export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
+export type SeriesStatus =
+  | 'ongoing'
+  | 'completed'
+  | 'cancelled'
+  | 'hiatus'
+  | 'upcoming'
+  | 'deleted'
+  | 'unknown';
 
 export type SeriesType =
   | 'unknown'
@@ -53,13 +61,6 @@ export interface ExternalLink {
   url: string;
 }
 
-export interface VolumeType {
-  name: string;
-  type: string;
-  volumeNumbers: number[];
-  chapterCount: number;
-}
-
 export type MonitorNewItems = 'all' | 'none';
 
 export type CoverType = 'poster' | 'banner' | 'fanart' | 'volume';
@@ -74,6 +75,7 @@ export interface Statistics {
   volumeCount: number;
   chapterCount: number;
   workFileCount: number;
+  fileCount: number;
   percentOfChapters: number;
   previousReleasing?: Date;
   releaseGroups: string[];
@@ -85,10 +87,22 @@ export interface Statistics {
 }
 
 export interface Volume {
+  workId: number;
   monitored: boolean;
   volumeNumber: number;
   statistics: Statistics;
   title?: string;
+}
+
+export interface Collection {
+  id: number;
+  kind: WorkKind;
+  language?: string;
+  medium?: string;
+  format?: string;
+  editionName?: string;
+  synthetic: boolean;
+  workIds: number[];
 }
 
 export interface Ratings {
@@ -148,6 +162,8 @@ interface Series extends ModelBase {
   runtime: number;
   volumeFolder: boolean;
   volumes: Volume[];
+  collections: Collection[];
+  selectedCollectionId?: number;
   ordering: Order;
   sortTitle: string;
   statistics?: Statistics;
@@ -160,9 +176,6 @@ interface Series extends ModelBase {
   tvMazeId: number;
   tvRageId: number;
   tmdbId: number;
-  useSceneNumbering: boolean;
-  volumeType: string;
-  volumeTypes: VolumeType[];
   translations: Translation[];
   year: number;
   addOptions: SeriesAddOptions;

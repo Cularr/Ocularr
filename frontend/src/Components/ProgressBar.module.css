@@ -44,6 +44,10 @@
   background-color: var(--infoColor);
 }
 
+.hiatus {
+  background-color: var(--statusHiatus);
+}
+
 .frontTextContainer {
   z-index: 1;
   color: var(--progressBarFrontTextColor);

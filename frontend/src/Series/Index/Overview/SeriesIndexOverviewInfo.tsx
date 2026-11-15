@@ -11,7 +11,7 @@ import translate from 'Utilities/String/translate';
 import styles from './SeriesIndexOverviewInfo.module.css';
 
 interface SeriesIndexOverviewInfoProps {
-  showNetwork: boolean;
+  showPublisher: boolean;
   showMonitored: boolean;
   showQualityProfile: boolean;
   showPreviousReleasing: boolean;
@@ -22,7 +22,7 @@ interface SeriesIndexOverviewInfoProps {
   showTags: boolean;
   monitored: boolean;
   nextReleasing?: string;
-  network?: string;
+  publisher?: string;
   qualityProfile?: QualityProfileModel;
   previousReleasing?: string;
   added?: string;
@@ -38,7 +38,7 @@ const SeriesIndexOverviewInfo = forwardRef<
   SeriesIndexOverviewInfoProps
 >((props, ref) => {
   const {
-    showNetwork,
+    showPublisher,
     showMonitored,
     showQualityProfile,
     showPreviousReleasing,
@@ -49,7 +49,7 @@ const SeriesIndexOverviewInfo = forwardRef<
     showTags,
     monitored,
     nextReleasing,
-    network,
+    publisher,
     qualityProfile,
     previousReleasing,
     added,
@@ -85,10 +85,10 @@ const SeriesIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (network && (showNetwork || sortKey === 'network')) {
+  if (publisher && (showPublisher || sortKey === 'publishers')) {
     chips.push(
-      <span key="network" className={styles.chip}>
-        {network}
+      <span key="publisher" className={styles.chip}>
+        {publisher}
       </span>
     );
   }

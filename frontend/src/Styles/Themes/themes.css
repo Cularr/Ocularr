@@ -22,7 +22,7 @@
   --statusReleasing: oklch(62% 0.105 195);
   --statusUpcoming: oklch(74% 0.145 75);
   --statusFinished: oklch(60% 0.008 260);
-  --statusHiatus: oklch(58% 0.008 260);
+  --statusHiatus: oklch(60% 0.120 280);
   --statusMissing: oklch(58% 0.165 28);
 
   /* Semantic & brand aliases */
@@ -244,7 +244,7 @@
   --statusReleasing: oklch(66% 0.105 195);
   --statusUpcoming: oklch(82% 0.150 80);
   --statusFinished: oklch(60% 0.008 260);
-  --statusHiatus: oklch(58% 0.008 260);
+  --statusHiatus: oklch(66% 0.120 280);
   --statusMissing: oklch(62% 0.150 28);
 
   /* Semantic & brand aliases */

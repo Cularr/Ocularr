@@ -92,7 +92,10 @@ export interface SeriesQueueDetails {
   worksWithFiles: number;
 }
 
-export function useQueueDetailsForSeries(seriesId: number) {
+export function useQueueDetailsForSeries(
+  seriesId: number,
+  volumeWorkId?: number
+) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo<SeriesQueueDetails>(() => {
@@ -109,31 +112,8 @@ export function useQueueDetailsForSeries(seriesId: number) {
           return acc;
         }
 
-        acc.count += item.workIds.length;
-        acc.worksWithFiles += item.chaptersWithFilesCount;
-
-        return acc;
-      },
-      {
-        count: 0,
-        worksWithFiles: 0,
-      }
-    );
-  }, [seriesId, queue]);
-}
-
-export function useQueueDetailsForVolume(volumeWorkId: number) {
-  const queue = useContext(QueueDetailsContext);
-
-  return useMemo<SeriesQueueDetails>(() => {
-    if (!queue) {
-      return { count: 0, worksWithFiles: 0 };
-    }
-
-    return queue.reduce<SeriesQueueDetails>(
-      (acc: SeriesQueueDetails, item) => {
         if (
-          item.trackedDownloadState === 'imported' ||
+          volumeWorkId != null &&
           !item.volumeWorkIds.includes(volumeWorkId)
         ) {
           return acc;
@@ -149,7 +129,7 @@ export function useQueueDetailsForVolume(volumeWorkId: number) {
         worksWithFiles: 0,
       }
     );
-  }, [volumeWorkId, queue]);
+  }, [seriesId, volumeWorkId, queue]);
 }
 
 export const useQueueDetails = () => {

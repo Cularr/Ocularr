@@ -17,7 +17,8 @@
   flex: 4 0 110px;
 }
 
-.ordering {
+.ordering,
+.seriesType {
   composes: cell;
 
   flex: 0 0 100px;
@@ -73,7 +74,7 @@
   font-size: 11px;
 }
 
-.network {
+.publishers {
   composes: cell;
 
   flex: 2 0 90px;
@@ -208,12 +209,6 @@
   flex: 1 0 200px;
 }
 
-.useSceneNumbering {
-  composes: cell;
-
-  flex: 0 0 145px;
-}
-
 .monitorNewItems {
   composes: cell;
 
@@ -226,23 +221,11 @@
   flex: 0 0 130px;
 }
 
-.volumeType {
-  composes: cell;
-
-  flex: 0 0 110px;
-}
-
 .actions {
   composes: cell;
 
   flex: 0 1 90px;
   min-width: 60px;
-}
-
-.checkInput {
-  composes: input from 'Components/Form/CheckInput.module.css';
-
-  margin-top: 0;
 }
 
 .qualityChip {

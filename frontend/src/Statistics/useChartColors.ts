@@ -10,6 +10,7 @@ export interface ChartColors {
   dangerColor: string;
   warningColor: string;
   grayColor: string;
+  hiatusColor: string;
   colorImpairedStripe: string;
 }
 
@@ -23,6 +24,7 @@ const useChartColors = (): ChartColors => {
   const dangerColor = useThemeColor('dangerColor');
   const warningColor = useThemeColor('warningColor');
   const purple = useThemeColor('purple');
+  const hiatusColor = useThemeColor('statusHiatus');
   const pink = useThemeColor('pink');
   const colorImpairedGradient = useThemeColor('colorImpairedGradient');
 
@@ -45,6 +47,7 @@ const useChartColors = (): ChartColors => {
       dangerColor,
       warningColor,
       grayColor: gray,
+      hiatusColor,
       colorImpairedStripe: colorImpairedGradient,
     };
   }, [
@@ -58,6 +61,7 @@ const useChartColors = (): ChartColors => {
     warningColor,
     purple,
     pink,
+    hiatusColor,
     colorImpairedGradient,
   ]);
 };

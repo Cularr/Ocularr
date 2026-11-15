@@ -50,9 +50,6 @@ import RootFolderSelectInput, {
   RootFolderSelectInputProps,
 } from './Select/RootFolderSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
-import VolumeTypeSelectInput, {
-  VolumeTypeSelectInputProps,
-} from './Select/VolumeTypeSelectInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
 import SeriesTagInput, { SeriesTagInputProps } from './Tag/SeriesTagInput';
 import TagSelectInput, { TagSelectInputProps } from './Tag/TagSelectInput';
@@ -83,7 +80,6 @@ const componentMap: Record<InputType, ElementType> = {
   path: PathInput,
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
-  volumeTypeSelect: VolumeTypeSelectInput,
   select: EnhancedSelectInput,
   seriesTag: SeriesTagInput,
   orderSelect: OrderSelectInput,
@@ -137,8 +133,6 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? QualityProfileSelectInputProps
   : C extends 'rootFolderSelect'
   ? RootFolderSelectInputProps
-  : C extends 'volumeTypeSelect'
-  ? VolumeTypeSelectInputProps
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>

@@ -15,9 +15,14 @@ import {
   useSeriesPosterOptions,
 } from 'Series/seriesOptionsStore';
 import SeriesPoster from 'Series/SeriesPoster';
+import {
+  getSeriesStatusDetails,
+  getSeriesStatusGroup,
+} from 'Series/SeriesStatus';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
+import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import useSeriesIndexItem from '../useSeriesIndexItem';
 import SeriesIndexPosterInfo from './SeriesIndexPosterInfo';
@@ -32,23 +37,16 @@ interface SeriesIndexPosterProps {
 }
 
 function getStatusBadge(status: SeriesStatus, showStatuses: ShowStatusMode[]) {
-  if (status === 'deleted' && showStatuses.includes('deleted')) {
-    return { label: translate('Deleted'), statusClass: styles.deleted };
+  const group = getSeriesStatusGroup(status);
+
+  if (!group || !showStatuses.includes(group)) {
+    return null;
   }
 
-  if (status === 'continuing' && showStatuses.includes('continuing')) {
-    return { label: translate('Continuing'), statusClass: styles.continuing };
-  }
-
-  if (status === 'upcoming' && showStatuses.includes('upcoming')) {
-    return { label: translate('Upcoming'), statusClass: styles.upcoming };
-  }
-
-  if (status === 'ended' && showStatuses.includes('ended')) {
-    return { label: translate('Ended'), statusClass: styles.ended };
-  }
-
-  return null;
+  return {
+    label: getSeriesStatusDetails(status).title,
+    statusClass: styles[group],
+  };
 }
 
 function SeriesIndexPoster(props: SeriesIndexPosterProps) {
@@ -126,7 +124,6 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     titleSlug,
     originalCountry,
     originalLanguage,
-    network,
     nextReleasing,
     previousReleasing,
     added,
@@ -264,7 +261,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
       <SeriesIndexPosterInfo
         originalCountry={originalCountry}
         originalLanguage={originalLanguage}
-        network={network}
+        publisher={getPublisher(series, series.language)}
         previousReleasing={previousReleasing}
         added={added}
         volumeCount={volumeCount}

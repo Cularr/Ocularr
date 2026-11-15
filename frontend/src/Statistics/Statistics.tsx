@@ -136,7 +136,7 @@ function Statistics() {
       {
         label: translate('Hiatus'),
         value: data.hiatusSeriesCount,
-        color: colors.palette[4],
+        color: colors.hiatusColor,
       },
       {
         label: translate('Cancelled'),

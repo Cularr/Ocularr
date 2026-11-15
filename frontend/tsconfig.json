@@ -35,7 +35,6 @@
     "node_modules",
     "./src/Parse",
     "./src/Series/Details",
-    "./src/Series/History",
-    "./src/Series/Index"
+    "./src/Series/History"
   ]
 }

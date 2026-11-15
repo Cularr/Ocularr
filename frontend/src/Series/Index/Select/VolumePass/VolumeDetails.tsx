@@ -19,12 +19,13 @@ function VolumeDetails(props: VolumeDetailsProps) {
   return (
     <div className={styles.volumes}>
       {latestVolumes.map((volume) => {
-        const { volumeNumber, monitored, statistics } = volume;
+        const { workId, volumeNumber, monitored, statistics } = volume;
 
         return (
           <VolumePassVolume
-            key={volumeNumber}
+            key={workId}
             seriesId={seriesId}
+            workId={workId}
             volumeNumber={volumeNumber}
             monitored={monitored}
             statistics={statistics}

@@ -20,7 +20,6 @@ export const SELECT = 'select';
 export const SERIES_TAG = 'seriesTag';
 export const DYNAMIC_SELECT = 'dynamicSelect';
 export const ORDER_SELECT = 'orderSelect';
-export const VOLUME_TYPE_SELECT = 'volumeTypeSelect';
 export const TAG = 'tag';
 export const TEXT = 'text';
 export const TEXT_AREA = 'textArea';
@@ -88,5 +87,4 @@ export type InputType =
   | 'textArea'
   | 'textTag'
   | 'tagSelect'
-  | 'umask'
-  | 'volumeTypeSelect';
+  | 'umask';
