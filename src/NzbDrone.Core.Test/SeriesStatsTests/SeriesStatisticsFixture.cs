@@ -215,6 +215,46 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_count_file_covering_several_chapters_once()
+        {
+            GivenChapterWithFile();
+            GivenChapter();
+            GivenWorkFile();
+
+            foreach (var number in new[] { 2, 3 })
+            {
+                var chapter = _chapter.JsonClone();
+                chapter.Id = 0;
+                chapter.ForeignWorkId = Guid.NewGuid();
+                chapter.Number = number;
+                Db.Insert(chapter);
+            }
+
+            var stats = Subject.SeriesStatistics(_series.Id);
+
+            stats.Sum(s => s.WorkFileCount).Should().Be(3);
+            stats.Sum(s => s.FileCount).Should().Be(1);
+        }
+
+        [Test]
+        public void should_keep_files_outside_edition_volumes()
+        {
+            _chapter.VolumeNumber = 1;
+            GivenChapter();
+
+            _workFile.VolumeNumber = 5;
+            _workFile.ReleaseGroup = "Outside";
+            GivenWorkFile();
+
+            var stats = Subject.SeriesStatistics(_series.Id);
+
+            stats.Sum(s => s.SizeOnDisk).Should().Be(_workFile.Size);
+            stats.Sum(s => s.FileCount).Should().Be(1);
+            stats.SelectMany(s => s.ReleaseGroups).Should().Contain("Outside");
+            stats.Sum(s => s.TotalChapterCount).Should().Be(1);
+        }
+
+        [Test]
         public void should_count_chapters_without_volume_as_volume_zero()
         {
             _chapter.VolumeNumber = 0;

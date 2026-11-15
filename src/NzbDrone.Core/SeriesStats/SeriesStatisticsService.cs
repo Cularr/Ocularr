@@ -65,6 +65,7 @@ namespace NzbDrone.Core.SeriesStats
                 VolumeStatistics = volumeStatistics,
                 SeriesId = volumeStatistics.First().SeriesId,
                 WorkFileCount = volumeStatistics.Sum(s => s.WorkFileCount),
+                FileCount = volumeStatistics.Sum(s => s.FileCount),
                 ChapterCount = volumeStatistics.Sum(s => s.ChapterCount),
                 TotalChapterCount = volumeStatistics.Sum(s => s.TotalChapterCount),
                 MonitoredChapterCount = volumeStatistics.Sum(s => s.MonitoredChapterCount),

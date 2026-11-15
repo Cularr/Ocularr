@@ -8,6 +8,7 @@ public class SeriesStatisticsResource
 {
     public int VolumeCount { get; set; }
     public int WorkFileCount { get; set; }
+    public int FileCount { get; set; }
     public int ChapterCount { get; set; }
     public int TotalChapterCount { get; set; }
     public int MonitoredChapterCount { get; set; }
@@ -38,6 +39,7 @@ public static class SeriesStatisticsResourceMapper
         {
             VolumeCount = volumes?.Count(s => s.VolumeNumber > 0) ?? 0,
             WorkFileCount = model.WorkFileCount,
+            FileCount = model.FileCount,
             ChapterCount = model.ChapterCount,
             TotalChapterCount = model.TotalChapterCount,
             MonitoredChapterCount = model.MonitoredChapterCount,
