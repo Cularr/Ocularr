@@ -26,6 +26,7 @@ namespace NzbDrone.Core.History
         WorkHistory Get(int historyId);
         List<WorkHistory> GetBySeries(int seriesId, WorkHistoryEventType? eventType);
         List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType);
+        List<WorkHistory> GetByYear(int seriesId, int year, WorkHistoryEventType? eventType);
         List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType);
         List<WorkHistory> Find(string downloadId, WorkHistoryEventType eventType);
         List<WorkHistory> FindByDownloadId(string downloadId);
@@ -92,6 +93,11 @@ namespace NzbDrone.Core.History
         public List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType)
         {
             return _historyRepository.GetByVolume(seriesId, volumeWorkId, eventType);
+        }
+
+        public List<WorkHistory> GetByYear(int seriesId, int year, WorkHistoryEventType? eventType)
+        {
+            return _historyRepository.GetByYear(seriesId, year, eventType);
         }
 
         public List<WorkHistory> GetByWork(int workId, WorkHistoryEventType? eventType)

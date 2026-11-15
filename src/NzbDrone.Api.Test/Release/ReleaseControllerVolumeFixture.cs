@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
+using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.History;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Works;
@@ -69,6 +70,31 @@ namespace NzbDrone.Api.Test.Release
 
             Mocker.GetMock<ISearchForReleases>()
                   .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_reject_volume_number_without_series()
+        {
+            Assert.ThrowsAsync<NzbDroneClientException>(async () => await Subject.GetReleases(null, null, null, 2025));
+        }
+
+        [Test]
+        public async Task should_search_year_by_volume_number()
+        {
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.YearSearch(1, 2025, false, true, true))
+                  .ReturnsAsync(new List<DownloadDecision>());
+
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.GetByYear(1, 2025, null))
+                  .Returns(new List<WorkHistory>());
+
+            await Subject.GetReleases(1, null, null, 2025);
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.YearSearch(1, 2025, false, true, true), Times.Once());
+            Mocker.GetMock<IHistoryService>()
+                  .Verify(v => v.GetByYear(1, 2025, null), Times.Once());
         }
     }
 }

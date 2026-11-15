@@ -22,8 +22,16 @@ public class ManualImportController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? seriesId, int? volumeWorkId, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
+    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? seriesId, int? volumeWorkId = null, int? volumeNumber = null, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
     {
+        if (seriesId.HasValue && downloadIds == null && volumeNumber.HasValue && !volumeWorkId.HasValue)
+        {
+            return TypedResults.Ok(_manualImportService.GetYearMediaFiles(seriesId.Value, volumeNumber.Value)
+                .ToResource()
+                .Select(AddQualityWeight)
+                .ToList());
+        }
+
         if (seriesId.HasValue && downloadIds == null)
         {
             return TypedResults.Ok(_manualImportService.GetMediaFiles(seriesId.Value, volumeWorkId)

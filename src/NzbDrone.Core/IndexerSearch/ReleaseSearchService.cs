@@ -26,6 +26,7 @@ namespace NzbDrone.Core.IndexerSearch
         Task<TitleSearchResult> TitleSearch(Series series, List<Work> works, bool userInvokedSearch);
         Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> YearSearch(int seriesId, int year, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
@@ -116,6 +117,20 @@ namespace NzbDrone.Core.IndexerSearch
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
 
             return await SearchVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+        }
+
+        public async Task<List<DownloadDecision>> YearSearch(int seriesId, int year, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+            var works = _workService.GetYearWorks(seriesId, year);
+
+            if (works.Count == 0)
+            {
+                _logger.Debug("No magazine works found for {0} in {1}", series, year);
+                return new List<DownloadDecision>();
+            }
+
+            return await SearchDailyVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)

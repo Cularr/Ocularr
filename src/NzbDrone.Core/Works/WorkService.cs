@@ -22,6 +22,7 @@ namespace NzbDrone.Core.Works
         List<Work> GetWorksByFileId(int workFileId);
         List<Work> GetWorksByVolume(int seriesId, int volumeNumber);
         List<Work> GetVolumeWorks(int seriesId, int volumeWorkId);
+        List<Work> GetYearWorks(int seriesId, int year);
         List<Work> WorksWithFiles(int seriesId);
         SeriesWorks GetSeriesWorks(int seriesId);
         List<WorkCollection> GetCollections(List<int> seriesIds);
@@ -110,6 +111,11 @@ namespace NzbDrone.Core.Works
             var volume = seriesWorks.Works.SingleOrDefault(w => w.Id == volumeWorkId && w.Kind == WorkKind.Volume);
 
             return volume == null ? new List<Work>() : seriesWorks.GetChildren(volume).Prepend(volume).ToList();
+        }
+
+        public List<Work> GetYearWorks(int seriesId, int year)
+        {
+            return _workRepository.GetBySeriesId(seriesId).Where(w => w.Kind == WorkKind.Magazine && w.InEdition && w.VolumeNumber == year).ToList();
         }
 
         public List<Work> WorksWithFiles(int seriesId)

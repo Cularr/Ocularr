@@ -6,6 +6,7 @@ namespace NzbDrone.Core.IndexerSearch
     {
         public int SeriesId { get; set; }
         public int VolumeWorkId { get; set; }
+        public int? VolumeNumber { get; set; }
 
         public override bool SendUpdatesToClient => true;
     }

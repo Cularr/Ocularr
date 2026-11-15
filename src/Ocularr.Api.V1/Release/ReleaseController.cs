@@ -188,7 +188,7 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? workId, int? volumeWorkId)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? workId, int? volumeWorkId, int? volumeNumber = null)
     {
         if (workId.HasValue)
         {
@@ -200,9 +200,14 @@ public class ReleaseController : RestController<ReleaseResource>
             return TypedResults.Ok(await GetVolumeReleases(seriesId.Value, volumeWorkId.Value));
         }
 
-        if (seriesId.HasValue || volumeWorkId.HasValue)
+        if (seriesId.HasValue && volumeNumber.HasValue)
         {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and volumeWorkId must be provided together");
+            return TypedResults.Ok(await GetYearReleases(seriesId.Value, volumeNumber.Value));
+        }
+
+        if (seriesId.HasValue || volumeWorkId.HasValue || volumeNumber.HasValue)
+        {
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and volumeWorkId or volumeNumber must be provided together");
         }
 
         return TypedResults.Ok(await GetRss());
@@ -253,6 +258,27 @@ public class ReleaseController : RestController<ReleaseResource>
         catch (Exception ex)
         {
             _logger.Error(ex, "Volume search failed: " + ex.Message);
+            throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
+        }
+    }
+
+    private async Task<List<ReleaseResource>> GetYearReleases(int seriesId, int year)
+    {
+        try
+        {
+            var decisions = await _releaseSearchService.YearSearch(seriesId, year, false, true, true);
+            var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
+            var history = _historyService.GetByYear(seriesId, year, null);
+
+            return MapDecisions(prioritizedDecisions, history);
+        }
+        catch (SearchFailedException ex)
+        {
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Year search failed: {0}", ex.Message);
             throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
         }
     }

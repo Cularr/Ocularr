@@ -109,5 +109,27 @@ namespace NzbDrone.Core.Test.WorkTests
 
             seriesWorks.GetEditionChapters(volume).Should().Equal(chapter);
         }
+
+        [Test]
+        public void should_take_release_year_as_volume_number_of_magazine_work()
+        {
+            var seriesWorks = new SeriesWorks();
+            var issue = new Work { Id = 1, Kind = WorkKind.Magazine, Number = 45, ReleaseDateUtc = new System.DateTime(2025, 11, 3, 0, 0, 0, System.DateTimeKind.Utc) };
+
+            seriesWorks.Works.Add(issue);
+
+            seriesWorks.GetVolumeNumber(issue, null).Should().Be(2025);
+        }
+
+        [Test]
+        public void should_take_zero_as_volume_number_of_undated_magazine_work()
+        {
+            var seriesWorks = new SeriesWorks();
+            var issue = new Work { Id = 1, Kind = WorkKind.Magazine, Number = 1 };
+
+            seriesWorks.Works.Add(issue);
+
+            seriesWorks.GetVolumeNumber(issue, null).Should().Be(0);
+        }
     }
 }

@@ -21,5 +21,17 @@ namespace NzbDrone.Api.Test.History
 
             Mocker.GetMock<IHistoryService>().Verify(v => v.GetByVolume(1, 30, null), Times.Once());
         }
+
+        [Test]
+        public void should_get_year_history_by_volume_number()
+        {
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.GetByYear(1, 2025, null))
+                  .Returns(new List<WorkHistory>());
+
+            Subject.GetVolumeHistory(1, volumeNumber: 2025);
+
+            Mocker.GetMock<IHistoryService>().Verify(v => v.GetByYear(1, 2025, null), Times.Once());
+        }
     }
 }

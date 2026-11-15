@@ -25,6 +25,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
     public interface IManualImportService
     {
         List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeWorkId);
+        List<ManualImportItem> GetYearMediaFiles(int seriesId, int year);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? seriesId, bool filterExistingFiles);
         ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? volumeNumber, List<int> workIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
     }
@@ -81,6 +82,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _formatCalculator = formatCalculator;
             _eventAggregator = eventAggregator;
             _logger = logger;
+        }
+
+        public List<ManualImportItem> GetYearMediaFiles(int seriesId, int year)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+            var directoryInfo = new DirectoryInfo(series.Path);
+            var seriesFiles = _mediaFileService.GetFilesByWorks(_workService.GetYearWorks(seriesId, year).Select(w => w.Id).ToList());
+            var chapters = _workService.GetWorksBySeries(series.Id);
+
+            return seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
         }
 
         public List<ManualImportItem> GetMediaFiles(int seriesId, int? volumeWorkId)

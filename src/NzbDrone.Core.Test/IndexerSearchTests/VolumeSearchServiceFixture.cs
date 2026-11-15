@@ -61,6 +61,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void should_search_year_by_volume_number()
+        {
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.YearSearch(1, 2025, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .ReturnsAsync(new List<DownloadDecision>());
+
+            Subject.Execute(new VolumeSearchCommand { SeriesId = 1, VolumeNumber = 2025 });
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.YearSearch(1, 2025, true, false, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
         public void should_search_labeled_volume_by_work_id()
         {
             Subject.Execute(new VolumeSearchCommand { SeriesId = 1, VolumeWorkId = 30 });
