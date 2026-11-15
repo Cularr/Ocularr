@@ -32,9 +32,17 @@ const useInvalidatePlugins = () => {
 };
 
 export const useSortedPluginSources = () => {
-  const { data } = usePluginSources();
+  const result = usePluginSources();
 
-  return useMemo(() => [...data].sort(sortByProp('name')), [data]);
+  const sortedData = useMemo(
+    () => [...result.data].sort(sortByProp('name')),
+    [result.data]
+  );
+
+  return {
+    ...result,
+    data: sortedData,
+  };
 };
 
 export const usePluginSources = () => {
