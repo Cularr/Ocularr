@@ -23,7 +23,6 @@ public class StatisticsResource : RestResource
     public int DoujinshiSeriesCount { get; set; }
     public int OneShotSeriesCount { get; set; }
     public int MagazineSeriesCount { get; set; }
-    public int NovelSeriesCount { get; set; }
     public int VolumeTotalCount { get; set; }
     public int VolumeMonitoredCount { get; set; }
     public int VolumeDownloadedCount { get; set; }
@@ -71,7 +70,6 @@ public static class StatisticsResourceMapper
             DoujinshiSeriesCount = model.DoujinshiSeriesCount,
             OneShotSeriesCount = model.OneShotSeriesCount,
             MagazineSeriesCount = model.MagazineSeriesCount,
-            NovelSeriesCount = model.NovelSeriesCount,
             VolumeTotalCount = model.VolumeTotalCount,
             VolumeMonitoredCount = model.VolumeMonitoredCount,
             VolumeDownloadedCount = model.VolumeDownloadedCount,
