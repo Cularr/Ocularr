@@ -22,7 +22,6 @@ public class LibraryStatistics
     public int DoujinshiSeriesCount { get; set; }
     public int OneShotSeriesCount { get; set; }
     public int MagazineSeriesCount { get; set; }
-    public int NovelSeriesCount { get; set; }
     public int VolumeTotalCount { get; set; }
     public int VolumeMonitoredCount { get; set; }
     public int VolumeDownloadedCount { get; set; }
