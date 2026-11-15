@@ -21,7 +21,7 @@ Note: GitHub Issues are for Bugs and Feature Requests Only
 
 - [Forums](https://forums.ocularr.ink/)
 - [Discord](https://discord.gg/M6BvZn5)
-- [GitHub - Bugs and Feature Requests Only](https://github.com/Ocularr/Ocularr/issues)
+- [GitHub - Bugs and Feature Requests Only](https://github.com/Cularr/Ocularr/issues)
 - [IRC](https://web.libera.chat/?channels=#ocularr)
 - [Reddit](https://www.reddit.com/r/ocularr)
 - [Wiki](https://wiki.servarr.com/ocularr)
@@ -48,7 +48,7 @@ Note: GitHub Issues are for Bugs and Feature Requests Only
 
 This project exists thanks to all the people who contribute. [Contribute](CONTRIBUTING.md).
 
-<a href="https://github.com/Ocularr/Ocularr/graphs/contributors"><img src="https://opencollective.com/Ocularr/contributors.svg?width=890&button=false" /></a>
+<a href="https://github.com/Cularr/Ocularr/graphs/contributors"><img src="https://opencollective.com/Ocularr/contributors.svg?width=890&button=false" /></a>
 
 ### Supporters
 

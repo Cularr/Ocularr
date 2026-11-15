@@ -8,7 +8,7 @@ on:
 jobs:
   lock:
     runs-on: ubuntu-latest
-    if: github.repository == 'Ocularr/Ocularr'
+    if: github.repository == 'Cularr/Ocularr'
     permissions:
       issues: write
       pull-requests: write
