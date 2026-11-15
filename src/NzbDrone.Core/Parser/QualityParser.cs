@@ -423,7 +423,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();
 
-        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d+)\b|\d+v(?<version>\d+)\b|[ ]-[ ]\d+[ ]v(?<version>\d+)\b|\[v(?<version>\d+)\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d+)\b|version[\s._-](?<version>\d+)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d{1,9})\b|\d+v(?<version>\d{1,9})\b|[ ]-[ ]\d+[ ]v(?<version>\d{1,9})\b|\[v(?<version>\d{1,9})\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d{1,9})\b|version[\s._-](?<version>\d{1,9})(?!\d)", RegexOptions.IgnoreCase)]
         private static partial Regex VersionRegex();
 
         [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]
