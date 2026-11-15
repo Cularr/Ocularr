@@ -3,6 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
+import Markdown from 'Components/Markdown/Markdown';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
@@ -227,7 +228,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             to={link}
             style={{ WebkitLineClamp: synopsisLines }}
           >
-            {overview}
+            <Markdown data={overview} showLinks={false} />
           </Link>
 
           <SeriesIndexOverviewInfo

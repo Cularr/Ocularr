@@ -5,6 +5,7 @@ import { useAppDimension } from 'App/appStore';
 import HeartRating from 'Components/HeartRating';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
+import Markdown from 'Components/Markdown/Markdown';
 import MetadataAttribution from 'Components/MetadataAttribution';
 import { icons } from 'Helpers/Props';
 import { useLanguageById } from 'Language/useLanguages';
@@ -220,7 +221,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
 
           <SeriesCredits creators={creators} publisher={publisher} />
 
-          <div className={styles.overview}>{overview}</div>
+          <Markdown className={styles.overview} data={overview} />
 
           <MetadataAttribution />
         </div>
