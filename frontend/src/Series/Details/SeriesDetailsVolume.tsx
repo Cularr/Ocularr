@@ -67,7 +67,11 @@ function getVolumeStatistics(works: Work[]) {
     const isCovered =
       work.fileState === 'direct' || work.fileState === 'indirect';
 
-    if (isCovered || (work.monitored && isBefore(work.releaseDateUtc))) {
+    if (
+      isCovered ||
+      (work.monitored &&
+        (!work.releaseDateUtc || isBefore(work.releaseDateUtc)))
+    ) {
       chapterCount++;
     }
 

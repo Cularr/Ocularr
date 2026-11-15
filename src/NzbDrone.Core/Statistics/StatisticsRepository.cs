@@ -281,7 +281,7 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Works"".""Monitored"" = {trueIndicator} AND ""Works"".""ReleaseDateUtc"" <= @currentDate) OR ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""ChapterCount"",
+            .Select($@"SUM(CASE WHEN (""Works"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate)) OR ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""ChapterCount"",
                          SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""WorkFileCount""",
                 parameters)
             .Where(WorkAxisSql.Condition(_database.DatabaseType));
@@ -362,8 +362,8 @@ public class StatisticsRepository : IStatisticsRepository
             .Select($@"COUNT(*) AS TotalCount,
                          COALESCE(SUM(CASE WHEN ""Works"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredCount,
                          COALESCE(SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END), 0) AS DownloadedCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Works"".""ReleaseDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedCount",
+                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate) THEN 1 ELSE 0 END), 0) AS MissingCount,
+                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""ReleaseDateUtc"" > @currentDate THEN 1 ELSE 0 END), 0) AS UnreleasedCount",
                 parameters)
             .Join<Work, Series>((e, s) => e.SeriesId == s.Id)
             .Where($@"""Works"".""Kind"" = @kind AND ""Works"".""InEdition"" = {trueIndicator}");
