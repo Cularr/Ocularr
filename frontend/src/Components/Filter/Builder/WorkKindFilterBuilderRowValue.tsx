@@ -18,6 +18,12 @@ const workKindList = [
     },
   },
   {
+    id: 'magazine',
+    get name() {
+      return translate('Magazine');
+    },
+  },
+  {
     id: 'unknown',
     get name() {
       return translate('Unknown');

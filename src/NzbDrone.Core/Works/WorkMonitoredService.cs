@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Works
                 case MonitorTypes.Recent:
                     return regular.Where(w => !w.ReleaseDateUtc.HasValue || w.ReleaseDateUtc.Value >= DateTime.UtcNow.AddDays(-90)).ToHashSet();
                 case MonitorTypes.Pilot:
-                    return regular.Where(w => w.Kind == WorkKind.Chapter && w.Number.HasValue).OrderBy(w => w.Number).Take(1).ToHashSet();
+                    return regular.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.Number.HasValue).OrderBy(w => w.Number).Take(1).ToHashSet();
                 case MonitorTypes.FirstVolume:
                     return WithChildren(volumes.FirstOrDefault()).ToHashSet();
 #pragma warning disable CS0612

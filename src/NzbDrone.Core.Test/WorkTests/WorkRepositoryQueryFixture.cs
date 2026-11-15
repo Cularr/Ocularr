@@ -142,6 +142,16 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(partial.Id);
         }
 
+        [Test]
+        public void should_get_partially_imported_magazine_issues_as_missing()
+        {
+            var partial = GivenWork(_monitoredSeries, -5, WorkFileState.Partial);
+            partial.Kind = WorkKind.Magazine;
+            Db.Update(partial);
+
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(partial.Id);
+        }
+
         [TestCase(true, 2)]
         [TestCase(false, 1)]
         public void should_only_get_extras_without_files_when_including_specials(bool includeSpecials, int count)

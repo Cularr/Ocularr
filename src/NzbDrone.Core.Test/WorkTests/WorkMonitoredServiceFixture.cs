@@ -160,6 +160,19 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_monitor_only_first_magazine_issue_for_pilot()
+        {
+            var first = GivenWork(10, WorkKind.Magazine, 1, -14);
+            var second = GivenWork(11, WorkKind.Magazine, 2, -7);
+            _seriesWorks.Works = new List<Work> { first, second };
+            _seriesWorks.Bindings = new List<WorkBinding>();
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
+
+            Monitored().Should().BeEquivalentTo(new[] { first });
+        }
+
+        [Test]
         public void should_monitor_first_volume_and_its_chapters_for_first_volume()
         {
             Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.FirstVolume });

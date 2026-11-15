@@ -1,18 +1,19 @@
 import translate from 'Utilities/String/translate';
 import { DoughnutChartItem } from './Charts/DoughnutChart';
 import { ChartColors } from './useChartColors';
+import { Statistics } from './useStatistics';
 
-interface WorkCounts {
-  total: number;
-  downloaded: number;
-  missing: number;
-  unreleased: number;
-}
+type WorkKind = 'volume' | 'chapter' | 'magazine';
 
 function getWorkItems(
-  { total, downloaded, missing, unreleased }: WorkCounts,
+  data: Statistics,
+  kind: WorkKind,
   colors: ChartColors
 ): DoughnutChartItem[] {
+  const total = data[`${kind}TotalCount`];
+  const downloaded = data[`${kind}DownloadedCount`];
+  const missing = data[`${kind}MissingCount`];
+  const unreleased = data[`${kind}UnreleasedCount`];
   const otherCount = Math.max(0, total - downloaded - missing - unreleased);
 
   return [

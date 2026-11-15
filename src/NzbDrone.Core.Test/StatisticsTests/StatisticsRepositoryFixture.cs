@@ -269,6 +269,33 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
+    public void should_count_magazine_issues_separately()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
+
+        var issue = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, kind: WorkKind.Magazine);
+        GivenChapter(series.Id, releaseDateUtc: released, kind: WorkKind.Magazine);
+        GivenChapter(series.Id, monitored: false, releaseDateUtc: unreleased, kind: WorkKind.Magazine);
+        GivenWorkFile(series.Id, 70, null, issue);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.MagazineTotalCount.Should().Be(3);
+        stats.MagazineMonitoredCount.Should().Be(2);
+        stats.MagazineDownloadedCount.Should().Be(1);
+        stats.MagazineMissingCount.Should().Be(1);
+        stats.MagazineUnreleasedCount.Should().Be(1);
+        stats.MagazineFileCount.Should().Be(1);
+        stats.MagazineSizeOnDisk.Should().Be(70);
+        stats.MagazinesWithFilesCount.Should().Be(1);
+        stats.ChapterTotalCount.Should().Be(0);
+        stats.ChapterFileCount.Should().Be(0);
+        stats.ChaptersWithFilesCount.Should().Be(0);
+    }
+
+    [Test]
     public void should_apply_edition_monitoring_and_release_rules_to_volumes()
     {
         var series = GivenSeries();

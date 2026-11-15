@@ -32,6 +32,11 @@ public class LibraryStatistics
     public int ChapterDownloadedCount { get; set; }
     public int ChapterMissingCount { get; set; }
     public int ChapterUnreleasedCount { get; set; }
+    public int MagazineTotalCount { get; set; }
+    public int MagazineMonitoredCount { get; set; }
+    public int MagazineDownloadedCount { get; set; }
+    public int MagazineMissingCount { get; set; }
+    public int MagazineUnreleasedCount { get; set; }
     public int WorkFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public int VolumeFileCount { get; set; }
@@ -40,6 +45,9 @@ public class LibraryStatistics
     public int ChapterFileCount { get; set; }
     public long ChapterSizeOnDisk { get; set; }
     public int ChaptersWithFilesCount { get; set; }
+    public int MagazineFileCount { get; set; }
+    public long MagazineSizeOnDisk { get; set; }
+    public int MagazinesWithFilesCount { get; set; }
     public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }
     public List<QualityStatistics> QualityStatistics { get; set; }
     public List<TagStatistics> TagStatistics { get; set; }
