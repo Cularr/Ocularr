@@ -546,8 +546,8 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series Type}"] = m => series.SeriesType.ToString();
             tokenHandlers["{Series ContentRating}"] = m => series.ContentRating ?? string.Empty;
             tokenHandlers["{Series Genres}"] = m => series.Genres != null ? string.Join(", ", series.Genres) : string.Empty;
-            tokenHandlers["{Series Publisher}"] = m => series.Publishers?.FirstOrDefault() ?? string.Empty;
-            tokenHandlers["{Series Publishers}"] = m => series.Publishers != null ? string.Join(", ", series.Publishers) : string.Empty;
+            tokenHandlers["{Series Publisher}"] = m => series.GetMainPublisher() ?? string.Empty;
+            tokenHandlers["{Series Publishers}"] = m => string.Join(", ", series.GetPublisherNames());
             tokenHandlers["{Series GutterId}"] = m => series.ForeignSeriesId.ToString();
         }
 

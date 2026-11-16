@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Organizer
                 SeriesType = SeriesType.Comic,
                 ContentRating = "Safe",
                 Genres = ["Action", "Adventure"],
-                Publishers = ["Publisher Name"],
+                Publishers = [new SeriesPublisher { Name = "Publisher Name", Type = PublisherType.Original }],
                 Creators =
                 [
                     new Creator { Name = "Smith, John", Roles = [CreatorRole.Story] },
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Organizer
                 SeriesType = SeriesType.Manga,
                 ContentRating = "Safe",
                 Genres = ["Action", "Adventure"],
-                Publishers = ["Japanese Publisher"],
+                Publishers = [new SeriesPublisher { Name = "Japanese Publisher", Type = PublisherType.Original }],
                 Creators =
                 [
                     new Creator { Name = "Tanaka, Yuki", OriginalName = "田中ゆき", Roles = [CreatorRole.StoryAndArt] }

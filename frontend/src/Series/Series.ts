@@ -56,6 +56,13 @@ export interface Creator {
   roles: CreatorRole[];
 }
 
+export type PublisherType = 'original' | 'english' | 'other';
+
+export interface SeriesPublisher {
+  name: string;
+  type: PublisherType;
+}
+
 export interface ExternalLink {
   name: string;
   url: string;
@@ -144,9 +151,7 @@ interface Series extends ModelBase {
   imdbId?: string;
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
-  publishers?: string[];
-  originalPublisher?: string;
-  englishPublisher?: string;
+  publishers?: SeriesPublisher[];
   creators?: Creator[];
   externalLinks?: ExternalLink[];
   seriesType: SeriesType;

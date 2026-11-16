@@ -7,6 +7,7 @@ import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
+import { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import getWorkKindName from 'Work/getWorkKindName';
 import useWork, { WorkEntity } from 'Work/useWork';
@@ -48,7 +49,9 @@ function WorkSummary({
   workFileIds,
 }: WorkSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, publishers } = useSingleSeries(seriesId) as Series;
+  const series = useSingleSeries(seriesId) as Series;
+  const { qualityProfileId } = series;
+  const publishers = getPublisherNames(series);
 
   const { releaseDateUtc, overview, kind, countType, pageCount } = useWork(
     workId,

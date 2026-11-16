@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
                                      .With(s => s.Path = @"C:\Test\Manga\Berserk".AsOsAgnostic())
                                      .With(s => s.Title = "BERSERK")
                                      .With(s => s.Year = 1989)
-                                     .With(s => s.Publishers = new List<string> { "Hakusensha", "Dark Horse Manga" })
+                                     .With(s => s.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Dark Horse Manga", Type = PublisherType.English }, new SeriesPublisher { Name = "Hakusensha", Type = PublisherType.Original } })
                                      .With(s => s.Overview = "Guts.\n\nThe Black Swordsman.")
                                      .With(s => s.ContentRating = "EROTICA")
                                      .With(s => s.Status = SeriesStatusType.Ongoing)

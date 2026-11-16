@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
@@ -15,7 +16,7 @@ namespace NzbDrone.Core.Comic
             Genres = new List<string>();
             Creators = new List<Creator>();
             Tags = new HashSet<int>();
-            Publishers = new List<string>();
+            Publishers = new List<SeriesPublisher>();
             OriginalLanguage = Language.English;
             Translations = new List<SeriesTranslation>();
             ExternalLinks = new List<ExternalLink>();
@@ -46,9 +47,7 @@ namespace NzbDrone.Core.Comic
         public List<MediaCover.MediaCover> Images { get; set; }
         public Order Ordering { get; set; }
 
-        public List<string> Publishers { get; set; }
-        public string OriginalPublisher { get; set; }
-        public string EnglishPublisher { get; set; }
+        public List<SeriesPublisher> Publishers { get; set; }
 
         // Important for crossmapping and alternate titles
         public string TitleSlug { get; set; }
@@ -87,6 +86,21 @@ namespace NzbDrone.Core.Comic
         public override string ToString()
         {
             return string.Format("[{0}][{1}]", ForeignSeriesId, Title.NullSafe());
+        }
+
+        public List<string> GetPublisherNames()
+        {
+            return Publishers?.Select(p => p.Name).Distinct().ToList() ?? new List<string>();
+        }
+
+        public string GetPublisher(PublisherType type)
+        {
+            return Publishers?.FirstOrDefault(p => p.Type == type)?.Name;
+        }
+
+        public string GetMainPublisher()
+        {
+            return GetPublisher(PublisherType.Original) ?? Publishers?.FirstOrDefault()?.Name;
         }
 
         public void ApplyChanges(Series otherSeries)

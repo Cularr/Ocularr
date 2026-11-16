@@ -120,8 +120,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("PagesPerChapter").AsInt32().NotNullable()
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Publishers").AsString().Nullable()
-                .WithColumn("OriginalPublisher").AsString().Nullable()
-                .WithColumn("EnglishPublisher").AsString().Nullable()
                 .WithColumn("FirstReleased").AsDateTimeOffset().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Creators").AsString().Nullable()

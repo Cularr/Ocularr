@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Download.Clients.Flood
                             result.Add(remoteWork.Release.Indexer);
                             break;
                         case (int)AdditionalTags.Publishers:
-                            result.UnionWith(remoteWork.Series.Publishers);
+                            result.UnionWith(remoteWork.Series.GetPublisherNames());
                             break;
                         default:
                             throw new DownloadClientException("Unexpected additional tag ID");
