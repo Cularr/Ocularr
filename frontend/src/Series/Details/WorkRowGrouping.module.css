@@ -1,0 +1,141 @@
+.child {
+  padding-left: 16px;
+}
+
+.row {
+  composes: row from 'Components/Table/TableRow.module.css';
+}
+
+.childRow {
+  composes: row;
+
+  background-color: var(--tableChildRowBackgroundColor);
+}
+
+.childMonitored,
+.closedParentMonitored {
+  position: relative;
+}
+
+.childMonitored {
+  background-image: linear-gradient(
+    to right,
+    var(--tableChildRowBorderColor) 7px,
+    transparent 7px
+  );
+  background-clip: padding-box;
+}
+
+.firstChildMonitored::before,
+.lastChildMonitored::after,
+.closedParentMonitored::before,
+.closedParentMonitored::after {
+  position: absolute;
+  left: -1px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--borderColor);
+  border-left-width: 1px;
+  content: '';
+  pointer-events: none;
+}
+
+.firstChildMonitored::before,
+.closedParentMonitored::before {
+  border-bottom-width: 1px;
+  border-bottom-left-radius: 8px;
+}
+
+.firstChildMonitored::before {
+  bottom: 100%;
+}
+
+.closedParentMonitored::before {
+  bottom: -1px;
+}
+
+.lastChildMonitored::after,
+.closedParentMonitored::after {
+  top: 100%;
+  border-top-width: 1px;
+  border-top-left-radius: 8px;
+}
+
+.rail {
+  composes: link from 'Components/Link/Link.module.css';
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7px;
+}
+
+.firstRail::before,
+.lastRail::after,
+.closedJoint {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  background-color: var(--tableChildRowBorderColor);
+}
+
+.closedJoint {
+  composes: link from 'Components/Link/Link.module.css';
+
+  bottom: -9px;
+  z-index: 1;
+  height: 17px;
+  mask-image:
+    radial-gradient(circle at 7px 1px, transparent 7.5px, #000 7.5px),
+    radial-gradient(circle at 7px 16px, transparent 7.5px, #000 7.5px);
+  mask-composite: intersect;
+}
+
+.firstRail::before,
+.lastRail::after {
+  height: 9px;
+  background-image: linear-gradient(
+    to right,
+    var(--tableChildRowBorderColor) 7px,
+    var(--tableChildRowBackgroundColor) 7px
+  );
+  content: '';
+}
+
+.childRow:hover .firstRail::before,
+.childRow:hover .lastRail::after {
+  background-image: linear-gradient(
+    to right,
+    var(--tableChildRowBorderColor) 7px,
+    var(--tableRowHoverBackgroundColor) 7px
+  );
+}
+
+.firstRail::before {
+  top: -9px;
+  mask-image: radial-gradient(circle at 7px 1px, transparent 7.5px, #000 7.5px);
+}
+
+.lastRail::after {
+  bottom: -9px;
+  z-index: 1;
+  mask-image: radial-gradient(circle at 7px 8px, transparent 7.5px, #000 7.5px);
+}
+
+.row:last-child > .closedParentMonitored::before,
+.row:last-child > .closedParentMonitored::after,
+.row:last-child > .lastChildMonitored::after,
+.row:last-child .closedJoint,
+.row:last-child .lastRail::after {
+  display: none;
+}
+
+.childToggle {
+  composes: toggleButton from 'Components/MonitorToggleButton.module.css';
+
+  position: relative;
+  left: 4px;
+}

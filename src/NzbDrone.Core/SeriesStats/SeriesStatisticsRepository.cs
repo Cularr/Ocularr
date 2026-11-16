@@ -138,14 +138,21 @@ namespace NzbDrone.Core.SeriesStats
             var chapterBindings = @"FROM ""WorkBindings"" AS ""Bindings"" INNER JOIN ""Works"" AS ""Chapters"" ON ""Chapters"".""Id"" = ""Bindings"".""ChildWorkId"" AND ""Chapters"".""Kind"" = 1";
             var volumes = $@"SELECT ""Volumes"".""Id"", ""Volumes"".""Id"" FROM ""Works"" AS ""Volumes"" WHERE ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}";
 
+            var members = $@"SELECT ""Bindings"".""ParentWorkId"" AS ""VolumeId"", ""Bindings"".""ChildWorkId"" AS ""MemberId"" {chapterBindings}
+                      INNER JOIN ""Works"" AS ""Volumes"" ON ""Volumes"".""Id"" = ""Bindings"".""ParentWorkId"" AND ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}";
+
             if (!includeVolume)
             {
                 volumes += $@" AND NOT EXISTS (SELECT 1 {chapterBindings} WHERE ""Bindings"".""ParentWorkId"" = ""Volumes"".""Id"")";
+
+                return $"{members} UNION ALL {volumes}";
             }
 
-            return $@"SELECT ""Bindings"".""ParentWorkId"" AS ""VolumeId"", ""Bindings"".""ChildWorkId"" AS ""MemberId"" {chapterBindings}
-                      INNER JOIN ""Works"" AS ""Volumes"" ON ""Volumes"".""Id"" = ""Bindings"".""ParentWorkId"" AND ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}
-                      UNION ALL {volumes}";
+            var partials = $@"SELECT ""ChapterMembers"".""VolumeId"", ""PartBindings"".""ChildWorkId"" AS ""MemberId"" FROM ({members}) AS ""ChapterMembers""
+                      INNER JOIN ""WorkBindings"" AS ""PartBindings"" ON ""PartBindings"".""ParentWorkId"" = ""ChapterMembers"".""MemberId""
+                      INNER JOIN ""Works"" AS ""Parts"" ON ""Parts"".""Id"" = ""PartBindings"".""ChildWorkId"" AND ""Parts"".""Kind"" = 4";
+
+            return $"{members} UNION ALL {partials} UNION ALL {volumes}";
         }
 
         private SqlBuilder WorkFilesBuilder()

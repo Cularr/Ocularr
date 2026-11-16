@@ -241,6 +241,39 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
+    public void should_count_partial_chapter_files_as_chapter_files()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var part = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, kind: WorkKind.PartialChapter);
+
+        GivenWorkFile(series.Id, 40, null, part);
+
+        var stats = Subject.GetLibraryStatistics();
+
+        stats.WorkFileCount.Should().Be(1);
+        stats.ChapterFileCount.Should().Be(1);
+        stats.ChapterSizeOnDisk.Should().Be(40);
+    }
+
+    [Test]
+    public void should_count_chapter_held_through_parts_once_as_chapter_with_files()
+    {
+        var series = GivenSeries();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var chapter = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1);
+        var part1 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, kind: WorkKind.PartialChapter);
+        var part2 = GivenChapter(series.Id, releaseDateUtc: released, workFileId: 1, kind: WorkKind.PartialChapter);
+
+        Db.Insert(new WorkBinding { SeriesId = series.Id, ParentWorkId = chapter.Id, ChildWorkId = part1.Id });
+        Db.Insert(new WorkBinding { SeriesId = series.Id, ParentWorkId = chapter.Id, ChildWorkId = part2.Id });
+        GivenWorkFile(series.Id, 40, null, part1);
+        GivenWorkFile(series.Id, 40, null, part2);
+
+        Subject.GetLibraryStatistics().ChaptersWithFilesCount.Should().Be(1);
+    }
+
+    [Test]
     public void should_sum_files_per_work_kind()
     {
         var series = GivenSeries();

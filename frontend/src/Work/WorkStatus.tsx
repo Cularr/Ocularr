@@ -7,10 +7,10 @@ import StatusIndicator from 'Components/StatusIndicator';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
-import getSplitProgress from 'Work/getSplitProgress';
 import getWorkStatus from 'Work/getWorkStatus';
 import useWork, { WorkEntity } from 'Work/useWork';
 import { useWorkFilesById } from 'WorkFile/WorkFileProvider';
+import PartialWorkStatus from './PartialWorkStatus';
 import WorkQuality from './WorkQuality';
 import styles from './WorkStatus.module.css';
 
@@ -110,16 +110,12 @@ function WorkStatus({
   }
 
   if (status === 'partial') {
-    const { imported, total } = getSplitProgress(work, workFiles);
-
-    const label = total
-      ? translate('PartiallyImportedParts', { imported, total })
-      : translate('PartiallyImported');
-
     return (
-      <StatusIndicator className={styles.center} label={label} title={label}>
-        <Icon name={icons.MISSING} kind={kinds.WARNING} />
-      </StatusIndicator>
+      <PartialWorkStatus
+        work={work}
+        hasParts={workEntity === 'works' && work.kind === 'chapter'}
+        workFiles={workFiles}
+      />
     );
   }
 

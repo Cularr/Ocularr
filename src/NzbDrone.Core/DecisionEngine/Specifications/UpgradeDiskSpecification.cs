@@ -11,12 +11,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     public class UpgradeDiskSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly UpgradableSpecification _upgradableSpecification;
+        private readonly PartialChapterUpgradableSpecification _partialChapterUpgradableSpecification;
         private readonly IConfigService _configService;
         private readonly ICustomFormatCalculationService _formatService;
         private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public UpgradeDiskSpecification(UpgradableSpecification upgradableSpecification,
+                                        PartialChapterUpgradableSpecification partialChapterUpgradableSpecification,
                                         IConfigService configService,
                                         ICustomFormatCalculationService formatService,
                                         IWorkService workService,
@@ -24,6 +26,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             _configService = configService;
             _upgradableSpecification = upgradableSpecification;
+            _partialChapterUpgradableSpecification = partialChapterUpgradableSpecification;
             _formatService = formatService;
             _workService = workService;
             _logger = logger;
@@ -37,6 +40,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var qualityProfile = subject.Series.QualityProfile.Value;
 
             var coverage = _workService.GetCoverage(subject.Works).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber);
+            var partFiles = coverage.Units
+                .Where(u => u.Work.Kind == WorkKind.Chapter && u.Work.FileState == WorkFileState.Partial)
+                .SelectMany(u => u.PartFiles.Where(f => !u.Work.WorkFiles.Value.Contains(f)))
+                .ToHashSet();
 
             if (subject.ParsedWorkInfo.FullVolume && coverage.Units.Count > 1)
             {
@@ -60,7 +67,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // Check if any of the existing chapters can also be upgraded
                 foreach (var chapter in existingChapters)
                 {
-                    if (chapter.Files.All(file => IsFileUpgradable(file, qualityProfile, subject)))
+                    if (chapter.Files.All(file => partFiles.Contains(file) ? _partialChapterUpgradableSpecification.CheckPartFile(file, qualityProfile, subject) == null : IsFileUpgradable(file, qualityProfile, subject)))
                     {
                         _logger.Debug("Existing chapter is upgradable.");
                         upgradedCount++;
@@ -94,7 +101,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             foreach (var file in coverage.AllFiles)
             {
-                var decision = CheckUpgradeSpecification(file, qualityProfile, subject);
+                var decision = partFiles.Contains(file)
+                    ? _partialChapterUpgradableSpecification.CheckPartFile(file, qualityProfile, subject)
+                    : CheckUpgradeSpecification(file, qualityProfile, subject);
                 if (decision != null)
                 {
                     return decision;

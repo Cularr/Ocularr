@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { ReactNode, useCallback } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import IconButton from 'Components/Link/IconButton';
@@ -24,6 +24,7 @@ interface ChapterSearchCellProps {
   number?: number;
   numberLabel?: string;
   chapterTitle?: string;
+  children?: ReactNode;
 }
 
 function ChapterSearchCell({
@@ -36,6 +37,7 @@ function ChapterSearchCell({
   number,
   numberLabel,
   chapterTitle = '',
+  children,
 }: ChapterSearchCellProps) {
   const isSearching = useCommandExecuting(CommandNames.ChapterSearch, {
     workIds: [workId],
@@ -72,6 +74,8 @@ function ChapterSearchCell({
 
   return (
     <TableRowCell className={styles.workSearchCell}>
+      {children}
+
       <SpinnerIconButton
         name={icons.SEARCH}
         isSpinning={isSearching}

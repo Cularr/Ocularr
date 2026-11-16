@@ -115,7 +115,7 @@ namespace NzbDrone.Core.IndexerSearch
             var number = seriesWorks.GetVolumeNumber(work, selectedCollectionId);
 
             return number.HasValue
-                ? seriesWorks.GetParents(work).FirstOrDefault(p => p.Kind == WorkKind.Volume && p.EffectiveNumber == number)
+                ? seriesWorks.GetVolumes(work).FirstOrDefault(p => p.EffectiveNumber == number)
                 : null;
         }
 
@@ -144,6 +144,7 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 chapters = _workService.GetWorksBySeries(message.SeriesId.Value)
                                           .Where(e => e.Monitored == monitored &&
+                                                 e.Kind != WorkKind.PartialChapter &&
                                                  !e.HasFile &&
                                                  (!e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
                                           .ToList();
@@ -252,6 +253,8 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 pagingSpec.FilterExpressions.Add(e => message.Kind.Contains(e.Kind));
             }
+
+            pagingSpec.FilterExpressions.Add(e => e.Kind != WorkKind.PartialChapter);
 
             var chapters = _workCutoffService.WorksWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
             var queue = GetQueuedWorkIds();

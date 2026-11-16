@@ -39,7 +39,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var coverage = _workService.GetCoverage(localWork.Works).ExceptOtherSplitParts(localWork.SplitChapterInfo?.SplitPartNumber);
             var existing = coverage.AllFiles;
 
-            if (existing.Empty() || coverage.BlockingFiles.Any() || coverage.Units.Any(u => u.Files.Count != 1) || existing.Any(f => (f.MediaInfo?.PageCount ?? 0) == 0 || f.MediaInfo.IsWebtoon))
+            if (existing.Empty() || coverage.BlockingFiles.Any() || coverage.Units.Any(HasAmbiguousFiles) || existing.Any(f => (f.MediaInfo?.PageCount ?? 0) == 0 || f.MediaInfo.IsWebtoon))
             {
                 return ImportSpecDecision.Accept();
             }
@@ -54,6 +54,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             _logger.Debug("{0} has {1} pages, existing files have {2}. Skipping", localWork.Path, newPages, existingPages);
 
             return ImportSpecDecision.Reject(ImportRejectionReason.FewerPages, "Has fewer pages than the existing files ({0} instead of {1})", newPages, existingPages);
+        }
+
+        private static bool HasAmbiguousFiles(CoveredWork unit)
+        {
+            var otherFiles = unit.Files.Count(f => !unit.PartFiles.Contains(f));
+
+            return unit.Files.Count == 0 || unit.HasOverlappingPartFiles || otherFiles > 1 || (otherFiles == 1 && unit.PartFiles.Any());
         }
     }
 }

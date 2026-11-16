@@ -147,6 +147,28 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_count_partial_chapter_files_in_volume_but_not_as_chapters()
+        {
+            var volume = GivenWork(WorkKind.Volume, 1);
+            var chapter = GivenChapters(volume, WorkFileState.Indirect).Single();
+            var partials = new[] { 1.1m, 1.2m }.Select(n =>
+            {
+                var partial = GivenWork(WorkKind.PartialChapter, n, null, true, WorkFileState.Direct, 1);
+                Db.Insert(new WorkBinding { SeriesId = _series.Id, ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
+
+                return partial;
+            }).ToList();
+            GivenFile(10, partials[0]);
+            GivenFile(20, partials[1]);
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single();
+
+            stats.TotalChapterCount.Should().Be(1);
+            stats.FileCount.Should().Be(2);
+            stats.SizeOnDisk.Should().Be(30);
+        }
+
+        [Test]
         public void should_get_volume_statistics_for_all_series()
         {
             var volume = GivenWork(WorkKind.Volume, 1);

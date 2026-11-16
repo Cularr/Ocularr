@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenOwnFileCoverage();
 
             Mocker.Resolve<UpgradableSpecification>();
+            Mocker.Resolve<PartialChapterUpgradableSpecification>();
             _upgradeDisk = Mocker.Resolve<UpgradeDiskSpecification>();
 
             CustomFormatsTestHelpers.GivenCustomFormats();

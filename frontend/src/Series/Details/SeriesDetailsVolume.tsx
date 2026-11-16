@@ -53,7 +53,7 @@ import {
 import { getWorkTerm } from 'Work/workTerms';
 import VolumeInfo from './VolumeInfo';
 import VolumeProgressLabel from './VolumeProgressLabel';
-import WorkRow from './WorkRow';
+import WorkRowGroup from './WorkRowGroup';
 import styles from './SeriesDetailsVolume.module.css';
 
 function getVolumeStatistics(works: Work[]) {
@@ -684,7 +684,7 @@ function SeriesDetailsVolume({
                 <TableBody>
                   {items.map((item) => {
                     return (
-                      <WorkRow
+                      <WorkRowGroup
                         key={item.id}
                         columns={columns}
                         {...item}

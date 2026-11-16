@@ -36,6 +36,12 @@ const workTerms: Record<string, WorkTerm> = {
     pluralLowercase: () => translate('WorkTermMagazines'),
     formatNumber: (label) => label,
   },
+  partialChapter: {
+    name: () => translate('PartialChapter'),
+    plural: () => translate('PartialChapters'),
+    pluralLowercase: () => translate('WorkTermPartialChapters'),
+    formatNumber: (label) => label,
+  },
 };
 
 export function getWorkTerm(kind: WorkKind, chapterTerm?: string): WorkTerm {

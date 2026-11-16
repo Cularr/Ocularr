@@ -223,6 +223,17 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_include_partial_chapter_history_in_volume_history()
+        {
+            var (series, volume, chapter, _, _) = GivenVolumeHistory(null);
+            var partial = Db.Insert(new Work { SeriesId = series.Id, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.PartialChapter, Number = 1.1m, VolumeNumber = 1, Title = "w", Monitored = true });
+            Db.Insert(new WorkBinding { SeriesId = series.Id, ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
+            Db.Insert(new WorkHistory { SeriesId = series.Id, WorkId = partial.Id, SourceTitle = "test", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.ScanMQ), EventType = WorkHistoryEventType.Grabbed, Languages = new List<Language> { Language.English } });
+
+            Subject.GetByVolume(series.Id, volume.Id, null).Select(h => h.WorkId).Should().BeEquivalentTo(new[] { volume.Id, chapter.Id, partial.Id });
+        }
+
+        [Test]
         public void should_get_history_of_labeled_volume_by_work_id()
         {
             var (series, volume, chapter, _, _) = GivenVolumeHistory("Special");

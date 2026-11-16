@@ -2,7 +2,12 @@ import ModelBase from 'App/ModelBase';
 import Series, { Image } from 'Series/Series';
 import { WorkFile } from 'WorkFile/WorkFile';
 
-export type WorkKind = 'unknown' | 'chapter' | 'volume' | 'magazine';
+export type WorkKind =
+  | 'unknown'
+  | 'chapter'
+  | 'volume'
+  | 'magazine'
+  | 'partialChapter';
 
 export type WorkCountType = 'main' | 'extra';
 

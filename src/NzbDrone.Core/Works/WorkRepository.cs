@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Works
             var builder = Builder()
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing || (w.FileState == WorkFileState.Partial && w.Kind != WorkKind.Volume))
-                .Where<Work>(w => w.InEdition == true)
+                .Where<Work>(w => w.InEdition == true && w.Kind != WorkKind.PartialChapter)
                 .Where($"(\"Works\".\"ReleaseDateUtc\" IS NULL OR \"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}')");
 
             if (!includeSpecials)

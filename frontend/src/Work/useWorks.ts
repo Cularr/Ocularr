@@ -46,6 +46,7 @@ const useWorks = (params: WorkFilter, isShared = true) => {
         : { ...params },
     queryOptions: {
       enabled,
+      refetchOnMount: isShared,
     },
   });
 

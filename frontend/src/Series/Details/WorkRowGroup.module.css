@@ -1,0 +1,5 @@
+.toggle {
+  composes: button from 'Components/Link/IconButton.module.css';
+
+  margin-left: 6px;
+}

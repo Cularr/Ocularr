@@ -122,6 +122,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
+        public void should_map_chapter_bound_under_chapter_as_partial_chapter()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"", ""number"": 21 }, { ""id"": ""00000000-0000-0000-0000-000000000003"", ""countType"": ""main"", ""number"": 180 }, { ""id"": ""00000000-0000-0000-0000-000000000004"", ""countType"": ""main"", ""number"": 180.1 } ], ""bindings"": [ { ""parentWorkId"": ""00000000-0000-0000-0000-000000000002"", ""childWorkId"": ""00000000-0000-0000-0000-000000000003"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000004"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000005"", ""kind"": ""volume"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] }, { ""kind"": ""chapter"", ""workIds"": [ ""00000000-0000-0000-0000-000000000003"", ""00000000-0000-0000-0000-000000000004"" ] } ] }");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Select(w => w.Kind).Should().Equal(WorkKind.Volume, WorkKind.Chapter, WorkKind.PartialChapter);
+            info.Bindings.Should().HaveCount(2);
+        }
+
+        [Test]
         public void should_map_magazine_collection_with_magazine_works()
         {
             GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""magazine"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");

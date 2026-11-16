@@ -1,5 +1,7 @@
-import React, { useCallback } from 'react';
+import classNames from 'classnames';
+import React, { ReactNode, useCallback } from 'react';
 import Icon from 'Components/Icon';
+import Link from 'Components/Link/Link';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
@@ -24,6 +26,7 @@ import MediaInfo from 'WorkFile/MediaInfo';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
 import { useWorkFile } from 'WorkFile/WorkFileProvider';
 import styles from './WorkRow.module.css';
+import groupingStyles from './WorkRowGrouping.module.css';
 
 interface WorkRowProps {
   id: number;
@@ -39,6 +42,12 @@ interface WorkRowProps {
   lastChapterType?: string;
   title?: string;
   isSaving?: boolean;
+  isChild?: boolean;
+  isFirstChild?: boolean;
+  isLastChild?: boolean;
+  isClosedParent?: boolean;
+  numberAction?: ReactNode;
+  onExpandPress?: () => void;
   // workFilePath?: string;
   // workFileRelativePath?: string;
   // workFileSize?: number;
@@ -69,6 +78,12 @@ function WorkRow({
   lastChapterType,
   title,
   isSaving,
+  isChild = false,
+  isFirstChild = false,
+  isLastChild = false,
+  isClosedParent = false,
+  numberAction,
+  onExpandPress,
   // workFilePath,
   // workFileRelativePath,
   // workFileSize,
@@ -97,8 +112,14 @@ function WorkRow({
     [id, onMonitorWorkPress]
   );
 
+  const isNumberVisible = columns.some(
+    (column) => column.name === 'number' && column.isVisible
+  );
+
   return (
-    <TableRow>
+    <TableRow
+      className={isChild ? groupingStyles.childRow : groupingStyles.row}
+    >
       {columns.map((column) => {
         const { name, isVisible } = column;
 
@@ -108,13 +129,36 @@ function WorkRow({
 
         if (name === 'monitored') {
           return (
-            <TableRowCell key={name} className={styles.monitored}>
+            <TableRowCell
+              key={name}
+              className={classNames(
+                styles.monitored,
+                isChild && groupingStyles.childMonitored,
+                isFirstChild && groupingStyles.firstChildMonitored,
+                isLastChild && groupingStyles.lastChildMonitored,
+                isClosedParent && groupingStyles.closedParentMonitored
+              )}
+            >
               <MonitorToggleButton
+                className={isChild ? groupingStyles.childToggle : undefined}
                 monitored={monitored}
                 isDisabled={!seriesMonitored && !monitored}
                 isSaving={isSaving}
                 onPress={handleMonitorWorkPress}
               />
+
+              {isChild || isClosedParent ? (
+                <Link
+                  className={classNames(
+                    isChild ? groupingStyles.rail : groupingStyles.closedJoint,
+                    isFirstChild && groupingStyles.firstRail,
+                    isLastChild && groupingStyles.lastRail
+                  )}
+                  tabIndex={-1}
+                  aria-hidden={true}
+                  onPress={onExpandPress}
+                />
+              ) : null}
             </TableRowCell>
           );
         }
@@ -123,11 +167,12 @@ function WorkRow({
           return (
             <TableRowCell
               key={name}
-              className={
+              className={classNames(
                 ordering === 'sequential'
                   ? styles.chapterNumberSequential
-                  : styles.chapterNumber
-              }
+                  : styles.chapterNumber,
+                isChild && groupingStyles.child
+              )}
             >
               <ChapterNumber
                 kind={kind}
@@ -137,6 +182,7 @@ function WorkRow({
                 absoluteNumber={absoluteNumber}
                 ordering={ordering}
               />
+              {numberAction}
             </TableRowCell>
           );
         }
@@ -276,7 +322,9 @@ function WorkRow({
               number={number}
               numberLabel={numberLabel}
               chapterTitle={title}
-            />
+            >
+              {isNumberVisible ? null : numberAction}
+            </ChapterSearchCell>
           );
         }
 

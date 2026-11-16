@@ -24,6 +24,12 @@ const workKindList = [
     },
   },
   {
+    id: 'partialChapter',
+    get name() {
+      return translate('PartialChapter');
+    },
+  },
+  {
     id: 'unknown',
     get name() {
       return translate('Unknown');

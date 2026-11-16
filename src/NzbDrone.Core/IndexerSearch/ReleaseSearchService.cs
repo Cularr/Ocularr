@@ -135,7 +135,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)
         {
-            if (series.Ordering == Order.Chronological && chapter.ReleaseDate.IsNotNullOrWhiteSpace() && !chapter.HasPartialReleaseDate)
+            if (series.Ordering == Order.Chronological && chapter.Kind != WorkKind.PartialChapter && chapter.ReleaseDate.IsNotNullOrWhiteSpace() && !chapter.HasPartialReleaseDate)
             {
                 return await SearchDaily(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
             }

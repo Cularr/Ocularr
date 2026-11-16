@@ -48,6 +48,15 @@ namespace NzbDrone.Core.Test.WorkTests
             return new Work { Id = id, Kind = kind, WorkFiles = new List<WorkFile>() };
         }
 
+        private Work GivenPartialChapter(int id, Work chapter)
+        {
+            var partial = GivenWork(id, WorkKind.PartialChapter);
+            _seriesWorks.Works.Add(partial);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
+
+            return partial;
+        }
+
         private WorkFile GivenFile(int id, params Work[] works)
         {
             var file = new WorkFile { Id = id };
@@ -122,6 +131,85 @@ namespace NzbDrone.Core.Test.WorkTests
             coverage.Units.Select(u => u.Work).Should().BeEquivalentTo(new[] { _chapter1, _chapter2 });
             coverage.Files.Should().BeEquivalentTo(new[] { file1, file2 });
             coverage.BlockingFiles.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_cover_partial_chapter_files_with_chapter_release()
+        {
+            var partial1 = GivenPartialChapter(131, _chapter3);
+            var partial2 = GivenPartialChapter(132, _chapter3);
+            var file1 = GivenFile(101, partial1);
+            var file2 = GivenFile(102, partial2);
+            _chapter3.FileState = WorkFileState.Indirect;
+
+            var coverage = Build(_seriesWorks, _chapter3);
+
+            coverage.Units.Should().ContainSingle().Which.Work.Should().Be(_chapter3);
+            coverage.Units.Single().Files.Should().BeEquivalentTo(new[] { file1, file2 });
+            coverage.Files.Should().BeEquivalentTo(new[] { file1, file2 });
+            coverage.BlockingFiles.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_keep_chapter_with_parts_and_its_split_files_in_volume_release()
+        {
+            var partial = GivenPartialChapter(131, _chapter3);
+            var partialFile = GivenFile(101, partial);
+            var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
+            _chapter3.FileState = WorkFileState.Partial;
+            _chapter3.WorkFiles = new List<WorkFile> { splitFile };
+            _fileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+            _volumeB.FileState = WorkFileState.Partial;
+
+            var coverage = Build(_seriesWorks, _volumeB);
+
+            coverage.Units.Select(u => u.Work).Should().BeEquivalentTo(new[] { _chapter1, _chapter3 });
+            coverage.Files.Should().BeEquivalentTo(new[] { partialFile, splitFile });
+        }
+
+        [Test]
+        public void should_replace_chapter_file_with_release_of_all_its_parts()
+        {
+            var partial1 = GivenPartialChapter(131, _chapter3);
+            var partial2 = GivenPartialChapter(132, _chapter3);
+            var file = GivenFile(100, _chapter3);
+            partial1.FileState = WorkFileState.Indirect;
+            partial2.FileState = WorkFileState.Indirect;
+
+            var coverage = Build(_seriesWorks, partial1, partial2);
+
+            coverage.Files.Should().Equal(file);
+            coverage.BlockingFiles.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_replace_incomplete_split_file_of_chapter_with_release_of_all_its_parts()
+        {
+            var partial1 = GivenPartialChapter(131, _chapter3);
+            var partial2 = GivenPartialChapter(132, _chapter3);
+            var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
+            _chapter3.FileState = WorkFileState.Partial;
+            _chapter3.WorkFiles = new List<WorkFile> { splitFile };
+            _fileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+
+            var coverage = Build(_seriesWorks, partial1, partial2);
+
+            coverage.Files.Should().Equal(splitFile);
+            coverage.BlockingFiles.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_block_partial_chapter_over_held_volume()
+        {
+            var partial = GivenPartialChapter(131, _chapter3);
+            var file = GivenFile(100, _volumeB);
+            _chapter3.FileState = WorkFileState.Indirect;
+            partial.FileState = WorkFileState.Indirect;
+
+            var coverage = Build(_seriesWorks, partial);
+
+            coverage.Units.Single().Files.Should().Equal(file);
+            coverage.BlockingFiles.Should().Equal(file);
         }
 
         [Test]
@@ -204,6 +292,26 @@ namespace NzbDrone.Core.Test.WorkTests
             _chapter1.PageCount = 20;
 
             _seriesWorks.GetExpectedPageCount(new[] { _volumeA }, 25).Should().Be(45);
+        }
+
+        [Test]
+        public void should_estimate_chapter_pages_from_its_known_parts()
+        {
+            GivenPartialChapter(131, _chapter3).PageCount = 10;
+            GivenPartialChapter(132, _chapter3).PageCount = 12;
+
+            _seriesWorks.GetExpectedPageCount(new[] { _chapter3 }, 25).Should().Be(22);
+            _seriesWorks.GetExpectedPageCount(new[] { _volumeB }, 25).Should().Be(47);
+        }
+
+        [Test]
+        public void should_default_chapter_pages_when_parts_are_unknown()
+        {
+            GivenPartialChapter(131, _chapter3);
+            GivenPartialChapter(132, _chapter3).PageCount = 12;
+
+            _seriesWorks.GetExpectedPageCount(new[] { _volumeB }, 25).Should().Be(50);
+            _seriesWorks.GetExpectedPageCount(new[] { _chapter3 }, 25).Should().Be(25);
         }
 
         [Test]

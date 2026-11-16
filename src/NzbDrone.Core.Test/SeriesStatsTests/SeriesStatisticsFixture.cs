@@ -85,6 +85,28 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_not_count_partial_chapters_as_chapters()
+        {
+            GivenOldChapter();
+            GivenChapter();
+
+            var partial = Builder<Work>.CreateNew()
+                                       .With(e => e.Kind = WorkKind.PartialChapter)
+                                       .With(e => e.ForeignWorkId = Guid.NewGuid())
+                                       .With(e => e.SeriesId = _series.Id)
+                                       .With(e => e.InEdition = _chapter.InEdition)
+                                       .With(e => e.ReleaseDateUtc = _chapter.ReleaseDateUtc)
+                                       .BuildNew();
+
+            Db.Insert(partial);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().TotalChapterCount.Should().Be(1);
+        }
+
+        [Test]
         public void should_not_have_next_release_for_chapter_with_file()
         {
             GivenChapterWithFile();

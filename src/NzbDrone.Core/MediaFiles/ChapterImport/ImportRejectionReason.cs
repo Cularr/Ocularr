@@ -35,6 +35,7 @@ public enum ImportRejectionReason
     SplitChapterReleaseGroupMismatch,
     SplitChapterDuplicate,
     SplitChapterFullExists,
+    SplitChapterPartsExist,
     UnverifiedSceneMapping,
     NotQualityUpgrade,
     NotRevisionUpgrade,

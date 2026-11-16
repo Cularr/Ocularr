@@ -3,12 +3,14 @@ using NLog;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
     public class SplitChapterSpecification(
         ISplitChapterValidator splitChapterValidator,
         IMediaFileService mediaFileService,
+        IWorkService workService,
         Logger logger) : IImportDecisionEngineSpecification
     {
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
@@ -23,6 +25,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             logger.Debug("Split chapter file detected: Part {0}{1}",
                 chapterInfo.SplitPart?.ToString() ?? "?",
                 chapterInfo.SplitTotal.HasValue ? $"/{chapterInfo.SplitTotal}" : "");
+
+            if (SplitChapterValidator.PartsHoldFiles(localWork.Works, workService.GetSeriesWorks, mediaFileService.GetFilesByWork))
+            {
+                logger.Debug("Parts of the chapter are already imported, rejecting split part");
+                return ImportSpecDecision.Reject(ImportRejectionReason.SplitChapterPartsExist, "Parts of this chapter are already imported, split files not needed");
+            }
 
             var existingSplitFiles = new List<WorkFile>(localWork.Works.Count * 3);
 

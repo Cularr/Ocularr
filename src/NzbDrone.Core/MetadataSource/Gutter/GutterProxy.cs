@@ -609,11 +609,23 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
 
             info.Bindings = resource.Bindings?.Select(b => new ForeignWorkBinding(b.ParentWorkId, b.ChildWorkId)).ToList() ?? new List<ForeignWorkBinding>();
+            MapPartialChapters(info);
             info.Collections = collections.Select(MapCollection).ToList();
             info.WorkReplacements = resource.WorkReplacements?.Select(r => new WorkReplacement(r.OldId, r.NewId)).ToList() ?? new List<WorkReplacement>();
             info.WorksStale = string.Equals(resource.WorksStatus, "stale", StringComparison.OrdinalIgnoreCase);
 
             return info;
+        }
+
+        private static void MapPartialChapters(SeriesInfo info)
+        {
+            var chapterIds = info.Works.Where(w => w.Kind == WorkKind.Chapter).Select(w => w.ForeignWorkId).ToHashSet();
+            var partialIds = info.Bindings.Where(b => chapterIds.Contains(b.ParentWorkId) && chapterIds.Contains(b.ChildWorkId)).Select(b => b.ChildWorkId).ToHashSet();
+
+            foreach (var work in info.Works.Where(w => partialIds.Contains(w.ForeignWorkId)))
+            {
+                work.Kind = WorkKind.PartialChapter;
+            }
         }
 
         private static Work MapWork(WorkResource resource, WorkKind kind)

@@ -60,6 +60,15 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             return work;
         }
 
+        private Work GivenPartialChapter(Work chapter, decimal number)
+        {
+            var partial = GivenWork(_enChapters, number);
+            partial.Kind = WorkKind.PartialChapter;
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
+
+            return partial;
+        }
+
         private static ParsedWorkInfo Chapters(params decimal[] numbers)
         {
             return new ParsedWorkInfo { SeriesTitle = "Series", ChapterNumbers = numbers, Languages = new List<Language> { Language.Unknown } };
@@ -274,6 +283,39 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetWorks(info, _series).Should().Equal(part2);
             info.ChapterNumbers.Should().Equal(49.2m);
             info.IsSplitChapter.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_match_decimal_partial_chapter()
+        {
+            var chapter = GivenWork(_enChapters, 180m);
+            var partial = GivenPartialChapter(chapter, 180.1m);
+
+            Subject.GetWorks(Chapters(180.1m), _series).Should().Equal(partial);
+        }
+
+        [Test]
+        public void should_not_expand_chapter_range_into_partial_chapters()
+        {
+            var chapter180 = GivenWork(_enChapters, 180m);
+            var chapter181 = GivenWork(_enChapters, 181m);
+            GivenPartialChapter(chapter180, 180.1m);
+
+            Subject.GetWorks(Chapters(180m, 181m), _series).Should().Equal(chapter180, chapter181);
+        }
+
+        [Test]
+        public void should_match_split_part_to_partial_chapter()
+        {
+            var chapter = GivenWork(_enChapters, 180m);
+            GivenPartialChapter(chapter, 180.1m);
+            var part2 = GivenPartialChapter(chapter, 180.2m);
+            var info = Chapters(180m);
+            info.IsSplitChapter = true;
+            info.IsDecimalSplit = true;
+            info.SplitPart = 2;
+
+            Subject.GetWorks(info, _series).Should().Equal(part2);
         }
 
         [Test]

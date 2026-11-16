@@ -67,7 +67,17 @@ namespace NzbDrone.Core.Works
             var regular = works.Where(w => w.InEdition && w.CountType != WorkCountType.Extra).ToList();
             var volumes = regular.Where(w => w.Kind == WorkKind.Volume && w.Number.HasValue).OrderBy(w => w.Number).ToList();
 
-            IEnumerable<Work> WithChildren(Work volume) => volume == null ? Array.Empty<Work>() : seriesWorks.GetChildren(volume).Where(w => w.CountType != WorkCountType.Extra).Append(volume);
+            IEnumerable<Work> WithChildren(Work parent)
+            {
+                if (parent == null)
+                {
+                    return Array.Empty<Work>();
+                }
+
+                var ids = seriesWorks.GetCoveredIds(new[] { parent });
+
+                return works.Where(w => ids.Contains(w.Id) && (w.Id == parent.Id || w.CountType != WorkCountType.Extra));
+            }
 
             switch (monitor)
             {
@@ -84,7 +94,7 @@ namespace NzbDrone.Core.Works
                 case MonitorTypes.Recent:
                     return regular.Where(w => !w.ReleaseDateUtc.HasValue || w.ReleaseDateUtc.Value >= DateTime.UtcNow.AddDays(-90)).ToHashSet();
                 case MonitorTypes.Pilot:
-                    return regular.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.Number.HasValue).OrderBy(w => w.Number).Take(1).ToHashSet();
+                    return WithChildren(regular.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.Number.HasValue).OrderBy(w => w.Number).FirstOrDefault()).ToHashSet();
                 case MonitorTypes.FirstVolume:
                     return WithChildren(volumes.FirstOrDefault()).ToHashSet();
 #pragma warning disable CS0612
