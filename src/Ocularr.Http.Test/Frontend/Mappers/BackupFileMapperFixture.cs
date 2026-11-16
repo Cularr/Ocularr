@@ -25,9 +25,9 @@ namespace Ocularr.Http.Test.Frontend.Mappers
                 .Setup(c => c.GetBackupFolder())
                 .Returns(_backupFolder);
 
-            var expected = Path.Combine(_backupFolder, "manual", "nzbdrone_backup_2024.zip");
+            var expected = Path.Combine(_backupFolder, "manual", "ocularr_backup_2024.zip");
 
-            Subject.Map("/backup/manual/nzbdrone_backup_2024.zip").Should().Be(expected);
+            Subject.Map("/backup/manual/ocularr_backup_2024.zip").Should().Be(expected);
         }
 
         [Test]
@@ -37,9 +37,9 @@ namespace Ocularr.Http.Test.Frontend.Mappers
                 .Setup(c => c.GetBackupFolder())
                 .Returns(_backupFolder + Path.DirectorySeparatorChar);
 
-            var expected = Path.Combine(_backupFolder, "manual", "nzbdrone_backup_2024.zip");
+            var expected = Path.Combine(_backupFolder, "manual", "ocularr_backup_2024.zip");
 
-            Subject.Map("/backup/manual/nzbdrone_backup_2024.zip").Should().Be(expected);
+            Subject.Map("/backup/manual/ocularr_backup_2024.zip").Should().Be(expected);
         }
 
         [Test]

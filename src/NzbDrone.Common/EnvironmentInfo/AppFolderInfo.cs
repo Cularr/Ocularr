@@ -9,7 +9,6 @@ namespace NzbDrone.Common.EnvironmentInfo
     public interface IAppFolderInfo
     {
         string AppDataFolder { get; }
-        string LegacyAppDataFolder { get; }
         string TempFolder { get; }
         string StartUpFolder { get; }
     }
@@ -35,9 +34,6 @@ namespace NzbDrone.Common.EnvironmentInfo
             else
             {
                 AppDataFolder = Path.Combine(Environment.GetFolderPath(_dataSpecialFolder, Environment.SpecialFolderOption.DoNotVerify), "Ocularr");
-                LegacyAppDataFolder = OsInfo.IsOsx
-                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify), ".config", "NzbDrone")
-                    : Path.Combine(Environment.GetFolderPath(_dataSpecialFolder, Environment.SpecialFolderOption.DoNotVerify), "NzbDrone");
             }
 
             StartUpFolder = new FileInfo(Assembly.GetExecutingAssembly().Location).Directory.FullName;
@@ -45,7 +41,6 @@ namespace NzbDrone.Common.EnvironmentInfo
         }
 
         public string AppDataFolder { get; }
-        public string LegacyAppDataFolder { get; }
         public string StartUpFolder { get; }
         public string TempFolder { get; }
     }
