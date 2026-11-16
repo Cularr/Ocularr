@@ -1,85 +1,37 @@
-# <img width="24px" src="./Logo/256.png" alt="Ocularr"></img> Ocularr
+# <a href="https://ocularr.ink"><img width="24px" src="./Logo/256.png" alt="Ocularr"></a> Ocularr
 
-[![Translated](https://translate.servarr.com/widget/servarr/ocularr/svg-badge.svg)](https://translate.servarr.com/engage/servarr/)
-[![Backers on Open Collective](https://opencollective.com/Ocularr/backers/badge.svg)](#backers)
-[![Sponsors on Open Collective](https://opencollective.com/Ocularr/sponsors/badge.svg)](#sponsors)
-[![Mega Sponsors on Open Collective](https://opencollective.com/Ocularr/megasponsors/badge.svg)](#mega-sponsors)
+> [!WARNING]
+> **Ocularr is currently in an early development stage and not at all stable.** Manga support is in beta, comics support is in alpha phase. Expect bugs, breaking changes and missing features. Always keep backups of your library. If you need something reliable, other tools will serve you better!
 
-Ocularr is a PVR for Usenet and BitTorrent users. It can monitor multiple RSS feeds for new episodes of your favorite shows and will grab, sort and rename them. It can also be configured to automatically upgrade the quality of files already downloaded when a better quality format becomes available.
+Ocularr is a manga and comics pull box for Usenet and BitTorrent users. It watches RSS feeds for new chapters and issues of the series you follow, grabs them, sorts them and renames them. When a better release comes along, it can upgrade the file you already have. This is what I'd hope for, though I can't promise it will happen. You need to bring your own reader.
+
+Ocularr is a fork of Sonarr and works much like it, so most Sonarr guides apply.
 
 ## Getting Started
 
-- [Download/Installation](https://ocularr.ink/#downloads-v3)
-- [FAQ](https://wiki.servarr.com/ocularr/faq)
-- [Wiki](https://wiki.servarr.com/Ocularr)
+- [Download/Installation](https://ocularr.ink/#download)
+- [Wiki (Servarr, written for Sonarr)](https://wiki.servarr.com/sonarr)
 - [API Documentation](https://ocularr.ink/docs/api)
-- [Donate](https://ocularr.ink/donate)
 
 ## Support
 
 Note: GitHub Issues are for Bugs and Feature Requests Only
 
-- [Forums](https://forums.ocularr.ink/)
-- [Discord](https://discord.gg/M6BvZn5)
-- [GitHub - Bugs and Feature Requests Only](https://github.com/Cularr/Ocularr/issues)
-- [IRC](https://web.libera.chat/?channels=#ocularr)
-- [Reddit](https://www.reddit.com/r/ocularr)
-- [Wiki](https://wiki.servarr.com/ocularr)
+- [GitHub Issues](https://github.com/Cularr/Ocularr/issues)
 
-## Features
-
-### Current Features
-
-- Support for major platforms: Windows, Linux, macOS, Raspberry Pi, etc.
-- Automatically detects new episodes
-- Can scan your existing library and download any missing episodes
-- Can watch for better quality of the episodes you already have and do an automatic upgrade. _eg. from DVD to Blu-Ray_
-- Automatic failed download handling will try another release if one fails
-- Manual search so you can pick any release or to see why a release was not downloaded automatically
-- Fully configurable episode renaming
-- Full integration with SABnzbd and NZBGet
-- Full integration with Kodi, Plex (notification, library update, metadata)
-- Full support for specials and multi-episode releases
-- And a beautiful UI
+Ocularr is an independent fork and is not supported by the Servarr team. Please do not ask them about Ocularr problems.
 
 ## Contributing
 
-### Development
+Ocularr is based on [Sonarr](https://github.com/Sonarr/Sonarr) and [Lidarr](https://github.com/Lidarr/Lidarr). Thank you to the Sonarr and Servarr teams and everyone who contributed to them. Without their work Ocularr would not exist at all.
 
-This project exists thanks to all the people who contribute. [Contribute](CONTRIBUTING.md).
+Contributions are welcome: [Contribute](CONTRIBUTING.md), [Contributors](https://github.com/Cularr/Ocularr/graphs/contributors).
 
-<a href="https://github.com/Cularr/Ocularr/graphs/contributors"><img src="https://opencollective.com/Ocularr/contributors.svg?width=890&button=false" /></a>
+## Donations
 
-### Supporters
+Ocularr does currently not accept donations. If you want to give something back, consider [donating to Sonarr](https://opencollective.com/sonarr).
 
-This project would not be possible without the support of our users and software providers.
-[**Become a sponsor or backer**](https://opencollective.com/ocularr) to help us out!
-
-#### Mega Sponsors
-
-[![Sponsors](https://opencollective.com/ocularr/tiers/mega-sponsor.svg?width=890)](https://opencollective.com/ocularr/contribute/mega-sponsor-21443/checkout)
-
-#### Sponsors
-
-[![Flexible Sponsors](https://opencollective.com/ocularr/sponsors.svg?width=890)](https://opencollective.com/ocularr/contribute/sponsor-21457/checkout)
-
-#### Backers
-
-[![Backers](https://opencollective.com/ocularr/backers.svg?width=890)](https://opencollective.com/ocularr/contribute/backer-21442/checkout)
-
-#### JetBrains
-
-Thank you to [<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.png" alt="JetBrains" width="96">](http://www.jetbrains.com/) for providing us with free licenses to their great tools
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/TeamCity.png" alt="TeamCity" width="64">](http://www.jetbrains.com/teamcity/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/ReSharper.png" alt="ReSharper" width="64">](http://www.jetbrains.com/resharper/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/dotTrace.png" alt="dotTrace" width="64">](http://www.jetbrains.com/dottrace/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/Rider.png" alt="Rider" width="64">](http://www.jetbrains.com/rider/)
-
-### Licenses
+## License
 
 - [GNU GPL v3](http://www.gnu.org/licenses/gpl.html)
-- Copyright 2010-2025
+- Copyright 2026
