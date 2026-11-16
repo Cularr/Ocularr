@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Backup
 
         private string _backupTempFolder;
 
-        public static readonly Regex BackupFileRegex = new Regex(@"(nzbdrone|ocularr)_backup_(v[0-9.]+_)?[._0-9]+\.zip", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        public static readonly Regex BackupFileRegex = new Regex(@"ocularr_backup_(v[0-9.]+_)?[._0-9]+\.zip", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
         public BackupService(IMainDatabase maindDb,
@@ -248,8 +248,7 @@ namespace NzbDrone.Core.Backup
         {
             var fileName = Path.GetFileName(file);
 
-            return fileName.Equals("nzbdrone.db", StringComparison.InvariantCultureIgnoreCase) ||
-                   fileName.Equals("ocularr.db", StringComparison.InvariantCultureIgnoreCase);
+            return fileName.Equals("ocularr.db", StringComparison.InvariantCultureIgnoreCase);
         }
 
         private void ValidateDatabase(string file)

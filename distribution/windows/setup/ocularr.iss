@@ -17,7 +17,7 @@
 ; NOTE: The value of AppId uniquely identifies this appl ication.
 ; Do not use the same AppId value in installers for other applications.
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
-AppId={{56C1065D-3523-4025-B76D-6F73F67F7F71}
+AppId={{56C1065D-3523-4025-B76D-6F73F67F7FA4}
 AppName={#AppName}
 AppVersion={#MajorVersion}
 AppPublisher={#AppPublisher}
@@ -63,7 +63,6 @@ Name: "{commondesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Parameters:
 Name: "{userstartup}\{#AppName}"; Filename: "{app}\Ocularr.exe"; WorkingDir: "{app}"; Tasks: startupShortcut
 
 [InstallDelete]
-Name: "{commonappdata}\NzbDrone\bin"; Type: filesandordirs
 Name: "{app}"; Type: filesandordirs
 
 [Run]
@@ -81,6 +80,6 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
-  Exec('net', 'stop nzbdrone', '', 0, ewWaitUntilTerminated, ResultCode)
-  Exec('sc', 'delete nzbdrone', '', 0, ewWaitUntilTerminated, ResultCode)
+  Exec('net', 'stop ocularr', '', 0, ewWaitUntilTerminated, ResultCode)
+  Exec('sc', 'delete ocularr', '', 0, ewWaitUntilTerminated, ResultCode)
 end;
