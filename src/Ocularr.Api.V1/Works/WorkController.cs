@@ -72,13 +72,13 @@ public class WorkController : WorkControllerWithSignalR
     {
         var includeImages = includeSubresources.Contains(WorkSubresource.Images);
 
-        if (resource.WorkIds.Count == 1)
+        if (resource.WorkIds.Count == 1 && resource.IncludeBoundWorks)
         {
             _workService.SetWorkMonitored(resource.WorkIds.First(), resource.Monitored);
         }
         else
         {
-            _workService.SetWorkMonitored(resource.WorkIds, resource.Monitored);
+            _workService.SetWorkMonitored(resource.WorkIds, resource.Monitored, resource.IncludeBoundWorks);
         }
 
         var resources = MapToResource(_workService.GetWorks(resource.WorkIds), false, false, includeImages);

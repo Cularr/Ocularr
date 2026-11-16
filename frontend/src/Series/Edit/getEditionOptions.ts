@@ -32,22 +32,30 @@ export function getEditionOrder(
   return collection ? getCollectionOrder(collection) : ordering;
 }
 
+function getEditionLabel(collection: Collection) {
+  return [
+    ...new Set(
+      [
+        collection.editionName,
+        collection.format,
+        collection.medium,
+        collection.language,
+      ].filter(Boolean)
+    ),
+  ].join(' - ');
+}
+
+export function getEditionName(collection: Collection, chapterTerm?: string) {
+  return getEditionLabel(collection) || getAxisName(collection, chapterTerm);
+}
+
 export default function getEditionOptions(
   collections: Collection[],
   chapterTerm?: string
 ): EnhancedSelectInputValue<number>[] {
   return collections.map((collection) => {
     const axisName = getAxisName(collection, chapterTerm);
-    const editionName = [
-      ...new Set(
-        [
-          collection.editionName,
-          collection.format,
-          collection.medium,
-          collection.language,
-        ].filter(Boolean)
-      ),
-    ].join(' - ');
+    const editionName = getEditionLabel(collection);
 
     return {
       key: collection.id,
