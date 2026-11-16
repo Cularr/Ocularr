@@ -26,11 +26,13 @@ namespace NzbDrone.Core.CustomFormats
     public class CustomFormatCalculationService : ICustomFormatCalculationService
     {
         private readonly ICustomFormatService _formatService;
+        private readonly ISeriesReleaseGroupService _seriesReleaseGroupService;
         private readonly Logger _logger;
 
-        public CustomFormatCalculationService(ICustomFormatService formatService, Logger logger)
+        public CustomFormatCalculationService(ICustomFormatService formatService, ISeriesReleaseGroupService seriesReleaseGroupService, Logger logger)
         {
             _formatService = formatService;
+            _seriesReleaseGroupService = seriesReleaseGroupService;
             _logger = logger;
         }
 
@@ -151,9 +153,14 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input, _formatService.All());
         }
 
-        private static List<CustomFormat> ParseCustomFormat(CustomFormatInput input, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(CustomFormatInput input, List<CustomFormat> allCustomFormats)
         {
             var matches = new List<CustomFormat>();
+
+            if (input.Series != null && allCustomFormats.Any(f => f.Specifications.Any(s => s is SeriesReleaseGroupSpecification)))
+            {
+                input.SeriesReleaseGroup = _seriesReleaseGroupService.GetReleaseGroup(input.Series.Id);
+            }
 
             foreach (var customFormat in allCustomFormats)
             {

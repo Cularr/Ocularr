@@ -178,6 +178,11 @@ public class CustomFormatController : RestController<CustomFormatResource>
             Value = (int)ComicColor.Color
         };
 
+        yield return new SeriesReleaseGroupSpecification
+        {
+            Name = "Same Release Group"
+        };
+
         var formats = _formatService.All();
         foreach (var format in formats)
         {

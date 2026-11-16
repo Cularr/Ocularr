@@ -16,6 +16,7 @@ namespace NzbDrone.Core.CustomFormats
         public string Filename { get; set; }
         public ReleaseType ReleaseType { get; set; }
         public ComicColorProfile ColorProfile { get; set; }
+        public string SeriesReleaseGroup { get; set; }
 
         public CustomFormatInput()
         {
