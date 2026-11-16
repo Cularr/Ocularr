@@ -123,6 +123,7 @@ function HistoryRow(props: HistoryRowProps) {
                 absoluteNumber={work.absoluteNumber}
                 releaseDate={work.releaseDate}
                 ordering={series.ordering}
+                chapterTerm={series.chapterTerm}
               />
             </TableRowCell>
           );

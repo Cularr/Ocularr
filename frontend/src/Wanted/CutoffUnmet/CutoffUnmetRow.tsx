@@ -105,6 +105,7 @@ function CutoffUnmetRow({
                 absoluteNumber={absoluteNumber}
                 releaseDate={releaseDate}
                 ordering={series.ordering}
+                chapterTerm={series.chapterTerm}
               />
             </TableRowCell>
           );

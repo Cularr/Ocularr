@@ -117,6 +117,7 @@ namespace NzbDrone.Core.Comic
             series.PagesPerChapter = seriesInfo.PagesPerChapter;
             series.Images = seriesInfo.Images;
             series.Publishers = seriesInfo.Publishers;
+            series.ChapterTerm = seriesInfo.ChapterTerm;
             series.FirstReleased = seriesInfo.FirstReleased;
             series.LastReleased = seriesInfo.LastReleased;
             series.Ratings = seriesInfo.Ratings;

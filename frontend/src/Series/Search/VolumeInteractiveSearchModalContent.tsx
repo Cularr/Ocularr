@@ -8,8 +8,10 @@ import { scrollDirections } from 'Helpers/Props';
 import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import { useClearReleasesOnUnmount } from 'InteractiveSearch/useReleases';
+import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import useVolumeTitle from 'Volume/useVolumeTitle';
+import { getWorkTerm } from 'Work/workTerms';
 import styles from './VolumeInteractiveSearchModalContent.module.css';
 
 export interface VolumeInteractiveSearchModalContentProps {
@@ -29,6 +31,11 @@ function VolumeInteractiveSearchModalContent({
 }: VolumeInteractiveSearchModalContentProps) {
   useClearReleasesOnUnmount({ seriesId, volumeWorkId, volumeNumber });
   const volumeTitle = useVolumeTitle(seriesId, volumeWorkId, volumeNumber);
+  const { chapterTerm } = useSingleSeries(seriesId)!;
+  const kind = getWorkTerm(
+    volumeWorkId == null && volumeNumber != null ? 'magazine' : 'chapter',
+    chapterTerm
+  ).pluralLowercase();
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
@@ -65,6 +72,8 @@ function VolumeInteractiveSearchModalContent({
         <div>
           {translate('EpisodesInSeason', {
             chapterCount,
+            kind,
+            volume: volumeTitle,
           })}
         </div>
 

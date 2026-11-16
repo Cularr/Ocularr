@@ -47,7 +47,7 @@ export default function ChapterTitleCellContent({
             return (
               <div key={work.id} className={styles.row}>
                 <div className={styles.chapterNumber}>
-                  {formatWorkNumber(work, isMultiVolume)}
+                  {formatWorkNumber(work, isMultiVolume, series.chapterTerm)}
                 </div>
 
                 <ChapterTitleLink

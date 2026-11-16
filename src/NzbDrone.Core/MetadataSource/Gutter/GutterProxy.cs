@@ -501,6 +501,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Genres = gutterSeries.Tags ?? new List<string>();
             series.Creators = gutterSeries.Creators?.Select(MapCreator).ToList() ?? new List<Creator>();
             series.Publishers = MapPublishers(gutterSeries.Publishers);
+            series.ChapterTerm = gutterSeries.ChapterTerm?.Trim().ToLowerInvariant() ?? string.Empty;
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.ExternalLinks = MapExternalLinks(gutterSeries);
             series.Monitored = true;

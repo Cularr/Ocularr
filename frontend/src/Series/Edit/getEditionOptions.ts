@@ -1,7 +1,7 @@
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
 import { Collection, Order } from 'Series/Series';
 import * as orders from 'Utilities/Series/orders';
-import translate from 'Utilities/String/translate';
+import { getWorkTerm } from 'Work/workTerms';
 
 function getCollectionOrder({ kind }: Collection): Order {
   if (kind === 'chapter') {
@@ -15,28 +15,11 @@ function getCollectionOrder({ kind }: Collection): Order {
   return orders.HIERARCHICAL;
 }
 
-function getKindName({ kind }: Collection) {
-  if (kind === 'chapter') {
-    return translate('Chapters');
-  }
-
-  if (kind === 'magazine') {
-    return translate('Magazines');
-  }
-
-  return translate('Volumes');
-}
-
-function getOrderName(order: Order) {
-  if (order === orders.SEQUENTIAL) {
-    return translate('Sequential');
-  }
-
-  if (order === orders.CHRONOLOGICAL) {
-    return translate('Chronological');
-  }
-
-  return translate('Hierarchical');
+function getAxisName({ kind }: Collection, chapterTerm?: string) {
+  return getWorkTerm(
+    kind === 'unknown' ? 'volume' : kind,
+    chapterTerm
+  ).plural();
 }
 
 export function getEditionOrder(
@@ -50,23 +33,26 @@ export function getEditionOrder(
 }
 
 export default function getEditionOptions(
-  collections: Collection[]
+  collections: Collection[],
+  chapterTerm?: string
 ): EnhancedSelectInputValue<number>[] {
   return collections.map((collection) => {
+    const axisName = getAxisName(collection, chapterTerm);
+    const editionName = [
+      ...new Set(
+        [
+          collection.editionName,
+          collection.format,
+          collection.medium,
+          collection.language,
+        ].filter(Boolean)
+      ),
+    ].join(' - ');
+
     return {
       key: collection.id,
-      value:
-        [
-          ...new Set(
-            [
-              collection.editionName,
-              collection.format,
-              collection.medium,
-              collection.language,
-            ].filter(Boolean)
-          ),
-        ].join(' - ') || getKindName(collection),
-      hint: getOrderName(getCollectionOrder(collection)),
+      value: editionName || axisName,
+      hint: editionName ? axisName : undefined,
     };
   });
 }

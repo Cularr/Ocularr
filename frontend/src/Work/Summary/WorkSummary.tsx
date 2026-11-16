@@ -104,7 +104,7 @@ function WorkSummary({
         <div className={styles.metaItem}>
           <span className={styles.metaLabel}>{translate('Type')}</span>
           <span className={styles.metaValue}>
-            {getWorkKindName(kind)}
+            {getWorkKindName(kind, series.chapterTerm)}
             {countType === 'extra' ? ` · ${translate('Extra')}` : null}
           </span>
         </div>

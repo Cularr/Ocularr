@@ -214,7 +214,8 @@ function CalendarEventGroup({
 
         {showWorkInformation ? (
           <div className={styles.chapterInfo}>
-            {formatWorkNumber(firstChapter)}-{formatWorkNumber(lastWork, false)}
+            {formatWorkNumber(firstChapter, true, series.chapterTerm)}-
+            {formatWorkNumber(lastWork, false, series.chapterTerm)}
           </div>
         ) : (
           <Link

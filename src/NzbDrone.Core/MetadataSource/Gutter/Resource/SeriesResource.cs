@@ -51,6 +51,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         List<WorkBindingResource> Bindings,
         List<WorkCollectionResource> Collections,
         string WorksStatus = null,
+        string ChapterTerm = null,
         List<WorkReplacementResource> WorkReplacements = null);
 
     public record WorkReplacementResource(

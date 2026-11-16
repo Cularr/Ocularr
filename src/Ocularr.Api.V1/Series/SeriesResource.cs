@@ -20,6 +20,7 @@ public class SeriesResource : RestResource
     public DateTime? NextReleasing { get; set; }
     public DateTime? PreviousReleasing { get; set; }
     public List<SeriesPublisherResource> Publishers { get; set; } = [];
+    public string? ChapterTerm { get; set; }
     public List<CreatorResource> Creators { get; set; } = [];
     public ReleaseSchedule ReleaseSchedule { get; set; }
     public SeriesType SeriesType { get; set; }
@@ -77,6 +78,7 @@ public static class SeriesResourceMapper
             SortTitle = model.SortTitle,
             Status = model.Status,
             Overview = model.Overview,
+            ChapterTerm = model.ChapterTerm,
             Publishers = model.Publishers?.Select(p => p.ToResource()).ToList() ?? new List<SeriesPublisherResource>(),
             Creators = model.Creators?.Select(c => new CreatorResource { Name = c.Name, Roles = c.Roles }).ToList() ?? new List<CreatorResource>(),
             ReleaseSchedule = model.ReleaseSchedule,
@@ -123,6 +125,7 @@ public static class SeriesResourceMapper
             SortTitle = resource.SortTitle,
             Status = resource.Status,
             Overview = resource.Overview,
+            ChapterTerm = resource.ChapterTerm,
             Publishers = resource.Publishers?.Select(p => p.ToModel()).ToList() ?? new List<SeriesPublisher>(),
             ReleaseSchedule = resource.ReleaseSchedule,
             Images = resource.Images,

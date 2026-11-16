@@ -103,6 +103,7 @@ function MissingRow({
                 absoluteNumber={absoluteNumber}
                 releaseDate={releaseDate}
                 ordering={series.ordering}
+                chapterTerm={series.chapterTerm}
               />
             </TableRowCell>
           );

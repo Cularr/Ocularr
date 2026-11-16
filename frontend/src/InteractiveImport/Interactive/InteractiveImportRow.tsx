@@ -367,7 +367,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const chapterInfo = works.map((work) => {
     return (
       <div key={work.id}>
-        {formatWorkNumber(work, false)}
+        {formatWorkNumber(work, false, series?.chapterTerm)}
 
         {work.title ? ` - ${work.title}` : ''}
 

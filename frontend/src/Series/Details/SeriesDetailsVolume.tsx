@@ -50,6 +50,7 @@ import {
   setWorkSort,
   useWorkOptions,
 } from 'Work/workOptionsStore';
+import { getWorkTerm } from 'Work/workTerms';
 import VolumeInfo from './VolumeInfo';
 import VolumeProgressLabel from './VolumeProgressLabel';
 import WorkRow from './WorkRow';
@@ -170,6 +171,8 @@ function SeriesDetailsVolume({
     monitored: seriesMonitored,
     path,
     ordering,
+    chapterTerm,
+    title: seriesTitle,
   } = useSingleSeries(seriesId)!;
   const items = useSortedWorks(works, ordering);
   const volumeWork = useWork(volumeWorkId, 'works') as Work | undefined;
@@ -228,36 +231,46 @@ function SeriesDetailsVolume({
   const lastToggledWork = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
+  const kind = getWorkTerm(
+    yearNumber == null ? 'chapter' : 'magazine',
+    chapterTerm
+  ).pluralLowercase();
+  const scopeLabel = hasScope ? label : seriesTitle;
   const volumeActionsLabel = translate('SeasonActions', {
-    volume: label,
+    volume: scopeLabel,
   });
   const showWorksLabel = translate('ShowEpisodesForSeason', {
-    volume: label,
+    kind,
+    volume: scopeLabel,
   });
   const hideWorksLabel = translate('HideEpisodesForSeason', {
-    volume: label,
+    kind,
+    volume: scopeLabel,
   });
   const monitorVolumeLabel = translate(
     monitored ? 'StopMonitoringSeason' : 'MonitorSeason',
-    { volume: label }
+    { volume: scopeLabel }
   );
   const searchVolumeLabel = translate('SearchForMonitoredEpisodesInSeason', {
-    volume: label,
+    kind,
+    volume: scopeLabel,
   });
   const noMonitoredWorksLabel = translate('NoMonitoredEpisodesInSeason', {
-    volume: label,
+    kind,
+    volume: scopeLabel,
   });
   const interactiveSearchLabel = translate('InteractiveSearchForSeason', {
-    volume: label,
+    kind,
+    volume: scopeLabel,
   });
   const previewRenameLabel = translate('PreviewRenameForSeason', {
-    volume: label,
+    volume: scopeLabel,
   });
   const manageWorksLabel = translate('ManageEpisodeFilesForSeason', {
-    volume: label,
+    volume: scopeLabel,
   });
   const historyLabel = translate('ViewHistoryForSeason', {
-    volume: label,
+    volume: scopeLabel,
   });
 
   const handleMonitorVolumePress = useCallback(
@@ -686,7 +699,7 @@ function SeriesDetailsVolume({
               </Table>
             ) : (
               <div className={styles.noChapters}>
-                {translate('NoEpisodesInThisSeason')}
+                {translate('NoEpisodesInThisSeason', { kind })}
               </div>
             )}
 

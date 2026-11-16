@@ -4,6 +4,7 @@ import translate from 'Utilities/String/translate';
 import getVolumeTitle from 'Volume/getVolumeTitle';
 import { getVolumeChapters } from 'Work/useWorks';
 import Work from 'Work/Work';
+import { getWorkTerm } from 'Work/workTerms';
 import { WorkFile } from 'WorkFile/WorkFile';
 
 export interface DetailsBox {
@@ -70,7 +71,13 @@ function getVolumeBoxes(
 
   if (unbound.length) {
     boxes.push(
-      getWorksBox(0, translate('Chapters'), unbound, false, workFiles)
+      getWorksBox(
+        0,
+        getWorkTerm('chapter', series.chapterTerm).plural(),
+        unbound,
+        false,
+        workFiles
+      )
     );
   }
 
@@ -128,7 +135,7 @@ export default function getDetailsBoxes(
           {
             ...getWorksBox(
               0,
-              translate('Chapters'),
+              getWorkTerm('chapter', series.chapterTerm).plural(),
               chapters,
               false,
               workFiles
