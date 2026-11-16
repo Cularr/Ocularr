@@ -97,6 +97,7 @@ export default useWork;
 interface ToggleWorksMonitored {
   workIds: number[];
   monitored: boolean;
+  includeBoundWorks?: boolean;
 }
 
 export const useToggleWorksMonitored = (queryKey: QueryKey) => {

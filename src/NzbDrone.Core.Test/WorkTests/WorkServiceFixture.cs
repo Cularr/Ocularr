@@ -246,6 +246,30 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 11, 20, 21 })), false), Times.Once());
         }
 
+        [Test]
+        public void should_not_cascade_when_bound_works_excluded()
+        {
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work>
+                  {
+                      new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume },
+                      new Work { Id = 20, SeriesId = _series.Id, Kind = WorkKind.Volume }
+                  });
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { SeriesId = _series.Id, ParentWorkId = 10, ChildWorkId = 11 }
+                  });
+
+            Subject.SetWorkMonitored(new[] { 10, 20 }, false, false);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 20 })), false), Times.Once());
+        }
+
         private void GivenVolumeWorks()
         {
             Mocker.GetMock<IWorkRepository>()

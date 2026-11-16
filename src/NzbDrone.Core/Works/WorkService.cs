@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Works
         void UpdateLayout(List<Work> works);
         void SetMonitored(IEnumerable<int> workIds, bool monitored);
         void SetWorkMonitored(int workId, bool monitored);
-        void SetWorkMonitored(IEnumerable<int> workIds, bool monitored);
+        void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true);
     }
 
     public class WorkService : IWorkService,
@@ -249,12 +249,12 @@ namespace NzbDrone.Core.Works
             _logger.Debug("Monitored flag for work {0} and {1} bound works set to {2}", work, workIds.Count - 1, monitored);
         }
 
-        public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored)
+        public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true)
         {
             var works = _workRepository.Get(workIds).ToList();
             var ids = works.Select(w => w.Id).ToHashSet();
 
-            foreach (var seriesVolumes in works.Where(w => w.Kind == WorkKind.Volume).GroupBy(w => w.SeriesId))
+            foreach (var seriesVolumes in works.Where(w => includeBoundWorks && w.Kind == WorkKind.Volume).GroupBy(w => w.SeriesId))
             {
                 var volumeIds = seriesVolumes.Select(w => w.Id).ToHashSet();
                 ids.UnionWith(_bindingRepository.GetBySeriesId(seriesVolumes.Key).Where(b => volumeIds.Contains(b.ParentWorkId)).Select(b => b.ChildWorkId));
