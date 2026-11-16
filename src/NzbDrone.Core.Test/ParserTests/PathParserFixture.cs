@@ -1,5 +1,6 @@
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -55,6 +56,19 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers[0].Should().Be(chapter);
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeFalse();
+
+            ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase(@"C:\Manga\Series Title [es]\012.cbz")]
+        [TestCase(@"C:\Manga\Series Title [es]\012 - Chapter Title.cbz")]
+        public void should_parse_language_tag_from_series_folder(string path)
+        {
+            var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
+
+            result.SeriesTitle.Should().Be("Series Title");
+            result.Languages.Should().Equal(Language.Spanish);
+            result.AbsoluteChapterNumbers.Should().Equal(12);
 
             ExceptionVerification.IgnoreWarns();
         }

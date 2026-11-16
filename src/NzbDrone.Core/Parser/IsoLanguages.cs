@@ -45,6 +45,8 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("th", "th", "tha", Language.Thai),
                                                                new IsoLanguage("pt", "br", "por", Language.PortugueseBrazil),
                                                                new IsoLanguage("es", "mx", "spa", Language.SpanishLatino),
+                                                               new IsoLanguage("es", "419", "spa", Language.SpanishLatino),
+                                                               new IsoLanguage("es", "la", "spa", Language.SpanishLatino),
                                                                new IsoLanguage("ro", "", "ron", Language.Romanian),
                                                                new IsoLanguage("lv", "", "lav", Language.Latvian),
                                                                new IsoLanguage("fa", "", "fas", Language.Persian),

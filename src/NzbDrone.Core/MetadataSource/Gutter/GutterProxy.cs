@@ -388,12 +388,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             if (title.Language.IsNotNullOrWhiteSpace())
             {
                 var code = title.Language.ToLowerInvariant();
-                var language = code switch
-                {
-                    "pt-br" => Language.PortugueseBrazil,
-                    "es-la" or "es-mx" => Language.SpanishLatino,
-                    _ => IsoLanguages.Find(code.Split('-')[0])?.Language
-                };
+                var language = (IsoLanguages.Find(code) ?? IsoLanguages.Find(code.Split('-')[0]))?.Language;
 
                 if (language != null)
                 {
