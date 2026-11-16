@@ -278,7 +278,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             const string records = @"
                 { ""seriesId"": ""00000000-0000-0000-0000-000000000011"", ""title"": ""Safe One"", ""type"": ""Manga"", ""contentRating"": ""Safe"" },
                 { ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" },
-                { ""seriesId"": ""00000000-0000-0000-0000-000000000013"", ""title"": ""Unknown One"", ""type"": ""Comic"", ""contentRating"": ""Unknown"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000013"", ""title"": ""Unknown One"", ""type"": ""Comic"", ""contentRating"": ""Unknown"", ""chapterTerm"": ""Issue"" },
                 { ""seriesId"": ""00000000-0000-0000-0000-000000000014"", ""title"": ""Unrated One"", ""type"": ""Comic"" }";
 
             Mocker.GetMock<IHttpClient>()
@@ -288,6 +288,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                       _lastRequest = r;
                       return new HttpResponseAot<SearchResponse>(new HttpResponse(r, new HttpHeader(), @"{ ""status"": ""success"", ""results"": { ""records"": [" + records + "] } }", HttpStatusCode.OK), GutterJsonContext.Default.SearchResponse);
                   });
+        }
+
+        [Test]
+        public void should_map_chapter_term_as_sent()
+        {
+            GivenRatedSearchRecords();
+
+            var result = Subject.SearchForNewSeries("one", Language.English, new[] { "safe", "unknown" });
+
+            result.Single(s => s.Title == "Unknown One").ChapterTerm.Should().Be("issue");
+            result.Single(s => s.Title == "Safe One").ChapterTerm.Should().BeEmpty();
         }
 
         [Test]

@@ -6,6 +6,7 @@ import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
+import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { WorkEntity } from 'Work/useWork';
@@ -45,7 +46,12 @@ function ChapterSearchCell({
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
 
-  const work = formatWorkNumber({ kind, volumeNumber, number, numberLabel });
+  const { chapterTerm } = useSingleSeries(seriesId) ?? {};
+  const work = formatWorkNumber(
+    { kind, volumeNumber, number, numberLabel },
+    true,
+    chapterTerm
+  );
   const automaticSearchLabel = translate('AutomaticSearchForEpisode', {
     seriesTitle,
     work,

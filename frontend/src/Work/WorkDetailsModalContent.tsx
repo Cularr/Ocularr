@@ -27,12 +27,14 @@ import Work from 'Work/Work';
 import WorkDetailsTab from 'Work/WorkDetailsTab';
 import workEntities from 'Work/workEntities';
 import WorkStatusLabel from 'Work/WorkStatusLabel';
+import formatWorkNumber from './formatWorkNumber';
 import ChapterHistory from './History/ChapterHistory';
 import VolumeHistory from './History/VolumeHistory';
 import ChapterSearch from './Search/ChapterSearch';
 import WorkSummary from './Summary/WorkSummary';
 import { useVolumeChapters } from './useWorks';
 import VolumeChapterNumber from './VolumeChapterNumber';
+import { getWorkTerm } from './workTerms';
 import styles from './WorkDetailsModalContent.module.css';
 
 const TABS: WorkDetailsTab[] = ['details', 'history', 'search'];
@@ -69,6 +71,7 @@ function WorkDetailsModalContent({
     titleSlug,
     monitored: seriesMonitored,
     ordering,
+    chapterTerm,
   } = useSingleSeries(seriesId) as Series;
 
   const work = useWork(workId, workEntity) as Work;
@@ -189,6 +192,7 @@ function WorkDetailsModalContent({
               absoluteNumber={absoluteNumber}
               releaseDate={releaseDate}
               ordering={ordering}
+              chapterTerm={chapterTerm}
             />
           </span>
         </div>
@@ -225,7 +229,11 @@ function WorkDetailsModalContent({
 
           {chapterCount ? (
             <Label kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-              {translate('EpisodesInSeason', { chapterCount })}
+              {translate('EpisodesInSeason', {
+                chapterCount,
+                kind: getWorkTerm('chapter', chapterTerm).pluralLowercase(),
+                volume: formatWorkNumber(work, true, chapterTerm),
+              })}
             </Label>
           ) : null}
         </div>

@@ -48,6 +48,7 @@ namespace NzbDrone.Core.Comic
         public Order Ordering { get; set; }
 
         public List<SeriesPublisher> Publishers { get; set; }
+        public string ChapterTerm { get; set; }
 
         // Important for crossmapping and alternate titles
         public string TitleSlug { get; set; }

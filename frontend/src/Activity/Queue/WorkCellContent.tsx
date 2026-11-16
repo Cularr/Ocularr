@@ -60,6 +60,7 @@ export default function WorkCellContent({
           absoluteNumber={work.absoluteNumber}
           releaseDate={work.releaseDate}
           ordering={series?.ordering}
+          chapterTerm={series?.chapterTerm}
         />
         {splitPartText}
       </>
@@ -79,6 +80,7 @@ export default function WorkCellContent({
         absoluteNumber={firstWork.absoluteNumber}
         releaseDate={firstWork.releaseDate}
         ordering={series?.ordering}
+        chapterTerm={series?.chapterTerm}
       />
       {' - '}
       <VolumeChapterNumber
@@ -89,6 +91,7 @@ export default function WorkCellContent({
         absoluteNumber={lastWork.absoluteNumber}
         releaseDate={lastWork.releaseDate}
         ordering={series?.ordering}
+        chapterTerm={series?.chapterTerm}
       />
       {splitPartText}
     </>

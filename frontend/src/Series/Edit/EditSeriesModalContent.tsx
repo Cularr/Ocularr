@@ -117,8 +117,8 @@ function EditSeriesModalContent({
   ]);
 
   const collectionOptions = useMemo(() => {
-    return getEditionOptions(collections);
-  }, [collections]);
+    return getEditionOptions(collections, series.chapterTerm);
+  }, [collections, series.chapterTerm]);
 
   const derivedOrdering = getEditionOrder(
     collections,

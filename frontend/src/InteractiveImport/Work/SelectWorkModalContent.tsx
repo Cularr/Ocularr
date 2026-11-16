@@ -12,6 +12,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { kinds, scrollDirections } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
+import { useSingleSeries } from 'Series/useSeries';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
@@ -111,6 +112,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     volumeNumbers
   );
   const showVolumeNumber = (volumeNumbers?.length ?? 0) !== 1;
+  const chapterTerm = useSingleSeries(seriesId)?.chapterTerm;
 
   const { sortKey, sortDirection } = useWorkSelectionOptions();
 
@@ -261,6 +263,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
                       releaseDate={item.releaseDate}
                       isSequential={isSequential}
                       showVolumeNumber={showVolumeNumber}
+                      chapterTerm={chapterTerm}
                     />
                   ) : null;
                 })}

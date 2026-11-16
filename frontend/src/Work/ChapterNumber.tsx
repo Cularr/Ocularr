@@ -4,6 +4,7 @@ import { icons, kinds } from 'Helpers/Props';
 import { Order } from 'Series/Series';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from './formatWorkNumber';
+import getChapterLabel from './getChapterLabel';
 import { WorkKind } from './Work';
 import styles from './ChapterNumber.module.css';
 
@@ -14,6 +15,7 @@ export interface ChapterNumberProps {
   numberLabel?: string;
   absoluteNumber?: number;
   ordering?: Order;
+  chapterTerm?: string;
   showVolumeNumber?: boolean;
 }
 
@@ -24,6 +26,7 @@ function ChapterNumber({
   numberLabel,
   absoluteNumber,
   ordering,
+  chapterTerm,
   showVolumeNumber = false,
 }: ChapterNumberProps) {
   const isSequentialChapter = ordering === 'sequential' && kind === 'chapter';
@@ -31,10 +34,13 @@ function ChapterNumber({
   return (
     <span className={styles.chapterNumber}>
       <span>
-        {formatWorkNumber(
-          { kind, volumeNumber, number, numberLabel },
-          showVolumeNumber
-        )}
+        {showVolumeNumber || kind === 'volume'
+          ? formatWorkNumber(
+              { kind, volumeNumber, number, numberLabel },
+              true,
+              chapterTerm
+            )
+          : getChapterLabel({ number, numberLabel })}
       </span>
 
       {isSequentialChapter && !absoluteNumber ? (

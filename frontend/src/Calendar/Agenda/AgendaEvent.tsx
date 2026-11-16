@@ -84,12 +84,11 @@ function AgendaEvent(props: AgendaEventProps) {
   const missingAbsoluteNumber =
     series.ordering === 'sequential' && kind === 'chapter' && !absoluteNumber;
   const isCutoffNotMet = workFiles.some((file) => file.qualityCutoffNotMet);
-  const workNumber = formatWorkNumber({
-    kind,
-    volumeNumber,
-    number,
-    numberLabel,
-  });
+  const workNumber = formatWorkNumber(
+    { kind, volumeNumber, number, numberLabel },
+    true,
+    series.chapterTerm
+  );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
     work: workNumber,

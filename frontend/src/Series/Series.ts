@@ -152,6 +152,7 @@ interface Series extends ModelBase {
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   publishers?: SeriesPublisher[];
+  chapterTerm?: string;
   creators?: Creator[];
   externalLinks?: ExternalLink[];
   seriesType: SeriesType;
