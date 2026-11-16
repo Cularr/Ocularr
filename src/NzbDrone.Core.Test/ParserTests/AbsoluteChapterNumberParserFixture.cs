@@ -332,6 +332,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Title Ep 5 - Kapitel 3", "Title Ep 5", 3, 0, 0)]
         [TestCase("Title Ep 5 - Chapitre 3", "Title Ep 5", 3, 0, 0)]
         [TestCase("Title Episode 12 - Capitulo 4", "Title Episode 12", 4, 0, 0)]
+        [TestCase("Series Title [es] - 012", "Series Title", 12, 0, 0)]
+        [TestCase("Series Title [es] - 012 - Chapter Title", "Series Title", 12, 0, 0)]
+        [TestCase("Series Title (pt-br) - 012 - Chapter Title", "Series Title", 12, 0, 0)]
+        [TestCase("Series Title [zz] - 012 - Chapter Title", "Series Title [zz]", 12, 0, 0)]
         public void should_parse_absolute_numbers(string postTitle, string title, decimal absoluteChapterNumber, int volumeNumber, int chapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

@@ -95,6 +95,14 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.All.Single(l => l.Name == language));
         }
 
+        [TestCase("Series Title [es] - 012", "Spanish")]
+        [TestCase("Series Title [es] - 012 - Chapter Title", "Spanish")]
+        [TestCase("Series Title (pt-br) - 012 - Chapter Title", "Portuguese (Brazil)")]
+        public void should_parse_language_tag_after_series_title(string postTitle, string language)
+        {
+            Parser.Parser.ParseTitle(postTitle).Languages.Should().Equal(Language.All.Single(l => l.Name == language));
+        }
+
         [TestCase("ヒナのままじゃだめですか？ 第01-03巻 [Hina No Mama Ja Damedesu Ka? vol 01-03]")]
         [TestCase("BanG Dream！ ガルパ☆ピコ コミックアンソロジー 第01-03巻 [BanG Dream! Girls Band Party Pico Comic Anthology vol 01-03]")]
         [TestCase("異世界行ったら、すでに妹が魔王として君臨していた話。 第01-09巻 [Isekai Ittara Sudeni Imoto ga Mao to Shite Kunrin Shite ita Hanashi vol 01-09]")]
@@ -148,6 +156,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("One.Piece.T108.2025.VFQ.Scan.Comic.eBook-ScanTeam")]
         [TestCase("[Kurokawa] Chainsaw Man T17 (French) (2025) (Digital)")]
         [TestCase("Berserk v01c05 FRENCH v2 (Digital)")]
+        [TestCase("Series Title T21 [Manga Français]")]
+        [TestCase("Series Title T21 [Manga Francais]")]
         public void should_parse_language_french(string postTitle)
         {
             var result = LanguageParser.ParseLanguages(postTitle);
@@ -543,6 +553,35 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = LanguageParser.ParseLanguages(postTitle);
             result.Should().Contain(Language.SpanishLatino);
+        }
+
+        [TestCase("One Piece c1100 [PT-BR] (ScanGroup)", "Portuguese (Brazil)")]
+        [TestCase("One Piece c1100 [ES-LA] (ScanGroup)", "Spanish (Latino)")]
+        [TestCase("One Piece c1100 (es-419) [ScanGroup]", "Spanish (Latino)")]
+        [TestCase("Kaiju No. 8 c120 [EN] [ScanGroup]", "English")]
+        [TestCase("Kaiju No. 8 c120 [ID] [ScanGroup]", "Indonesian")]
+        [TestCase("Kaiju No. 8 c120 (FR) [ScanGroup]", "French")]
+        [TestCase("Kaiju No. 8 c120 [es] [ScanGroup]", "Spanish")]
+        public void should_parse_bracketed_language_code(string postTitle, string language)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Select(l => l.Name).Should().Contain(language);
+        }
+
+        [Test]
+        public void should_not_add_bracketed_language_twice()
+        {
+            LanguageParser.ParseLanguages("One Piece c1100 [DE] [ScanGroup]").Should().BeEquivalentTo(new[] { Language.German });
+        }
+
+        [TestCase("Kaiju No. 8 c120 [EN-SUB] [ScanGroup]")]
+        [TestCase("Kaiju No. 8 c120 [TL] [ScanGroup]")]
+        [TestCase("Kaiju No. 8 c120 [Dendo] [ScanGroup]")]
+        [TestCase("Kaiju No. 8 c120 (2020) [ScanGroup]")]
+        public void should_not_parse_bracketed_language_code(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.Unknown });
         }
 
         [TestCase("Series.Title.Vol.05.2024.RoDubbed.Retail.Comic.eBook-ScanGroup")]

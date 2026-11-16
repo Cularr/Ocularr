@@ -38,6 +38,30 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Language.Should().Be(Language.Portuguese);
         }
 
+        [TestCase("es-MX")]
+        [TestCase("es-419")]
+        [TestCase("es-LA")]
+        public void should_return_spanish_latino(string isoCode)
+        {
+            var result = IsoLanguages.Find(isoCode);
+            result.Language.Should().Be(Language.SpanishLatino);
+        }
+
+        [TestCase("es")]
+        [TestCase("es-ES")]
+        public void should_return_spanish(string isoCode)
+        {
+            var result = IsoLanguages.Find(isoCode);
+            result.Language.Should().Be(Language.Spanish);
+        }
+
+        [Test]
+        public void should_return_mx_for_spanish_latino()
+        {
+            var result = IsoLanguages.Get(Language.SpanishLatino);
+            result.CountryCode.Should().Be("mx");
+        }
+
         [TestCase("de-AU")]
         public void should_not_return_portuguese(string isoCode)
         {

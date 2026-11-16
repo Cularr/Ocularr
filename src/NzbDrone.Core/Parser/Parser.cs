@@ -837,7 +837,7 @@ namespace NzbDrone.Core.Parser
 
         private static ParsedWorkInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle, MappedTitle mappedTitle)
         {
-            var seriesName = CleanSeriesName(matchCollection[0].Groups["title"].Value);
+            var seriesName = LanguageParser.RemoveTrailingLanguageTag(CleanSeriesName(matchCollection[0].Groups["title"].Value), out var languageTag);
 
             int.TryParse(matchCollection[0].Groups["releaseyear"].Value, out var releaseyear);
 
@@ -1243,6 +1243,11 @@ namespace NzbDrone.Core.Parser
             else
             {
                 result.ReleaseTokens = releaseTitle;
+            }
+
+            if (languageTag != null)
+            {
+                result.ReleaseTokens = $"{languageTag} {result.ReleaseTokens}";
             }
 
             result.SeriesTitle = seriesName;

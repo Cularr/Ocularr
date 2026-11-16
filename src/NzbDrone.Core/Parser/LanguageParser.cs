@@ -10,6 +10,8 @@ namespace NzbDrone.Core.Parser
 {
     public static class LanguageParser
     {
+        private const string BracketedIsoCodePattern = @"[\[(](?<code>[a-z]{2}(?:-(?:[a-z]{2}|\d{3}))?)[\])]";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(LanguageParser));
 
         private static readonly RegexReplace[] CleanSeriesTitleRegex = new[]
@@ -17,13 +19,15 @@ namespace NzbDrone.Core.Parser
                 new RegexReplace(@".*?[_. ]((?:S\d{2}(?:E\d{2,4})*|V\d{1,3}(?:C\d{1,4})+)[_. ].*)", "$1", RegexOptions.Compiled | RegexOptions.IgnoreCase)
             };
 
-        private static readonly Regex LanguagesOnlyRegex = new(@"(?<english>\b(?:ing|eng)\b|yen[._]press|viz[._]media|kodansha[._](?:usa|comics)|dark[._]horse|dc[._]comics|marvel[._]comics|seven[._]seas|j[._]novel[._]club|one[._]peace[._]books|vertical[._]comics|square[._]enix[._]manga|tokyopop|del[._]rey[._]manga)|(?<italian>\b(?:ita|italian)\b)|(?<german>(?:swiss)?german\b|videomann|ger[. ]dub|\bger\b|\bband\b|\bbd\b(?=[._\s]?\d))|(?<flemish>flemish)|(?<greek>greek)|(?<french>(?:_|\b)(?:FR|VF|VF2|VFF|VFI|VFQ|TRUEFRENCH|FRENCH|FRE|FRA)(?:_|\b))|(?<russian>\b(?:rus|ru)\b|Том[а]?[\s_.]*\d|Глав[аы][\s_.]*\d)|(?<hungarian>\b(?:HUNDUB|HUN)\b)|(?<hebrew>\bHebDub\b)|(?<polish>\b(?:PL\W?DUB|DUB\W?PL|LEK\W?PL|PL\W?LEK)\b)|(?<chinese>\[(?:CH[ST]|BIG5|GB)\]|简|繁|字幕|国语音轨[.+]|第\d+[卷册话]|[卷册]\d+)|(?<chinesejapanese>中日)|(?<bulgarian>\bbgaudio\b)|(?<spanishcatalan>SPA-CAT)|(?<spanish>\b(?:español|castellano|esp|spa(?!\(Latino\)))\b)|(?<ukrainian>\b(?:\dx?)?(?:ukr))|(?<thai>\b(?:THAI)\b|เล่ม(?:ที่)?[\s_.]*\d|[บตอ]ทที่[\s_.]*\d|ตอนที่[\s_.]*\d)|(?<romanian>\b(?:RoDubbed|ROMANIAN)\b)|(?<catalan>\(cat\)|[-,. ]cat[. ](?:DD|subs)|\b(?:catalan|catalán)\b)|(?<latvian>\b(?:lat|lav|lv)\b)|(?<turkish>\b(?:tur)\b)|(?<urdu>\burdu\b)|(?<romansh>\b(?:romansh|rumantsch|romansch)\b)|(?<georgian>\b(?:geo|ka|kat|georgian)\b)|(?<irish>\b(?:irish|gaeilge)\b)|(?<japanese>\(JA\)|\bJAP\b|\bJPN\b|\bnihon\b|\bnippon\b|\bnihongo\b|\d+巻|第\d+話)|(?<korean>제?\d+[권회화장]|\d*시즌)|(?<portuguese>[_. ]por[_. ])|(?<original>\b(?:orig|original)\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex LanguagesOnlyRegex = new(@"(?<english>\b(?:ing|eng)\b|yen[._]press|viz[._]media|kodansha[._](?:usa|comics)|dark[._]horse|dc[._]comics|marvel[._]comics|seven[._]seas|j[._]novel[._]club|one[._]peace[._]books|vertical[._]comics|square[._]enix[._]manga|tokyopop|del[._]rey[._]manga)|(?<italian>\b(?:ita|italian)\b)|(?<german>(?:swiss)?german\b|videomann|ger[. ]dub|\bger\b|\bband\b|\bbd\b(?=[._\s]?\d))|(?<flemish>flemish)|(?<greek>greek)|(?<french>(?:_|\b)(?:FR|VF|VF2|VFF|VFI|VFQ|TRUEFRENCH|FRENCH|FRE|FRA|FRAN[CÇ]AIS)(?:_|\b))|(?<russian>\b(?:rus|ru)\b|Том[а]?[\s_.]*\d|Глав[аы][\s_.]*\d)|(?<hungarian>\b(?:HUNDUB|HUN)\b)|(?<hebrew>\bHebDub\b)|(?<polish>\b(?:PL\W?DUB|DUB\W?PL|LEK\W?PL|PL\W?LEK)\b)|(?<chinese>\[(?:CH[ST]|BIG5|GB)\]|简|繁|字幕|国语音轨[.+]|第\d+[卷册话]|[卷册]\d+)|(?<chinesejapanese>中日)|(?<bulgarian>\bbgaudio\b)|(?<spanishcatalan>SPA-CAT)|(?<spanish>\b(?:español|castellano|esp|spa(?!\(Latino\)))\b)|(?<ukrainian>\b(?:\dx?)?(?:ukr))|(?<thai>\b(?:THAI)\b|เล่ม(?:ที่)?[\s_.]*\d|[บตอ]ทที่[\s_.]*\d|ตอนที่[\s_.]*\d)|(?<romanian>\b(?:RoDubbed|ROMANIAN)\b)|(?<catalan>\(cat\)|[-,. ]cat[. ](?:DD|subs)|\b(?:catalan|catalán)\b)|(?<latvian>\b(?:lat|lav|lv)\b)|(?<turkish>\b(?:tur)\b)|(?<urdu>\burdu\b)|(?<romansh>\b(?:romansh|rumantsch|romansch)\b)|(?<georgian>\b(?:geo|ka|kat|georgian)\b)|(?<irish>\b(?:irish|gaeilge)\b)|(?<japanese>\(JA\)|\bJAP\b|\bJPN\b|\bnihon\b|\bnippon\b|\bnihongo\b|\d+巻|第\d+話)|(?<korean>제?\d+[권회화장]|\d*시즌)|(?<portuguese>[_. ]por[_. ])|(?<original>\b(?:orig|original)\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex LanguageRegex = new(@$"(?:{LanguagesOnlyRegex})(?!(?:[-_. ](?:{LanguagesOnlyRegex}))*[-_. ]subs?)",
                                                                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex CaseSensitiveLanguageRegex = new(@"(?:(?i)(?<!SUB[\W|_|^]))(?:(?<lithuanian>\bLT\b)|(?<czech>\bCZ\b)|(?<polish>\bPL\b)|(?<bulgarian>\bBG\b)|(?<slovak>\bSK\b)|(?<german>\bDE\b))(?:(?i)(?![\W|_|^]SUB))", RegexOptions.Compiled);
 
+        private static readonly Regex BracketedIsoCodeRegex = new(BracketedIsoCodePattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex TrailingBracketedIsoCodeRegex = new(@"[ _.-]*" + BracketedIsoCodePattern + "$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex GermanDualLanguageRegex = new(@"(?<!WEB[-_. ]?)\bDL\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex GermanMultiLanguageRegex = new(@"\bML\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex EnglishReleaseGroupRegex = new(@"[(\[](?:[^()\[\]]*?[,+&]\s*)?(?:1r0n|danke-Empire|LuCaZ|Stick|Oak|kaOak|Ushi|Rillant|nao|DigitalMangaFan|CleanBookGuy|XRA-Empire|Shellshock|Digital-Empire)\s*[,+&)\]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -41,6 +45,22 @@ namespace NzbDrone.Core.Parser
             }
 
             return languages;
+        }
+
+        public static string RemoveTrailingLanguageTag(string seriesTitle, out string languageTag)
+        {
+            languageTag = null;
+
+            var match = seriesTitle.IsNullOrWhiteSpace() ? Match.Empty : TrailingBracketedIsoCodeRegex.Match(seriesTitle);
+
+            if (!match.Success || match.Index == 0 || IsoLanguages.Find(match.Groups["code"].Value) == null)
+            {
+                return seriesTitle;
+            }
+
+            languageTag = match.Value.Trim(' ', '_', '.', '-');
+
+            return seriesTitle.Substring(0, match.Index);
         }
 
         public static List<Language> ParseLanguages(string title)
@@ -442,6 +462,18 @@ namespace NzbDrone.Core.Parser
                 {
                     languages.Add(Language.Original);
                 }
+            }
+
+            foreach (Match match in BracketedIsoCodeRegex.Matches(title))
+            {
+                var isoLanguage = IsoLanguages.Find(match.Groups["code"].Value);
+
+                if (isoLanguage == null || languages.Contains(isoLanguage.Language))
+                {
+                    continue;
+                }
+
+                languages.Add(isoLanguage.Language);
             }
 
             return languages;
