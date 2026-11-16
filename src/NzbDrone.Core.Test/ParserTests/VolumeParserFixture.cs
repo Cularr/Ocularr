@@ -197,6 +197,17 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("100話で心折れるスタートアップ Vol. 01 (Digital)", "100話で心折れるスタートアップ", 1)]
         [TestCase("3巻目の作品 Vol. 02", "3巻目の作品", 2)]
         [TestCase("ゴルゴ13-15巻", "ゴルゴ13", 15)]
+        [TestCase("[20190304][一般コミック][藤本タツキ] チェンソーマン 1 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "チェンソーマン", 1)]
+        [TestCase("[20201104][一般コミック][藤本タツキ] チェンソーマン 9 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "チェンソーマン", 9)]
+        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "チェンソーマン", 10)]
+        [TestCase("[20230104][一般コミック][藤本タツキ] チェンソーマン 13 [ジャンプコミックスDIGITAL][AVIF][DL版][FIXED] - MangaRoo", "チェンソーマン", 13)]
+        [TestCase("[20240404][一般コミック][藤本タツキ] チェンソーマン 17 [ジャンプコミックスDIGITAL][UPSCALED][AVIF][DL版] - MangaRoo", "チェンソーマン", 17)]
+        [TestCase("(一般コミック) [藤本タツキ] チェンソーマン 5 [DL版]", "チェンソーマン", 5)]
+        [TestCase("[一般コミック][藤本タツキ] チェンソーマン 5", "チェンソーマン", 5)]
+        [TestCase("チェンソーマン 5 [電子版]", "チェンソーマン", 5)]
+        [TestCase("(一般コミック) [藤本タツキ] チェンソーマン 5", "チェンソーマン", 5)]
+        [TestCase("チェンソーマン Vol. 10 [DL版]", "チェンソーマン", 10)]
+        [TestCase("チェンソーマン Vol.  10 [DL版]", "チェンソーマン", 10)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -205,6 +216,43 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ChapterNumbers.Should().BeEmpty();
             result.AbsoluteChapterNumbers.Should().BeEmpty();
             result.FullVolume.Should().BeTrue();
+        }
+
+        [TestCase("チェンソーマン 10", "チェンソーマン", 10)]
+        [TestCase("チェンソーマン 第10話 [DL版]", "チェンソーマン", 10)]
+        public void should_not_parse_bare_number_as_volume_without_book_marker(string postTitle, string title, int absoluteChapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.SeriesTitle.Should().Be(title);
+            result.AbsoluteChapterNumbers.Should().Equal(absoluteChapterNumber);
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("One Piece Chapter 10 [電子版]", "One Piece")]
+        [TestCase("One Piece Ch. 10 [DL版]", "One Piece")]
+        [TestCase("One Piece #10 [DL版]", "One Piece")]
+        [TestCase("One Piece Chapter  10 [電子版]", "One Piece")]
+        [TestCase("One Piece Chapters 10 [DL版]", "One Piece")]
+        [TestCase("One Piece Chapitre 10 [DL版]", "One Piece")]
+        [TestCase("One Piece Issues 10 [電子版]", "One Piece")]
+        public void should_not_parse_labelled_number_as_volume(string postTitle, string title)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.SeriesTitle.Should().Be(title);
+            result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("One Piece 1 – 10 [DL版]")]
+        [TestCase("One Piece 1 \u2212 10 [DL版]")]
+        [TestCase("One Piece Chapter\u00A0 10 [DL版]")]
+        [TestCase("One Piece ・ 10 [DL版]")]
+        [TestCase("One Piece 1 -  10 [DL版]")]
+        [TestCase("チェンソーマン 1 〜 3 [DL版]")]
+        public void should_not_parse_number_after_non_japanese_text_as_volume(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result?.FullVolume.Should().BeFalse();
+            result?.VolumeNumbers.Should().NotEqual(new[] { 10 }).And.NotEqual(new[] { 3 });
         }
 
         [TestCase("One Piece (Omnibus Edition) v01 (Digital)", "One Piece", true)]

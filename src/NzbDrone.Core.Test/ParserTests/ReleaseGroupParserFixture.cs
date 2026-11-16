@@ -72,15 +72,28 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Capes_004__2026___Digital___Zone-Empire_", "Zone-Empire")]
         [TestCase("Doom_s_Division_v01__2026___digital___Marika-Empire_", "Marika-Empire")]
         [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", "Son_of_Ultron-Empire")]
+        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
+        [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "MangaEpub")]
+        [TestCase("[LuCaZ] Goblin Slayer [Digital] - 069", "LuCaZ")]
+        [TestCase("[LuCaZ] Goblin Slayer [Digital] - 202101041200", "LuCaZ")]
         public void should_parse_release_group(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
         [TestCase("[Digital-Color] Title - 05 [ABCD1234]", "Digital-Color")]
+        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
         public void should_parse_subgroup_as_release_group(string title, string expected)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
+        }
+
+        [TestCase("【一般コミック】チェンソーマン vol 01-22")]
+        [TestCase("[一般コミック][藤本タツキ] チェンソーマン 第10巻")]
+        [TestCase("(一般コミック) [奥浩哉] いぬやしき 第09巻")]
+        public void should_not_parse_category_as_release_group(string title)
+        {
+            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
         }
 
         [TestCase("Series.Title.v01.Ch.001.Retail.FHD-Fight-BB.cbz", "Fight-BB")]
@@ -230,6 +243,16 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Some Series (1979) - v02.Ch.010 - Chapter-Shaped Mystery [Scan HD]")]
         [TestCase("Some Series (1979) - v02.Ch.010 - Chapter-Shaped Mystery [Digital FHD]")]
         public void should_not_parse_chapter_title_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
+        }
+
+        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版]")]
+        [TestCase("Series Title - [02x01] - Scan.cbz")]
+        [TestCase("Series Title [DL版] - 20210104")]
+        [TestCase("Series Title [DL版] - 6AFFEF6B")]
+        [TestCase("Series Title [DL版] - v3")]
+        public void should_not_parse_bracketed_prefix_or_suffix_as_release_group(string title)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
