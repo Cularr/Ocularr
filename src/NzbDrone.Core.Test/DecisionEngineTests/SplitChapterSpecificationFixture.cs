@@ -104,5 +104,33 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             filesPassedToValidator.Should().Contain(chapter10Files[0]);
             filesPassedToValidator.Should().Contain(chapter20Files[0]);
         }
+
+        [Test]
+        public void should_reject_split_when_parts_of_chapter_hold_files()
+        {
+            var chapter = new Work { Id = 1, SeriesId = 5, Kind = WorkKind.Chapter };
+            var part = new Work { Id = 2, SeriesId = 5, Kind = WorkKind.PartialChapter };
+            var partFile = new WorkFile { Id = 20 };
+            var seriesWorks = new SeriesWorks { Works = [chapter, part] };
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part.Id });
+            _remoteWork.Works = [chapter];
+
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.GetSeriesWorks(5))
+                .Returns(seriesWorks);
+
+            Mocker.GetMock<ISplitChapterValidator>()
+                .Setup(v => v.ValidateForDownload(It.IsAny<RemoteWork>(), It.IsAny<List<WorkFile>>()))
+                .Returns(SplitChapterValidationResult.Accept());
+
+            Mocker.GetMock<IMediaFileService>()
+                .Setup(s => s.GetFilesByWork(part.Id))
+                .Returns([partFile]);
+
+            var result = Subject.IsSatisfiedBy(_remoteWork, null);
+
+            result.Accepted.Should().BeFalse();
+            result.Reason.Should().Be(DownloadRejectionReason.SplitChapterPartsExist);
+        }
     }
 }

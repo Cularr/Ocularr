@@ -130,6 +130,13 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
 
+        private void GivenSeriesWorkIds(params int[] ids)
+        {
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(ids.Select(id => new Work { Id = id, SeriesId = _series.Id }).ToList());
+        }
+
         [Test]
         public void should_cascade_monitored_from_volume_to_bound_works()
         {
@@ -148,6 +155,8 @@ namespace NzbDrone.Core.Test.WorkTests
                       new WorkBinding { ParentWorkId = 20, ChildWorkId = 13 }
                   });
 
+            GivenSeriesWorkIds(10, 11, 12, 13, 20);
+
             Subject.SetWorkMonitored(volume.Id, false);
 
             Mocker.GetMock<IWorkRepository>()
@@ -155,7 +164,7 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_not_cascade_monitored_from_chapter()
+        public void should_not_cascade_monitored_from_chapter_without_partial_chapters()
         {
             var chapter = new Work { Id = 11, SeriesId = _series.Id, Kind = WorkKind.Chapter };
 
@@ -163,13 +172,95 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Setup(s => s.Get(chapter.Id))
                   .Returns(chapter);
 
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding> { new WorkBinding { ParentWorkId = 10, ChildWorkId = 11 } });
+
+            GivenSeriesWorkIds(10, 11);
+
             Subject.SetWorkMonitored(chapter.Id, true);
 
             Mocker.GetMock<IWorkRepository>()
                   .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 11 })), true), Times.Once());
+        }
+
+        [Test]
+        public void should_cascade_monitored_from_chapter_to_partial_chapters()
+        {
+            var chapter = new Work { Id = 11, SeriesId = _series.Id, Kind = WorkKind.Chapter };
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(chapter.Id))
+                  .Returns(chapter);
 
             Mocker.GetMock<IWorkBindingRepository>()
-                  .Verify(v => v.GetBySeriesId(It.IsAny<int>()), Times.Never());
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { ParentWorkId = 10, ChildWorkId = 11 },
+                      new WorkBinding { ParentWorkId = 11, ChildWorkId = 111 },
+                      new WorkBinding { ParentWorkId = 11, ChildWorkId = 112 }
+                  });
+
+            GivenSeriesWorkIds(10, 11, 111, 112);
+
+            Subject.SetWorkMonitored(chapter.Id, false);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 11, 111, 112 })), false), Times.Once());
+        }
+
+        [Test]
+        public void should_cascade_monitored_from_volume_through_chapters_to_partial_chapters()
+        {
+            var volume = new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume };
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(volume.Id))
+                  .Returns(volume);
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { ParentWorkId = 10, ChildWorkId = 11 },
+                      new WorkBinding { ParentWorkId = 11, ChildWorkId = 111 }
+                  });
+
+            GivenSeriesWorkIds(10, 11, 111);
+
+            Subject.SetWorkMonitored(volume.Id, true);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 111 })), true), Times.Once());
+        }
+
+        [Test]
+        public void should_cascade_monitored_of_selected_works_to_all_bound_works()
+        {
+            Mocker.GetMock<IWorkRepository>()
+                  .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work>
+                  {
+                      new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume },
+                      new Work { Id = 20, SeriesId = _series.Id, Kind = WorkKind.Chapter }
+                  });
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(new List<WorkBinding>
+                  {
+                      new WorkBinding { ParentWorkId = 10, ChildWorkId = 11 },
+                      new WorkBinding { ParentWorkId = 11, ChildWorkId = 111 },
+                      new WorkBinding { ParentWorkId = 20, ChildWorkId = 201 }
+                  });
+
+            GivenSeriesWorkIds(10, 11, 111, 20, 201);
+
+            Subject.SetWorkMonitored(new[] { 10, 20 }, false);
+
+            Mocker.GetMock<IWorkRepository>()
+                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 20, 111, 201 })), false), Times.Once());
         }
 
         [Test]
@@ -239,6 +330,8 @@ namespace NzbDrone.Core.Test.WorkTests
                       new WorkBinding { SeriesId = _series.Id, ParentWorkId = 20, ChildWorkId = 21 },
                       new WorkBinding { SeriesId = _series.Id, ParentWorkId = 30, ChildWorkId = 31 }
                   });
+
+            GivenSeriesWorkIds(10, 11, 20, 21, 30, 31);
 
             Subject.SetWorkMonitored(new[] { 10, 20 }, false);
 

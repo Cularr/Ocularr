@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Works
 {
@@ -107,16 +108,51 @@ namespace NzbDrone.Core.Works
 
         public HashSet<int> GetRelatedIds(IEnumerable<Work> works)
         {
-            return works.SelectMany(w => GetChildren(w).Concat(GetParents(w)).Append(w)).Select(w => w.Id).ToHashSet();
+            var list = works.ToList();
+            var related = GetCoveredIds(list);
+            related.UnionWith(list.SelectMany(GetAncestors).Select(w => w.Id));
+
+            return related;
+        }
+
+        public List<Work> GetAncestors(Work work)
+        {
+            var ancestors = new List<Work>();
+            var seen = new HashSet<int> { work.Id };
+            var pending = new Stack<Work>(new[] { work });
+
+            while (pending.Count > 0)
+            {
+                foreach (var parent in GetParents(pending.Pop()))
+                {
+                    if (seen.Add(parent.Id))
+                    {
+                        ancestors.Add(parent);
+                        pending.Push(parent);
+                    }
+                }
+            }
+
+            return ancestors;
         }
 
         public int GetExpectedPageCount(IEnumerable<Work> works, int pagesPerChapter)
         {
             var perChapter = pagesPerChapter > 0 ? pagesPerChapter : DefaultPagesPerChapter;
 
-            int PagesOf(Work work) => work.PageCount > 0 ? work.PageCount.Value : perChapter;
+            int PagesOf(Work work)
+            {
+                if (work.PageCount > 0)
+                {
+                    return work.PageCount.Value;
+                }
 
-            return works.Sum(w => w.PageCount > 0 || !GetChildren(w).Any() ? PagesOf(w) : GetChildren(w).Sum(PagesOf));
+                var parts = GetChildren(work).Where(w => w.Kind == WorkKind.PartialChapter).ToList();
+
+                return parts.Any() && parts.All(p => p.PageCount > 0) ? parts.Sum(p => p.PageCount.Value) : perChapter;
+            }
+
+            return works.Sum(w => w.PageCount > 0 || w.Kind != WorkKind.Volume || GetChildren(w).Empty() ? PagesOf(w) : GetChildren(w).Sum(PagesOf));
         }
 
         public List<Work> GetChildren(Work work)
@@ -128,9 +164,14 @@ namespace NzbDrone.Core.Works
 
         public List<Work> GetVolumes(Work work)
         {
-            return work.Kind == WorkKind.Volume
-                ? [work]
-                : GetParents(work).Where(p => p.Kind == WorkKind.Volume).ToList();
+            if (work.Kind == WorkKind.Volume)
+            {
+                return [work];
+            }
+
+            var parents = work.Kind == WorkKind.PartialChapter ? GetAncestors(work) : GetParents(work);
+
+            return parents.Where(p => p.Kind == WorkKind.Volume).ToList();
         }
 
         public Work GetEditionVolume(Work work)

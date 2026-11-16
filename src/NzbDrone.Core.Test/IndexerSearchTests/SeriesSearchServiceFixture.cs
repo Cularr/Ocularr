@@ -149,6 +149,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void should_not_search_partial_chapters_in_series_search()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 1, false);
+            var chapter = GivenWork(2, WorkKind.Chapter, 1, false);
+            var partial = GivenWork(3, WorkKind.PartialChapter, 1.1m, true);
+            GivenBinding(volume, chapter);
+            GivenBinding(chapter, partial);
+
+            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<TitleSearchResult>()), Times.Never());
+        }
+
+        [Test]
         public void should_search_undated_chapters()
         {
             var chapter = GivenWork(1, WorkKind.Chapter, 1, true);

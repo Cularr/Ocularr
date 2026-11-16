@@ -312,6 +312,27 @@ namespace NzbDrone.Core.Test.WorkTests
             StoredWork(chapter3).Monitored.Should().BeFalse();
         }
 
+        [TestCase(true, NewItemMonitorTypes.None)]
+        [TestCase(false, NewItemMonitorTypes.All)]
+        public void should_monitor_partial_chapter_added_later_like_its_chapter(bool chapterMonitored, NewItemMonitorTypes monitorNewItems)
+        {
+            Subject.RefreshWorks(_series, GivenInfo());
+
+            _series.MonitorNewItems = monitorNewItems;
+            var chapter = StoredWork(_chapter1);
+            chapter.Monitored = chapterMonitored;
+            Mocker.Resolve<IWorkRepository>().Update(chapter);
+
+            var partial = Guid.NewGuid();
+            var info = GivenInfo();
+            info.Works.Add(ForeignWork(partial, WorkKind.PartialChapter, 1.1m));
+            info.Bindings.Add(new ForeignWorkBinding(_chapter1, partial));
+
+            Subject.RefreshWorks(_series, info);
+
+            StoredWork(partial).Monitored.Should().Be(chapterMonitored);
+        }
+
         [Test]
         public void should_remove_works_and_bindings_no_longer_present()
         {

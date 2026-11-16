@@ -51,7 +51,7 @@ namespace NzbDrone.Core.IndexerSearch
             }
 
             var chapters = editionWorks
-                .Where(w => w.Kind != WorkKind.Volume &&
+                .Where(w => w.Kind is not (WorkKind.Volume or WorkKind.PartialChapter) &&
                             w.Monitored &&
                             !w.HasFile &&
                             !coveredByVolumes.Contains(w.Id) &&

@@ -181,6 +181,22 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_monitor_partial_chapters_of_first_volume_and_pilot()
+        {
+            var partial = GivenWork(20, WorkKind.PartialChapter, 1.1m, -120);
+            _seriesWorks.Works.Add(partial);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = _chapter1.Id, ChildWorkId = partial.Id });
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.FirstVolume });
+
+            Monitored().Should().BeEquivalentTo(new[] { _volume1, _chapter1, _chapter2, partial });
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
+
+            Monitored().Should().BeEquivalentTo(new[] { _chapter1, partial });
+        }
+
+        [Test]
         public void should_monitor_last_volume_and_its_chapters_for_last_volume()
         {
             Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.LastVolume });

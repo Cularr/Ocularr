@@ -151,6 +151,83 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
+        [Test]
+        public void should_reject_chapter_release_that_loses_pages_of_its_part_files()
+        {
+            GivenChapterWithTwoParts(null);
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_compare_when_chapter_file_overlaps_its_part_files()
+        {
+            GivenChapterWithTwoParts(new WorkFile { Id = 10, IsSplitPart = true, SplitPart = 1, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } });
+            _localWork.MediaInfo.PageCount = 40;
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_compare_when_volume_file_overlaps_part_files()
+        {
+            var volumeFile = new WorkFile { Id = 20, MediaInfo = new ComicMediaInfoModel { PageCount = 100 } };
+            var volume = new Work { Id = 20, Kind = WorkKind.Volume, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { volumeFile } };
+            var chapter = new Work { Id = 10, Kind = WorkKind.Chapter, FileState = WorkFileState.Indirect, WorkFiles = new List<WorkFile>() };
+            var part = new Work { Id = 11, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { new WorkFile { Id = 11, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } } } };
+            var seriesWorks = new SeriesWorks { Works = new List<Work> { volume, chapter, part } };
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part.Id });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { f.Id == 20 ? volume : part }));
+
+            _localWork.Works = new List<Work> { volume };
+            _localWork.MediaInfo.PageCount = 100;
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_compare_when_part_files_overlap()
+        {
+            var bothParts = new WorkFile { Id = 30, MediaInfo = new ComicMediaInfoModel { PageCount = 40 } };
+            var secondPart = new WorkFile { Id = 31, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } };
+            var chapter = new Work { Id = 10, Kind = WorkKind.Chapter, FileState = WorkFileState.Indirect, WorkFiles = new List<WorkFile>() };
+            var part1 = new Work { Id = 11, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { bothParts } };
+            var part2 = new Work { Id = 12, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { bothParts, secondPart } };
+            var seriesWorks = new SeriesWorks { Works = new List<Work> { chapter, part1, part2 } };
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part1.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part2.Id });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => f.Id == 30 ? new List<Work> { part1, part2 } : new List<Work> { part2 }));
+
+            _localWork.Works = new List<Work> { chapter };
+            _localWork.MediaInfo.PageCount = 40;
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        private void GivenChapterWithTwoParts(WorkFile chapterFile)
+        {
+            var chapter = new Work { Id = 10, Kind = WorkKind.Chapter, FileState = WorkFileState.Indirect, WorkFiles = chapterFile == null ? new List<WorkFile>() : new List<WorkFile> { chapterFile } };
+            var part1 = new Work { Id = 11, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { new WorkFile { Id = 11, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } } } };
+            var part2 = new Work { Id = 12, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { new WorkFile { Id = 12, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } } } };
+            var seriesWorks = new SeriesWorks { Works = new List<Work> { chapter, part1, part2 } };
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part1.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part2.Id });
+            var fileWorks = new Dictionary<int, Work> { [10] = chapter, [11] = part1, [12] = part2 };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { fileWorks[f.Id] }));
+
+            _localWork.Works = new List<Work> { chapter };
+        }
+
         private void GivenCombinedRelease()
         {
             _localWork.Works.Add(new Work { Id = 2, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { _existing } });

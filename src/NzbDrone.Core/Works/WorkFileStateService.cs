@@ -86,6 +86,26 @@ namespace NzbDrone.Core.Works
 
             bool Covered(int workId) => direct.Contains(workId) || CoveredByParent(workId) || CoveredByChildren(workId);
 
+            var visitingHeld = new HashSet<int>();
+
+            bool Held(int workId)
+            {
+                if (Covered(workId))
+                {
+                    return true;
+                }
+
+                if (!visitingHeld.Add(workId))
+                {
+                    return false;
+                }
+
+                var held = children[workId].Any(Held);
+                visitingHeld.Remove(workId);
+
+                return held;
+            }
+
             WorkFileState GetState(Work work)
             {
                 if (direct.Contains(work.Id))
@@ -98,17 +118,17 @@ namespace NzbDrone.Core.Works
                     return WorkFileState.Indirect;
                 }
 
-                if (linked.ContainsKey(work.Id))
-                {
-                    return WorkFileState.Partial;
-                }
-
                 if (CoveredByChildren(work.Id))
                 {
                     return WorkFileState.Indirect;
                 }
 
-                return children[work.Id].Any(Covered) ? WorkFileState.Partial : WorkFileState.Missing;
+                if (linked.ContainsKey(work.Id))
+                {
+                    return WorkFileState.Partial;
+                }
+
+                return children[work.Id].Any(Held) ? WorkFileState.Partial : WorkFileState.Missing;
             }
 
             var changed = works.Where(w =>

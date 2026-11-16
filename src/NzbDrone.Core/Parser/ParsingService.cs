@@ -267,11 +267,11 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks, int volumeNumber)
         {
-            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.EffectiveNumber.HasValue).ToList();
+            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.EffectiveNumber.HasValue).ToList();
             var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
 
             var candidates = isRange
-                ? chapters.Where(w => numbers.Contains(w.EffectiveNumber.Value) || (w.CountType == WorkCountType.Main && w.EffectiveNumber >= numbers.First() && w.EffectiveNumber <= numbers.Last()))
+                ? chapters.Where(w => numbers.Contains(w.EffectiveNumber.Value) || (w.CountType == WorkCountType.Main && w.Kind != WorkKind.PartialChapter && w.EffectiveNumber >= numbers.First() && w.EffectiveNumber <= numbers.Last()))
                 : chapters.Where(w => numbers.Contains(w.EffectiveNumber.Value));
 
             var works = candidates
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Parser
 
         private static Work FindInSearchCriteria(List<Work> searchWorks, int volumeNumber, decimal number)
         {
-            var searched = searchWorks?.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.MatchesNumber(number) && (volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
+            var searched = searchWorks?.Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.MatchesNumber(number) && (volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
 
             return searched?.Count == 1 ? searched[0] : null;
         }

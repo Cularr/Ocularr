@@ -68,6 +68,7 @@ public enum DownloadRejectionReason
     SplitChapterIncompatible,
     SplitChapterDuplicate,
     SplitChapterFullExists,
+    SplitChapterPartsExist,
     MinimumSeeders,
     DiskHigherPreference,
     DiskHigherRevision,

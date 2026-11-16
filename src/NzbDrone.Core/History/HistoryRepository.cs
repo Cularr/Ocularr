@@ -86,11 +86,18 @@ namespace NzbDrone.Core.History
 
         public List<WorkHistory> GetByVolume(int seriesId, int volumeWorkId, WorkHistoryEventType? eventType)
         {
+            var volumeHistorySql = @"(""History"".""WorkId"" = @volumeWorkId
+                OR ""History"".""WorkId"" IN (SELECT ""ChildWorkId"" FROM ""WorkBindings"" WHERE ""ParentWorkId"" = @volumeWorkId)
+                OR ""History"".""WorkId"" IN (SELECT ""Parts"".""ChildWorkId""
+                    FROM ""WorkBindings"" AS ""Parts""
+                    INNER JOIN ""WorkBindings"" AS ""Chapters"" ON ""Chapters"".""ChildWorkId"" = ""Parts"".""ParentWorkId""
+                    WHERE ""Chapters"".""ParentWorkId"" = @volumeWorkId))";
+
             var builder = Builder()
                 .Join<WorkHistory, Work>((h, a) => h.WorkId == a.Id)
                 .Join<WorkHistory, Series>((h, a) => h.SeriesId == a.Id)
                 .Where<WorkHistory>(h => h.SeriesId == seriesId)
-                .Where(@"(""History"".""WorkId"" = @volumeWorkId OR ""History"".""WorkId"" IN (SELECT ""ChildWorkId"" FROM ""WorkBindings"" WHERE ""ParentWorkId"" = @volumeWorkId))", new { volumeWorkId });
+                .Where(volumeHistorySql, new { volumeWorkId });
 
             if (eventType.HasValue)
             {

@@ -389,7 +389,7 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder WorkFilesBuilder(SeriesFilter seriesFilter)
     {
         var volumeFile = LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Volume);
-        var chapterFile = $"NOT {volumeFile} AND {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Chapter)}";
+        var chapterFile = $@"NOT {volumeFile} AND ({LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Chapter)} OR {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.PartialChapter)})";
         var magazineFile = $"NOT {volumeFile} AND {LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Magazine)}";
 
         var builder = new SqlBuilder(_database.DatabaseType)
@@ -414,10 +414,15 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder WorksWithFilesBuilder(SeriesFilter seriesFilter)
     {
         var volumeFile = LinkedToKindSql(@"""WorkFileWorks"".""WorkFileId""", WorkKind.Volume);
+        var partParentSql = $@"(SELECT ""PartBindings"".""ParentWorkId""
+                        FROM ""WorkBindings"" AS ""PartBindings""
+                        INNER JOIN ""Works"" AS ""PartParents"" ON ""PartParents"".""Id"" = ""PartBindings"".""ParentWorkId""
+                        WHERE ""PartBindings"".""ChildWorkId"" = ""Works"".""Id"" AND ""PartParents"".""Kind"" = {(int)WorkKind.Chapter}
+                        LIMIT 1)";
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Volume} THEN ""Works"".""Id"" END) AS VolumesWithFilesCount,
-                        COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Chapter} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS ChaptersWithFilesCount,
+                        COUNT(DISTINCT CASE WHEN NOT {volumeFile} THEN CASE ""Works"".""Kind"" WHEN {(int)WorkKind.Chapter} THEN ""Works"".""Id"" WHEN {(int)WorkKind.PartialChapter} THEN {partParentSql} END END) AS ChaptersWithFilesCount,
                         COUNT(DISTINCT CASE WHEN ""Works"".""Kind"" = {(int)WorkKind.Magazine} AND NOT {volumeFile} THEN ""Works"".""Id"" END) AS MagazinesWithFilesCount")
             .Join<WorkFileWork, Work>((l, w) => l.WorkId == w.Id);
 

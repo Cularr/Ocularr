@@ -39,6 +39,22 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_take_volume_of_chapter_for_partial_chapter()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 21 };
+            var chapter = new Work { Id = 2, Kind = WorkKind.Chapter, Number = 180 };
+            var partial = new Work { Id = 3, Kind = WorkKind.PartialChapter, Number = 180.1m };
+
+            seriesWorks.Works.AddRange(new[] { volume, chapter, partial });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
+
+            seriesWorks.GetVolumes(partial).Should().Equal(volume);
+            seriesWorks.GetVolumeNumber(partial, null).Should().Be(21);
+        }
+
+        [Test]
         public void should_take_volume_itself_as_its_volume()
         {
             var seriesWorks = new SeriesWorks();

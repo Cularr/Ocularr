@@ -332,11 +332,12 @@ namespace NzbDrone.Core.Works
             var worksById = works.Values.ToDictionary(w => w.Id);
             var changed = new List<Work>();
 
-            foreach (var work in added.Where(w => w.Kind != WorkKind.Volume))
+            foreach (var work in added.Where(w => w.Kind != WorkKind.Volume).OrderBy(w => w.Kind == WorkKind.PartialChapter))
             {
+                var parentKind = work.Kind == WorkKind.PartialChapter ? WorkKind.Chapter : WorkKind.Volume;
                 var volumes = bindings.Where(b => b.ChildWorkId == work.Id)
                     .Select(b => worksById[b.ParentWorkId])
-                    .Where(p => p.Kind == WorkKind.Volume)
+                    .Where(p => p.Kind == parentKind)
                     .ToList();
 
                 if (volumes.Any() && work.Monitored != volumes.Any(v => v.Monitored))

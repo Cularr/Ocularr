@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine
 {
@@ -128,6 +129,19 @@ namespace NzbDrone.Core.DecisionEngine
                                 .Where(l => l?.SplitChapterInfo?.SplitPart != null && l.Works != null)
                                 .FirstOrDefault(l => !l.Works.SelectMany(w => getFilesByWork(w.Id))
                                                          .Any(f => !f.IsSplitPart || f.SplitPart == l.SplitChapterInfo.SplitPart));
+        }
+
+        public static bool PartsHoldFiles(List<Work> works, Func<int, SeriesWorks> getSeriesWorks, Func<int, List<WorkFile>> getFilesByWork)
+        {
+            if (!works.Any(w => w.Kind == WorkKind.Chapter))
+            {
+                return false;
+            }
+
+            var partIds = getSeriesWorks(works.First().SeriesId).GetCoveredIds(works);
+            partIds.ExceptWith(works.Select(w => w.Id));
+
+            return partIds.Any(id => getFilesByWork(id).Any());
         }
 
         public static bool IsSupportedSplit(int? part, int? total)

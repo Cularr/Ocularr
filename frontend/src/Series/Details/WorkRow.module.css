@@ -14,6 +14,7 @@
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
   width: 65px;
+  white-space: nowrap;
 }
 
 .chapterNumberSequential {

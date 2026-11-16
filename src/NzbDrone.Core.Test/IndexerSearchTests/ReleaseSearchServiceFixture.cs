@@ -525,6 +525,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task partial_chapter_search_for_chronological_should_search_by_number()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var part = GivenWork(1, WorkKind.PartialChapter, 180.1m);
+            part.ReleaseDate = "2024-03-05";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(part, true, false);
+
+            allCriteria.Single().Should().BeOfType<SingleChapterSearchCriteria>();
+        }
+
+        [Test]
         public async Task chapter_search_for_extra_should_search_by_title_and_number()
         {
             var extra = GivenWork(1, WorkKind.Chapter, 0.5m);

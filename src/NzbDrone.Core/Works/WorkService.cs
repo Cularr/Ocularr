@@ -110,7 +110,14 @@ namespace NzbDrone.Core.Works
             var seriesWorks = GetSeriesWorks(seriesId);
             var volume = seriesWorks.Works.SingleOrDefault(w => w.Id == volumeWorkId && w.Kind == WorkKind.Volume);
 
-            return volume == null ? new List<Work>() : seriesWorks.GetChildren(volume).Prepend(volume).ToList();
+            if (volume == null)
+            {
+                return new List<Work>();
+            }
+
+            var ids = seriesWorks.GetCoveredIds(new[] { volume });
+
+            return seriesWorks.Works.Where(w => ids.Contains(w.Id)).ToList();
         }
 
         public List<Work> GetYearWorks(int seriesId, int year)
@@ -151,7 +158,7 @@ namespace NzbDrone.Core.Works
 
         public WorkCoverage GetCoverage(List<Work> works)
         {
-            var needsGraph = works.Any(w => w.Kind == WorkKind.Volume || w.FileState != WorkFileState.Missing);
+            var needsGraph = works.Any(w => w.Kind is WorkKind.Volume or WorkKind.PartialChapter || w.FileState != WorkFileState.Missing);
             var seriesWorks = needsGraph ? GetSeriesWorks(works.First().SeriesId) : null;
 
             return WorkCoverage.Build(works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id));
@@ -237,12 +244,9 @@ namespace NzbDrone.Core.Works
         public void SetWorkMonitored(int workId, bool monitored)
         {
             var work = _workRepository.Get(workId);
-            var workIds = new List<int> { work.Id };
-
-            if (work.Kind == WorkKind.Volume)
-            {
-                workIds.AddRange(_bindingRepository.GetBySeriesId(work.SeriesId).Where(b => b.ParentWorkId == work.Id).Select(b => b.ChildWorkId));
-            }
+            var workIds = work.Kind is WorkKind.Volume or WorkKind.Chapter
+                ? GetSeriesWorks(work.SeriesId).GetCoveredIds(new[] { work })
+                : new HashSet<int> { work.Id };
 
             _workRepository.SetMonitored(workIds, monitored);
 
@@ -254,10 +258,9 @@ namespace NzbDrone.Core.Works
             var works = _workRepository.Get(workIds).ToList();
             var ids = works.Select(w => w.Id).ToHashSet();
 
-            foreach (var seriesVolumes in works.Where(w => includeBoundWorks && w.Kind == WorkKind.Volume).GroupBy(w => w.SeriesId))
+            foreach (var seriesParents in works.Where(w => includeBoundWorks && w.Kind is WorkKind.Volume or WorkKind.Chapter).GroupBy(w => w.SeriesId))
             {
-                var volumeIds = seriesVolumes.Select(w => w.Id).ToHashSet();
-                ids.UnionWith(_bindingRepository.GetBySeriesId(seriesVolumes.Key).Where(b => volumeIds.Contains(b.ParentWorkId)).Select(b => b.ChildWorkId));
+                ids.UnionWith(GetSeriesWorks(seriesParents.Key).GetCoveredIds(seriesParents));
             }
 
             _workRepository.SetMonitored(ids, monitored);

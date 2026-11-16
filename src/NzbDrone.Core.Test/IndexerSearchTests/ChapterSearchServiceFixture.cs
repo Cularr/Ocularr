@@ -86,6 +86,31 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void should_not_search_missing_partial_chapters()
+        {
+            var volume = GivenWork(21, WorkKind.Volume);
+            var chapter = GivenWork(180, WorkKind.Chapter);
+            var partial1 = GivenWork(1801, WorkKind.PartialChapter);
+            var partial2 = GivenWork(1802, WorkKind.PartialChapter);
+            volume.FileState = WorkFileState.Indirect;
+            chapter.FileState = WorkFileState.Indirect;
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = chapter.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial1.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial2.Id });
+
+            Mocker.GetMock<ISearchForReleases>()
+                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .ReturnsAsync(new List<DownloadDecision>());
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
         public void should_not_search_future_chapters()
         {
             GivenWork(1, WorkKind.Chapter).ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
@@ -151,6 +176,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             Matches(spec, Order.Hierarchical, WorkKind.Chapter).Should().BeTrue();
             Matches(spec, Order.Hierarchical, WorkKind.Volume).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_search_partial_chapters_for_cutoff_unmet()
+        {
+            PagingSpec<Work> spec = null;
+            Mocker.GetMock<IWorkCutoffService>()
+                  .Setup(s => s.WorksWhereCutoffUnmet(It.IsAny<PagingSpec<Work>>(), It.IsAny<HashSet<int>>(), It.IsAny<List<int>>()))
+                  .Callback<PagingSpec<Work>, HashSet<int>, List<int>>((p, _, _) => spec = p)
+                  .Returns(new PagingSpec<Work> { Records = new List<Work>() });
+
+            Subject.Execute(new CutoffUnmetChapterSearchCommand());
+
+            Matches(spec, Order.Hierarchical, WorkKind.Chapter).Should().BeTrue();
+            Matches(spec, Order.Hierarchical, WorkKind.PartialChapter).Should().BeFalse();
         }
 
         [Test]

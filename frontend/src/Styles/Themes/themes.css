@@ -187,6 +187,8 @@
   --calendarColorImpairedFullColorPattern: none;
   --calendarColorImpairedFullColorDiagonalPattern: none;
   --tableRowHoverBackgroundColor: oklch(0% 0 0 / 0.04);
+  --tableChildRowBackgroundColor: color-mix(in oklch, var(--accent) 7%, var(--cardBackgroundColor));
+  --tableChildRowBorderColor: var(--accent);
   --addSeriesBackgroundColor: var(--paperWarm);
   --seriesBackgroundColor: var(--paperWarm);
 
@@ -405,6 +407,8 @@
   --colorImpairedGradient: oklch(33% 0.015 260);
   --calendarColorImpairedFullColorGradient: oklch(97% 0.002 247 / 0.07);
   --tableRowHoverBackgroundColor: oklch(100% 0 0 / 0.04);
+  --tableChildRowBackgroundColor: var(--paperWarm);
+  --tableChildRowBorderColor: var(--accent);
   --addSeriesBackgroundColor: oklch(27% 0.014 260);
   --seriesBackgroundColor: oklch(27% 0.014 260);
   --searchIconContainerBackgroundColor: oklch(27% 0.014 260);

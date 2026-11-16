@@ -97,6 +97,37 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_mark_chapter_and_volume_partial_when_one_part_has_a_file()
+        {
+            var part1 = GivenWork(WorkKind.PartialChapter, 3.1m);
+            var part2 = GivenWork(WorkKind.PartialChapter, 3.2m);
+            GivenBinding(_chapter3, part1, part2);
+            GivenFile(part1);
+
+            Subject.Recalculate(1);
+
+            StateOf(part1).Should().Be(WorkFileState.Direct);
+            StateOf(part2).Should().Be(WorkFileState.Missing);
+            StateOf(_chapter3).Should().Be(WorkFileState.Partial);
+            StateOf(_volume2).Should().Be(WorkFileState.Partial);
+        }
+
+        [Test]
+        public void should_mark_chapter_indirect_when_all_parts_have_files_beside_incomplete_split_file()
+        {
+            var part1 = GivenWork(WorkKind.PartialChapter, 3.1m);
+            var part2 = GivenWork(WorkKind.PartialChapter, 3.2m);
+            GivenBinding(_chapter3, part1, part2);
+            GivenFile(part1);
+            GivenFile(part2);
+            GivenSplitFile(1, 2, _chapter3);
+
+            Subject.Recalculate(1);
+
+            StateOf(_chapter3).Should().Be(WorkFileState.Indirect);
+        }
+
+        [Test]
         public void should_mark_volume_indirect_when_all_chapters_have_files()
         {
             GivenFile(_chapter3);

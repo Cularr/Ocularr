@@ -7,6 +7,7 @@ namespace NzbDrone.Core.Works
         Volume = 2,
 
         // TODO: Bind weekly magazines to the chapters they print in other series (cross-series references)
-        Magazine = 3
+        Magazine = 3,
+        PartialChapter = 4
     }
 }

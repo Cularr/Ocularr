@@ -143,6 +143,17 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_not_get_partial_chapters_as_missing()
+        {
+            var chapter = GivenWork(_monitoredSeries, -5);
+            var part = GivenWork(_monitoredSeries, -5);
+            part.Kind = WorkKind.PartialChapter;
+            Db.Update(part);
+
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(chapter.Id);
+        }
+
+        [Test]
         public void should_get_partially_imported_magazine_issues_as_missing()
         {
             var partial = GivenWork(_monitoredSeries, -5, WorkFileState.Partial);
