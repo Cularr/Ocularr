@@ -12,12 +12,14 @@ public static class ReleaseGroupParser
 
     private static readonly Regex InvalidReleaseGroupRegex = new(@"^([sevc]\d+|[0-9a-f]{8})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static readonly Regex AnimeReleaseGroupRegex = new(@"^(?:\[(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
+    private static readonly Regex AnimeReleaseGroupRegex = new(@"^(?:\[(?!\d+\]|[^\]]*コミック\])(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex P2PComicReleaseGroupRegex = new(
         @"(?:\(Digital(?:-Compilation)?\)\s*\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex RawReleaseGroupRegex = new(@"\][ ]-[ ](?<releasegroup>[A-Za-z0-9]+)$", RegexOptions.Compiled);
 
     private static readonly Regex QualityTermRegex = new(@"^(Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -28,6 +30,25 @@ public static class ReleaseGroupParser
     private static readonly RegexReplace CleanReleaseGroupRegex = new(@"^(.*?[-._ ](S\d+E\d+|V\d+(?:[-._ ]?C(?:h(?:apter)?)?\.?\d+)?|C(?:h(?:apter)?)?\.?\d+|\d{3})(?=[-._ ]))|(-(RP|1|NZBGeek|\[N-Z-B\]|Obfuscated|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$",
         string.Empty,
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    public static bool HasRawReleaseGroup(string title)
+    {
+        return GetRawReleaseGroup(FileExtensions.RemoveFileExtension(title.Trim())) != null;
+    }
+
+    private static string GetRawReleaseGroup(string title)
+    {
+        var match = RawReleaseGroupRegex.Match(title);
+
+        var group = match.Groups["releasegroup"].Value;
+
+        if (!match.Success || group.All(char.IsDigit) || InvalidReleaseGroupRegex.IsMatch(group) || QualityTermRegex.IsMatch(group))
+        {
+            return null;
+        }
+
+        return group;
+    }
 
     public static string ParseReleaseGroup(string title)
     {
@@ -53,6 +74,13 @@ public static class ReleaseGroupParser
             }
 
             return p2pMatch.Groups["releasegroup"].Value;
+        }
+
+        var rawGroup = GetRawReleaseGroup(title);
+
+        if (rawGroup != null)
+        {
+            return rawGroup;
         }
 
         var earlyAnimeMatch = AnimeReleaseGroupRegex.Match(title);

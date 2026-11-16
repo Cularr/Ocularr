@@ -309,6 +309,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The Fledgling Demon Lord's Starter Shop 001-028 (Digital) (Aquila)", false)]
         [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", false)]
         [TestCase("Ultimate_X-Men_By_Peach_Momoko_v03__2026___digital___Marika-Empire_", false)]
+        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", false)]
+        [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", false)]
+        [TestCase("チェンソーマン 第05巻 [電子版]", false)]
         public void should_parse_digital_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);

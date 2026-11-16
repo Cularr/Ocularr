@@ -20,6 +20,8 @@ internal static class ParserCommon
 
         new RegexReplace(@"^(?<title>.+?)(?<![-_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?|Ch(?:ap(?:ter)?)?|c|#|Issue|No|T(?:ome)?)\.?)[-_. ]+(?<issue>0\d{2,3}(?:\.\d{1,2})?)(?=[ ]+(?:(?<paren>\()|\[)(?:(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?|(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?[- ](?:19|20)\d{2})(?(paren)\)|\]))", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
+        new RegexReplace(@"^(?=(?:[\[(][^\])]*[\])][ ]?)*[\[(][^\])]*コミック[\])]|.*[\[(](?:DL版|電子版)[\])])(?:\[\d{6,8}\][ ]?)?(?<tags>(?:[\[(][^\])]*[\])][ ]?)*)(?<title>[^\[\]()]+?)(?<=[\p{IsHiragana}\p{IsKatakana}\p{IsCJKUnifiedIdeographs}々])(?<=\p{L})[ ]+(?<volume>\d{1,3})(?=[ ]*(?:[\[(]|$))", "${tags}${title} 第${volume}巻", RegexOptions.Compiled),
+
         new RegexReplace(@"^\((?:一般|成年)コミック\)[_ ]*\[[^\]]+\][_ ]*", string.Empty, RegexOptions.Compiled),
 
         new RegexReplace(@"(?<![\p{L}\p{N}])Vol\.TBD(?=[_ ]+Ch\.?[_ ]*\d)", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),

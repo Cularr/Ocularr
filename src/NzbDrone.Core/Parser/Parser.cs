@@ -605,7 +605,8 @@ namespace NzbDrone.Core.Parser
                                 result.ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseGroupTitle);
 
                                 var subGroup = GetSubGroup(match);
-                                if (!subGroup.IsNullOrWhiteSpace())
+
+                                if (!subGroup.IsNullOrWhiteSpace() && !ReleaseGroupParser.HasRawReleaseGroup(releaseGroupTitle))
                                 {
                                     result.ReleaseGroup = subGroup;
                                 }
@@ -1438,7 +1439,7 @@ namespace NzbDrone.Core.Parser
         {
             var subGroup = matchCollection[0].Groups["subgroup"];
 
-            if (subGroup.Success)
+            if (subGroup.Success && !subGroup.Value.All(char.IsDigit) && !subGroup.Value.EndsWith("コミック"))
             {
                 return subGroup.Value;
             }
