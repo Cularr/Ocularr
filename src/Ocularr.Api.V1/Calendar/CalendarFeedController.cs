@@ -73,7 +73,7 @@ public class CalendarFeedController : Controller
             occurrence.Uid = "NzbDrone_chapter_" + chapter.Id;
             occurrence.Status = chapter.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
             occurrence.Description = chapter.Overview;
-            occurrence.Categories = series.Publishers;
+            occurrence.Categories = series.GetPublisherNames();
 
             if (asAllDay)
             {

@@ -19,7 +19,7 @@ namespace NzbDrone.Api.Test.Calendar
         [SetUp]
         public void Setup()
         {
-            _series = new NzbDrone.Core.Comic.Series { Id = 1, Title = "Chainsaw Man", Tags = new HashSet<int>(), Publishers = new List<string>() };
+            _series = new NzbDrone.Core.Comic.Series { Id = 1, Title = "Chainsaw Man", Tags = new HashSet<int>(), Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetAllSeries())

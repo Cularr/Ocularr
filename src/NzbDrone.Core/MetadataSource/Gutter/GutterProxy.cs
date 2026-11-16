@@ -310,9 +310,28 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return series;
         }
 
-        private static string GetPublisher(List<PublisherResource> publishers, string type)
+        private static List<SeriesPublisher> MapPublishers(List<PublisherResource> publishers)
         {
-            return publishers?.FirstOrDefault(p => p.Type.EqualsIgnoreCase(type) && p.Name.IsNotNullOrWhiteSpace())?.Name;
+            return publishers?.Where(p => p.Name.IsNotNullOrWhiteSpace())
+                              .Select(MapPublisher)
+                              .DistinctBy(p => new { p.Name, p.Type })
+                              .ToList() ?? new List<SeriesPublisher>();
+        }
+
+        private static SeriesPublisher MapPublisher(PublisherResource resource)
+        {
+            var publisher = new SeriesPublisher
+            {
+                Name = resource.Name,
+                Type = PublisherType.Other
+            };
+
+            if (Enum.TryParse<PublisherType>(resource.Type, true, out var type) && Enum.IsDefined(type))
+            {
+                publisher.Type = type;
+            }
+
+            return publisher;
         }
 
         private static readonly CommentLanguage[] AlternativeTitleLanguages =
@@ -481,9 +500,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             series.Genres = gutterSeries.Tags ?? new List<string>();
             series.Creators = gutterSeries.Creators?.Select(MapCreator).ToList() ?? new List<Creator>();
-            series.Publishers = gutterSeries.Publishers?.Select(p => p.Name).Where(n => n.IsNotNullOrWhiteSpace()).Distinct().ToList() ?? new List<string>();
-            series.OriginalPublisher = GetPublisher(gutterSeries.Publishers, "Original");
-            series.EnglishPublisher = GetPublisher(gutterSeries.Publishers, "English");
+            series.Publishers = MapPublishers(gutterSeries.Publishers);
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.ExternalLinks = MapExternalLinks(gutterSeries);
             series.Monitored = true;

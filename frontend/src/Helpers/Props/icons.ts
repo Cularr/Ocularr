@@ -80,6 +80,7 @@ import {
   Monitor,
   Network,
   Pause,
+  PenTool,
   Play,
   Plus,
   Power,
@@ -200,6 +201,7 @@ export const PENDING = Clock;
 export const PLUGIN = Puzzle;
 export const FIRST_CHAPTER = CalendarFirstChapter;
 export const PROFILE = User;
+export const CREATORS = PenTool;
 export const POSTER = LayoutGrid;
 export const QUEUED = Cloud;
 export const QUICK = Rocket;

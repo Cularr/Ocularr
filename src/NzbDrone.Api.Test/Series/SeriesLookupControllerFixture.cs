@@ -125,15 +125,13 @@ namespace NzbDrone.Api.Test.Series
         {
             _saga.ExternalLinks = new List<ExternalLink> { new ExternalLink { Name = "MangaBaka", Url = "https://mangabaka.org/1" } };
             _saga.Creators = new List<Creator> { new Creator { Name = "Brian K. Vaughan", Roles = new List<CreatorRole> { CreatorRole.Story } } };
-            _saga.OriginalPublisher = "Image Comics";
-            _saga.EnglishPublisher = "Image Comics";
+            _saga.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Image Comics", Type = PublisherType.Original } };
 
             var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
 
             resource.ExternalLinks.Select(l => l.Url).Should().Equal("https://mangabaka.org/1");
             resource.Creators.Should().ContainSingle().Which.Roles.Should().Equal(CreatorRole.Story);
-            resource.OriginalPublisher.Should().Be("Image Comics");
-            resource.EnglishPublisher.Should().Be("Image Comics");
+            resource.Publishers.Select(p => (p.Name, p.Type)).Should().Equal(("Image Comics", PublisherType.Original));
         }
 
         [Test]

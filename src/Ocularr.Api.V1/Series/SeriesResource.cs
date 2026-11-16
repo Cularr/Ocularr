@@ -19,18 +19,16 @@ public class SeriesResource : RestResource
     public string? Overview { get; set; }
     public DateTime? NextReleasing { get; set; }
     public DateTime? PreviousReleasing { get; set; }
-    public List<string>? Publishers { get; set; }
-    public string? OriginalPublisher { get; set; }
-    public string? EnglishPublisher { get; set; }
-    public List<CreatorResource> Creators { get; set; } = new();
+    public List<SeriesPublisherResource> Publishers { get; set; } = [];
+    public List<CreatorResource> Creators { get; set; } = [];
     public ReleaseSchedule ReleaseSchedule { get; set; }
     public SeriesType SeriesType { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
-    public List<VolumeResource> Volumes { get; set; } = new();
-    public List<CollectionResource> Collections { get; set; } = new();
+    public List<VolumeResource> Volumes { get; set; } = [];
+    public List<CollectionResource> Collections { get; set; } = [];
     public List<SeriesTranslationResource> Translations { get; set; } = [];
     public int? SelectedCollectionId { get; set; }
     public int Year { get; set; }
@@ -42,7 +40,7 @@ public class SeriesResource : RestResource
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int PagesPerChapter { get; set; }
     public Guid ForeignSeriesId { get; set; }
-    public List<ExternalLink> ExternalLinks { get; set; } = new();
+    public List<ExternalLink> ExternalLinks { get; set; } = [];
     public DateTime? FirstReleased { get; set; }
     public DateTime? LastReleased { get; set; }
     public Order Ordering { get; set; }
@@ -79,9 +77,7 @@ public static class SeriesResourceMapper
             SortTitle = model.SortTitle,
             Status = model.Status,
             Overview = model.Overview,
-            Publishers = model.Publishers,
-            OriginalPublisher = model.OriginalPublisher,
-            EnglishPublisher = model.EnglishPublisher,
+            Publishers = model.Publishers?.Select(p => p.ToResource()).ToList() ?? new List<SeriesPublisherResource>(),
             Creators = model.Creators?.Select(c => new CreatorResource { Name = c.Name, Roles = c.Roles }).ToList() ?? new List<CreatorResource>(),
             ReleaseSchedule = model.ReleaseSchedule,
             Images = model.Images.JsonClone(),
@@ -127,7 +123,7 @@ public static class SeriesResourceMapper
             SortTitle = resource.SortTitle,
             Status = resource.Status,
             Overview = resource.Overview,
-            Publishers = resource.Publishers,
+            Publishers = resource.Publishers?.Select(p => p.ToModel()).ToList() ?? new List<SeriesPublisher>(),
             ReleaseSchedule = resource.ReleaseSchedule,
             Images = resource.Images,
             Language = resource.Language,

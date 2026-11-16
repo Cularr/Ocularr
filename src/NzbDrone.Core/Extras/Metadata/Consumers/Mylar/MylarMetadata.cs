@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
                 Metadata = new MylarSeriesMetadataResource
                 {
                     Type = "comicSeries",
-                    Publisher = series.Publishers?.FirstOrDefault() ?? string.Empty,
+                    Publisher = series.GetMainPublisher() ?? string.Empty,
                     Name = series.Title,
                     Year = series.Year,
                     DescriptionText = series.Overview.IsNullOrWhiteSpace() ? string.Empty : Regex.Replace(series.Overview, @"\s+", " ").Trim(),

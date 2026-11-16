@@ -1,15 +1,27 @@
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
-import Series from 'Series/Series';
+import Series, { PublisherType } from 'Series/Series';
 
-function getPublisher(
-  { originalPublisher, englishPublisher }: Series,
-  language?: Language
+export function getPublisherNames(
+  { publishers = [] }: Pick<Series, 'publishers'>,
+  type?: PublisherType
 ) {
+  return [
+    ...new Set(
+      publishers
+        .filter((publisher) => !type || publisher.type === type)
+        .map(({ name }) => name)
+    ),
+  ];
+}
+
+function getPublisher(series: Pick<Series, 'publishers'>, language?: Language) {
+  const [englishPublisher] = getPublisherNames(series, 'english');
+
   if (language?.id === DEFAULT_LANGUAGE.id && englishPublisher) {
     return englishPublisher;
   }
 
-  return originalPublisher;
+  return getPublisherNames(series, 'original')[0];
 }
 
 export default getPublisher;

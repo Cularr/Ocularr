@@ -1,0 +1,20 @@
+.descriptionList {
+  margin-top: 0;
+  margin-bottom: 0;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.title {
+  composes: title from 'Components/DescriptionList/DescriptionListItemTitle.module.css';
+
+  float: left;
+  clear: left;
+  width: 70px;
+  text-align: right;
+}
+
+.description {
+  margin-left: 86px;
+  line-height: var(--lineHeight);
+}

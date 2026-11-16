@@ -795,12 +795,14 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            if (languageIso.EqualsIgnoreCase("en") && series.EnglishPublisher.IsNotNullOrWhiteSpace())
+            var englishPublisher = series.GetPublisher(PublisherType.English);
+
+            if (languageIso.EqualsIgnoreCase("en") && englishPublisher.IsNotNullOrWhiteSpace())
             {
-                return series.EnglishPublisher;
+                return englishPublisher;
             }
 
-            return languageIso.EqualsIgnoreCase(GetLanguageIsoCode(series.OriginalLanguage)) ? series.OriginalPublisher : null;
+            return languageIso.EqualsIgnoreCase(GetLanguageIsoCode(series.OriginalLanguage)) ? series.GetPublisher(PublisherType.Original) : null;
         }
 
         private static string GetLanguageIsoCode(Language language)

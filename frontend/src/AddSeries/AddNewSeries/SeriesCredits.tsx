@@ -1,5 +1,8 @@
 import React from 'react';
 import { Creator } from 'Series/Series';
+import getCreatorNames, {
+  formatCreatorNames,
+} from 'Utilities/Series/getCreatorNames';
 import translate from 'Utilities/String/translate';
 import styles from './SeriesCredits.module.css';
 
@@ -8,32 +11,27 @@ interface SeriesCreditsProps {
   publisher?: string;
 }
 
-function getNames(creators: Creator[], role: 'story' | 'art') {
-  return creators
-    .filter((c) => c.roles.includes(role) || c.roles.includes('storyAndArt'))
-    .map((c) => c.name)
-    .join(', ');
-}
-
 function SeriesCredits({ creators = [], publisher }: SeriesCreditsProps) {
-  const story = getNames(creators, 'story');
-  const art = getNames(creators, 'art');
+  const story = getCreatorNames(creators, 'story');
+  const art = getCreatorNames(creators, 'art');
 
-  if (!story && !art && !publisher) {
+  if (!story.length && !art.length && !publisher) {
     return null;
   }
 
   return (
     <div className={styles.credits}>
-      {story ? (
-        <span>
-          <span className={styles.label}>{translate('Story')}:</span> {story}
+      {story.length ? (
+        <span title={story.join(', ')}>
+          <span className={styles.label}>{translate('Story')}:</span>{' '}
+          {formatCreatorNames(story)}
         </span>
       ) : null}
 
-      {art ? (
-        <span>
-          <span className={styles.label}>{translate('Art')}:</span> {art}
+      {art.length ? (
+        <span title={art.join(', ')}>
+          <span className={styles.label}>{translate('Art')}:</span>{' '}
+          {formatCreatorNames(art)}
         </span>
       ) : null}
 

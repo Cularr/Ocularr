@@ -17,7 +17,7 @@ import { SortDirection } from 'Helpers/Props/sortDirections';
 import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
-import getPublisher from 'Utilities/Series/getPublisher';
+import getPublisher, { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import Series, { Statistics, Volume } from './Series';
 import { useSeriesOptions } from './seriesOptionsStore';
@@ -256,6 +256,11 @@ const FILTER_PREDICATES = {
     return predicate(languageName, filterValue);
   },
 
+  publishers: (item: Series, filterValue: string[], type: FilterType) => {
+    const predicate = getFilterTypePredicate(type);
+    return predicate(getPublisherNames(item), filterValue);
+  },
+
   releaseGroups: (item: Series, filterValue: string[], type: FilterType) => {
     const releaseGroups = item.statistics?.releaseGroups ?? [];
     const predicate = getFilterTypePredicate(type);
@@ -427,7 +432,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     optionsSelector: function (items: ReadonlyArray<Series>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
         (acc, series) => {
-          series.publishers?.forEach((publisher) => {
+          getPublisherNames(series).forEach((publisher) => {
             if (!acc.some((tag) => tag.id === publisher)) {
               acc.push({
                 id: publisher,

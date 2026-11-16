@@ -1089,7 +1089,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_format_series_publisher_token()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} ({Series Publisher})";
-            _series.Publishers = ["Shueisha", "Viz Media"];
+            _series.Publishers = [new SeriesPublisher { Name = "Viz Media", Type = PublisherType.English }, new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original }];
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("One Piece (Shueisha)");
@@ -1099,7 +1099,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_format_series_publishers_token()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} ({Series Publishers})";
-            _series.Publishers = ["Shueisha", "Viz Media"];
+            _series.Publishers = [new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original }, new SeriesPublisher { Name = "Viz Media", Type = PublisherType.English }];
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("One Piece (Shueisha, Viz Media)");

@@ -492,7 +492,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_write_publisher_when_language_is_unknown()
         {
             _file.Series.Value.OriginalLanguage = Language.Unknown;
-            _file.Series.Value.OriginalPublisher = "Shueisha";
+            _file.Series.Value.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original } };
             _file.Languages = new List<Language>();
 
             Subject.GetChapterMetadata(_file).Publisher.Should().BeNull();
@@ -503,9 +503,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("Spanish", null)]
         public void should_write_publisher_of_the_file_language(string language, string expected)
         {
-            _file.Series.Value.OriginalPublisher = "Shueisha";
-            _file.Series.Value.EnglishPublisher = "VIZ Media";
-            _file.Series.Value.Publishers = new List<string> { "Devir", "Shueisha", "VIZ Media" };
+            _file.Series.Value.Publishers = new List<SeriesPublisher>
+            {
+                new SeriesPublisher { Name = "Devir", Type = PublisherType.Other },
+                new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original },
+                new SeriesPublisher { Name = "VIZ Media", Type = PublisherType.English }
+            };
             _file.Languages = new List<Language> { language == "English" ? Language.English : language == "Japanese" ? Language.Japanese : Language.Spanish };
 
             Subject.GetChapterMetadata(_file).Publisher.Should().Be(expected);

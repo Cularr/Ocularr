@@ -35,7 +35,11 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             ""publishers"": [
                 { ""name"": ""Shogakukan"", ""type"": ""Original"" },
                 { ""name"": ""VIZ Media"", ""type"": ""English"" },
-                { ""name"": ""Egmont"", ""type"": ""Other"" }
+                { ""name"": ""Egmont"", ""type"": ""Other"" },
+                { ""name"": ""Shueisha"", ""type"": ""Original"" },
+                { ""name"": ""Shueisha"", ""type"": ""Original"" },
+                { ""name"": ""Kodansha"", ""type"": ""Unknown"" },
+                { ""name"": ""Akita Shoten"", ""type"": ""99"" }
             ],
             ""externalLinks"": [
                 { ""name"": ""MangaBaka"", ""externalId"": ""1"", ""url"": ""https://mangabaka.org/1"", ""relationshipType"": 1 },
@@ -148,8 +152,15 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             series.ExternalLinks.Select(l => l.Url).Should().Equal("https://mangabaka.org/1", "https://anilist.co/manga/2");
             series.Creators.Select(c => (c.Name, c.Roles.Single())).Should().Equal(("Kanehito Yamada", CreatorRole.Story), ("Tsukasa Abe", CreatorRole.Art));
-            series.OriginalPublisher.Should().Be("Shogakukan");
-            series.EnglishPublisher.Should().Be("VIZ Media");
+            series.Publishers.Select(p => (p.Name, p.Type)).Should().Equal(
+                ("Shogakukan", PublisherType.Original),
+                ("VIZ Media", PublisherType.English),
+                ("Egmont", PublisherType.Other),
+                ("Shueisha", PublisherType.Original),
+                ("Kodansha", PublisherType.Other),
+                ("Akita Shoten", PublisherType.Other));
+            series.GetPublisher(PublisherType.Original).Should().Be("Shogakukan");
+            series.GetPublisher(PublisherType.English).Should().Be("VIZ Media");
         }
 
         [Test]

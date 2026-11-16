@@ -55,7 +55,6 @@ import {
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import filterAlternateTitles from 'Utilities/Series/filterAlternateTitles';
-import getPublisher from 'Utilities/Series/getPublisher';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import isSeriesEnded from 'Utilities/Series/isSeriesEnded';
 import translate from 'Utilities/String/translate';
@@ -64,6 +63,7 @@ import useWorks from 'Work/useWorks';
 import useWorkFiles from 'WorkFile/useWorkFiles';
 import getDetailsBoxes from './getDetailsBoxes';
 import SeriesAlternateTitles from './SeriesAlternateTitles';
+import SeriesDetailsCreditLabels from './SeriesDetailsCreditLabels';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
 import SeriesDetailsPath from './SeriesDetailsPath';
 import SeriesDetailsProvider from './SeriesDetailsProvider';
@@ -460,7 +460,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
   const statusDetails = getSeriesStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastReleased);
-  const publisher = getPublisher(series, language);
 
   let workFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
 
@@ -828,16 +827,11 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       </Label>
                     ) : null}
 
-                    {publisher ? (
-                      <Label
-                        className={styles.detailsLabel}
-                        title={translate('Publisher')}
-                        size={sizes.LARGE}
-                        icon={icons.NETWORK}
-                      >
-                        <span className={styles.publisher}>{publisher}</span>
-                      </Label>
-                    ) : null}
+                    <SeriesDetailsCreditLabels
+                      className={styles.detailsLabel}
+                      textClassName={styles.publisher}
+                      series={series}
+                    />
                   </div>
                 </div>
 
