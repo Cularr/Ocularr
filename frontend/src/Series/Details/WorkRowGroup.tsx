@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, MutableRefObject, useCallback } from 'react';
 import IconButton from 'Components/Link/IconButton';
 import Column from 'Components/Table/Column';
 import { icons } from 'Helpers/Props';
@@ -6,9 +6,8 @@ import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
 import formatWorkNumber from 'Work/formatWorkNumber';
-import getChildWorks from 'Work/getChildWorks';
 import { getQueryKey, useToggleWorksMonitored } from 'Work/useWork';
-import useWorks, { useSortedWorks } from 'Work/useWorks';
+import { useSortedWorks } from 'Work/useWorks';
 import Work from 'Work/Work';
 import { getWorkTerm } from 'Work/workTerms';
 import WorkRow from './WorkRow';
@@ -16,7 +15,12 @@ import styles from './WorkRowGroup.module.css';
 
 interface WorkRowGroupProps extends Work {
   columns: Column[];
+  sizerColumns?: string[];
+  childWorks: Work[];
+  isExpanded: boolean;
   isSaving?: boolean;
+  lastToggledChildWorks: MutableRefObject<Map<number, number>>;
+  onExpandPress: (workId: number) => void;
   onMonitorWorkPress: (
     workId: number,
     value: boolean,
@@ -24,33 +28,32 @@ interface WorkRowGroupProps extends Work {
   ) => void;
 }
 
-function WorkRowGroup(props: WorkRowGroupProps) {
+function WorkRowGroup({
+  childWorks,
+  isExpanded,
+  lastToggledChildWorks,
+  onExpandPress,
+  ...props
+}: WorkRowGroupProps) {
   const { id, seriesId, columns } = props;
   const { ordering, chapterTerm } = useSingleSeries(seriesId)!;
-  const { data: works } = useWorks({ seriesId }, { isShared: false });
-  const children = useMemo(
-    () => getChildWorks(works, id).filter((work) => work.inEdition),
-    [works, id]
-  );
   const items = useSortedWorks(
-    children,
-    children.some((work) => work.kind === 'partialChapter')
+    childWorks,
+    childWorks.some((work) => work.kind === 'partialChapter')
       ? 'hierarchical'
       : ordering
   );
-  const [isExpanded, setIsExpanded] = useState(false);
-  const lastToggledWork = useRef<number | null>(null);
 
   const { toggleWorksMonitored, isToggling, togglingWorkIds } =
     useToggleWorksMonitored(getQueryKey('works')!);
 
   const handleExpandPress = useCallback(() => {
-    setIsExpanded((value) => !value);
-  }, []);
+    onExpandPress(id);
+  }, [id, onExpandPress]);
 
   const handleMonitorChildPress = useCallback(
     (workId: number, value: boolean, { shiftKey }: { shiftKey: boolean }) => {
-      const lastToggled = lastToggledWork.current;
+      const lastToggled = lastToggledChildWorks.current.get(id);
       const workIds = new Set([workId]);
 
       if (
@@ -65,7 +68,7 @@ function WorkRowGroup(props: WorkRowGroupProps) {
         }
       }
 
-      lastToggledWork.current = workId;
+      lastToggledChildWorks.current.set(id, workId);
 
       toggleWorksMonitored({
         seriesId,
@@ -73,7 +76,7 @@ function WorkRowGroup(props: WorkRowGroupProps) {
         monitored: value,
       });
     },
-    [seriesId, items, toggleWorksMonitored]
+    [id, seriesId, items, lastToggledChildWorks, toggleWorksMonitored]
   );
 
   const openLabel = items.length
@@ -126,4 +129,4 @@ function WorkRowGroup(props: WorkRowGroupProps) {
   );
 }
 
-export default WorkRowGroup;
+export default memo(WorkRowGroup);

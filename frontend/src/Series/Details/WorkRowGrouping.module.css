@@ -3,7 +3,7 @@
 }
 
 .row {
-  composes: row from 'Components/Table/TableRow.module.css';
+  composes: row from './WorkRow.module.css';
 }
 
 .childRow {

@@ -1,63 +1,42 @@
-.title {
+.row {
+  composes: row from 'Components/Table/VirtualTableRow.module.css';
+
+  position: static;
+  min-height: 45.15px;
+  transition: background-color 200ms cubic-bezier(0.25, 1, 0.5, 1);
+
+  > div {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.cell {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+}
+
+.nowrap {
+  composes: cell;
 
   white-space: nowrap;
 }
 
-.monitored {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+.number {
+  composes: nowrap;
 
-  width: 42px;
+  font-variant-numeric: tabular-nums;
 }
 
-.chapterNumber {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 65px;
-  white-space: nowrap;
-}
-
-.chapterNumberSequential {
-  composes: chapterNumber;
-
-  width: 95px;
-}
-
-.size {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 100px;
-}
-
-.languages,
-.pageCount,
-.readingDirection,
 .status {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+  composes: cell;
 
-  width: 100px;
+  > span {
+    flex: 1;
+  }
 }
 
-.image {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 165px;
-}
-
-.releaseGroup {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 120px;
-}
-
-.customFormatScore {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 55px;
-}
-
-.indexerFlags {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 50px;
+.sizerLines {
+  white-space: pre;
+  white-space-collapse: preserve-breaks;
+  text-wrap-mode: nowrap;
 }

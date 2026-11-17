@@ -1,12 +1,14 @@
 import classNames from 'classnames';
-import React, { ReactNode, useCallback } from 'react';
+import React, { memo, ReactNode, useCallback } from 'react';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
-import TableRowCell from 'Components/Table/Cells/TableRowCell';
+import VirtualTableRowCell, {
+  VirtualTableRowCellProps,
+} from 'Components/Table/Cells/VirtualTableRowCell';
 import Column from 'Components/Table/Column';
-import TableRow from 'Components/Table/TableRow';
+import VirtualTableRow from 'Components/Table/VirtualTableRow';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { icons } from 'Helpers/Props';
@@ -59,11 +61,16 @@ interface WorkRowProps {
   // indexerFlags?: number;
   mediaInfo?: MediaInfoModel;
   columns: Column[];
+  sizerColumns?: string[];
   onMonitorWorkPress: (
     workId: number,
     value: boolean,
     { shiftKey }: { shiftKey: boolean }
   ) => void;
+}
+
+function RowCell(props: VirtualTableRowCellProps) {
+  return <VirtualTableRowCell role="cell" {...props} />;
 }
 
 function WorkRow({
@@ -95,6 +102,7 @@ function WorkRow({
   // customFormatScore,
   // indexerFlags = 0,
   columns,
+  sizerColumns,
   onMonitorWorkPress,
 }: WorkRowProps) {
   const {
@@ -121,8 +129,9 @@ function WorkRow({
   );
 
   return (
-    <TableRow
+    <VirtualTableRow
       className={isChild ? groupingStyles.childRow : groupingStyles.row}
+      role="row"
     >
       {columns.map((column) => {
         const { name, isVisible } = column;
@@ -131,12 +140,16 @@ function WorkRow({
           return null;
         }
 
+        if (sizerColumns && !sizerColumns.includes(name)) {
+          return <div key={name} />;
+        }
+
         if (name === 'monitored') {
           return (
-            <TableRowCell
+            <RowCell
               key={name}
               className={classNames(
-                styles.monitored,
+                styles.cell,
                 isChild && groupingStyles.childMonitored,
                 isFirstChild && groupingStyles.firstChildMonitored,
                 isLastChild && groupingStyles.lastChildMonitored,
@@ -163,18 +176,16 @@ function WorkRow({
                   onPress={onExpandPress}
                 />
               ) : null}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'number') {
           return (
-            <TableRowCell
+            <RowCell
               key={name}
               className={classNames(
-                ordering === 'sequential'
-                  ? styles.chapterNumberSequential
-                  : styles.chapterNumber,
+                styles.number,
                 isChild && groupingStyles.child
               )}
             >
@@ -187,7 +198,7 @@ function WorkRow({
                 ordering={ordering}
               />
               {numberAction}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
@@ -203,7 +214,7 @@ function WorkRow({
           );
 
           return (
-            <TableRowCell key={name} className={styles.title}>
+            <RowCell key={name} className={styles.nowrap}>
               {seriesType === 'magazine' && linkedSeries.length ? (
                 <LinkedSeriesTitle linkedSeries={linkedSeries}>
                   {chapterTitleLink}
@@ -211,35 +222,48 @@ function WorkRow({
               ) : (
                 chapterTitleLink
               )}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'path') {
-          return <TableRowCell key={name}>{workFile?.path}</TableRowCell>;
+          return (
+            <RowCell key={name} className={styles.cell}>
+              {workFile?.path}
+            </RowCell>
+          );
         }
 
         if (name === 'relativePath') {
           return (
-            <TableRowCell key={name}>{workFile?.relativePath}</TableRowCell>
+            <RowCell key={name} className={styles.cell}>
+              {workFile?.relativePath}
+            </RowCell>
           );
         }
 
         if (name === 'releaseDateUtc') {
-          return <RelativeDateCell key={name} date={releaseDateUtc} />;
+          return (
+            <RelativeDateCell
+              key={name}
+              className={styles.cell}
+              date={releaseDateUtc}
+              component={RowCell}
+            />
+          );
         }
 
         if (name === 'customFormats') {
           return (
-            <TableRowCell key={name}>
+            <RowCell key={name} className={styles.cell}>
               <ChapterFormats formats={customFormats} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'customFormatScore') {
           return (
-            <TableRowCell key={name} className={styles.customFormatScore}>
+            <RowCell key={name} className={styles.cell}>
               <Tooltip
                 anchor={formatCustomFormatScore(
                   customFormatScore,
@@ -248,61 +272,61 @@ function WorkRow({
                 tooltip={<ChapterFormats formats={customFormats} />}
                 position="left"
               />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'languages') {
           return (
-            <TableRowCell key={name} className={styles.languages}>
+            <RowCell key={name} className={styles.cell}>
               <WorkFileLanguages workFileIds={workFileIds} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'pageCount') {
           return (
-            <TableRowCell key={name} className={styles.pageCount}>
+            <RowCell key={name} className={styles.cell}>
               <MediaInfo type="pageCount" workFileId={workFileId} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'image') {
           return (
-            <TableRowCell key={name} className={styles.image}>
+            <RowCell key={name} className={styles.cell}>
               <MediaInfo type="image" workFileId={workFileId} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'readingDirection') {
           return (
-            <TableRowCell key={name} className={styles.readingDirection}>
+            <RowCell key={name} className={styles.cell}>
               <MediaInfo type="readingDirection" workFileId={workFileId} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'size') {
           return (
-            <TableRowCell key={name} className={styles.size}>
+            <RowCell key={name} className={styles.cell}>
               {!!workFile?.size && formatBytes(workFile?.size)}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'releaseGroup') {
           return (
-            <TableRowCell key={name} className={styles.releaseGroup}>
+            <RowCell key={name} className={styles.cell}>
               {workFile?.releaseGroup}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'indexerFlags') {
           return (
-            <TableRowCell key={name} className={styles.indexerFlags}>
+            <RowCell key={name} className={styles.cell}>
               {workFile?.indexerFlags ? (
                 <Popover
                   anchor={<Icon name={icons.FLAG} kind="default" />}
@@ -311,15 +335,15 @@ function WorkRow({
                   position="left"
                 />
               ) : null}
-            </TableRowCell>
+            </RowCell>
           );
         }
 
         if (name === 'status') {
           return (
-            <TableRowCell key={name} className={styles.status}>
+            <RowCell key={name} className={styles.status}>
               <WorkStatus workId={id} workFileIds={workFileIds} />
-            </TableRowCell>
+            </RowCell>
           );
         }
 
@@ -327,6 +351,8 @@ function WorkRow({
           return (
             <ChapterSearchCell
               key={name}
+              className={styles.nowrap}
+              component={RowCell}
               workId={id}
               workEntity="works"
               seriesId={seriesId}
@@ -344,8 +370,8 @@ function WorkRow({
 
         return null;
       })}
-    </TableRow>
+    </VirtualTableRow>
   );
 }
 
-export default WorkRow;
+export default memo(WorkRow);
