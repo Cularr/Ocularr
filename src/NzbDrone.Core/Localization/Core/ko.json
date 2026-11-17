@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "가져오기 전에 루트 폴더에 다운로드한 파일만큼 여유 공간이 있는지 확인하지 않습니다. {appName}가 여유 공간을 감지하지 못할 때 유용합니다",
     "SkipRedownload": "다시 다운로드 건너뛰기",
     "SkipRedownloadHelpText": "{appName}가 이 항목의 대체 릴리스를 다운로드하지 않게 합니다",
+    "SkipToMainContent": "본문으로 건너뛰기",
     "Small": "작게",
     "SmartReplace": "스마트 바꾸기",
     "SmartReplaceHint": "이름에 따라 대시 또는 공백+대시",

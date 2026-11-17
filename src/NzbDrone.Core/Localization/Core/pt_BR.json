@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "Ignorar a verificação de espaço livre na pasta raiz para os arquivos baixados antes de importar; útil quando o {appName} não consegue detectar o espaço livre",
     "SkipRedownload": "Ignorar novo download",
     "SkipRedownloadHelpText": "Impede que o {appName} tente baixar um lançamento alternativo para este item",
+    "SkipToMainContent": "Pular para o conteúdo principal",
     "Small": "Pequeno",
     "SmartReplace": "Substituição inteligente",
     "SmartReplaceHint": "Traço ou Espaço e Traço, dependendo do nome",

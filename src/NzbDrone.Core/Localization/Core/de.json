@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "Vor dem Importieren nicht prüfen, ob im Stammordner genügend freier Speicherplatz für die heruntergeladenen Dateien vorhanden ist; nützlich, wenn {appName} den freien Speicherplatz nicht ermitteln kann",
     "SkipRedownload": "Neu-Download überspringen",
     "SkipRedownloadHelpText": "Verhindert, dass {appName} ein alternatives Release für dieses Element herunterlädt",
+    "SkipToMainContent": "Zum Hauptinhalt springen",
     "Small": "Klein",
     "SmartReplace": "Intelligentes Ersetzen",
     "SmartReplaceHint": "Bindestrich oder Leerzeichen und Bindestrich, je nach Name",

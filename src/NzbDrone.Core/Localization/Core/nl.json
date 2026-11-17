@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "Vrije-schijfruimtecontrole van de hoofdmap overslaan voor de gedownloade bestanden vóór het importeren, handig wanneer {appName} de vrije schijfruimte niet kan detecteren",
     "SkipRedownload": "Opnieuw downloaden overslaan",
     "SkipRedownloadHelpText": "Voorkomt dat {appName} probeert een alternatieve release te downloaden voor dit item",
+    "SkipToMainContent": "Naar de hoofdinhoud gaan",
     "Small": "Klein",
     "SmartReplace": "Slim vervangen",
     "SmartReplaceHint": "Koppelteken of spatie-koppelteken afhankelijk van de naam",

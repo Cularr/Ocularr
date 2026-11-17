@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "インポート前に、ダウンロード済みファイルに対してルートフォルダーの空き容量が十分かどうかの確認を省略します。{appName}が空き容量を検出できない場合に便利です。",
     "SkipRedownload": "再ダウンロードを省略",
     "SkipRedownloadHelpText": "この項目の代替リリースを{appName}がダウンロードしようとするのを防ぎます",
+    "SkipToMainContent": "メインコンテンツへスキップ",
     "Small": "小",
     "SmartReplace": "スマート置換",
     "SmartReplaceHint": "名前に応じてダッシュまたはスペースとダッシュ",

@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "Ignorer la vérification de l’espace libre disponible dans le dossier racine pour les fichiers téléchargés avant leur importation, utile lorsque {appName} est incapable de détecter l’espace libre",
     "SkipRedownload": "Ignorer le nouveau téléchargement",
     "SkipRedownloadHelpText": "Empêche {appName} d'essayer de télécharger une autre release pour cet élément",
+    "SkipToMainContent": "Aller au contenu principal",
     "Small": "Petit",
     "SmartReplace": "Remplacement intelligent",
     "SmartReplaceHint": "Tiret ou espace suivi d'un tiret selon le nom",

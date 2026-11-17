@@ -2388,6 +2388,7 @@
     "SkipFreeSpaceCheckWhenImportingHelpText": "Non verificare se la cartella radice dispone di spazio libero sufficiente per i file scaricati prima dell'importazione; utile quando {appName} non riesce a rilevare lo spazio libero",
     "SkipRedownload": "Non Riscaricare",
     "SkipRedownloadHelpText": "{appName} non proverà a scaricare una release alternativa per questo elemento",
+    "SkipToMainContent": "Vai al Contenuto Principale",
     "Small": "Piccolo",
     "SmartReplace": "Sostituzione Intelligente",
     "SmartReplaceHint": "Trattino oppure spazio e trattino, a seconda del nome",
