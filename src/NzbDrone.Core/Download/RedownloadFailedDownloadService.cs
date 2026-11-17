@@ -60,25 +60,36 @@ namespace NzbDrone.Core.Download
             }
 
             var seriesWorks = _workService.GetSeriesWorks(message.SeriesId);
-            var volume = seriesWorks.GetEditionVolume(seriesWorks.Works.Single(w => w.Id == message.WorkIds.First()));
-            var chaptersInVolume = volume != null ? seriesWorks.GetEditionChapters(volume) : new List<Work>();
+            var failedWorks = message.WorkIds.Select(id => seriesWorks.Works.SingleOrDefault(w => w.Id == id)).Where(w => w != null);
+            var remainingWorkIds = new List<int>();
 
-            if (volume != null && message.WorkIds.Count == chaptersInVolume.Count)
+            foreach (var group in failedWorks.GroupBy(seriesWorks.GetEditionVolume))
             {
-                _logger.Debug("Failed download was entire volume, searching again");
+                var volume = group.Key;
+                var chaptersInVolume = volume != null ? seriesWorks.GetEditionChapters(volume) : new List<Work>();
 
-                _commandQueueManager.Push(new VolumeSearchCommand
+                if (volume != null && (group.Contains(volume) || (chaptersInVolume.Any() && chaptersInVolume.All(group.Contains))))
                 {
-                    SeriesId = message.SeriesId,
-                    VolumeWorkId = volume.Id
-                });
+                    _logger.Debug("Failed download contains entire volume {0}, searching again", volume);
 
-                return;
+                    _commandQueueManager.Push(new VolumeSearchCommand
+                    {
+                        SeriesId = message.SeriesId,
+                        VolumeWorkId = volume.Id
+                    });
+
+                    continue;
+                }
+
+                remainingWorkIds.AddRange(group.Select(w => w.Id));
             }
 
-            _logger.Debug("Failed download contains multiple chapters, probably a double chapter, searching again");
+            if (remainingWorkIds.Any())
+            {
+                _logger.Debug("Failed download contains multiple chapters, probably a double chapter, searching again");
 
-            _commandQueueManager.Push(new ChapterSearchCommand(message.WorkIds) { SeriesId = message.SeriesId });
+                _commandQueueManager.Push(new ChapterSearchCommand(remainingWorkIds) { SeriesId = message.SeriesId });
+            }
         }
     }
 }
