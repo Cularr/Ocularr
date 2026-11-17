@@ -9,7 +9,7 @@ const ocularrLogo =
 function LoadingPage() {
   return (
     <div className={styles.page}>
-      <img className={styles.logoFull} src={ocularrLogo} />
+      <img alt="" className={styles.logoFull} src={ocularrLogo} />
       <LoadingMessage />
       <LoadingIndicator />
     </div>
