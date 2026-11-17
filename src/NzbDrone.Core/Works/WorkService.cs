@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Works
         SeriesWorks GetSharedSeriesWorks(int seriesId);
         SeriesWorks GetSharedSeriesWorks(int seriesId, IEnumerable<Work> works);
         SeriesWorks GetSharedSeriesWorks(RemoteWork subject);
+        IEnumerable<WorkLink> GetWorkLinks(IEnumerable<int> workIds);
         List<WorkCollection> GetCollections(List<int> seriesIds);
         List<WorkCollectionMember> GetCollectionMembers(List<int> seriesIds);
         List<Work> FindWorks(int seriesId, WorkKind kind, decimal number);
@@ -184,6 +185,11 @@ namespace NzbDrone.Core.Works
         public SeriesWorks GetSharedSeriesWorks(RemoteWork subject)
         {
             return subject.SharedSeriesWorks ??= GetSharedSeriesWorks(subject.Series.Id, subject.Works);
+        }
+
+        public IEnumerable<WorkLink> GetWorkLinks(IEnumerable<int> workIds)
+        {
+            return _linkRepository.GetByWorkIds(workIds.ToList());
         }
 
         public List<WorkCollection> GetCollections(List<int> seriesIds)

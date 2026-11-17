@@ -30,6 +30,7 @@ namespace Ocularr.Api.V1.Works
         public List<int> WorkFileIds { get; set; } = [];
         public List<WorkFileResource>? WorkFiles { get; set; }
         public List<int> ParentWorkIds { get; set; } = [];
+        public List<LinkedSeriesResource> LinkedSeries { get; set; } = [];
         public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
         public SeriesResource? Series { get; set; }
@@ -43,6 +44,13 @@ namespace Ocularr.Api.V1.Works
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [SwaggerIgnore]
         public bool Grabbed { get; set; }
+    }
+
+    public class LinkedSeriesResource
+    {
+        public int SeriesId { get; set; }
+        public string? Title { get; set; }
+        public string? TitleSlug { get; set; }
     }
 
     public static class WorkResourceMapper

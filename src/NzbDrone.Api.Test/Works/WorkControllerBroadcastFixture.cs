@@ -40,6 +40,10 @@ namespace NzbDrone.Api.Test.Works
                   .Returns(new SeriesWorks());
 
             Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorkLinks(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<WorkLink> { new() { WorkId = 809, SeriesId = 1 }, new() { WorkId = 809, SeriesId = 2 } });
+
+            Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWork(809))
                   .Returns(GivenWork(1, WorkFileState.Direct));
 
