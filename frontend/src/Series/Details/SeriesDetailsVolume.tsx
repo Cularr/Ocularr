@@ -1,4 +1,5 @@
 import React, {
+  RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -19,12 +20,17 @@ import MenuButton from 'Components/Menu/MenuButton';
 import MenuContent from 'Components/Menu/MenuContent';
 import MenuItem from 'Components/Menu/MenuItem';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
+import Scroller from 'Components/Scroller/Scroller';
 import SpinnerIcon from 'Components/SpinnerIcon';
-import Table from 'Components/Table/Table';
-import TableBody from 'Components/Table/TableBody';
 import Popover from 'Components/Tooltip/Popover';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import { align, icons, tooltipPositions } from 'Helpers/Props';
+import useVirtualRows from 'Helpers/Hooks/useVirtualRows';
+import {
+  align,
+  icons,
+  scrollDirections,
+  tooltipPositions,
+} from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageWorksOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
@@ -40,8 +46,9 @@ import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
+import { getChildWorksByParentId } from 'Work/getChildWorks';
 import useWork, { getQueryKey, useToggleWorksMonitored } from 'Work/useWork';
-import { useSortedWorks } from 'Work/useWorks';
+import useWorks, { useSortedWorks } from 'Work/useWorks';
 import Work from 'Work/Work';
 import WorkDetailsModal from 'Work/WorkDetailsModal';
 import WorkDetailsTab from 'Work/WorkDetailsTab';
@@ -51,10 +58,15 @@ import {
   useWorkOptions,
 } from 'Work/workOptionsStore';
 import { getWorkTerm } from 'Work/workTerms';
+import useWorkTableLayout from './useWorkTableLayout';
 import VolumeInfo from './VolumeInfo';
 import VolumeProgressLabel from './VolumeProgressLabel';
 import WorkRowGroup from './WorkRowGroup';
+import WorkTableHeader from './WorkTableHeader';
+import WorkTableSizer from './WorkTableSizer';
 import styles from './SeriesDetailsVolume.module.css';
+
+const WORK_ROW_HEIGHT = 45.15;
 
 function getVolumeStatistics(works: Work[]) {
   let chapterCount = 0;
@@ -150,8 +162,11 @@ interface SeriesDetailsVolumeProps {
   statistics?: Statistics;
   title?: string;
   isExpanded?: boolean;
+  scrollerRef: RefObject<HTMLElement>;
   onExpandPress: (volumeNumber: number, isExpanded: boolean) => void;
 }
+
+const DEFAULT_CHILD_WORKS: Work[] = [];
 
 function SeriesDetailsVolume({
   seriesId,
@@ -164,6 +179,7 @@ function SeriesDetailsVolume({
   statistics = {} as Statistics,
   title,
   isExpanded,
+  scrollerRef,
   onExpandPress,
 }: SeriesDetailsVolumeProps) {
   const executeCommand = useExecuteCommand();
@@ -175,6 +191,36 @@ function SeriesDetailsVolume({
     title: seriesTitle,
   } = useSingleSeries(seriesId)!;
   const items = useSortedWorks(works, ordering);
+  const { data: seriesWorks } = useWorks({ seriesId }, { isShared: false });
+  const childWorksByParentId = useMemo(
+    () => getChildWorksByParentId(seriesWorks.filter((work) => work.inEdition)),
+    [seriesWorks]
+  );
+  const [expandedWorkIds, setExpandedWorkIds] = useState<Set<number>>(
+    () => new Set()
+  );
+  const groupRowCounts = useMemo(
+    () =>
+      items.map((item) =>
+        expandedWorkIds.has(item.id)
+          ? 1 + (childWorksByParentId.get(item.id)?.length ?? 0)
+          : 1
+      ),
+    [items, childWorksByParentId, expandedWorkIds]
+  );
+  const {
+    topSpacerRef,
+    isVirtual,
+    startGroup,
+    endGroup,
+    topSpacerHeight,
+    bottomSpacerHeight,
+  } = useVirtualRows(
+    groupRowCounts,
+    WORK_ROW_HEIGHT,
+    scrollerRef,
+    !!isExpanded
+  );
   const volumeWork = useWork(volumeWorkId, 'works') as Work | undefined;
   const queueWorks = useMemo(
     () => (works.length || !volumeWork ? works : [volumeWork]),
@@ -185,11 +231,13 @@ function SeriesDetailsVolume({
       ? volumeNumber
       : undefined;
   const hasScope = volumeWorkId != null || yearNumber != null;
-  const monitoredWorkIds = works
-    .filter((work) => work.monitored)
-    .map((work) => work.id);
+  const monitoredWorkIds = useMemo(
+    () => works.filter((work) => work.monitored).map((work) => work.id),
+    [works]
+  );
 
   const { columns, sortKey, sortDirection } = useWorkOptions();
+  const gridTemplateColumns = useWorkTableLayout(ordering, columns);
 
   const isSmallScreen = useAppDimension('isSmallScreen');
   const isSearching = useIsSearching(
@@ -207,9 +255,13 @@ function SeriesDetailsVolume({
     totalChapterCount,
     monitoredChapterCount,
     hasMonitoredWorks,
-  } = items.length
-    ? getVolumeStatistics(items)
-    : getStatisticsCounts(statistics);
+  } = useMemo(
+    () =>
+      items.length
+        ? getVolumeStatistics(items)
+        : getStatisticsCounts(statistics),
+    [items, statistics]
+  );
 
   const previousWorkFileCount = usePrevious(workFileCount);
 
@@ -229,6 +281,7 @@ function SeriesDetailsVolume({
     useToggleVolumeMonitored(seriesId);
 
   const lastToggledWork = useRef<number | null>(null);
+  const lastToggledChildWorks = useRef(new Map<number, number>());
   const hasSetInitalExpand = useRef(false);
 
   const kind = getWorkTerm(
@@ -296,6 +349,18 @@ function SeriesDetailsVolume({
   const handleExpandPress = useCallback(() => {
     onExpandPress(volumeNumber, !isExpanded);
   }, [volumeNumber, isExpanded, onExpandPress]);
+
+  const handleWorkExpandPress = useCallback((workId: number) => {
+    setExpandedWorkIds((current) => {
+      const next = new Set(current);
+
+      if (!next.delete(workId)) {
+        next.add(workId);
+      }
+
+      return next;
+    });
+  }, []);
 
   const handleMonitorWorkPress = useCallback(
     (workId: number, value: boolean, { shiftKey }: { shiftKey: boolean }) => {
@@ -676,29 +741,69 @@ function SeriesDetailsVolume({
         {isExpanded ? (
           <div className={styles.works}>
             {items.length ? (
-              <Table
-                columns={columns}
-                sortKey={sortKey}
-                sortDirection={sortDirection}
-                onSortPress={handleSortPress}
-                onTableOptionChange={handleTableOptionChange}
+              <Scroller
+                scrollDirection={scrollDirections.HORIZONTAL}
+                autoFocus={false}
               >
-                <TableBody>
-                  {items.map((item) => {
+                <div
+                  className={styles.table}
+                  role="table"
+                  style={{ gridTemplateColumns }}
+                >
+                  <WorkTableHeader
+                    columns={columns}
+                    sortKey={sortKey}
+                    sortDirection={sortDirection}
+                    onSortPress={handleSortPress}
+                    onTableOptionChange={handleTableOptionChange}
+                  />
+
+                  {isVirtual && endGroup > startGroup ? (
+                    <WorkTableSizer
+                      seriesId={seriesId}
+                      columns={columns}
+                      works={items}
+                      childWorksByParentId={childWorksByParentId}
+                      expandedWorkIds={expandedWorkIds}
+                      lastToggledChildWorks={lastToggledChildWorks}
+                      onExpandPress={handleWorkExpandPress}
+                      onMonitorWorkPress={handleMonitorWorkPress}
+                    />
+                  ) : null}
+
+                  {isVirtual ? (
+                    <div
+                      ref={topSpacerRef}
+                      style={{ height: topSpacerHeight }}
+                    />
+                  ) : null}
+
+                  {items.slice(startGroup, endGroup).map((item) => {
                     return (
                       <WorkRowGroup
                         key={item.id}
                         columns={columns}
                         {...item}
+                        childWorks={
+                          childWorksByParentId.get(item.id) ??
+                          DEFAULT_CHILD_WORKS
+                        }
+                        isExpanded={expandedWorkIds.has(item.id)}
                         isSaving={
                           isToggling && togglingWorkIds.includes(item.id)
                         }
+                        lastToggledChildWorks={lastToggledChildWorks}
+                        onExpandPress={handleWorkExpandPress}
                         onMonitorWorkPress={handleMonitorWorkPress}
                       />
                     );
                   })}
-                </TableBody>
-              </Table>
+
+                  {bottomSpacerHeight ? (
+                    <div style={{ height: bottomSpacerHeight }} />
+                  ) : null}
+                </div>
+              </Scroller>
             ) : (
               <div className={styles.noChapters}>
                 {translate('NoEpisodesInThisSeason', { kind })}

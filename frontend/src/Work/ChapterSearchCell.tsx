@@ -15,6 +15,8 @@ import WorkDetailsModal from './WorkDetailsModal';
 import styles from './ChapterSearchCell.module.css';
 
 interface ChapterSearchCellProps {
+  className?: string;
+  component?: React.ElementType;
   workId: number;
   workEntity: WorkEntity;
   seriesId: number;
@@ -28,6 +30,8 @@ interface ChapterSearchCellProps {
 }
 
 function ChapterSearchCell({
+  className = styles.workSearchCell,
+  component: Component = TableRowCell,
   workId,
   workEntity,
   seriesId,
@@ -73,7 +77,7 @@ function ChapterSearchCell({
   }, [workId, executeCommand]);
 
   return (
-    <TableRowCell className={styles.workSearchCell}>
+    <Component className={className}>
       {children}
 
       <SpinnerIconButton
@@ -101,7 +105,7 @@ function ChapterSearchCell({
         startInteractiveSearch={true}
         onModalClose={setDetailsModalClosed}
       />
-    </TableRowCell>
+    </Component>
   );
 }
 
