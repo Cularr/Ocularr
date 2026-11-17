@@ -21,8 +21,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _chapters = Builder<Work>.CreateListOfSize(2)
                                         .All()
+                                        .With(e => e.SeriesId = 1)
                                         .With(e => e.FileState = WorkFileState.Direct)
-                                        .With(e => e.WorkFiles = new List<WorkFile> { new WorkFile { Id = 1 } })
+                                        .With(e => e.WorkFiles = new List<WorkFile> { new WorkFile { Id = 1, SeriesId = 1 } })
                                         .BuildList();
 
             Mocker.GetMock<IWorkService>()
@@ -43,6 +44,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenChaptersInFile(_chapters);
 
             Subject.IsSatisfiedBy(new List<Work> { _chapters.First() }).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_ignore_files_with_more_chapters_stored_in_other_series()
+        {
+            GivenChaptersInFile(_chapters);
+
+            foreach (var chapter in _chapters)
+            {
+                chapter.WorkFiles.Value.Single().SeriesId = 2;
+            }
+
+            Subject.IsSatisfiedBy(new List<Work> { _chapters.First() }).Should().BeTrue();
         }
 
         [Test]

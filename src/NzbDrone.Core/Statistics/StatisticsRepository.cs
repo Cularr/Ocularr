@@ -18,7 +18,7 @@ public interface IStatisticsRepository
 public class StatisticsRepository : IStatisticsRepository
 {
     private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Series\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" JOIN \"WorkLinks\" ON \"WorkLinks\".\"WorkId\" = \"Works\".\"Id\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectWorkFileWorksTemplate = "SELECT /**select**/ FROM \"WorkFileWorks\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
@@ -281,7 +281,7 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Works"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate)) OR ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""ChapterCount"",
+            .Select($@"SUM(CASE WHEN (""WorkLinks"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate)) OR ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""ChapterCount"",
                          SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ""WorkFileCount""",
                 parameters)
             .Where(WorkAxisSql.Condition(_database.DatabaseType));
@@ -290,7 +290,7 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder CompletedSeriesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
         var builder = ChapterProgressBuilder(currentDate)
-            .GroupBy(@"""Works"".""SeriesId""");
+            .GroupBy(@"""WorkLinks"".""SeriesId""");
 
         if (seriesFilter != null)
         {
@@ -359,18 +359,18 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS TotalCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN 1 ELSE 0 END), 0) AS DownloadedCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate) THEN 1 ELSE 0 END), 0) AS MissingCount,
-                         COALESCE(SUM(CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""ReleaseDateUtc"" > @currentDate THEN 1 ELSE 0 END), 0) AS UnreleasedCount",
+            .Select($@"COUNT(DISTINCT ""Works"".""Id"") AS TotalCount,
+                         COUNT(DISTINCT CASE WHEN ""WorkLinks"".""Monitored"" = {trueIndicator} THEN ""Works"".""Id"" END) AS MonitoredCount,
+                         COUNT(DISTINCT CASE WHEN ""Works"".""FileState"" IN (1, 2) THEN ""Works"".""Id"" END) AS DownloadedCount,
+                         COUNT(DISTINCT CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""WorkLinks"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDateUtc"" IS NULL OR ""Works"".""ReleaseDateUtc"" <= @currentDate) THEN ""Works"".""Id"" END) AS MissingCount,
+                         COUNT(DISTINCT CASE WHEN ""Works"".""FileState"" NOT IN (1, 2) AND ""Works"".""ReleaseDateUtc"" > @currentDate THEN ""Works"".""Id"" END) AS UnreleasedCount",
                 parameters)
             .Join<Work, Series>((e, s) => e.SeriesId == s.Id)
-            .Where($@"""Works"".""Kind"" = @kind AND ""Works"".""InEdition"" = {trueIndicator}");
+            .Where($@"""Works"".""Kind"" = @kind AND ""WorkLinks"".""InEdition"" = {trueIndicator}");
 
         if (kind == WorkKind.Volume)
         {
-            builder.Where(@"""Works"".""VolumeNumber"" > 0");
+            builder.Where(@"""WorkLinks"".""VolumeNumber"" > 0");
         }
 
         if (seriesFilter != null)
@@ -428,7 +428,8 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<Work, Series>((w, s) => w.SeriesId == s.Id)
+            builder.Join<Work, WorkLink>((w, l) => w.Id == l.WorkId)
+                   .Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 

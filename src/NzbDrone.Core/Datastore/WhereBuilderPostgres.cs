@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Datastore
 
         protected override Expression VisitMemberAccess(MemberExpression expression)
         {
-            var tableName = expression?.Expression?.Type != null ? TableMapping.Mapper.TableNameMapping(expression.Expression.Type) : null;
+            var tableName = expression?.Expression?.Type != null ? TableMapping.Mapper.ColumnTableMapping(expression.Expression.Type, expression.Member.Name) : null;
             var gotValue = TryGetRightValue(expression, out var value);
 
             // Only use the SQL condition if the expression didn't resolve to an actual value

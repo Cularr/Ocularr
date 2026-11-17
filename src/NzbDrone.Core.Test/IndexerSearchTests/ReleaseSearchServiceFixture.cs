@@ -239,6 +239,24 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task volume_search_should_search_the_series_of_the_given_volume()
+        {
+            var volume = GivenWork(1, WorkKind.Volume, 3);
+            var searched = new Work { Id = volume.Id, SeriesId = 2, Kind = WorkKind.Volume, Number = 3 };
+
+            Mocker.GetMock<ISeriesService>()
+                .Setup(v => v.GetSeries(2))
+                .Returns(_series);
+
+            WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(searched, false, true, true, false);
+
+            Mocker.GetMock<ISeriesService>().Verify(v => v.GetSeries(2), Times.Once());
+            Mocker.GetMock<IWorkService>().Verify(v => v.GetWork(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public async Task volume_search_should_include_bound_chapters()
         {
             var volume = GivenWork(1, WorkKind.Volume, 3);
@@ -250,7 +268,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             var criteria = allCriteria.Single().As<VolumeSearchCriteria>();
             criteria.VolumeNumber.Should().Be(3);
@@ -269,7 +287,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, new List<Work> { second }, true, true, false);
+            await Subject.VolumeSearch(volume, new List<Work> { second }, true, true, false);
 
             var criteria = allCriteria.Single().As<VolumeSearchCriteria>();
             criteria.VolumeNumber.Should().Be(3);
@@ -289,7 +307,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, true, true, true, false);
+            await Subject.VolumeSearch(volume, true, true, true, false);
 
             allCriteria.Single().Works.Select(w => w.Id).Should().BeEquivalentTo(new[] { volume.Id, second.Id });
         }
@@ -302,7 +320,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, true, true, true, false);
+            await Subject.VolumeSearch(volume, true, true, true, false);
 
             allCriteria.Should().BeEmpty();
         }
@@ -377,7 +395,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, true, true, true, false);
+            await Subject.VolumeSearch(volume, true, true, true, false);
 
             allCriteria.Should().ContainSingle();
         }
@@ -414,7 +432,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SequentialVolumeSearchCriteria>().Single().VolumeNumber.Should().Be(3);
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(released);
@@ -434,7 +452,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, new List<Work> { released }, true, true, false);
+            await Subject.VolumeSearch(volume, new List<Work> { released }, true, true, false);
 
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(released);
         }
@@ -454,7 +472,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(undated);
         }
@@ -504,7 +522,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
         }
@@ -611,7 +629,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
             allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Bonus+Story");
@@ -629,7 +647,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<VolumeSearchCriteria>().Should().BeEmpty();
             allCriteria.OfType<SequentialVolumeSearchCriteria>().Should().BeEmpty();
@@ -645,7 +663,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<VolumeSearchCriteria>().Should().BeEmpty();
             allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Fanbook");
@@ -661,7 +679,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SingleChapterSearchCriteria>().Single().ChapterNumber.Should().Be(30);
         }
@@ -682,7 +700,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Special+Edition");
             allCriteria.OfType<SequentialChapterSearchCriteria>().Single().ChapterNumber.Should().Be(30);
@@ -828,7 +846,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 })
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SpecialChapterSearchCriteria>().Single().SinglePage.Should().BeTrue();
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
@@ -855,7 +873,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Callback<SpecialChapterSearchCriteria>(s => s.CompleteIndexerIds.TryAdd(1, true))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().BeEmpty();
             torrent.Verify(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()), Times.Never());
@@ -880,7 +898,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SpecialChapterSearchCriteria>().Should().ContainSingle();
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().HaveCount(2);
@@ -901,7 +919,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.VolumeSearch(volume.Id, false, true, true, false);
+            await Subject.VolumeSearch(volume, false, true, true, false);
 
             allCriteria.OfType<SpecialChapterSearchCriteria>().Should().BeEmpty();
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().ContainSingle();

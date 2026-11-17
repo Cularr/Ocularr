@@ -19,6 +19,7 @@ using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 using NzbDrone.SignalR;
 using Ocularr.Http;
 using Ocularr.Http.REST;
@@ -35,7 +36,8 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                             IHandle<SeriesDeletedEvent>,
                             IHandle<SeriesRenamedEvent>,
                             IHandle<SeriesBulkEditedEvent>,
-                            IHandle<MediaCoversUpdatedEvent>
+                            IHandle<MediaCoversUpdatedEvent>,
+                            IHandle<WorkFileStatesChangedEvent>
 {
     private readonly ISeriesService _seriesService;
     private readonly IAddSeriesService _addSeriesService;
@@ -235,7 +237,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                 return TypedResults.NotFound();
             }
 
-            _workService.SetWorkMonitored(volume.Id, volumeResource.Monitored);
+            _workService.SetWorkMonitored(volume.Id, volumeResource.Monitored, id);
             volume.Monitored = volumeResource.Monitored;
 
             BroadcastResourceChange(ModelAction.Updated, GetSeriesResource(series, false)!);
@@ -438,6 +440,15 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         if (message.Updated)
         {
             BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
+        }
+    }
+
+    [NonAction]
+    public void Handle(WorkFileStatesChangedEvent message)
+    {
+        foreach (var seriesId in message.SeriesIds)
+        {
+            BroadcastResourceChange(ModelAction.Updated, seriesId);
         }
     }
 }

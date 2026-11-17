@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
@@ -28,9 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ParsedWorkInfo = new ParsedWorkInfo()
             };
 
-            Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns(new WorkCoverage { BlockingFiles = new List<WorkFile> { new WorkFile { Id = 10 } } });
+            GivenCoverage(_ => new WorkCoverage { BlockingFiles = new List<WorkFile> { new WorkFile { Id = 10 } } });
         }
 
         [Test]

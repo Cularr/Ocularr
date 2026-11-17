@@ -57,7 +57,8 @@ namespace NzbDrone.Core.Works
                 }
             }
 
-            _workService.UpdateWorks(works);
+            _workService.SetMonitored(series.Id, works.Where(w => w.Monitored).Select(w => w.Id), true);
+            _workService.SetMonitored(series.Id, works.Where(w => !w.Monitored).Select(w => w.Id), false);
             _seriesService.UpdateSeries(series, false);
         }
 

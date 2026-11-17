@@ -115,12 +115,13 @@ namespace NzbDrone.Core.Extras.Files
 
                 foreach (var extra in _repository.GetFilesByWorkFile(workFile.Id))
                 {
-                    var path = Path.Combine(series.Path, extra.RelativePath);
+                    var extraSeries = extra.SeriesId == series.Id ? series : _seriesService.GetSeries(extra.SeriesId);
+                    var path = Path.Combine(extraSeries.Path, extra.RelativePath);
 
                     if (_diskProvider.FileExists(path))
                     {
                         // Send to the recycling bin so they can be recovered if necessary
-                        var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
+                        var subfolder = _diskProvider.GetParentFolder(extraSeries.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
                         _recycleBinProvider.DeleteFile(path, subfolder);
                     }
                 }

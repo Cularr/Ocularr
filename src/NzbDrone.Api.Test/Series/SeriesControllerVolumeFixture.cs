@@ -71,8 +71,8 @@ namespace NzbDrone.Api.Test.Series
         {
             Subject.UpdateVolumeMonitored(1, new VolumeResource { WorkId = 40, VolumeNumber = 1, Monitored = true });
 
-            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(40, true), Times.Once());
-            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(It.Is<int>(id => id != 40), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(40, true, 1), Times.Once());
+            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(It.Is<int>(id => id != 40), It.IsAny<bool>(), It.IsAny<int?>()), Times.Never());
         }
 
         [Test]
@@ -80,7 +80,7 @@ namespace NzbDrone.Api.Test.Series
         {
             Subject.UpdateVolumeMonitored(1, new VolumeResource { VolumeNumber = 1, Monitored = true }).Result.Should().BeOfType<NotFound>();
 
-            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int?>()), Times.Never());
         }
     }
 }

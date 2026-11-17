@@ -99,15 +99,103 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial2.Id });
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Setup(s => s.VolumeSearch(It.IsAny<Work>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             SearchMissing();
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                .Verify(v => v.VolumeSearch(It.IsAny<Work>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        private Work GivenIssueWithChapters(bool issueMonitored)
+        {
+            _series.SeriesType = SeriesType.Magazine;
+            var issue = GivenWork(100, WorkKind.Magazine);
+            issue.Monitored = issueMonitored;
+
+            foreach (var id in new[] { 1, 2, 3 })
+            {
+                GivenWork(id, WorkKind.Chapter);
+                _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = issue.Id, ChildWorkId = id });
+            }
+
+            return issue;
+        }
+
+        [Test]
+        public void should_search_magazine_issue_once_for_its_chapters()
+        {
+            var issue = GivenIssueWithChapters(true);
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(issue, true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.Is<Work>(w => w.Kind == WorkKind.Chapter), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_search_issue_for_chapter_of_unmonitored_issue()
+        {
+            var issue = GivenIssueWithChapters(false);
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(issue, true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.Is<Work>(w => w.Kind == WorkKind.Chapter), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_search_magazine_issue_that_is_queued()
+        {
+            var issue = GivenIssueWithChapters(true);
+
+            Mocker.GetMock<IQueueService>()
+                  .Setup(s => s.GetQueue())
+                  .Returns(new List<Queue.Queue> { new() { Works = new List<Work> { issue } } });
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_search_magazine_issue_of_the_selected_edition()
+        {
+            var excluded = GivenIssueWithChapters(false);
+            excluded.InEdition = false;
+            var selected = GivenWork(101, WorkKind.Magazine);
+            selected.Monitored = false;
+            _seriesWorks.Bindings.AddRange(new[] { 1, 2, 3 }.Select(id => new WorkBinding { ParentWorkId = 101, ChildWorkId = id }));
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(selected, true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(excluded, It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_search_magazine_issues_of_a_chapter_split_across_them()
+        {
+            _series.SeriesType = SeriesType.Magazine;
+            var chapter = GivenWork(1, WorkKind.Chapter);
+            var issues = new[] { GivenWork(100, WorkKind.Magazine), GivenWork(101, WorkKind.Magazine) };
+
+            for (var i = 0; i < 2; i++)
+            {
+                issues[i].Monitored = false;
+                GivenWork(11 + i, WorkKind.PartialChapter);
+                _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = 11 + i });
+                _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = issues[i].Id, ChildWorkId = 11 + i });
+            }
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(issues[0], true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(issues[1], true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(chapter, It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -131,6 +219,38 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.WorkSearch(chapter, true, false), Times.Once());
+        }
+
+        [Test]
+        public void should_search_shared_missing_chapter_once_outside_magazine()
+        {
+            var magazine = new Series { Id = 2, Title = "Magazine", SeriesType = SeriesType.Magazine };
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(magazine.Id))
+                  .Returns(magazine);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(magazine.Id))
+                  .Returns(new SeriesWorks());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.WorksWithoutFiles(It.IsAny<PagingSpec<Work>>(), true, It.IsAny<HashSet<int>>()))
+                  .Returns(new PagingSpec<Work>
+                  {
+                      Records = new List<Work>
+                      {
+                          new Work { Id = 809, SeriesId = magazine.Id, Kind = WorkKind.Chapter, Monitored = true },
+                          new Work { Id = 809, SeriesId = _series.Id, Kind = WorkKind.Chapter, Monitored = true }
+                      }
+                  });
+
+            Subject.Execute(new MissingChapterSearchCommand { Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.WorkSearch(It.Is<Work>(w => w.SeriesId == _series.Id), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -213,6 +333,21 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var work = new Work { Monitored = true, Kind = kind, Series = new Series { Monitored = true, Ordering = ordering } };
 
             return spec.FilterExpressions.All(f => f.Compile()(work));
+        }
+
+        [Test]
+        public void should_search_works_in_the_series_the_search_was_queued_for()
+        {
+            var work = new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Chapter };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(_series.Id, It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work> { work });
+
+            Subject.Execute(new ChapterSearchCommand(new List<int> { 10 }) { SeriesId = _series.Id });
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(work, It.IsAny<bool>(), false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
     }
 }

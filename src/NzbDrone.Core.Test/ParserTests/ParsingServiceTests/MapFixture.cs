@@ -431,5 +431,19 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedWorkInfo, _series.Id, _chapters.Select(c => c.Id)).SeriesWorks.Should().BeSameAs(seriesWorks);
         }
+
+        [Test]
+        public void should_take_known_works_from_the_series_they_were_grabbed_in()
+        {
+            var shared = new Work { Id = _chapters.First().Id, SeriesId = _series.Id, VolumeNumber = 2016 };
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(_series.Id, It.Is<IEnumerable<int>>(ids => ids.Single() == shared.Id)))
+                  .Returns(new List<Work> { shared });
+
+            Subject.Map(_parsedWorkInfo, _series.Id, new[] { shared.Id }).Works.Should().Equal(shared);
+
+            Mocker.GetMock<IWorkService>().Verify(v => v.GetWorks(It.IsAny<IEnumerable<int>>()), Times.Never());
+        }
     }
 }

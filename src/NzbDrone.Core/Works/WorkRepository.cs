@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
+using System.Linq.Expressions;
+using Dapper;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
@@ -12,43 +16,202 @@ namespace NzbDrone.Core.Works
     public interface IWorkRepository : IBasicRepository<Work>
     {
         List<Work> GetBySeriesId(int seriesId);
-        List<Work> GetBySeriesIds(List<int> seriesIds);
+        List<Work> GetBySeriesIds(List<int> seriesIds, List<int> workIds = null);
+        List<Work> GetBySeriesId(int seriesId, IEnumerable<int> workIds);
         List<Work> GetByWorkFileId(int workFileId);
+        List<Work> FindByForeignWorkIds(IEnumerable<Guid> foreignWorkIds);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
-        void SetMonitored(IEnumerable<int> ids, bool monitored);
+        void SetMonitored(int seriesId, IEnumerable<int> ids, bool monitored);
+        void InsertLinks(IEnumerable<Work> works);
         void DeleteBySeriesId(int seriesId);
     }
 
     public class WorkRepository : BasicRepository<Work>, IWorkRepository
     {
+        private static readonly string[] LinkColumns = TableMapping.Mapper.ColumnTableMap
+            .Where(c => c.Key.Entity == typeof(Work) && c.Value == "WorkLinks" && c.Key.Member != nameof(Work.SeriesId))
+            .Select(c => c.Key.Member)
+            .ToArray();
+
         public WorkRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
+        protected override SqlBuilder Builder() => base.Builder()
+            .Join($"\"WorkLinks\" ON \"WorkLinks\".\"Id\" = ({WorkOwner.FirstLinkSql()})");
+
+        private SqlBuilder SeriesBuilder() => base.Builder().Join<Work, WorkLink>((w, l) => w.Id == l.WorkId);
+
+        protected override List<Work> Query(SqlBuilder builder) => _database.QueryJoined<Work, WorkLink>(builder, WorkLink.Apply).ToList();
+
         protected override IEnumerable<Work> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<Work, Series>(builder, (work, series) =>
+            _database.QueryJoined<Work, WorkLink, Series>(builder, (work, link, series) =>
             {
+                WorkLink.Apply(work, link);
                 work.Series = series;
                 return work;
             });
 
         public List<Work> GetBySeriesId(int seriesId)
         {
-            return Query(x => x.SeriesId == seriesId);
+            return Query(SeriesBuilder().Where<WorkLink>(l => l.SeriesId == seriesId));
         }
 
-        public List<Work> GetBySeriesIds(List<int> seriesIds)
+        public List<Work> GetBySeriesId(int seriesId, IEnumerable<int> workIds)
         {
-            return Query(x => seriesIds.Contains(x.SeriesId));
+            var ids = workIds.Distinct().ToList();
+
+            if (!ids.Any())
+            {
+                return new List<Work>();
+            }
+
+            var result = Query(SeriesBuilder().Where<WorkLink>(l => l.SeriesId == seriesId).Where<Work>(w => ids.Contains(w.Id)));
+
+            if (result.Count != ids.Count)
+            {
+                throw new ApplicationException($"Expected query to return {ids.Count} rows but returned {result.Count}");
+            }
+
+            return result;
+        }
+
+        public List<Work> GetBySeriesIds(List<int> seriesIds, List<int> workIds = null)
+        {
+            var builder = SeriesBuilder().Where<WorkLink>(l => seriesIds.Contains(l.SeriesId));
+
+            return Query(workIds == null ? builder : builder.Where<Work>(w => workIds.Contains(w.Id)));
+        }
+
+        public List<Work> FindByForeignWorkIds(IEnumerable<Guid> foreignWorkIds)
+        {
+            var filter = _database.DatabaseType == DatabaseType.PostgreSQL ? "= ANY(@ids)" : "IN @ids";
+
+            using (var conn = _database.OpenConnection())
+            {
+                return foreignWorkIds.Select(id => id.ToString())
+                                     .Chunk(900)
+                                     .SelectMany(ids => conn.Query<Work>($"SELECT * FROM \"Works\" WHERE \"ForeignWorkId\" {filter}", new { ids }))
+                                     .ToList();
+            }
+        }
+
+        public new Work Insert(Work model)
+        {
+            InsertMany(new[] { model });
+            ModelCreated(model);
+
+            return model;
+        }
+
+        public new void InsertMany(IList<Work> models)
+        {
+            if (models.Any(x => x.Id != 0))
+            {
+                throw new InvalidOperationException("Can't insert model with existing ID != 0");
+            }
+
+            using (var conn = _database.OpenConnection())
+            using (var transaction = conn.BeginTransaction(IsolationLevel.ReadCommitted))
+            {
+                foreach (var model in models)
+                {
+                    Insert(conn, transaction, model);
+                }
+
+                InsertLinks(conn, transaction, models);
+
+                transaction.Commit();
+            }
+        }
+
+        public new Work Update(Work model)
+        {
+            base.Update(model);
+            UpdateLinks(new[] { model }, LinkColumns);
+
+            return model;
+        }
+
+        public new void UpdateMany(IList<Work> models)
+        {
+            base.UpdateMany(models);
+            UpdateLinks(models, LinkColumns);
+        }
+
+        public new void SetFields(Work model, params Expression<Func<Work, object>>[] properties)
+        {
+            SetFields(new[] { model }, properties);
+        }
+
+        public new void SetFields(IList<Work> models, params Expression<Func<Work, object>>[] properties)
+        {
+            var linkFields = properties.Where(IsLinkField).ToArray();
+            var workFields = properties.Except(linkFields).ToArray();
+
+            if (workFields.Any())
+            {
+                base.SetFields(models, workFields);
+            }
+
+            if (linkFields.Any())
+            {
+                UpdateLinks(models, linkFields.Select(p => p.GetMemberName().Name).ToArray());
+            }
+        }
+
+        public new void Delete(Work model)
+        {
+            DeleteMany(new List<Work> { model });
+        }
+
+        public new void DeleteMany(List<Work> models)
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                conn.Execute("DELETE FROM \"WorkLinks\" WHERE \"SeriesId\" = @SeriesId AND \"WorkId\" = @Id", models);
+            }
+
+            DeleteUnlinked();
+        }
+
+        public void InsertLinks(IEnumerable<Work> works)
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                InsertLinks(conn, null, works);
+            }
+        }
+
+        private static void InsertLinks(IDbConnection conn, IDbTransaction transaction, IEnumerable<Work> works)
+        {
+            var links = works.Select(w => new WorkLink
+            {
+                SeriesId = w.SeriesId,
+                WorkId = w.Id,
+                Monitored = w.Monitored,
+                VolumeNumber = w.VolumeNumber,
+                AbsoluteNumber = w.AbsoluteNumber,
+                InEdition = w.InEdition,
+                LastSearchTime = w.LastSearchTime,
+                Added = w.Added == default ? DateTime.UtcNow : w.Added
+            }).ToList();
+
+            var sql = @"INSERT INTO ""WorkLinks"" (""SeriesId"", ""WorkId"", ""Monitored"", ""VolumeNumber"", ""AbsoluteNumber"", ""InEdition"", ""LastSearchTime"", ""Added"")
+                        VALUES (@SeriesId, @WorkId, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @LastSearchTime, @Added)";
+
+            conn.Execute(sql, links, transaction);
         }
 
         public List<Work> GetByWorkFileId(int workFileId)
         {
-            return Query(Builder().Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
-                                  .Where<WorkFileWork>(l => l.WorkFileId == workFileId));
+            return Query(base.Builder().Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
+                                       .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
+                                       .LeftJoin("\"WorkLinks\" ON \"WorkLinks\".\"WorkId\" = \"Works\".\"Id\" AND \"WorkLinks\".\"SeriesId\" = \"WorkFiles\".\"SeriesId\"")
+                                       .Where<WorkFileWork>(l => l.WorkFileId == workFileId));
         }
 
         public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
@@ -56,7 +219,7 @@ namespace NzbDrone.Core.Works
             var currentTime = DateTime.UtcNow;
 
             pagingSpec.Records = GetPagedRecords(WorksWithoutFilesBuilder(currentTime, includeSpecials, seriesTags), pagingSpec, PagedQuery);
-            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWithoutFilesBuilder(currentTime, includeSpecials, seriesTags).SelectCountDistinct<Work>(x => x.Id), pagingSpec);
+            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWithoutFilesBuilder(currentTime, includeSpecials, seriesTags).SelectCountDistinct<WorkLink>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
@@ -76,7 +239,7 @@ namespace NzbDrone.Core.Works
 
         public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
-            var builder = Builder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
+            var builder = SeriesBuilder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
                 .Where<Work>(w => w.InEdition == true);
 
             if (!includeSpecials)
@@ -91,23 +254,56 @@ namespace NzbDrone.Core.Works
                     .Where<Series>(s => s.Monitored == true);
             }
 
-            return Query(builder).Where(w => w.HasExactReleaseDate).ToList();
+            return Query(builder).Where(w => w.HasExactReleaseDate).DistinctBy(w => w.Id).ToList();
         }
 
-        public void SetMonitored(IEnumerable<int> ids, bool monitored)
+        public void SetMonitored(int seriesId, IEnumerable<int> ids, bool monitored)
         {
-            var works = ids.Select(x => new Work { Id = x, Monitored = monitored }).ToList();
-            SetFields(works, w => w.Monitored);
+            var works = ids.Select(x => new Work { Id = x, SeriesId = seriesId, Monitored = monitored }).ToList();
+            UpdateLinks(works, new[] { nameof(Work.Monitored) });
         }
 
         public void DeleteBySeriesId(int seriesId)
         {
-            Delete(x => x.SeriesId == seriesId);
+            using (var conn = _database.OpenConnection())
+            {
+                conn.Execute("DELETE FROM \"WorkLinks\" WHERE \"SeriesId\" = @seriesId", new { seriesId });
+            }
+
+            DeleteUnlinked();
+        }
+
+        private static bool IsLinkField(Expression<Func<Work, object>> property)
+        {
+            return TableMapping.Mapper.ColumnTableMapping(typeof(Work), property.GetMemberName().Name) == "WorkLinks";
+        }
+
+        private void UpdateLinks(IList<Work> works, string[] columns)
+        {
+            if (works.Empty() || columns.Empty())
+            {
+                return;
+            }
+
+            var set = string.Join(", ", columns.Select(c => $"\"{c}\" = @{c}"));
+
+            using (var conn = _database.OpenConnection())
+            {
+                conn.Execute($"UPDATE \"WorkLinks\" SET {set} WHERE \"SeriesId\" = @SeriesId AND \"WorkId\" = @Id", works);
+            }
+        }
+
+        private void DeleteUnlinked()
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                conn.Execute("DELETE FROM \"Works\" WHERE \"Id\" NOT IN (SELECT \"WorkId\" FROM \"WorkLinks\")");
+            }
         }
 
         private SqlBuilder WorksWithoutFilesBuilder(DateTime currentTime, bool includeSpecials, HashSet<int> seriesTags)
         {
-            var builder = Builder()
+            var builder = SeriesBuilder()
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing || (w.FileState == WorkFileState.Partial && w.Kind != WorkKind.Volume))
                 .Where<Work>(w => w.InEdition == true && w.Kind != WorkKind.PartialChapter)
@@ -128,7 +324,7 @@ namespace NzbDrone.Core.Works
 
         private SqlBuilder WorksWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
-            var builder = Builder()
+            var builder = SeriesBuilder()
                 .Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                 .Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
                 .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
@@ -147,6 +343,7 @@ namespace NzbDrone.Core.Works
 
             builder = builder
                 .GroupBy<Work>(w => w.Id)
+                .GroupBy<WorkLink>(l => l.Id)
                 .GroupBy<Series>(s => s.Id);
 
             if (joinQualityRanks)

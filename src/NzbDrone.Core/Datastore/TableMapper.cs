@@ -15,11 +15,13 @@ namespace NzbDrone.Core.Datastore
             IgnoreList = new Dictionary<Type, List<PropertyInfo>>();
             LazyLoadList = new Dictionary<Type, List<LazyLoadedProperty>>();
             TableMap = new Dictionary<Type, string>();
+            ColumnTableMap = new Dictionary<ColumnKey, string>();
         }
 
         public Dictionary<Type, List<PropertyInfo>> IgnoreList { get; set; }
         public Dictionary<Type, List<LazyLoadedProperty>> LazyLoadList { get; set; }
         public Dictionary<Type, string> TableMap { get; set; }
+        public Dictionary<ColumnKey, string> ColumnTableMap { get; set; }
 
         public ColumnMapper<TEntity> Entity<TEntity>(string tableName)
             where TEntity : ModelBase
@@ -29,12 +31,12 @@ namespace NzbDrone.Core.Datastore
 
             if (IgnoreList.TryGetValue(type, out var list))
             {
-                return new ColumnMapper<TEntity>(list, LazyLoadList[type], _allowedOrderBy);
+                return new ColumnMapper<TEntity>(list, LazyLoadList[type], _allowedOrderBy, ColumnTableMap);
             }
 
             IgnoreList[type] = new List<PropertyInfo>();
             LazyLoadList[type] = new List<LazyLoadedProperty>();
-            return new ColumnMapper<TEntity>(IgnoreList[type], LazyLoadList[type], _allowedOrderBy);
+            return new ColumnMapper<TEntity>(IgnoreList[type], LazyLoadList[type], _allowedOrderBy, ColumnTableMap);
         }
 
         public List<PropertyInfo> ExcludeProperties(Type x)
@@ -45,6 +47,11 @@ namespace NzbDrone.Core.Datastore
         public string TableNameMapping(Type x)
         {
             return TableMap.ContainsKey(x) ? TableMap[x] : null;
+        }
+
+        public string ColumnTableMapping(Type x, string member)
+        {
+            return ColumnTableMap.TryGetValue(new ColumnKey(x, member), out var table) ? table : TableNameMapping(x);
         }
 
         public string SelectTemplate(Type x)
@@ -112,6 +119,13 @@ namespace NzbDrone.Core.Datastore
 
             sortKey = _allowedOrderBy.FirstOrDefault(x => x.Equals(sortKey, StringComparison.OrdinalIgnoreCase)) ?? sortKey;
 
+            var mapped = ColumnTableMap.FirstOrDefault(x => TableMap[x.Key.Entity].Equals(table, StringComparison.OrdinalIgnoreCase) && x.Key.Member.Equals(sortKey, StringComparison.OrdinalIgnoreCase));
+
+            if (mapped.Value != null)
+            {
+                table = mapped.Value;
+            }
+
             return (table, sortKey);
         }
     }
@@ -128,12 +142,14 @@ namespace NzbDrone.Core.Datastore
         private readonly List<PropertyInfo> _ignoreList;
         private readonly List<LazyLoadedProperty> _lazyLoadList;
         private readonly HashSet<string> _allowedOrderBy;
+        private readonly Dictionary<ColumnKey, string> _columnTables;
 
-        public ColumnMapper(List<PropertyInfo> ignoreList, List<LazyLoadedProperty> lazyLoadList, HashSet<string> allowedOrderBy)
+        public ColumnMapper(List<PropertyInfo> ignoreList, List<LazyLoadedProperty> lazyLoadList, HashSet<string> allowedOrderBy, Dictionary<ColumnKey, string> columnTables)
         {
             _ignoreList = ignoreList;
             _lazyLoadList = lazyLoadList;
             _allowedOrderBy = allowedOrderBy;
+            _columnTables = columnTables;
         }
 
         public ColumnMapper<T> AutoMapPropertiesWhere(Func<PropertyInfo, bool> predicate)
@@ -153,6 +169,16 @@ namespace NzbDrone.Core.Datastore
         public ColumnMapper<T> Ignore(Expression<Func<T, object>> property)
         {
             _ignoreList.Add(property.GetMemberName());
+            return this;
+        }
+
+        public ColumnMapper<T> MapToTable(Expression<Func<T, object>> property, string tableName)
+        {
+            var member = property.GetMemberName();
+
+            _ignoreList.Add(member);
+            _columnTables[new ColumnKey(typeof(T), member.Name)] = tableName;
+
             return this;
         }
 

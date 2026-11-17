@@ -132,10 +132,12 @@ function WorkDetailsModalContent({
     }
 
     toggleWorksMonitored({
+      seriesId,
       workIds: [workId],
       monitored: !monitored,
     });
   }, [
+    seriesId,
     kind,
     workId,
     monitored,

@@ -294,7 +294,7 @@ namespace NzbDrone.Core.Download
                            .Log();
                 }
 
-                var chapters = _workService.GetWorks(trackedDownload.RemoteWork.Works.Select(e => e.Id));
+                var chapters = _workService.GetWorks(trackedDownload.RemoteWork.Series.Id, trackedDownload.RemoteWork.Works.Select(e => e.Id));
                 var files = _workService.GetCoverage(chapters).Files.DistinctBy(f => f.Id).ToList();
 
                 trackedDownload.State = TrackedDownloadState.Imported;

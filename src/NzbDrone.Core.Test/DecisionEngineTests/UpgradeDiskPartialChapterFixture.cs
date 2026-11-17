@@ -48,9 +48,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _seriesWorks = new SeriesWorks { Works = new List<Work>() };
             _fileWorks = new Dictionary<int, Work>();
 
-            Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns<List<Work>>(works => WorkCoverage.Build(works, _seriesWorks, f => new List<Work> { _fileWorks[f.Id] }));
+            GivenCoverage(works => WorkCoverage.Build(works, _seriesWorks, f => new List<Work> { _fileWorks[f.Id] }));
 
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))

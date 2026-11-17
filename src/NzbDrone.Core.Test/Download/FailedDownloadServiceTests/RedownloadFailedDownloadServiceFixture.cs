@@ -78,15 +78,29 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
         }
 
         [Test]
+        public void should_take_failed_work_from_the_series_it_failed_in()
+        {
+            Retry(401, 402);
+
+            Mocker.GetMock<IWorkService>().Verify(v => v.GetWork(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public void should_search_chapters_when_only_some_chapters_of_volume_failed()
         {
-            Retry(1, 2).Should().BeOfType<ChapterSearchCommand>().Which.WorkIds.Should().Equal(1, 2);
+            var command = Retry(1, 2).Should().BeOfType<ChapterSearchCommand>().Which;
+
+            command.WorkIds.Should().Equal(1, 2);
+            command.SeriesId.Should().Be(1);
         }
 
         [Test]
         public void should_search_chapter_when_single_chapter_failed()
         {
-            Retry(1).Should().BeOfType<ChapterSearchCommand>().Which.WorkIds.Should().Equal(1);
+            var command = Retry(1).Should().BeOfType<ChapterSearchCommand>().Which;
+
+            command.WorkIds.Should().Equal(1);
+            command.SeriesId.Should().Be(1);
         }
     }
 }

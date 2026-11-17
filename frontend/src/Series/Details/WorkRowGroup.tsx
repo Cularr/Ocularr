@@ -68,11 +68,12 @@ function WorkRowGroup(props: WorkRowGroupProps) {
       lastToggledWork.current = workId;
 
       toggleWorksMonitored({
+        seriesId,
         workIds: Array.from(workIds),
         monitored: value,
       });
     },
-    [items, toggleWorksMonitored]
+    [seriesId, items, toggleWorksMonitored]
   );
 
   const openLabel = items.length

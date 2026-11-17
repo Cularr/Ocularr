@@ -555,9 +555,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 fileWorks[file] = new List<Work> { chapter };
             }
 
-            Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f]));
+            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f]));
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.VolumePackUpgrade)
@@ -603,9 +601,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { file } };
             var seriesWorks = new SeriesWorks { Works = new List<Work> { volume } };
 
-            Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { volume }));
+            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { volume }));
 
             var remoteWork = new RemoteWork
             {

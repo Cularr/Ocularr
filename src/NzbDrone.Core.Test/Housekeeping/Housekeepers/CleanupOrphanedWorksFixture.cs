@@ -1,3 +1,4 @@
+﻿using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -39,6 +40,26 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
             AllStoredModels.Should().Contain(e => e.SeriesId == series.Id);
+        }
+
+        [Test]
+        public void should_delete_links_without_work()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .BuildNew();
+
+            Db.Insert(series);
+
+            var work = Builder<Work>.CreateNew()
+                                    .With(e => e.SeriesId = series.Id)
+                                    .BuildNew();
+
+            Db.Insert(work);
+            Db.Insert(new WorkLink { SeriesId = series.Id, WorkId = work.Id + 100 });
+
+            Subject.Clean();
+
+            Db.All<WorkLink>().Select(l => l.WorkId).Should().Equal(work.Id);
         }
     }
 }

@@ -35,8 +35,8 @@ namespace NzbDrone.Core.Datastore
 
         public static SqlBuilder SelectCountDistinct<TModel>(this SqlBuilder builder, Expression<Func<TModel, object>> property)
         {
-            var table = TableMapping.Mapper.TableNameMapping(typeof(TModel));
             var propName = property.GetMemberName().Name;
+            var table = TableMapping.Mapper.ColumnTableMapping(typeof(TModel), propName);
             return builder.Select($"COUNT(DISTINCT \"{table}\".\"{propName}\")");
         }
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Datastore
             var wb = GetWhereBuilder(builder.DatabaseType, filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
-            return builder.Join($"\"{rightTable}\" ON {wb}");
+            return builder.Join($"\"{rightTable}\" ON {wb}", wb.Parameters);
         }
 
         public static SqlBuilder LeftJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Datastore
             var wb = GetWhereBuilder(builder.DatabaseType, filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
-            return builder.LeftJoin($"\"{rightTable}\" ON {wb}");
+            return builder.LeftJoin($"\"{rightTable}\" ON {wb}", wb.Parameters);
         }
 
         public static SqlBuilder InnerJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
@@ -82,13 +82,13 @@ namespace NzbDrone.Core.Datastore
             var wb = GetWhereBuilder(builder.DatabaseType, filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
-            return builder.InnerJoin($"\"{rightTable}\" ON {wb}");
+            return builder.InnerJoin($"\"{rightTable}\" ON {wb}", wb.Parameters);
         }
 
         public static SqlBuilder GroupBy<TModel>(this SqlBuilder builder, Expression<Func<TModel, object>> property)
         {
-            var table = TableMapping.Mapper.TableNameMapping(typeof(TModel));
             var propName = property.GetMemberName().Name;
+            var table = TableMapping.Mapper.ColumnTableMapping(typeof(TModel), propName);
             return builder.GroupBy($"\"{table}\".\"{propName}\"");
         }
 

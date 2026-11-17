@@ -8,7 +8,6 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
-using NzbDrone.Core.Works;
 using Ocularr.Api.V1.Series;
 using Ocularr.Api.V1.Works;
 using Ocularr.Http;
@@ -24,21 +23,18 @@ public class HistoryController : Controller
     private readonly IUpgradableSpecification _upgradableSpecification;
     private readonly IFailedDownloadService _failedDownloadService;
     private readonly ISeriesService _seriesService;
-    private readonly IWorkService _workService;
 
     public HistoryController(IHistoryService historyService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
                          IFailedDownloadService failedDownloadService,
-                         ISeriesService seriesService,
-                         IWorkService workService)
+                         ISeriesService seriesService)
     {
         _historyService = historyService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
         _failedDownloadService = failedDownloadService;
         _seriesService = seriesService;
-        _workService = workService;
     }
 
     protected HistoryResource MapToResource(WorkHistory model, bool includeSeries, bool includeWork)
@@ -154,19 +150,10 @@ public class HistoryController : Controller
     [Produces("application/json")]
     public Ok<List<HistoryResource>> GetWorkHistory(int workId, WorkHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var chapter = _workService.GetWork(workId);
-        var series = _seriesService.GetSeries(chapter.SeriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeWork = includeSubresources.Contains(HistorySubresource.Work);
 
-        return TypedResults.Ok(_historyService.GetByWork(workId, eventType)
-            .Select(h =>
-            {
-                h.Series = series;
-                h.Work = chapter;
-
-                return MapToResource(h, includeSeries, includeWork);
-            }).ToList());
+        return TypedResults.Ok(_historyService.GetByWork(workId, eventType).Select(h => MapToResource(h, includeSeries, includeWork)).ToList());
     }
 
     [HttpPost("failed/{id:int}")]

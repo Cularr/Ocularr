@@ -77,12 +77,14 @@ function HiddenWorksRow({
 }
 
 interface SeriesDetailsHiddenWorksProps {
+  seriesId: number;
   entries: HiddenMonitoredEntry[];
   chapterTerm?: string;
   worksQueryKey: QueryKey;
 }
 
 function SeriesDetailsHiddenWorks({
+  seriesId,
   entries,
   chapterTerm,
   worksQueryKey,
@@ -93,12 +95,13 @@ function SeriesDetailsHiddenWorks({
   const handleUnmonitor = useCallback(
     (workIds: number[]) => {
       toggleWorksMonitored({
+        seriesId,
         workIds,
         monitored: false,
         includeBoundWorks: false,
       });
     },
-    [toggleWorksMonitored]
+    [seriesId, toggleWorksMonitored]
   );
 
   return (

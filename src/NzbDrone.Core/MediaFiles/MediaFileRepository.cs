@@ -98,10 +98,11 @@ namespace NzbDrone.Core.MediaFiles
 
             var workIds = links.Select(l => l.WorkId).Distinct().ToList();
             var builder = new SqlBuilder(_database.DatabaseType)
+                .LeftJoin<Work, WorkLink>((w, l) => w.Id == l.WorkId && l.SeriesId == seriesId)
                 .Where<Work>(w => workIds.Contains(w.Id));
             var works = workIds.Count == 0
                 ? new Dictionary<int, Work>()
-                : _database.Query<Work>(builder).ToDictionary(w => w.Id);
+                : _database.QueryJoined<Work, WorkLink>(builder, WorkLink.Apply).ToDictionary(w => w.Id);
 
             var workIdsByFile = links.ToLookup(l => l.WorkFileId, l => l.WorkId);
 

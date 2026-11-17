@@ -50,7 +50,7 @@ namespace NzbDrone.Core.IndexerSearch
                 return;
             }
 
-            var decisions = _releaseSearchService.VolumeSearch(volume.Id, false, true, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+            var decisions = _releaseSearchService.VolumeSearch(volume, false, true, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
             var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
             _logger.ProgressInfo("Volume search completed. {0} reports downloaded.", processed.Grabbed.Count);
