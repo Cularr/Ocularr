@@ -302,7 +302,7 @@ namespace NzbDrone.Core.Works
             var work = _workRepository.Get(workId);
             work.SeriesId = seriesId ?? work.SeriesId;
 
-            var workIds = work.Kind is WorkKind.Volume or WorkKind.Chapter
+            var workIds = work.Kind is WorkKind.Volume or WorkKind.Chapter or WorkKind.Magazine
                 ? GetSeriesWorks(work.SeriesId).GetCoveredIds(new[] { work })
                 : new HashSet<int> { work.Id };
 
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.Works
             foreach (var series in works.GroupBy(w => w.SeriesId))
             {
                 var ids = series.Select(w => w.Id).ToHashSet();
-                var parents = series.Where(w => includeBoundWorks && w.Kind is WorkKind.Volume or WorkKind.Chapter).ToList();
+                var parents = series.Where(w => includeBoundWorks && w.Kind is WorkKind.Volume or WorkKind.Chapter or WorkKind.Magazine).ToList();
 
                 if (parents.Any())
                 {
