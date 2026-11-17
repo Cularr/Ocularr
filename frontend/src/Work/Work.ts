@@ -13,6 +13,12 @@ export type WorkCountType = 'main' | 'extra';
 
 export type WorkFileState = 'missing' | 'direct' | 'indirect' | 'partial';
 
+export interface LinkedSeries {
+  seriesId: number;
+  title: string;
+  titleSlug: string;
+}
+
 interface Work extends ModelBase {
   seriesId: number;
   kind: WorkKind;
@@ -34,6 +40,7 @@ interface Work extends ModelBase {
   workFileIds: number[];
   workFiles?: WorkFile[];
   parentWorkIds: number[];
+  linkedSeries: LinkedSeries[];
   endTime?: string;
   grabDate?: string;
   series?: Series;

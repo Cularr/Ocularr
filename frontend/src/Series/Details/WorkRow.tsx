@@ -20,7 +20,8 @@ import ChapterNumber from 'Work/ChapterNumber';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import IndexerFlags from 'Work/IndexerFlags';
-import { WorkKind } from 'Work/Work';
+import LinkedSeriesTitle from 'Work/LinkedSeriesTitle';
+import { LinkedSeries, WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import MediaInfo from 'WorkFile/MediaInfo';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
@@ -41,6 +42,7 @@ interface WorkRowProps {
   releaseDateUtc?: string;
   lastChapterType?: string;
   title?: string;
+  linkedSeries?: LinkedSeries[];
   isSaving?: boolean;
   isChild?: boolean;
   isFirstChild?: boolean;
@@ -77,6 +79,7 @@ function WorkRow({
   releaseDateUtc,
   lastChapterType,
   title,
+  linkedSeries = [],
   isSaving,
   isChild = false,
   isFirstChild = false,
@@ -98,6 +101,7 @@ function WorkRow({
     title: seriesTitle,
     monitored: seriesMonitored,
     ordering,
+    seriesType,
   } = useSingleSeries(seriesId)!;
   const workFileId = workFileIds[0];
   const workFile = useWorkFile(workFileId);
@@ -188,15 +192,25 @@ function WorkRow({
         }
 
         if (name === 'title') {
+          const chapterTitleLink = (
+            <ChapterTitleLink
+              workId={id}
+              seriesId={seriesId}
+              chapterTitle={title}
+              workEntity="works"
+              lastChapterType={lastChapterType}
+            />
+          );
+
           return (
             <TableRowCell key={name} className={styles.title}>
-              <ChapterTitleLink
-                workId={id}
-                seriesId={seriesId}
-                chapterTitle={title}
-                workEntity="works"
-                lastChapterType={lastChapterType}
-              />
+              {seriesType === 'magazine' && linkedSeries.length ? (
+                <LinkedSeriesTitle linkedSeries={linkedSeries}>
+                  {chapterTitleLink}
+                </LinkedSeriesTitle>
+              ) : (
+                chapterTitleLink
+              )}
             </TableRowCell>
           );
         }

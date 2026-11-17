@@ -79,6 +79,10 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         var result = works.ToResource();
         var seriesDict = new Dictionary<int, NzbDrone.Core.Comic.Series>();
         var seriesWorksDict = new Dictionary<int, SeriesWorks>();
+        var links = _workService.GetWorkLinks(works.Select(w => w.Id).Distinct()).ToLookup(l => l.WorkId, l => l.SeriesId);
+        var linkedSeries = links.Any(g => g.Skip(1).Any())
+            ? _seriesService.GetSeries(links.SelectMany(g => g).Distinct()).ToDictionary(s => s.Id)
+            : new Dictionary<int, NzbDrone.Core.Comic.Series>();
         var filesByWork = _mediaFileService.GetFilesGroupedByWork(works.Where(w => w.FileState is WorkFileState.Direct or WorkFileState.Partial).Select(w => w.Id).Distinct().ToList());
 
         for (var i = 0; i < works.Count; i++)
@@ -93,6 +97,10 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
             }
 
             resource.ParentWorkIds = seriesWorks.GetParents(work).Select(w => w.Id).ToList();
+            resource.LinkedSeries = links[work.Id]
+                .Where(id => id != work.SeriesId && linkedSeries.ContainsKey(id))
+                .Select(id => new LinkedSeriesResource { SeriesId = id, Title = linkedSeries[id].Title, TitleSlug = linkedSeries[id].TitleSlug })
+                .ToList();
 
             var workFiles = work.FileState is WorkFileState.Direct or WorkFileState.Partial ? filesByWork[work.Id].ToList() : new List<WorkFile>();
             resource.WorkFileIds = workFiles.Select(f => f.Id).ToList();
@@ -136,9 +144,8 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     [NonAction]
     public void Handle(ChapterGrabbedEvent message)
     {
-        foreach (var chapter in message.Chapter.Works)
+        foreach (var resource in MapToResource(message.Chapter.Works, false, false, false))
         {
-            var resource = chapter.ToResource();
             resource.Grabbed = true;
 
             BroadcastResourceChange(ModelAction.Updated, resource);
