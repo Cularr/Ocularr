@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Disk;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.TrackedDownloads;
+using NzbDrone.Core.History;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
+{
+    [TestFixture]
+    public class MultiVolumeImportFixture : CoreTest<CompletedDownloadService>
+    {
+        private TrackedDownload _trackedDownload;
+        private List<Work> _volumes;
+
+        [SetUp]
+        public void Setup()
+        {
+            _volumes = Enumerable.Range(1, 2).Select(n => new Work { Id = n, Kind = WorkKind.Volume, Number = n }).ToList();
+
+            var completed = Builder<DownloadClientItem>.CreateNew()
+                                                       .With(h => h.Status = DownloadItemStatus.Completed)
+                                                       .With(h => h.OutputPath = new OsPath(@"C:\DropFolder\MyDownload".AsOsAgnostic()))
+                                                       .With(h => h.Title = "Series Title v01-02 (Digital)")
+                                                       .Build();
+
+            _trackedDownload = Builder<TrackedDownload>.CreateNew()
+                                                       .With(c => c.State = TrackedDownloadState.Downloading)
+                                                       .With(c => c.DownloadItem = completed)
+                                                       .With(c => c.RemoteWork = new RemoteWork
+                                                       {
+                                                           Series = new Series(),
+                                                           ParsedWorkInfo = Parser.Parser.ParseTitle(completed.Title),
+                                                           Works = _volumes
+                                                       })
+                                                       .Build();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks { Works = _volumes });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
+                  .Returns(new WorkCoverage());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work>());
+
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
+                  .Returns(new List<WorkHistory>());
+
+            Mocker.GetMock<IProvideImportItemService>()
+                  .Setup(s => s.ProvideImportItem(It.IsAny<DownloadClientItem>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<DownloadClientItem, DownloadClientItem>((i, p) => i);
+        }
+
+        private void GivenImportedVolumes(IEnumerable<Work> volumes)
+        {
+            Mocker.GetMock<IDownloadedChaptersImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(volumes.Select(v => new ImportResult(
+                          new ImportDecision(
+                              new LocalWork { Path = $@"C:\TestPath\Series Title v{v.Number:00} (Digital).cbz", Works = new List<Work> { v } })))
+                      .ToList());
+        }
+
+        [Test]
+        public void should_not_mark_multi_volume_download_as_imported_if_only_first_volume_was_imported()
+        {
+            GivenImportedVolumes(_volumes.Take(1));
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Never());
+
+            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_mark_multi_volume_download_as_imported_if_all_volumes_were_imported()
+        {
+            GivenImportedVolumes(_volumes);
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Once());
+
+            _trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
+        }
+    }
+}
