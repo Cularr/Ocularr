@@ -94,8 +94,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_load_works_of_series_files()
+        public void should_load_works_of_series_files_with_their_series_link()
         {
+            Db.Insert(new WorkLink { SeriesId = 2, WorkId = _chapter.Id, Monitored = true, Added = DateTime.UtcNow });
             var file = GivenFile(1, _volume, _chapter);
             GivenFile(1);
 
@@ -103,6 +104,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             files.Should().OnlyContain(f => f.Works.IsLoaded);
             files.Single(f => f.Id == file.Id).Works.Value.Select(w => w.Id).Should().BeEquivalentTo(new[] { _volume.Id, _chapter.Id });
+            files.Single(f => f.Id == file.Id).Works.Value.Single(w => w.Id == _chapter.Id).Monitored.Should().BeFalse();
             files.Single(f => f.Id != file.Id).Works.Value.Should().BeEmpty();
         }
     }

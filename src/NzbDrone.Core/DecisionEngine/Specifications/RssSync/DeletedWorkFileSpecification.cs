@@ -15,13 +15,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly IWorkService _workService;
+        private readonly ISeriesService _seriesService;
         private readonly Logger _logger;
 
-        public DeletedWorkFileSpecification(IDiskProvider diskProvider, IConfigService configService, IWorkService workService, Logger logger)
+        public DeletedWorkFileSpecification(IDiskProvider diskProvider, IConfigService configService, IWorkService workService, ISeriesService seriesService, Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
             _workService = workService;
+            _seriesService = seriesService;
             _logger = logger;
         }
 
@@ -41,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var missingWorkFiles = _workService.GetCoverage(subject.Works).AllFiles
+            var missingWorkFiles = _workService.GetCoverage(subject).AllFiles
                                              .DistinctBy(v => v.Id)
                                              .Where(v => IsWorkFileMissing(subject.Series, v))
                                              .ToArray();
@@ -62,7 +64,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
         private bool IsWorkFileMissing(Series series, WorkFile workFile)
         {
-            var fullPath = Path.Combine(series.Path, workFile.RelativePath);
+            var seriesPath = workFile.SeriesId == series.Id ? series.Path : _seriesService.GetSeries(workFile.SeriesId).Path;
+            var fullPath = Path.Combine(seriesPath, workFile.RelativePath);
 
             return !_diskProvider.FileExists(fullPath);
         }

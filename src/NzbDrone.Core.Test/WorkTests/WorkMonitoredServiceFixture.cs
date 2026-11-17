@@ -84,6 +84,9 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Mocker.GetMock<IWorkService>()
                   .Verify(v => v.UpdateWorks(It.IsAny<List<Work>>()), Times.Never());
+
+            Mocker.GetMock<IWorkService>()
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -106,7 +109,13 @@ namespace NzbDrone.Core.Test.WorkTests
             Monitored().Should().BeEquivalentTo(new[] { _volume1, _volume2, _chapter1, _chapter2, _chapter3 });
 
             Mocker.GetMock<IWorkService>()
-                  .Verify(v => v.UpdateWorks(_seriesWorks.Works), Times.Once());
+                  .Verify(v => v.SetMonitored(_series.Id, It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 1, 2, 3, 4, 5 })), true), Times.Once());
+
+            Mocker.GetMock<IWorkService>()
+                  .Verify(v => v.SetMonitored(_series.Id, It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 6 })), false), Times.Once());
+
+            Mocker.GetMock<IWorkService>()
+                  .Verify(v => v.UpdateWorks(It.IsAny<List<Work>>()), Times.Never());
         }
 
         [Test]

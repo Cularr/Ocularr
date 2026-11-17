@@ -8,6 +8,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 using NzbDrone.SignalR;
 using Ocularr.Api.V1.Series;
 using Ocularr.Api.V1.WorkFiles;
@@ -18,13 +19,15 @@ namespace Ocularr.Api.V1.Works;
 public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<WorkResource, Work>,
                                                      IHandle<ChapterGrabbedEvent>,
                                                      IHandle<ChapterImportedEvent>,
-                                                     IHandle<WorkFileDeletedEvent>
+                                                     IHandle<WorkFileDeletedEvent>,
+                                                     IHandle<WorkFileStatesChangedEvent>
 {
     protected readonly IWorkService _workService;
     protected readonly ISeriesService _seriesService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
     protected readonly IMediaFileService _mediaFileService;
+    private readonly IBroadcastSignalRMessage _signalRBroadcaster;
 
     protected WorkControllerWithSignalR(IWorkService workService,
                                        ISeriesService seriesService,
@@ -39,6 +42,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _mediaFileService = mediaFileService;
+        _signalRBroadcaster = signalRBroadcaster;
     }
 
     protected WorkControllerWithSignalR(IWorkService workService,
@@ -55,6 +59,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _mediaFileService = mediaFileService;
+        _signalRBroadcaster = signalRBroadcaster;
     }
 
     protected override WorkResource GetResourceById(int id)
@@ -143,18 +148,37 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     [NonAction]
     public void Handle(ChapterImportedEvent message)
     {
-        foreach (var chapter in message.ChapterInfo.Works)
-        {
-            BroadcastResourceChange(ModelAction.Updated, chapter.Id);
-        }
+        BroadcastWorks(message.ChapterInfo.Works);
+    }
+
+    [NonAction]
+    public void Handle(WorkFileStatesChangedEvent message)
+    {
+        BroadcastWorks(message.Works);
     }
 
     [NonAction]
     public void Handle(WorkFileDeletedEvent message)
     {
-        foreach (var chapter in message.WorkFile.Works.Value)
+        BroadcastWorks(message.WorkFile.Works.Value.Where(w => w.SeriesId > 0));
+    }
+
+    private void BroadcastWorks(IEnumerable<Work> works)
+    {
+        if (!_signalRBroadcaster.IsConnected)
         {
-            BroadcastResourceChange(ModelAction.Updated, chapter.Id);
+            return;
+        }
+
+        var current = works.GroupBy(w => w.SeriesId)
+                           .SelectMany(g => _workService.GetWorks(g.Key, g.Select(w => w.Id)))
+                           .ToList();
+        var owners = _workService.GetWorks(current.Select(w => w.Id).Distinct())
+                                 .Where(o => !current.Any(w => w.Id == o.Id && w.SeriesId == o.SeriesId));
+
+        foreach (var resource in MapToResource(current.Concat(owners).ToList(), true, true, true))
+        {
+            BroadcastResourceChange(ModelAction.Updated, resource);
         }
     }
 }

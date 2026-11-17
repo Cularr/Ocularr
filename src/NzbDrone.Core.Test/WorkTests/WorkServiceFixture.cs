@@ -24,6 +24,18 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IWorkLinkRepository>()
+                  .Setup(s => s.GetSharingSeriesIds(It.IsAny<int>()))
+                  .Returns<int>(id => new List<int> { id });
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetByChildWorkIds(It.IsAny<List<int>>()))
+                  .Returns(new List<WorkBinding>());
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetByParentWorkIds(It.IsAny<List<int>>()))
+                  .Returns(new List<WorkBinding>());
+
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
@@ -74,7 +86,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.Handle(new WorkFileDeletedEvent(_workFile, DeleteMediaFileReason.Manual));
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(_works.Select(w => w.Id))), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(_works.Select(w => w.Id))), false), Times.Once());
         }
 
         [Test]
@@ -86,7 +98,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), false), Times.Once());
         }
 
         [Test]
@@ -103,7 +115,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Never());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), false), Times.Never());
         }
 
         [TestCase(DeleteMediaFileReason.Upgrade)]
@@ -115,7 +127,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.Handle(new WorkFileDeletedEvent(_workFile, reason));
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -127,7 +139,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
 
         private void GivenSeriesWorkIds(params int[] ids)
@@ -160,7 +172,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(volume.Id, false);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 12 })), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 12 })), false), Times.Once());
         }
 
         [Test]
@@ -181,7 +193,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(chapter.Id, true);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 11 })), true), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 11 })), true), Times.Once());
         }
 
         [Test]
@@ -207,7 +219,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(chapter.Id, false);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 11, 111, 112 })), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 11, 111, 112 })), false), Times.Once());
         }
 
         [Test]
@@ -232,7 +244,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(volume.Id, true);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 111 })), true), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 111 })), true), Times.Once());
         }
 
         [Test]
@@ -260,7 +272,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(new[] { 10, 20 }, false);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 20, 111, 201 })), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(i => i).SequenceEqual(new[] { 10, 11, 20, 111, 201 })), false), Times.Once());
         }
 
         [Test]
@@ -293,7 +305,7 @@ namespace NzbDrone.Core.Test.WorkTests
         public void should_load_graph_for_coverage_of_volume()
         {
             var volume = new Work { Id = 10, SeriesId = _series.Id, Kind = WorkKind.Volume };
-
+            Mocker.SetConstant<ISharedWorkNeighbourhood>(Mocker.Resolve<SharedWorkNeighbourhood>());
             Mocker.GetMock<IWorkRepository>()
                   .Setup(s => s.GetBySeriesId(_series.Id))
                   .Returns(new List<Work> { volume, _works[0], _works[1] });
@@ -336,7 +348,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(new[] { 10, 20 }, false);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 11, 20, 21 })), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 11, 20, 21 })), false), Times.Once());
         }
 
         [Test]
@@ -360,7 +372,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitored(new[] { 10, 20 }, false, false);
 
             Mocker.GetMock<IWorkRepository>()
-                  .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 20 })), false), Times.Once());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.Is<IEnumerable<int>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { 10, 20 })), false), Times.Once());
         }
 
         private void GivenVolumeWorks()

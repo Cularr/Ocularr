@@ -9,6 +9,7 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Works
@@ -17,6 +18,7 @@ namespace NzbDrone.Core.Works
     {
         Work GetWork(int workId);
         List<Work> GetWorks(IEnumerable<int> workIds);
+        List<Work> GetWorks(int seriesId, IEnumerable<int> workIds);
         List<Work> GetWorksBySeries(int seriesId);
         List<Work> GetWorksBySeries(List<int> seriesIds);
         List<Work> GetWorksByFileId(int workFileId);
@@ -25,11 +27,15 @@ namespace NzbDrone.Core.Works
         List<Work> GetYearWorks(int seriesId, int year);
         List<Work> WorksWithFiles(int seriesId);
         SeriesWorks GetSeriesWorks(int seriesId);
+        SeriesWorks GetSharedSeriesWorks(int seriesId);
+        SeriesWorks GetSharedSeriesWorks(int seriesId, IEnumerable<Work> works);
+        SeriesWorks GetSharedSeriesWorks(RemoteWork subject);
         List<WorkCollection> GetCollections(List<int> seriesIds);
         List<WorkCollectionMember> GetCollectionMembers(List<int> seriesIds);
         List<Work> FindWorks(int seriesId, WorkKind kind, decimal number);
         Work FindWorkByTitle(int seriesId, string releaseTitle);
         WorkCoverage GetCoverage(List<Work> works);
+        WorkCoverage GetCoverage(RemoteWork subject);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
@@ -37,9 +43,9 @@ namespace NzbDrone.Core.Works
         void UpdateWorks(List<Work> works);
         void UpdateLastSearchTime(List<Work> works);
         void UpdateLayout(List<Work> works);
-        void SetMonitored(IEnumerable<int> workIds, bool monitored);
-        void SetWorkMonitored(int workId, bool monitored);
-        void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true);
+        void SetMonitored(int seriesId, IEnumerable<int> workIds, bool monitored);
+        void SetWorkMonitored(int workId, bool monitored, int? seriesId = null);
+        void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true, int? seriesId = null);
     }
 
     public class WorkService : IWorkService,
@@ -51,7 +57,9 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkBindingRepository _bindingRepository;
+        private readonly IWorkLinkRepository _linkRepository;
         private readonly IWorkFileStateService _fileStateService;
+        private readonly ISharedWorkNeighbourhood _sharedWorkNeighbourhood;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _missingFromDiskCache;
         private readonly Logger _logger;
@@ -60,7 +68,9 @@ namespace NzbDrone.Core.Works
                            IWorkCollectionRepository collectionRepository,
                            IWorkCollectionMemberRepository memberRepository,
                            IWorkBindingRepository bindingRepository,
+                           IWorkLinkRepository linkRepository,
                            IWorkFileStateService fileStateService,
+                           ISharedWorkNeighbourhood sharedWorkNeighbourhood,
                            IConfigService configService,
                            ICacheManager cacheManager,
                            Logger logger)
@@ -69,7 +79,9 @@ namespace NzbDrone.Core.Works
             _collectionRepository = collectionRepository;
             _memberRepository = memberRepository;
             _bindingRepository = bindingRepository;
+            _linkRepository = linkRepository;
             _fileStateService = fileStateService;
+            _sharedWorkNeighbourhood = sharedWorkNeighbourhood;
             _configService = configService;
             _missingFromDiskCache = cacheManager.GetCache<HashSet<int>>(GetType());
             _logger = logger;
@@ -83,6 +95,11 @@ namespace NzbDrone.Core.Works
         public List<Work> GetWorks(IEnumerable<int> workIds)
         {
             return _workRepository.Get(workIds).ToList();
+        }
+
+        public List<Work> GetWorks(int seriesId, IEnumerable<int> workIds)
+        {
+            return _workRepository.GetBySeriesId(seriesId, workIds);
         }
 
         public List<Work> GetWorksBySeries(int seriesId)
@@ -141,6 +158,34 @@ namespace NzbDrone.Core.Works
             };
         }
 
+        public SeriesWorks GetSharedSeriesWorks(int seriesId)
+        {
+            var seriesIds = _linkRepository.GetSharingSeriesIds(seriesId).Where(id => id != seriesId).Prepend(seriesId).ToList();
+
+            if (seriesIds.Count == 1)
+            {
+                return GetSeriesWorks(seriesId);
+            }
+
+            return new SeriesWorks
+            {
+                Works = _workRepository.GetBySeriesIds(seriesIds).OrderBy(w => w.SeriesId != seriesId).DistinctBy(w => w.Id).ToList(),
+                Collections = _collectionRepository.GetBySeriesIds(seriesIds),
+                Members = _memberRepository.GetBySeriesIds(seriesIds),
+                Bindings = _bindingRepository.GetBySeriesIds(seriesIds)
+            };
+        }
+
+        public SeriesWorks GetSharedSeriesWorks(int seriesId, IEnumerable<Work> works)
+        {
+            return _sharedWorkNeighbourhood.Load(seriesId, GetSeriesWorks(seriesId), works);
+        }
+
+        public SeriesWorks GetSharedSeriesWorks(RemoteWork subject)
+        {
+            return subject.SharedSeriesWorks ??= GetSharedSeriesWorks(subject.Series.Id, subject.Works);
+        }
+
         public List<WorkCollection> GetCollections(List<int> seriesIds)
         {
             return _collectionRepository.GetBySeriesIds(seriesIds);
@@ -158,10 +203,21 @@ namespace NzbDrone.Core.Works
 
         public WorkCoverage GetCoverage(List<Work> works)
         {
-            var needsGraph = works.Any(w => w.Kind is WorkKind.Volume or WorkKind.PartialChapter || w.FileState != WorkFileState.Missing);
-            var seriesWorks = needsGraph ? GetSeriesWorks(works.First().SeriesId) : null;
+            var seriesWorks = NeedsGraph(works) ? GetSharedSeriesWorks(works.First().SeriesId, works) : null;
 
             return WorkCoverage.Build(works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id));
+        }
+
+        public WorkCoverage GetCoverage(RemoteWork subject)
+        {
+            var seriesWorks = NeedsGraph(subject.Works) ? GetSharedSeriesWorks(subject) : null;
+
+            return WorkCoverage.Build(subject.Works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id));
+        }
+
+        private static bool NeedsGraph(List<Work> works)
+        {
+            return works.Any(w => w.Kind is WorkKind.Volume or WorkKind.PartialChapter || w.FileState != WorkFileState.Missing);
         }
 
         public Work FindWorkByTitle(int seriesId, string releaseTitle)
@@ -236,34 +292,42 @@ namespace NzbDrone.Core.Works
             _workRepository.SetFields(works, w => w.VolumeNumber, w => w.AbsoluteNumber, w => w.InEdition);
         }
 
-        public void SetMonitored(IEnumerable<int> workIds, bool monitored)
+        public void SetMonitored(int seriesId, IEnumerable<int> workIds, bool monitored)
         {
-            _workRepository.SetMonitored(workIds, monitored);
+            _workRepository.SetMonitored(seriesId, workIds, monitored);
         }
 
-        public void SetWorkMonitored(int workId, bool monitored)
+        public void SetWorkMonitored(int workId, bool monitored, int? seriesId = null)
         {
             var work = _workRepository.Get(workId);
+            work.SeriesId = seriesId ?? work.SeriesId;
+
             var workIds = work.Kind is WorkKind.Volume or WorkKind.Chapter
                 ? GetSeriesWorks(work.SeriesId).GetCoveredIds(new[] { work })
                 : new HashSet<int> { work.Id };
 
-            _workRepository.SetMonitored(workIds, monitored);
+            _workRepository.SetMonitored(work.SeriesId, workIds, monitored);
 
             _logger.Debug("Monitored flag for work {0} and {1} bound works set to {2}", work, workIds.Count - 1, monitored);
         }
 
-        public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true)
+        public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true, int? seriesId = null)
         {
             var works = _workRepository.Get(workIds).ToList();
-            var ids = works.Select(w => w.Id).ToHashSet();
+            works.ForEach(w => w.SeriesId = seriesId ?? w.SeriesId);
 
-            foreach (var seriesParents in works.Where(w => includeBoundWorks && w.Kind is WorkKind.Volume or WorkKind.Chapter).GroupBy(w => w.SeriesId))
+            foreach (var series in works.GroupBy(w => w.SeriesId))
             {
-                ids.UnionWith(GetSeriesWorks(seriesParents.Key).GetCoveredIds(seriesParents));
-            }
+                var ids = series.Select(w => w.Id).ToHashSet();
+                var parents = series.Where(w => includeBoundWorks && w.Kind is WorkKind.Volume or WorkKind.Chapter).ToList();
 
-            _workRepository.SetMonitored(ids, monitored);
+                if (parents.Any())
+                {
+                    ids.UnionWith(GetSeriesWorks(series.Key).GetCoveredIds(parents));
+                }
+
+                _workRepository.SetMonitored(series.Key, ids, monitored);
+            }
         }
 
         public void Handle(WorkFileAddedEvent message)
@@ -296,7 +360,7 @@ namespace NzbDrone.Core.Works
                      message.Reason != DeleteMediaFileReason.Upgrade &&
                      message.Reason != DeleteMediaFileReason.ManualOverride)
             {
-                _workRepository.SetMonitored(works.Select(w => w.Id), false);
+                _workRepository.SetMonitored(workFile.SeriesId, works.Select(w => w.Id), false);
             }
 
             _fileStateService.Recalculate(workFile.SeriesId);
@@ -310,7 +374,7 @@ namespace NzbDrone.Core.Works
 
                 if (ids?.Any() == true)
                 {
-                    _workRepository.SetMonitored(ids, false);
+                    _workRepository.SetMonitored(message.Series.Id, ids, false);
                 }
 
                 _missingFromDiskCache.Remove(message.Series.Id.ToString());

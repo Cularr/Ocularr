@@ -476,7 +476,7 @@ namespace NzbDrone.Core.Parser
                        ParsedWorkInfo = parsedWorkInfo,
                        Series = _seriesService.GetSeries(seriesId),
                        SeriesWorks = _workService.GetSeriesWorks(seriesId),
-                       Works = _workService.GetWorks(workIds)
+                       Works = _workService.GetWorks(seriesId, workIds)
                    };
         }
 

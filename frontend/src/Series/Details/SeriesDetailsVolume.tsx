@@ -277,6 +277,7 @@ function SeriesDetailsVolume({
     (value: boolean) => {
       if (volumeWorkId == null) {
         toggleWorksMonitored({
+          seriesId,
           workIds: works.map((work) => work.id),
           monitored: value,
         });
@@ -289,7 +290,7 @@ function SeriesDetailsVolume({
         monitored: value,
       });
     },
-    [volumeWorkId, works, toggleVolumeMonitored, toggleWorksMonitored]
+    [seriesId, volumeWorkId, works, toggleVolumeMonitored, toggleWorksMonitored]
   );
 
   const handleExpandPress = useCallback(() => {
@@ -312,11 +313,12 @@ function SeriesDetailsVolume({
       lastToggledWork.current = workId;
 
       toggleWorksMonitored({
+        seriesId,
         workIds: Array.from(workIds),
         monitored: value,
       });
     },
-    [items, toggleWorksMonitored]
+    [seriesId, items, toggleWorksMonitored]
   );
 
   const handleSearchPress = useCallback(() => {

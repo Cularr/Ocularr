@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns<DownloadClientItem, DownloadClientItem>((i, p) => i);
 
             Mocker.GetMock<IWorkService>()
-                .Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>()))
+                .Setup(s => s.GetWorks(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                 .Returns(new List<Work>());
         }
 

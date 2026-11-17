@@ -30,7 +30,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 _logger.Debug("Checking if all chapters in full volume release have released. {0}", subject.Release.Title);
 
-                var chapters = _workService.GetCoverage(subject.Works).Units.Select(u => u.Work);
+                var chapters = _workService.GetCoverage(subject).Units.Select(u => u.Work);
 
                 if (chapters.Any(e => e.ReleaseDateUtc.HasValue && e.ReleaseDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {

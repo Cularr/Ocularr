@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Works
     public class RefreshWorkService : IRefreshWorkService
     {
         private readonly IWorkRepository _workRepository;
+        private readonly IWorkMergeRepository _mergeRepository;
         private readonly IWorkBindingRepository _bindingRepository;
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkCollectionMemberRepository _memberRepository;
@@ -28,6 +29,7 @@ namespace NzbDrone.Core.Works
         private readonly Logger _logger;
 
         public RefreshWorkService(IWorkRepository workRepository,
+                                  IWorkMergeRepository mergeRepository,
                                   IWorkBindingRepository bindingRepository,
                                   IWorkCollectionRepository collectionRepository,
                                   IWorkCollectionMemberRepository memberRepository,
@@ -38,6 +40,7 @@ namespace NzbDrone.Core.Works
                                   Logger logger)
         {
             _workRepository = workRepository;
+            _mergeRepository = mergeRepository;
             _bindingRepository = bindingRepository;
             _collectionRepository = collectionRepository;
             _memberRepository = memberRepository;
@@ -56,12 +59,13 @@ namespace NzbDrone.Core.Works
                 return new List<Work>();
             }
 
-            var works = SyncWorks(series, seriesInfo, out var added, out var updated, out var removed, out var changed);
+            var previouslySharing = _fileStateService.GetSharingSeriesIds(series.Id);
+            var works = SyncWorks(series, seriesInfo, out var added, out var inserted, out var updated, out var removed, out var changed);
             SyncCollections(series, seriesInfo.Collections, works, seriesInfo.WorksStale);
             var bindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale);
-            MonitorAddedByVolume(added, bindings, works);
-            UnmonitorReaddedWorks(series, added, works.Count > added.Count || removed.Any());
-            _fileStateService.Recalculate(series.Id);
+            MonitorAddedByVolume(series.Id, added, bindings, works);
+            UnmonitorReaddedWorks(series, added, inserted, works.Count > added.Count || removed.Any());
+            _fileStateService.Recalculate(series.Id, previouslySharing);
             _layoutService.Recalculate(series);
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
@@ -70,26 +74,46 @@ namespace NzbDrone.Core.Works
             return changed;
         }
 
-        private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> updated, out List<Work> removed, out List<Work> changed)
+        private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> inserted, out List<Work> updated, out List<Work> removed, out List<Work> changed)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
 
             foreach (var (oldId, newId) in seriesInfo.WorkReplacements)
             {
-                if (!existing.ContainsKey(newId) && existing.Remove(oldId, out var replaced))
+                if (oldId == newId || !existing.Remove(oldId, out var replaced))
                 {
-                    replaced.ForeignWorkId = newId;
-                    existing[newId] = replaced;
+                    continue;
                 }
+
+                if (existing.TryGetValue(newId, out var kept))
+                {
+                    _mergeRepository.Merge(replaced.Id, kept.Id);
+                    continue;
+                }
+
+                var target = _workRepository.FindByForeignWorkIds(new[] { newId }).SingleOrDefault();
+
+                if (target != null)
+                {
+                    _mergeRepository.Merge(replaced.Id, target.Id);
+                    replaced.Id = target.Id;
+                }
+
+                replaced.ForeignWorkId = newId;
+                existing[newId] = replaced;
             }
 
             var monitorNew = existing.Count == 0 ? series.Monitored : series.MonitorNewItems == NewItemMonitorTypes.All;
             var toInsert = new List<Work>();
             var toUpdate = new List<Work>();
             var toChange = new List<Work>();
+            var toLink = new List<Work>();
             var result = new Dictionary<Guid, Work>();
+            var remotes = seriesInfo.Works.DistinctBy(w => w.ForeignWorkId).ToList();
+            var shared = _workRepository.FindByForeignWorkIds(remotes.Select(w => w.ForeignWorkId).Where(id => !existing.ContainsKey(id)))
+                .ToDictionary(w => w.ForeignWorkId);
 
-            foreach (var remote in seriesInfo.Works.DistinctBy(w => w.ForeignWorkId))
+            foreach (var remote in remotes)
             {
                 if (existing.Remove(remote.ForeignWorkId, out var work))
                 {
@@ -99,6 +123,13 @@ namespace NzbDrone.Core.Works
                     {
                         toChange.Add(work);
                     }
+                }
+                else if (shared.TryGetValue(remote.ForeignWorkId, out work))
+                {
+                    work.SeriesId = series.Id;
+                    work.Monitored = monitorNew;
+                    work.Added = DateTime.UtcNow;
+                    toLink.Add(work);
                 }
                 else
                 {
@@ -138,12 +169,14 @@ namespace NzbDrone.Core.Works
             }
 
             _workRepository.DeleteMany(existing.Values.ToList());
-            _workRepository.UpdateMany(toUpdate);
+            _workRepository.InsertLinks(toLink);
+            _workRepository.UpdateMany(toUpdate.Concat(toLink).ToList());
             _workRepository.InsertMany(toInsert);
 
-            _logger.Debug("Works for {0}: {1} new, {2} updated, {3} removed", series, toInsert.Count, toUpdate.Count, existing.Count);
+            _logger.Debug("Works for {0}: {1} new, {2} linked, {3} updated, {4} removed", series, toInsert.Count, toLink.Count, toUpdate.Count, existing.Count);
 
-            added = toInsert;
+            added = toInsert.Concat(toLink).ToList();
+            inserted = toInsert;
             updated = toUpdate;
             removed = existing.Values.ToList();
             changed = toChange;
@@ -297,7 +330,7 @@ namespace NzbDrone.Core.Works
             _memberRepository.InsertMany(toInsert);
         }
 
-        private void UnmonitorReaddedWorks(Series series, List<Work> added, bool hasExisting)
+        private void UnmonitorReaddedWorks(Series series, List<Work> added, List<Work> inserted, bool hasExisting)
         {
             if (series.AddOptions != null)
             {
@@ -314,7 +347,13 @@ namespace NzbDrone.Core.Works
 
             if (hasExisting)
             {
-                _logger.Warn("Series {0} ({1}) had {2} old works appear, please check monitored status.", series.ForeignSeriesId, series.Title, oldWorks.Count);
+                var appeared = oldWorks.Intersect(inserted).ToList();
+
+                if (appeared.Any())
+                {
+                    _logger.Warn("Series {0} ({1}) had {2} old works appear, please check monitored status.", series.ForeignSeriesId, series.Title, appeared.Count);
+                }
+
                 return;
             }
 
@@ -322,12 +361,12 @@ namespace NzbDrone.Core.Works
 
             var released = added.Where(w => w.Monitored && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(threshold)).ToList();
             released.ForEach(w => w.Monitored = false);
-            _workRepository.SetMonitored(released.Select(w => w.Id), false);
+            _workRepository.SetMonitored(series.Id, released.Select(w => w.Id), false);
 
             _logger.Warn("Series {0} ({1}) had {2} old works appear, unmonitored released works to prevent unexpected downloads.", series.ForeignSeriesId, series.Title, oldWorks.Count);
         }
 
-        private void MonitorAddedByVolume(List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)
+        private void MonitorAddedByVolume(int seriesId, List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)
         {
             var worksById = works.Values.ToDictionary(w => w.Id);
             var changed = new List<Work>();
@@ -347,8 +386,8 @@ namespace NzbDrone.Core.Works
                 }
             }
 
-            _workRepository.SetMonitored(changed.Where(w => w.Monitored).Select(w => w.Id), true);
-            _workRepository.SetMonitored(changed.Where(w => !w.Monitored).Select(w => w.Id), false);
+            _workRepository.SetMonitored(seriesId, changed.Where(w => w.Monitored).Select(w => w.Id), true);
+            _workRepository.SetMonitored(seriesId, changed.Where(w => !w.Monitored).Select(w => w.Id), false);
         }
 
         private static CollectionIdentity CollectionKey(WorkCollection collection)

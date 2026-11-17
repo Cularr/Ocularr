@@ -130,6 +130,66 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
                       Times.Never());
         }
 
+        [Test]
+        public void should_name_file_with_works_of_target_series()
+        {
+            var magazine = Builder<Series>.CreateNew()
+                                          .With(s => s.Id = 2)
+                                          .With(s => s.Path = @"C:\Test\Series\Magazine".AsOsAgnostic())
+                                          .Build();
+
+            _workFile.Path = @"C:\Test\Series\Series\Volume 1\File.pdf".AsOsAgnostic();
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByFileId(_workFile.Id))
+                  .Returns(new List<Work> { new Work { Id = 7, SeriesId = 1, VolumeNumber = 3 } });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(magazine.Id, It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 7 }))))
+                  .Returns(new List<Work> { new Work { Id = 7, SeriesId = magazine.Id } });
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), magazine, It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Returns(@"C:\Test\Series\Magazine\File Name.pdf".AsOsAgnostic());
+
+            Subject.MoveWorkFile(_workFile, magazine);
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Verify(v => v.BuildFilePath(It.Is<List<Work>>(w => w.Single().SeriesId == magazine.Id), magazine, _workFile, It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()), Times.Once());
+        }
+
+        [Test]
+        public void should_detect_comic_folder_from_source_path_when_moving_to_other_series()
+        {
+            var source = Path.Combine(TempFolder, "Series", "Series c001");
+            Directory.CreateDirectory(source);
+
+            var magazine = Builder<Series>.CreateNew()
+                                          .With(s => s.Id = 2)
+                                          .With(s => s.Path = Path.Combine(TempFolder, "Magazine"))
+                                          .Build();
+
+            _workFile.Path = source;
+            _workFile.RelativePath = "Series c001";
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByFileId(_workFile.Id))
+                  .Returns(new List<Work> { new Work { Id = 7, SeriesId = 1 } });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(magazine.Id, It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work> { new Work { Id = 7, SeriesId = magazine.Id } });
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), magazine, It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Throws(new InvalidOperationException("named"));
+
+            Assert.Throws<InvalidOperationException>(() => Subject.MoveWorkFile(_workFile, magazine));
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Verify(v => v.BuildFilePath(It.IsAny<List<Work>>(), magazine, _workFile, ComicFolder.Extension, It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()), Times.Once());
+        }
+
         private string GivenComicFolder(string source)
         {
             var destination = @"C:\Test\Series\Series\Volume 01\File Name.cbf".AsOsAgnostic();
@@ -206,6 +266,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
             _workFile.RelativePath = _series.Path.GetRelativePath(source);
 
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(_series.Id, It.IsAny<IEnumerable<int>>())).Returns(_localWork.Works);
 
             Subject.MoveWorkFile(_workFile, _series);
 
@@ -227,6 +288,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(other)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(Path.GetDirectoryName(other))).Returns(new[] { source, other });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(_series.Id, It.IsAny<IEnumerable<int>>())).Returns(_localWork.Works);
 
             Assert.Throws<DestinationAlreadyExistsException>(() => Subject.MoveWorkFile(_workFile, _series));
 
@@ -248,6 +310,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(renamed)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(Path.GetDirectoryName(renamed))).Returns(new[] { source });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByFileId(_workFile.Id)).Returns(_localWork.Works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(_series.Id, It.IsAny<IEnumerable<int>>())).Returns(_localWork.Works);
 
             Subject.MoveWorkFile(_workFile, _series);
 

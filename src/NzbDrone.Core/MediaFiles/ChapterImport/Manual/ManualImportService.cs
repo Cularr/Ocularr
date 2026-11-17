@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             if (workIds.Any())
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
-                var chapters = _workService.GetWorks(workIds);
+                var chapters = _workService.GetWorks(seriesId, workIds);
                 var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
@@ -593,7 +593,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var file = message.Files[i];
                 var series = _seriesService.GetSeries(file.SeriesId);
-                var chapters = _workService.GetWorks(file.WorkIds);
+                var chapters = _workService.GetWorks(file.SeriesId, file.WorkIds);
                 var fileChapterInfo = _diskProvider.ParsePath(file.Path) ?? new ParsedWorkInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 

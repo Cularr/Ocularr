@@ -1,8 +1,10 @@
 import { QueryKey, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { create } from 'zustand';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import { CalendarItem } from 'typings/Calendar';
+import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import Work from './Work';
 
 export type WorkEntity =
@@ -95,6 +97,7 @@ const useWork = (workId: number | undefined, workEntity: WorkEntity) => {
 export default useWork;
 
 interface ToggleWorksMonitored {
+  seriesId: number;
   workIds: number[];
   monitored: boolean;
   includeBoundWorks?: boolean;
@@ -103,7 +106,7 @@ interface ToggleWorksMonitored {
 export const useToggleWorksMonitored = (queryKey: QueryKey) => {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, variables } = useApiMutation<
+  const { mutate, mutateAsync, isPending, variables } = useApiMutation<
     unknown,
     ToggleWorksMonitored
   >({
@@ -112,7 +115,8 @@ export const useToggleWorksMonitored = (queryKey: QueryKey) => {
     mutationOptions: {
       onSuccess: (_data, variables) => {
         const updateWork = (oldWork: Work) =>
-          variables.workIds.includes(oldWork.id)
+          variables.workIds.includes(oldWork.id) &&
+          oldWork.seriesId === variables.seriesId
             ? { ...oldWork, monitored: variables.monitored }
             : oldWork;
 
@@ -138,10 +142,39 @@ export const useToggleWorksMonitored = (queryKey: QueryKey) => {
 
   return {
     toggleWorksMonitored: mutate,
+    toggleWorksMonitoredAsync: mutateAsync,
     isToggling: isPending,
     togglingWorkIds: variables?.workIds ?? [],
     togglingMonitored: variables?.monitored,
   };
+};
+
+export const useToggleWorksMonitoredBySeries = (queryKey: QueryKey) => {
+  const { toggleWorksMonitoredAsync } = useToggleWorksMonitored(queryKey);
+  const [isToggling, setIsToggling] = useState(false);
+
+  const toggleWorksMonitored = useCallback(
+    (works: Work[], monitored: boolean) => {
+      const seriesIds = selectUniqueIds<Work, number>(works, 'seriesId');
+
+      setIsToggling(true);
+
+      Promise.allSettled(
+        seriesIds.map((seriesId) =>
+          toggleWorksMonitoredAsync({
+            seriesId,
+            workIds: works
+              .filter((work) => work.seriesId === seriesId)
+              .map(({ id }) => id),
+            monitored,
+          })
+        )
+      ).finally(() => setIsToggling(false));
+    },
+    [toggleWorksMonitoredAsync]
+  );
+
+  return { toggleWorksMonitored, isToggling };
 };
 
 const DEFAULT_WORKS: Work[] = [];

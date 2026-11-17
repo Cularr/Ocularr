@@ -40,12 +40,12 @@ namespace NzbDrone.Core.Works
 
             if (previouslyReleased != null && previouslyReleased.Any())
             {
-                var missing = _workService.GetWorks(previouslyReleased).Where(w => !w.HasFile).ToList();
+                var missing = _workService.GetWorks(series.Id, previouslyReleased).Where(w => !w.HasFile).ToList();
 
                 if (missing.Any())
                 {
                     _logger.Info("Searching for {MissingCount} works from '{SeriesTitle}' that were recently added", missing.Count, series.Title);
-                    _commandQueueManager.Push(new ChapterSearchCommand(missing.Select(w => w.Id).ToList()));
+                    _commandQueueManager.Push(new ChapterSearchCommand(missing.Select(w => w.Id).ToList()) { SeriesId = series.Id });
                 }
             }
 

@@ -66,13 +66,13 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile MoveWorkFile(WorkFile workFile, Series series)
         {
-            var chapters = _workService.GetWorksByFileId(workFile.Id);
+            var chapters = _workService.GetWorks(series.Id, _workService.GetWorksByFileId(workFile.Id).Select(w => w.Id));
             return MoveWorkFile(workFile, series, chapters);
         }
 
         private WorkFile MoveWorkFile(WorkFile workFile, Series series, List<Work> chapters)
         {
-            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, ComicContainerInspector.GetExtension(Path.Combine(series.Path, workFile.RelativePath)));
+            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, ComicContainerInspector.GetExtension(workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath)));
 
             EnsureChapterFolder(workFile, series, chapters.Select(v => v.VolumeNumber ?? 0).First(), filePath);
 

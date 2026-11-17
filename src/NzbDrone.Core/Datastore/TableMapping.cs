@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<WorkFile>("WorkFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
                   .LazyLoad(x => x.Works,
-                            (db, parent) => GetWorksForFile(db, parent.Id),
+                            (db, parent) => GetWorksForFile(db, parent),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
@@ -199,6 +199,13 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<SourceCredit>("SourceCredits").RegisterModel();
 
             Mapper.Entity<Work>("Works").RegisterModel()
+                  .MapToTable(w => w.SeriesId, "WorkLinks")
+                  .MapToTable(w => w.Monitored, "WorkLinks")
+                  .MapToTable(w => w.VolumeNumber, "WorkLinks")
+                  .MapToTable(w => w.AbsoluteNumber, "WorkLinks")
+                  .MapToTable(w => w.InEdition, "WorkLinks")
+                  .MapToTable(w => w.LastSearchTime, "WorkLinks")
+                  .MapToTable(w => w.Added, "WorkLinks")
                   .Ignore(w => w.HasFile)
                   .Ignore(w => w.HasExactReleaseDate)
                   .Ignore(w => w.HasPartialReleaseDate)
@@ -209,6 +216,7 @@ namespace NzbDrone.Core.Datastore
                   .LazyLoad(w => w.WorkFiles,
                             (db, parent) => GetFilesForWork(db, parent.Id),
                             w => w.Id > 0);
+            Mapper.Entity<WorkLink>("WorkLinks").RegisterModel();
             Mapper.Entity<WorkBinding>("WorkBindings").RegisterModel();
             Mapper.Entity<WorkCollection>("WorkCollections").RegisterModel()
                   .Ignore(c => c.Synthetic);
@@ -351,9 +359,9 @@ namespace NzbDrone.Core.Datastore
             return db.Query<WorkFile>(new SqlBuilder(db.DatabaseType).Where<WorkFile>(f => fileIds.Contains(f.Id))).ToList();
         }
 
-        private static List<Work> GetWorksForFile(IDatabase db, int workFileId)
+        private static List<Work> GetWorksForFile(IDatabase db, WorkFile workFile)
         {
-            var workIds = db.Query<WorkFileWork>(new SqlBuilder(db.DatabaseType).Where<WorkFileWork>(l => l.WorkFileId == workFileId))
+            var workIds = db.Query<WorkFileWork>(new SqlBuilder(db.DatabaseType).Where<WorkFileWork>(l => l.WorkFileId == workFile.Id))
                 .Select(l => l.WorkId)
                 .ToList();
 
@@ -362,7 +370,11 @@ namespace NzbDrone.Core.Datastore
                 return new List<Work>();
             }
 
-            return db.Query<Work>(new SqlBuilder(db.DatabaseType).Where<Work>(w => workIds.Contains(w.Id))).ToList();
+            var builder = new SqlBuilder(db.DatabaseType)
+                .LeftJoin<Work, WorkLink>((w, l) => w.Id == l.WorkId && l.SeriesId == workFile.SeriesId)
+                .Where<Work>(w => workIds.Contains(w.Id));
+
+            return db.QueryJoined<Work, WorkLink>(builder, WorkLink.Apply).ToList();
         }
     }
 }

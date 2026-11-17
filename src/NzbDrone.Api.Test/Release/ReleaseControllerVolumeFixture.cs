@@ -31,7 +31,7 @@ namespace NzbDrone.Api.Test.Release
                   });
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Setup(s => s.VolumeSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -55,9 +55,9 @@ namespace NzbDrone.Api.Test.Release
             await GetReleases(volumeWorkId);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Verify(v => v.VolumeSearch(volumeWorkId, false, false, true, true), Times.Once());
+                  .Verify(v => v.VolumeSearch(It.Is<Work>(w => w.Id == volumeWorkId), false, false, true, true), Times.Once());
             Mocker.GetMock<ISearchForReleases>()
-                  .Verify(v => v.VolumeSearch(It.Is<int>(id => id != volumeWorkId), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.VolumeSearch(It.Is<Work>(w => w.Id != volumeWorkId), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
             Mocker.GetMock<IHistoryService>()
                   .Verify(v => v.GetByVolume(1, volumeWorkId, null), Times.Once());
         }
@@ -69,7 +69,7 @@ namespace NzbDrone.Api.Test.Release
             (await GetReleases(volumeWorkId)).Should().BeEmpty();
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.VolumeSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]

@@ -169,6 +169,20 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         }
 
         [Test]
+        public void should_count_shared_volume_by_its_own_file_when_chapters_are_bound_in_another_series()
+        {
+            var volume = GivenWork(WorkKind.Volume, 1, null, true, WorkFileState.Direct);
+            GivenChapters(volume, WorkFileState.Indirect);
+            GivenFile(50, volume);
+            Mocker.Resolve<WorkRepository>().InsertLinks(new[] { new Work { Id = volume.Id, SeriesId = _series.Id + 1, Monitored = true } });
+
+            var stats = Subject.VolumeStatistics(_series.Id + 1).Single();
+
+            stats.WorkId.Should().Be(volume.Id);
+            stats.TotalChapterCount.Should().Be(1);
+        }
+
+        [Test]
         public void should_get_volume_statistics_for_all_series()
         {
             var volume = GivenWork(WorkKind.Volume, 1);

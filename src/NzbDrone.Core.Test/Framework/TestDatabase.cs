@@ -4,6 +4,7 @@ using System.Linq;
 using Moq;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Framework
 {
@@ -42,19 +43,28 @@ namespace NzbDrone.Core.Test.Framework
         public void InsertMany<T>(IEnumerable<T> items)
             where T : ModelBase, new()
         {
-            new BasicRepository<T>(_dbConnection, _eventAggregator).InsertMany(items.ToList());
+            var list = items.ToList();
+
+            new BasicRepository<T>(_dbConnection, _eventAggregator).InsertMany(list);
+            WorkLinkTestDatabase.InsertLinks(_dbConnection, list.OfType<Work>());
         }
 
         public T Insert<T>(T item)
             where T : ModelBase, new()
         {
-            return new BasicRepository<T>(_dbConnection, _eventAggregator).Insert(item);
+            var inserted = new BasicRepository<T>(_dbConnection, _eventAggregator).Insert(item);
+            WorkLinkTestDatabase.InsertLinks(_dbConnection, new[] { inserted }.OfType<Work>());
+
+            return inserted;
         }
 
         public List<T> All<T>()
             where T : ModelBase, new()
         {
-            return new BasicRepository<T>(_dbConnection, _eventAggregator).All().ToList();
+            var all = new BasicRepository<T>(_dbConnection, _eventAggregator).All().ToList();
+            WorkLinkTestDatabase.ApplyLinks(_dbConnection, all.OfType<Work>().ToList());
+
+            return all;
         }
 
         public T Single<T>()

@@ -59,9 +59,11 @@ public class WorkController : WorkControllerWithSignalR
     [Consumes("application/json")]
     public Ok<WorkResource> SetWorkMonitored([FromRoute] int id, [FromBody] WorkResource resource)
     {
-        _workService.SetWorkMonitored(id, resource.Monitored);
+        var seriesId = resource.SeriesId > 0 ? resource.SeriesId : (int?)null;
 
-        resource = MapToResource(_workService.GetWork(id), false, false, false);
+        _workService.SetWorkMonitored(id, resource.Monitored, seriesId);
+
+        resource = MapToResource(GetMonitoredWorks(new List<int> { id }, seriesId), false, false, false).Single();
 
         return TypedResults.Ok(resource);
     }
@@ -74,15 +76,25 @@ public class WorkController : WorkControllerWithSignalR
 
         if (resource.WorkIds.Count == 1 && resource.IncludeBoundWorks)
         {
-            _workService.SetWorkMonitored(resource.WorkIds.First(), resource.Monitored);
+            _workService.SetWorkMonitored(resource.WorkIds.First(), resource.Monitored, resource.SeriesId);
         }
         else
         {
-            _workService.SetWorkMonitored(resource.WorkIds, resource.Monitored, resource.IncludeBoundWorks);
+            _workService.SetWorkMonitored(resource.WorkIds, resource.Monitored, resource.IncludeBoundWorks, resource.SeriesId);
         }
 
-        var resources = MapToResource(_workService.GetWorks(resource.WorkIds), false, false, includeImages);
+        var resources = MapToResource(GetMonitoredWorks(resource.WorkIds, resource.SeriesId), false, false, includeImages);
 
         return TypedResults.Ok(resources);
+    }
+
+    private List<Work> GetMonitoredWorks(List<int> workIds, int? seriesId)
+    {
+        if (!seriesId.HasValue)
+        {
+            return _workService.GetWorks(workIds);
+        }
+
+        return _workService.GetWorksBySeries(seriesId.Value).Where(w => workIds.Contains(w.Id)).ToList();
     }
 }

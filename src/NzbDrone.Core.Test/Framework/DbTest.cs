@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Test.Framework
 
         protected BasicRepository<TModel> Storage { get; private set; }
 
-        protected IList<TModel> AllStoredModels => Storage.All().ToList();
+        protected IList<TModel> AllStoredModels => Db.All<TModel>();
 
-        protected TModel StoredModel => Storage.All().Single();
+        protected TModel StoredModel => Db.All<TModel>().Single();
 
         [SetUp]
         public void CoreTestSetup()

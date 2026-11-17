@@ -45,7 +45,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             foreach (var volume in monitoredVolumes)
             {
-                var decisions = _releaseSearchService.VolumeSearch(volume.Id, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                var decisions = _releaseSearchService.VolumeSearch(volume, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
                 var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                 downloadedCount += processDecisions.Grabbed.Count;
             }

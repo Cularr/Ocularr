@@ -13,6 +13,7 @@ using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Http;
 using NzbDrone.Core.MetadataSource.Gutter;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Security;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -39,9 +40,18 @@ namespace NzbDrone.Core.Test.Framework
 
         protected void GivenOwnFileCoverage()
         {
+            GivenCoverage(works => WorkCoverage.Build(works, null, f => works.Where(w => w.FileState == WorkFileState.Direct && w.WorkFiles.Value.Contains(f)).ToList()));
+        }
+
+        protected void GivenCoverage(Func<List<Work>, WorkCoverage> coverage)
+        {
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns<List<Work>>(works => WorkCoverage.Build(works, null, f => works.Where(w => w.FileState == WorkFileState.Direct && w.WorkFiles.Value.Contains(f)).ToList()));
+                  .Returns(coverage);
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetCoverage(It.IsAny<RemoteWork>()))
+                  .Returns<RemoteWork>(r => coverage(r.Works));
         }
     }
 

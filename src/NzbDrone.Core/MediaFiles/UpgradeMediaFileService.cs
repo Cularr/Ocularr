@@ -58,6 +58,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var existingFiles = coveredFiles
+                                            .Where(f => f.SeriesId == localWork.Series.Id)
                                             .Where(f => !splitPart.HasValue || !f.IsSplitPart || f.SplitPart == splitPart || (splitPart == 1 && f.SplitPart > localWork.CompleteSplitSetTotal))
                                             .GroupBy(e => e.Id)
                                             .ToList();

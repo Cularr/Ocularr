@@ -102,6 +102,23 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_record_rename_of_file_moved_from_other_series()
+        {
+            var series = new Series { Id = 2, Path = @"C:\Comics\Magazine".AsOsAgnostic() };
+            var workFile = new WorkFile { Id = 5, SeriesId = 2, RelativePath = "Series c179.cbz", Quality = new QualityModel(Quality.RetailMQ), Languages = new List<Language>(), Works = new List<Work> { new Work { Id = 179 } } };
+            var inserted = new List<WorkHistory>();
+
+            Mocker.GetMock<IHistoryRepository>()
+                  .Setup(s => s.Insert(It.IsAny<WorkHistory>()))
+                  .Callback<WorkHistory>(h => inserted.Add(h));
+
+            Subject.Handle(new WorkFileRenamedEvent(series, workFile, Path.Combine(@"C:\Comics\Series".AsOsAgnostic(), "Series c179.cbz"), "Series c179.cbz"));
+
+            inserted.Should().ContainSingle();
+            inserted.Single().Data["SourceRelativePath"].Should().Be("Series c179.cbz");
+        }
+
+        [Test]
         public void should_record_retag_for_every_work_of_the_file()
         {
             var inserted = GivenRetagged(new Dictionary<string, Tuple<string, string>> { { "Series", Tuple.Create("Old", "New") } });

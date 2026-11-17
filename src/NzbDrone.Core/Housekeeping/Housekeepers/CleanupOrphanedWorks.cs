@@ -15,12 +15,23 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             using var mapper = _database.OpenConnection();
-            mapper.Execute(@"DELETE FROM ""Works""
+            mapper.Execute(@"DELETE FROM ""WorkLinks""
                                      WHERE ""Id"" IN (
-                                     SELECT ""Works"".""Id"" FROM ""Works""
+                                     SELECT ""WorkLinks"".""Id"" FROM ""WorkLinks""
+                                     LEFT OUTER JOIN ""Works""
+                                     ON ""WorkLinks"".""WorkId"" = ""Works"".""Id""
+                                     WHERE ""Works"".""Id"" IS NULL)");
+
+            mapper.Execute(@"DELETE FROM ""WorkLinks""
+                                     WHERE ""Id"" IN (
+                                     SELECT ""WorkLinks"".""Id"" FROM ""WorkLinks""
                                      LEFT OUTER JOIN ""Series""
-                                     ON ""Works"".""SeriesId"" = ""Series"".""Id""
+                                     ON ""WorkLinks"".""SeriesId"" = ""Series"".""Id""
                                      WHERE ""Series"".""Id"" IS NULL)");
+
+            mapper.Execute(@"DELETE FROM ""Works""
+                                     WHERE ""Id"" NOT IN (
+                                     SELECT ""WorkId"" FROM ""WorkLinks"")");
         }
     }
 }

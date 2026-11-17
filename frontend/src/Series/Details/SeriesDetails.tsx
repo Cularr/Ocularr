@@ -722,6 +722,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                         contentRole="dialog"
                         tooltip={
                           <SeriesDetailsHiddenWorks
+                            seriesId={seriesId}
                             entries={hiddenMonitoredWorks.entries}
                             chapterTerm={chapterTerm}
                             worksQueryKey={worksQueryKey}

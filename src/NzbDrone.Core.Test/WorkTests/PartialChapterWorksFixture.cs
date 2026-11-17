@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
@@ -20,6 +21,19 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<ISharedWorkNeighbourhood>(Mocker.Resolve<SharedWorkNeighbourhood>());
+            Mocker.GetMock<IWorkLinkRepository>()
+                  .Setup(s => s.GetSharingSeriesIds(It.IsAny<int>()))
+                  .Returns<int>(id => new List<int> { id });
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetByChildWorkIds(It.IsAny<List<int>>()))
+                  .Returns(new List<WorkBinding>());
+
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetByParentWorkIds(It.IsAny<List<int>>()))
+                  .Returns(new List<WorkBinding>());
+
             _volume = new Work { Id = 1, SeriesId = 1, Kind = WorkKind.Volume, Number = 21 };
             _chapter = new Work { Id = 2, SeriesId = 1, Kind = WorkKind.Chapter, Number = 180 };
             _partial1 = new Work { Id = 3, SeriesId = 1, Kind = WorkKind.PartialChapter, Number = 180.1m };

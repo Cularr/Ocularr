@@ -44,7 +44,7 @@ public class VolumePassController : Controller
 
                     if (volume != null)
                     {
-                        _workService.SetWorkMonitored(volumeWork.Id, volume.Monitored);
+                        _workService.SetWorkMonitored(volumeWork.Id, volume.Monitored, series.Id);
                     }
                 }
             }

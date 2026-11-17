@@ -140,9 +140,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 }
             };
 
-            Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetCoverage(It.IsAny<List<Work>>()))
-                  .Returns<List<Work>>(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work>()));
+            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work>()));
 
             _remoteWork.Works = new List<Work> { volume };
 

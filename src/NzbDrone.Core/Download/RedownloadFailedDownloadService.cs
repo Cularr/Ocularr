@@ -54,13 +54,13 @@ namespace NzbDrone.Core.Download
             {
                 _logger.Debug("Failed download only contains one chapter, searching again");
 
-                _commandQueueManager.Push(new ChapterSearchCommand(message.WorkIds));
+                _commandQueueManager.Push(new ChapterSearchCommand(message.WorkIds) { SeriesId = message.SeriesId });
 
                 return;
             }
 
             var seriesWorks = _workService.GetSeriesWorks(message.SeriesId);
-            var volume = seriesWorks.GetEditionVolume(_workService.GetWork(message.WorkIds.First()));
+            var volume = seriesWorks.GetEditionVolume(seriesWorks.Works.Single(w => w.Id == message.WorkIds.First()));
             var chaptersInVolume = volume != null ? seriesWorks.GetEditionChapters(volume) : new List<Work>();
 
             if (volume != null && message.WorkIds.Count == chaptersInVolume.Count)
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Download
 
             _logger.Debug("Failed download contains multiple chapters, probably a double chapter, searching again");
 
-            _commandQueueManager.Push(new ChapterSearchCommand(message.WorkIds));
+            _commandQueueManager.Push(new ChapterSearchCommand(message.WorkIds) { SeriesId = message.SeriesId });
         }
     }
 }

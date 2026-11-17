@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Parser.Model
         public Series Series { get; set; }
         public List<Work> Works { get; set; }
         public SeriesWorks SeriesWorks { get; set; }
+        public SeriesWorks SharedSeriesWorks { get; set; }
         public bool ChapterRequested { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }

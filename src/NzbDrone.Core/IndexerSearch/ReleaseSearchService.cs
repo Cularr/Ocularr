@@ -24,8 +24,8 @@ namespace NzbDrone.Core.IndexerSearch
         Task<List<DownloadDecision>> WorkSearch(Work work, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> WorkSearch(Work work, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch);
         Task<TitleSearchResult> TitleSearch(Series series, List<Work> works, bool userInvokedSearch);
-        Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> VolumeSearch(Work volume, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> VolumeSearch(Work volume, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> YearSearch(int seriesId, int year, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
@@ -89,9 +89,8 @@ namespace NzbDrone.Core.IndexerSearch
             return await SearchTitle(series, _workService.GetSeriesWorks(series.Id), works, false, userInvokedSearch);
         }
 
-        public async Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> VolumeSearch(Work volume, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var volume = _workService.GetWork(volumeWorkId);
             var series = _seriesService.GetSeries(volume.SeriesId);
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var works = seriesWorks.GetChildren(volume).Prepend(volume).ToList();
@@ -110,9 +109,8 @@ namespace NzbDrone.Core.IndexerSearch
             return await SearchVolume(series, seriesWorks, volume, works, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> VolumeSearch(int volumeWorkId, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> VolumeSearch(Work volume, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var volume = _workService.GetWork(volumeWorkId);
             var series = _seriesService.GetSeries(volume.SeriesId);
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
 

@@ -319,7 +319,7 @@ namespace NzbDrone.Core.History
         public void Handle(WorkFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
-            var sourceRelativePath = message.Series.Path.GetRelativePath(message.OriginalPath);
+            var sourceRelativePath = message.OriginalRelativePath ?? message.Series.Path.GetRelativePath(message.OriginalPath);
             var path = Path.Combine(message.Series.Path, message.WorkFile.RelativePath);
             var relativePath = message.WorkFile.RelativePath;
 

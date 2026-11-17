@@ -158,7 +158,13 @@ function SignalRListener() {
       if (body.action === 'updated') {
         const updatedItem = body.resource as Work;
 
-        updateQueryClientItem(queryClient, ['/work'], updatedItem, false);
+        updateQueryClientItem(
+          queryClient,
+          ['/work'],
+          updatedItem,
+          false,
+          isSameWorkLink
+        );
       }
 
       return;
@@ -314,7 +320,8 @@ function SignalRListener() {
       updatePagedItem<Work>(
         queryClient,
         ['/wanted/cutoff'],
-        body.resource as Work
+        body.resource as Work,
+        isSameWorkLink
       );
 
       return;
@@ -328,7 +335,8 @@ function SignalRListener() {
       updatePagedItem<Work>(
         queryClient,
         ['/wanted/missing'],
-        body.resource as Work
+        body.resource as Work,
+        isSameWorkLink
       );
 
       return;
@@ -379,10 +387,15 @@ function SignalRListener() {
 
 export default SignalRListener;
 
+const isSameWorkLink = (item: Work, updatedItem: Work) =>
+  item.id === updatedItem.id && item.seriesId === updatedItem.seriesId;
+
 const updatePagedItem = <T extends ModelBase>(
   queryClient: ReturnType<typeof useQueryClient>,
   queryKey: QueryKey,
-  updatedItem: T
+  updatedItem: T,
+  isSame: (item: T, updatedItem: T) => boolean = (item) =>
+    item.id === updatedItem.id
 ) => {
   queryClient.setQueriesData(
     { queryKey },
@@ -391,8 +404,8 @@ const updatePagedItem = <T extends ModelBase>(
         return oldData;
       }
 
-      const itemIndex = oldData.records.findIndex(
-        (item) => item.id === updatedItem.id
+      const itemIndex = oldData.records.findIndex((item) =>
+        isSame(item, updatedItem)
       );
 
       if (itemIndex === -1) {
@@ -402,7 +415,7 @@ const updatePagedItem = <T extends ModelBase>(
       return {
         ...oldData,
         records: oldData.records.map((item) => {
-          if (item.id === updatedItem.id) {
+          if (isSame(item, updatedItem)) {
             return updatedItem;
           }
 
@@ -417,21 +430,23 @@ const updateQueryClientItem = <T extends ModelBase>(
   queryClient: ReturnType<typeof useQueryClient>,
   queryKey: QueryKey,
   updatedItem: T,
-  addMissing: boolean
+  addMissing: boolean,
+  isSame: (item: T, updatedItem: T) => boolean = (item) =>
+    item.id === updatedItem.id
 ) => {
   queryClient.setQueriesData({ queryKey }, (oldData: T[] | undefined) => {
     if (!oldData) {
       return oldData;
     }
 
-    const itemIndex = oldData.findIndex((item) => item.id === updatedItem.id);
+    const itemIndex = oldData.findIndex((item) => isSame(item, updatedItem));
 
     if (itemIndex === -1 && addMissing) {
       return [...oldData, updatedItem];
     }
 
     return oldData.map((item) => {
-      if (item.id === updatedItem.id) {
+      if (isSame(item, updatedItem)) {
         return updatedItem;
       }
 

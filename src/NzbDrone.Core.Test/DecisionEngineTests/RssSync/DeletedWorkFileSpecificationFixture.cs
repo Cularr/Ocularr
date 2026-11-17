@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _firstFile = new WorkFile
             {
                 Id = 1,
+                SeriesId = 1,
                 RelativePath = "My.Series.V01C01.mkv",
                 Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
                 DateAdded = DateTime.Now
@@ -43,6 +44,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _secondFile = new WorkFile
             {
                 Id = 2,
+                SeriesId = 1,
                 RelativePath = "My.Series.V01C02.mkv",
                 Quality = new QualityModel(Quality.HybridHQ, new Revision(version: 1)),
                 DateAdded = DateTime.Now
@@ -56,9 +58,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             };
 
             var fakeSeries = Builder<Series>.CreateNew()
-                         .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
-                         .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
-                         .Build();
+                                            .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.HybridHQ.Id })
+                                            .With(c => c.Id = 1)
+                                            .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
+                                            .Build();
 
             _parseResultMulti = new RemoteWork
             {
@@ -128,6 +131,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             WithExistingFile(_secondFile);
 
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_check_file_of_other_series_in_its_own_folder()
+        {
+            _firstFile.SeriesId = 2;
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(2))
+                  .Returns(new Series { Id = 2, Path = @"C:\Magazines\Jump".AsOsAgnostic() });
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.FileExists(Path.Combine(@"C:\Magazines\Jump".AsOsAgnostic(), _firstFile.RelativePath)))
+                  .Returns(true);
+
+            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]

@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Test.WorkTests
 {
@@ -27,6 +30,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkFileWorkRepository>(Mocker.Resolve<WorkFileWorkRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
 
             _volume1 = GivenWork(WorkKind.Volume, 1m);
             _volume2 = GivenWork(WorkKind.Volume, 2m);
@@ -247,6 +251,83 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.Recalculate(1);
 
             StateOf(box).Should().Be(WorkFileState.Indirect);
+        }
+
+        [Test]
+        public void should_recalculate_deferred_series_when_the_scope_ends()
+        {
+            using (Subject.DeferRecalculation())
+            {
+                GivenFile(_volume1);
+                Subject.Recalculate(1);
+                Subject.Recalculate(1);
+
+                StateOf(_volume1).Should().Be(WorkFileState.Missing);
+            }
+
+            StateOf(_volume1).Should().Be(WorkFileState.Direct);
+            StateOf(_chapter1).Should().Be(WorkFileState.Indirect);
+        }
+
+        [Test]
+        public void should_publish_changed_file_states_when_the_scope_ends()
+        {
+            using (Subject.DeferRecalculation())
+            {
+                GivenFile(_volume1);
+                Subject.Recalculate(1);
+            }
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<WorkFileStatesChangedEvent>(e => e.SeriesIds.SequenceEqual(new[] { 1 }) &&
+                                                                                    e.Works.Select(w => w.Id).OrderBy(id => id).SequenceEqual(new[] { _volume1.Id, _omnibus.Id, _chapter1.Id, _chapter2.Id }))),
+                          Times.Once());
+        }
+
+        [Test]
+        public void should_not_publish_file_states_without_a_scope()
+        {
+            GivenFile(_volume1);
+
+            Subject.Recalculate(1);
+
+            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.IsAny<WorkFileStatesChangedEvent>()), Times.Never());
+        }
+
+        [Test]
+        public void should_recalculate_deferred_series_when_the_scope_fails()
+        {
+            Action import = () =>
+            {
+                using (Subject.DeferRecalculation())
+                {
+                    GivenFile(_volume1);
+                    Subject.Recalculate(1);
+
+                    throw new InvalidOperationException();
+                }
+            };
+
+            import.Should().Throw<InvalidOperationException>();
+
+            StateOf(_volume1).Should().Be(WorkFileState.Direct);
+        }
+
+        [Test]
+        public void should_recalculate_at_the_end_of_the_outer_scope()
+        {
+            using (Subject.DeferRecalculation())
+            {
+                using (Subject.DeferRecalculation())
+                {
+                    GivenFile(_volume1);
+                    Subject.Recalculate(1);
+                }
+
+                StateOf(_volume1).Should().Be(WorkFileState.Missing);
+            }
+
+            StateOf(_volume1).Should().Be(WorkFileState.Direct);
         }
     }
 }

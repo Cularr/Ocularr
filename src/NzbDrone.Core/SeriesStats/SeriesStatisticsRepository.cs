@@ -18,7 +18,7 @@ namespace NzbDrone.Core.SeriesStats
 
     public class SeriesStatisticsRepository : ISeriesStatisticsRepository
     {
-        private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" JOIN \"WorkLinks\" ON \"WorkLinks\".\"WorkId\" = \"Works\".\"Id\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
         private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
         private readonly IMainDatabase _database;
@@ -96,16 +96,16 @@ namespace NzbDrone.Core.SeriesStats
 
         private SqlBuilder ChaptersBuilder(DateTime currentDate)
         {
-            return ChapterColumns(currentDate, @"COALESCE(""Works"".""VolumeNumber"", 0) AS VolumeNumber")
+            return ChapterColumns(currentDate, @"COALESCE(""WorkLinks"".""VolumeNumber"", 0) AS VolumeNumber")
             .Where(WorkAxisSql.Condition(_database.DatabaseType))
             .GroupBy<Work>(x => x.SeriesId)
-            .GroupBy(@"COALESCE(""Works"".""VolumeNumber"", 0)");
+            .GroupBy(@"COALESCE(""WorkLinks"".""VolumeNumber"", 0)");
         }
 
         private SqlBuilder VolumeChaptersBuilder(DateTime currentDate)
         {
             return ChapterColumns(currentDate, @"""VolumeMembers"".""VolumeId"" AS WorkId")
-            .Join($@"({VolumeMembersSql(false)}) AS ""VolumeMembers"" ON ""VolumeMembers"".""MemberId"" = ""Works"".""Id""")
+            .Join($@"({VolumeMembersSql(false)}) AS ""VolumeMembers"" ON ""VolumeMembers"".""MemberId"" = ""Works"".""Id"" AND ""VolumeMembers"".""SeriesId"" = ""WorkLinks"".""SeriesId""")
             .GroupBy<Work>(x => x.SeriesId)
             .GroupBy(@"""VolumeMembers"".""VolumeId""");
         }
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.SeriesStats
             var falseIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "false" : "0";
 
             return new SqlBuilder(_database.DatabaseType)
-            .Select($@"""Works"".""SeriesId"" AS SeriesId,
+            .Select($@"""WorkLinks"".""SeriesId"" AS SeriesId,
                              {groupColumn},
                              COUNT(*) AS TotalChapterCount,
                              SUM(CASE WHEN ""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS AvailableChapterCount,
@@ -136,20 +136,23 @@ namespace NzbDrone.Core.SeriesStats
         {
             var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
             var chapterBindings = @"FROM ""WorkBindings"" AS ""Bindings"" INNER JOIN ""Works"" AS ""Chapters"" ON ""Chapters"".""Id"" = ""Bindings"".""ChildWorkId"" AND ""Chapters"".""Kind"" = 1";
-            var volumes = $@"SELECT ""Volumes"".""Id"", ""Volumes"".""Id"" FROM ""Works"" AS ""Volumes"" WHERE ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}";
+            var volumes = $@"SELECT ""Volumes"".""Id"", ""Volumes"".""Id"", ""VolumeLinks"".""SeriesId"" FROM ""Works"" AS ""Volumes""
+                      INNER JOIN ""WorkLinks"" AS ""VolumeLinks"" ON ""VolumeLinks"".""WorkId"" = ""Volumes"".""Id""
+                      WHERE ""Volumes"".""Kind"" = 2 AND ""VolumeLinks"".""InEdition"" = {trueIndicator}";
 
-            var members = $@"SELECT ""Bindings"".""ParentWorkId"" AS ""VolumeId"", ""Bindings"".""ChildWorkId"" AS ""MemberId"" {chapterBindings}
-                      INNER JOIN ""Works"" AS ""Volumes"" ON ""Volumes"".""Id"" = ""Bindings"".""ParentWorkId"" AND ""Volumes"".""Kind"" = 2 AND ""Volumes"".""InEdition"" = {trueIndicator}";
+            var members = $@"SELECT ""Bindings"".""ParentWorkId"" AS ""VolumeId"", ""Bindings"".""ChildWorkId"" AS ""MemberId"", ""Bindings"".""SeriesId"" {chapterBindings}
+                      INNER JOIN ""Works"" AS ""Volumes"" ON ""Volumes"".""Id"" = ""Bindings"".""ParentWorkId"" AND ""Volumes"".""Kind"" = 2
+                      INNER JOIN ""WorkLinks"" AS ""VolumeLinks"" ON ""VolumeLinks"".""WorkId"" = ""Volumes"".""Id"" AND ""VolumeLinks"".""SeriesId"" = ""Bindings"".""SeriesId"" AND ""VolumeLinks"".""InEdition"" = {trueIndicator}";
 
             if (!includeVolume)
             {
-                volumes += $@" AND NOT EXISTS (SELECT 1 {chapterBindings} WHERE ""Bindings"".""ParentWorkId"" = ""Volumes"".""Id"")";
+                volumes += $@" AND NOT EXISTS (SELECT 1 {chapterBindings} WHERE ""Bindings"".""ParentWorkId"" = ""Volumes"".""Id"" AND ""Bindings"".""SeriesId"" = ""VolumeLinks"".""SeriesId"")";
 
                 return $"{members} UNION ALL {volumes}";
             }
 
-            var partials = $@"SELECT ""ChapterMembers"".""VolumeId"", ""PartBindings"".""ChildWorkId"" AS ""MemberId"" FROM ({members}) AS ""ChapterMembers""
-                      INNER JOIN ""WorkBindings"" AS ""PartBindings"" ON ""PartBindings"".""ParentWorkId"" = ""ChapterMembers"".""MemberId""
+            var partials = $@"SELECT ""ChapterMembers"".""VolumeId"", ""PartBindings"".""ChildWorkId"" AS ""MemberId"", ""ChapterMembers"".""SeriesId"" FROM ({members}) AS ""ChapterMembers""
+                      INNER JOIN ""WorkBindings"" AS ""PartBindings"" ON ""PartBindings"".""ParentWorkId"" = ""ChapterMembers"".""MemberId"" AND ""PartBindings"".""SeriesId"" = ""ChapterMembers"".""SeriesId""
                       INNER JOIN ""Works"" AS ""Parts"" ON ""Parts"".""Id"" = ""PartBindings"".""ChildWorkId"" AND ""Parts"".""Kind"" = 4";
 
             return $"{members} UNION ALL {partials} UNION ALL {volumes}";
@@ -165,7 +168,7 @@ namespace NzbDrone.Core.SeriesStats
         private SqlBuilder VolumeWorkFilesBuilder()
         {
             return WorkFileColumns(@"""VolumeFiles"".""VolumeId"" AS WorkId")
-                .Join($@"(SELECT DISTINCT ""VolumeMembers"".""VolumeId"", ""WorkFileWorks"".""WorkFileId"" FROM ({VolumeMembersSql(true)}) AS ""VolumeMembers"" INNER JOIN ""WorkFileWorks"" ON ""WorkFileWorks"".""WorkId"" = ""VolumeMembers"".""MemberId"") AS ""VolumeFiles"" ON ""VolumeFiles"".""WorkFileId"" = ""WorkFiles"".""Id""")
+                .Join($@"(SELECT DISTINCT ""VolumeMembers"".""VolumeId"", ""VolumeMembers"".""SeriesId"", ""WorkFileWorks"".""WorkFileId"" FROM ({VolumeMembersSql(true)}) AS ""VolumeMembers"" INNER JOIN ""WorkFileWorks"" ON ""WorkFileWorks"".""WorkId"" = ""VolumeMembers"".""MemberId"") AS ""VolumeFiles"" ON ""VolumeFiles"".""WorkFileId"" = ""WorkFiles"".""Id"" AND ""VolumeFiles"".""SeriesId"" = ""WorkFiles"".""SeriesId""")
                 .GroupBy<WorkFile>(x => x.SeriesId)
                 .GroupBy(@"""VolumeFiles"".""VolumeId""");
         }
@@ -175,7 +178,7 @@ namespace NzbDrone.Core.SeriesStats
             if (_database.DatabaseType == DatabaseType.SQLite)
             {
                 return new SqlBuilder(_database.DatabaseType)
-                .Select($@"""SeriesId"",
+                .Select($@"""WorkFiles"".""SeriesId"",
                             {groupColumn},
                             COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
@@ -185,7 +188,7 @@ namespace NzbDrone.Core.SeriesStats
             }
 
             return new SqlBuilder(_database.DatabaseType)
-                .Select($@"""SeriesId"",
+                .Select($@"""WorkFiles"".""SeriesId"",
                             {groupColumn},
                             COUNT(*) AS FileCount,
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,

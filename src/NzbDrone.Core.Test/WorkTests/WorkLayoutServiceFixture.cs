@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.Recalculate(_series);
 
             Mocker.GetMock<IWorkService>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenEditionSwitch(true);
 
             Mocker.GetMock<IWorkService>()
-                  .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
         }
     }
 }

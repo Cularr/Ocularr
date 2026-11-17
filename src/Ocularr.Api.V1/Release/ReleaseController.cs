@@ -124,7 +124,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 };
 
                 remoteWork.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
-                remoteWork.Works = _workService.GetWorks(overrideInfo.WorkIds);
+                remoteWork.Works = _workService.GetWorks(overrideInfo.SeriesId!.Value, overrideInfo.WorkIds);
                 remoteWork.ParsedWorkInfo.Quality = overrideInfo.Quality;
                 remoteWork.Languages = overrideInfo.Languages;
             }
@@ -162,9 +162,7 @@ public class ReleaseController : RestController<ReleaseResource>
 
                 if (chapters.Empty() && release.SearchInfo?.WorkId.HasValue == true)
                 {
-                    var chapter = _workService.GetWork(release.SearchInfo!.WorkId!.Value);
-
-                    chapters = new List<Work> { chapter };
+                    chapters = _workService.GetWorks(remoteWork.Series.Id, new[] { release.SearchInfo!.WorkId!.Value });
                 }
 
                 remoteWork.Works = chapters;
@@ -245,7 +243,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 return new List<ReleaseResource>();
             }
 
-            var decisions = await _releaseSearchService.VolumeSearch(volume.Id, false, false, true, true);
+            var decisions = await _releaseSearchService.VolumeSearch(volume, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.GetByVolume(seriesId, volume.Id, null);
 

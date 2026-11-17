@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(_seriesWorks);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Setup(s => s.VolumeSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<ISearchForReleases>()
@@ -91,10 +91,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(It.IsAny<int>(), false, true, true, false), Times.Once());
+                .Verify(v => v.VolumeSearch(It.IsAny<Work>(), false, true, true, false), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(monitored.Id, false, true, true, false), Times.Once());
+                .Verify(v => v.VolumeSearch(It.Is<Work>(w => w.Id == monitored.Id), false, true, true, false), Times.Once());
         }
 
         [Test]
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(It.IsAny<int>(), true, true, true, false), Times.Once());
+                .Verify(v => v.VolumeSearch(It.IsAny<Work>(), true, true, true, false), Times.Once());
         }
 
         [Test]
@@ -121,9 +121,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             GivenWork(2, WorkKind.Volume, 2, true);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.VolumeSearch(It.IsAny<int>(), false, true, true, false))
+                  .Setup(s => s.VolumeSearch(It.IsAny<Work>(), false, true, true, false))
                   .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, bool, bool, bool, bool>((volumeWorkId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => volumeOrder.Add(volumeWorkId));
+                  .Callback<Work, bool, bool, bool, bool>((volume, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => volumeOrder.Add(volume.Id));
 
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
@@ -216,10 +216,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.VolumeSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.VolumeSearch(volume.Id, false, true, true, false), Times.Once());
+                .Verify(v => v.VolumeSearch(It.Is<Work>(w => w.Id == volume.Id), false, true, true, false), Times.Once());
 
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<TitleSearchResult>()), Times.Once());

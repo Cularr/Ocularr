@@ -13,6 +13,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
         private readonly IComicTagService _comicTagService;
+        private readonly IWorkFileStateService _fileStateService;
         private readonly Logger _logger;
 
         public ImportApprovedChapters(IUpgradeMediaFiles workFileUpgrader,
@@ -45,6 +47,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       IManageCommandQueue commandQueueManager,
                                       ISplitChapterGroupingService splitChapterGroupingService,
                                       IComicTagService comicTagService,
+                                      IWorkFileStateService fileStateService,
                                       Logger logger)
         {
             _workFileUpgrader = workFileUpgrader;
@@ -57,11 +60,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _commandQueueManager = commandQueueManager;
             _splitChapterGroupingService = splitChapterGroupingService;
             _comicTagService = comicTagService;
+            _fileStateService = fileStateService;
             _logger = logger;
         }
 
         public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
         {
+            using var deferredFileStates = newDownload ? null : _fileStateService.DeferRecalculation();
+
             var qualifiedImports = decisions
                 .Where(decision => decision.Approved)
                 .GroupBy(decision => decision.LocalWork.Series.Id)

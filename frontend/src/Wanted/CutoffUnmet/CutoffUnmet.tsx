@@ -39,7 +39,8 @@ import {
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
 import toWantedSearchCommandBody from 'Wanted/toWantedSearchCommandBody';
-import { useToggleWorksMonitored } from 'Work/useWork';
+import useSearchSelectedWorks from 'Wanted/useSearchSelectedWorks';
+import { useToggleWorksMonitoredBySeries } from 'Work/useWork';
 import Work from 'Work/Work';
 import WorkFileProvider from 'WorkFile/WorkFileProvider';
 import CutoffUnmetFilterModal from './CutoffUnmetFilterModal';
@@ -82,9 +83,6 @@ function CutoffUnmetContent() {
   const isSearchingForAllWorks = useCommandExecuting(
     CommandNames.CutoffUnmetChapterSearch
   );
-  const isSearchingForSelectedWorks = useCommandExecuting(
-    CommandNames.ChapterSearch
-  );
 
   const {
     allSelected,
@@ -95,10 +93,15 @@ function CutoffUnmetContent() {
     unselectAll,
   } = useSelect<Work>();
 
+  const {
+    isSearching: isSearchingForSelectedWorks,
+    searchSelected: handleSearchSelectedPress,
+  } = useSearchSelectedWorks(records, getSelectedIds, refetch);
+
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
 
-  const { toggleWorksMonitored, isToggling } = useToggleWorksMonitored([
+  const { toggleWorksMonitored, isToggling } = useToggleWorksMonitoredBySeries([
     '/wanted/cutoff',
   ]);
 
@@ -125,18 +128,6 @@ function CutoffUnmetContent() {
     [selectAll, unselectAll]
   );
 
-  const handleSearchSelectedPress = useCallback(() => {
-    executeCommand(
-      {
-        name: CommandNames.ChapterSearch,
-        workIds: getSelectedIds(),
-      },
-      () => {
-        refetch();
-      }
-    );
-  }, [getSelectedIds, executeCommand, refetch]);
-
   const handleSearchAllPress = useCallback(() => {
     setIsConfirmSearchAllModalOpen(true);
   }, []);
@@ -160,11 +151,13 @@ function CutoffUnmetContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleWorksMonitored({
-      workIds: getSelectedIds(),
-      monitored: !isShowingMonitored,
-    });
-  }, [isShowingMonitored, getSelectedIds, toggleWorksMonitored]);
+    const selectedIds = getSelectedIds();
+
+    toggleWorksMonitored(
+      records.filter(({ id }) => selectedIds.includes(id)),
+      !isShowingMonitored
+    );
+  }, [records, isShowingMonitored, getSelectedIds, toggleWorksMonitored]);
 
   const handleFilterSelect = useCallback((filterKey: number | string) => {
     setCutoffUnmetOption('selectedFilterKey', filterKey);

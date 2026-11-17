@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Test.Framework;
@@ -19,6 +21,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
             Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
         }
 
         private void GivenGraph(int seriesId)
@@ -43,6 +46,31 @@ namespace NzbDrone.Core.Test.WorkTests
             Db.All<WorkBinding>().Should().OnlyContain(b => b.SeriesId == 2).And.HaveCount(1);
             Db.All<WorkCollection>().Should().OnlyContain(c => c.SeriesId == 2).And.HaveCount(1);
             Db.All<WorkCollectionMember>().Should().OnlyContain(m => m.SeriesId == 2).And.HaveCount(1);
+        }
+
+        [Test]
+        public void should_keep_works_shared_with_another_series()
+        {
+            var shared = Db.Insert(new Work { SeriesId = 1, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Chapter, Monitored = true });
+            Mocker.Resolve<IWorkRepository>().InsertLinks(new[] { new Work { Id = shared.Id, SeriesId = 2 } });
+
+            Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { new Series { Id = 2 } }, false, false));
+
+            Mocker.Resolve<IWorkRepository>().GetBySeriesId(1).Should().ContainSingle(w => w.Id == shared.Id && w.Monitored);
+            Db.All<WorkLink>().Should().ContainSingle(l => l.SeriesId == 1);
+        }
+
+        [Test]
+        public void should_recalculate_series_that_shared_works_with_deleted_series()
+        {
+            var shared = Db.Insert(new Work { SeriesId = 1, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Chapter });
+            Mocker.Resolve<IWorkRepository>().InsertLinks(new[] { new Work { Id = shared.Id, SeriesId = 2 } });
+            GivenGraph(3);
+
+            Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { new Series { Id = 2 } }, false, false));
+
+            Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(1, It.Is<IEnumerable<int>>(ids => ids.Empty())), Times.Once());
+            Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(It.IsAny<int>()), Times.Never());
         }
     }
 }

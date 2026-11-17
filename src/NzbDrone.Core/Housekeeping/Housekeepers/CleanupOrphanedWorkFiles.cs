@@ -18,9 +18,12 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""WorkFileWorks""
                                      WHERE ""Id"" IN (
                                      SELECT ""WorkFileWorks"".""Id"" FROM ""WorkFileWorks""
-                                     LEFT OUTER JOIN ""Works""
-                                     ON ""WorkFileWorks"".""WorkId"" = ""Works"".""Id""
-                                     WHERE ""Works"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""WorkFiles""
+                                     ON ""WorkFileWorks"".""WorkFileId"" = ""WorkFiles"".""Id""
+                                     LEFT OUTER JOIN ""WorkLinks""
+                                     ON ""WorkFileWorks"".""WorkId"" = ""WorkLinks"".""WorkId""
+                                     AND ""WorkFiles"".""SeriesId"" = ""WorkLinks"".""SeriesId""
+                                     WHERE ""WorkLinks"".""Id"" IS NULL)");
 
             mapper.Execute(@"DELETE FROM ""WorkFiles""
                                      WHERE ""Id"" IN (

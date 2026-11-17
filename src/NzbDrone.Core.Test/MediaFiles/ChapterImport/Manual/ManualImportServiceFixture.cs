@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
                   .Returns(_series);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetWorks(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<Work> { new Work { Id = 10, Number = 1 } });
 
             Mocker.GetMock<IAggregationService>()
