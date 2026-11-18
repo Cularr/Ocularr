@@ -47,6 +47,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly ISeriesService _seriesService;
         private readonly IComicTagService _comicTagService;
+        private readonly ILinkedWorkFileService _linkedWorkFileService;
         private readonly IConfigService _configService;
         private readonly IDiskProvider _diskProvider;
         private readonly IEventAggregator _eventAggregator;
@@ -60,6 +61,7 @@ namespace NzbDrone.Core.MediaFiles
                                   IMediaFileService mediaFileService,
                                   ISeriesService seriesService,
                                   IComicTagService comicTagService,
+                                  ILinkedWorkFileService linkedWorkFileService,
                                   IConfigService configService,
                                   IDiskProvider diskProvider,
                                   IEventAggregator eventAggregator,
@@ -73,6 +75,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _seriesService = seriesService;
             _comicTagService = comicTagService;
+            _linkedWorkFileService = linkedWorkFileService;
             _configService = configService;
             _diskProvider = diskProvider;
             _eventAggregator = eventAggregator;
@@ -169,6 +172,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var series = _seriesService.GetSeries(seriesId);
                 var converted = new List<RenamedWorkFile>();
+                var relinked = new List<RelinkedFile>();
 
                 _logger.ProgressInfo("Converting files in series: {0}", series.Title);
 
@@ -176,9 +180,12 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     var previousRelativePath = workFile.RelativePath;
                     var previousPath = Path.Combine(series.Path, previousRelativePath);
+                    List<WorkFile> copies;
 
                     try
                     {
+                        copies = _linkedWorkFileService.FindCopies(workFile);
+
                         if (!Convert(workFile, series))
                         {
                             continue;
@@ -201,6 +208,30 @@ namespace NzbDrone.Core.MediaFiles
                         _logger.Warn(ex, "Failed to write tags for {0}", workFile.RelativePath);
                     }
 
+                    foreach (var copy in copies)
+                    {
+                        try
+                        {
+                            var copySeries = _seriesService.GetSeries(copy.SeriesId);
+                            var renamed = new RenamedWorkFile
+                            {
+                                WorkFile = copy,
+                                PreviousRelativePath = copy.RelativePath,
+                                PreviousPath = Path.Combine(copySeries.Path, copy.RelativePath)
+                            };
+
+                            if (_linkedWorkFileService.Relink(workFile, Path.Combine(series.Path, workFile.RelativePath), copy, CbzExtension) &&
+                                copy.RelativePath != renamed.PreviousRelativePath)
+                            {
+                                relinked.Add(new RelinkedFile(copySeries, renamed));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Warn(ex, "Unable to relink {0} to {1}", copy, workFile.RelativePath);
+                        }
+                    }
+
                     converted.Add(new RenamedWorkFile
                     {
                         WorkFile = workFile,
@@ -214,6 +245,11 @@ namespace NzbDrone.Core.MediaFiles
                 if (converted.Any())
                 {
                     _eventAggregator.PublishEvent(new SeriesRenamedEvent(series, converted));
+                }
+
+                foreach (var group in relinked.GroupBy(r => r.Series.Id))
+                {
+                    _eventAggregator.PublishEvent(new SeriesRenamedEvent(group.First().Series, group.Select(r => r.Renamed).ToList()));
                 }
 
                 _logger.ProgressInfo("Converted {0} files in series: {1}", converted.Count, series.Title);
@@ -503,5 +539,7 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         private sealed record DirectoryVisit(DirectoryInfo Directory, int Depth);
+
+        private sealed record RelinkedFile(Series Series, RenamedWorkFile Renamed);
     }
 }

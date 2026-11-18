@@ -45,6 +45,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IWorkService _workService;
         private readonly IDiskProvider _diskProvider;
         private readonly IComicFileInfoReader _comicFileInfoReader;
+        private readonly ILinkedWorkFileService _linkedWorkFileService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -58,6 +59,7 @@ namespace NzbDrone.Core.MediaFiles
             IWorkService workService,
             IDiskProvider diskProvider,
             IComicFileInfoReader comicFileInfoReader,
+            ILinkedWorkFileService linkedWorkFileService,
             IEventAggregator eventAggregator,
             Logger logger)
         {
@@ -70,6 +72,7 @@ namespace NzbDrone.Core.MediaFiles
             _workService = workService;
             _diskProvider = diskProvider;
             _comicFileInfoReader = comicFileInfoReader;
+            _linkedWorkFileService = linkedWorkFileService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -189,6 +192,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Debug("Writing metadata for {0} (format: {1}, {2} changes)", path, format, diff.Count);
 
+                var copies = _linkedWorkFileService.FindCopies(workFile);
                 _comicArchiveService.WriteMetadata(path, writeComicInfo ? targetTags : null, writeMetronInfo ? targetMetronInfo : null);
 
                 workFile.Size = _diskProvider.GetMediaSize(path);
@@ -198,12 +202,16 @@ namespace NzbDrone.Core.MediaFiles
                     workFile.MediaInfo = _comicFileInfoReader.GetComicInfo(path) ?? workFile.MediaInfo;
                 }
 
+                var relinked = new List<WorkFile>();
+
                 if (workFile.Id > 0)
                 {
                     _mediaFileService.Update(workFile);
+                    relinked = copies.Where(c => _linkedWorkFileService.Relink(workFile, path, c)).ToList();
                 }
 
                 _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(series, workFile, diff, scrub));
+                relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, diff, scrub)));
             }
             catch (Exception ex)
             {

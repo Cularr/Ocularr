@@ -25,6 +25,7 @@ namespace NzbDrone.Core.Parser.Model
         public Series Series { get; set; }
         public List<Work> Works { get; set; } = [];
         public List<DeletedWorkFile> OldFiles { get; set; }
+        public List<WorkFile> ReplacedCopies { get; set; } = [];
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
         public IndexerFlags IndexerFlags { get; set; }

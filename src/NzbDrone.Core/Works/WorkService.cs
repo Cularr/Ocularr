@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Works
         List<Work> GetYearWorks(int seriesId, int year);
         List<Work> WorksWithFiles(int seriesId);
         SeriesWorks GetSeriesWorks(int seriesId);
+        IEnumerable<int> GetWorksMissingFromDisk(int seriesId);
         SeriesWorks GetSharedSeriesWorks(int seriesId);
         SeriesWorks GetSharedSeriesWorks(int seriesId, IEnumerable<Work> works);
         SeriesWorks GetSharedSeriesWorks(RemoteWork subject);
@@ -146,6 +147,14 @@ namespace NzbDrone.Core.Works
         public List<Work> WorksWithFiles(int seriesId)
         {
             return _workRepository.GetBySeriesId(seriesId).Where(w => w.HasFile).ToList();
+        }
+
+        public IEnumerable<int> GetWorksMissingFromDisk(int seriesId)
+        {
+            lock (_missingFromDiskCache)
+            {
+                return _missingFromDiskCache.Find(seriesId.ToString())?.ToList() ?? new List<int>();
+            }
         }
 
         public SeriesWorks GetSeriesWorks(int seriesId)

@@ -314,6 +314,12 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("VolumePackUpgradeThreshold", value); }
         }
 
+        public SharedWorkFileMode SharedWorkFiles
+        {
+            get { return GetValueEnum("SharedWorkFiles", SharedWorkFileMode.HardLink); }
+            set { SetValue("SharedWorkFiles", value); }
+        }
+
         public bool SetPermissionsLinux
         {
             get { return GetValueBoolean("SetPermissionsLinux", false); }

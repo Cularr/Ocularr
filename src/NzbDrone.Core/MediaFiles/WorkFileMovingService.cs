@@ -23,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         WorkFile MoveWorkFile(WorkFile workFile, Series series);
         WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork);
         WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork);
+        WorkFile LinkWorkFile(WorkFile workFile, Series series, List<Work> works, TransferMode mode);
     }
 
     public class WorkFileMovingService : IMoveWorkFiles
@@ -108,7 +109,18 @@ namespace NzbDrone.Core.MediaFiles
             return TransferFile(workFile, localWork.Series, localWork.Works, filePath, TransferMode.Copy, localWork);
         }
 
-        private WorkFile TransferFile(WorkFile workFile, Series series, List<Work> chapters, string destinationFilePath, TransferMode mode, LocalWork localWork = null)
+        public WorkFile LinkWorkFile(WorkFile workFile, Series series, List<Work> works, TransferMode mode)
+        {
+            var filePath = _buildFileNames.BuildFilePath(works, series, workFile, ComicContainerInspector.GetExtension(workFile.Path));
+
+            EnsureChapterFolder(workFile, series, works.Select(v => v.VolumeNumber ?? 0).First(), filePath);
+
+            _logger.Debug("Linking chapter file: {0} to {1}", workFile.Path, filePath);
+
+            return TransferFile(workFile, series, works, filePath, mode, wholeFolder: false);
+        }
+
+        private WorkFile TransferFile(WorkFile workFile, Series series, List<Work> chapters, string destinationFilePath, TransferMode mode, LocalWork localWork = null, bool? wholeFolder = null)
         {
             Ensure.That(workFile, () => workFile).IsNotNull();
             Ensure.That(series, () => series).IsNotNull();
@@ -149,7 +161,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             else if (_diskProvider.FolderExists(workFilePath))
             {
-                TransferComicFolder(workFilePath, destinationFilePath, mode, localWork == null);
+                TransferComicFolder(workFilePath, destinationFilePath, mode, wholeFolder ?? localWork == null);
             }
             else
             {
