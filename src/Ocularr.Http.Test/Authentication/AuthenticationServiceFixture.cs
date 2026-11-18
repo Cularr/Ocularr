@@ -184,6 +184,8 @@ namespace Ocularr.Http.Test.Authentication
 
             Mocker.GetMock<IUserService>()
                 .Verify(c => c.Upsert("ocularr", "newpassword"), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

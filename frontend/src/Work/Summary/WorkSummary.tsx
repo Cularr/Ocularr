@@ -21,17 +21,29 @@ import styles from './WorkSummary.module.css';
 interface WorkSummaryFileProps {
   workFile: WorkFile;
   workEntity: WorkEntity;
+  linkedSeriesTitles: string[];
 }
 
-function WorkSummaryFile({ workFile, workEntity }: WorkSummaryFileProps) {
+function WorkSummaryFile({
+  workFile,
+  workEntity,
+  linkedSeriesTitles,
+}: WorkSummaryFileProps) {
   const { deleteWorkFile } = useDeleteWorkFile(workFile.id, workEntity);
 
-  const handleDeleteWorkFile = useCallback(() => {
-    deleteWorkFile();
-  }, [deleteWorkFile]);
+  const handleDeleteWorkFile = useCallback(
+    (deleteLinked: boolean) => {
+      deleteWorkFile(deleteLinked);
+    },
+    [deleteWorkFile]
+  );
 
   return (
-    <WorkFileCard workFile={workFile} onDeleteWorkFile={handleDeleteWorkFile} />
+    <WorkFileCard
+      workFile={workFile}
+      linkedSeriesTitles={linkedSeriesTitles}
+      onDeleteWorkFile={handleDeleteWorkFile}
+    />
   );
 }
 
@@ -53,10 +65,14 @@ function WorkSummary({
   const { qualityProfileId } = series;
   const publishers = getPublisherNames(series);
 
-  const { releaseDateUtc, overview, kind, countType, pageCount } = useWork(
-    workId,
-    workEntity
-  ) as Work;
+  const {
+    releaseDateUtc,
+    overview,
+    kind,
+    countType,
+    pageCount,
+    linkedSeries = [],
+  } = useWork(workId, workEntity) as Work;
 
   const { shortDateFormat, showRelativeDates, timeFormat } =
     useUiSettingsValues();
@@ -143,6 +159,7 @@ function WorkSummary({
           key={workFile.id}
           workFile={workFile}
           workEntity={workEntity}
+          linkedSeriesTitles={linkedSeries.map(({ title }) => title)}
         />
       ))}
     </div>

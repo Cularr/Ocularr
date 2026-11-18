@@ -1,12 +1,23 @@
 import classNames from 'classnames';
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import FormInput from 'Components/Form/FormInput';
+import FormInputHelpText from 'Components/Form/FormInputHelpText';
+import FormLabel from 'Components/Form/FormLabel';
+import FormRow from 'Components/Form/FormRow';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import Popover from 'Components/Tooltip/Popover';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
-import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
+import {
+  icons,
+  inputTypes,
+  kinds,
+  sizes,
+  tooltipPositions,
+} from 'Helpers/Props';
+import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -17,7 +28,8 @@ import styles from './WorkFileCard.module.css';
 
 interface WorkFileCardProps {
   workFile: WorkFile;
-  onDeleteWorkFile(): void;
+  linkedSeriesTitles: string[];
+  onDeleteWorkFile(deleteLinked: boolean): void;
 }
 
 function getSeparatorIndex(path: string) {
@@ -56,7 +68,11 @@ function FileChip({ label, className, title, children }: FileChipProps) {
   );
 }
 
-function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
+function WorkFileCard({
+  workFile,
+  linkedSeriesTitles,
+  onDeleteWorkFile,
+}: WorkFileCardProps) {
   const {
     path,
     size,
@@ -78,10 +94,21 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
     setRemoveWorkFileModalClosed,
   ] = useModalOpenState(false);
 
+  const [deleteLinked, setDeleteLinked] = useState(false);
+
+  const handleDeleteLinkedChange = useCallback(
+    ({ value }: CheckInputChanged) => {
+      setDeleteLinked(value);
+    },
+    []
+  );
+
   const handleRemoveWorkFilePress = useCallback(() => {
-    onDeleteWorkFile();
+    onDeleteWorkFile(deleteLinked);
     setRemoveWorkFileModalClosed();
-  }, [onDeleteWorkFile, setRemoveWorkFileModalClosed]);
+  }, [deleteLinked, onDeleteWorkFile, setRemoveWorkFileModalClosed]);
+
+  const linkedSeries = linkedSeriesTitles.join(', ');
 
   const folder = getFolder(path);
 
@@ -231,7 +258,29 @@ function WorkFileCard({ workFile, onDeleteWorkFile }: WorkFileCardProps) {
         isOpen={isRemoveWorkFileModalOpen}
         kind={kinds.DANGER}
         title={translate('DeleteEpisodeFile')}
-        message={translate('DeleteEpisodeFileMessage', { path })}
+        message={
+          <>
+            {translate('DeleteEpisodeFileMessage', { path })}
+
+            {linkedSeriesTitles.length ? (
+              <FormRow>
+                <FormLabel>{translate('DeleteInLinkedSeries')}</FormLabel>
+                <FormInputHelpText
+                  text={translate('DeleteInLinkedSeriesHelpText', {
+                    series: linkedSeries,
+                  })}
+                />
+                <FormInput
+                  type={inputTypes.CHECK}
+                  name="deleteLinked"
+                  value={deleteLinked}
+                  kind={kinds.DANGER}
+                  onChange={handleDeleteLinkedChange}
+                />
+              </FormRow>
+            ) : null}
+          </>
+        }
         confirmLabel={translate('Delete')}
         onConfirm={handleRemoveWorkFilePress}
         onCancel={setRemoveWorkFileModalClosed}

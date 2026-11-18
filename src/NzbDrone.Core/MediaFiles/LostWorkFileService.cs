@@ -9,7 +9,6 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.Extras.Others;
-using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works;
 
@@ -20,49 +19,39 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IWorkFileWorkRepository _workFileWorkRepository;
         private readonly IWorkLinkRepository _workLinkRepository;
-        private readonly IWorkService _workService;
-        private readonly ISeriesService _seriesService;
-        private readonly IMoveWorkFiles _workFileMover;
-        private readonly IWorkFileStateService _fileStateService;
+        private readonly ISharedWorkFileTransfer _transfer;
+        private readonly IRecycleBinProvider _recycleBinProvider;
+        private readonly IDiskProvider _diskProvider;
         private readonly IMetadataFileService _metadataFileService;
         private readonly IOtherExtraFileService _otherExtraFileService;
-        private readonly IDiskProvider _diskProvider;
-        private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public LostWorkFileService(IMediaFileService mediaFileService,
                                    IWorkFileWorkRepository workFileWorkRepository,
                                    IWorkLinkRepository workLinkRepository,
-                                   IWorkService workService,
-                                   ISeriesService seriesService,
-                                   IMoveWorkFiles workFileMover,
-                                   IWorkFileStateService fileStateService,
+                                   ISharedWorkFileTransfer transfer,
+                                   IRecycleBinProvider recycleBinProvider,
+                                   IDiskProvider diskProvider,
                                    IMetadataFileService metadataFileService,
                                    IOtherExtraFileService otherExtraFileService,
-                                   IDiskProvider diskProvider,
-                                   IEventAggregator eventAggregator,
                                    Logger logger)
         {
             _mediaFileService = mediaFileService;
             _workFileWorkRepository = workFileWorkRepository;
             _workLinkRepository = workLinkRepository;
-            _workService = workService;
-            _seriesService = seriesService;
-            _workFileMover = workFileMover;
-            _fileStateService = fileStateService;
+            _transfer = transfer;
+            _recycleBinProvider = recycleBinProvider;
+            _diskProvider = diskProvider;
             _metadataFileService = metadataFileService;
             _otherExtraFileService = otherExtraFileService;
-            _diskProvider = diskProvider;
-            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        private Series FindTarget(Series series, WorkFile workFile, HashSet<int> removedIds, out List<int> workIds, out List<WorkFileWork> deleted)
+        private List<int> LinkedWorkIds(WorkFile workFile, HashSet<int> removedIds, out List<WorkFileWork> deleted)
         {
             var fileWorks = _workFileWorkRepository.GetByWorkFileId(workFile.Id);
             var lost = fileWorks.Where(w => removedIds.Contains(w.WorkId)).ToList();
 
-            workIds = new List<int>();
             deleted = new List<WorkFileWork>();
 
             if (lost.Count < fileWorks.Count)
@@ -71,120 +60,47 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            var links = _workLinkRepository.GetByWorkIds(fileWorks.Select(w => w.WorkId).ToList());
-            var linkedIds = links.Select(l => l.WorkId).ToHashSet();
-            var ids = fileWorks.Select(w => w.WorkId).Where(linkedIds.Contains).ToList();
+            var linkedIds = _workLinkRepository.GetByWorkIds(fileWorks.Select(w => w.WorkId).ToList()).Select(l => l.WorkId).ToHashSet();
 
-            workIds = ids;
             deleted = fileWorks.Where(w => !linkedIds.Contains(w.WorkId)).ToList();
 
-            if (ids.Empty())
-            {
-                return null;
-            }
-
-            var candidates = links.Where(l => l.SeriesId != series.Id)
-                                  .GroupBy(l => l.SeriesId)
-                                  .Where(g => ids.All(id => g.Any(l => l.WorkId == id)))
-                                  .Select(g => g.Key)
-                                  .ToList();
-
-            if (candidates.Empty())
-            {
-                return null;
-            }
-
-            return _seriesService.GetSeries(candidates)
-                                 .OrderByDescending(s => s.SeriesType == SeriesType.Magazine)
-                                 .ThenBy(s => s.Added)
-                                 .First();
+            return fileWorks.Select(w => w.WorkId).Where(linkedIds.Contains).ToList();
         }
 
-        private RenamedWorkFile Move(Series series, Series target, WorkFile workFile, List<int> workIds, List<WorkFileWork> deleted)
+        private void Delete(Series series, WorkFile workFile)
         {
-            var previousRelativePath = workFile.RelativePath;
-            var previousPath = Path.Combine(series.Path, previousRelativePath);
+            var path = Path.Combine(series.Path, workFile.RelativePath);
 
-            workFile.Path = previousPath;
-
-            try
+            if (_diskProvider.MediaExists(path))
             {
-                _workFileMover.MoveWorkFile(workFile, target);
-            }
-            catch (Exception e)
-            {
-                _logger.Warn(e, "Unable to move {0} to {1}", workFile, target);
-                return null;
+                var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
+                _recycleBinProvider.DeleteMedia(path, subfolder);
             }
 
-            workFile.SeriesId = target.Id;
-            workFile.VolumeNumber = _workService.GetWorks(target.Id, workIds).First().VolumeNumber;
-            _mediaFileService.Update(workFile);
-
-            if (deleted.Any())
-            {
-                _workFileWorkRepository.DeleteMany(deleted);
-            }
-
-            var stagingFolder = Path.Combine(target.Path, $".ocularr-move-{Guid.NewGuid():N}");
-
-            try
-            {
-                MoveExtraFiles(_metadataFileService, workFile, series, target, stagingFolder);
-                MoveExtraFiles(_otherExtraFileService, workFile, series, target, stagingFolder);
-            }
-            catch (Exception e)
-            {
-                _logger.Warn(e, "Unable to move extra files of {0} to {1}", workFile, target);
-            }
-
-            _logger.Info("Moved {0} from {1} to {2}, which still lists its works", workFile, series, target);
-
-            _eventAggregator.PublishEvent(new WorkFileRenamedEvent(target, workFile, previousPath, previousRelativePath));
-
-            return new RenamedWorkFile
-            {
-                WorkFile = workFile,
-                PreviousRelativePath = previousRelativePath,
-                PreviousPath = previousPath
-            };
+            DeleteExtraFiles(_metadataFileService, series, workFile);
+            DeleteExtraFiles(_otherExtraFileService, series, workFile);
+            _mediaFileService.Delete(workFile, DeleteMediaFileReason.NoLinkedChapters);
+            _logger.Info("Deleted {0} from {1}, another series holds its own file", workFile, series);
         }
 
-        private void MoveExtraFiles<TExtraFile>(IExtraFileService<TExtraFile> extraFileService, WorkFile workFile, Series series, Series target, string stagingFolder)
+        private void DeleteExtraFiles<TExtraFile>(IExtraFileService<TExtraFile> extraFileService, Series series, WorkFile workFile)
             where TExtraFile : ExtraFile, new()
         {
-            var movedFiles = new List<TExtraFile>();
-
-            foreach (var extraFile in extraFileService.GetFilesByWorkFile(workFile.Id))
+            foreach (var extraFile in extraFileService.GetFilesByWorkFile(workFile.Id).Where(f => f.SeriesId == series.Id))
             {
-                var owner = extraFile.SeriesId == series.Id ? series : _seriesService.GetSeries(extraFile.SeriesId);
-                var source = Path.Combine(owner.Path, extraFile.RelativePath);
-                var destination = Path.Combine(stagingFolder, extraFile.RelativePath);
-
-                if (!_diskProvider.FileExists(source))
-                {
-                    continue;
-                }
+                var path = Path.Combine(series.Path, extraFile.RelativePath);
 
                 try
                 {
-                    _diskProvider.CreateFolder(Path.GetDirectoryName(destination));
-                    _diskProvider.MoveFile(source, destination);
+                    if (_diskProvider.FileExists(path))
+                    {
+                        _recycleBinProvider.DeleteFile(path, _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(path)));
+                    }
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
-                    _logger.Warn(e, "Unable to move extra file {0} to {1}", source, destination);
-                    continue;
+                    _logger.Warn(ex, "Unable to remove extra file {0}", path);
                 }
-
-                extraFile.SeriesId = target.Id;
-                extraFile.RelativePath = target.Path.GetRelativePath(destination);
-                movedFiles.Add(extraFile);
-            }
-
-            if (movedFiles.Any())
-            {
-                extraFileService.Upsert(movedFiles);
             }
         }
 
@@ -201,16 +117,24 @@ namespace NzbDrone.Core.MediaFiles
                                          .Where(f => f.SeriesId == series.Id);
             var moved = new List<WorkFileTransfer>();
 
+            var planned = new List<LostFilePlan>();
+
             foreach (var workFile in files)
             {
                 try
                 {
-                    var target = FindTarget(series, workFile, removedIds, out var workIds, out var deleted);
-                    var renamed = target == null ? null : Move(series, target, workFile, workIds, deleted);
+                    var workIds = LinkedWorkIds(workFile, removedIds, out var deleted);
 
-                    if (renamed != null)
+                    if (workIds == null || workIds.Empty())
                     {
-                        moved.Add(new WorkFileTransfer(target, renamed));
+                        continue;
+                    }
+
+                    var holders = _transfer.FindHolders(series, workIds);
+
+                    if (holders.Any())
+                    {
+                        planned.Add(new LostFilePlan(workFile, workIds, deleted, holders.First(), _transfer.HoldsFile(holders.CheckedHolders(), workIds, workFile)));
                     }
                 }
                 catch (Exception e)
@@ -219,22 +143,32 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            if (moved.Empty())
+            foreach (var (workFile, workIds, deleted, holder, held) in planned)
             {
-                return;
+                try
+                {
+                    if (held)
+                    {
+                        Delete(series, workFile);
+                        continue;
+                    }
+
+                    var renamed = _transfer.Move(series, holder, workFile, workIds, deleted);
+
+                    if (renamed != null)
+                    {
+                        moved.Add(new WorkFileTransfer(holder, renamed));
+                    }
+                }
+                catch (Exception e)
+                {
+                    _logger.Error(e, "Unable to move {0} of {1}", workFile, series);
+                }
             }
 
-            _diskProvider.RemoveEmptySubfolders(series.Path);
-            _fileStateService.Recalculate(series.Id);
-
-            foreach (var group in moved.GroupBy(m => m.Target.Id))
-            {
-                var target = group.First().Target;
-
-                _eventAggregator.PublishEvent(new SeriesRenamedEvent(target, group.Select(m => m.Renamed).ToList()));
-                _diskProvider.RemoveEmptySubfolders(target.Path);
-                _fileStateService.Recalculate(target.Id);
-            }
+            _transfer.Finish(series, moved);
         }
+
+        private sealed record LostFilePlan(WorkFile File, List<int> WorkIds, List<WorkFileWork> Deleted, Series Holder, bool Held);
     }
 }
