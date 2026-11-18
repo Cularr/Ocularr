@@ -37,6 +37,10 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
             };
+
+            Mocker.GetMock<ILinkedWorkFileService>()
+                  .Setup(s => s.FindCopies(It.IsAny<WorkFile>()))
+                  .Returns(new List<WorkFile>());
         }
 
         [TestCase("2002-05-14", "2002-05-14", 2002, 5, 14)]

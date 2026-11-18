@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Extras
     {
         void MoveFilesAfterRename(Series series, WorkFile workFile);
         void ImportChapter(LocalWork localWork, WorkFile workFile, bool isReadOnly);
+        void CreateAfterChapterImport(Series series, WorkFile workFile);
     }
 
     public class ExtraService : IExtraService,
@@ -104,7 +105,7 @@ namespace NzbDrone.Core.Extras
             }
         }
 
-        private void CreateAfterChapterImport(Series series, WorkFile workFile)
+        public void CreateAfterChapterImport(Series series, WorkFile workFile)
         {
             lock (_seriesWithImportedFiles)
             {

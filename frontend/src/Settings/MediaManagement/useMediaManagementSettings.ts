@@ -31,6 +31,7 @@ export interface MediaManagementSettingsModel {
   recycleBinCleanupDays: number;
   volumePackUpgrade: string;
   volumePackUpgradeThreshold: number;
+  sharedWorkFiles: string;
 }
 
 const PATH = '/settings/mediamanagement';

@@ -308,6 +308,12 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("VolumePackUpgrade", value); }
         }
 
+        public SharedWorkFileMode SharedWorkFiles
+        {
+            get { return GetValueEnum("SharedWorkFiles", SharedWorkFileMode.HardLink); }
+            set { SetValue("SharedWorkFiles", value); }
+        }
+
         public double VolumePackUpgradeThreshold
         {
             get { return GetValueDouble("VolumePackUpgradeThreshold", 100.0); }

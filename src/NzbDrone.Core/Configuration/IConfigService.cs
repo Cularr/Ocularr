@@ -50,6 +50,7 @@ namespace NzbDrone.Core.Configuration
 
         // Volume Pack Upgrade (Media Management)
         VolumePackUpgradeType VolumePackUpgrade { get; set; }
+        SharedWorkFileMode SharedWorkFiles { get; set; }
         double VolumePackUpgradeThreshold { get; set; }
 
         // Permissions (Media Management)

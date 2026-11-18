@@ -386,6 +386,35 @@ public class StatisticsRepository : IStatisticsRepository
         return $@"EXISTS (SELECT 1 FROM ""WorkFileWorks"" AS ""KindLinks"" INNER JOIN ""Works"" AS ""KindWorks"" ON ""KindWorks"".""Id"" = ""KindLinks"".""WorkId"" WHERE ""KindLinks"".""WorkFileId"" = {fileIdColumn} AND ""KindWorks"".""Kind"" = {(int)kind})";
     }
 
+    private static string NotTwinSql(SeriesFilter seriesFilter, string sameGroup = null)
+    {
+        var twinSeries = seriesFilter == null ? string.Empty : $@" AND ""Twin"".""SeriesId"" IN (SELECT ""Series"".""Id"" FROM ""Series"" WHERE {seriesFilter.Condition})";
+
+        if (sameGroup != null)
+        {
+            twinSeries += $@" AND ""Twin"".""SeriesId"" IN (SELECT ""TwinSeries"".""Id"" FROM ""Series"" AS ""TwinSeries"" WHERE {sameGroup})";
+        }
+
+        string SameWorks(string first, string second) => $@"NOT EXISTS (SELECT 1 FROM ""WorkFileWorks"" AS ""{first}Work"" WHERE ""{first}Work"".""WorkFileId"" = ""{first}"".""Id""
+                        AND NOT EXISTS (SELECT 1 FROM ""WorkFileWorks"" AS ""{second}Work"" WHERE ""{second}Work"".""WorkFileId"" = ""{second}"".""Id"" AND ""{second}Work"".""WorkId"" = ""{first}Work"".""WorkId""))";
+
+        return $@"NOT EXISTS (SELECT 1 FROM ""WorkFileWorks"" AS ""Own""
+                        JOIN ""WorkFileWorks"" AS ""Shared"" ON ""Shared"".""WorkId"" = ""Own"".""WorkId""
+                        JOIN ""WorkFiles"" AS ""Twin"" ON ""Twin"".""Id"" = ""Shared"".""WorkFileId""
+                        WHERE ""Own"".""WorkFileId"" = ""WorkFiles"".""Id""
+                        AND ""Twin"".""Id"" < ""WorkFiles"".""Id"" AND ""Twin"".""SeriesId"" <> ""WorkFiles"".""SeriesId""{twinSeries}
+                        AND ""Twin"".""Size"" = ""WorkFiles"".""Size""
+                        AND ""Twin"".""Quality"" = ""WorkFiles"".""Quality""
+                        AND COALESCE(""Twin"".""ReleaseGroup"", '') = COALESCE(""WorkFiles"".""ReleaseGroup"", '')
+                        AND COALESCE(""Twin"".""ReleaseHash"", '') = COALESCE(""WorkFiles"".""ReleaseHash"", '')
+                        AND COALESCE(""Twin"".""SceneName"", '') = COALESCE(""WorkFiles"".""SceneName"", '')
+                        AND COALESCE(""Twin"".""OriginalFilePath"", '') = COALESCE(""WorkFiles"".""OriginalFilePath"", '')
+                        AND ""Twin"".""IsSplitPart"" = ""WorkFiles"".""IsSplitPart""
+                        AND COALESCE(""Twin"".""SplitPart"", 0) = COALESCE(""WorkFiles"".""SplitPart"", 0)
+                        AND {SameWorks("WorkFiles", "Twin")}
+                        AND {SameWorks("Twin", "WorkFiles")})";
+    }
+
     private SqlBuilder WorkFilesBuilder(SeriesFilter seriesFilter)
     {
         var volumeFile = LinkedToKindSql(@"""WorkFiles"".""Id""", WorkKind.Volume);
@@ -400,7 +429,8 @@ public class StatisticsRepository : IStatisticsRepository
                         COALESCE(SUM(CASE WHEN {chapterFile} THEN 1 ELSE 0 END), 0) AS ChapterFileCount,
                         COALESCE(SUM(CASE WHEN {chapterFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS ChapterSizeOnDisk,
                         COALESCE(SUM(CASE WHEN {magazineFile} THEN 1 ELSE 0 END), 0) AS MagazineFileCount,
-                        COALESCE(SUM(CASE WHEN {magazineFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS MagazineSizeOnDisk");
+                        COALESCE(SUM(CASE WHEN {magazineFile} THEN COALESCE(""WorkFiles"".""Size"", 0) ELSE 0 END), 0) AS MagazineSizeOnDisk")
+            .Where(NotTwinSql(seriesFilter));
 
         if (seriesFilter != null)
         {
@@ -462,6 +492,7 @@ public class StatisticsRepository : IStatisticsRepository
                         COUNT(*) AS WorkFileCount,
                         COALESCE(SUM(COALESCE(""WorkFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .Join<WorkFile, Series>((f, s) => f.SeriesId == s.Id)
+            .Where(NotTwinSql(seriesFilter, @"""TwinSeries"".""QualityProfileId"" = ""Series"".""QualityProfileId"""))
             .GroupBy(@"""Series"".""QualityProfileId""");
 
         if (seriesFilter != null)
@@ -472,11 +503,11 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private string SeriesHasTagExpression(string tagId)
+    private string SeriesHasTagExpression(string tagId, string series = "Series")
     {
         return _database.DatabaseType == DatabaseType.PostgreSQL
-            ? $@"COALESCE(""Series"".""Tags"", '[]')::jsonb @> jsonb_build_array({tagId})"
-            : $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Series"".""Tags"", '[]')) AS ""seriesTag"" WHERE ""seriesTag"".""value"" = {tagId})";
+            ? $@"COALESCE(""{series}"".""Tags"", '[]')::jsonb @> jsonb_build_array({tagId})"
+            : $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""{series}"".""Tags"", '[]')) AS ""{series}Tag"" WHERE ""{series}Tag"".""value"" = {tagId})";
     }
 
     private SqlBuilder TagsBuilder(SeriesFilter seriesFilter)
@@ -506,6 +537,7 @@ public class StatisticsRepository : IStatisticsRepository
                         COALESCE(SUM(COALESCE(""WorkFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .Join<WorkFile, Series>((f, s) => f.SeriesId == s.Id)
             .Join($@"""Tags"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}")
+            .Where(NotTwinSql(seriesFilter, SeriesHasTagExpression(@"""Tags"".""Id""", "TwinSeries")))
             .GroupBy(@"""Tags"".""Id""");
 
         if (seriesFilter != null)
@@ -526,6 +558,7 @@ public class StatisticsRepository : IStatisticsRepository
             .Select($@"{qualityExpression} AS QualityId,
                         COUNT(*) AS WorkFileCount,
                         COALESCE(SUM(COALESCE(""WorkFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Where(NotTwinSql(seriesFilter))
             .GroupBy(qualityExpression);
 
         if (seriesFilter != null)

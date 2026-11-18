@@ -132,6 +132,27 @@ const volumePackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
+const sharedWorkFilesOptions: EnhancedSelectInputValue<string>[] = [
+  {
+    key: 'hardLink',
+    get value() {
+      return translate('SharedWorkFilesHardLink');
+    },
+  },
+  {
+    key: 'hardLinkOrCopy',
+    get value() {
+      return translate('SharedWorkFilesHardLinkOrCopy');
+    },
+  },
+  {
+    key: 'none',
+    get value() {
+      return translate('SharedWorkFilesNone');
+    },
+  },
+];
+
 const volumePackUpgradeThresholdExampleTotals = [8, 12, 24];
 
 function getVolumePackUpgradeThresholdExamples(threshold: number) {
@@ -362,6 +383,20 @@ function MediaManagement() {
                     name="copyUsingHardlinks"
                     onChange={handleInputChange}
                     {...settings.copyUsingHardlinks}
+                  />
+                </FormRow>
+
+                <FormRow size={sizes.MEDIUM}>
+                  <FormLabel>{translate('SharedWorkFiles')}</FormLabel>
+                  <FormInputHelpText
+                    text={translate('SharedWorkFilesHelpText')}
+                  />
+                  <FormInput
+                    type={inputTypes.SELECT}
+                    name="sharedWorkFiles"
+                    values={sharedWorkFilesOptions}
+                    onChange={handleInputChange}
+                    {...settings.sharedWorkFiles}
                   />
                 </FormRow>
 
