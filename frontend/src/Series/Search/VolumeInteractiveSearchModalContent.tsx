@@ -11,6 +11,7 @@ import { useClearReleasesOnUnmount } from 'InteractiveSearch/useReleases';
 import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import useVolumeTitle from 'Volume/useVolumeTitle';
+import { WorkKind } from 'Work/Work';
 import { getWorkTerm } from 'Work/workTerms';
 import styles from './VolumeInteractiveSearchModalContent.module.css';
 
@@ -19,6 +20,7 @@ export interface VolumeInteractiveSearchModalContentProps {
   seriesId: number;
   volumeWorkId?: number;
   volumeNumber?: number;
+  workKind: WorkKind;
   onModalClose(): void;
 }
 
@@ -27,15 +29,13 @@ function VolumeInteractiveSearchModalContent({
   seriesId,
   volumeWorkId,
   volumeNumber,
+  workKind,
   onModalClose,
 }: VolumeInteractiveSearchModalContentProps) {
   useClearReleasesOnUnmount({ seriesId, volumeWorkId, volumeNumber });
   const volumeTitle = useVolumeTitle(seriesId, volumeWorkId, volumeNumber);
   const { chapterTerm } = useSingleSeries(seriesId)!;
-  const kind = getWorkTerm(
-    volumeWorkId == null && volumeNumber != null ? 'magazine' : 'chapter',
-    chapterTerm
-  ).pluralLowercase();
+  const kind = getWorkTerm(workKind, chapterTerm).pluralLowercase();
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 

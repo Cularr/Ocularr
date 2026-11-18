@@ -89,18 +89,30 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             work.ReleaseDateUtc.Should().Be(expected == null ? null : DateTime.ParseExact(expected, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
         }
 
-        [TestCase("chapter", WorkKind.Chapter)]
-        [TestCase("volume", WorkKind.Volume)]
-        [TestCase("other", WorkKind.Unknown)]
-        [TestCase("artbook", WorkKind.Unknown)]
-        public void should_map_collection_kind_of_work(string kind, WorkKind expected)
+        [TestCase(@"""chapter""", WorkKind.Chapter)]
+        [TestCase(@"""volume""", WorkKind.Volume)]
+        [TestCase(@"""magazine""", WorkKind.Magazine)]
+        [TestCase(@"""partial""", WorkKind.PartialChapter)]
+        [TestCase("null", WorkKind.Unknown)]
+        [TestCase(@"""other""", WorkKind.Unknown)]
+        public void should_map_kind_of_work(string kind, WorkKind expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"" }} ], ""collections"": [ {{ ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""{kind}"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": {kind}, ""countType"": ""main"" }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
             info.Works.Single().Kind.Should().Be(expected);
-            info.Collections.Single().Collection.Kind.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_take_work_kind_from_collection()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": ""chapter"", ""countType"": ""main"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""volume"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Single().Kind.Should().Be(WorkKind.Chapter);
+            info.Collections.Single().Collection.Kind.Should().Be(WorkKind.Volume);
         }
 
         [TestCase("manga", SeriesType.Manga, Order.Hierarchical)]
@@ -122,20 +134,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
-        public void should_map_chapter_bound_under_chapter_as_partial_chapter()
+        public void should_not_guess_partial_chapters_from_bindings()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"", ""number"": 21 }, { ""id"": ""00000000-0000-0000-0000-000000000003"", ""countType"": ""main"", ""number"": 180 }, { ""id"": ""00000000-0000-0000-0000-000000000004"", ""countType"": ""main"", ""number"": 180.1 } ], ""bindings"": [ { ""parentWorkId"": ""00000000-0000-0000-0000-000000000002"", ""childWorkId"": ""00000000-0000-0000-0000-000000000003"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000004"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000005"", ""kind"": ""volume"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] }, { ""kind"": ""chapter"", ""workIds"": [ ""00000000-0000-0000-0000-000000000003"", ""00000000-0000-0000-0000-000000000004"" ] } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": ""volume"", ""countType"": ""main"", ""number"": 21 }, { ""id"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""chapter"", ""countType"": ""main"", ""number"": 180 }, { ""id"": ""00000000-0000-0000-0000-000000000004"", ""kind"": ""chapter"", ""countType"": ""main"", ""number"": 180.1 }, { ""id"": ""00000000-0000-0000-0000-000000000005"", ""kind"": ""partial"", ""countType"": ""main"", ""number"": 180.2 } ], ""bindings"": [ { ""parentWorkId"": ""00000000-0000-0000-0000-000000000002"", ""childWorkId"": ""00000000-0000-0000-0000-000000000003"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000004"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000005"" } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
-            info.Works.Select(w => w.Kind).Should().Equal(WorkKind.Volume, WorkKind.Chapter, WorkKind.PartialChapter);
-            info.Bindings.Should().HaveCount(2);
+            info.Works.Select(w => w.Kind).Should().Equal(WorkKind.Volume, WorkKind.Chapter, WorkKind.Chapter, WorkKind.PartialChapter);
+            info.Bindings.Should().HaveCount(3);
         }
 
         [Test]
         public void should_map_magazine_collection_with_magazine_works()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""magazine"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": ""magazine"", ""countType"": ""main"" } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": ""magazine"", ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 

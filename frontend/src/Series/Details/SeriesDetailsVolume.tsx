@@ -284,10 +284,8 @@ function SeriesDetailsVolume({
   const lastToggledChildWorks = useRef(new Map<number, number>());
   const hasSetInitalExpand = useRef(false);
 
-  const kind = getWorkTerm(
-    yearNumber == null ? 'chapter' : 'magazine',
-    chapterTerm
-  ).pluralLowercase();
+  const workKind = works[0]?.kind ?? 'chapter';
+  const kind = getWorkTerm(workKind, chapterTerm).pluralLowercase();
   const scopeLabel = hasScope ? label : seriesTitle;
   const volumeActionsLabel = translate('SeasonActions', {
     volume: scopeLabel,
@@ -876,6 +874,7 @@ function SeriesDetailsVolume({
           seriesId={seriesId}
           volumeWorkId={volumeWorkId}
           volumeNumber={yearNumber}
+          workKind={workKind}
           onModalClose={handleInteractiveSearchModalClose}
         />
       )}

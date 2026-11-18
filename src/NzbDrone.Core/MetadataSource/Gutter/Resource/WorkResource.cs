@@ -7,6 +7,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         Guid Id,
         decimal? Number,
         string NumberLabel,
+        string Kind,
         string CountType,
         string Title,
         string Overview,
