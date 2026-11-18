@@ -2,18 +2,22 @@ using System.Linq;
 using NLog;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
     public class PendingSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly IPendingReleaseService _pendingReleaseService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public PendingSpecification(IPendingReleaseService pendingReleaseService,
+                                  IWorkService workService,
                                   Logger logger)
         {
             _pendingReleaseService = pendingReleaseService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -35,11 +39,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var pending = _pendingReleaseService.GetPendingQueue();
+            var pending = _pendingReleaseService.GetPendingQueue().Where(q => q.RemoteWork?.Series != null).ToList();
+            var sharedWorks = pending.Any() ? _workService.GetSharedSeriesWorks(subject) : null;
 
-            var matchingChapter = pending.Where(q => q.RemoteWork?.Series != null &&
-                                                     q.RemoteWork.Series.Id == subject.Series.Id &&
-                                                     q.RemoteWork.Works.Select(e => e.Id).Intersect(subject.Works.Select(e => e.Id)).Any())
+            var matchingChapter = pending.Where(q => sharedWorks.Overlaps(q.RemoteWork.Works, subject.Works))
                                        .ToList();
 
             if (matchingChapter.Any())

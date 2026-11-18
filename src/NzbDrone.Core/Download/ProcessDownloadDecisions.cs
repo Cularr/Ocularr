@@ -4,11 +4,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine;
+using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Download
@@ -25,18 +30,27 @@ namespace NzbDrone.Core.Download
         private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
         private readonly IPendingReleaseService _pendingReleaseService;
         private readonly IWorkService _workService;
+        private readonly IUpgradableSpecification _upgradableSpecification;
+        private readonly ICustomFormatCalculationService _formatService;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public ProcessDownloadDecisions(IDownloadService downloadService,
                                         IPrioritizeDownloadDecision prioritizeDownloadDecision,
                                         IPendingReleaseService pendingReleaseService,
                                         IWorkService workService,
+                                        IUpgradableSpecification upgradableSpecification,
+                                        ICustomFormatCalculationService formatService,
+                                        IConfigService configService,
                                         Logger logger)
         {
             _downloadService = downloadService;
             _prioritizeDownloadDecision = prioritizeDownloadDecision;
             _pendingReleaseService = pendingReleaseService;
             _workService = workService;
+            _upgradableSpecification = upgradableSpecification;
+            _formatService = formatService;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -163,6 +177,19 @@ namespace NzbDrone.Core.Download
         private bool IsChapterProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
             var sameSeries = decisions.Where(d => d.RemoteWork.Series.Id == report.RemoteWork.Series.Id).ToList();
+            var otherSeries = decisions.Where(d => d.RemoteWork.Series.Id != report.RemoteWork.Series.Id).ToList();
+
+            if (otherSeries.Any())
+            {
+                var sharedWorks = _workService.GetSharedSeriesWorks(report.RemoteWork);
+
+                if (otherSeries.Any(d => !report.RemoteWork.ParsedWorkInfo.IsOtherSplitPart(d.RemoteWork.ParsedWorkInfo) &&
+                                         sharedWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works) &&
+                                         !IsWantedUpgrade(d.RemoteWork, report.RemoteWork)))
+                {
+                    return true;
+                }
+            }
 
             if (sameSeries.Empty())
             {
@@ -172,6 +199,16 @@ namespace NzbDrone.Core.Download
             var seriesWorks = report.RemoteWork.SeriesWorks ?? _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
 
             return sameSeries.Any(d => !report.RemoteWork.ParsedWorkInfo.IsOtherSplitPart(d.RemoteWork.ParsedWorkInfo) && seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
+        }
+
+        private bool IsWantedUpgrade(RemoteWork processed, RemoteWork subject)
+        {
+            var profile = subject.Series.QualityProfile.Value;
+            var formats = _formatService.ParseCustomFormat(processed, processed.Release?.Size ?? 0, subject.Series);
+
+            return _upgradableSpecification.CutoffNotMet(profile, processed.ParsedWorkInfo.Quality, formats, subject.ParsedWorkInfo.Quality) &&
+                   _upgradableSpecification.IsUpgradable(profile, processed.ParsedWorkInfo.Quality, formats, subject.ParsedWorkInfo.Quality, subject.CustomFormats) == UpgradeableRejectReason.None &&
+                   !(_upgradableSpecification.IsRevisionUpgrade(processed.ParsedWorkInfo.Quality, subject.ParsedWorkInfo.Quality) && _configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade);
         }
 
         private void PreparePending(List<Tuple<DownloadDecision, PendingReleaseReason>> queue, List<DownloadDecision> grabbed, List<DownloadDecision> pending, DownloadDecision report, PendingReleaseReason reason)

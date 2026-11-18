@@ -7,6 +7,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.DecisionEngine;
+using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Pending;
@@ -29,6 +30,10 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         {
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
+                  .Returns(new SeriesWorks());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSharedSeriesWorks(It.IsAny<RemoteWork>()))
                   .Returns(new SeriesWorks());
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -74,6 +79,78 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
             decisions.Add(new DownloadDecision(remoteWork));
 
             await Subject.ProcessDecisions(decisions);
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
+        }
+
+        [Test]
+        public async Task should_only_download_a_shared_work_once_for_two_series()
+        {
+            var chapters = new List<Work> { GetChapter(1) };
+            var inSeries = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            var inMagazine = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            inMagazine.Series.Id = 2;
+
+            await Subject.ProcessDecisions(new List<DownloadDecision> { new DownloadDecision(inSeries), new DownloadDecision(inMagazine) });
+
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
+        }
+
+        [Test]
+        public async Task should_download_each_split_part_of_a_shared_work_for_two_series()
+        {
+            var chapters = new List<Work> { GetChapter(1) };
+            var part1 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            part1.ParsedWorkInfo.IsSplitChapter = true;
+            part1.ParsedWorkInfo.SplitPart = 1;
+            var part2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            part2.ParsedWorkInfo.IsSplitChapter = true;
+            part2.ParsedWorkInfo.SplitPart = 2;
+            part2.Series.Id = 2;
+
+            await Subject.ProcessDecisions(new List<DownloadDecision> { new DownloadDecision(part1), new DownloadDecision(part2) });
+
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Exactly(2));
+        }
+
+        [Test]
+        public async Task should_download_a_shared_work_again_when_the_other_series_wants_better()
+        {
+            var chapters = new List<Work> { GetChapter(1) };
+            var inSeries = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            var inMagazine = GetRemoteWork(chapters, new QualityModel(Quality.RetailMQ));
+            inMagazine.Series.Id = 2;
+
+            Mocker.GetMock<IUpgradableSpecification>()
+                  .Setup(s => s.CutoffNotMet(It.IsAny<QualityProfile>(), It.IsAny<QualityModel>(), It.IsAny<List<NzbDrone.Core.CustomFormats.CustomFormat>>(), It.IsAny<QualityModel>()))
+                  .Returns(true);
+
+            await Subject.ProcessDecisions(new List<DownloadDecision> { new DownloadDecision(inSeries), new DownloadDecision(inMagazine) });
+
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Exactly(2));
+        }
+
+        [Test]
+        public async Task should_not_download_a_shared_proper_again_when_propers_are_not_upgraded()
+        {
+            var chapters = new List<Work> { GetChapter(1) };
+            var inSeries = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
+            var inMagazine = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ, new Revision(2)));
+            inMagazine.Series.Id = 2;
+
+            Mocker.GetMock<IUpgradableSpecification>()
+                  .Setup(s => s.CutoffNotMet(It.IsAny<QualityProfile>(), It.IsAny<QualityModel>(), It.IsAny<List<NzbDrone.Core.CustomFormats.CustomFormat>>(), It.IsAny<QualityModel>()))
+                  .Returns(true);
+
+            Mocker.GetMock<IUpgradableSpecification>()
+                  .Setup(s => s.IsRevisionUpgrade(It.IsAny<QualityModel>(), It.IsAny<QualityModel>()))
+                  .Returns(true);
+
+            Mocker.GetMock<NzbDrone.Core.Configuration.IConfigService>()
+                  .Setup(s => s.DownloadPropersAndRepacks)
+                  .Returns(ProperDownloadTypes.DoNotUpgrade);
+
+            await Subject.ProcessDecisions(new List<DownloadDecision> { new DownloadDecision(inSeries), new DownloadDecision(inMagazine) });
+
             Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteWork>(), null), Times.Once());
         }
 
