@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
             var qualityProfile = localWork.Series.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var workFile in _workService.GetCoverage(localWork.Works).ExceptOtherSplitParts(localWork.SplitChapterInfo?.SplitPartNumber).AllFiles)
+            foreach (var workFile in _workService.GetCoverage(localWork.Works).ForSeries(localWork.Series.Id).ExceptOtherSplitParts(localWork.SplitChapterInfo?.SplitPartNumber).AllFiles)
             {
                 var qualityCompare = qualityComparer.Compare(localWork.Quality.Quality, workFile.Quality.Quality);
 

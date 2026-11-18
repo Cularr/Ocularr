@@ -128,5 +128,46 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Assert.Throws<ApplicationException>(() => Subject.GetBySeriesId(_magazine.Id, new[] { work.Id, work.Id + 100 }));
         }
+
+        private void GivenFile(Series series, Work work, Quality quality)
+        {
+            var file = Mocker.Resolve<MediaFileRepository>().Insert(new WorkFile
+            {
+                SeriesId = series.Id,
+                RelativePath = $"{series.TitleSlug} {quality.Id}.cbz",
+                Quality = new QualityModel(quality),
+                Languages = new List<Language> { Language.English }
+            });
+            Db.Insert(new WorkFileWork { WorkFileId = file.Id, WorkId = work.Id });
+        }
+
+        private List<int> CutoffUnmetSeriesIds()
+        {
+            var below = new List<QualitiesBelowCutoff> { new QualitiesBelowCutoff(_series.QualityProfileId, new[] { Quality.ScanLQ.Id }) };
+            var paging = new PagingSpec<Work> { Page = 1, PageSize = 10, SortKey = "works.id", SortDirection = SortDirection.Ascending };
+
+            return Subject.WorksWhereCutoffUnmet(paging, below, false).Records.Select(w => w.SeriesId).ToList();
+        }
+
+        [Test]
+        public void should_judge_cutoff_by_the_own_file_of_each_series()
+        {
+            var work = GivenSharedWork(-1, true, true);
+            Subject.SetFields(new Work { Id = work.Id, SeriesId = _series.Id, FileState = WorkFileState.Direct }, w => w.FileState);
+            GivenFile(_series, work, Quality.ScanLQ);
+            GivenFile(_magazine, work, Quality.RetailLQ);
+
+            CutoffUnmetSeriesIds().Should().Equal(_series.Id);
+        }
+
+        [Test]
+        public void should_judge_cutoff_by_the_shared_file_when_the_series_has_none()
+        {
+            var work = GivenSharedWork(-1, true, true);
+            Subject.SetFields(new Work { Id = work.Id, SeriesId = _series.Id, FileState = WorkFileState.Direct }, w => w.FileState);
+            GivenFile(_series, work, Quality.ScanLQ);
+
+            CutoffUnmetSeriesIds().Should().BeEquivalentTo(new[] { _series.Id, _magazine.Id });
+        }
     }
 }

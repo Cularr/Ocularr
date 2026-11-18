@@ -193,6 +193,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
+        public void should_be_false_when_release_is_a_proper_only_for_another_series_file()
+        {
+            Mocker.GetMock<IConfigService>()
+                .Setup(s => s.DownloadPropersAndRepacks)
+                .Returns(ProperDownloadTypes.PreferAndUpgrade);
+
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+
+            GivenExistingFile(new QualityModel(Quality.HybridMQ), Language.English);
+            _remoteWork.Works.First().WorkFiles.Value[0].SeriesId = _remoteWork.Series.Id;
+            _remoteWork.Works.First().WorkFiles.Value.Add(new WorkFile { Id = 99, SeriesId = _remoteWork.Series.Id + 1, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language> { Language.English } });
+
+            _delayProfile.UsenetDelay = 720;
+
+            Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
         public void should_be_true_when_release_is_a_real_for_existing_chapter()
         {
             Mocker.GetMock<IConfigService>()

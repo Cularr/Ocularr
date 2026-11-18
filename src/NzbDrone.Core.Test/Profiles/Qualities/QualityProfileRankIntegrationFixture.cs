@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<WorkRepository>().WorksWhereCutoffUnmet(spec, qualitiesBelowCutoff);
+            var result = Mocker.Resolve<WorkRepository>().WorksWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
 
             result.Records.Select(e => e.Id)
                   .Should().Equal(sdWork.Id, hdWork.Id, webWork.Id);

@@ -27,10 +27,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.Resolve<UpgradableSpecification>();
 
             _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
-                                                           .With(p => p.Quality = new QualityModel(Quality.ScanLQ,
-                                                               new Revision(2, 0, false)))
-                                                           .With(p => p.ReleaseGroup = "Ocularr")
-                                                           .Build();
+                                                     .With(p => p.Quality = new QualityModel(Quality.ScanLQ,
+                                                         new Revision(2, 0, false)))
+                                                     .With(p => p.ReleaseGroup = "Ocularr")
+                                                     .Build();
 
             _chapters = Builder<Work>.CreateListOfSize(1)
                                         .All()
@@ -42,9 +42,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_it_is_not_a_repack()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -55,9 +56,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -76,9 +78,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -97,9 +100,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -118,9 +122,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
         }
@@ -139,9 +144,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
         }
@@ -162,9 +168,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
         }
@@ -187,9 +194,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -212,9 +220,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeTrue();
         }
@@ -237,9 +246,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
-                                                      .With(e => e.Works = _chapters)
-                                                      .Build();
+                                                .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                .With(e => e.Series = new Comic.Series())
+                                                .With(e => e.Works = _chapters)
+                                                .Build();
 
             Subject.IsSatisfiedBy(remoteWork, new()).Accepted.Should().BeFalse();
         }

@@ -39,9 +39,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            var coverage = _workService.GetCoverage(subject.Works).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber);
+            var owned = _workService.GetCoverage(subject).ForSeries(subject.Series.Id);
+            var partialIds = owned.Units
+                .Where(u => u.Work.Kind == WorkKind.Chapter && (u.Work.FileState == WorkFileState.Partial || (u.Files.Any() && u.Files.All(u.PartFiles.Contains) && u.MissesPart)))
+                .Select(u => u.Work.Id)
+                .ToHashSet();
+            var coverage = owned.ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber);
             var partFiles = coverage.Units
-                .Where(u => u.Work.Kind == WorkKind.Chapter && u.Work.FileState == WorkFileState.Partial)
+                .Where(u => partialIds.Contains(u.Work.Id))
                 .SelectMany(u => u.PartFiles.Where(f => !u.Work.WorkFiles.Value.Contains(f)))
                 .ToHashSet();
 

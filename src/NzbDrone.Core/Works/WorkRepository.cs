@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Works
         List<Work> GetByWorkFileId(int workFileId);
         List<Work> FindByForeignWorkIds(IEnumerable<Guid> foreignWorkIds);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
-        PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null);
+        PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitored(int seriesId, IEnumerable<int> ids, bool monitored);
         void InsertLinks(IEnumerable<Work> works);
@@ -224,15 +224,15 @@ namespace NzbDrone.Core.Works
             return pagingSpec;
         }
 
-        public PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null)
         {
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
 
-            pagingSpec.Records = GetPagedRecords(WorksWhereCutoffUnmetBuilder(qualitiesBelowCutoff, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(WorksWhereCutoffUnmetBuilder(qualitiesBelowCutoff, includeSpecials, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Work))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWhereCutoffUnmetBuilder(qualitiesBelowCutoff, seriesTags, quality, sortingByQuality).Select(typeof(Work)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(WorksWhereCutoffUnmetBuilder(qualitiesBelowCutoff, includeSpecials, seriesTags, quality, sortingByQuality).Select(typeof(Work)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
@@ -322,14 +322,20 @@ namespace NzbDrone.Core.Works
             return builder;
         }
 
-        private SqlBuilder WorksWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder WorksWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = SeriesBuilder()
                 .Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                 .Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
                 .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
                 .Where<Work>(w => w.InEdition == true)
+                .Where("(\"WorkFiles\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\" OR NOT EXISTS (SELECT 1 FROM \"WorkFileWorks\" AS \"OwnLink\" JOIN \"WorkFiles\" AS \"OwnFile\" ON \"OwnFile\".\"Id\" = \"OwnLink\".\"WorkFileId\" WHERE \"OwnLink\".\"WorkId\" = \"Works\".\"Id\" AND \"OwnFile\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\"))")
                 .Where(string.Format("({0})", BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
+
+            if (!includeSpecials)
+            {
+                builder = builder.Where<Work>(w => w.CountType != WorkCountType.Extra);
+            }
 
             if (seriesTags is { Count: > 0 })
             {
