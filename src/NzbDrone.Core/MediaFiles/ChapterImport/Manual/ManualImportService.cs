@@ -88,7 +88,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         {
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = _mediaFileService.GetFilesByWorks(_workService.GetYearWorks(seriesId, year).Select(w => w.Id).ToList());
+            var seriesFiles = _mediaFileService.GetFilesByWorks(_workService.GetYearWorks(seriesId, year).Select(w => w.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList();
             var chapters = _workService.GetWorksBySeries(series.Id);
 
             return seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         {
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = volumeWorkId.HasValue ? _mediaFileService.GetFilesByWorks(_workService.GetVolumeWorks(seriesId, volumeWorkId.Value).Select(w => w.Id).ToList()) : _mediaFileService.GetFilesBySeries(seriesId);
+            var seriesFiles = volumeWorkId.HasValue ? _mediaFileService.GetFilesByWorks(_workService.GetVolumeWorks(seriesId, volumeWorkId.Value).Select(w => w.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList() : _mediaFileService.GetFilesBySeries(seriesId);
             var chapters = _workService.GetWorksBySeries(series.Id);
 
             var items = seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();

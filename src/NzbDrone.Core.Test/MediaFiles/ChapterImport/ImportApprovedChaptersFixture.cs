@@ -608,6 +608,37 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
+        public void should_not_count_split_parts_of_another_series()
+        {
+            GivenExistingFileOnDisk();
+
+            var splitPart = _approvedDecisions[0];
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
+            {
+                IsSplitChapter = true,
+                SplitPart = 1,
+                SplitTotal = 2,
+                ChapterNumbers = [1],
+                ReleaseGroup = "DRONE"
+            };
+            splitPart.LocalWork.ReleaseGroup = "DRONE";
+            splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1, SeriesId = 5 }];
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWork(1001))
+                  .Returns(new List<WorkFile>
+                  {
+                      new WorkFile { SeriesId = 6, IsSplitPart = true, SplitPart = 1, SplitTotal = 2, ReleaseGroup = "OLD" },
+                      new WorkFile { SeriesId = 6, IsSplitPart = true, SplitPart = 2, SplitTotal = 2, ReleaseGroup = "OLD" }
+                  });
+
+            var results = Subject.Import(new List<ImportDecision> { splitPart }, false);
+
+            results.Should().ContainSingle().Which.Result.Should().Be(ImportResultType.Imported);
+        }
+
+        [Test]
         public void should_skip_lone_split_part_without_total()
         {
             GivenExistingFileOnDisk();

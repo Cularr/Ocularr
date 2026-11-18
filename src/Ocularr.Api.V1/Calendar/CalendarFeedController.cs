@@ -50,21 +50,17 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        foreach (var chapter in chapters.OrderBy(v => v.ReleaseDateUtc!.Value))
-        {
-            var series = allSeries.SingleOrDefault(s => s.Id == chapter.SeriesId);
+        var seriesById = allSeries.ToDictionary(s => s.Id);
+        var shown = chapters.Where(w => seriesById.ContainsKey(w.SeriesId))
+                            .Where(w => parsedTags.Empty() || parsedTags.Any(seriesById[w.SeriesId].Tags.Contains))
+                            .GroupBy(w => w.Id)
+                            .Select(g => WorkOwner.PickOwner(g, seriesById));
 
-            if (series == null)
-            {
-                continue;
-            }
+        foreach (var chapter in shown.OrderBy(v => v.ReleaseDateUtc!.Value))
+        {
+            var series = seriesById[chapter.SeriesId];
 
             if (firstChaptersOnly && (chapter.VolumeNumber == 0 || chapter.EffectiveNumber != 1))
-            {
-                continue;
-            }
-
-            if (parsedTags.Any() && parsedTags.None(series.Tags.Contains))
             {
                 continue;
             }

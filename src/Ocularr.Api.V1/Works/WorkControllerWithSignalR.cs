@@ -69,6 +69,22 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         return resource;
     }
 
+    private NzbDrone.Core.Comic.Series FileSeries(WorkFile file, NzbDrone.Core.Comic.Series series, Dictionary<int, NzbDrone.Core.Comic.Series> seriesDict)
+    {
+        if (file.SeriesId == series.Id)
+        {
+            return series;
+        }
+
+        if (!seriesDict.TryGetValue(file.SeriesId, out var owner))
+        {
+            owner = _seriesService.GetSeries(file.SeriesId);
+            seriesDict[owner.Id] = owner;
+        }
+
+        return owner;
+    }
+
     protected WorkResource MapToResource(Work work, bool includeSeries, bool includeWorkFile, bool includeImages)
     {
         return MapToResource(new List<Work> { work }, includeSeries, includeWorkFile, includeImages).Single();
@@ -102,7 +118,9 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
                 .Select(id => new LinkedSeriesResource { SeriesId = id, Title = linkedSeries[id].Title, TitleSlug = linkedSeries[id].TitleSlug })
                 .ToList();
 
-            var workFiles = work.FileState is WorkFileState.Direct or WorkFileState.Partial ? filesByWork[work.Id].ToList() : new List<WorkFile>();
+            var allFiles = work.FileState is WorkFileState.Direct or WorkFileState.Partial ? filesByWork[work.Id].ToList() : new List<WorkFile>();
+            var ownFiles = allFiles.Where(f => f.SeriesId == work.SeriesId).ToList();
+            var workFiles = ownFiles.Any() ? ownFiles : allFiles;
             resource.WorkFileIds = workFiles.Select(f => f.Id).ToList();
 
             if (!includeSeries && !includeWorkFile && !includeImages)
@@ -120,7 +138,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
 
             if (includeWorkFile)
             {
-                resource.WorkFiles = workFiles.Select(f => f.ToResource(series, _upgradableSpecification, _formatCalculator)).ToList();
+                resource.WorkFiles = workFiles.Select(f => f.ToResource(FileSeries(f, series, seriesDict), _upgradableSpecification, _formatCalculator)).ToList();
 
                 var splitFile = workFiles.FirstOrDefault(f => f.IsSplitPart);
 
@@ -159,15 +177,15 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     }
 
     [NonAction]
-    public void Handle(WorkFileStatesChangedEvent message)
-    {
-        BroadcastWorks(message.Works);
-    }
-
-    [NonAction]
     public void Handle(WorkFileDeletedEvent message)
     {
         BroadcastWorks(message.WorkFile.Works.Value.Where(w => w.SeriesId > 0));
+    }
+
+    [NonAction]
+    public void Handle(WorkFileStatesChangedEvent message)
+    {
+        BroadcastWorks(message.Works);
     }
 
     private void BroadcastWorks(IEnumerable<Work> works)

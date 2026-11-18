@@ -87,7 +87,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             foreach (var group in splitGroups)
             {
                 var existingFiles = group.Parts.First().Works
-                                         .SelectMany(w => _mediaFileService.GetFilesByWork(w.Id))
+                                         .SelectMany(w => _mediaFileService.GetFilesByWork(w.Id).Where(f => f.SeriesId == w.SeriesId))
                                          .Where(f => f.IsSplitPart && f.SplitPart.HasValue)
                                          .ToList();
 

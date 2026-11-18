@@ -91,7 +91,10 @@ function WorkDetailsModalContent({
     useToggleWorksMonitored(getQueryKey(workEntity)!);
 
   const searchPayload = useMemo(
-    () => (kind === 'volume' ? { seriesId, volumeWorkId: workId } : { workId }),
+    () =>
+      kind === 'volume'
+        ? { seriesId, volumeWorkId: workId }
+        : { seriesId, workId },
     [kind, seriesId, workId]
   );
 

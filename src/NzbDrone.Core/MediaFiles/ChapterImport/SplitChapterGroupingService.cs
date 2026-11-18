@@ -62,8 +62,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         }
     }
 
-    public class SplitChapterGroupingService(Logger logger) : ISplitChapterGroupingService
+    public class SplitChapterGroupingService : ISplitChapterGroupingService
     {
+        private readonly Logger _logger;
+
+        public SplitChapterGroupingService(Logger logger)
+        {
+            _logger = logger;
+        }
+
         public List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks)
         {
             var groups = new Dictionary<string, SplitChapterGroup>();
@@ -111,7 +118,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         {
             if (group.Parts.Count == 0)
             {
-                logger.Debug("Split group has no parts");
+                _logger.Debug("Split group has no parts");
                 return false;
             }
 
@@ -134,7 +141,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 }
                 else if (!string.Equals(releaseGroup, firstReleaseGroup, System.StringComparison.OrdinalIgnoreCase))
                 {
-                    logger.Warn("Split chapter group has parts from different release groups: {0}, {1}", firstReleaseGroup, releaseGroup);
+                    _logger.Warn("Split chapter group has parts from different release groups: {0}, {1}", firstReleaseGroup, releaseGroup);
                     return false;
                 }
             }
@@ -145,33 +152,33 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             {
                 if (GetChapterInfo(part)?.SplitPart is { } splitPart && !seenParts.Add(splitPart))
                 {
-                    logger.Warn("Split chapter group has duplicate part number: {0}", splitPart);
+                    _logger.Warn("Split chapter group has duplicate part number: {0}", splitPart);
                     return false;
                 }
             }
 
             if (group.HasConflictingTotals)
             {
-                logger.Warn("Split chapter group has parts with different totals");
+                _logger.Warn("Split chapter group has parts with different totals");
                 return false;
             }
 
             if (group.ExpectedTotal > SplitChapterValidator.MaxSplitParts)
             {
-                logger.Warn("Split chapter group has {0} parts, at most {1} are supported", group.ExpectedTotal.Value, SplitChapterValidator.MaxSplitParts);
+                _logger.Warn("Split chapter group has {0} parts, at most {1} are supported", group.ExpectedTotal.Value, SplitChapterValidator.MaxSplitParts);
                 return false;
             }
 
             if (group.ExpectedTotal.HasValue && group.Parts.Any(p => GetChapterInfo(p)?.SplitPart > group.ExpectedTotal))
             {
-                logger.Warn("Split chapter group has parts beyond its total of {0}", group.ExpectedTotal.Value);
+                _logger.Warn("Split chapter group has parts beyond its total of {0}", group.ExpectedTotal.Value);
                 return false;
             }
 
             if (!group.ExpectedTotal.HasValue &&
                 group.Parts.Select(p => GetChapterInfo(p)?.SplitPart).Where(p => p.HasValue).Select(p => p.Value).Concat(existingParts ?? []).Distinct().Count() < 2)
             {
-                logger.Debug("Split chapter part without a total needs another part to be trusted");
+                _logger.Debug("Split chapter part without a total needs another part to be trusted");
                 return false;
             }
 

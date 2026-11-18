@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.WorkTests
                    .Select(w => w.Id).Should().Equal(work.Id);
 
             Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, true)
-                   .Select(w => w.Id).Should().Equal(work.Id);
+                   .Select(w => (w.Id, w.SeriesId)).Should().BeEquivalentTo(new[] { (work.Id, _series.Id), (work.Id, _magazine.Id) });
         }
 
         [Test]

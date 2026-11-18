@@ -45,9 +45,16 @@ namespace NzbDrone.Core.DecisionEngine
         TotalMismatch
     }
 
-    public class SplitChapterValidator(Logger logger) : ISplitChapterValidator
+    public class SplitChapterValidator : ISplitChapterValidator
     {
         public const int MaxSplitParts = 4;
+
+        private readonly Logger _logger;
+
+        public SplitChapterValidator(Logger logger)
+        {
+            _logger = logger;
+        }
 
         public SplitChapterValidationResult ValidateForDownload(RemoteWork remoteWork, List<WorkFile> existingSplitFiles)
         {
@@ -68,7 +75,7 @@ namespace NzbDrone.Core.DecisionEngine
 
             if (!string.Equals(newPart.ReleaseGroup, existingPart.ReleaseGroup, StringComparison.OrdinalIgnoreCase))
             {
-                logger.Debug("Release group mismatch: new '{0}' vs existing '{1}'", newPart.ReleaseGroup, existingPart.ReleaseGroup);
+                _logger.Debug("Release group mismatch: new '{0}' vs existing '{1}'", newPart.ReleaseGroup, existingPart.ReleaseGroup);
                 return false;
             }
 
@@ -127,7 +134,7 @@ namespace NzbDrone.Core.DecisionEngine
             return importResults.Where(c => c.Result != ImportResultType.Imported)
                                 .Select(c => c.ImportDecision.LocalWork)
                                 .Where(l => l?.SplitChapterInfo?.SplitPart != null && l.Works != null)
-                                .FirstOrDefault(l => !l.Works.SelectMany(w => getFilesByWork(w.Id))
+                                .FirstOrDefault(l => !l.Works.SelectMany(w => getFilesByWork(w.Id).Where(f => f.SeriesId == w.SeriesId))
                                                          .Any(f => !f.IsSplitPart || f.SplitPart == l.SplitChapterInfo.SplitPart));
         }
 
@@ -138,10 +145,11 @@ namespace NzbDrone.Core.DecisionEngine
                 return false;
             }
 
-            var partIds = getSeriesWorks(works.First().SeriesId).GetCoveredIds(works);
+            var seriesId = works.First().SeriesId;
+            var partIds = getSeriesWorks(seriesId).GetCoveredIds(works);
             partIds.ExceptWith(works.Select(w => w.Id));
 
-            return partIds.Any(id => getFilesByWork(id).Any());
+            return partIds.Any(id => getFilesByWork(id).Any(f => f.SeriesId == seriesId));
         }
 
         public static bool IsSupportedSplit(int? part, int? total)
@@ -160,7 +168,7 @@ namespace NzbDrone.Core.DecisionEngine
 
             if (!IsSupportedSplit(parsedInfo.SplitPart, parsedInfo.SplitTotal))
             {
-                logger.Debug("Unsupported split part {0} of {1}", parsedInfo.SplitPart, parsedInfo.SplitTotal);
+                _logger.Debug("Unsupported split part {0} of {1}", parsedInfo.SplitPart, parsedInfo.SplitTotal);
                 return SplitChapterValidationResult.Reject(
                     SplitChapterValidationReason.UnsupportedPart,
                     $"Split part {parsedInfo.SplitPart} of {parsedInfo.SplitTotal} is not supported, at most {MaxSplitParts} parts are allowed");
@@ -169,7 +177,7 @@ namespace NzbDrone.Core.DecisionEngine
             // Check for existing non-split files - if full chapter exists, reject split
             if (existingSplitFiles.Exists(f => !f.IsSplitPart))
             {
-                logger.Debug("Full chapter already exists, rejecting split part");
+                _logger.Debug("Full chapter already exists, rejecting split part");
                 return SplitChapterValidationResult.Reject(
                     SplitChapterValidationReason.FullChapterAvailable,
                     "Full chapter file already exists, split parts not needed");
@@ -200,7 +208,7 @@ namespace NzbDrone.Core.DecisionEngine
             // Check for duplicate part numbers
             if (parsedInfo.SplitPart.HasValue && splitFiles.Exists(f => f.SplitPart == parsedInfo.SplitPart.Value))
             {
-                logger.Debug("Duplicate split part {0} already exists", parsedInfo.SplitPart.Value);
+                _logger.Debug("Duplicate split part {0} already exists", parsedInfo.SplitPart.Value);
                 return SplitChapterValidationResult.Reject(
                     SplitChapterValidationReason.DuplicatePart,
                     $"Split part {parsedInfo.SplitPart} already exists");
