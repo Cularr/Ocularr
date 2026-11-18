@@ -598,18 +598,13 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             };
 
             var collections = resource.Collections ?? new List<WorkCollectionResource>();
-            var kinds = collections
-                .SelectMany(c => (c.WorkIds ?? new List<Guid>()).Select(id => (Id: id, Kind: MapWorkKind(c.Kind))))
-                .GroupBy(x => x.Id)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.Kind).Distinct().ToList());
 
             foreach (var work in resource.Works ?? new List<WorkResource>())
             {
-                info.Works.Add(MapWork(work, kinds.TryGetValue(work.Id, out var workKinds) && workKinds.Count == 1 ? workKinds[0] : WorkKind.Unknown));
+                info.Works.Add(MapWork(work));
             }
 
             info.Bindings = resource.Bindings?.Select(b => new ForeignWorkBinding(b.ParentWorkId, b.ChildWorkId)).ToList() ?? new List<ForeignWorkBinding>();
-            MapPartialChapters(info);
             info.Collections = collections.Select(MapCollection).ToList();
             info.WorkReplacements = resource.WorkReplacements?.Select(r => new WorkReplacement(r.OldId, r.NewId)).ToList() ?? new List<WorkReplacement>();
             info.WorksStale = string.Equals(resource.WorksStatus, "stale", StringComparison.OrdinalIgnoreCase);
@@ -617,23 +612,12 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return info;
         }
 
-        private static void MapPartialChapters(SeriesInfo info)
-        {
-            var chapterIds = info.Works.Where(w => w.Kind == WorkKind.Chapter).Select(w => w.ForeignWorkId).ToHashSet();
-            var partialIds = info.Bindings.Where(b => chapterIds.Contains(b.ParentWorkId) && chapterIds.Contains(b.ChildWorkId)).Select(b => b.ChildWorkId).ToHashSet();
-
-            foreach (var work in info.Works.Where(w => partialIds.Contains(w.ForeignWorkId)))
-            {
-                work.Kind = WorkKind.PartialChapter;
-            }
-        }
-
-        private static Work MapWork(WorkResource resource, WorkKind kind)
+        private static Work MapWork(WorkResource resource)
         {
             var work = new Work
             {
                 ForeignWorkId = resource.Id,
-                Kind = kind,
+                Kind = MapWorkKind(resource.Kind),
                 CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
                 Number = resource.Number,
                 NumberLabel = resource.NumberLabel,
@@ -674,6 +658,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             "chapter" => WorkKind.Chapter,
             "volume" => WorkKind.Volume,
             "magazine" => WorkKind.Magazine,
+            "partial" => WorkKind.PartialChapter,
             _ => WorkKind.Unknown
         };
 

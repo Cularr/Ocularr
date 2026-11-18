@@ -19,6 +19,7 @@ function VolumeInteractiveSearchModal(
     seriesId,
     volumeWorkId,
     volumeNumber,
+    workKind,
     onModalClose,
   } = props;
 
@@ -34,6 +35,7 @@ function VolumeInteractiveSearchModal(
         seriesId={seriesId}
         volumeWorkId={volumeWorkId}
         volumeNumber={volumeNumber}
+        workKind={workKind}
         onModalClose={onModalClose}
       />
     </Modal>
