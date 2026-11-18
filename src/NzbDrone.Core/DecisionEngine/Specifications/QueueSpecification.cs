@@ -39,12 +39,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public DownloadSpecDecision IsSatisfiedBy(RemoteWork subject, ReleaseDecisionInformation information)
         {
-            var sameSeries = _queueService.GetQueue()
-                                          .Where(q => q.RemoteWork?.Series != null && q.RemoteWork.Series.Id == subject.Series.Id)
-                                          .ToList();
+            var queue = _queueService.GetQueue().Where(q => q.RemoteWork?.Series != null).ToList();
+            var sameSeries = queue.Where(q => q.RemoteWork.Series.Id == subject.Series.Id).ToList();
+            var otherSeries = queue.Where(q => q.RemoteWork.Series.Id != subject.Series.Id).ToList();
             var seriesWorks = sameSeries.Any() ? subject.SeriesWorks ?? _workService.GetSeriesWorks(subject.Series.Id) : null;
+            var sharedWorks = otherSeries.Any() ? _workService.GetSharedSeriesWorks(subject) : null;
             var overlapping = sameSeries.Where(q => seriesWorks.Overlaps(q.RemoteWork.Works, subject.Works)).ToList();
-            var otherSource = overlapping.FirstOrDefault(q => q.TrackedDownloadState != TrackedDownloadState.FailedPending &&
+            var sharedOverlapping = otherSeries.Where(q => sharedWorks.Overlaps(q.RemoteWork.Works, subject.Works)).ToList();
+            var otherSource = overlapping.Concat(sharedOverlapping).FirstOrDefault(q => q.TrackedDownloadState != TrackedDownloadState.FailedPending &&
                                                                subject.ParsedWorkInfo.IsOtherSplitPart(q.RemoteWork.ParsedWorkInfo) &&
                                                                !subject.ParsedWorkInfo.IsSameSplitSource(q.RemoteWork.ParsedWorkInfo));
 
@@ -53,7 +55,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.SplitChapterIncompatible, "Queued split part is from another release: {0}", otherSource.Title);
             }
 
-            var matchingChapter = overlapping.Where(q => !subject.ParsedWorkInfo.IsOtherSplitPart(q.RemoteWork.ParsedWorkInfo)).ToList();
+            var matchingChapter = overlapping.Concat(sharedOverlapping).Where(q => !subject.ParsedWorkInfo.IsOtherSplitPart(q.RemoteWork.ParsedWorkInfo)).ToList();
 
             foreach (var queueItem in matchingChapter)
             {
@@ -69,7 +71,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteWork, (long)queueItem.Size);
+                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteWork, (long)queueItem.Size, subject.Series);
 
                 _logger.Debug("Checking if existing release in queue meets cutoff. Queued: {0}", remoteWork.ParsedWorkInfo.Quality);
 

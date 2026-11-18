@@ -39,6 +39,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.GetSeriesWorks(It.IsAny<int>()))
                   .Returns(new SeriesWorks());
 
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSharedSeriesWorks(It.IsAny<RemoteWork>()))
+                  .Returns(new SeriesWorks());
+
             Mocker.Resolve<UpgradableSpecification>();
 
             CustomFormatsTestHelpers.GivenCustomFormats();
@@ -54,8 +58,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                      .Build();
 
             _chapter = Builder<Work>.CreateNew()
-                                       .With(e => e.SeriesId = _series.Id)
-                                       .Build();
+                                    .With(e => e.SeriesId = _series.Id)
+                                    .Build();
 
             _otherSeries = Builder<Series>.CreateNew()
                                           .With(s => s.Id = 2)
@@ -72,14 +76,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                .Build();
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
-                                                   .With(r => r.Series = _series)
-                                                   .With(r => r.Works = new List<Work> { _chapter })
-                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
-                                                   .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                   .Build();
+                                             .With(r => r.Series = _series)
+                                             .With(r => r.Works = new List<Work> { _chapter })
+                                             .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.Spanish } })
+                                             .With(r => r.CustomFormats = new List<CustomFormat>())
+                                             .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>(), It.IsAny<Series>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -93,7 +97,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenQueueFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>(), It.IsAny<Series>()))
                   .Returns(formats);
         }
 
@@ -121,11 +125,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_when_series_doesnt_match()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _otherSeries)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _otherSeries)
+                                                .With(r => r.Works = new List<Work> { _otherChapter })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
@@ -159,16 +163,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanLQ),
-                                                          Languages = new List<Language> { Language.Spanish }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanLQ),
+                                                    Languages = new List<Language> { Language.Spanish }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
@@ -180,16 +184,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanLQ),
-                                                          Languages = new List<Language> { Language.English }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanLQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
@@ -199,15 +203,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_when_chapter_doesnt_match()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _otherChapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.RetailLQ)
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _otherChapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.RetailLQ)
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeTrue();
@@ -246,16 +250,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_when_qualities_are_the_same_and_languages_are_the_same()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.RetailLQ),
-                                                          Languages = new List<Language> { Language.Spanish },
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.RetailLQ),
+                                                    Languages = new List<Language> { Language.Spanish },
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
@@ -267,16 +271,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = Quality.HybridHQ.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanMQ),
-                                                          Languages = new List<Language> { Language.English }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
@@ -286,16 +290,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_matching_multi_chapter_is_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanMQ),
-                                                          Languages = new List<Language> { Language.English }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, new()).Accepted.Should().BeFalse();
@@ -305,16 +309,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_multi_chapter_has_one_chapter_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanMQ),
-                                                          Languages = new List<Language> { Language.English }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             _remoteWork.Works.Add(_otherChapter);
 
@@ -326,16 +330,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_multi_part_chapter_is_already_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanMQ),
-                                                          Languages = new List<Language> { Language.English }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter, _otherChapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ),
+                                                    Languages = new List<Language> { Language.English }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             _remoteWork.Works.Add(_otherChapter);
 
@@ -347,22 +351,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_multi_part_chapter_has_two_chapters_in_queue()
         {
             var remoteWorks = Builder<RemoteWork>.CreateListOfSize(2)
-                                                       .All()
-                                                       .With(r => r.Series = _series)
-                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                       {
-                                                           Quality =
-                                                                                                new QualityModel(
-                                                                                                Quality.ScanMQ),
-                                                           Languages = new List<Language> { Language.English }
-                                                       })
-                                                       .With(r => r.Release = _releaseInfo)
-                                                       .TheFirst(1)
-                                                       .With(r => r.Works = new List<Work> { _chapter })
-                                                       .TheNext(1)
-                                                       .With(r => r.Works = new List<Work> { _otherChapter })
-                                                       .Build();
+                                                 .All()
+                                                 .With(r => r.Series = _series)
+                                                 .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                 .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                 {
+                                                     Quality =
+                                                                                          new QualityModel(
+                                                                                          Quality.ScanMQ),
+                                                     Languages = new List<Language> { Language.English }
+                                                 })
+                                                 .With(r => r.Release = _releaseInfo)
+                                                 .TheFirst(1)
+                                                 .With(r => r.Works = new List<Work> { _chapter })
+                                                 .TheNext(1)
+                                                 .With(r => r.Works = new List<Work> { _otherChapter })
+                                                 .Build();
 
             _remoteWork.Works.Add(_otherChapter);
             GivenQueue(remoteWorks);
@@ -375,16 +379,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = _remoteWork.ParsedWorkInfo.Quality.Quality.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Works = new List<Work> { _chapter })
-                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
-                                                      {
-                                                          Quality = new QualityModel(Quality.ScanMQ),
-                                                          Languages = new List<Language> { Language.Spanish }
-                                                      })
-                                                      .With(r => r.Release = _releaseInfo)
-                                                      .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                      .Build();
+                                                .With(r => r.Series = _series)
+                                                .With(r => r.Works = new List<Work> { _chapter })
+                                                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
+                                                {
+                                                    Quality = new QualityModel(Quality.ScanMQ),
+                                                    Languages = new List<Language> { Language.Spanish }
+                                                })
+                                                .With(r => r.Release = _releaseInfo)
+                                                .With(r => r.CustomFormats = new List<CustomFormat>())
+                                                .Build();
 
             GivenQueue(new List<RemoteWork> { remoteWork });
 

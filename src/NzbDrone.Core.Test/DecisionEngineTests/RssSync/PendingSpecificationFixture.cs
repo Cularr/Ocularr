@@ -76,6 +76,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetSharedSeriesWorks(It.IsAny<RemoteWork>()))
+                  .Returns(new SeriesWorks());
         }
 
         private void GivenEmptyPendingQueue()

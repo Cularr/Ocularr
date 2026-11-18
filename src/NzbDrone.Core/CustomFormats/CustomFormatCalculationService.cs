@@ -16,6 +16,7 @@ namespace NzbDrone.Core.CustomFormats
     public interface ICustomFormatCalculationService
     {
         List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size);
+        List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size, Series series);
         List<CustomFormat> ParseCustomFormat(WorkFile workFile, Series series);
         List<CustomFormat> ParseCustomFormat(WorkFile workFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
@@ -38,10 +39,15 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size)
         {
+            return ParseCustomFormat(remoteWork, size, remoteWork.Series);
+        }
+
+        public List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size, Series series)
+        {
             var input = new CustomFormatInput
             {
                 ChapterInfo = remoteWork.ParsedWorkInfo,
-                Series = remoteWork.Series,
+                Series = series,
                 Size = size,
                 Languages = remoteWork.Languages,
                 IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0,
