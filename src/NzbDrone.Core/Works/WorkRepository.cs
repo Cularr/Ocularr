@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Works
                     .Where<Series>(s => s.Monitored == true);
             }
 
-            return Query(builder).Where(w => w.HasExactReleaseDate).DistinctBy(w => w.Id).ToList();
+            return Query(builder).Where(w => w.HasExactReleaseDate).DistinctBy(w => new { w.Id, w.SeriesId }).ToList();
         }
 
         public void SetMonitored(int seriesId, IEnumerable<int> ids, bool monitored)

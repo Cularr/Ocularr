@@ -82,6 +82,29 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.GetRenamePreviews(_series.Id, 30).Select(p => p.WorkFileId).Should().Equal(_workFiles[0].Id);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_not_preview_files_of_another_series(bool year)
+        {
+            var works = new List<Work> { new Work { Id = 31, SeriesId = _series.Id, Kind = WorkKind.Chapter, Number = 823 } };
+            var other = new WorkFile { Id = 99, SeriesId = _series.Id + 1, RelativePath = "other.cbz", Works = works };
+
+            _series.Path = @"C:\Test\Series".AsOsAgnostic();
+            _workFiles[0].Works = works;
+            _workFiles[0].RelativePath = "old.cbz";
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetYearWorks(_series.Id, 2016)).Returns(works);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { _workFiles[0], other });
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), _series, It.IsAny<WorkFile>(), It.IsAny<string>(), null, null))
+                  .Returns(Path.Combine(_series.Path, "new.cbz"));
+
+            var previews = year ? Subject.GetYearRenamePreviews(_series.Id, 2016) : Subject.GetRenamePreviews(_series.Id, 30);
+
+            previews.Select(p => p.WorkFileId).Should().Equal(_workFiles[0].Id);
+        }
+
         [Test]
         public void should_not_publish_event_if_no_files_to_rename()
         {

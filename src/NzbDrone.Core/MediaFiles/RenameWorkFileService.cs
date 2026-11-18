@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var series = _seriesService.GetSeries(seriesId);
             var chapters = _workService.GetVolumeWorks(seriesId, volumeWorkId);
-            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList());
+            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList();
 
             return GetPreviews(series, chapters, files)
                 .OrderByDescending(e => e.ChapterNumbers.First()).ToList();
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var series = _seriesService.GetSeries(seriesId);
             var chapters = _workService.GetYearWorks(seriesId, year);
-            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList());
+            var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList();
 
             return GetPreviews(series, chapters, files)
                 .OrderByDescending(e => e.ChapterNumbers.First()).ToList();

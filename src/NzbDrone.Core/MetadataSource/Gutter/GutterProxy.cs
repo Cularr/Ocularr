@@ -21,20 +21,28 @@ using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MetadataSource.Gutter
 {
-    public class GutterProxy(IHttpClient httpClient,
-                        IGutterRequestBuilder requestBuilder,
-                        ISeriesService seriesService,
-                        Logger logger) : IProvideSeriesInfo, ISearchForNewSeries
+    public class GutterProxy : IProvideSeriesInfo, ISearchForNewSeries
     {
         private const int MaxAttempts = 4;
         private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(10);
         private static readonly string[] MangaBakaPrefixes = ["baka", "bakaid", "mb", "mbid", "mangabaka", "mangabakaid"];
         private static readonly Regex IdTermRegex = new(@"\A(?<prefix>[A-Za-z][A-Za-z0-9_-]*):(?<id>\S+)\z", RegexOptions.Compiled);
 
-        private readonly IHttpClient _httpClient = httpClient;
-        private readonly Logger _logger = logger;
-        private readonly ISeriesService _seriesService = seriesService;
-        private readonly IHttpRequestBuilderFactory _requestBuilder = requestBuilder.GutterApi;
+        private readonly IHttpClient _httpClient;
+        private readonly Logger _logger;
+        private readonly ISeriesService _seriesService;
+        private readonly IHttpRequestBuilderFactory _requestBuilder;
+
+        public GutterProxy(IHttpClient httpClient,
+                           IGutterRequestBuilder requestBuilder,
+                           ISeriesService seriesService,
+                           Logger logger)
+        {
+            _httpClient = httpClient;
+            _requestBuilder = requestBuilder.GutterApi;
+            _seriesService = seriesService;
+            _logger = logger;
+        }
 
         public SeriesInfo GetSeriesInfo(Guid foreignSeriesId, Language language)
         {

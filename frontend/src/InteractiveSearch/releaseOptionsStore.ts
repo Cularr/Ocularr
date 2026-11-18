@@ -37,6 +37,6 @@ export const getReleaseOption = getOption;
 export const setReleaseOption = setOption;
 
 export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
-  'seriesId' in payload
-    ? ('volumeSelectedFilterKey' as const)
-    : ('workSelectedFilterKey' as const);
+  'workId' in payload
+    ? ('workSelectedFilterKey' as const)
+    : ('volumeSelectedFilterKey' as const);

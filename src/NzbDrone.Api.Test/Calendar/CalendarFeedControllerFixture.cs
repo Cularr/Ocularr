@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Tags;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 using Ocularr.Api.V1.Calendar;
@@ -86,6 +87,44 @@ namespace NzbDrone.Api.Test.Calendar
 
             Subject.GetCalendarFeed(firstChaptersOnly: true).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent
                 .Should().Contain("SUMMARY:Chainsaw Man - Vol 1 Ch 1 - Dog");
+        }
+
+        private string SharedFeed(string tags)
+        {
+            var magazine = new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Shonen Jump", SeriesType = SeriesType.Magazine, Tags = new HashSet<int> { 5 }, Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetAllSeries())
+                  .Returns(new List<NzbDrone.Core.Comic.Series> { magazine, _series });
+
+            Mocker.GetMock<ITagService>()
+                  .Setup(s => s.GetTag("5"))
+                  .Returns(new Tag { Id = 5 });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Returns(new List<Work>
+                  {
+                      new() { Id = 7, SeriesId = 2, Kind = WorkKind.Chapter, Number = 823, Title = "Dog", ReleaseDateUtc = DateTime.UtcNow },
+                      new() { Id = 7, SeriesId = 1, Kind = WorkKind.Chapter, Number = 823, Title = "Dog", ReleaseDateUtc = DateTime.UtcNow }
+                  });
+
+            return Subject.GetCalendarFeed(tags: tags).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent;
+        }
+
+        [Test]
+        public void should_list_a_shared_work_once_under_its_series()
+        {
+            var feed = SharedFeed("");
+
+            feed.Split("UID:NzbDrone_chapter_7").Should().HaveCount(2);
+            feed.Should().Contain("SUMMARY:Chainsaw Man - Ch 823 - Dog");
+        }
+
+        [Test]
+        public void should_keep_a_shared_work_when_only_another_series_has_the_tag()
+        {
+            SharedFeed("5").Should().Contain("SUMMARY:Weekly Shonen Jump");
         }
     }
 }

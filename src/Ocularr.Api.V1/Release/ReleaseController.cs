@@ -133,7 +133,15 @@ public class ReleaseController : RestController<ReleaseResource>
             {
                 if (release.SearchInfo?.WorkId.HasValue == true)
                 {
-                    var chapter = _workService.GetWork(release.SearchInfo!.WorkId!.Value);
+                    var workId = release.SearchInfo!.WorkId!.Value;
+                    var chapter = release.SearchInfo.SeriesId.HasValue
+                        ? _workService.GetWorksBySeries(release.SearchInfo.SeriesId.Value).SingleOrDefault(w => w.Id == workId)
+                        : _workService.GetWork(workId);
+
+                    if (chapter == null)
+                    {
+                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Work is not part of this series");
+                    }
 
                     remoteWork.Series = _seriesService.GetSeries(chapter.SeriesId);
                     remoteWork.Works = new List<Work> { chapter };
@@ -162,7 +170,9 @@ public class ReleaseController : RestController<ReleaseResource>
 
                 if (chapters.Empty() && release.SearchInfo?.WorkId.HasValue == true)
                 {
-                    chapters = _workService.GetWorks(remoteWork.Series.Id, new[] { release.SearchInfo!.WorkId!.Value });
+                    var workId = release.SearchInfo!.WorkId!.Value;
+                    remoteWork.Series = release.SearchInfo.SeriesId.HasValue ? _seriesService.GetSeries(release.SearchInfo.SeriesId.Value) : remoteWork.Series;
+                    chapters = _workService.GetWorksBySeries(remoteWork.Series.Id).Where(w => w.Id == workId).ToList();
                 }
 
                 remoteWork.Works = chapters;
@@ -190,7 +200,7 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         if (workId.HasValue)
         {
-            return TypedResults.Ok(await GetWorkReleases(workId.Value));
+            return TypedResults.Ok(await GetWorkReleases(seriesId, workId.Value));
         }
 
         if (seriesId.HasValue && volumeWorkId.HasValue)
@@ -211,11 +221,20 @@ public class ReleaseController : RestController<ReleaseResource>
         return TypedResults.Ok(await GetRss());
     }
 
-    private async Task<List<ReleaseResource>> GetWorkReleases(int workId)
+    private async Task<List<ReleaseResource>> GetWorkReleases(int? seriesId, int workId)
     {
+        var work = seriesId.HasValue ? _workService.GetWorksBySeries(seriesId.Value).SingleOrDefault(w => w.Id == workId) : null;
+
+        if (seriesId.HasValue && work == null)
+        {
+            throw new NzbDroneClientException(HttpStatusCode.NotFound, "Work is not part of this series");
+        }
+
         try
         {
-            var decisions = await _releaseSearchService.WorkSearch(workId, true, true);
+            var decisions = work != null
+                ? await _releaseSearchService.WorkSearch(work, true, true)
+                : await _releaseSearchService.WorkSearch(workId, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.FindByWorkId(workId);
 

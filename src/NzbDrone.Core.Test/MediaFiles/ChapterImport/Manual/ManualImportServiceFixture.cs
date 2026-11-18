@@ -118,6 +118,23 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Mocker.GetMock<IMediaFileService>().Verify(v => v.GetFilesBySeries(It.IsAny<int>()), Times.Never());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_not_list_files_of_another_series(bool year)
+        {
+            var works = new List<Work> { new Work { Id = 31, Kind = WorkKind.Chapter } };
+            var own = new WorkFile { Id = 5, SeriesId = _series.Id, RelativePath = "Own.cbz", Path = "Own.cbz", Works = works, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>() };
+            var other = new WorkFile { Id = 6, SeriesId = _series.Id + 1, RelativePath = "Other.cbz", Path = "Other.cbz", Works = works, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>() };
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetYearWorks(_series.Id, 2016)).Returns(works);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { own, other });
+
+            var items = year ? Subject.GetYearMediaFiles(_series.Id, 2016) : Subject.GetMediaFiles(_series.Id, 30);
+
+            items.Select(i => i.WorkFileId).Should().Equal(5);
+        }
+
         [Test]
         public void should_review_comics_inside_a_pack()
         {

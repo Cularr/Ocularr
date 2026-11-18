@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             var chapter = new Work { Id = 1, SeriesId = 5, Kind = WorkKind.Chapter };
             var part = new Work { Id = 2, SeriesId = 5, Kind = WorkKind.PartialChapter };
-            var partFile = new WorkFile { Id = 20 };
+            var partFile = new WorkFile { Id = 20, SeriesId = 5 };
             var seriesWorks = new SeriesWorks { Works = [chapter, part] };
             seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part.Id });
             _localWork.Works = [chapter];
@@ -171,6 +171,51 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             result.Accepted.Should().BeFalse();
             result.Reason.Should().Be(ImportRejectionReason.SplitChapterPartsExist);
+        }
+
+        [Test]
+        public void should_ignore_split_files_of_another_series()
+        {
+            _localWork.Works = [new Work { Id = 10, SeriesId = 5 }];
+            var own = new WorkFile { Id = 100, SeriesId = 5 };
+            var other = new WorkFile { Id = 200, SeriesId = 6 };
+            List<WorkFile> filesPassedToValidator = null;
+
+            Mocker.GetMock<IMediaFileService>()
+                .Setup(s => s.GetFilesByWork(10))
+                .Returns([own, other]);
+            Mocker.GetMock<ISplitChapterValidator>()
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<WorkFile>>()))
+                .Callback<LocalWork, List<WorkFile>>((_, files) => filesPassedToValidator = files)
+                .Returns(SplitChapterValidationResult.Accept());
+
+            Subject.IsSatisfiedBy(_localWork, null);
+
+            filesPassedToValidator.Should().Equal(own);
+        }
+
+        [Test]
+        public void should_not_reject_split_when_parts_are_held_by_another_series()
+        {
+            var chapter = new Work { Id = 1, SeriesId = 5, Kind = WorkKind.Chapter };
+            var part = new Work { Id = 2, SeriesId = 5, Kind = WorkKind.PartialChapter };
+            var seriesWorks = new SeriesWorks { Works = [chapter, part] };
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part.Id });
+            _localWork.Works = [chapter];
+
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.GetSeriesWorks(5))
+                .Returns(seriesWorks);
+            Mocker.GetMock<ISplitChapterValidator>()
+                .Setup(v => v.ValidateForImport(It.IsAny<LocalWork>(), It.IsAny<List<WorkFile>>()))
+                .Returns(SplitChapterValidationResult.Accept());
+            Mocker.GetMock<IMediaFileService>()
+                .Setup(s => s.GetFilesByWork(part.Id))
+                .Returns([new WorkFile { Id = 20, SeriesId = 6 }]);
+
+            var result = Subject.IsSatisfiedBy(_localWork, null);
+
+            result.Accepted.Should().BeTrue();
         }
     }
 }

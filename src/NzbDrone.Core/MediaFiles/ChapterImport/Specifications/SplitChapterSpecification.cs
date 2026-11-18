@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NLog;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
@@ -7,12 +8,24 @@ using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 {
-    public class SplitChapterSpecification(
-        ISplitChapterValidator splitChapterValidator,
-        IMediaFileService mediaFileService,
-        IWorkService workService,
-        Logger logger) : IImportDecisionEngineSpecification
+    public class SplitChapterSpecification : IImportDecisionEngineSpecification
     {
+        private readonly ISplitChapterValidator _splitChapterValidator;
+        private readonly IMediaFileService _mediaFileService;
+        private readonly IWorkService _workService;
+        private readonly Logger _logger;
+
+        public SplitChapterSpecification(ISplitChapterValidator splitChapterValidator,
+                                         IMediaFileService mediaFileService,
+                                         IWorkService workService,
+                                         Logger logger)
+        {
+            _splitChapterValidator = splitChapterValidator;
+            _mediaFileService = mediaFileService;
+            _workService = workService;
+            _logger = logger;
+        }
+
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             var chapterInfo = localWork.SplitChapterInfo;
@@ -22,13 +35,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            logger.Debug("Split chapter file detected: Part {0}{1}",
+            _logger.Debug("Split chapter file detected: Part {0}{1}",
                 chapterInfo.SplitPart?.ToString() ?? "?",
                 chapterInfo.SplitTotal.HasValue ? $"/{chapterInfo.SplitTotal}" : "");
 
-            if (SplitChapterValidator.PartsHoldFiles(localWork.Works, workService.GetSeriesWorks, mediaFileService.GetFilesByWork))
+            if (SplitChapterValidator.PartsHoldFiles(localWork.Works, _workService.GetSeriesWorks, _mediaFileService.GetFilesByWork))
             {
-                logger.Debug("Parts of the chapter are already imported, rejecting split part");
+                _logger.Debug("Parts of the chapter are already imported, rejecting split part");
                 return ImportSpecDecision.Reject(ImportRejectionReason.SplitChapterPartsExist, "Parts of this chapter are already imported, split files not needed");
             }
 
@@ -36,15 +49,15 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
             foreach (var chapter in localWork.Works)
             {
-                var workFiles = mediaFileService.GetFilesByWork(chapter.Id);
+                var workFiles = _mediaFileService.GetFilesByWork(chapter.Id).Where(f => f.SeriesId == chapter.SeriesId);
                 existingSplitFiles.AddRange(workFiles);
             }
 
-            var validationResult = splitChapterValidator.ValidateForImport(localWork, existingSplitFiles);
+            var validationResult = _splitChapterValidator.ValidateForImport(localWork, existingSplitFiles);
 
             if (!validationResult.IsValid)
             {
-                logger.Debug("Split chapter import validation failed: {0}", validationResult.Message);
+                _logger.Debug("Split chapter import validation failed: {0}", validationResult.Message);
 
                 var reason = validationResult.Reason switch
                 {

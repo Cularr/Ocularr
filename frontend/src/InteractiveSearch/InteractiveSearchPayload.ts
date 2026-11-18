@@ -1,4 +1,5 @@
 interface ChapterSearchPayload {
+  seriesId?: number;
   workId: number;
 }
 

@@ -64,6 +64,11 @@ namespace Ocularr.Api.V1.Calendar
                 result.Add(chapter);
             }
 
+            var seriesById = allSeries.ToDictionary(s => s.Id);
+            result = result.GroupBy(w => w.Id)
+                           .Select(g => WorkOwner.PickOwner(g, seriesById))
+                           .ToList();
+
             var includeSeries = includeSubresources.Contains(CalendarSubresource.Series);
             var includeWorkFile = includeSubresources.Contains(CalendarSubresource.WorkFile);
             var includeWorkImages = includeSubresources.Contains(CalendarSubresource.Images);
