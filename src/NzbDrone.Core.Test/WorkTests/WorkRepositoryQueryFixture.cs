@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenFile(_monitoredSeries, Quality.ScanLQ, below);
             GivenFile(_monitoredSeries, Quality.ScanLQ, other);
 
-            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff).Records.Select(w => w.Id).Should().Equal(below.Id);
+            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false).Records.Select(w => w.Id).Should().Equal(below.Id);
         }
 
         [Test]
@@ -214,10 +214,24 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenFile(_monitoredSeries, Quality.ScanLQ, below);
             GivenFile(_monitoredSeries, Quality.RetailLQ, met);
 
-            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff);
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false);
 
             result.Records.Select(w => w.Id).Should().Equal(below.Id);
             result.TotalRecords.Should().Be(1);
+        }
+
+        [TestCase(true, 2)]
+        [TestCase(false, 1)]
+        public void should_only_get_cutoff_unmet_extras_when_including_specials(bool includeSpecials, int count)
+        {
+            var work = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var extra = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            extra.CountType = WorkCountType.Extra;
+            Db.Update(extra);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, work);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, extra);
+
+            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, includeSpecials).Records.Should().HaveCount(count);
         }
 
         [Test]
@@ -227,7 +241,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenFile(_monitoredSeries, Quality.ScanLQ, work);
             GivenFile(_monitoredSeries, Quality.ScanLQ, work);
 
-            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff);
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false);
 
             result.Records.Should().ContainSingle();
             result.TotalRecords.Should().Be(1);
@@ -241,7 +255,7 @@ namespace NzbDrone.Core.Test.WorkTests
             GivenFile(_monitoredSeries, Quality.ScanLQ, tagged);
             GivenFile(_unmonitoredSeries, Quality.ScanLQ, untagged);
 
-            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, new HashSet<int> { 30 });
+            var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false, new HashSet<int> { 30 });
 
             result.Records.Select(w => w.Id).Should().Equal(untagged.Id);
         }

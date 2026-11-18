@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Works
                 return pagingSpec;
             }
 
-            return _workRepository.WorksWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, seriesTags, quality);
+            return _workRepository.WorksWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, seriesTags, quality);
         }
     }
 }

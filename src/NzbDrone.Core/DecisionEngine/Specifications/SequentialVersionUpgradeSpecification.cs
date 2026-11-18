@@ -43,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            foreach (var file in _workService.GetCoverage(subject.Works).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber).AllFiles)
+            foreach (var file in _workService.GetCoverage(subject).ForSeries(subject.Series.Id).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber).AllFiles)
             {
                 if (file == null)
                 {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Works
@@ -10,7 +11,10 @@ namespace NzbDrone.Core.Works
         public Work Work { get; set; }
         public List<WorkFile> Files { get; set; }
         public List<WorkFile> PartFiles { get; set; } = new();
+        public List<Work> Parts { get; set; } = new();
         public bool HasOverlappingPartFiles { get; set; }
+
+        public bool MissesPart => Parts.Any(p => p.FileState == WorkFileState.Missing || !SplitChapterValidator.IsCompleteSet(p.WorkFiles.Value.Where(f => Files.Any(k => k.Id == f.Id)).ToList()));
     }
 
     public class WorkCoverage
@@ -37,8 +41,42 @@ namespace NzbDrone.Core.Works
                     Work = u.Work,
                     Files = u.Files.Where(Keep).ToList(),
                     PartFiles = u.PartFiles.Where(Keep).ToList(),
+                    Parts = u.Parts,
                     HasOverlappingPartFiles = u.HasOverlappingPartFiles
                 }).ToList(),
+                Files = Files.Where(Keep).ToList(),
+                BlockingFiles = BlockingFiles.Where(Keep).ToList()
+            };
+        }
+
+        public WorkCoverage ForSeries(int seriesId)
+        {
+            List<WorkFile> Own(List<WorkFile> files) => files.Any(f => f.SeriesId == seriesId) ? files.Where(f => f.SeriesId == seriesId).ToList() : files;
+
+            var units = Units.Select(u =>
+            {
+                var files = Own(u.Files);
+                var keys = files.Select(Key).ToHashSet();
+
+                return new CoveredWork
+                {
+                    Work = u.Work,
+                    Files = files,
+                    PartFiles = u.PartFiles.Where(f => keys.Contains(Key(f))).ToList(),
+                    Parts = u.Parts,
+                    HasOverlappingPartFiles = u.HasOverlappingPartFiles
+                };
+            }).ToList();
+
+            var unitFiles = Units.SelectMany(u => u.Files.Concat(u.PartFiles)).Select(Key).ToHashSet();
+            var kept = units.SelectMany(u => u.Files.Concat(u.PartFiles)).Select(Key).ToHashSet();
+            var hasOwn = AllFiles.Any(f => f.SeriesId == seriesId);
+
+            bool Keep(WorkFile file) => unitFiles.Contains(Key(file)) ? kept.Contains(Key(file)) : !hasOwn || file.SeriesId == seriesId;
+
+            return new WorkCoverage
+            {
+                Units = units,
                 Files = Files.Where(Keep).ToList(),
                 BlockingFiles = BlockingFiles.Where(Keep).ToList()
             };
@@ -59,6 +97,7 @@ namespace NzbDrone.Core.Works
                     Work = u,
                     Files = FilesFor(u, seriesWorks),
                     PartFiles = PartFilesFor(u, seriesWorks),
+                    Parts = PartialChaptersOf(u, seriesWorks),
                     HasOverlappingPartFiles = PartsOf(u, seriesWorks).Any(w => w.WorkFiles.Value.Count > 1)
                 })
                 .ToList();
@@ -137,6 +176,18 @@ namespace NzbDrone.Core.Works
                 .ToList();
         }
 
+        private static List<Work> PartialChaptersOf(Work unit, SeriesWorks seriesWorks)
+        {
+            if (seriesWorks == null || unit.Kind != WorkKind.Chapter)
+            {
+                return new List<Work>();
+            }
+
+            var descendantIds = seriesWorks.GetCoveredIds(new[] { unit });
+
+            return seriesWorks.Works.Where(w => w.Kind == WorkKind.PartialChapter && descendantIds.Contains(w.Id)).ToList();
+        }
+
         private static IEnumerable<Work> PartsOf(Work unit, SeriesWorks seriesWorks)
         {
             if (seriesWorks == null || unit.FileState == WorkFileState.Missing)
@@ -147,7 +198,7 @@ namespace NzbDrone.Core.Works
             var descendantIds = seriesWorks.GetCoveredIds(new[] { unit });
 
             return seriesWorks.Works
-                .Where(w => w.Id != unit.Id && descendantIds.Contains(w.Id) && w.FileState is WorkFileState.Direct or WorkFileState.Partial);
+                .Where(w => w.Id != unit.Id && descendantIds.Contains(w.Id) && (w.FileState is WorkFileState.Direct or WorkFileState.Partial || (w.FileState == WorkFileState.Indirect && w.WorkFiles.Value.Any())));
         }
 
         private static object Key(Work work) => work.Id > 0 ? work.Id : work;
