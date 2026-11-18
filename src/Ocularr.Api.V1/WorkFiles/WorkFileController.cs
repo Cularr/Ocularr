@@ -27,21 +27,21 @@ public class WorkFileController : RestControllerWithSignalR<WorkFileResource, Wo
                              IHandle<WorkFileDeletedEvent>
 {
     private readonly IMediaFileService _mediaFileService;
-    private readonly IDeleteMediaFiles _mediaFileDeletionService;
+    private readonly IDeleteSharedWorkFiles _sharedWorkFileDeletionService;
     private readonly ISeriesService _seriesService;
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
 
     public WorkFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
-                         IDeleteMediaFiles mediaFileDeletionService,
+                         IDeleteSharedWorkFiles sharedWorkFileDeletionService,
                          ISeriesService seriesService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification)
         : base(signalRBroadcaster)
     {
         _mediaFileService = mediaFileService;
-        _mediaFileDeletionService = mediaFileDeletionService;
+        _sharedWorkFileDeletionService = sharedWorkFileDeletionService;
         _seriesService = seriesService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
@@ -111,7 +111,7 @@ public class WorkFileController : RestControllerWithSignalR<WorkFileResource, Wo
     }
 
     [RestDeleteById]
-    public Results<NoContent, NotFound> DeleteWorkFile(int id)
+    public Results<NoContent, NotFound> DeleteWorkFile(int id, bool deleteLinked = false)
     {
         var workFile = _mediaFileService.Get(id);
 
@@ -122,25 +122,24 @@ public class WorkFileController : RestControllerWithSignalR<WorkFileResource, Wo
 
         var series = _seriesService.GetSeries(workFile.SeriesId);
 
-        _mediaFileDeletionService.DeleteWorkFile(series, workFile);
+        _sharedWorkFileDeletionService.Delete(series, workFile, deleteLinked);
 
         return TypedResults.NoContent();
     }
 
     [HttpDelete("bulk")]
     [Consumes("application/json")]
-    public NoContent DeleteWorkFiles([FromBody] WorkFileListResource resource)
+    public NoContent DeleteWorkFiles([FromBody] WorkFileListResource resource, bool deleteLinked = false)
     {
         var workFiles = _mediaFileService.GetFiles(resource.WorkFileIds);
+        var seriesIds = workFiles.Select(f => f.SeriesId).ToHashSet();
+        var groups = workFiles.GroupBy(f => f.SeriesId)
+                              .Select(g => new SeriesFileGroup(_seriesService.GetSeries(g.Key), g.ToList()))
+                              .ToList();
 
-        foreach (var seriesFiles in workFiles.GroupBy(f => f.SeriesId))
+        if (groups.Any())
         {
-            var series = _seriesService.GetSeries(seriesFiles.Key);
-
-            foreach (var workFile in seriesFiles)
-            {
-                _mediaFileDeletionService.DeleteWorkFile(series, workFile);
-            }
+            _sharedWorkFileDeletionService.Delete(groups, deleteLinked, seriesIds);
         }
 
         return TypedResults.NoContent();

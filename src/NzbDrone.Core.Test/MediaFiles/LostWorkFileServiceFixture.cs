@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _series = new Series { Id = 1, Path = @"C:\Test\Manga".AsOsAgnostic(), SeriesType = SeriesType.Manga };
-
             _others = new List<Series>
             {
                 new Series { Id = 2, Path = @"C:\Test\Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true, Added = new DateTime(2021, 1, 1) },
@@ -63,13 +62,18 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.GetWorks(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns<int, IEnumerable<int>>((seriesId, ids) => ids.Select(id => new Work { Id = id, SeriesId = seriesId, VolumeNumber = 2016 }).ToList());
 
-            Mocker.GetMock<IMetadataFileService>()
-                  .Setup(s => s.GetFilesByWorkFile(It.IsAny<int>()))
-                  .Returns(new List<MetadataFile>());
+            Mocker.GetMock<IMetadataFileService>().Setup(s => s.GetFilesByWorkFile(It.IsAny<int>())).Returns(new List<MetadataFile>());
+            Mocker.GetMock<IOtherExtraFileService>().Setup(s => s.GetFilesByWorkFile(It.IsAny<int>())).Returns(new List<OtherExtraFile>());
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(It.IsAny<int>())).Returns(new SeriesWorks());
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_series.Path)).Returns(true);
 
-            Mocker.GetMock<IOtherExtraFileService>()
-                  .Setup(s => s.GetFilesByWorkFile(It.IsAny<int>()))
-                  .Returns(new List<OtherExtraFile>());
+            Mocker.SetConstant<ISharedWorkFileTransfer>(Mocker.Resolve<SharedWorkFileTransfer>());
+        }
+
+        private void GivenFilesOnDisk()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetParentFolder(It.IsAny<string>())).Returns<string>(p => Path.GetDirectoryName(p));
         }
 
         private void Refresh(params int[] removedIds)
@@ -137,7 +141,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>()))
-                  .Returns(() => new List<WorkFile> { _workFile, second });
+                  .Returns<List<int>>(ids => new[] { (File: _workFile, WorkId: 179), (File: second, WorkId: 178) }.Where(x => ids.Contains(x.WorkId)).Select(x => x.File).ToList());
 
             Mocker.GetMock<IWorkFileWorkRepository>()
                   .Setup(s => s.GetByWorkFileId(second.Id))
@@ -232,9 +236,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.GetFilesByWorkFile(20))
                   .Returns(new List<MetadataFile> { metadata });
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.FileExists(It.IsAny<string>()))
-                  .Returns(true);
+            GivenFilesOnDisk();
 
             Refresh(179);
 
@@ -268,13 +270,33 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_prefer_magazine_over_earlier_added_series()
+        public void should_prefer_series_over_magazine()
         {
             _links.Add(new WorkLink { SeriesId = 4, WorkId = 179, Monitored = true });
 
             Refresh(179);
 
-            VerifyMovedTo(2);
+            VerifyMovedTo(4);
+        }
+
+        [Test]
+        public void should_delete_file_when_another_series_already_holds_its_own()
+        {
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>()))
+                  .Returns(() => new List<WorkFile> { _workFile, new WorkFile { Id = 21, SeriesId = 2, RelativePath = "WSJ 179.cbz", Works = new List<Work> { new Work { Id = 179 } } } });
+
+            GivenFilesOnDisk();
+            Refresh(179);
+            VerifyNotMoved();
+
+            Mocker.GetMock<IRecycleBinProvider>()
+                  .Verify(v => v.DeleteMedia(Path.Combine(_series.Path, "Manga - c179.cbz"), It.IsAny<string>()), Times.Once());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(v => v.Delete(_workFile, DeleteMediaFileReason.NoLinkedChapters), Times.Once());
+
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.RemoveEmptySubfolders(It.IsAny<string>()), Times.Never());
         }
 
         [Test]

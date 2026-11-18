@@ -25,6 +25,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<ILinkedWorkFileService>()
+                  .Setup(s => s.FindCopies(It.IsAny<WorkFile>()))
+                  .Returns(new List<WorkFile>());
+
+            Mocker.GetMock<ISharedWorkFileTransfer>()
+                  .Setup(s => s.FindHolders(It.IsAny<Series>(), It.IsAny<List<int>>(), null))
+                  .Returns(new List<Series>());
+
             GivenOwnFileCoverage();
 
             _localWork = new LocalWork();

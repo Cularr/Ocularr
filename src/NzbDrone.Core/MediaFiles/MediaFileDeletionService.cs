@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -15,6 +17,7 @@ using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -36,6 +39,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly IEventAggregator _eventAggregator;
+        private readonly ISharedWorkFileTransfer _transfer;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public MediaFileDeletionService(IDiskProvider diskProvider,
@@ -46,6 +51,8 @@ namespace NzbDrone.Core.MediaFiles
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
                                         IEventAggregator eventAggregator,
+                                        ISharedWorkFileTransfer transfer,
+                                        IWorkService workService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
@@ -56,6 +63,8 @@ namespace NzbDrone.Core.MediaFiles
             _configService = configService;
             _commandResultReporter = commandResultReporter;
             _eventAggregator = eventAggregator;
+            _transfer = transfer;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -101,6 +110,28 @@ namespace NzbDrone.Core.MediaFiles
 
         public void Execute(DeleteSeriesFilesCommand message)
         {
+            var handOver = new Dictionary<int, HandOverTarget>();
+
+            foreach (var seriesId in message.SeriesIds)
+            {
+                try
+                {
+                    var series = _seriesService.GetSeries(seriesId);
+
+                    foreach (var workFile in _mediaFileService.GetFilesBySeries(seriesId))
+                    {
+                        foreach (var (fileId, target) in _transfer.PlanHandOver(series, new[] { workFile }, message.SeriesIds))
+                        {
+                            handOver[fileId] = target;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "Unable to plan file hand-over for series with ID: {0}", seriesId);
+                }
+            }
+
             foreach (var seriesId in message.SeriesIds)
             {
                 try
@@ -139,8 +170,23 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
+                    var moved = new List<WorkFileTransfer>();
+
                     foreach (var workFile in mediaFiles)
                     {
+                        if (handOver.TryGetValue(workFile.Id, out var target) &&
+                            _transfer.Move(series, target.Holder, workFile, target.WorkIds, new List<WorkFileWork>()) is { } renamed)
+                        {
+                            moved.Add(new WorkFileTransfer(target.Holder, renamed));
+
+                            if (_configService.AutoUnmonitorPreviouslyDownloadedChapters)
+                            {
+                                _workService.SetMonitored(series.Id, target.WorkIds, false);
+                            }
+
+                            continue;
+                        }
+
                         var fullPath = Path.Combine(series.Path, workFile.RelativePath);
 
                         if (_diskProvider.MediaExists(fullPath))
@@ -162,6 +208,13 @@ namespace NzbDrone.Core.MediaFiles
 
                             _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
                         }
+                    }
+
+                    _transfer.Finish(series, moved);
+
+                    if (moved.Any())
+                    {
+                        _eventAggregator.PublishEvent(new DeleteCompletedEvent());
                     }
 
                     _logger.ProgressDebug("{0}: Deleted chapter files", series.Title);

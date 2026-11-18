@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -28,9 +29,8 @@ namespace NzbDrone.Api.Test.WorkFiles
 
             Subject.DeleteWorkFiles(new WorkFileListResource { WorkFileIds = new List<int> { 10, 20 } });
 
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(v => v.DeleteWorkFile(seriesA, fileA), Times.Once());
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(v => v.DeleteWorkFile(seriesB, fileB), Times.Once());
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(v => v.DeleteWorkFile(seriesA, fileB), Times.Never());
+            Mocker.GetMock<IDeleteSharedWorkFiles>()
+                  .Verify(v => v.Delete(It.Is<List<SeriesFileGroup>>(g => g.Count == 2 && g[0].Series == seriesA && g[0].Files.Single() == fileA && g[1].Series == seriesB && g[1].Files.Single() == fileB), false, It.Is<ICollection<int>>(ids => ids.Contains(1) && ids.Contains(2))), Times.Once());
         }
 
         [Test]
@@ -42,7 +42,22 @@ namespace NzbDrone.Api.Test.WorkFiles
 
             Subject.DeleteWorkFiles(new WorkFileListResource { WorkFileIds = new List<int>() });
 
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(v => v.DeleteWorkFile(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<WorkFile>()), Times.Never());
+            Mocker.GetMock<IDeleteSharedWorkFiles>().Verify(v => v.Delete(It.IsAny<List<SeriesFileGroup>>(), It.IsAny<bool>(), It.IsAny<ICollection<int>>()), Times.Never());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_pass_delete_linked_for_a_single_file(bool deleteLinked)
+        {
+            var series = new NzbDrone.Core.Comic.Series { Id = 1, Path = "/comics/A" };
+            var file = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "a.cbz" };
+
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(10)).Returns(file);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(series);
+
+            Subject.DeleteWorkFile(10, deleteLinked);
+
+            Mocker.GetMock<IDeleteSharedWorkFiles>().Verify(v => v.Delete(series, file, deleteLinked, null), Times.Once());
         }
     }
 }

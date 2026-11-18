@@ -39,9 +39,10 @@ export default useWorkFiles;
 export const useDeleteWorkFile = (id: number, workEntity: WorkEntity) => {
   const queryClient = useQueryClient();
 
-  const { mutate, error, isPending } = useApiMutation<unknown, void>({
+  const { mutate, error, isPending } = useApiMutation<unknown, void, boolean>({
     path: `/workFile/${id}`,
     method: 'DELETE',
+    getRequest: (deleteLinked) => ({ queryParams: { deleteLinked } }),
     mutationOptions: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['/workFile'] });
